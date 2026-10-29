@@ -6,7 +6,7 @@ players:
     hand: [Test Renewal]
   - {}
 script:
-  - choose: Activate Test Confluence for mana
+  - choose: Tap Test Confluence for mana
   - choose: "Add {W}"
   - check:
       life: { P1: 19 }

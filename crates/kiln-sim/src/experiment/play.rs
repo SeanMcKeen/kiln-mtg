@@ -652,8 +652,23 @@ fn card_texts(db: &CardDb, names: &[String]) -> SharedOracle {
     Arc::new(move |n: &str| m.get(n).cloned())
 }
 
-/// A policy from its recipe (M8 plan P4).
+/// A policy from its recipe (M8 plan P4), piloting a seat in the real game.
 fn build_policy(p: &PolicySpec, books: &Books, decks: &[String]) -> Box<dyn Policy> {
+    build(p, books, decks, true, true)
+}
+
+/// `piloting`: in the real game (greedy dry-runs its choices, `sense`), or
+/// inside search's playouts (cheap checks only). `sense: false`: greedy
+/// ignores sense (inside a `sense: false` search).
+fn build(
+    p: &PolicySpec,
+    books: &Books,
+    decks: &[String],
+    piloting: bool,
+    sense: bool,
+) -> Box<dyn Policy> {
+    let build_policy =
+        |q: &PolicySpec, books: &Books, decks: &[String]| build(q, books, decks, piloting, sense);
     match p {
         PolicySpec::Random { pass } => Box::new(RandomPolicy::new(*pass)),
         PolicySpec::Passive => Box::new(PassivePolicy),
@@ -678,12 +693,16 @@ fn build_policy(p: &PolicySpec, books: &Books, decks: &[String]) -> Box<dyn Poli
             let name = build_policy(&guide, books, decks).name();
             let books = Arc::clone(books);
             let decks = decks.to_vec();
-            let make: PolicyFactory = Arc::new(move || build_policy(&guide, &books, &decks));
+            // The guide also plays search's playouts: cheap checks only.
+            let guided_sense = budget.sense;
+            let make: PolicyFactory =
+                Arc::new(move || build(&guide, &books, &decks, false, guided_sense));
             Box::new(SearchPolicy::guided(
                 SearchConfig {
                     iterations: budget.iterations,
                     rollout_depth: budget.rollout_depth,
                     max_ms: budget.ms,
+                    sense: budget.sense,
                     ..SearchConfig::default()
                 },
                 name,
@@ -715,6 +734,8 @@ fn build_policy(p: &PolicySpec, books: &Books, decks: &[String]) -> Box<dyn Poli
                 fallback,
             ))
         }
+        PolicySpec::Greedy if !sense => Box::new(GreedyPolicy::without_sense()),
+        PolicySpec::Greedy if piloting => Box::new(GreedyPolicy::piloting()),
         PolicySpec::Greedy => Box::new(GreedyPolicy::default()),
     }
 }

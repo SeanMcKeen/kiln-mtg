@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "At 0 life a player can't pay Mana Confluence's life, so it can't pay for a spell (CR 119.4)"
+cr: ["119.4", "601.2h"]
+verifies: [Mana Confluence]
+players:
+  - battlefield: [Mana Confluence, Platinum Angel]
+    hand: [Boreal Druid]
+    life: 0
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check:
+      decision: { player: P1, kind: priority, options_exclude: [Cast Boreal Druid] }
+expect:
+  life: { P1: 0 }

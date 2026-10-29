@@ -612,6 +612,58 @@ impl Game {
         self.apply(Choice { decision, option })
     }
 
+    /// A digest of what effects change, for telling whether resolving
+    /// something did anything (the policies' dry runs, `kiln_policy::sense`):
+    /// players' life, poison, mana, status and zone contents (library order
+    /// only with `library_order`), every object outside
+    /// the stack (zone, controller, tapped, damage), counters, continuous
+    /// effects, player rules, delayed triggers, attachments, combat and the
+    /// result, additional combat phases and the rest of the stack (countering
+    /// an ability changes only the stack). Objects in `except`'s arena slot
+    /// are left out (the resolving card keeps its slot as it moves, CR
+    /// 400.7), as are the procedure, priority and timestamps.
+    pub fn effect_digest(&self, except: ObjectId, library_order: bool) -> u64 {
+        let keep = |id: &ObjectId| id.index != except.index;
+        let mut h = StableHasher::default();
+        for p in &self.players {
+            (p.life, p.poison, p.pool, p.status).hash(&mut h);
+            for (i, zone) in [&p.library, &p.hand, &p.graveyard].into_iter().enumerate() {
+                let mut ids: Vec<ObjectId> = zone.iter().copied().filter(keep).collect();
+                if i > 0 || !library_order {
+                    ids.sort_unstable();
+                }
+                ids.hash(&mut h);
+            }
+        }
+        self.extra_combats.hash(&mut h);
+        for item in self.stack.iter().filter(|i| keep(&i.object)) {
+            (item.object, item.ability, item.controller).hash(&mut h);
+        }
+        for id in self.battlefield.iter().filter(|id| keep(id)) {
+            if let Some(o) = self.objects.get(*id) {
+                (id, o.def, o.controller, o.tapped, o.damage).hash(&mut h);
+            }
+        }
+        let exiled: Vec<&ObjectId> = self.exile.iter().filter(|id| keep(id)).collect();
+        exiled.hash(&mut h);
+        let counters: Vec<_> = self.counters.iter().filter(|(o, _, _)| keep(o)).collect();
+        counters.hash(&mut h);
+        self.effects.len().hash(&mut h);
+        self.player_rules.hash(&mut h);
+        self.player_rules_eot.hash(&mut h);
+        self.delayed.len().hash(&mut h);
+        self.attachments.hash(&mut h);
+        self.phased_out.hash(&mut h);
+        self.combat.hash(&mut h);
+        self.result.hash(&mut h);
+        h.finish()
+    }
+
+    /// Turns the event log on or off (determinized copies start with it off).
+    pub fn set_event_log(&mut self, on: bool) {
+        self.rules.log_events = on;
+    }
+
     /// Deterministic hash of the game-relevant state (CR-relevant fields, RNG
     /// position, procedure stack, pending decision). Used for replays and the
     /// determinism invariant.

@@ -8,6 +8,7 @@
 use std::collections::VecDeque;
 
 mod greedy;
+pub mod sense;
 
 pub use greedy::GreedyPolicy;
 use kiln_engine::rng::GameRng;
@@ -286,7 +287,9 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
 /// search leaves to greedy: repeating a process (Ad Nauseam), which cards go
 /// back on top or to the bottom (Brainstorm, scry), where a card goes, what a
 /// returning Aura enchants, and which player a creature attacks (tokens put
-/// onto the battlefield attacking, CR 508.4).
+/// onto the battlefield attacking, CR 508.4), and which mana or color to
+/// take when it isn't part of a payment plan (Birds of Paradise tapped by
+/// hand, Carpet of Flowers).
 pub fn is_pilot_decision(d: &PendingDecision) -> bool {
     use kiln_engine::decision::{CardPurpose, OptionalKind};
     if is_key_decision(d) {
@@ -306,7 +309,9 @@ pub fn is_pilot_decision(d: &PendingDecision) -> bool {
                     | CardPurpose::Enchant
                     | CardPurpose::BeginOnBattlefield
             ),
-            DecisionKind::ChooseAttacked { .. } => true,
+            DecisionKind::ChooseAttacked { .. }
+            | DecisionKind::ChooseMana { .. }
+            | DecisionKind::ChooseColor { .. } => true,
             _ => false,
         }
 }
@@ -321,7 +326,7 @@ pub fn from_spec(spec: &str) -> Result<Box<dyn Policy>, String> {
             .map(|p| Box::new(RandomPolicy::new(p)) as Box<dyn Policy>)
             .map_err(|_| format!("bad pass bias {arg:?}; use e.g. random:500")),
         "passive" => Ok(Box::new(PassivePolicy)),
-        "greedy" => Ok(Box::new(GreedyPolicy::default())),
+        "greedy" => Ok(Box::new(GreedyPolicy::piloting())),
         other => Err(format!(
             "unknown policy {other:?}; known: random, random:<pass‰>, passive, greedy"
         )),

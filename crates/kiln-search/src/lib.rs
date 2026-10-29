@@ -37,6 +37,9 @@ pub struct SearchConfig {
     pub max_ms: Option<u64>,
     /// The PUCT exploration constant, in thousandths.
     pub exploration: i64,
+    /// Skip follies ([`kiln_policy::sense`]): candidates exclude them and
+    /// the guide's picks are vetoed. False: M9's behavior.
+    pub sense: bool,
 }
 
 impl Default for SearchConfig {
@@ -46,6 +49,7 @@ impl Default for SearchConfig {
             rollout_depth: 100,
             max_ms: None,
             exploration: 700,
+            sense: true,
         }
     }
 }
@@ -182,7 +186,12 @@ impl Policy for SearchPolicy {
             self.searched_this_turn = 0;
         }
         if !is_key_decision(d) || self.searched_this_turn >= SEARCHES_PER_TURN {
-            return self.guide.decide(view, d);
+            let pick = self.guide.decide(view, d);
+            return if self.config.sense {
+                veto_folly(view, d, pick)
+            } else {
+                pick
+            };
         }
         let seed = splitmix64(self.seed ^ self.decisions.wrapping_mul(0x9E37_79B9));
         let pilot = self.pilot.get_or_insert_with(|| (self.make_pilot)());
@@ -205,7 +214,12 @@ impl Policy for SearchPolicy {
             .collect();
         let Some((choice, iterations)) = result else {
             self.last.clear();
-            return self.guide.decide(view, d);
+            let pick = self.guide.decide(view, d);
+            return if self.config.sense {
+                veto_folly(view, d, pick)
+            } else {
+                pick
+            };
         };
         self.searched += 1;
         self.searched_this_turn += 1;
@@ -274,13 +288,51 @@ fn activation(d: &PendingDecision, i: u32) -> Option<(ObjectId, u8)> {
 /// activated this turn: like greedy, search activates each at most once a
 /// turn, so loops that change nothing (a monolith untapping itself) end.
 /// Keys are labels, numbered when two options share one.
+/// The guide's pick in the real game, unless a dry run shows the action it
+/// picked would do nothing or is otherwise a folly ([`kiln_policy::sense`]):
+/// then pass. The guide only has the cheap checks (it also plays the
+/// playouts), so this is where the expensive one happens.
+fn veto_folly(view: &PlayerView<'_>, d: &PendingDecision, pick: u32) -> u32 {
+    let DecisionKind::Priority { actions } = &d.kind else {
+        return pick;
+    };
+    let i = pick as usize;
+    let Some(a) = actions.get(i) else {
+        return pick;
+    };
+    if matches!(
+        a,
+        Action::Pass | Action::PlayLand(_) | Action::ActivateMana { .. }
+    ) || kiln_policy::sense::policy_action_folly(
+        view,
+        d,
+        i,
+        a,
+        kiln_policy::sense::Depth::DryRun,
+    )
+    .is_none()
+    {
+        return pick;
+    }
+    actions
+        .iter()
+        .position(|a| matches!(a, Action::Pass))
+        .and_then(|p| u32::try_from(p).ok())
+        .unwrap_or(pick)
+}
+
+/// The options search considers: all but extra mana abilities, abilities
+/// already used this turn, and follies ([`kiln_policy::sense`]: self-harm,
+/// no effect, out-of-window protection…).
 fn candidates(
     view: &PlayerView<'_>,
     d: &PendingDecision,
     pick: u32,
     activated: &[(ObjectId, u8)],
+    depth: kiln_policy::sense::Depth,
 ) -> Vec<(String, u32)> {
     let n = d.option_count();
+    let sensible = kiln_policy::sense::sensible(view, d, depth);
     let mut seen: Vec<String> = Vec::with_capacity(n);
     let mut keyed: Vec<(String, u32)> = Vec::with_capacity(n);
     for i in 0..n {
@@ -300,7 +352,10 @@ fn candidates(
             DecisionKind::Priority { actions }
                 if matches!(actions.get(i as usize), Some(Action::ActivateMana { .. }))
         );
-        if (mana && i != pick) || activation(d, i).is_some_and(|a| activated.contains(&a)) {
+        if (mana && i != pick)
+            || activation(d, i).is_some_and(|a| activated.contains(&a))
+            || !sensible.get(i as usize).copied().unwrap_or(true)
+        {
             continue;
         }
         keyed.push((key, i));
@@ -350,7 +405,12 @@ impl Search<'_> {
     /// iterations run, or `None` when fewer than two options remain.
     fn run(&mut self, view: &PlayerView<'_>, d: &PendingDecision, seed: u64) -> Option<(u32, u32)> {
         let pick = self.pilot.decide(view, d);
-        let root = candidates(view, d, pick, self.root_activated);
+        let depth = if self.config.sense {
+            kiln_policy::sense::Depth::DryRun
+        } else {
+            kiln_policy::sense::Depth::Off
+        };
+        let root = candidates(view, d, pick, self.root_activated, depth);
         if root.len() < 2 {
             return None;
         }
@@ -448,7 +508,12 @@ impl Search<'_> {
                 match node {
                     Some(at) if decider == me && is_key_decision(&d) => {
                         let pick = self.pilot.decide(&view, &d);
-                        let options = candidates(&view, &d, pick, &activated);
+                        let depth = if self.config.sense {
+                            kiln_policy::sense::Depth::Text
+                        } else {
+                            kiln_policy::sense::Depth::Off
+                        };
+                        let options = candidates(&view, &d, pick, &activated, depth);
                         let all = !matches!(d.kind, DecisionKind::Priority { .. });
                         match self.select(at, &options, all) {
                             Some((child, option)) => {

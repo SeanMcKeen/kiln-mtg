@@ -109,7 +109,7 @@ pub fn attempt(
     let n = game.player_count();
     let mut others: Vec<Box<dyn Policy>> = (0..n)
         .map(|_| match p.opponents {
-            Opponents::Greedy => Box::new(GreedyPolicy::default()) as Box<dyn Policy>,
+            Opponents::Greedy => Box::new(GreedyPolicy::piloting()) as Box<dyn Policy>,
             Opponents::Passive => Box::new(PassivePolicy),
         })
         .collect();

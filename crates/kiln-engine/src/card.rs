@@ -235,9 +235,14 @@ pub struct ManaAbility {
     pub ability: u8,
     /// Every distinct outcome of one activation, in WUBRG order.
     pub bags: SmallVec<[ManaBag; 1]>,
-    /// The cost is exactly {T} and the effect needs no choices besides the
-    /// mana, so automatic payment plans and payability checks may use it (B-D8).
+    /// The cost is {T} (and perhaps life, [`ManaAbility::life`]) and the
+    /// effect needs no choices besides the mana, so automatic payment plans
+    /// and payability checks may use it (B-D8).
     pub tap_only: bool,
+    /// Life paid as part of the cost (Mana Confluence: "{T}, Pay 1 life");
+    /// plans pay it, and use the source only while the player can (CR 119.4).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub life: u32,
     /// The output depends on the game (the commander's color identity), so
     /// `bags` is a placeholder and the game computes it when asked.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -451,15 +456,25 @@ impl CardDef {
                 }
                 Ability::Activated(x) if is_mana_ability(x) => {
                     let bags = expand_bags(&ability_mana_output(&x.effect).map_err(unsupported)?);
+                    // {T}, or {T} and a fixed amount of life.
+                    let life = match x.cost.as_slice() {
+                        [CostPart::Tap] => Some(0),
+                        [CostPart::Tap, CostPart::PayLife(ir::Quantity::Fixed(n))]
+                        | [CostPart::PayLife(ir::Quantity::Fixed(n)), CostPart::Tap] => {
+                            u32::try_from(*n).ok()
+                        }
+                        _ => None,
+                    };
                     mana_abilities.push(ManaAbility {
                         ability: u8::try_from(i)
                             .map_err(|_| unsupported("more than 255 abilities".into()))?,
                         bags,
                         // Restricted mana (CR 106.6) isn't offered by payment plans:
                         // plans don't know what it may pay for.
-                        tap_only: x.cost == [CostPart::Tap]
+                        tap_only: life.is_some()
                             && choice_free(&x.effect)
                             && !restricted_mana(&x.effect),
+                        life: life.unwrap_or(0),
                         dynamic: dynamic_mana(&x.effect),
                     });
                 }
@@ -1763,6 +1778,11 @@ fn tl(s: &str) -> TypeLine {
         Ok(t) => t,
         Err(never) => match never {},
     }
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 #[cfg(test)]

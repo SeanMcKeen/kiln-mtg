@@ -14,6 +14,7 @@ use kiln_data::{BuildInput, CardDb, DEFAULT_CACHE_DIR};
 use kiln_sim::deck::{DeckReport, ValidateOptions, parse_deck, validate_with};
 use serde::Serialize;
 
+mod audit;
 mod game;
 mod judge;
 mod mcp;
@@ -173,6 +174,19 @@ enum DeckCmd {
 
 #[derive(Debug, Subcommand)]
 enum DevCmd {
+    /// Play a spec's games and judge every policy decision for follies
+    /// (self-harm, abilities that do nothing, protection with nothing to
+    /// protect against…), per deck. `--no-sense`: policies ignore the judge
+    /// (the baseline), which still counts.
+    Audit {
+        spec: PathBuf,
+        #[arg(long, default_value_t = 20)]
+        games: u64,
+        #[arg(long)]
+        no_sense: bool,
+        #[command(flatten)]
+        db: DbArgs,
+    },
     /// Verify real cards: build `cards/defs/` against the card DB and run
     /// `tests/scenarios-real/` (M3 plan, B-D13). Exit code 1 if a scenario fails.
     VerifyCards {
@@ -384,6 +398,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
             json,
         }) => cr_check(&cr, &paths, require, json),
         Command::Dev(DevCmd::Fuzz(args)) => fuzz(&args),
+        Command::Dev(DevCmd::Audit {
+            spec,
+            games,
+            no_sense,
+            db,
+        }) => audit::audit(&spec, games, no_sense, &db),
         Command::Sim(cmd) => sim::sim(cmd),
         Command::Game(cmd) => game::game(cmd),
         Command::Playbook(cmd) => playbook::playbook(cmd),
@@ -402,7 +422,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 kiln_cards::defs::load_dir(&kiln_testkit::real::repo_root().join("cards/defs"))?;
             let pool = std::sync::Arc::new(kiln_testkit::real::real_pool(&db, &defs).0);
             let make: Box<dyn Fn() -> Box<dyn kiln_policy::Policy>> = match policy.as_str() {
-                "greedy" => Box::new(|| Box::new(kiln_policy::GreedyPolicy::default())),
+                "greedy" => Box::new(|| Box::new(kiln_policy::GreedyPolicy::piloting())),
                 "search" => Box::new(move || {
                     Box::new(kiln_search::SearchPolicy::greedy(
                         kiln_search::SearchConfig {

@@ -6,7 +6,7 @@ players:
   - battlefield: [Mana Confluence]
   - {}
 script:
-  - choose: Activate Mana Confluence for mana
+  - choose: Tap Mana Confluence for mana
   - choose: "Add {B}"
 expect:
   pool: { P1: "{B}" }

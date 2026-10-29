@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mana Confluence pays for a spell directly: its life cost is part of the payment plan (CR 119.4)"
+cr: ["601.2g", "605.3a", "119.4"]
+verifies: [Mana Confluence]
+players:
+  - battlefield: [Mana Confluence]
+    hand: [Boreal Druid]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check:
+      decision: { player: P1, kind: priority, options_include: [Cast Boreal Druid] }
+  - choose: Cast Boreal Druid
+  - choose: Pay with Mana Confluence
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones:
+    P1.battlefield: [Mana Confluence, Boreal Druid]

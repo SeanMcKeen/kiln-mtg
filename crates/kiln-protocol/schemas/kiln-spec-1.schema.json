@@ -526,6 +526,10 @@
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
+        },
+        "sense": {
+          "description": "Skip follies (self-harm, abilities that would do nothing, protection\nwith nothing to protect against…). `false`: M9's search, for comparisons.",
+          "type": "boolean"
         }
       },
       "type": "object"

@@ -60,6 +60,10 @@ pub struct StackEntry {
     /// `Some(i)`: activated ability `i` of the source.
     pub ability: Option<u8>,
     pub targets: Vec<Target>,
+    /// For a triggered ability: the object whose event triggered it
+    /// ("whenever a Warrior attacks": that Warrior).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cause: Option<ObjectId>,
 }
 
 /// Public facts about a player.
@@ -623,6 +627,7 @@ impl<'g> PlayerView<'g> {
                 controller: s.controller,
                 ability: s.ability,
                 targets: s.targets.to_vec(),
+                cause: s.trigger.and_then(|t| t.object),
             })
             .collect()
     }
