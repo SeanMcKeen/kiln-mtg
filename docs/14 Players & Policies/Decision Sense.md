@@ -1,0 +1,71 @@
+---
+type: design
+status: implemented
+tags: [policies, search, play-quality]
+updated: 2026-10-29
+---
+
+# Decision Sense
+
+**What it fixes.** The first US-6 games (an LLM piloting Najeela against three search seats) found the AI making plays no competent player makes: Dismember on its own Rograkh, Deadly Rollick on its own Avacyn's Pilgrim, Dispel on its own Cyclonic Rift, four mana to untap an already untapped Grim Monolith, Dramatic Reversal with nothing tapped, Angel's Grace at 38 life, Dark Ritual in the upkeep, a 0-power Rograkh attacking into blockers. Two root causes:
+
+- **Greedy scored every legal action as positive.** Any activated ability scored 50 and any castable spell 100+, with no notion of whether it did anything or whom it touched. Greedy plays the baseline seats, answers the search AI's skipped decisions, and pilots every playout.
+- **Search explored every option** with 32 noisy playouts. When the playouts can't tell a self-harming target from a good one (they often can't: a 0/1 Rograkh is worth little either way), noise picks.
+
+So the fix is a shared judgment of options, not per-card patches: `kiln_policy::sense`.
+
+## The model
+
+`sense::judge(view, decision, depth)` marks each option of a priority, target or attack decision as a **folly** or not:
+
+| Folly | Rule |
+|---|---|
+| Self-harm | A harmful effect (damage, removal, countering, bounce, discard…) aimed at the player's own permanent, spell, ability or self, when another option isn't |
+| Helps an opponent | A clearly helpful effect (cards, life, untapping, keywords, +1/+1 counters, pumps) aimed at an opponent's |
+| No effect | A dry run (below) shows resolving it would change nothing |
+| Nothing to respond to | A spell that only protects (Angel's Grace, Heroic Intervention, Deflecting Swat) with no opponent's spell or ability on the stack |
+| Wasted mana | A ritual (an effect that only makes mana) with an empty stack in the upkeep or draw step, or in an opponent's turn before their end step: it empties unused (CR 500.4) |
+| Pointless attack | Attacking with 0 power when nothing of the player's triggers on attacks |
+
+Effects are classed **harm / help / neutral** (`sense::aim`): neutral ones (looking at a hand, Pestermite's tap-or-untap, milling) are never follies, and greedy aims them at opponents. Polarity is judged only for permanents, stack objects and players: a card in a graveyard is neutral (Animate Dead and Eternal Witness target your own).
+
+**The dry run.** For an activated ability, instant or sorcery: play the option out on a copy of the game consistent with what the player knows (`PlayerView::determinize`), costs and choices by greedy, then everyone passes until it resolves. Compare `Game::effect_digest` before and after resolution (after costs). The digest covers life, poison, mana, zone contents, every object outside the resolving card's slot, counters, continuous effects, player rules, delayed triggers, attachments, combat, extra combats and the rest of the stack (countering an ability changes only the stack). Library order counts, except that a search that found nothing and shuffled is a no-op (a fetchland with nothing to fetch). A tutor to the top, a dig or a scry changes order on purpose.
+
+If every option is a folly, none is singled out.
+
+## Who uses it
+
+- **Greedy** scores actions best-first and skips follies. Piloting a seat in the real game, it dry-runs only its leading choice, once per action and step (`GreedyPolicy::piloting()`); inside search's playouts it uses the rules-text checks only.
+- **Search** drops follies from its candidates (dry runs at the root, text checks in the tree) and vetoes its guide's pick when a dry run shows it's a folly (`veto_folly`). `{ kind: search, budget: { sense: false } }` is M9's search, for comparisons.
+
+## Payment
+
+Also from the games: castability ignored Signets and Mana Confluence, and automatic payment ignored floating mana.
+
+- **Plans** now use `{T}` plus a fixed life payment (Mana Confluence) as a source, while the player can pay it (CR 119.4). Sources with a mana cost (Signets' `{1},{T}`) still aren't in plans: a plan would have to pay a nested cost mid-execution (Q44).
+- **Greedy's plan choice:** floating mana first (it empties, CR 500.4), then the plan that taps the least flexible sources, makes no mana it won't spend, and taps no creatures. Plan 0 before.
+- **Mana lookahead** (piloting greedy): in its own main phase, if a spell in hand isn't castable but could be with all its mana, greedy dry-runs its manual mana sources (Signets, Treasures, Food Chain) and their color choices, and makes the mana first when that unlocks a better spell. Once per source a turn: Food Chain with Eternal Scourge would otherwise loop forever. Negative results are cached until the hand, pool or untapped permanents change.
+
+## Engine fixes found on the way
+
+- Mana pools and the plan search saturate (R17): a loop shortcut could leave a pool near `u32::MAX`, and adding mana overflowed (a panic in debug builds, a wrap in release).
+- Restricted mana (CR 106.6) is one record per player, type, source and rider with an amount, not one per unit, and loop shortcuts scale it like the pool (Food Chain's creature-only mana stays creature-only).
+- Life costs in plans share one budget (CR 119.4): sources that cost life count only while the life total, less the damage painlands would deal during the payment, covers all of them (fuzzing found a payment that painland damage made impossible).
+
+## Measurement
+
+`kiln dev audit SPEC [--games N] [--no-sense]` plays a spec's games and judges every policy decision with dry runs, per deck, with the most frequent follies. `--no-sense` plays with the policies ignoring sense (the baseline); the same judge counts.
+
+| US-6 pod, search in all seats, 6 games | Decisions | Follies | per 1,000 |
+|---|---|---|---|
+| Policies ignore sense | 16,036 | 273 | 17.0 |
+| Policies use sense | 13,238 | 0 | 0.0 |
+
+Before, the follies were mostly Basalt and Grim Monolith untaps while untapped (161), Rograkh's 0-power attacks (37), Isochron Scepter with nothing imprinted, and fetchlands with nothing to find.
+
+**Strength.** A Najeela mirror, two search seats with sense against two without (M9's search), 200 games with balanced rotation: the sense seats won 52.0% of the games (29.5% + 22.5%), M9's 48.0%. Within noise (about ±7 points): sense removes follies without measurably changing win rate in this mirror. An earlier version that also called Animate Dead on one's own graveyard "self-harm", rituals in combat "wasted mana", and countering cheap spells a folly lost 44.5% to 55.5%; those rules were wrong and are gone. Puzzles are unchanged (search 8/9 win-now, 5/5 stop-the-win; greedy 2/9, 4/5).
+
+Cost: greedy bulk runs are about 2.7× slower (the m6 A/B example: 104 games in 3.8 s instead of 1.4 s on two threads), still thousands of games a minute.
+
+## Related
+[[A - Baseline Policies]] · [[D - Search AI]] · [[Measuring Play Quality]] · [[C - LLM Live Decisions]]

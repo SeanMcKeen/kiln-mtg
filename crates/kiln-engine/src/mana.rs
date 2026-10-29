@@ -416,6 +416,30 @@ impl Game {
     /// excluding `except` (a permanent whose {T} is part of the cost being paid).
     pub(crate) fn mana_sources(&self, p: PlayerId, except: Option<ObjectId>) -> Vec<Source> {
         let mut out = Vec::new();
+        // CR 119.4: life costs come out of one life total, so sources that
+        // cost life (Mana Confluence) count only while it covers all of them.
+        // Damage from other sources (painlands) comes out of it first.
+        let mut life_left =
+            if self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange) {
+                0
+            } else {
+                let pain: i64 = self
+                    .battlefield
+                    .iter()
+                    .filter(|id| {
+                        self.obj(**id)
+                            .is_some_and(|o| o.controller == p && !o.tapped && Some(**id) != except)
+                    })
+                    .map(|id| {
+                        self.mana_abilities_of(*id)
+                            .iter()
+                            .map(|(_, m)| i64::from(m.pain))
+                            .max()
+                            .unwrap_or(0)
+                    })
+                    .sum();
+                self.player(p).life - pain
+            };
         for &id in &self.battlefield {
             if Some(id) == except {
                 continue;
@@ -434,12 +458,7 @@ impl Game {
                 .enumerate()
                 .filter(|(_, (_, m))| m.tap_only)
                 // CR 119.4: life can be paid only up to the life total.
-                .filter(|(_, (_, m))| {
-                    m.life == 0
-                        || (self.player(p).life >= i64::from(m.life)
-                            && !self
-                                .has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange))
-                })
+                .filter(|(_, (_, m))| m.life == 0 || i64::from(m.life) <= life_left)
                 .filter(|(_, (r, _))| self.activation_condition_holds(*r, id, p))
                 .filter_map(|(i, (r, m))| {
                     Some((u8::try_from(i).ok()?, self.mana_ability_bags(*r, m, id, p)))
@@ -451,6 +470,12 @@ impl Game {
             if abilities.is_empty() {
                 continue;
             }
+            // Its life is spoken for (the most any of its abilities costs).
+            life_left -= abilities
+                .iter()
+                .filter_map(|(i, _)| mana.get(usize::from(*i)).map(|(_, m)| i64::from(m.life)))
+                .max()
+                .unwrap_or(0);
             let in_combat = self
                 .combat
                 .as_ref()

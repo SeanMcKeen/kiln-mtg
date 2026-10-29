@@ -120,7 +120,8 @@ With `kiln mcp serve --live`, `kiln_live_start` deals a pod game with you on one
 
 Every question is a round trip, so play fast:
 - Start with `ask: lean`: priority stops that rarely matter (empty stack, no ability to use, outside your main phases, your attack step and opponents' end steps) pass for you.
-- Set **standing rules** with any answer: `rules: ["Yes", "* attacks P3"], until: step` answers the rest of a combat (token triggers, attack declarations) without asking; `rules: ["Pass"], until: my_turn` skips to your next turn when you hold nothing to cast. Rules never pass while an opponent's spell or ability is on the stack, so you still get to respond. `rules: []` clears them.
+- Set **standing rules** with any answer: `rules: ["Yes", "* attacks P3"], until: step` answers the rest of a combat (token triggers, attack declarations) without asking; `rules: ["Pass"], until: my_turn` skips to your next turn when you hold nothing to cast. Rules only answer routine choices: you're still asked while an opponent's spell or ability is on the stack, in your own main phase with an empty stack, while you have mana floating, and for any choice an opponent's object caused (an opponent's Warrior attacking triggers Najeela: `because_of` says so). `rules: []` clears them.
+- Choices made while something resolves say what they're about: `resolving` (the spell or ability) and `because_of` (what triggered it). Mana and color choices outside a payment plan are yours too.
 - Keep rationales to one line, and don't call `kiln_live_view` unless an option you expect is missing.
 - Games are independent and deterministic: several sessions can play different `game` indices at once.
 
