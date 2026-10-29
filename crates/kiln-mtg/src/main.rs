@@ -64,9 +64,19 @@ struct DbArgs {
     cache: PathBuf,
 }
 
+/// A relative cache directory that doesn't exist here is the repository's
+/// (so `kiln` works from any directory).
+pub(crate) fn cache_dir(cache: &Path) -> PathBuf {
+    if cache.is_relative() && !cache.exists() {
+        kiln_testkit::real::repo_root().join(cache)
+    } else {
+        cache.to_path_buf()
+    }
+}
+
 impl DbArgs {
     fn load(&self) -> Result<(CardDb, f64)> {
-        let path = CardDb::locate(self.db.as_deref(), &self.cache)?;
+        let path = CardDb::locate(self.db.as_deref(), &cache_dir(&self.cache))?;
         let t = Instant::now();
         let db = CardDb::load(&path)?;
         Ok((db, t.elapsed().as_secs_f64() * 1000.0))
@@ -319,14 +329,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
             force,
             rulings,
             json,
-        }) => data_fetch(&cache, force, rulings, json),
+        }) => data_fetch(&cache_dir(&cache), force, rulings, json),
         Command::Data(DataCmd::Build {
             input,
             rulings,
             source_date,
             cache,
             json,
-        }) => data_build(input, rulings, source_date, &cache, json),
+        }) => data_build(input, rulings, source_date, &cache_dir(&cache), json),
         Command::Data(DataCmd::Info { db, json }) => data_info(&db, json),
         Command::Data(DataCmd::Coverage {
             format,

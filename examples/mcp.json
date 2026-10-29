@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "kiln": {
-      "command": "/path/to/kiln/target/release/kiln",
-      "args": ["mcp", "serve", "--workdir", "/path/to/workspace", "--threads", "2"]
+      "command": "/path/to/repo/target/release/kiln",
+      "args": ["mcp", "serve", "--live"]
     }
   }
 }

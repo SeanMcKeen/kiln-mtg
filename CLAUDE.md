@@ -9,7 +9,7 @@
 - `cards/defs/*.yaml` are card definitions (IR only, never Oracle text). `tests/scenarios-real/*.yaml` verify real cards (`verifies:` lists) and need the local card DB; `kiln dev verify-cards` reports coverage.
 - `tests/scenarios/*.yaml` are CR-cited rules scenarios on synthetic cards (format: `docs/08 Testing/Scenario File Format.md`); `tests/golden/*.json` are golden replays (re-bless with `KILN_BLESS=1 cargo test -p kiln-sim --test golden` and say why).
 - `tests/fixtures/` holds **synthetic** card fixtures (`cards-mini.jsonl` in Scryfall's shape; `synthetic-ir-cards.yaml`, made-up IR cards for engine tests) and decklists. Real card data stays in `data/cache/` (gitignored).
-- Experiments: `kiln-protocol` holds the wire formats (`kiln-spec/1`, `kiln-report/1`, game records; JSON Schemas in `crates/kiln-protocol/schemas/`, re-bless with `KILN_BLESS=1 cargo test -p kiln-protocol --test schemas`). `kiln-sim::experiment` resolves decks, plays games, checkpoints `runs/<name>/games.jsonl` and builds reports from those records. `runs/` is gitignored.
+- Experiments: `kiln-protocol` holds the wire formats (`kiln-spec/1`, `kiln-report/1`, game records; JSON Schemas in `crates/kiln-protocol/schemas/`, re-bless with `KILN_BLESS=1 cargo test -p kiln-protocol --test schemas`). `kiln-sim::experiment` resolves decks, plays games, checkpoints `runs/<name>/games.jsonl` and builds reports from those records. `runs/` and `work/` (the MCP server's default work directory) are gitignored.
 - Search AI: `crates/kiln-search` (SO-ISMCTS, ADR-0014), determinization in `crates/kiln-engine/src/determinize.rs`, puzzles in `tests/puzzles/` (`kiln_testkit::puzzle`).
 - Agents: `crates/kiln-playbook` (Rhai playbooks), `crates/kiln-mcp` (MCP tools), `docs/agents/` (AGENT_GUIDE, eval suite), `llms.txt`, `.claude/skills/kiln-sim/`.
 - `tools/corpus-analysis/` has Python scripts for Oracle-text statistics. Run them with `python3 -I`.
@@ -40,12 +40,12 @@ cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check
 ./target/release/kiln sim run examples/specs/m6-pod.yaml --threads 2                  # an experiment (kiln-spec/1) → runs/m6-pod/report.md
 ./target/release/kiln game inspect runs/m6-pod 247                                    # replay one game of a run with its events
 ./target/release/kiln playbook check tests/fixtures/decks/najeela.txt examples/playbooks/najeela.rhai   # check a playbook
-./target/release/kiln mcp serve --workdir /tmp/kiln-work                              # MCP server (stdio) for agents; see docs/agents/AGENT_GUIDE.md
+./target/release/kiln mcp setup                                                        # prints the claude/codex `mcp add` commands; the server (stdio) uses work/ by default
 ./target/release/kiln data coverage --dashboard --decklists tests/fixtures/decks --next 50   # coverage dashboard and next cards to verify
 ./target/release/kiln dev verify-cards --list                                          # real-card verification (needs the card DB)
 ./target/release/kiln dev puzzles --policy search                                      # puzzle suite (tests/puzzles/; --policy greedy, --iterations N)
 ./target/release/kiln judge examples/judge/us5-oracle-notion-thief.yaml               # rules judge REPL (-c "why-not Cast X" -c 0 …)
-./target/release/kiln mcp serve --workdir /tmp/kiln-work --live                       # plus the live-play tools
+./target/release/kiln mcp serve --live                                                 # MCP server with the live-play tools; see docs/agents/AGENT_GUIDE.md
 ./target/release/kiln sim run examples/specs/m9-ladder-najeela.yaml --threads 2        # search vs greedy mirror (about 4 min)
 cargo bench -p kiln-engine                                                             # clone / enumeration / game benchmarks
 ```

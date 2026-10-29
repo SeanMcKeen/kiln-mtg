@@ -17,9 +17,29 @@ use serde::Serialize;
 
 use crate::scenario;
 
-/// The repository root.
+/// The repository root, found at run time so a binary works from any
+/// directory: the nearest directory above the executable (a binary in
+/// `target/release` belongs to its checkout), then above the current
+/// directory, that holds `cards/defs`; else the checkout it was built in.
 pub fn repo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    static ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    ROOT.get_or_init(|| {
+        let is_root = |d: &Path| d.join("cards/defs").is_dir() && d.join("Cargo.toml").is_file();
+        let exe = std::env::current_exe()
+            .ok()
+            .and_then(|e| std::fs::canonicalize(e).ok());
+        let cwd = std::env::current_dir().ok();
+        exe.iter()
+            .chain(cwd.iter())
+            .find_map(|start| {
+                start
+                    .ancestors()
+                    .find(|d| is_root(d))
+                    .map(Path::to_path_buf)
+            })
+            .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    })
+    .clone()
 }
 
 /// The local card DB: `KILN_CARD_DB`, else `data/cache/current`. `None` if there's none.
