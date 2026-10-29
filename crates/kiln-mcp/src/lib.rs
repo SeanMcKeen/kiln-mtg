@@ -889,7 +889,7 @@ impl KilnServer {
         })
         .await??;
         let mut games = self.games.lock().map_err(|e| e.to_string())?;
-        let id = format!("live-{}", games.len() + 1);
+        let id = reserve_live_id(&self.state.workdir, games.len());
         let text = self.live_payload(&id, &mut live, false);
         games.insert(id, live);
         Ok(text)
@@ -978,6 +978,30 @@ impl KilnServer {
         })
         .await?
     }
+}
+
+/// A live game id whose replay file no other game uses: `live-N` with the
+/// file `live/live-N.replay.json` created now (several servers may share a
+/// work folder, each counting its own games). Falls back to this server's
+/// count if the folder can't be written.
+fn reserve_live_id(workdir: &std::path::Path, started: usize) -> String {
+    let dir = workdir.join("live");
+    if std::fs::create_dir_all(&dir).is_ok() {
+        for n in 1..100_000 {
+            let file = dir.join(format!("live-{n}.replay.json"));
+            let claimed = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&file)
+                .and_then(|mut f| {
+                    std::io::Write::write_all(&mut f, b"{\"status\": \"in progress\"}\n")
+                });
+            if claimed.is_ok() {
+                return format!("live-{n}");
+            }
+        }
+    }
+    format!("live-{}", started + 1)
 }
 
 #[tool_handler(router = self.tool_router)]
@@ -1111,19 +1135,25 @@ mod tests {
         // Answer the first option of every decision until the game is over.
         while v["result"].is_null() && turns < 400 {
             turns += 1;
-            // P2's hand is hidden: none of its cards may be named.
-            let hidden: Vec<String> = {
+            // P2's hand is hidden: none of its cards may be named, except
+            // names P1 sees elsewhere (both decks run Force of Negation; P1's
+            // own copy in its graveyard or in exile is public).
+            let (hidden, public): (Vec<String>, Vec<String>) = {
                 let games = s.games.lock().unwrap_or_else(|e| panic!("{e}"));
                 let g = games[&id].game();
-                g.player_state(kiln_types::PlayerId(1))
-                    .hand
-                    .iter()
-                    .filter_map(|o| g.object_name(*o).map(str::to_owned))
-                    .collect()
+                let names = |ids: &[kiln_types::ObjectId]| -> Vec<String> {
+                    ids.iter()
+                        .filter_map(|o| g.object_name(*o).map(str::to_owned))
+                        .collect()
+                };
+                let mut public = names(&g.player_state(kiln_types::PlayerId(0)).graveyard);
+                public.extend(names(&g.objects_in(kiln_engine::ZoneId::Exile)));
+                (names(&g.player_state(kiln_types::PlayerId(1)).hand), public)
             };
             let text = format!("{}{}", v["since_last"], v["cards"]);
             for n in &hidden {
-                let mine = v["your_hand"].to_string().contains(n.as_str())
+                let mine = public.contains(n)
+                    || v["your_hand"].to_string().contains(n.as_str())
                     || v["players"].to_string().contains(n.as_str())
                     || v["stack_top_first"].to_string().contains(n.as_str());
                 assert!(

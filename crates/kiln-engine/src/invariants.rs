@@ -182,12 +182,13 @@ impl Game {
         // 10. Restricted mana (CR 106.6) is part of the pool.
         for p in &self.players {
             for t in crate::card::ManaType::ALL {
-                let restricted = self
+                let restricted: u64 = self
                     .restricted
                     .iter()
                     .filter(|r| r.player == p.id && r.mana == t)
-                    .count();
-                if restricted > p.pool.get(t) as usize {
+                    .map(|r| u64::from(r.amount))
+                    .sum();
+                if restricted > u64::from(p.pool.get(t)) {
                     return Err(format!(
                         "invariant 10: {} has {restricted} restricted {t} but {} in the pool",
                         p.id,

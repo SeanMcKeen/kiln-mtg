@@ -1,0 +1,619 @@
+//! Option sense: which options of a decision a competent player wouldn't
+//! take, and why. Shared by greedy (which scores what's left) and search
+//! (which only explores what's left), so neither spends a turn on a
+//! pointless or self-harming play. It never removes every option: when all
+//! are judged follies, all stay.
+//!
+//! Most checks read the rules text (the IR): what an effect does to the
+//! objects it targets, whether a spell only protects or only makes mana, a
+//! counterspell's target. One needs a look ahead: whether an activated
+//! ability or an instant or sorcery would change anything at all (an untap
+//! ability on an untapped Monolith, Dramatic Reversal with nothing tapped, a
+//! Scepter with nothing imprinted). That dry run plays the option out on a
+//! copy of the game consistent with what the player knows
+//! ([`PlayerView::determinize`]), resolves it with everyone passing, and
+//! compares [`Game::effect_digest`] before and after.
+
+use kiln_engine::CardDef;
+use kiln_engine::ir::{self, Effect, PlayerRuleKind, Trigger};
+use kiln_engine::{Action, DecisionKind, Game, PendingDecision, PlayerView, Step, Target};
+use kiln_types::CardType;
+use kiln_types::{ObjectId, PlayerId};
+
+use crate::{GreedyPolicy, Policy};
+
+/// Why an option is a folly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Folly {
+    /// A harmful effect aimed at the player's own permanent, spell or self.
+    SelfHarm,
+    /// A helpful effect aimed at an opponent's.
+    HelpsOpponent,
+    /// Resolving it would change nothing (the dry run).
+    NoEffect,
+    /// A spell that only protects, with nothing to protect against.
+    OutOfWindow,
+    /// Mana that would empty from the pool unused.
+    WastedMana,
+    /// Attacking with no power and nothing that triggers on the attack.
+    PointlessAttack,
+}
+
+impl Folly {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::SelfHarm => "self-harm",
+            Self::HelpsOpponent => "helps an opponent",
+            Self::NoEffect => "no effect",
+            Self::OutOfWindow => "nothing to respond to",
+            Self::WastedMana => "wasted mana",
+            Self::PointlessAttack => "pointless attack",
+        }
+    }
+}
+
+/// How hard to look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Depth {
+    /// No checks: the policy ignores sense (M9's behavior, for comparisons).
+    Off,
+    /// Rules-text checks only (cheap: rollouts).
+    #[default]
+    Text,
+    /// Plus dry runs of activated abilities, instants and sorceries.
+    DryRun,
+}
+
+/// Off: policies ignore follies (a baseline for `kiln dev audit
+/// --no-sense`). The judge itself always works.
+static IGNORED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether policies act on follies (default true).
+pub fn set_policies_use_sense(on: bool) {
+    IGNORED.store(!on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn ignored() -> bool {
+    IGNORED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// For policies: [`judge`], or nothing singled out when sense is switched off.
+pub fn policy_judge(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    depth: Depth,
+) -> Vec<Option<Folly>> {
+    if ignored() || depth == Depth::Off {
+        return vec![None; d.option_count()];
+    }
+    judge(view, d, depth)
+}
+
+/// For policies: [`action_folly`], or none when sense is switched off.
+pub fn policy_action_folly(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    index: usize,
+    a: &Action,
+    depth: Depth,
+) -> Option<Folly> {
+    if ignored() || depth == Depth::Off {
+        return None;
+    }
+    action_folly(view, d, index, a, depth)
+}
+
+/// Each option's folly, if it is one. All `None` when every option would be
+/// a folly (then none is singled out).
+pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Option<Folly>> {
+    let n = d.option_count();
+    let mut out: Vec<Option<Folly>> = match &d.kind {
+        DecisionKind::Priority { actions } => actions
+            .iter()
+            .enumerate()
+            .map(|(i, a)| action_folly(view, d, i, a, depth))
+            .collect(),
+        DecisionKind::ChooseTarget { spell, targets, .. } => {
+            let aim = aimed(view, *spell);
+            targets.iter().map(|t| polarity(view, *t, aim)).collect()
+        }
+        DecisionKind::DeclareAttacker {
+            creature, targets, ..
+        } => {
+            let pointless = pointless_attacker(view, *creature);
+            targets
+                .iter()
+                .map(|t| (t.is_some() && pointless).then_some(Folly::PointlessAttack))
+                .collect()
+        }
+        _ => vec![None; n],
+    };
+    out.resize(n, None);
+    if out.iter().all(Option::is_some) {
+        out.iter_mut().for_each(|f| *f = None);
+    }
+    out
+}
+
+/// For policies: the options [`judge`] leaves.
+pub fn sensible(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<bool> {
+    policy_judge(view, d, depth)
+        .iter()
+        .map(Option::is_none)
+        .collect()
+}
+
+/// Whether an effect hurts what it touches (damage, removal, countering…).
+pub fn harmful(e: &Effect) -> bool {
+    let mut bad = false;
+    e.walk(&mut |x| {
+        bad |= match x {
+            Effect::DealDamage { .. }
+            | Effect::Destroy(_)
+            | Effect::Exile { .. }
+            | Effect::Counter(_)
+            | Effect::CounterAndExile(_)
+            | Effect::CounterAndSuspend { .. }
+            | Effect::Tap(_)
+            | Effect::Move { .. }
+            | Effect::Sacrifice { .. }
+            | Effect::Unless { .. } => true,
+            Effect::Discard { who, .. } | Effect::LoseLife { who, .. } => {
+                !matches!(who, ir::PlayerRef::You)
+            }
+            Effect::PutCounters { counter, .. } => *counter == ir::CounterKind::MinusOne,
+            Effect::Pump { power, .. } => match power {
+                ir::Quantity::Fixed(n) => *n < 0,
+                ir::Quantity::Expr(ir::QuantityExpr::Neg(_)) => true,
+                ir::Quantity::Expr(_) => false,
+            },
+            _ => false,
+        };
+    });
+    bad
+}
+
+/// What an effect does to what it targets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Aim {
+    /// Damage, removal, countering, discard… (aim at opponents).
+    Harm,
+    /// Cards, life, untapping, keywords, counters, pumps (aim at oneself).
+    Help,
+    /// Neither clearly: looking at a hand, tapping or untapping (Pestermite).
+    Neutral,
+}
+
+/// Whether an effect clearly benefits what it touches.
+fn helpful(e: &Effect) -> bool {
+    let mut good = false;
+    e.walk(&mut |x| {
+        good |= match x {
+            Effect::Draw { .. }
+            | Effect::GainLife { .. }
+            | Effect::GainKeyword { .. }
+            | Effect::Untap(_) => true,
+            Effect::PutCounters { counter, .. } => *counter != ir::CounterKind::MinusOne,
+            Effect::Pump { power, .. } => match power {
+                ir::Quantity::Fixed(n) => *n > 0,
+                ir::Quantity::Expr(ir::QuantityExpr::Neg(_)) => false,
+                ir::Quantity::Expr(_) => true,
+            },
+            _ => false,
+        };
+    });
+    good
+}
+
+/// [`Aim`] of an effect: harm wins over help (a "destroy, then its
+/// controller makes a token" spell is removal).
+pub fn aim(e: &Effect) -> Aim {
+    if harmful(e) {
+        Aim::Harm
+    } else if helpful(e) {
+        Aim::Help
+    } else {
+        Aim::Neutral
+    }
+}
+
+/// The effect of a spell, or of activated ability `ability` of a definition.
+pub fn effect_of(def: &CardDef, ability: Option<u8>) -> Option<&Effect> {
+    match ability {
+        Some(i) => match def.abilities.get(usize::from(i))? {
+            ir::Ability::Activated(x) => Some(&x.effect),
+            ir::Ability::Triggered(t) => Some(&t.effect),
+            _ => None,
+        },
+        None => def.spell().map(|s| &s.effect),
+    }
+}
+
+/// The [`Aim`] of the stack object choosing targets (`spell`: a spell, or an
+/// ability's source). Unknown: harm.
+pub fn aimed(view: &PlayerView<'_>, spell: ObjectId) -> Aim {
+    view.stack()
+        .into_iter()
+        .rev()
+        .find(|s| s.object == spell)
+        .and_then(|s| effect_of(view.definition(s.def), s.ability).map(aim))
+        .unwrap_or(Aim::Harm)
+}
+
+/// A target's folly: harm to one's own, or help to an opponent's, for
+/// permanents, spells and abilities on the stack, and players. Neutral
+/// effects, and cards in other zones, are never a folly.
+fn polarity(view: &PlayerView<'_>, t: Option<Target>, aim: Aim) -> Option<Folly> {
+    let me = view.me();
+    let controller = match t? {
+        Target::Player(p) => p,
+        Target::StackAbility { source, .. } => view
+            .stack()
+            .iter()
+            .find(|s| s.object == source)
+            .map_or(me, |s| s.controller),
+        // A card in a graveyard or exile: returning it (Animate Dead, Eternal
+        // Witness) is no harm to its owner's interests to judge here.
+        Target::Object(id) => match view.stack().iter().find(|s| s.object == id) {
+            Some(s) => s.controller,
+            None if view.battlefield().contains(&id) => view.object(id)?.controller,
+            None => return None,
+        },
+    };
+    match (aim, controller == me) {
+        (Aim::Harm, true) => Some(Folly::SelfHarm),
+        (Aim::Help, false) => Some(Folly::HelpsOpponent),
+        _ => None,
+    }
+}
+
+/// Every leaf of `e` satisfies `leaf` (structure such as sequences, "may"
+/// and conditions doesn't count).
+fn only(e: &Effect, leaf: &dyn Fn(&Effect) -> bool) -> bool {
+    let mut ok = true;
+    e.walk(&mut |x| {
+        let structural = matches!(
+            x,
+            Effect::Seq(_)
+                | Effect::Modal { .. }
+                | Effect::May(_)
+                | Effect::If { .. }
+                | Effect::IfDoes { .. }
+                | Effect::ForEachPlayer { .. }
+        );
+        if !structural && !leaf(x) {
+            ok = false;
+        }
+    });
+    ok
+}
+
+/// A spell that only protects: player protections, keywords and pumps for
+/// one's own, redirection (Angel's Grace, Heroic Intervention, Deflecting Swat).
+fn protective_only(e: &Effect) -> bool {
+    only(e, &|x| match x {
+        Effect::PlayerRule { rule, .. } => matches!(
+            rule,
+            PlayerRuleKind::CantLose
+                | PlayerRuleKind::DamageCantReduceBelowOne
+                | PlayerRuleKind::OpponentsCantWin
+                | PlayerRuleKind::ProtectionFromEverything
+                | PlayerRuleKind::HexproofFrom(_)
+                | PlayerRuleKind::LifeCantChange
+        ),
+        Effect::GainKeyword { .. } | Effect::ChangeTargets(_) => true,
+        _ => false,
+    })
+}
+
+/// A spell or ability that only makes mana (Dark Ritual).
+fn mana_only(e: &Effect) -> bool {
+    only(e, &|x| matches!(x, Effect::AddMana { .. }))
+}
+
+/// Whether an opponent's spell or ability is on top of the stack.
+fn opponent_on_stack(view: &PlayerView<'_>) -> bool {
+    view.stack()
+        .last()
+        .is_some_and(|s| s.controller != view.me())
+}
+
+/// Whether mana made now could be spent: in response to something, or in
+/// the player's own turn outside the upkeep and draw steps (main phases,
+/// and combat: Najeela's extra combat costs WUBRG), or in an opponent's
+/// end step. Elsewhere, with an empty stack, it empties unused (CR 500.4).
+fn mana_usable(view: &PlayerView<'_>) -> bool {
+    let t = view.turn();
+    !view.stack().is_empty()
+        || (t.active == view.me() && !matches!(t.step, Step::Upkeep | Step::Draw))
+        || (t.active != view.me() && t.step == Step::End)
+}
+
+/// The folly of priority option `index` (action `a`), if it is one.
+pub fn action_folly(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    index: usize,
+    a: &Action,
+    depth: Depth,
+) -> Option<Folly> {
+    match *a {
+        Action::Cast(id) => {
+            let def = view.card(id)?;
+            let spell = def.spell()?;
+            if protective_only(&spell.effect) && !opponent_on_stack(view) {
+                return Some(Folly::OutOfWindow);
+            }
+            if mana_only(&spell.effect) && !mana_usable(view) {
+                return Some(Folly::WastedMana);
+            }
+            let instant_or_sorcery = def.is(CardType::Instant) || def.is(CardType::Sorcery);
+            if depth == Depth::DryRun && instant_or_sorcery && dry_run_is_noop(view, d, index) {
+                return Some(Folly::NoEffect);
+            }
+            None
+        }
+        Action::Activate { source, ability } => {
+            let Some(ir::Ability::Activated(x)) = view.object_ability(source, ability) else {
+                return None;
+            };
+            if mana_only(&x.effect) && !mana_usable(view) {
+                return Some(Folly::WastedMana);
+            }
+            if depth == Depth::DryRun && dry_run_is_noop(view, d, index) {
+                return Some(Folly::NoEffect);
+            }
+            None
+        }
+        Action::Pass | Action::PlayLand(_) | Action::ActivateMana { .. } => None,
+    }
+}
+
+/// Whether attacking with `creature` can do nothing: no power, and no
+/// "whenever … attacks" ability of the player's (Najeela's Warriors).
+fn pointless_attacker(view: &PlayerView<'_>, creature: ObjectId) -> bool {
+    let Some(o) = view.object(creature) else {
+        return false;
+    };
+    if o.power.unwrap_or(0) > 0 {
+        return false;
+    }
+    let me = o.controller;
+    let attack_trigger = |id: &ObjectId| {
+        view.object(*id).is_some_and(|p| p.controller == me)
+            && view.card(*id).is_some_and(|def| {
+                def.abilities.iter().any(|a| {
+                    matches!(a, ir::Ability::Triggered(t) if matches!(t.trigger, Trigger::Attacks(_)))
+                })
+            })
+    };
+    !view.battlefield().iter().any(attack_trigger)
+}
+
+/// The best score `score` gives a spell `view`'s player could cast in
+/// `g`'s pending priority decision (no folly; 0 when none).
+fn best_cast(g: &Game, me: PlayerId, score: &dyn Fn(&PlayerView<'_>, ObjectId) -> i64) -> i64 {
+    let Some(d) = g.pending() else { return 0 };
+    let DecisionKind::Priority { actions } = &d.kind else {
+        return 0;
+    };
+    if g.decider_for(d.player) != me {
+        return 0;
+    }
+    let view = g.view(me);
+    actions
+        .iter()
+        .enumerate()
+        .filter_map(|(i, a)| match a {
+            Action::Cast(id) if action_folly(&view, d, i, a, Depth::Text).is_none() => {
+                Some(score(&view, *id))
+            }
+            _ => None,
+        })
+        .max()
+        .unwrap_or(0)
+}
+
+/// Applies `first` on a determinized copy, then, if a choice of mana
+/// follows, each of its options: the best spell castable afterwards.
+fn best_after(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    first: u32,
+    score: &dyn Fn(&PlayerView<'_>, ObjectId) -> i64,
+) -> i64 {
+    let me = view.me();
+    let seed = u64::from(view.turn().number) << 32 ^ u64::from(first) ^ 0x3A4A;
+    let mut g = view.determinize(seed);
+    if g.pending().map(|p| p.id) != Some(d.id) || g.apply_option(first).is_err() {
+        return 0;
+    }
+    match g.pending().cloned() {
+        Some(p) if matches!(p.kind, DecisionKind::ChooseMana { .. }) => (0..p.option_count())
+            .filter_map(|o| {
+                let mut h = g.clone();
+                h.apply_option(u32::try_from(o).ok()?).ok()?;
+                Some(best_cast(&h, me, score))
+            })
+            .max()
+            .unwrap_or(0),
+        _ => best_cast(&g, me, score),
+    }
+}
+
+/// A mana ability payment plans can't use (a Signet's `{1},{T}`, a
+/// Treasure's sacrifice) whose mana would let the player cast a spell that
+/// scores better than anything castable now: (its option, that score).
+/// Abilities in `used` are skipped (a baseline makes such mana once per
+/// source a turn, or Food Chain with Eternal Scourge would loop forever).
+pub fn mana_unlock(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    actions: &[Action],
+    used: &[(ObjectId, u8)],
+    score: &dyn Fn(&PlayerView<'_>, ObjectId) -> i64,
+) -> Option<(usize, i64)> {
+    let now = actions
+        .iter()
+        .enumerate()
+        .filter_map(|(i, a)| match a {
+            Action::Cast(id) if action_folly(view, d, i, a, Depth::Text).is_none() => {
+                Some(score(view, *id))
+            }
+            _ => None,
+        })
+        .max()
+        .unwrap_or(0);
+    actions
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| match a {
+            Action::ActivateMana { source, ability } => {
+                !used.contains(&(*source, *ability))
+                    && view
+                        .card(*source)
+                        .and_then(|def| def.mana_abilities.get(usize::from(*ability)))
+                        .is_some_and(|m| !m.tap_only)
+            }
+            _ => false,
+        })
+        .filter_map(|(i, _)| {
+            let after = best_after(view, d, u32::try_from(i).ok()?, score);
+            (after > now).then_some((i, after))
+        })
+        .max_by_key(|(i, s)| (*s, std::cmp::Reverse(*i)))
+}
+
+/// For a choice of mana: the option after which the best spell is castable
+/// (ties to the first).
+pub fn best_mana_choice(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    score: &dyn Fn(&PlayerView<'_>, ObjectId) -> i64,
+) -> usize {
+    let me = view.me();
+    let mut best = (0usize, i64::MIN);
+    for o in 0..d.option_count() {
+        let seed = u64::from(view.turn().number) << 32 ^ o as u64 ^ 0x77A;
+        let mut g = view.determinize(seed);
+        if g.pending().map(|p| p.id) != Some(d.id) {
+            return 0;
+        }
+        let Ok(oi) = u32::try_from(o) else { continue };
+        if g.apply_option(oi).is_err() {
+            continue;
+        }
+        let s = best_cast(&g, me, score);
+        if s > best.1 {
+            best = (o, s);
+        }
+    }
+    best.0
+}
+
+/// Plays priority option `index` out on a determinized copy: its costs and
+/// choices (greedy), then everyone passes until it has resolved. True when
+/// resolving changed nothing ([`Game::effect_digest`]).
+fn dry_run_is_noop(view: &PlayerView<'_>, d: &PendingDecision, index: usize) -> bool {
+    let me = view.me();
+    let seed = u64::from(view.turn().number) << 32 ^ index as u64 ^ 0x5E45E;
+    let mut g = view.determinize(seed);
+    let depth = g.view(me).stack().len();
+    if g.pending().map(|p| p.id) != Some(d.id) {
+        return false;
+    }
+    let Ok(i) = u32::try_from(index) else {
+        return false;
+    };
+    if g.apply_option(i).is_err() {
+        return false;
+    }
+    let mut pilots: Vec<GreedyPolicy> = (0..g.player_count())
+        .map(|_| GreedyPolicy::default())
+        .collect();
+    for (p, pilot) in pilots.iter_mut().enumerate() {
+        pilot.begin_game(PlayerId(u8::try_from(p).unwrap_or(0)), seed);
+    }
+    // Costs and choices until the new object waits on the stack.
+    let Some(item) = drive(&mut g, &mut pilots, |g| {
+        let stack = g.view(me).stack();
+        (stack.len() > depth)
+            .then(|| stack.last().map(|s| s.object))
+            .flatten()
+    }) else {
+        return false;
+    };
+    let before = (g.effect_digest(item, true), g.effect_digest(item, false));
+    g.set_event_log(true);
+    let from = g.events().len();
+    // Everyone passes until it has resolved.
+    if drive_passing(&mut g, &mut pilots, depth).is_none() {
+        return false;
+    }
+    let after = (g.effect_digest(item, true), g.effect_digest(item, false));
+    if after.0 == before.0 {
+        return true;
+    }
+    if after.1 != before.1 {
+        return false;
+    }
+    // Only library order changed: a search that found nothing and shuffled
+    // did nothing; a tutor to the top, a dig or a scry did something.
+    let searches: Vec<u32> = g.events()[from.min(g.events().len())..]
+        .iter()
+        .filter_map(|e| match e {
+            kiln_engine::Event::Searched { found, .. } => Some(*found),
+            _ => None,
+        })
+        .collect();
+    !searches.is_empty() && searches.iter().all(|f| *f == 0)
+}
+
+/// Answers decisions with the pilots until `ready` says the state it waits
+/// for is reached at a priority decision. Bounded.
+fn drive(
+    g: &mut Game,
+    pilots: &mut [GreedyPolicy],
+    ready: impl Fn(&Game) -> Option<ObjectId>,
+) -> Option<ObjectId> {
+    for _ in 0..200 {
+        let d = g.pending()?.clone();
+        if matches!(d.kind, DecisionKind::Priority { .. })
+            && let Some(x) = ready(g)
+        {
+            return Some(x);
+        }
+        let who = g.decider_for(d.player);
+        let i = pilots[who.0 as usize].decide(&g.view(who), &d);
+        g.apply_option(i).ok()?;
+    }
+    None
+}
+
+/// Passes priority (other decisions: the pilots) until the stack is back to
+/// `depth` objects. Bounded.
+fn drive_passing(g: &mut Game, pilots: &mut [GreedyPolicy], depth: usize) -> Option<()> {
+    for _ in 0..400 {
+        if g.is_over() {
+            return Some(());
+        }
+        let me = g.pending()?.player;
+        if g.view(me).stack().len() <= depth {
+            return Some(());
+        }
+        let d = g.pending()?.clone();
+        let i = match &d.kind {
+            DecisionKind::Priority { actions } => actions
+                .iter()
+                .position(|a| matches!(a, Action::Pass))
+                .and_then(|i| u32::try_from(i).ok())
+                .unwrap_or(0),
+            _ => {
+                let who = g.decider_for(d.player);
+                pilots[who.0 as usize].decide(&g.view(who), &d)
+            }
+        };
+        g.apply_option(i).ok()?;
+    }
+    None
+}

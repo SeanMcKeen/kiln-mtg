@@ -8,10 +8,13 @@
 
 use kiln_engine::decision::{CardPurpose, OptionalKind};
 use kiln_engine::ir::{self, Effect, TargetKind};
-use kiln_engine::{Action, CardDef, DecisionKind, DefId, PendingDecision, PlayerView, Target};
+use kiln_engine::{
+    Action, DecisionKind, DefId, PaymentPlan, PendingDecision, PlayerView, Step, Target,
+};
 use kiln_types::{CardType, ObjectId, PlayerId};
 
 use crate::Policy;
+use crate::sense::{self, Depth, harmful};
 
 /// The greedy baseline policy. Deterministic: ties go to the lowest option index.
 ///
@@ -22,48 +25,36 @@ use crate::Policy;
 pub struct GreedyPolicy {
     turn: u32,
     activated: Vec<(ObjectId, u8)>,
-}
-
-/// Whether an effect hurts what it touches (damage, removal, countering…).
-fn harmful(e: &Effect) -> bool {
-    let mut bad = false;
-    e.walk(&mut |x| {
-        bad |= match x {
-            Effect::DealDamage { .. }
-            | Effect::Destroy(_)
-            | Effect::Exile { .. }
-            | Effect::Counter(_)
-            | Effect::Tap(_)
-            | Effect::Move { .. }
-            | Effect::Sacrifice { .. }
-            | Effect::Unless { .. } => true,
-            Effect::Discard { who, .. } | Effect::LoseLife { who, .. } => {
-                !matches!(who, ir::PlayerRef::You)
-            }
-            Effect::PutCounters { counter, .. } => *counter == ir::CounterKind::MinusOne,
-            Effect::Pump { power, .. } => match power {
-                ir::Quantity::Fixed(n) => *n < 0,
-                ir::Quantity::Expr(ir::QuantityExpr::Neg(_)) => true,
-                ir::Quantity::Expr(_) => false,
-            },
-            _ => false,
-        };
-    });
-    bad
-}
-
-/// The effect of a spell, or of activated ability `ability` of a definition.
-fn effect_of(def: &CardDef, ability: Option<u8>) -> Option<&Effect> {
-    match ability {
-        Some(i) => match def.abilities.get(usize::from(i))? {
-            ir::Ability::Activated(x) => Some(&x.effect),
-            _ => None,
-        },
-        None => def.spell().map(|s| &s.effect),
-    }
+    /// How hard [`sense`] looks before it scores options: `Text` in search's
+    /// playouts (cheap), `DryRun` when it pilots a seat in the real game.
+    depth: Depth,
+    /// Folly verdicts this turn, by step and action: a dry run per action
+    /// and step, not per priority stop.
+    verdicts: Vec<(Step, Action, bool)>,
+    /// Positions (by [`Self::mana_key`]) this turn where no mana source
+    /// unlocked a better spell: nothing will until the hand, the pool or the
+    /// untapped permanents change.
+    no_unlock: Vec<u64>,
 }
 
 impl GreedyPolicy {
+    /// Greedy for a seat in the real game: dry runs drop abilities and
+    /// spells that would do nothing ([`sense`]).
+    pub fn piloting() -> Self {
+        Self {
+            depth: Depth::DryRun,
+            ..Self::default()
+        }
+    }
+
+    /// Greedy that ignores [`sense`] (M9's baseline, for comparisons).
+    pub fn without_sense() -> Self {
+        Self {
+            depth: Depth::Off,
+            ..Self::default()
+        }
+    }
+
     fn lands_in_play(view: &PlayerView<'_>) -> usize {
         view.battlefield()
             .iter()
@@ -118,7 +109,7 @@ impl GreedyPolicy {
         })
     }
 
-    fn cast_score(view: &PlayerView<'_>, id: ObjectId) -> i64 {
+    pub(crate) fn cast_score(view: &PlayerView<'_>, id: ObjectId) -> i64 {
         let Some(d) = view.card(id) else { return 0 };
         let stack = view.stack();
         if let Some(spell) = d.spell() {
@@ -169,21 +160,108 @@ impl GreedyPolicy {
         50
     }
 
-    fn priority(view: &PlayerView<'_>, actions: &[Action], activated: &[(ObjectId, u8)]) -> usize {
-        let mut best = (0, 0i64);
-        for (i, a) in actions.iter().enumerate() {
-            let score = match *a {
-                Action::PlayLand(_) => 1000,
-                Action::Cast(id) => Self::cast_score(view, id),
-                Action::Activate { source, ability } if activated.contains(&(source, ability)) => 0,
-                Action::Activate { source, ability } => Self::activate_score(view, source, ability),
-                Action::Pass | Action::ActivateMana { .. } => 0,
+    /// The best-scoring action that isn't a folly ([`sense::action_folly`],
+    /// checked best first so dry runs happen only for contenders, and once
+    /// per action and step); option 0 (pass) when nothing scores.
+    fn priority(
+        &mut self,
+        view: &PlayerView<'_>,
+        d: &PendingDecision,
+        actions: &[Action],
+    ) -> usize {
+        let (activated, depth) = (&self.activated, self.depth);
+        let mut scored: Vec<(i64, usize)> = actions
+            .iter()
+            .enumerate()
+            .map(|(i, a)| {
+                let score = match *a {
+                    Action::PlayLand(_) => 1000,
+                    Action::Cast(id) => Self::cast_score(view, id),
+                    Action::Activate { source, ability }
+                        if activated.contains(&(source, ability)) =>
+                    {
+                        0
+                    }
+                    Action::Activate { source, ability } => {
+                        Self::activate_score(view, source, ability)
+                    }
+                    Action::Pass | Action::ActivateMana { .. } => 0,
+                };
+                (score, i)
+            })
+            .filter(|(score, _)| *score > 0)
+            .collect();
+        // Highest score first; ties to the lowest index.
+        scored.sort_by_key(|(score, i)| (std::cmp::Reverse(*score), *i));
+        let step = view.turn().step;
+        for (_, i) in scored {
+            let a = actions[i];
+            let folly = match self.verdicts.iter().find(|(s, x, _)| *s == step && *x == a) {
+                Some((_, _, f)) => *f,
+                None => {
+                    let f = sense::policy_action_folly(view, d, i, &a, depth).is_some();
+                    self.verdicts.push((step, a, f));
+                    f
+                }
             };
-            if score > best.1 {
-                best = (i, score);
+            if !folly {
+                return i;
             }
         }
-        best.0
+        0
+    }
+
+    /// Whether looking for mana that unlocks a spell could pay off: the
+    /// player's own main phase with an empty stack, a mana source plans
+    /// can't use, and a spell in hand that isn't castable now but costs no
+    /// more than all the mana the player could make.
+    fn worth_mana_lookahead(view: &PlayerView<'_>, actions: &[Action]) -> bool {
+        let manual_source = actions.iter().any(|a| match a {
+            Action::ActivateMana { source, ability } => view
+                .card(*source)
+                .and_then(|def| def.mana_abilities.get(usize::from(*ability)))
+                .is_some_and(|m| !m.tap_only),
+            _ => false,
+        });
+        manual_source && Self::could_use_more_mana(view, actions)
+    }
+
+    /// The player's own main phase with an empty stack, and a nonland card
+    /// in hand that isn't castable now (not among `actions`) but costs no
+    /// more than all the mana the player could make.
+    fn could_use_more_mana(view: &PlayerView<'_>, actions: &[Action]) -> bool {
+        let me = view.me();
+        let t = view.turn();
+        if t.active != me
+            || !matches!(t.step, Step::PrecombatMain | Step::PostcombatMain)
+            || !view.stack().is_empty()
+        {
+            return false;
+        }
+        let potential: u32 = view.player(me).mana_pool.iter().sum::<u32>()
+            + view
+                .battlefield()
+                .iter()
+                .filter(|id| {
+                    view.object(**id)
+                        .is_some_and(|o| o.controller == me && !o.tapped)
+                })
+                .filter_map(|id| view.card(*id))
+                .map(|def| {
+                    def.mana_abilities
+                        .iter()
+                        .flat_map(|m| m.bags.iter())
+                        .map(|b| b.iter().map(|n| u32::from(*n)).sum::<u32>())
+                        .max()
+                        .unwrap_or(0)
+                })
+                .sum::<u32>();
+        view.hand().iter().any(|id| {
+            !actions.contains(&Action::Cast(*id))
+                && view
+                    .card(*id)
+                    .is_some_and(|def| !def.is(CardType::Land) && def.mana_value() <= potential)
+        })
     }
 
     fn target_score(view: &PlayerView<'_>, t: Option<Target>, bad: bool) -> i64 {
@@ -229,10 +307,9 @@ impl GreedyPolicy {
     }
 
     fn choose_target(view: &PlayerView<'_>, spell: ObjectId, targets: &[Option<Target>]) -> usize {
-        let entry = view.stack().into_iter().rev().find(|s| s.object == spell);
-        let bad = entry
-            .and_then(|s| effect_of(view.definition(s.def), s.ability).map(harmful))
-            .unwrap_or(true);
+        // Harmful and neutral effects (looking at a hand, tapping) go to
+        // opponents, helpful ones to oneself.
+        let bad = sense::aimed(view, spell) != sense::Aim::Help;
         argmax(targets.iter().map(|t| Self::target_score(view, *t, bad)))
     }
 
@@ -375,6 +452,88 @@ impl GreedyPolicy {
         }))
     }
 
+    /// The payment plan to use: mana already floating first (it empties at
+    /// the end of the step, CR 500.4), then the one that taps the least
+    /// flexible sources, makes no mana it won't spend, and leaves creatures
+    /// untapped. Never manual payment (the last option).
+    fn pay(view: &PlayerView<'_>, plans: &[PaymentPlan]) -> usize {
+        argmax(plans.iter().map(|p| {
+            let made: u32 = p
+                .activations
+                .iter()
+                .map(|(_, _, b)| b.iter().map(|x| u32::from(*x)).sum::<u32>())
+                .sum();
+            let spent: u32 = p.spend.iter().sum();
+            let from_made = made.min(spent);
+            let from_pool = i64::from(spent - from_made);
+            let leftover = i64::from(made - from_made);
+            let flex: i64 = p
+                .activations
+                .iter()
+                .map(|(src, _, _)| Self::flexibility(view, *src))
+                .sum();
+            let creatures = p
+                .activations
+                .iter()
+                .filter(|(src, _, _)| view.card(*src).is_some_and(|d| d.is(CardType::Creature)))
+                .count();
+            1000 * from_pool
+                - 100 * leftover
+                - 10 * flex
+                - 30 * i64::try_from(creatures).unwrap_or(0)
+        }))
+    }
+
+    /// How many kinds of mana a source can make (keep the flexible ones).
+    fn flexibility(view: &PlayerView<'_>, source: ObjectId) -> i64 {
+        let Some(def) = view.card(source) else {
+            return 0;
+        };
+        let mut kinds = [false; 6];
+        for m in &def.mana_abilities {
+            for bag in &m.bags {
+                for (k, n) in bag.iter().enumerate() {
+                    kinds[k] |= *n > 0;
+                }
+            }
+        }
+        i64::try_from(kinds.iter().filter(|k| **k).count()).unwrap_or(0)
+    }
+
+    /// What decides whether making mana could unlock a spell: the step, the
+    /// hand, the pool and the player's untapped permanents.
+    fn mana_key(view: &PlayerView<'_>) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let me = view.me();
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        view.turn().step.hash(&mut h);
+        view.hand().hash(&mut h);
+        view.player(me).mana_pool.hash(&mut h);
+        for id in view.battlefield() {
+            if view
+                .object(*id)
+                .is_some_and(|o| o.controller == me && !o.tapped)
+            {
+                id.hash(&mut h);
+            }
+        }
+        h.finish()
+    }
+
+    /// Tap or untap the target of the resolving ability: option 1 (untap)
+    /// for one's own permanent, 0 (tap) for an opponent's.
+    fn tap_or_untap(view: &PlayerView<'_>) -> usize {
+        let target = view.stack().last().and_then(|s| s.targets.first().copied());
+        match target {
+            Some(Target::Object(id))
+                if view.object(id).is_some_and(|o| o.controller != view.me()) =>
+            {
+                0
+            }
+            _ => 1,
+        }
+    }
+
     fn mulligan(view: &PlayerView<'_>, taken: u32) -> usize {
         let lands = Self::lands_in_hand(view);
         usize::from(taken < 2 && !(2..=5).contains(&lands))
@@ -410,6 +569,8 @@ impl Policy for GreedyPolicy {
     fn begin_game(&mut self, _seat: PlayerId, _seed: u64) {
         self.turn = 0;
         self.activated.clear();
+        self.verdicts.clear();
+        self.no_unlock.clear();
     }
 
     fn decide(&mut self, view: &PlayerView<'_>, d: &PendingDecision) -> u32 {
@@ -423,8 +584,33 @@ impl Policy for GreedyPolicy {
                 if turn != self.turn {
                     self.turn = turn;
                     self.activated.clear();
+                    self.verdicts.clear();
+                    self.no_unlock.clear();
                 }
-                let i = Self::priority(view, actions, &self.activated);
+                let mut i = self.priority(view, d, actions);
+                // Piloting: a mana source plans can't use (a Signet) may
+                // unlock a better spell; then make that mana first.
+                if self.depth == Depth::DryRun && Self::worth_mana_lookahead(view, actions) {
+                    let key = Self::mana_key(view);
+                    if !self.no_unlock.contains(&key) {
+                        let now = match actions.get(i) {
+                            Some(Action::Cast(id)) => Self::cast_score(view, *id),
+                            _ => 0,
+                        };
+                        let found = sense::mana_unlock(view, d, actions, &self.activated, &|v, id| {
+                            Self::cast_score(v, id)
+                        });
+                        match found {
+                            Some(m) if m.1 > now => {
+                                i = m.0;
+                                if let Some(Action::ActivateMana { source, ability }) = actions.get(i) {
+                                    self.activated.push((*source, *ability));
+                                }
+                            }
+                            _ => self.no_unlock.push(key),
+                        }
+                    }
+                }
                 if let Some(Action::Activate { source, ability }) = actions.get(i) {
                     self.activated.push((*source, *ability));
                 }
@@ -454,8 +640,8 @@ impl Policy for GreedyPolicy {
                 | OptionalKind::Kicker => 1,
                 // Repeating is a gamble; the baseline stops.
                 OptionalKind::Repeat => 0,
-                // Untapping is the usual reason to play Pestermite.
-                OptionalKind::TapOrUntap => 1,
+                // Pestermite: untap one's own, tap an opponent's.
+                OptionalKind::TapOrUntap => Self::tap_or_untap(view),
             },
             // Keep the commander available (CR 903.9).
             DecisionKind::CommanderZone { .. } => 1,
@@ -464,9 +650,15 @@ impl Policy for GreedyPolicy {
             DecisionKind::ChooseMode { modes, .. } => {
                 modes.iter().position(Option::is_some).unwrap_or(0)
             }
-            // Payment plan 0, the first legal option elsewhere.
-            DecisionKind::PayMana { .. }
-            | DecisionKind::ManaStep { .. }
+            DecisionKind::PayMana { plans, .. } => Self::pay(view, plans),
+            // The mana that unlocks the best spell (piloting); else the first.
+            DecisionKind::ChooseMana { .. }
+                if self.depth == Depth::DryRun && Self::could_use_more_mana(view, &[]) =>
+            {
+                sense::best_mana_choice(view, d, &|v, id| Self::cast_score(v, id))
+            }
+            // The first legal option.
+            DecisionKind::ManaStep { .. }
             | DecisionKind::AssignDamage { .. }
             | DecisionKind::LegendRule { .. }
             | DecisionKind::ChooseMana { .. }

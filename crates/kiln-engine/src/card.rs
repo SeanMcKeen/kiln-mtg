@@ -235,9 +235,19 @@ pub struct ManaAbility {
     pub ability: u8,
     /// Every distinct outcome of one activation, in WUBRG order.
     pub bags: SmallVec<[ManaBag; 1]>,
-    /// The cost is exactly {T} and the effect needs no choices besides the
-    /// mana, so automatic payment plans and payability checks may use it (B-D8).
+    /// The cost is {T} (and perhaps life, [`ManaAbility::life`]) and the
+    /// effect needs no choices besides the mana, so automatic payment plans
+    /// and payability checks may use it (B-D8).
     pub tap_only: bool,
+    /// Life paid as part of the cost (Mana Confluence: "{T}, Pay 1 life");
+    /// plans pay it, and use the source only while the player can (CR 119.4).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub life: u32,
+    /// Damage or life loss it deals its controller as it resolves (painlands,
+    /// City of Brass): not a cost, but it comes out of the life that costs
+    /// like `life` need.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub pain: u32,
     /// The output depends on the game (the commander's color identity), so
     /// `bags` is a placeholder and the game computes it when asked.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -451,15 +461,26 @@ impl CardDef {
                 }
                 Ability::Activated(x) if is_mana_ability(x) => {
                     let bags = expand_bags(&ability_mana_output(&x.effect).map_err(unsupported)?);
+                    // {T}, or {T} and a fixed amount of life.
+                    let life = match x.cost.as_slice() {
+                        [CostPart::Tap] => Some(0),
+                        [CostPart::Tap, CostPart::PayLife(ir::Quantity::Fixed(n))]
+                        | [CostPart::PayLife(ir::Quantity::Fixed(n)), CostPart::Tap] => {
+                            u32::try_from(*n).ok()
+                        }
+                        _ => None,
+                    };
                     mana_abilities.push(ManaAbility {
                         ability: u8::try_from(i)
                             .map_err(|_| unsupported("more than 255 abilities".into()))?,
                         bags,
                         // Restricted mana (CR 106.6) isn't offered by payment plans:
                         // plans don't know what it may pay for.
-                        tap_only: x.cost == [CostPart::Tap]
+                        tap_only: life.is_some()
                             && choice_free(&x.effect)
                             && !restricted_mana(&x.effect),
+                        life: life.unwrap_or(0),
+                        pain: self_pain(&x.effect),
                         dynamic: dynamic_mana(&x.effect),
                     });
                 }
@@ -1763,6 +1784,28 @@ fn tl(s: &str) -> TypeLine {
         Ok(t) => t,
         Err(never) => match never {},
     }
+}
+
+/// Fixed damage or life loss an effect deals its controller.
+fn self_pain(e: &ir::Effect) -> u32 {
+    let mut pain = 0u32;
+    e.walk(&mut |x| match x {
+        ir::Effect::DealDamage {
+            to: ir::Recipient::Player(ir::PlayerRef::You),
+            amount: ir::Quantity::Fixed(n),
+        }
+        | ir::Effect::LoseLife {
+            who: ir::PlayerRef::You,
+            amount: ir::Quantity::Fixed(n),
+        } => pain = pain.saturating_add(u32::try_from(*n).unwrap_or(0)),
+        _ => {}
+    });
+    pain
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 #[cfg(test)]

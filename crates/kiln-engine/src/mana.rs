@@ -278,11 +278,15 @@ pub fn enumerate_plans(req: &CostReq, pool: &ManaPool, sources: &[Source]) -> Ve
     let mut demand: Vec<Option<ManaType>> = req.specific_units().into_iter().map(Some).collect();
     demand.extend(std::iter::repeat_n(None, req.generic as usize));
 
+    // More pool mana than the demand never helps, and a pool a loop
+    // shortcut filled stays clear of overflow (R17).
+    let cap = u32::try_from(demand.len()).unwrap_or(u32::MAX);
+    let pool_capped = pool.0.map(|n| n.min(cap));
     let mut st = Search {
         classes: &classes,
         demand: &demand,
-        initial: pool.0,
-        pool_left: pool.0,
+        initial: pool_capped,
+        pool_left: pool_capped,
         group_left: groups.iter().map(Vec::len).collect(),
         usage: vec![0; classes.len()],
         found: BTreeSet::new(),
@@ -315,7 +319,7 @@ pub fn enumerate_plans(req: &CostReq, pool: &ManaPool, sources: &[Source]) -> Ve
             }
             for t in ManaType::ALL {
                 let i = t.index();
-                plan.spend[i] = (pool.0[i] + produced[i]).saturating_sub(final_pool[i]);
+                plan.spend[i] = (pool_capped[i] + produced[i]).saturating_sub(final_pool[i]);
             }
             plan
         })
@@ -412,6 +416,30 @@ impl Game {
     /// excluding `except` (a permanent whose {T} is part of the cost being paid).
     pub(crate) fn mana_sources(&self, p: PlayerId, except: Option<ObjectId>) -> Vec<Source> {
         let mut out = Vec::new();
+        // CR 119.4: life costs come out of one life total, so sources that
+        // cost life (Mana Confluence) count only while it covers all of them.
+        // Damage from other sources (painlands) comes out of it first.
+        let mut life_left =
+            if self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange) {
+                0
+            } else {
+                let pain: i64 = self
+                    .battlefield
+                    .iter()
+                    .filter(|id| {
+                        self.obj(**id)
+                            .is_some_and(|o| o.controller == p && !o.tapped && Some(**id) != except)
+                    })
+                    .map(|id| {
+                        self.mana_abilities_of(*id)
+                            .iter()
+                            .map(|(_, m)| i64::from(m.pain))
+                            .max()
+                            .unwrap_or(0)
+                    })
+                    .sum();
+                self.player(p).life - pain
+            };
         for &id in &self.battlefield {
             if Some(id) == except {
                 continue;
@@ -429,6 +457,8 @@ impl Game {
                 .iter()
                 .enumerate()
                 .filter(|(_, (_, m))| m.tap_only)
+                // CR 119.4: life can be paid only up to the life total.
+                .filter(|(_, (_, m))| m.life == 0 || i64::from(m.life) <= life_left)
                 .filter(|(_, (r, _))| self.activation_condition_holds(*r, id, p))
                 .filter_map(|(i, (r, m))| {
                     Some((u8::try_from(i).ok()?, self.mana_ability_bags(*r, m, id, p)))
@@ -440,6 +470,12 @@ impl Game {
             if abilities.is_empty() {
                 continue;
             }
+            // Its life is spoken for (the most any of its abilities costs).
+            life_left -= abilities
+                .iter()
+                .filter_map(|(i, _)| mana.get(usize::from(*i)).map(|(_, m)| i64::from(m.life)))
+                .max()
+                .unwrap_or(0);
             let in_combat = self
                 .combat
                 .as_ref()
@@ -763,7 +799,7 @@ impl Game {
         let mut pool = self.player(p).pool;
         for r in self.restricted.iter().filter(|r| r.player == p) {
             if !self.restriction_allows(r, spell) {
-                pool.0[r.mana.index()] = pool.0[r.mana.index()].saturating_sub(1);
+                pool.0[r.mana.index()] = pool.0[r.mana.index()].saturating_sub(r.amount);
             }
         }
         pool
@@ -787,14 +823,21 @@ impl Game {
         while left > 0 && i < self.restricted.len() {
             let r = &self.restricted[i];
             if r.player == p && r.mana == t && self.restriction_allows(r, spell) {
-                let r = self.restricted.remove(i);
-                if r.uncounterable
+                let take = r.amount.min(left);
+                let rider = r.uncounterable;
+                left -= take;
+                self.restricted[i].amount -= take;
+                if self.restricted[i].amount == 0 {
+                    self.restricted.remove(i);
+                } else {
+                    i += 1;
+                }
+                if rider
                     && let Some(s) = spell
                     && !self.uncounterable.contains(&s)
                 {
                     self.uncounterable.push(s);
                 }
-                left -= 1;
             } else {
                 i += 1;
             }

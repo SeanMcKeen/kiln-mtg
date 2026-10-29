@@ -174,7 +174,7 @@ impl LiveGame {
             decks,
             me: seat(me),
             policies,
-            fallback: GreedyPolicy::default(),
+            fallback: GreedyPolicy::piloting(),
             ask,
             recorder: Recorder::new(),
             shown: 0,
@@ -305,8 +305,11 @@ impl LiveGame {
         }
     }
 
-    /// The option a standing rule picks for `d`, if any. Never while an
-    /// opponent's spell or ability is on the stack: that's a response window.
+    /// The option a standing rule picks for `d`, if any. Rules answer
+    /// routine choices only, so the caller is still asked: while an
+    /// opponent's spell or ability is on the stack (a response window), in
+    /// their own main phase with an empty stack (sorcery-speed plays), with
+    /// mana floating, and for choices an opponent's object triggered.
     fn rule_answer(&mut self, d: &kiln_engine::PendingDecision) -> Option<(u32, String)> {
         if self.rules.is_empty() {
             return None;
@@ -315,13 +318,24 @@ impl LiveGame {
             self.rules.clear();
             return None;
         }
-        let opponent_on_stack = self
-            .game
-            .view(self.me)
-            .stack()
-            .last()
-            .is_some_and(|s| s.controller != self.me);
-        if matches!(d.kind, DecisionKind::Priority { .. }) && opponent_on_stack {
+        let view = self.game.view(self.me);
+        let stack = view.stack();
+        let top = stack.last();
+        if matches!(d.kind, DecisionKind::Priority { .. }) {
+            let t = view.turn();
+            let opponent_on_stack = top.is_some_and(|s| s.controller != self.me);
+            let my_main = stack.is_empty()
+                && t.active == self.me
+                && matches!(t.step, Step::PrecombatMain | Step::PostcombatMain);
+            let floating = self.game.player_state(self.me).pool.total() > 0;
+            if opponent_on_stack || my_main || floating {
+                return None;
+            }
+        } else if top
+            .and_then(|s| s.cause)
+            .and_then(|c| view.object(c))
+            .is_some_and(|o| o.controller != self.me)
+        {
             return None;
         }
         let labels: Vec<String> = (0..d.option_count())
@@ -478,11 +492,23 @@ pub fn view_payload(
         let options: Vec<Value> = (0..d.option_count())
             .map(|i| json!({ "index": i, "label": view.option_label(i).unwrap_or_default() }))
             .collect();
-        json!({
+        let mut v = json!({
             "kind": decision_kind_name(&d.kind),
             "cr": d.cr.to_string(),
             "options": options,
-        })
+        });
+        // What a choice made while something resolves is about: "Yes" to
+        // Najeela's trigger means something else when an opponent's Warrior
+        // attacked.
+        if !matches!(d.kind, kiln_engine::DecisionKind::Priority { .. })
+            && let Some(top) = view.stack().last()
+        {
+            v["resolving"] = json!(format!("{} ({})", top.name, top.controller));
+            if let Some(o) = top.cause.and_then(|c| view.object(c)) {
+                v["because_of"] = json!(format!("{} ({})", o.name, o.controller));
+            }
+        }
+        v
     });
     let mut players = Vec::new();
     for p in 0..view.player_count() {
@@ -553,7 +579,7 @@ pub fn view_payload(
         .collect();
     let total = view.event_count();
     let recent: Vec<String> = view
-        .events_since(since.max(total.saturating_sub(40)))
+        .events_since(since.max(total.saturating_sub(100)))
         .iter()
         .filter(|e| {
             !e.text.contains(" adds ")

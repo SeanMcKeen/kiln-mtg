@@ -191,6 +191,19 @@ pub struct SearchBudget {
     /// the machine (ADR-0005), and the report warns.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ms: Option<u64>,
+    /// Skip follies (self-harm, abilities that would do nothing, protection
+    /// with nothing to protect against…). `false`: M9's search, for comparisons.
+    #[serde(default = "default_true", skip_serializing_if = "is_true")]
+    pub sense: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_true(b: &bool) -> bool {
+    *b
 }
 
 fn default_iterations() -> u32 {
@@ -207,6 +220,7 @@ impl Default for SearchBudget {
             iterations: default_iterations(),
             rollout_depth: default_rollout_depth(),
             ms: None,
+            sense: true,
         }
     }
 }

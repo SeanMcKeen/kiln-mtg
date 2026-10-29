@@ -25,6 +25,8 @@ use std::hash::{Hash, Hasher};
 
 use kiln_cards::ir::CounterKind;
 use kiln_types::{ObjectId, PlayerId};
+
+use crate::state::RestrictedKey;
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 
@@ -51,6 +53,9 @@ pub(crate) struct Monotonic {
     life: SmallVec<[i64; 8]>,
     poison: SmallVec<[u32; 8]>,
     counters: Vec<(ObjectId, CounterKind, u32)>,
+    /// Restricted mana (CR 106.6) by record: the part of the pool a
+    /// shortcut must keep restricted (Food Chain's creature-only mana).
+    restricted: Vec<(RestrictedKey, u32)>,
 }
 
 /// One iteration's change in the monotonic quantities.
@@ -60,6 +65,7 @@ pub(crate) struct LoopDelta {
     life: SmallVec<[i64; 8]>,
     poison: SmallVec<[i64; 8]>,
     counters: Vec<(ObjectId, CounterKind, i64)>,
+    restricted: Vec<(RestrictedKey, i64)>,
 }
 
 impl LoopDelta {
@@ -68,6 +74,7 @@ impl LoopDelta {
             && self.life.iter().all(|d| *d == 0)
             && self.poison.iter().all(|d| *d == 0)
             && self.counters.iter().all(|(_, _, d)| *d == 0)
+            && self.restricted.iter().all(|(_, d)| *d == 0)
     }
 }
 
@@ -201,6 +208,11 @@ impl Game {
             life: self.players.iter().map(|p| p.life).collect(),
             poison: self.players.iter().map(|p| p.poison).collect(),
             counters: self.counters.clone(),
+            restricted: self
+                .restricted
+                .iter()
+                .map(|r| (r.key(), r.amount))
+                .collect(),
         }
     }
 
@@ -287,13 +299,13 @@ impl Game {
                 if per < 0 {
                     // Restricted mana (CR 106.6) isn't what the loop spends:
                     // its units stay in the pool.
-                    let restricted = self
+                    let restricted: i64 = self
                         .restricted
                         .iter()
                         .filter(|r| usize::from(r.player.0) == p && r.mana.index() == t)
-                        .count();
-                    let have =
-                        i64::from(now.pools[p][t]) - i64::try_from(restricted).unwrap_or(i64::MAX);
+                        .map(|r| i64::from(r.amount))
+                        .sum();
+                    let have = i64::from(now.pools[p][t]) - restricted;
                     max = max.min(cap(have, -per));
                 }
             }
@@ -311,6 +323,17 @@ impl Game {
                 return (0, false);
             }
             if per < 0 {
+                max = max.min(cap(have, -per));
+            }
+        }
+        // A loop that spends restricted mana runs while it lasts.
+        for (key, per) in &d.restricted {
+            if *per < 0 {
+                let have = now
+                    .restricted
+                    .iter()
+                    .find(|(k, _)| k == key)
+                    .map_or(0, |(_, n)| i64::from(*n));
                 max = max.min(cap(have, -per));
             }
         }
@@ -443,6 +466,30 @@ impl Game {
                 self.remove_counters(id, kind, amount);
             }
         }
+        // Mana a loop makes restricted stays restricted (CR 106.6).
+        for &(key, per) in &d.restricted {
+            let now = self
+                .restricted
+                .iter()
+                .find(|r| r.key() == key)
+                .map_or(0, |r| i64::from(r.amount));
+            let next =
+                u32::try_from(now.saturating_add(per.saturating_mul(n)).max(0)).unwrap_or(u32::MAX);
+            match self.restricted.iter().position(|r| r.key() == key) {
+                Some(i) if next == 0 => {
+                    self.restricted.remove(i);
+                }
+                Some(i) => self.restricted[i].amount = next,
+                None if next > 0 => self.restricted.push(crate::state::RestrictedMana {
+                    player: key.0,
+                    mana: key.1,
+                    ability: key.2,
+                    uncounterable: key.3,
+                    amount: next,
+                }),
+                None => {}
+            }
+        }
         // Life, poison or toughness may have changed: check SBAs before priority.
         self.tasks.push(Task::Sba(crate::sba::SbaTask::default()));
     }
@@ -490,10 +537,28 @@ fn delta(a: &Monotonic, b: &Monotonic) -> LoopDelta {
         .map(|(id, kind)| (id, kind, count(b, id, kind) - count(a, id, kind)))
         .filter(|(_, _, d)| *d != 0)
         .collect();
+    let amount = |m: &Monotonic, key: &RestrictedKey| {
+        m.restricted
+            .iter()
+            .find(|(k, _)| k == key)
+            .map_or(0, |(_, n)| i64::from(*n))
+    };
+    let mut keys: Vec<RestrictedKey> = Vec::new();
+    for (k, _) in b.restricted.iter().chain(&a.restricted) {
+        if !keys.contains(k) {
+            keys.push(*k);
+        }
+    }
+    let restricted = keys
+        .into_iter()
+        .map(|k| (k, amount(b, &k) - amount(a, &k)))
+        .filter(|(_, d)| *d != 0)
+        .collect();
     LoopDelta {
         pools,
         life,
         poison,
         counters,
+        restricted,
     }
 }

@@ -3514,13 +3514,20 @@ impl Game {
         }
         if let Some(uncounterable) = restricted {
             for t in ManaType::ALL {
-                for _ in 0..bag[t.index()] {
-                    self.restricted.push(crate::state::RestrictedMana {
+                let n = u32::from(bag[t.index()]);
+                if n == 0 {
+                    continue;
+                }
+                let key = (who, t, ctx.ability, uncounterable);
+                match self.restricted.iter_mut().find(|r| r.key() == key) {
+                    Some(r) => r.amount = r.amount.saturating_add(n),
+                    None => self.restricted.push(crate::state::RestrictedMana {
                         player: who,
                         mana: t,
                         ability: ctx.ability,
                         uncounterable,
-                    });
+                        amount: n,
+                    }),
                 }
             }
         }

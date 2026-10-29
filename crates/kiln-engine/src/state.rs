@@ -145,8 +145,9 @@ impl Arena {
 pub struct ManaPool(pub [u32; 6]);
 
 impl ManaPool {
+    /// Saturating (R17: loop shortcuts can leave a pool near the limit).
     pub fn add(&mut self, t: ManaType, n: u32) {
-        self.0[t.index()] += n;
+        self.0[t.index()] = self.0[t.index()].saturating_add(n);
     }
 
     pub fn get(&self, t: ManaType) -> u32 {
@@ -154,7 +155,7 @@ impl ManaPool {
     }
 
     pub fn total(&self) -> u32 {
-        self.0.iter().sum()
+        self.0.iter().fold(0u32, |a, n| a.saturating_add(*n))
     }
 
     pub fn is_empty(&self) -> bool {
@@ -167,8 +168,9 @@ impl ManaPool {
 }
 
 /// Mana in a pool that can be spent only on some spells (CR 106.6). The
-/// units are also counted in the player's [`ManaPool`]; this records which
-/// of them carry the restriction.
+/// units are also counted in the player's [`ManaPool`]; this records how
+/// many of them carry the restriction. One record per player, type, source
+/// and rider: a loop can make a lot of it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct RestrictedMana {
     pub player: PlayerId,
@@ -177,7 +179,24 @@ pub(crate) struct RestrictedMana {
     pub ability: crate::effects::AbilityRef,
     /// "... and that spell can't be countered".
     pub uncounterable: bool,
+    /// Units of it in the pool.
+    pub amount: u32,
 }
+
+impl RestrictedMana {
+    /// What identifies a record (all but the amount).
+    pub fn key(&self) -> RestrictedKey {
+        (self.player, self.mana, self.ability, self.uncounterable)
+    }
+}
+
+/// [`RestrictedMana`]'s identity: player, type, source, "can't be countered".
+pub(crate) type RestrictedKey = (
+    PlayerId,
+    crate::card::ManaType,
+    crate::effects::AbilityRef,
+    bool,
+);
 
 /// A spell cast this turn (CR 601.2i): who, what, the spell object and its
 /// colors as it was cast. Storm, Kraum, Mindbreak Trap and Veil of Summer read these.
