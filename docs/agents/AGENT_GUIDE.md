@@ -2,7 +2,7 @@
 type: guide
 status: active
 tags: [agents, guide, mcp, simulation]
-updated: 2026-10-27
+updated: 2026-10-29
 ---
 
 # Kiln Agent Guide
@@ -116,7 +116,20 @@ Add `commands` to keep going like a judge: `why-not Cast <card>` explains with C
 
 ## Playing a seat yourself
 
-With `kiln mcp serve --live`, `kiln_live_start` deals a pod game with you on one deck; each reply is your decision (its CR rule and options), the board as you see it, what happened, and the Oracle text of the cards involved. Answer with `kiln_live_decide` (an option and a one-line rationale), or `option: auto` to let the deck's spec policy play on. `kiln_live_view why_not=["Cast X"]` explains missing options. A game in a new session resumes with `moves`. Finished games save an annotated replay. For many games without you in the loop, `{ kind: llm }` asks Claude through the API (paid; needs `ANTHROPIC_API_KEY`).
+With `kiln mcp serve --live`, `kiln_live_start` deals a pod game with you on one deck; each reply is your decision (its CR rule and options), the board as you see it, what happened, and the Oracle text of cards you haven't seen yet this game (compact payloads; `compact: false` for full ones). Answer with `kiln_live_decide` (an option and a one-line rationale), or `option: auto` to let the deck's spec policy play on. `kiln_live_view why_not=["Cast X"]` explains missing options; `detailed=true` shows everything, card text included. A game in a new session resumes with `moves`. Finished games save an annotated replay. For many games without you in the loop, `{ kind: llm }` asks Claude through the API (paid; needs `ANTHROPIC_API_KEY`).
+
+Every question is a round trip, so play fast:
+- Start with `ask: lean`: priority stops that rarely matter (empty stack, no ability to use, outside your main phases, your attack step and opponents' end steps) pass for you.
+- Set **standing rules** with any answer: `rules: ["Yes", "* attacks P3"], until: step` answers the rest of a combat (token triggers, attack declarations) without asking; `rules: ["Pass"], until: my_turn` skips to your next turn when you hold nothing to cast. Rules never pass while an opponent's spell or ability is on the stack, so you still get to respond. `rules: []` clears them.
+- Keep rationales to one line, and don't call `kiln_live_view` unless an option you expect is missing.
+- Games are independent and deterministic: several sessions can play different `game` indices at once.
+
+## Deck tuning: bulk sweeps, then a final pass
+
+Use bulk runs for numbers and live play for judgement:
+1. **Sweep variants** (minutes, no model calls): `mode: ab` with several `variants` (`{ base: <deck>, swap: { out: [...], in: [...] } }`), every variant on the same seeds. Playbook or greedy pilots run ~30–120 games/s on two threads; `examples/specs/najeela-variants.yaml` plays 5,000 games (4 variants × 1,000 seeds plus the base) in about three minutes. Read each `A/B` line's change and 95% interval; 1,000 seeds resolve about ±4 points, so confirm a promising swap with more seeds.
+2. **Find weaknesses** in the report: losses by type, mulligan rates, the slowest wins, and per-card statistics (`metrics: { per_card: { decks: [<deck>] } }`). Inspect losing games with `kiln_game_inspect`.
+3. **Final pass**: pilot the best variant live for a few games (`ask: lean`, standing rules). Note what a strong player would do that the bulk pilots don't, and lines where the deck struggles. Feed that back as card swaps for step 1, or as playbook rules (`kiln_playbook_validate`) so the bulk pilots play the deck better.
 
 ## Pitfalls checklist
 

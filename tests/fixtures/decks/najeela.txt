@@ -99,7 +99,7 @@ Deck
 1 Overgrown Tomb
 1 Plateau
 1 Polluted Delta
-1 Prismatic Vista
+1 Spectator Seating
 1 Sacred Foundry
 1 Savannah
 1 Scalding Tarn

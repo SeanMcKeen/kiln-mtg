@@ -263,9 +263,17 @@ pub struct LiveStartParams {
     #[serde(default)]
     pub game: u64,
     /// `key` (default): you're asked mulligans, priority with something to do, targets,
-    /// attacks, blocks and choices; greedy answers payments and other trivia. `all`: every decision.
+    /// attacks, blocks and choices; greedy answers payments and other trivia. `lean`: as
+    /// `key`, but priority with an empty stack and no activated ability to use is asked
+    /// only in your main phases, your declare-attackers step and opponents' end steps
+    /// (elsewhere you pass): fewer questions. `all`: every decision.
     #[serde(default)]
     pub ask: Option<String>,
+    /// Compact payloads (default true): each card's Oracle text only the first time it
+    /// appears in this game, the board as one line per player, options as "index: label".
+    /// false: the full JSON every time. kiln_live_view detailed=true always shows everything.
+    #[serde(default)]
+    pub compact: Option<bool>,
     /// Answers to replay first, in order (the game is deterministic, so this resumes a
     /// game in a new session): each an option index or label, or `auto`.
     #[serde(default)]
@@ -277,6 +285,11 @@ pub struct LiveMove {
     pub option: String,
     #[serde(default)]
     pub rationale: Option<String>,
+    /// Standing rules set with this move (as in kiln_live_decide).
+    #[serde(default)]
+    pub rules: Option<Vec<String>>,
+    #[serde(default)]
+    pub until: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -291,6 +304,16 @@ pub struct LiveDecideParams {
     /// Why (kept in the game's annotated replay).
     #[serde(default)]
     pub rationale: Option<String>,
+    /// Standing rules for your later decisions: option labels, `*` as a wildcard, tried in
+    /// order; the first matching an option answers it without asking you. E.g. a whole
+    /// combat: ["Yes", "* attacks P3"]; nothing to do this turn: ["Pass"] with until
+    /// my_turn. Never applied to priority while an opponent's spell or ability is on the
+    /// stack (you're asked, so you can respond). [] clears them. Set before `option` is applied.
+    #[serde(default)]
+    pub rules: Option<Vec<String>>,
+    /// How long the rules last: `step`, `turn` (default) or `my_turn` (until your next turn).
+    #[serde(default)]
+    pub until: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -395,9 +418,9 @@ impl KilnServer {
                 Err(e) => json!(format!("couldn't save the replay: {e}")),
             };
             v["next"] = json!("the game is over; start another with kiln_live_start");
-        } else {
+        } else if !live.compact || live.answered == 0 {
             v["next"] = json!(format!(
-                "kiln_live_decide game_id={id} option=<index or label> rationale=<why>"
+                "kiln_live_decide game_id={id} option=<index or label> rationale=<why> [rules=[...] until=step|turn|my_turn]"
             ));
         }
         v["your_decisions"] = json!(live.answered);
@@ -839,22 +862,22 @@ impl KilnServer {
     ) -> Result<String, String> {
         let resolved = kiln_protocol::load_spec(&p.spec_text).map_err(|e| e.to_string())?;
         let st = Arc::clone(&self.state);
-        let ask_all = match p.ask.as_deref() {
-            None | Some("key") => false,
-            Some("all") => true,
-            Some(other) => return Err(format!("ask must be key or all, not {other:?}")),
-        };
+        let ask = kiln_sim::live::Ask::parse(p.ask.as_deref())?;
+        let compact = p.compact.unwrap_or(true);
         let (deck, game) = (p.deck.clone(), p.game);
-        let moves: Vec<(String, Option<String>)> = p
-            .moves
-            .into_iter()
-            .map(|m| (m.option, m.rationale))
-            .collect();
+        let moves = p.moves;
         let mut live = blocking(move || {
             let exp = Experiment::prepare(resolved, &st.workdir, &st.db, &st.lib)
                 .map_err(|e| e.to_string())?;
-            let mut live = kiln_sim::live::LiveGame::start(&exp, &deck, game, ask_all)?;
-            for (k, (option, why)) in moves.iter().enumerate() {
+            let mut live = kiln_sim::live::LiveGame::start(&exp, &deck, game, ask)?;
+            live.compact = compact;
+            for (k, m) in moves.iter().enumerate() {
+                let (option, why) = (&m.option, &m.rationale);
+                if let Some(rules) = &m.rules {
+                    let until = kiln_sim::live::Until::parse(m.until.as_deref())
+                        .map_err(|e| format!("move {k}: {e}"))?;
+                    live.set_rules(rules.clone(), until);
+                }
                 let r = if option == "auto" {
                     live.auto(1).map(|_| ())
                 } else {
@@ -886,6 +909,9 @@ impl KilnServer {
                 p.game_id
             )
         })?;
+        if let Some(rules) = p.rules {
+            live.set_rules(rules, kiln_sim::live::Until::parse(p.until.as_deref())?);
+        }
         if p.option == "auto" {
             live.auto(p.count.unwrap_or(1))?;
         } else {
@@ -1073,7 +1099,8 @@ mod tests {
                 spec_text: spec,
                 deck: "najeela".into(),
                 game: 0,
-                ask: None,
+                ask: Some("lean".into()),
+                compact: None,
                 moves: Vec::new(),
             }))
             .await
@@ -1110,6 +1137,10 @@ mod tests {
                     option: "0".into(),
                     count: None,
                     rationale: Some("test".into()),
+                    // A standing rule now and then: it must never answer a response window.
+                    rules: (turns % 7 == 0)
+                        .then(|| vec!["* attacks P2".to_owned(), "Yes".to_owned()]),
+                    until: Some("step".into()),
                 }))
                 .await
                 .unwrap_or_else(|e| panic!("{e}"));

@@ -47,6 +47,7 @@ cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check
 ./target/release/kiln judge examples/judge/us5-oracle-notion-thief.yaml               # rules judge REPL (-c "why-not Cast X" -c 0 …)
 ./target/release/kiln mcp serve --live                                                 # MCP server with the live-play tools; see docs/agents/AGENT_GUIDE.md
 ./target/release/kiln sim run examples/specs/m9-ladder-najeela.yaml --threads 2        # search vs greedy mirror (about 4 min)
+./target/release/kiln sim run examples/specs/najeela-variants.yaml --threads 2         # variant sweep: 4 card swaps × 1,000 paired seeds, playbook pilots (about 3 min)
 cargo bench -p kiln-engine                                                             # clone / enumeration / game benchmarks
 ```
 

@@ -95,7 +95,7 @@ Deck
 1 Misty Rainforest
 1 Otawara, Soaring City
 1 Polluted Delta
-1 Prismatic Vista
+1 Rejuvenating Springs
 1 Scalding Tarn
 1 Strip Mine
 1 Tropical Island

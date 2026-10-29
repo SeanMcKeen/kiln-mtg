@@ -96,7 +96,7 @@ Deck
 1 Otawara, Soaring City
 1 Overgrown Tomb
 1 Polluted Delta
-1 Prismatic Vista
+1 Morphic Pool
 1 Savannah
 1 Scalding Tarn
 1 Scrubland
