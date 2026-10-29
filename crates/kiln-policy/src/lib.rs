@@ -281,6 +281,36 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
     }
 }
 
+/// Whether an outside pilot (live play, the LLM adapter) should answer `d`:
+/// every [`is_key_decision`], plus choices that matter to a strategy but that
+/// search leaves to greedy: repeating a process (Ad Nauseam), which cards go
+/// back on top or to the bottom (Brainstorm, scry), where a card goes, what a
+/// returning Aura enchants, and which player a creature attacks (tokens put
+/// onto the battlefield attacking, CR 508.4).
+pub fn is_pilot_decision(d: &PendingDecision) -> bool {
+    use kiln_engine::decision::{CardPurpose, OptionalKind};
+    if is_key_decision(d) {
+        return true;
+    }
+    d.option_count() >= 2
+        && match &d.kind {
+            DecisionKind::Optional { kind, .. } => matches!(kind, OptionalKind::Repeat),
+            DecisionKind::ChooseCard { purpose, .. } => matches!(
+                purpose,
+                CardPurpose::PutOnTop
+                    | CardPurpose::PutOnBottom
+                    | CardPurpose::ReturnToHand
+                    | CardPurpose::PutOntoBattlefield
+                    | CardPurpose::PutIntoGraveyard
+                    | CardPurpose::Copy
+                    | CardPurpose::Enchant
+                    | CardPurpose::BeginOnBattlefield
+            ),
+            DecisionKind::ChooseAttacked { .. } => true,
+            _ => false,
+        }
+}
+
 /// Builds a policy from a short spec: `random`, `random:<pass‰>`, `passive`, `greedy`.
 pub fn from_spec(spec: &str) -> Result<Box<dyn Policy>, String> {
     let (kind, arg) = spec.split_once(':').unwrap_or((spec, ""));

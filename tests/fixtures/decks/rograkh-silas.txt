@@ -92,7 +92,7 @@ Deck
 1 Misty Rainforest
 1 Otawara, Soaring City
 1 Polluted Delta
-1 Prismatic Vista
+1 Luxury Suite
 1 Scalding Tarn
 1 Steam Vents
 1 Strip Mine

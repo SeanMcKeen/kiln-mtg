@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use kiln_engine::{PendingDecision, PlayerView};
-use kiln_policy::{Policy, is_key_decision};
+use kiln_policy::{Policy, is_pilot_decision};
 use kiln_types::PlayerId;
 use serde_json::{Value, json};
 
@@ -234,7 +234,7 @@ impl Policy for LlmPolicy {
     fn try_decide(&mut self, view: &PlayerView<'_>, d: &PendingDecision) -> Option<u32> {
         self.last_reason = None;
         if d.option_count() < 2
-            || !(self.config.ask_all || is_key_decision(d))
+            || !(self.config.ask_all || is_pilot_decision(d))
             || self.calls >= self.config.max_calls
         {
             return None;

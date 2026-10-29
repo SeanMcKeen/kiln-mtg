@@ -160,7 +160,7 @@ fn trivial_decisions_never_call_the_api() {
     // Cast the Bolt with greedy's help up to the payment, a trivial decision.
     g.apply_option(1).unwrap_or_else(|e| panic!("{e}"));
     while let Some(d) = g.pending().cloned() {
-        if d.option_count() > 1 && !kiln_policy::is_key_decision(&d) {
+        if d.option_count() > 1 && !kiln_policy::is_pilot_decision(&d) {
             let _ = p.decide(&g.view(d.player), &d);
             break;
         }
