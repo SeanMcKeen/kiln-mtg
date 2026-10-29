@@ -27,7 +27,8 @@ pub struct JudgeArgs {
 
 /// The real-card pool when the card DB is available, else the synthetic test cards.
 fn pool(args: &JudgeArgs) -> Result<Arc<CardPool>> {
-    let Ok(path) = kiln_data::CardDb::locate(args.db.as_deref(), &args.cache) else {
+    let Ok(path) = kiln_data::CardDb::locate(args.db.as_deref(), &crate::cache_dir(&args.cache))
+    else {
         return Ok(Arc::new(CardPool::m3_test_set()));
     };
     let db = kiln_data::CardDb::load(&path)?;

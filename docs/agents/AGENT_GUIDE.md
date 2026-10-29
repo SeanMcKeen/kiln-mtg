@@ -17,13 +17,14 @@ cargo build --release                      # the CLI binary is target/release/ki
 ./target/release/kiln data build
 ```
 
-**MCP (recommended for agents).** Register the server with your client. Claude Code:
+**MCP (recommended for agents).** `kiln mcp setup` prints the exact commands for your checkout. They look like:
 
 ```bash
-claude mcp add kiln -- /path/to/kiln mcp serve --workdir /path/to/workspace
+claude mcp add kiln -- /path/to/repo/target/release/kiln mcp serve --live   # Claude Code
+codex mcp add kiln -- /path/to/repo/target/release/kiln mcp serve --live    # Codex
 ```
 
-Or use `examples/mcp.json` as a template. The server loads the card library on startup (a few seconds), then serves nine tools over stdio. Imported decks, playbooks and runs live under `--workdir`.
+Or use `examples/mcp.json` as a template. The server finds the card DB and card definitions from its own location, so it works from any directory. It loads the card library on startup (a few seconds), then serves nine tools over stdio (twelve with `--live`). Imported decks, playbooks, runs and live games go in the repository's `work/` folder (gitignored); `--workdir DIR` picks another. Start a new client session after registering.
 
 **CLI.** Every MCP tool has a CLI equivalent (`kiln deck check`, `kiln sim run|status|report|compare`, `kiln game inspect|replay`, `kiln playbook check`). Each takes `--json`.
 

@@ -18,3 +18,6 @@ runs/
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# kiln mcp serve default work directory (runs, decks, live games)
+work/
