@@ -289,7 +289,7 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
 /// returning Aura enchants, and which player a creature attacks (tokens put
 /// onto the battlefield attacking, CR 508.4), and which mana or color to
 /// take when it isn't part of a payment plan (Birds of Paradise tapped by
-/// hand, Carpet of Flowers).
+/// hand, Carpet of Flowers), and new targets (Deflecting Swat).
 pub fn is_pilot_decision(d: &PendingDecision) -> bool {
     use kiln_engine::decision::{CardPurpose, OptionalKind};
     if is_key_decision(d) {
@@ -311,7 +311,8 @@ pub fn is_pilot_decision(d: &PendingDecision) -> bool {
             ),
             DecisionKind::ChooseAttacked { .. }
             | DecisionKind::ChooseMana { .. }
-            | DecisionKind::ChooseColor { .. } => true,
+            | DecisionKind::ChooseColor { .. }
+            | DecisionKind::ChangeTarget { .. } => true,
             _ => false,
         }
 }

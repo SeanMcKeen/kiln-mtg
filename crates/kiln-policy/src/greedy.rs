@@ -651,6 +651,21 @@ impl Policy for GreedyPolicy {
                 modes.iter().position(Option::is_some).unwrap_or(0)
             }
             DecisionKind::PayMana { plans, .. } => Self::pay(view, plans),
+            // Redirecting (Deflecting Swat) or a copy's target: harm goes to
+            // an opponent's, help to one's own; ties keep the current target.
+            DecisionKind::ChangeTarget {
+                spell,
+                current,
+                options,
+                ..
+            } => {
+                let bad = sense::aimed(view, *spell) != sense::Aim::Help;
+                argmax(
+                    std::iter::once(Some(*current))
+                        .chain(options.iter().map(|t| Some(*t)))
+                        .map(|t| Self::target_score(view, t, bad)),
+                )
+            }
             // The mana that unlocks the best spell (piloting); else the first.
             DecisionKind::ChooseMana { .. }
                 if self.depth == Depth::DryRun && Self::could_use_more_mana(view, &[]) =>
@@ -670,7 +685,6 @@ impl Policy for GreedyPolicy {
             | DecisionKind::ChooseSymbolPay { .. }
             | DecisionKind::OrderTriggers { .. }
             | DecisionKind::ChooseReplacement { .. }
-            | DecisionKind::ChangeTarget { .. }
             // Accept shortcuts others propose.
             | DecisionKind::RespondShortcut { .. } => 0,
             // Take the longest shortcut on offer.

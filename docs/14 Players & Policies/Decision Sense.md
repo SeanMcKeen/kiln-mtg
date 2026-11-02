@@ -2,7 +2,7 @@
 type: design
 status: implemented
 tags: [policies, search, play-quality]
-updated: 2026-10-29
+updated: 2026-11-01
 ---
 
 # Decision Sense
@@ -20,18 +20,21 @@ So the fix is a shared judgment of options, not per-card patches: `kiln_policy::
 
 | Folly | Rule |
 |---|---|
-| Self-harm | A harmful effect (damage, removal, countering, bounce, discard…) aimed at the player's own permanent, spell, ability or self, when another option isn't |
+| Self-harm | A harmful effect (damage, removal, countering, bounce, discard…) aimed at the player's own permanent, spell, ability or self, when another option isn't; also casting or activating one when no opponent's permanent (or, for a counter, no opponent's spell or ability) is there to aim at (Deadly Rollick with only one's own commander in play) |
 | Helps an opponent | A clearly helpful effect (cards, life, untapping, keywords, +1/+1 counters, pumps) aimed at an opponent's |
-| No effect | A dry run (below) shows resolving it would change nothing |
+| No effect | A dry run (below) shows resolving it would change nothing; for a permanent with a replacement on its own entering, that it wouldn't end up on the battlefield (Mox Diamond with no land to discard) |
 | Nothing to respond to | A spell that only protects (Angel's Grace, Heroic Intervention, Deflecting Swat) with no opponent's spell or ability on the stack |
 | Wasted mana | A ritual (an effect that only makes mana) with an empty stack in the upkeep or draw step, or in an opponent's turn before their end step: it empties unused (CR 500.4) |
 | Pointless attack | Attacking with 0 power when nothing of the player's triggers on attacks |
+| Lethal left unblocked | Not blocking while the power of the attackers coming at the player is at least their life |
 
-Effects are classed **harm / help / neutral** (`sense::aim`): neutral ones (looking at a hand, Pestermite's tap-or-untap, milling) are never follies, and greedy aims them at opponents. Polarity is judged only for permanents, stack objects and players: a card in a graveyard is neutral (Animate Dead and Eternal Witness target your own).
+Effects are classed **harm / help / neutral** (`sense::aim`): neutral ones (looking at a hand, Pestermite's tap-or-untap, milling) are never follies, and greedy aims them at opponents. Polarity is judged only for permanents, stack objects and players: a card in a graveyard is neutral (Animate Dead and Eternal Witness target your own). Harm that pays its target's controller back (An Offer You Can't Refuse's Treasures, Beast Within's Beast, Generous Gift) is neutral too: on one's own spell or permanent it can be a deliberate trade.
 
 **The dry run.** For an activated ability, instant or sorcery: play the option out on a copy of the game consistent with what the player knows (`PlayerView::determinize`), costs and choices by greedy, then everyone passes until it resolves. Compare `Game::effect_digest` before and after resolution (after costs). The digest covers life, poison, mana, zone contents, every object outside the resolving card's slot, counters, continuous effects, player rules, delayed triggers, attachments, combat, extra combats and the rest of the stack (countering an ability changes only the stack). Library order counts, except that a search that found nothing and shuffled is a no-op (a fetchland with nothing to fetch). A tutor to the top, a dig or a scry changes order on purpose.
 
 If every option is a folly, none is singled out.
+
+Redirection (Deflecting Swat's new target, a copy's targets: `ChangeTarget`) follows the same aim: greedy moves harm to an opponent's and help to its own, and keeps the target on a tie. It used to keep it always, and the live pilot wasn't asked.
 
 ## Who uses it
 

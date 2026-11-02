@@ -273,8 +273,10 @@ fn sandbox() -> Engine {
         .set_max_call_levels(32)
         .set_max_expr_depths(64, 32)
         .set_max_string_size(10_000)
-        .set_max_array_size(2_000)
-        .set_max_map_size(2_000);
+        // Room for real boards (a Najeela army after extra combats lists
+        // thousands of targets); the operation limit still stops runaway scripts.
+        .set_max_array_size(100_000)
+        .set_max_map_size(100_000);
     // No output channel: a playbook only answers decisions.
     e.on_print(|_| {});
     e.on_debug(|_, _, _| {});
