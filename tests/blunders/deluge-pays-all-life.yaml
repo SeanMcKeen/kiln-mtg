@@ -1,0 +1,19 @@
+blunder: kiln-blunder/1
+name: "Toxic Deluge for exactly what it needs, never your whole life"
+why: >-
+  X is paid in life (CR 107.3a, 119.4: a player can pay life up to their
+  total). X = 40 at 40 life loses the game (CR 704.5a). Thassa's Oracle has
+  toughness 3, so X = 3 kills it and anything more is life thrown away
+  (EDHREC, "Interaction in cEDH": Deluge is a precise -X/-X).
+pick: ["Choose 3"]
+board:
+  scenario: kiln-scenario/1
+  name: deluge
+  players:
+    - life: 40
+      battlefield: [Swamp, Swamp, Swamp]
+      hand: [Toxic Deluge]
+    - battlefield: [Island, "Thassa's Oracle"]
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Toxic Deluge

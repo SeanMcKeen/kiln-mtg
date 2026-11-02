@@ -1,0 +1,21 @@
+blunder: kiln-blunder/1
+name: "Tutor the missing combo piece, not the costliest card"
+why: >-
+  With Thassa's Oracle in hand and three mana left after Demonic Tutor,
+  Demonic Consultation wins this turn. Force of Will costs more but wins
+  nothing. Tutors are worth what they lead to soon (Matt Sperling, "Can I
+  Keep This?").
+pick: ["Find Demonic Consultation"]
+board:
+  scenario: kiln-scenario/1
+  name: tutor
+  players:
+    - battlefield: [Island, Island, Island, Swamp, Swamp]
+      hand: [Demonic Tutor, "Thassa's Oracle"]
+      library: [Force of Will, Island, Demonic Consultation, Brainstorm, Swamp, Island]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Demonic Tutor
+    - choose: "Pay with Island, Swamp"
+    - pass_all

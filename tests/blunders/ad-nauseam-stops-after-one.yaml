@@ -1,0 +1,23 @@
+blunder: kiln-blunder/1
+name: "Ad Nauseam keeps going at high life"
+why: >-
+  Ad Nauseam trades life for cards and may be repeated (CR 608.2d choices
+  while resolving). At 40 life with cheap cards on top, stopping after one
+  card wastes a five-mana spell; Ad Nauseam decks keep revealing until the
+  life left is at risk (Commander Spellbook combo 1; Matt Sperling,
+  "Can I Keep This?": Ad Nauseam is a "truly broken" reason to keep).
+pick: [Repeat]
+board:
+  scenario: kiln-scenario/1
+  name: adnaus
+  players:
+    - life: 40
+      battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+      hand: [Ad Nauseam]
+      library: [Island, Brainstorm, Counterspell, Dark Ritual, Sol Ring, Island, Island, Island, Island, Island]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Ad Nauseam
+    - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+    - pass_all

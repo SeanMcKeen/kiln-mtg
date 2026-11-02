@@ -16,13 +16,14 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use kiln_engine::decision::CardPurpose;
 use kiln_engine::rng::splitmix64;
-use kiln_engine::{Action, DecisionKind, Game, GameResult, PendingDecision, PlayerView, ZoneId};
+use kiln_engine::{Action, DecisionKind, Game, GameResult, PendingDecision, PlayerView};
 use kiln_policy::{GreedyPolicy, Policy, is_key_decision};
-use kiln_types::{CardType, ObjectId, PlayerId};
+use kiln_types::{ObjectId, PlayerId};
 
 /// The value of a win, in thousandths.
-pub const WIN: i64 = 1000;
+pub use kiln_policy::eval::WIN;
 
 /// How hard to search.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,6 +103,19 @@ const WIDE: usize = 8;
 const INDIFFERENT: i64 = 15;
 /// …or the best is ahead of the rest by this much.
 const CLEAR: i64 = 200;
+/// Whether `a`'s mean value beats `b`'s by no more than one standard error
+/// of the difference (integer arithmetic: squared, in millionths).
+fn within_noise(a: &Child, b: &Child) -> bool {
+    let (na, nb) = (i64::from(a.visits.max(1)), i64::from(b.visits.max(1)));
+    let (ma, mb) = (a.value / na, b.value / nb);
+    let diff = ma - mb;
+    if diff <= 0 {
+        return true;
+    }
+    // Variance of each mean: (E[v²] − mean²) / n.
+    let var = |c: &Child, n: i64, m: i64| ((c.squares / n) - m * m).max(0) / n;
+    diff * diff <= var(a, na, ma) + var(b, nb, mb)
+}
 
 impl std::fmt::Debug for SearchPolicy {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -113,13 +127,25 @@ impl std::fmt::Debug for SearchPolicy {
 }
 
 impl SearchPolicy {
-    /// Search guided by greedy.
+    /// Search guided by greedy: greedy with rules-text sense gives the
+    /// priors and plays the playouts; greedy piloting the seat (with dry
+    /// runs) answers the decisions search skips in the real game.
     pub fn greedy(config: SearchConfig) -> Self {
         Self::guided(
             config,
             "greedy".into(),
             Arc::new(|| Box::new(GreedyPolicy::default()) as Box<dyn Policy>),
         )
+        .with_guide(Box::new(GreedyPolicy::piloting()))
+    }
+
+    /// Replaces the policy that answers the decisions search skips in the
+    /// real game (e.g. the same guide with dry runs: it decides once per
+    /// real decision, not once per playout decision).
+    #[must_use]
+    pub fn with_guide(mut self, guide: Box<dyn Policy>) -> Self {
+        self.guide = guide;
+        self
     }
 
     /// Search guided by the policies `make` builds (a playbook with a
@@ -352,7 +378,16 @@ fn candidates(
             DecisionKind::Priority { actions }
                 if matches!(actions.get(i as usize), Some(Action::ActivateMana { .. }))
         );
+        // Two copies of a card a tutor could find are the same choice:
+        // keep one, so the few options search weighs are different cards.
+        let same_card = dup > 0
+            && matches!(
+                &d.kind,
+                DecisionKind::ChooseCard { purpose, .. }
+                    if matches!(purpose, CardPurpose::Search | CardPurpose::Take)
+            );
         if (mana && i != pick)
+            || (same_card && i != pick)
             || activation(d, i).is_some_and(|a| activated.contains(&a))
             || !sensible.get(i as usize).copied().unwrap_or(true)
         {
@@ -388,6 +423,8 @@ struct Child {
     /// Iterations in which this option was offered and considered.
     avail: u32,
     value: i64,
+    /// Sum of squared values (for the noise test in [`Search::run`]).
+    squares: i64,
     node: Option<usize>,
 }
 
@@ -438,16 +475,22 @@ impl Search<'_> {
         let children = &self.nodes[0].children;
         let most = children.iter().map(|c| c.visits).max().unwrap_or(0);
         let enough = (most / 4).max(2).min(most);
-        let best = children
+        let mean = |c: &Child| c.value / i64::from(c.visits.max(1));
+        let mut best = children
             .iter()
             .filter(|c| c.visits >= enough)
-            .max_by_key(|c| {
-                (
-                    c.value / i64::from(c.visits.max(1)),
-                    c.visits,
-                    std::cmp::Reverse(c.rank),
-                )
-            })?;
+            .max_by_key(|c| (mean(c), c.visits, std::cmp::Reverse(c.rank)))?;
+        // The guide's pick stands unless another option beats it by more
+        // than the playouts' noise (one standard error of the difference):
+        // noise shouldn't overrule a sound prior (Mystic Remora's tax), but a
+        // consistent edge should (attacking for lethal now, not next turn).
+        if let Some(prior) = children
+            .iter()
+            .find(|c| c.rank == 0 && c.visits >= enough.min(2))
+            && within_noise(best, prior)
+        {
+            best = prior;
+        }
         let index = root.iter().find(|(k, _)| *k == best.key).map(|(_, i)| *i)?;
         Some((index, done))
     }
@@ -553,6 +596,7 @@ impl Search<'_> {
             let c = &mut self.nodes[at].children[child];
             c.visits += 1;
             c.value += value;
+            c.squares += value * value;
         }
     }
 
@@ -584,6 +628,7 @@ impl Search<'_> {
                         visits: 0,
                         avail: 0,
                         value: 0,
+                        squares: 0,
                         node: None,
                     });
                     node.children.len() - 1
@@ -628,9 +673,6 @@ pub const SLOW_WIN: i64 = 850;
 /// unfinished position): a later loss leaves opponents time to stumble.
 const LOSS_DELAY: i64 = 5;
 const LATE_LOSS: i64 = 40;
-/// Unfinished positions score in [`HEURISTIC_FLOOR`, `HEURISTIC_FLOOR + HEURISTIC_RANGE`].
-const HEURISTIC_FLOOR: i64 = 50;
-const HEURISTIC_RANGE: i64 = 750;
 
 /// The value of a position for `me` reached `elapsed` turns after the
 /// search began, in thousandths of a win (M9 plan S5). Finished: a win is
@@ -654,48 +696,6 @@ pub fn evaluate_after(game: &Game, me: PlayerId, elapsed: u32) -> i64 {
     evaluate(game, me)
 }
 
-/// [`evaluate_after`] with no time taken: a win is 1000.
-pub fn evaluate(game: &Game, me: PlayerId) -> i64 {
-    match game.result() {
-        Some(GameResult::Win { player, .. }) => return if *player == me { WIN } else { 0 },
-        Some(GameResult::Draw { .. }) => {
-            let alive = (0..game.player_count())
-                .filter(|p| game.player_state(seat(*p)).in_game())
-                .count()
-                .max(1);
-            return WIN / i64::try_from(alive).unwrap_or(1);
-        }
-        _ => {}
-    }
-    if !game.player_state(me).in_game() {
-        return 0;
-    }
-    let n = game.player_count();
-    let mut scores = vec![0i64; n];
-    for (p, s) in scores.iter_mut().enumerate() {
-        let pl = game.player_state(seat(p));
-        if !pl.in_game() {
-            continue;
-        }
-        *s = 10 * pl.life.clamp(0, 80) + 60 * i64::try_from(pl.hand.len()).unwrap_or(0)
-            - 100 * i64::from(pl.poison);
-    }
-    let view = game.view(me);
-    for id in game.objects_in(ZoneId::Battlefield) {
-        let Some(o) = view.object(id) else { continue };
-        let p = o.controller.0 as usize;
-        if p >= n || !game.player_state(o.controller).in_game() {
-            continue;
-        }
-        let def = view.definition(o.def);
-        scores[p] += if def.is(CardType::Land) {
-            80
-        } else if def.is(CardType::Creature) {
-            40 + 20 * i64::from(o.power.unwrap_or(0).max(0))
-        } else {
-            50
-        };
-    }
-    let total: i64 = scores.iter().map(|s| (*s).max(1)).sum();
-    HEURISTIC_FLOOR + HEURISTIC_RANGE * scores[me.0 as usize].max(1) / total.max(1)
-}
+/// [`evaluate_after`] with no time taken: a win is 1000 (shared with greedy,
+/// [`kiln_policy::eval`]).
+pub use kiln_policy::eval::evaluate;

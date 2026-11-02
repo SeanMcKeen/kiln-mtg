@@ -1,0 +1,20 @@
+blunder: kiln-blunder/1
+name: "No Force of Will on a cantrip"
+why: >-
+  Pitching Force of Will is two cards for one; against Brainstorm it buys
+  nothing. Counters are for wins and the engines that lead to them
+  (Harvey McGuinness, "Interaction in cEDH"; Kaylani, "cEDH Handbook:
+  Threat Assessment").
+avoid: [Cast Force of Will]
+board:
+  scenario: kiln-scenario/1
+  name: force brainstorm
+  players:
+    - battlefield: [Island]
+      hand: [Brainstorm]
+    - hand: [Force of Will, Mystical Tutor]
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Brainstorm
+    - choose: "Pay with Island"
+    - { player: P1, choose: Pass }

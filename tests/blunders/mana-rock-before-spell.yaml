@@ -1,0 +1,15 @@
+blunder: kiln-blunder/1
+name: "Sol Ring before the three-drop"
+why: >-
+  With three lands, Sol Ring then Rhystic Study casts both (Sol Ring makes
+  back more than it costs); the other order casts only one. Develop mana
+  first (Matt Sperling: "Mana is our most frequent bottleneck in cEDH").
+pick: [Cast Sol Ring]
+board:
+  scenario: kiln-scenario/1
+  name: rock first
+  players:
+    - battlefield: [Island, Island, Island]
+      hand: [Rhystic Study, Sol Ring]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }

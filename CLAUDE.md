@@ -10,7 +10,7 @@
 - `tests/scenarios/*.yaml` are CR-cited rules scenarios on synthetic cards (format: `docs/08 Testing/Scenario File Format.md`); `tests/golden/*.json` are golden replays (re-bless with `KILN_BLESS=1 cargo test -p kiln-sim --test golden` and say why).
 - `tests/fixtures/` holds **synthetic** card fixtures (`cards-mini.jsonl` in Scryfall's shape; `synthetic-ir-cards.yaml`, made-up IR cards for engine tests) and decklists. Real card data stays in `data/cache/` (gitignored).
 - Experiments: `kiln-protocol` holds the wire formats (`kiln-spec/1`, `kiln-report/1`, game records; JSON Schemas in `crates/kiln-protocol/schemas/`, re-bless with `KILN_BLESS=1 cargo test -p kiln-protocol --test schemas`). `kiln-sim::experiment` resolves decks, plays games, checkpoints `runs/<name>/games.jsonl` and builds reports from those records. `runs/` and `work/` (the MCP server's default work directory) are gitignored.
-- Search AI: `crates/kiln-search` (SO-ISMCTS, ADR-0014), determinization in `crates/kiln-engine/src/determinize.rs`, puzzles in `tests/puzzles/` (`kiln_testkit::puzzle`). Greedy and search skip follies judged by `kiln_policy::sense` (`docs/14 Players & Policies/Decision Sense.md`).
+- Search AI: `crates/kiln-search` (SO-ISMCTS, ADR-0014), determinization in `crates/kiln-engine/src/determinize.rs`, puzzles in `tests/puzzles/` (`kiln_testkit::puzzle`). Greedy and search skip follies judged by `kiln_policy::sense` (`docs/14 Players & Policies/Decision Sense.md`). The blunder suite `tests/blunders/` (`kiln_testkit::blunder`) holds decisions strong players agree on; a new policy blunder gets a position there (`docs/14 Players & Policies/Play Quality Audit.md`).
 - Agents: `crates/kiln-playbook` (Rhai playbooks), `crates/kiln-mcp` (MCP tools), `docs/agents/` (AGENT_GUIDE, eval suite), `llms.txt`, `.claude/skills/kiln-sim/`.
 - `tools/corpus-analysis/` has Python scripts for Oracle-text statistics. Run them with `python3 -I`.
 - `docs/` is an Obsidian vault and the source of truth for scope and design. The hub is `docs/00 Home.md`.
@@ -44,6 +44,7 @@ cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check
 ./target/release/kiln data coverage --dashboard --decklists tests/fixtures/decks --next 50   # coverage dashboard and next cards to verify
 ./target/release/kiln dev verify-cards --list                                          # real-card verification (needs the card DB)
 ./target/release/kiln dev puzzles --policy search                                      # puzzle suite (tests/puzzles/; --policy greedy, --iterations N)
+./target/release/kiln dev blunders --policy greedy                                     # blunder suite (tests/blunders/): decisions every policy must get right
 ./target/release/kiln dev audit SPEC --games 6 [--no-sense]                            # decision audit: follies per deck (self-harm, no-op abilities…)
 ./target/release/kiln judge examples/judge/us5-oracle-notion-thief.yaml               # rules judge REPL (-c "why-not Cast X" -c 0 …)
 ./target/release/kiln mcp serve --live                                                 # MCP server with the live-play tools; see docs/agents/AGENT_GUIDE.md

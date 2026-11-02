@@ -1,0 +1,25 @@
+blunder: kiln-blunder/1
+name: "Don't tap out for Mystic Remora's tax with a counter to hold up"
+why: >-
+  Mystic Remora draws its controller a card unless the caster pays {4}.
+  Paying leaves P1 one Island, so P1 can't Counterspell P2's Thassa's
+  Oracle next turn. One card for the opponent costs less than the mana that
+  stops their win (Kaylani, "cEDH Handbook: Threat Assessment": read the
+  open mana and hold interaction for the win; Matt Sperling: opponents
+  can't afford Remora's tax).
+pick: [Don't pay]
+board:
+  scenario: kiln-scenario/1
+  name: remora
+  players:
+    - battlefield: [Island, Island, Island, Island, Island]
+      hand: [Brainstorm, Counterspell]
+      library: [Island, Island, Island, Island, Island, Island, Island, Island]
+    - battlefield: [Mystic Remora, Island, Island]
+      hand: ["Thassa's Oracle"]
+      library: [Island, Island]
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Brainstorm
+    - choose: "Pay with Island"
+    - pass_all

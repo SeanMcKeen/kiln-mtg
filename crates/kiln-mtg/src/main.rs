@@ -217,6 +217,25 @@ enum DevCmd {
         #[arg(long)]
         json: bool,
     },
+    /// Run the blunder suite (`tests/blunders/`): single decisions with a
+    /// move strong players never make. Prints which policy picks fail.
+    Blunders {
+        #[command(flatten)]
+        db: DbArgs,
+        /// `greedy` or `search`.
+        #[arg(long, default_value = "search")]
+        policy: String,
+        /// Search iterations per decision.
+        #[arg(long, default_value_t = 32)]
+        iterations: u32,
+        /// Search playout depth (real choices).
+        #[arg(long, default_value_t = 100)]
+        depth: u32,
+        #[arg(long, default_value = "tests/blunders")]
+        dir: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
     /// Check every `CR x.y` citation in code and docs against the Comprehensive Rules.
     CrCheck {
         /// Normalized CR text (see CLAUDE.md for how to download it).
@@ -417,23 +436,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             dir,
             json,
         }) => {
-            let (db, _) = db.load()?;
-            let defs =
-                kiln_cards::defs::load_dir(&kiln_testkit::real::repo_root().join("cards/defs"))?;
-            let pool = std::sync::Arc::new(kiln_testkit::real::real_pool(&db, &defs).0);
-            let make: Box<dyn Fn() -> Box<dyn kiln_policy::Policy>> = match policy.as_str() {
-                "greedy" => Box::new(|| Box::new(kiln_policy::GreedyPolicy::piloting())),
-                "search" => Box::new(move || {
-                    Box::new(kiln_search::SearchPolicy::greedy(
-                        kiln_search::SearchConfig {
-                            iterations,
-                            rollout_depth: depth,
-                            ..kiln_search::SearchConfig::default()
-                        },
-                    ))
-                }),
-                other => anyhow::bail!("--policy must be greedy or search, not {other:?}"),
-            };
+            let (pool, make) = suite_policy(&db, &policy, iterations, depth)?;
             let s = kiln_testkit::puzzle::run_suite(&dir, &pool, make.as_ref())
                 .map_err(|e| anyhow::anyhow!(e))?;
             if json {
@@ -458,6 +461,43 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 );
             }
             Ok(if s.errors.is_empty() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(2)
+            })
+        }
+        Command::Dev(DevCmd::Blunders {
+            db,
+            policy,
+            iterations,
+            depth,
+            dir,
+            json,
+        }) => {
+            let (pool, make) = suite_policy(&db, &policy, iterations, depth)?;
+            let s = kiln_testkit::blunder::run_suite(&dir, &pool, make.as_ref())
+                .map_err(|e| anyhow::anyhow!(e))?;
+            if json {
+                print_json(&s)?;
+            } else {
+                println!("{}", s.policy);
+                for r in &s.results {
+                    println!(
+                        "  {}  {:<44} picked {}",
+                        if r.passed { "ok    " } else { "BLUNDER" },
+                        r.file,
+                        r.picked
+                    );
+                    if let (false, Some(why)) = (r.passed, &r.rationale) {
+                        println!("           {why}");
+                    }
+                }
+                for e in &s.errors {
+                    println!("  ERROR  {e}");
+                }
+                println!("avoided: {}/{}", s.passed, s.total);
+            }
+            Ok(if s.errors.is_empty() && s.passed == s.total {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::from(2)
@@ -1151,4 +1191,32 @@ fn cr_check(cr: &Path, paths: &[PathBuf], require: bool, json: bool) -> Result<E
     } else {
         ExitCode::from(1)
     })
+}
+
+/// A policy maker for the puzzle and blunder suites, and the real-card pool.
+type MakePolicy = Box<dyn Fn() -> Box<dyn kiln_policy::Policy>>;
+
+fn suite_policy(
+    db: &DbArgs,
+    policy: &str,
+    iterations: u32,
+    depth: u32,
+) -> anyhow::Result<(std::sync::Arc<kiln_engine::CardPool>, MakePolicy)> {
+    let (db, _) = db.load()?;
+    let defs = kiln_cards::defs::load_dir(&kiln_testkit::real::repo_root().join("cards/defs"))?;
+    let pool = std::sync::Arc::new(kiln_testkit::real::real_pool(&db, &defs).0);
+    let make: MakePolicy = match policy {
+        "greedy" => Box::new(|| Box::new(kiln_policy::GreedyPolicy::piloting())),
+        "search" => Box::new(move || {
+            Box::new(kiln_search::SearchPolicy::greedy(
+                kiln_search::SearchConfig {
+                    iterations,
+                    rollout_depth: depth,
+                    ..kiln_search::SearchConfig::default()
+                },
+            ))
+        }),
+        other => anyhow::bail!("--policy must be greedy or search, not {other:?}"),
+    };
+    Ok((pool, make))
 }

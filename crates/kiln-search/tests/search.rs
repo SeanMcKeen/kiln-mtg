@@ -137,3 +137,27 @@ fn puzzles_meet_the_v1_bar() {
     assert!(w * 10 >= wn * 8, "win now {w}/{wn}");
     assert!(st * 10 >= stn * 6, "stop the win {st}/{stn}");
 }
+
+#[test]
+fn search_avoids_every_blunder() {
+    // `tests/blunders/`: decisions strong players agree on, at the default
+    // budget. Needs the real card DB.
+    let Some(db) = kiln_testkit::real::locate_db() else {
+        return;
+    };
+    let root = kiln_testkit::real::repo_root();
+    let defs =
+        kiln_cards::defs::load_dir(&root.join("cards/defs")).unwrap_or_else(|e| panic!("{e}"));
+    let pool = Arc::new(kiln_testkit::real::real_pool(&db, &defs).0);
+    let make = || Box::new(SearchPolicy::greedy(SearchConfig::default())) as Box<dyn Policy>;
+    let s = kiln_testkit::blunder::run_suite(&root.join("tests/blunders"), &pool, &make)
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(s.errors.is_empty(), "{:?}", s.errors);
+    let failed: Vec<String> = s
+        .results
+        .iter()
+        .filter(|r| !r.passed)
+        .map(|r| format!("{} picked {} ({:?})", r.file, r.picked, r.rationale))
+        .collect();
+    assert!(failed.is_empty(), "blunders: {failed:#?}");
+}

@@ -4,6 +4,7 @@
 //! citation checker ([`citations`]) described in `docs/04 Rules Map/CR Structure.md`.
 //! Scenario loading, golden replays and the fuzz harness arrive in M2.
 
+pub mod blunder;
 pub mod citations;
 pub mod cr;
 pub mod judge;

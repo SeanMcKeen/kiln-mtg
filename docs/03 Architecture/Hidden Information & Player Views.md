@@ -2,7 +2,7 @@
 type: architecture
 status: draft
 tags: [architecture, hidden-information, policies, fairness]
-updated: 2026-10-20
+updated: 2026-11-02
 ---
 
 # Hidden Information & Player Views
@@ -31,6 +31,8 @@ The engine maintains, per player, a **knowledge set** over hidden objects: "play
 > [!warning] Subtle case
 > When a player tutors a card to hand *without* revealing it, opponents know the hand count increased and that a card left the library, but not which card. Search AIs must model this ("one unknown card from the library").
 
+**Cards in front of the deciding player** (as implemented): while a player's own pending `choose_card` decision offers cards (a library they search, CR 701.23a; cards they look at with Brainstorm or a scry), `PlayerView::card` shows those cards to that player, and `determinize` leaves them in place. The option labels name them already. Until 2026-11-02 they were hidden, so every policy chose tutor targets and Brainstorm returns blind ([[Play Quality Audit]]).
+
 ## PlayerView API (sketch)
 ```rust
 pub struct PlayerView<'g> { /* borrows GameState, filters on access */ }
@@ -48,6 +50,7 @@ impl PlayerView<'_> {
 ## Determinization (for search)
 [[D - Search AI]] samples hidden information consistent with a `PlayerView`:
 - opponents' unknown hand cards and library order are drawn from their **decklist minus known locations**
+- cards the viewer's pending choice shows them stay as they are
 - this assumes decklists are known (open decklists, which are standard for cEDH testing), or else a configured prior
 
 Whether opponents' decklists are known to a policy is an **experiment-spec flag**, `open_decklists: true|false`. See [[Experiment Spec]].

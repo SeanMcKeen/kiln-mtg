@@ -1,0 +1,21 @@
+blunder: kiln-blunder/1
+name: "Stifle an opponent's winning Oracle trigger"
+why: >-
+  Thassa's Oracle's enters trigger wins with an empty library (CR 603.3).
+  Stifle counters it; passing loses the game.
+pick: [Cast Stifle]
+board:
+  scenario: kiln-scenario/1
+  name: stifle oracle
+  players:
+    - battlefield: [Island, Island]
+      hand: ["Thassa's Oracle"]
+      library: []
+    - battlefield: [Island]
+      hand: [Stifle]
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: "Cast Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - pass_all
+    - { player: P1, choose: Pass }

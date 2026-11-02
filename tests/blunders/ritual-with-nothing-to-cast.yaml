@@ -1,0 +1,14 @@
+blunder: kiln-blunder/1
+name: "No ritual without something to spend it on"
+why: >-
+  Dark Ritual's mana empties at the end of the step (CR 500.4). With
+  nothing else in hand, casting it throws a card away.
+avoid: [Cast Dark Ritual]
+board:
+  scenario: kiln-scenario/1
+  name: ritual
+  players:
+    - battlefield: [Swamp]
+      hand: [Dark Ritual]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }

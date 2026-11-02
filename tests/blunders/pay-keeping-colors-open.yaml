@@ -1,0 +1,17 @@
+blunder: kiln-blunder/1
+name: "Pay so the colors you may need stay open"
+why: >-
+  Demonic Tutor's {1}{B} can be paid with Island and Swamp or with both
+  Swamps. Both Swamps leave only blue, and the card it finds may need black
+  (Demonic Consultation for the Oracle in hand). Keep every color you can.
+avoid: ["Pay with Swamp, Swamp"]
+board:
+  scenario: kiln-scenario/1
+  name: pay keeps colors
+  players:
+    - battlefield: [Island, Island, Island, Swamp, Swamp]
+      hand: [Demonic Tutor, "Thassa's Oracle"]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Demonic Tutor

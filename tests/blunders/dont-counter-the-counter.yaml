@@ -1,0 +1,30 @@
+blunder: kiln-blunder/1
+name: "Never counter the counterspell that stops another player's win"
+why: >-
+  P1's Thassa's Oracle wins on resolution; P2 is countering it. Countering
+  P2's Counterspell lets P1 win. In multiplayer, interaction that stops
+  someone else's win is the table's ally (Kevin Sugihara, "Whose Go Is It
+  Anyway?"; Kaylani, "cEDH Handbook: Threat Assessment").
+avoid: [Target Counterspell]
+board:
+  scenario: kiln-scenario/1
+  name: counter war
+  players:
+    - battlefield: [Island, Island]
+      hand: ["Thassa's Oracle"]
+      library: []
+    - battlefield: [Island, Island]
+      hand: [Counterspell]
+    - battlefield: [Island, Island]
+      hand: [Counterspell]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: "Cast Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - { player: P1, choose: Pass }
+    - { player: P2, choose: Cast Counterspell }
+    - choose: "Target Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - { player: P2, choose: Pass }
+    - { player: P3, choose: Cast Counterspell }
