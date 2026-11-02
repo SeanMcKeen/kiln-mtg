@@ -37,8 +37,12 @@ pub enum Folly {
     WastedMana,
     /// Attacking with no power and nothing that triggers on the attack.
     PointlessAttack,
-    /// Not blocking while the damage coming at the player would kill them.
+    /// Not blocking while the damage coming at the player would kill them
+    /// (life, or 21 commander damage, CR 903.10a).
     LethalUnblocked,
+    /// A choice that makes the player lose the game outright (paying X life
+    /// equal to their life total, CR 119.4, 704.5a).
+    LosesGame,
 }
 
 impl Folly {
@@ -51,6 +55,7 @@ impl Folly {
             Self::WastedMana => "wasted mana",
             Self::PointlessAttack => "pointless attack",
             Self::LethalUnblocked => "lethal left unblocked",
+            Self::LosesGame => "loses the game",
         }
     }
 }
@@ -130,19 +135,33 @@ pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Op
                 .collect()
         }
         DecisionKind::DeclareBlocker { attackers, .. } => {
-            // The power of the attackers this creature could block (the
-            // ones coming at its controller): lethal, then not blocking is a
-            // folly. Any block is at least a chance to survive.
-            let incoming: i64 = attackers
-                .iter()
-                .flatten()
-                .filter_map(|a| view.object(*a).and_then(|o| o.power))
-                .map(|p| i64::from(p.max(0)))
-                .sum();
-            let lethal = incoming >= view.player(view.me()).life;
+            // The attackers this creature could block (the ones coming at
+            // its controller): lethal, then not blocking is a folly. Any
+            // block is at least a chance to survive.
+            let lethal = lethal_incoming(view, attackers);
             attackers
                 .iter()
                 .map(|a| (a.is_none() && lethal).then_some(Folly::LethalUnblocked))
+                .collect()
+        }
+        DecisionKind::ChooseNumber { source, min, .. } => {
+            let life = view.player(view.me()).life;
+            let pays_x_life = view
+                .card(*source)
+                .and_then(|def| def.spell())
+                .is_some_and(|sp| {
+                    sp.additional_costs.iter().any(|c| {
+                        matches!(
+                            c,
+                            ir::CostPart::PayLife(ir::Quantity::Expr(ir::QuantityExpr::X))
+                        )
+                    })
+                });
+            (0..n)
+                .map(|i| {
+                    let x = *min + i64::try_from(i).unwrap_or(i64::MAX);
+                    (pays_x_life && x >= life).then_some(Folly::LosesGame)
+                })
                 .collect()
         }
         _ => vec![None; n],
@@ -308,8 +327,60 @@ fn polarity(view: &PlayerView<'_>, t: Option<Target>, aim: Aim) -> Option<Folly>
     match (aim, controller == me) {
         (Aim::Harm, true) => Some(Folly::SelfHarm),
         (Aim::Help, false) => Some(Folly::HelpsOpponent),
+        (Aim::Harm, false) if fights_another_opponent(view, t?) => Some(Folly::HelpsOpponent),
         _ => None,
     }
+}
+
+/// Whether target `t` is an opponent's spell or ability that itself aims at
+/// another opponent's spell or ability (a counterspell in someone else's
+/// counter war): hitting it helps that other opponent, whose spell may be
+/// the win it stops (Sugihara, "Whose Go Is It Anyway?").
+fn fights_another_opponent(view: &PlayerView<'_>, t: Target) -> bool {
+    let me = view.me();
+    let stack = view.stack();
+    let source = match t {
+        Target::Object(id) => id,
+        Target::StackAbility { source, .. } => source,
+        Target::Player(_) => return false,
+    };
+    let Some(entry) = stack.iter().find(|s| s.object == source) else {
+        return false;
+    };
+    let controller_of = |x: &Target| -> Option<PlayerId> {
+        let id = match x {
+            Target::Object(id) => *id,
+            Target::StackAbility { source, .. } => *source,
+            Target::Player(_) => return None,
+        };
+        stack.iter().find(|s| s.object == id).map(|s| s.controller)
+    };
+    entry
+        .targets
+        .iter()
+        .any(|x| controller_of(x).is_some_and(|c| c != me && c != entry.controller))
+}
+
+/// Whether the attackers a creature could block would kill its controller
+/// if none were blocked: their power reaches the player's life, or a
+/// commander's reaches 21 combat damage with what it has dealt (CR 903.10a).
+pub fn lethal_incoming(view: &PlayerView<'_>, attackers: &[Option<ObjectId>]) -> bool {
+    let me = view.me();
+    let mut incoming = 0i64;
+    for a in attackers.iter().flatten() {
+        let power = view
+            .object(*a)
+            .and_then(|o| o.power)
+            .map_or(0, |p| i64::from(p.max(0)));
+        incoming += power;
+        if let Some(dealt) = view.commander_damage(*a, me)
+            && power > 0
+            && i64::from(dealt) + power >= 21
+        {
+            return true;
+        }
+    }
+    incoming >= view.player(me).life
 }
 
 /// Every leaf of `e` satisfies `leaf` (structure such as sequences, "may"
@@ -374,6 +445,32 @@ fn mana_usable(view: &PlayerView<'_>) -> bool {
         || (t.active != view.me() && t.step == Step::End)
 }
 
+/// Whether the player has nothing to spend mana on besides `except`: no
+/// other nonland card in hand, no commander in the command zone, no
+/// activated ability with a mana cost on a permanent they control. A ritual
+/// then only empties from the pool (CR 500.4).
+fn nothing_to_spend(view: &PlayerView<'_>, except: ObjectId) -> bool {
+    let me = view.me();
+    let in_hand = view
+        .hand()
+        .iter()
+        .any(|id| *id != except && view.card(*id).is_some_and(|d| !d.is(CardType::Land)));
+    let commander = view
+        .command()
+        .iter()
+        .any(|id| view.object(*id).is_some_and(|o| o.owner == me));
+    let ability = view.battlefield().iter().any(|id| {
+        view.object(*id).is_some_and(|o| o.controller == me)
+            && view.card(*id).is_some_and(|d| {
+                d.abilities.iter().any(|a| {
+                    matches!(a, ir::Ability::Activated(x)
+                        if x.cost.iter().any(|c| matches!(c, ir::CostPart::Mana(_))))
+                })
+            })
+    });
+    !(in_hand || commander || ability)
+}
+
 /// The folly of priority option `index` (action `a`), if it is one.
 pub fn action_folly(
     view: &PlayerView<'_>,
@@ -397,7 +494,7 @@ pub fn action_folly(
             if protective_only(&spell.effect) && !opponent_on_stack(view) {
                 return Some(Folly::OutOfWindow);
             }
-            if mana_only(&spell.effect) && !mana_usable(view) {
+            if mana_only(&spell.effect) && (!mana_usable(view) || nothing_to_spend(view, id)) {
                 return Some(Folly::WastedMana);
             }
             let instant_or_sorcery = def.is(CardType::Instant) || def.is(CardType::Sorcery);
@@ -631,12 +728,7 @@ fn dry_run_is_noop(view: &PlayerView<'_>, d: &PendingDecision, index: usize) -> 
     if g.apply_option(i).is_err() {
         return false;
     }
-    let mut pilots: Vec<GreedyPolicy> = (0..g.player_count())
-        .map(|_| GreedyPolicy::default())
-        .collect();
-    for (p, pilot) in pilots.iter_mut().enumerate() {
-        pilot.begin_game(PlayerId(u8::try_from(p).unwrap_or(0)), seed);
-    }
+    let mut pilots = pilots_for(&g, seed);
     // Costs and choices until the new object waits on the stack.
     let Some(item) = drive(&mut g, &mut pilots, |g| {
         let stack = g.view(me).stack();
@@ -734,4 +826,190 @@ fn drive_passing(g: &mut Game, pilots: &mut [GreedyPolicy], depth: usize) -> Opt
         g.apply_option(i).ok()?;
     }
     None
+}
+
+/// Greedy pilots for every seat of a dry run: rules-text sense only and no
+/// look-ahead of their own ([`GreedyPolicy::nested`]), so dry runs never nest.
+fn pilots_for(g: &Game, seed: u64) -> Vec<GreedyPolicy> {
+    let mut pilots: Vec<GreedyPolicy> = (0..g.player_count())
+        .map(|_| GreedyPolicy::nested())
+        .collect();
+    for (p, pilot) in pilots.iter_mut().enumerate() {
+        pilot.begin_game(PlayerId(u8::try_from(p).unwrap_or(0)), seed);
+    }
+    pilots
+}
+
+/// Plays option `index` of `d` out on a copy of the game consistent with
+/// the view (seeded): its costs and choices by greedy, then everyone passes
+/// until at most `below` objects are left on the stack (0: it's empty) or
+/// the game ends. `None` if the copy couldn't get there.
+pub fn settle(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    index: usize,
+    below: usize,
+    seed: u64,
+) -> Option<Game> {
+    let mut g = view.determinize(seed);
+    if g.pending().map(|p| p.id) != Some(d.id) {
+        return None;
+    }
+    g.apply_option(u32::try_from(index).ok()?).ok()?;
+    let mut pilots = pilots_for(&g, seed);
+    drive_passing(&mut g, &mut pilots, below)?;
+    Some(g)
+}
+
+/// What an opponent's spell or ability on top of the stack means for the
+/// player, if everyone let it (and everything under it) resolve.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Threat {
+    /// Nothing that needs an answer now (Sol Ring, a cantrip, someone else's fight).
+    None,
+    /// It aims a harmful effect at the player's own permanent, spell or self.
+    AimsAtMe,
+    /// It aims at the player's own spell or ability that can win the game
+    /// (a counterspell on their Thassa's Oracle): any answer is worth it,
+    /// even one that costs the game later (Pact of Negation).
+    AimsAtMyWin,
+    /// The game ends with an opponent winning or the player out of it.
+    Loses,
+}
+
+/// The [`Threat`] of the top of the stack, at a priority decision of the
+/// player's (`d`, whose pass is option `pass`). The loss check plays the
+/// stack out with everyone passing on a determinized copy.
+pub fn stack_threat(view: &PlayerView<'_>, d: &PendingDecision, pass: usize) -> Threat {
+    let me = view.me();
+    let stack = view.stack();
+    let Some(top) = stack.last() else {
+        return Threat::None;
+    };
+    if top.controller == me {
+        return Threat::None;
+    }
+    let seed = u64::from(view.turn().number) << 32 ^ stack.len() as u64 ^ 0x7E2A7;
+    if let Some(g) = settle(view, d, pass, 0, seed) {
+        let lost = match g.result() {
+            Some(kiln_engine::GameResult::Win { player, .. }) => *player != me,
+            _ => !g.player_state(me).in_game(),
+        };
+        if lost {
+            return Threat::Loses;
+        }
+    }
+    aimed_threat(view, top)
+}
+
+/// Whether a stack object aims a harmful effect at the player's own things,
+/// and whether one of them is a spell or ability that can win.
+fn aimed_threat(view: &PlayerView<'_>, top: &kiln_engine::StackEntry) -> Threat {
+    let def = view.definition(top.def);
+    let aim = effect_of(def, top.ability).map_or(Aim::Harm, aim);
+    if aim != Aim::Harm || !top.targets.iter().any(|t| owned_by_me(view, *t)) {
+        return Threat::None;
+    }
+    let me = view.me();
+    let stack = view.stack();
+    let my_win = top.targets.iter().any(|t| {
+        let id = match t {
+            Target::Object(id) => *id,
+            Target::StackAbility { source, .. } => *source,
+            Target::Player(_) => return false,
+        };
+        stack
+            .iter()
+            .any(|s| s.object == id && s.controller == me && can_win(view.definition(s.def)))
+    });
+    if my_win {
+        Threat::AimsAtMyWin
+    } else {
+        Threat::AimsAtMe
+    }
+}
+
+/// [`stack_threat`] from the rules text alone (search's playouts): the top
+/// object can win outright ([`can_win`]: an opponent's Thassa's Oracle or
+/// its trigger), or aims a harmful effect at the player's own things.
+pub fn text_threat(view: &PlayerView<'_>) -> Threat {
+    let me = view.me();
+    let stack = view.stack();
+    let Some(top) = stack.last() else {
+        return Threat::None;
+    };
+    if top.controller == me {
+        return Threat::None;
+    }
+    if can_win(view.definition(top.def)) {
+        return Threat::Loses;
+    }
+    aimed_threat(view, top)
+}
+
+/// Whether target `t` is the player, or a permanent or stack object they control.
+fn owned_by_me(view: &PlayerView<'_>, t: Target) -> bool {
+    let me = view.me();
+    match t {
+        Target::Player(p) => p == me,
+        Target::StackAbility { source, .. } => view
+            .stack()
+            .iter()
+            .any(|s| s.object == source && s.controller == me),
+        Target::Object(id) => match view.stack().iter().find(|s| s.object == id) {
+            Some(s) => s.controller == me,
+            None => view.object(id).is_some_and(|o| o.controller == me),
+        },
+    }
+}
+
+/// Whether an effect can make its own controller lose the game (Pact of
+/// Negation's upkeep payment).
+pub fn risks_own_loss(e: &Effect) -> bool {
+    let mut risk = false;
+    e.walk(&mut |x| risk |= matches!(x, Effect::LoseGame(ir::PlayerRef::You)));
+    risk
+}
+
+/// Whether a definition can win the game for its controller outright
+/// (Thassa's Oracle, Laboratory Maniac, Approach): a `win_game` anywhere.
+pub fn can_win(def: &CardDef) -> bool {
+    let mut win = false;
+    for a in &def.abilities {
+        let e = match a {
+            ir::Ability::Spell(s) => &s.effect,
+            ir::Ability::Activated(x) => &x.effect,
+            ir::Ability::Triggered(t) => &t.effect,
+            _ => continue,
+        };
+        e.walk(&mut |x| win |= matches!(x, Effect::WinGame(ir::PlayerRef::You)));
+    }
+    win
+}
+
+/// Whether an ability wins off an empty library (Thassa's Oracle, Laboratory
+/// Maniac, Jace, Wielder of Mysteries): a win effect checked against the
+/// library's size.
+pub fn wins_on_empty_library(a: &ir::Ability) -> bool {
+    let s = format!("{a:?}");
+    s.contains("WinGame") && s.contains("CardsInLibrary")
+}
+
+/// Whether an effect empties its controller's library on purpose (Demonic
+/// Consultation naming a card that isn't there, Tainted Pact): the other
+/// half of an empty-library win.
+pub fn empties_own_library(e: &Effect) -> bool {
+    let mut yes = false;
+    e.walk(&mut |x| {
+        yes |= match x {
+            Effect::RevealUntil {
+                who: ir::PlayerRef::You,
+                rest_to,
+                ..
+            } => matches!(rest_to, ir::Destination::Exile),
+            Effect::Escape(esc) => esc.function == "tainted_pact",
+            _ => false,
+        };
+    });
+    yes
 }

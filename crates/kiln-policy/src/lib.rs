@@ -7,6 +7,7 @@
 
 use std::collections::VecDeque;
 
+pub mod eval;
 mod greedy;
 pub mod sense;
 

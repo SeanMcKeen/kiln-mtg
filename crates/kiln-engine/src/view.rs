@@ -483,6 +483,16 @@ impl<'g> PlayerView<'g> {
 
     /// Whether the viewer may see object `id` (CR 400.2).
     pub fn can_see(&self, id: ObjectId) -> bool {
+        // The cards the viewer's own pending choice offers are in front of
+        // them: a library they search (CR 701.23a), cards they look at
+        // (Brainstorm, scry), a hand they look through. The option labels
+        // name them already.
+        let offered = self.pending().is_some_and(|d| {
+            matches!(&d.kind, DecisionKind::ChooseCard { cards, .. } if cards.contains(&Some(id)))
+        });
+        if offered {
+            return true;
+        }
         self.game.obj(id).is_some_and(|o| match o.zone {
             // Bolas's Citadel: its controller may look at their top card.
             ZoneId::Library(p) => {
@@ -654,6 +664,13 @@ impl<'g> PlayerView<'g> {
     }
 
     /// The untapped creatures `p` controls (public: they could block).
+    /// Combat damage commander `source` has dealt `p` so far (public, CR
+    /// 903.10a); `None` if `source` isn't a commander.
+    pub fn commander_damage(&self, source: ObjectId, p: PlayerId) -> Option<u32> {
+        let i = self.game.commander_index(source)?;
+        Some(self.game.commander_damage(i, p))
+    }
+
     pub fn untapped_creatures(&self, p: PlayerId) -> Vec<ObjectId> {
         self.game
             .battlefield

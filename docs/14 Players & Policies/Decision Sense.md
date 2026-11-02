@@ -2,7 +2,7 @@
 type: design
 status: implemented
 tags: [policies, search, play-quality]
-updated: 2026-11-01
+updated: 2026-11-02
 ---
 
 # Decision Sense
@@ -21,12 +21,13 @@ So the fix is a shared judgment of options, not per-card patches: `kiln_policy::
 | Folly | Rule |
 |---|---|
 | Self-harm | A harmful effect (damage, removal, countering, bounce, discard…) aimed at the player's own permanent, spell, ability or self, when another option isn't; also casting or activating one when no opponent's permanent (or, for a counter, no opponent's spell or ability) is there to aim at (Deadly Rollick with only one's own commander in play) |
-| Helps an opponent | A clearly helpful effect (cards, life, untapping, keywords, +1/+1 counters, pumps) aimed at an opponent's |
+| Helps an opponent | A clearly helpful effect (cards, life, untapping, keywords, +1/+1 counters, pumps) aimed at an opponent's; or a harmful one aimed at an opponent's spell that is itself fighting another opponent's spell (countering the counter that stops someone's win) |
 | No effect | A dry run (below) shows resolving it would change nothing; for a permanent with a replacement on its own entering, that it wouldn't end up on the battlefield (Mox Diamond with no land to discard) |
 | Nothing to respond to | A spell that only protects (Angel's Grace, Heroic Intervention, Deflecting Swat) with no opponent's spell or ability on the stack |
-| Wasted mana | A ritual (an effect that only makes mana) with an empty stack in the upkeep or draw step, or in an opponent's turn before their end step: it empties unused (CR 500.4) |
+| Wasted mana | A ritual (an effect that only makes mana) with an empty stack in the upkeep or draw step, or in an opponent's turn before their end step, or with nothing else to spend mana on (no other nonland card in hand, no commander to cast, no ability with a mana cost): it empties unused (CR 500.4) |
 | Pointless attack | Attacking with 0 power when nothing of the player's triggers on attacks |
-| Lethal left unblocked | Not blocking while the power of the attackers coming at the player is at least their life |
+| Lethal left unblocked | Not blocking while the power of the attackers coming at the player is at least their life, or a commander's would reach 21 combat damage (CR 903.10a) |
+| Loses the game | An X paid in life that is at least the player's life total (Toxic Deluge; CR 119.4, 704.5a) |
 
 Effects are classed **harm / help / neutral** (`sense::aim`): neutral ones (looking at a hand, Pestermite's tap-or-untap, milling) are never follies, and greedy aims them at opponents. Polarity is judged only for permanents, stack objects and players: a card in a graveyard is neutral (Animate Dead and Eternal Witness target your own). Harm that pays its target's controller back (An Offer You Can't Refuse's Treasures, Beast Within's Beast, Generous Gift) is neutral too: on one's own spell or permanent it can be a deliberate trade.
 
@@ -35,6 +36,8 @@ Effects are classed **harm / help / neutral** (`sense::aim`): neutral ones (look
 If every option is a folly, none is singled out.
 
 Redirection (Deflecting Swat's new target, a copy's targets: `ChangeTarget`) follows the same aim: greedy moves harm to an opponent's and help to its own, and keeps the target on a tie. It used to keep it always, and the live pilot wasn't asked.
+
+Beyond follies, `sense` also assesses threats (`stack_threat`: would everyone passing lose the game, or does the top of the stack aim at the player's things or their win?) and plays choices out (`settle`). Greedy uses both to decide when a counter is worth it, which X to pay and whether to repeat; see [[Play Quality Audit]].
 
 ## Who uses it
 

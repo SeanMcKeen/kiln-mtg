@@ -1,0 +1,15 @@
+blunder: kiln-blunder/1
+name: "Take the win instead of a value spell"
+why: >-
+  Thassa's Oracle with an empty library wins on resolution; Rhystic Study
+  costs more but only draws cards. Mana for one: cast the one that wins.
+pick: ["Cast Thassa's Oracle"]
+board:
+  scenario: kiln-scenario/1
+  name: oracle over study
+  players:
+    - battlefield: [Island, Island, Island]
+      hand: [Rhystic Study, "Thassa's Oracle"]
+      library: []
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }

@@ -1,0 +1,20 @@
+blunder: kiln-blunder/1
+name: "No Pact of Negation you can't pay for, against a non-win"
+why: >-
+  Pact of Negation's delayed trigger makes its caster pay {3}{U}{U} in
+  their next upkeep or lose the game. With two lands, countering a
+  Brainstorm with it loses the game.
+avoid: [Cast Pact of Negation]
+board:
+  scenario: kiln-scenario/1
+  name: pact
+  players:
+    - battlefield: [Island]
+      hand: [Brainstorm]
+    - battlefield: [Island, Island]
+      hand: [Pact of Negation]
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Brainstorm
+    - choose: "Pay with Island"
+    - { player: P1, choose: Pass }

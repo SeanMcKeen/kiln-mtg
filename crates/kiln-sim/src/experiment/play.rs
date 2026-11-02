@@ -695,19 +695,24 @@ fn build(
             let decks = decks.to_vec();
             // The guide also plays search's playouts: cheap checks only.
             let guided_sense = budget.sense;
+            // Real-game decisions search skips get the piloting guide.
+            let real_guide = build(&guide, &books, &decks, true, guided_sense);
             let make: PolicyFactory =
                 Arc::new(move || build(&guide, &books, &decks, false, guided_sense));
-            Box::new(SearchPolicy::guided(
-                SearchConfig {
-                    iterations: budget.iterations,
-                    rollout_depth: budget.rollout_depth,
-                    max_ms: budget.ms,
-                    sense: budget.sense,
-                    ..SearchConfig::default()
-                },
-                name,
-                make,
-            ))
+            Box::new(
+                SearchPolicy::guided(
+                    SearchConfig {
+                        iterations: budget.iterations,
+                        rollout_depth: budget.rollout_depth,
+                        max_ms: budget.ms,
+                        sense: budget.sense,
+                        ..SearchConfig::default()
+                    },
+                    name,
+                    make,
+                )
+                .with_guide(real_guide),
+            )
         }
         PolicySpec::Llm {
             model,

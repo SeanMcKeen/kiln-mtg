@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [open-questions]
-updated: 2026-10-29
+updated: 2026-11-02
 ---
 
 # Open Questions
@@ -35,6 +35,10 @@ Each question has an owner note and a target milestone. Move a question to **Res
 ## Simulation & policies
 | # | Question | Owner note | Target |
 |---|---|---|---|
+| Q45 | **Turn-order-aware interaction.** Greedy answers a threat itself when everyone passing would lose (`sense::stack_threat`), even when a player later in turn order holds an answer. Strong players make later players spend first (Sugihara). Needs a model of what each later player likely holds (open decklists, open mana), weighed against the risk that nobody answers. | [[Play Quality Audit]], [[High-Level Play Principles]] | next policy work |
+| Q46 | **Archenemy model.** Removal goes to the opponent permanent with the highest mana value and attacks to the lowest life. A threat score per opponent (closest to winning: combo pieces seen, cards and mana, tutors cast) would steer removal, attacks and counters (Kaylani; Flores, "Who's the Beatdown?"). | [[Play Quality Audit]] | next policy work |
+| Q47 | **Evaluation for cEDH.** `eval::evaluate` scores life, cards, lands, permanents and creature power. It ignores floating and untapped mana, tempo and assembled combo pieces, and values cards by mana value. Options: count untapped mana sources and hand cards castable next turn; a bonus for known win pairs in hand or play; learn weights from search self-play. | [[Play Quality Audit]], [[D - Search AI]] | next policy work |
+| Q48 | **Greedy combat and minor choices.** Attacks and blocks ignore first strike, deathtouch, trample and the crack-back; modes, colors, players and trigger order take the first option. Search searches modes, players and combat (key decisions) but not colors or trigger order. | [[Play Quality Audit]], [[A - Baseline Policies]] | next policy work |
 | Q42 | **US-6 at scale.** The in-chat run piloted one game. Twenty games by an LLM need either a fresh agent session on `kiln mcp serve --live` or `{ kind: llm }` with an API key (about one request per key decision, roughly 100 per game). Run it when the user approves the spend? | [[C - LLM Live Decisions]] | M10 follow-up |
 | Q44 | **Mana sources with a mana cost in payment plans.** Plans use `{T}` sources and `{T}` plus life (Mana Confluence) but not Signets' `{1},{T}` or Treasures' sacrifice: executing such a plan would pay a nested cost mid-plan. So "Cast X" appears only after the Signet is activated by hand, and the AI reaches those casts through greedy's mana lookahead ([[Decision Sense]]). Option: model a filter source in the planner as consuming one supply unit and producing its bag, with execution ordering the inputs first. | [[Decision Sense]], [[Costs & Mana]] | later |
 | Q43 | **Tournament decklists for M11's exit criterion.** EDHTop16's API serves only the site's persisted queries now and its source isn't public, so card frequencies can't be fetched (lifting query ids from its JavaScript would work around a restriction they chose). M11 measures a proxy: decklist appearances in `tests/fixtures/decks`, Game Changers and EDHREC top 100. Options: ask EDHTop16 for access, or import exported tournament lists into a corpus folder and rerun `kiln data coverage --dashboard --decklists DIR`. See Q35. | [[M11 Full Card Pool]], [[cEDH Ground-Truth Data]] | M11 follow-up |

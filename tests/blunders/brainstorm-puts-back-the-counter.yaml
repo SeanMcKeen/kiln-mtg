@@ -1,0 +1,20 @@
+blunder: kiln-blunder/1
+name: "Brainstorm puts back the extra lands, not the counterspell"
+why: >-
+  Brainstorm draws three and puts two cards from hand back on top (the last
+  placed ends on top). With five lands in play, the Islands drawn are the
+  cards to put back; Counterspell is the card to keep.
+avoid: [Put on top Counterspell]
+board:
+  scenario: kiln-scenario/1
+  name: brainstorm
+  players:
+    - battlefield: [Island, Island, Island, Island, Island]
+      hand: [Brainstorm, Counterspell]
+      library: [Island, Island, Island, Island]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Brainstorm
+    - choose: "Pay with Island"
+    - pass_all

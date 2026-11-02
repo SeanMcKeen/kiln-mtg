@@ -1,0 +1,28 @@
+blunder: kiln-blunder/1
+name: "Don't spend a counter when another player already stopped the win"
+why: >-
+  P2's Counterspell already answers P1's Thassa's Oracle; a second counter
+  from P3 trades a card for nothing (Kevin Sugihara, "Whose Go Is It
+  Anyway?": let players later in turn order spend their resources).
+avoid: [Cast Counterspell]
+board:
+  scenario: kiln-scenario/1
+  name: counter war pass
+  players:
+    - battlefield: [Island, Island]
+      hand: ["Thassa's Oracle"]
+      library: []
+    - battlefield: [Island, Island]
+      hand: [Counterspell]
+    - battlefield: [Island, Island]
+      hand: [Counterspell]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: "Cast Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - { player: P1, choose: Pass }
+    - { player: P2, choose: Cast Counterspell }
+    - choose: "Target Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - { player: P2, choose: Pass }

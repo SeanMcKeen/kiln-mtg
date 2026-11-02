@@ -8,7 +8,9 @@
 //!   their sizes (CR 402.3: hands are hidden; CR 401.2: libraries too);
 //! - the viewer's own library is shuffled, except a top card it may look at
 //!   (Bolas's Citadel), since it knows the contents but not the order;
-//! - the game's random stream is reseeded, so future shuffles are unknown.
+//! - the game's random stream is reseeded, so future shuffles are unknown;
+//! - cards the viewer's pending choice shows them (a library being searched,
+//!   cards looked at) are known and stay.
 //!
 //! Cards are redealt by permuting the card definitions of the hidden objects:
 //! object ids, zones and everything that refers to them stay intact.
@@ -34,6 +36,17 @@ impl Game {
         let mut rng = GameRng::new(splitmix64(seed ^ 0xDE7E_A11A));
         g.events.clear();
         g.rules.log_events = false;
+        // Cards the viewer's own pending choice shows them (a library they
+        // search, cards they look at) are known: they stay as they are.
+        let offered: Vec<_> = match &g.pending {
+            Some(d) if g.decider_for(d.player) == me => match &d.kind {
+                crate::DecisionKind::ChooseCard { cards, .. } => {
+                    cards.iter().flatten().copied().collect()
+                }
+                _ => Vec::new(),
+            },
+            _ => Vec::new(),
+        };
         for p in 0..g.players.len() {
             let pid = PlayerId(u8::try_from(p).unwrap_or(u8::MAX));
             let visible_top = g.top_card_visible(pid);
@@ -48,6 +61,10 @@ impl Game {
             } else {
                 player.hand.iter().chain(&player.library).copied().collect()
             };
+            let hidden: Vec<_> = hidden
+                .into_iter()
+                .filter(|id| !offered.contains(id))
+                .collect();
             let mut defs: Vec<_> = hidden
                 .iter()
                 .filter_map(|id| g.objects.get(*id).map(|o| o.def))

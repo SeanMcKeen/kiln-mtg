@@ -14,7 +14,21 @@ use kiln_engine::{
 use kiln_types::{CardType, ObjectId, PlayerId};
 
 use crate::Policy;
+use crate::eval;
 use crate::sense::{self, Depth, harmful};
+
+/// A counterspell's score when there is something to counter.
+const COUNTER: i64 = 500;
+/// Mana-positive rocks: right after the land drop.
+const MANA_FIRST: i64 = 950;
+/// A line that completes a win (responding to one's own Oracle trigger).
+const WIN_LINE: i64 = 3000;
+/// An action a dry run shows wins the game.
+const WINS_NOW: i64 = 5000;
+/// Library orders sampled before one more repeat (Ad Nauseam).
+const REPEAT_SAMPLES: u64 = 4;
+/// Repeating stops before the player's life could drop below this.
+const REPEAT_LIFE_FLOOR: i64 = 5;
 
 /// The greedy baseline policy. Deterministic: ties go to the lowest option index.
 ///
@@ -35,6 +49,11 @@ pub struct GreedyPolicy {
     /// unlocked a better spell: nothing will until the hand, the pool or the
     /// untapped permanents change.
     no_unlock: Vec<u64>,
+    /// Win-now dry runs this turn, by step, stack depth and action.
+    wins: Vec<(Step, usize, Action, bool)>,
+    /// A pilot inside a dry run: no look-ahead of its own (numbers, repeats,
+    /// threats and wins use cheap rules), so dry runs never nest.
+    nested: bool,
 }
 
 impl GreedyPolicy {
@@ -45,6 +64,28 @@ impl GreedyPolicy {
             depth: Depth::DryRun,
             ..Self::default()
         }
+    }
+
+    /// Greedy inside a dry run ([`sense::settle`]): rules-text sense, no
+    /// look-ahead.
+    pub fn nested() -> Self {
+        Self {
+            nested: true,
+            ..Self::default()
+        }
+    }
+
+    /// Whether this pilot may play a rare choice out on a copy of the game
+    /// (an X, one more repeat): not inside a dry run, and not with sense off.
+    fn looks_ahead(&self) -> bool {
+        !self.nested && self.depth != Depth::Off
+    }
+
+    /// Whether this pilot dry-runs frequent choices too (whether a counter
+    /// is needed, whether a spell wins now): when piloting a seat in the
+    /// real game; playouts use the rules-text versions.
+    fn deep(&self) -> bool {
+        !self.nested && self.depth == Depth::DryRun
     }
 
     /// Greedy that ignores [`sense`] (M9's baseline, for comparisons).
@@ -113,17 +154,28 @@ impl GreedyPolicy {
         let Some(d) = view.card(id) else { return 0 };
         let stack = view.stack();
         if let Some(spell) = d.spell() {
-            let targets_spells = spell
-                .targets
-                .iter()
-                .any(|t| matches!(t.what, TargetKind::Spell(_)));
-            if targets_spells {
-                // Counter only an opponent's spell.
+            if Self::is_counter(spell) {
+                // Counter only an opponent's spell or ability; whether it's
+                // worth it is [`Self::priority`]'s call ([`sense::stack_threat`]).
                 return if stack.last().is_some_and(|s| s.controller != view.me()) {
-                    500
+                    COUNTER
                 } else {
                     0
                 };
+            }
+            // The other half of an empty-library win: with one's own Thassa's
+            // Oracle (or its trigger) on top, empty the library in response.
+            if sense::empties_own_library(&spell.effect)
+                && stack.last().is_some_and(|s| {
+                    s.controller == view.me()
+                        && view
+                            .definition(s.def)
+                            .abilities
+                            .iter()
+                            .any(sense::wins_on_empty_library)
+                })
+            {
+                return WIN_LINE;
             }
             if !stack.is_empty() {
                 return 0;
@@ -139,7 +191,39 @@ impl GreedyPolicy {
         } else if !stack.is_empty() {
             return 0;
         }
+        // Mana that pays for itself at once (Sol Ring, Mana Crypt, Grim
+        // Monolith) before anything else: it makes the rest castable.
+        if Self::mana_positive(d) {
+            return MANA_FIRST;
+        }
         100 + i64::from(d.mana_value()) * 10
+    }
+
+    /// A spell that counters or stifles: it targets spells or abilities.
+    fn is_counter(spell: &ir::SpellAbility) -> bool {
+        spell.targets.iter().any(|t| {
+            matches!(
+                t.what,
+                TargetKind::Spell(_) | TargetKind::Ability | TargetKind::SpellOrAbility(_)
+            )
+        })
+    }
+
+    /// A noncreature permanent whose {T} mana ability makes at least what it
+    /// cost, usable the turn it enters.
+    fn mana_positive(d: &kiln_engine::CardDef) -> bool {
+        !d.is(CardType::Creature)
+            && !d.is(CardType::Land)
+            && d.spell().is_none()
+            && d.mana_abilities.iter().any(|m| {
+                m.tap_only
+                    && m.bags
+                        .iter()
+                        .map(|b| b.iter().map(|n| u32::from(*n)).sum::<u32>())
+                        .max()
+                        .unwrap_or(0)
+                        >= d.mana_value()
+            })
     }
 
     fn activate_score(view: &PlayerView<'_>, source: ObjectId, ability: u8) -> i64 {
@@ -191,6 +275,64 @@ impl GreedyPolicy {
             })
             .filter(|(score, _)| *score > 0)
             .collect();
+        // Counters only for threats (sources: Sugihara, McGuinness, Kaylani
+        // in `Play Quality Audit`): an opponent's spell that would win or
+        // that aims at the player's own things. Ones that can lose the game
+        // themselves (Pact of Negation) only stop a loss.
+        let pass = actions.iter().position(|a| matches!(a, Action::Pass));
+        let mut threat = None;
+        for (score, i) in &mut scored {
+            let Action::Cast(id) = actions[*i] else {
+                continue;
+            };
+            let Some(spell) = view.card(id).and_then(|c| c.spell()) else {
+                continue;
+            };
+            if *score != COUNTER || !Self::is_counter(spell) {
+                continue;
+            }
+            let t = *threat.get_or_insert_with(|| match pass {
+                Some(p) if self.deep() => sense::stack_threat(view, d, p),
+                _ => sense::text_threat(view),
+            });
+            let worth = match t {
+                sense::Threat::Loses | sense::Threat::AimsAtMyWin => true,
+                sense::Threat::AimsAtMe => !sense::risks_own_loss(&spell.effect),
+                sense::Threat::None => false,
+            };
+            if !worth {
+                *score = 0;
+            }
+        }
+        scored.retain(|(score, _)| *score > 0);
+        // A spell or ability that can win outright (Thassa's Oracle, an
+        // Approach): if a dry run shows it wins now, it comes first.
+        if self.deep() {
+            let (step, depth) = (view.turn().step, view.stack().len());
+            for (score, i) in &mut scored {
+                let a = actions[*i];
+                let def = match a {
+                    Action::Cast(id) | Action::Activate { source: id, .. } => view.card(id),
+                    _ => None,
+                };
+                if !def.is_some_and(sense::can_win) {
+                    continue;
+                }
+                let known = self
+                    .wins
+                    .iter()
+                    .find(|(s, n, x, _)| *s == step && *n == depth && *x == a)
+                    .map(|w| w.3);
+                let wins = known.unwrap_or_else(|| {
+                    let w = Self::wins_now(view, d, *i);
+                    self.wins.push((step, depth, a, w));
+                    w
+                });
+                if wins {
+                    *score = WINS_NOW;
+                }
+            }
+        }
         // Highest score first; ties to the lowest index.
         scored.sort_by_key(|(score, i)| (std::cmp::Reverse(*score), *i));
         let step = view.turn().step;
@@ -209,6 +351,119 @@ impl GreedyPolicy {
             }
         }
         0
+    }
+
+    /// Whether playing option `index` out, with everyone passing, wins.
+    fn wins_now(view: &PlayerView<'_>, d: &PendingDecision, index: usize) -> bool {
+        let seed = u64::from(view.turn().number) << 32 ^ index as u64 ^ 0x3171;
+        sense::settle(view, d, index, 0, seed).is_some_and(|g| {
+            matches!(g.result(), Some(kiln_engine::GameResult::Win { player, .. }) if *player == view.me())
+        })
+    }
+
+    /// Choose a number (an X): play each out to resolution on a copy of the
+    /// game and keep the best position ([`eval::evaluate`]); ties to the
+    /// smallest. Toxic Deluge then pays what kills the creatures that
+    /// matter, never the whole life total. Without look-ahead: the largest
+    /// that isn't a folly.
+    fn choose_number(&self, view: &PlayerView<'_>, d: &PendingDecision) -> usize {
+        let n = d.option_count();
+        let judged = sense::policy_judge(view, d, Depth::Text);
+        let largest_ok = (0..n).rev().find(|i| judged[*i].is_none()).unwrap_or(0);
+        if !self.looks_ahead() || n <= 1 {
+            return largest_ok;
+        }
+        let below = view.stack().len().saturating_sub(1);
+        let me = view.me();
+        let candidates = (0..n.min(25)).chain(std::iter::once(n - 1));
+        let mut best: Option<(i64, usize)> = None;
+        for i in candidates {
+            if judged[i].is_some() || best.is_some_and(|(_, b)| b == i) {
+                continue;
+            }
+            let seed = u64::from(view.turn().number) << 32 ^ i as u64 ^ 0x9A3;
+            let Some(g) = sense::settle(view, d, i, below, seed) else {
+                continue;
+            };
+            let v = eval::evaluate(&g, me);
+            if best.is_none_or(|(bv, _)| v > bv) {
+                best = Some((v, i));
+            }
+        }
+        best.map_or(largest_ok, |(_, i)| i)
+    }
+
+    /// Repeat a process (Ad Nauseam) while one more round looks better than
+    /// stopping on every sampled library order and never kills or leaves the
+    /// player under [`REPEAT_LIFE_FLOOR`]. Without look-ahead: stop.
+    fn repeat(&self, view: &PlayerView<'_>, d: &PendingDecision) -> usize {
+        if !self.looks_ahead() || d.option_count() < 2 {
+            return 0;
+        }
+        let me = view.me();
+        let below = view.stack().len().saturating_sub(1);
+        let seed = u64::from(view.turn().number) << 32 ^ 0xAD;
+        let Some(stop) = sense::settle(view, d, 0, below, seed).map(|g| eval::evaluate(&g, me))
+        else {
+            return 0;
+        };
+        let mut total = 0;
+        for k in 0..REPEAT_SAMPLES {
+            let Some(g) = sense::settle(view, d, 1, below, seed ^ (k + 1).wrapping_mul(0x51ED))
+            else {
+                return 0;
+            };
+            let p = g.player_state(me);
+            if !p.in_game() || p.life < REPEAT_LIFE_FLOOR {
+                return 0;
+            }
+            total += eval::evaluate(&g, me);
+        }
+        usize::from(total > stop * i64::try_from(REPEAT_SAMPLES).unwrap_or(1))
+    }
+
+    /// Pay to stop an opponent's "unless" or "if you do" tax (Rhystic Study,
+    /// Mystic Remora, Smothering Tithe) only when what it stops hurts the
+    /// player, or it costs at most {1}: a card or Treasure for them isn't
+    /// worth tapping out for. One's own "pay or lose" (Pact of Negation's
+    /// upkeep) is always paid.
+    fn pay_tax(view: &PlayerView<'_>) -> usize {
+        let me = view.me();
+        let stack = view.stack();
+        let Some(top) = stack.last() else {
+            return 1;
+        };
+        let Some(effect) = sense::effect_of(view.definition(top.def), top.ability) else {
+            return 1;
+        };
+        if top.controller == me {
+            return 1;
+        }
+        let mut pay = true;
+        effect.walk(&mut |x| {
+            let (cost, avoided): (&[ir::CostPart], Option<&Effect>) = match x {
+                Effect::Unless { cost, effect, .. } => (cost, Some(effect)),
+                Effect::IfDoes {
+                    action, otherwise, ..
+                } => match &**action {
+                    Effect::Pay { cost, .. } => (cost, otherwise.as_deref()),
+                    _ => return,
+                },
+                _ => return,
+            };
+            let mana: u32 = cost
+                .iter()
+                .map(|c| match c {
+                    ir::CostPart::Mana(m) => mana_amount(m),
+                    _ => 0,
+                })
+                .sum();
+            let hurts = avoided.is_some_and(|e| sense::harmful(e) || sense::risks_own_loss(e));
+            if !hurts && mana > 1 {
+                pay = false;
+            }
+        });
+        usize::from(pay)
     }
 
     /// Whether looking for mana that unlocks a spell could pay off: the
@@ -344,13 +599,7 @@ impl GreedyPolicy {
             return 0;
         };
         let (power, toughness) = (me.power.unwrap_or(0), me.toughness.unwrap_or(0));
-        let incoming: i64 = attackers
-            .iter()
-            .flatten()
-            .filter_map(|a| view.object(*a).and_then(|o| o.power))
-            .map(i64::from)
-            .sum();
-        let in_danger = incoming >= view.player(view.me()).life;
+        let in_danger = sense::lethal_incoming(view, attackers);
         let mut best = (usize::MAX, i64::MIN);
         for (i, a) in attackers.iter().enumerate() {
             let Some(a) = a else { continue };
@@ -384,17 +633,13 @@ impl GreedyPolicy {
     ) -> usize {
         let lands = Self::lands_in_play(view);
         match purpose {
-            CardPurpose::Search | CardPurpose::Take => argmax(cards.iter().map(|c| match c {
-                None => -1,
-                Some(id) => {
-                    let land = view.card(*id).is_some_and(|d| d.is(CardType::Land));
-                    if land && lands < 4 {
-                        1000
-                    } else {
-                        Self::keep_value(view, *id)
-                    }
-                }
-            })),
+            CardPurpose::Search | CardPurpose::Take => {
+                let mana = Self::mana_sources(view);
+                argmax(cards.iter().map(|c| match c {
+                    None => -1,
+                    Some(id) => Self::tutor_value(view, *id, lands, mana),
+                }))
+            }
             CardPurpose::PutOnBottom => argmax(cards.iter().map(|c| match c {
                 None => 0,
                 Some(id) => {
@@ -402,15 +647,110 @@ impl GreedyPolicy {
                     if land && lands >= 5 { 1 } else { -1 }
                 }
             })),
-            CardPurpose::Discard | CardPurpose::Sacrifice | CardPurpose::Exile => {
-                argmax(cards.iter().map(|c| match c {
-                    None => i64::MIN,
-                    Some(id) => -Self::keep_value(view, *id),
-                }))
-            }
+            // Brainstorm's two back, or the order of the cards left on top
+            // after a scry: the last card placed ends on top (CR 701.22a),
+            // so place the least valuable first.
+            CardPurpose::Discard
+            | CardPurpose::Sacrifice
+            | CardPurpose::Exile
+            | CardPurpose::PutOnTop => argmax(cards.iter().map(|c| match c {
+                None => i64::MIN,
+                Some(id) => -Self::keep_value(view, *id),
+            })),
             // Ordering and moving: the first card.
             _ => cards.iter().position(Option::is_some).unwrap_or(0),
         }
+    }
+
+    /// What a tutor should find: the missing half of a win first (an
+    /// empty-library win and what empties the library), a land while short,
+    /// then cards castable soon over costlier ones that aren't (Matt
+    /// Sperling: tutors are worth what they lead to soon).
+    fn tutor_value(view: &PlayerView<'_>, id: ObjectId, lands: usize, mana: u32) -> i64 {
+        let Some(def) = view.card(id) else { return 0 };
+        if Self::completes_win(view, def) {
+            return 5000;
+        }
+        if def.is(CardType::Land) {
+            return if lands < 4 { 1000 } else { 5 };
+        }
+        let value = Self::keep_value(view, id);
+        if def.mana_value() > mana + 1 {
+            value / 4
+        } else {
+            value + 20
+        }
+    }
+
+    /// Whether `def` is the other half of an empty-library win the player
+    /// holds or has in play: an Oracle for a Consultation, or the reverse.
+    fn completes_win(view: &PlayerView<'_>, def: &kiln_engine::CardDef) -> bool {
+        let me = view.me();
+        let wins = def.abilities.iter().any(sense::wins_on_empty_library);
+        let empties = def
+            .spell()
+            .is_some_and(|s| sense::empties_own_library(&s.effect));
+        if !wins && !empties {
+            return false;
+        }
+        let mine = view.hand().iter().copied().chain(
+            view.battlefield()
+                .iter()
+                .copied()
+                .filter(|id| view.object(*id).is_some_and(|o| o.controller == me)),
+        );
+        mine.filter_map(|id| view.card(id)).any(|other| {
+            (wins
+                && other
+                    .spell()
+                    .is_some_and(|s| sense::empties_own_library(&s.effect)))
+                || (empties && other.abilities.iter().any(sense::wins_on_empty_library))
+        })
+    }
+
+    /// "You may": yes, except while one's own spell empties the library for
+    /// an empty-library win (Tainted Pact with Thassa's Oracle held or on
+    /// the stack): then don't stop it by taking a card.
+    fn may(view: &PlayerView<'_>) -> usize {
+        let me = view.me();
+        let stack = view.stack();
+        let emptying = stack.last().is_some_and(|top| {
+            top.controller == me
+                && top.ability.is_none()
+                && view
+                    .definition(top.def)
+                    .spell()
+                    .is_some_and(|s| sense::empties_own_library(&s.effect))
+        });
+        let win_held = stack
+            .iter()
+            .filter(|s| s.controller == me)
+            .map(|s| view.definition(s.def))
+            .chain(view.hand().iter().filter_map(|id| view.card(*id)))
+            .chain(view.battlefield().iter().filter_map(|id| {
+                view.object(*id)
+                    .is_some_and(|o| o.controller == me)
+                    .then(|| view.card(*id))
+                    .flatten()
+            }))
+            .any(|d| d.abilities.iter().any(sense::wins_on_empty_library));
+        usize::from(!(emptying && win_held))
+    }
+
+    /// Mana the player can make: lands and mana rocks or dorks they control.
+    fn mana_sources(view: &PlayerView<'_>) -> u32 {
+        let me = view.me();
+        let n = view
+            .battlefield()
+            .iter()
+            .filter(|id| {
+                view.object(**id).is_some_and(|o| o.controller == me)
+                    && view
+                        .card(**id)
+                        .is_some_and(|d| !d.mana_abilities.is_empty())
+            })
+            .count();
+        u32::try_from(n).unwrap_or(u32::MAX)
     }
 
     /// Name a card (CR 201.4). Demonic Consultation exiles until it finds the
@@ -421,18 +761,16 @@ impl GreedyPolicy {
         let me = view.me();
         let on_stack = view.stack().iter().any(|s| {
             s.controller == me
-                && view
-                    .definition(s.def)
-                    .abilities
-                    .iter()
-                    .any(|a| matches!(a, ir::Ability::Triggered(_)) && wins_on_empty_library(a))
+                && view.definition(s.def).abilities.iter().any(|a| {
+                    matches!(a, ir::Ability::Triggered(_)) && sense::wins_on_empty_library(a)
+                })
         });
         let in_play = view.battlefield().iter().any(|&id| {
             view.object(id).is_some_and(|o| o.controller == me)
                 && view.card(id).is_some_and(|d| {
                     d.abilities.iter().any(|a| {
                         matches!(a, ir::Ability::Replacement(_) | ir::Ability::Static(_))
-                            && wins_on_empty_library(a)
+                            && sense::wins_on_empty_library(a)
                     })
                 })
         });
@@ -477,11 +815,39 @@ impl GreedyPolicy {
                 .iter()
                 .filter(|(src, _, _)| view.card(*src).is_some_and(|d| d.is(CardType::Creature)))
                 .count();
+            let tapped: Vec<ObjectId> = p.activations.iter().map(|(src, _, _)| *src).collect();
             1000 * from_pool
                 - 100 * leftover
                 - 10 * flex
                 - 30 * i64::try_from(creatures).unwrap_or(0)
+                + 40 * Self::colors_left(view, &tapped)
         }))
+    }
+
+    /// How many colors the player's untapped mana sources other than
+    /// `tapped` can still make: a payment that leaves more keeps more
+    /// spells castable (Consultation's {B} after Demonic Tutor's {1}{B}).
+    fn colors_left(view: &PlayerView<'_>, tapped: &[ObjectId]) -> i64 {
+        let me = view.me();
+        let mut kinds = [false; 5];
+        for id in view.battlefield() {
+            if tapped.contains(id)
+                || !view
+                    .object(*id)
+                    .is_some_and(|o| o.controller == me && !o.tapped)
+            {
+                continue;
+            }
+            let Some(def) = view.card(*id) else { continue };
+            for m in &def.mana_abilities {
+                for bag in &m.bags {
+                    for (k, n) in bag.iter().take(5).enumerate() {
+                        kinds[k] |= *n > 0;
+                    }
+                }
+            }
+        }
+        i64::try_from(kinds.iter().filter(|k| **k).count()).unwrap_or(0)
     }
 
     /// How many kinds of mana a source can make (keep the flexible ones).
@@ -534,18 +900,42 @@ impl GreedyPolicy {
         }
     }
 
+    /// Keep a hand with mana to develop: one to five lands, two to five
+    /// mana sources counting cheap rocks and dorks (Sol Ring, Moxen,
+    /// Birds), and something to spend them on. Mulligans are cheap in
+    /// multiplayer (the first is free, CR 103.5c) and a hand has to beat
+    /// three others (Matt Sperling, "Can I Keep This?"); after two, keep
+    /// anything with a land or a source.
     fn mulligan(view: &PlayerView<'_>, taken: u32) -> usize {
         let lands = Self::lands_in_hand(view);
-        usize::from(taken < 2 && !(2..=5).contains(&lands))
+        let (mut rocks, mut spells) = (0usize, 0usize);
+        for id in view.hand() {
+            let Some(d) = view.card(*id) else { continue };
+            if d.is(CardType::Land) {
+                continue;
+            }
+            if d.mana_value() <= 2 && !d.mana_abilities.is_empty() {
+                rocks += 1;
+            } else {
+                spells += 1;
+            }
+        }
+        let sources = lands + rocks;
+        let keep = if taken >= 2 {
+            sources >= 1 || view.hand().len() <= 4
+        } else {
+            (1..=5).contains(&lands) && (2..=5).contains(&sources) && spells >= 1
+        };
+        usize::from(!keep)
     }
 }
 
-/// Whether an ability wins off an empty library (Thassa's Oracle, Laboratory
-/// Maniac, Jace, Wielder of Mysteries): a win effect checked against the
-/// library's size.
-fn wins_on_empty_library(a: &ir::Ability) -> bool {
-    let s = format!("{a:?}");
-    s.contains("WinGame") && s.contains("CardsInLibrary")
+/// How much mana a cost string asks for: "{4}" is four, "{2}{U}" three.
+fn mana_amount(cost: &str) -> u32 {
+    cost.split('{')
+        .filter_map(|x| x.split_once('}').map(|(sym, _)| sym))
+        .map(|sym| sym.parse::<u32>().unwrap_or(1))
+        .sum()
 }
 
 /// Index of the highest score; ties go to the lowest index.
@@ -571,6 +961,7 @@ impl Policy for GreedyPolicy {
         self.activated.clear();
         self.verdicts.clear();
         self.no_unlock.clear();
+        self.wins.clear();
     }
 
     fn decide(&mut self, view: &PlayerView<'_>, d: &PendingDecision) -> u32 {
@@ -586,6 +977,7 @@ impl Policy for GreedyPolicy {
                     self.activated.clear();
                     self.verdicts.clear();
                     self.no_unlock.clear();
+                    self.wins.clear();
                 }
                 let mut i = self.priority(view, d, actions);
                 // Piloting: a mana source plans can't use (a Signet) may
@@ -634,19 +1026,16 @@ impl Policy for GreedyPolicy {
             DecisionKind::ChooseName { names, .. } => Self::choose_name(view, names),
             // "You may", "if you do", and paying to stop an "unless" effect.
             DecisionKind::Optional { kind, .. } => match kind {
-                OptionalKind::May
-                | OptionalKind::IfDoes
-                | OptionalKind::PayUnless
-                | OptionalKind::Kicker => 1,
-                // Repeating is a gamble; the baseline stops.
-                OptionalKind::Repeat => 0,
+                OptionalKind::May => Self::may(view),
+                OptionalKind::Kicker => 1,
+                OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),
+                OptionalKind::Repeat => self.repeat(view, d),
                 // Pestermite: untap one's own, tap an opponent's.
                 OptionalKind::TapOrUntap => Self::tap_or_untap(view),
             },
             // Keep the commander available (CR 903.9).
             DecisionKind::CommanderZone { .. } => 1,
-            // As much X as can be paid.
-            DecisionKind::ChooseNumber { min, max, .. } => usize::try_from(max - min).unwrap_or(0),
+            DecisionKind::ChooseNumber { .. } => self.choose_number(view, d),
             DecisionKind::ChooseMode { modes, .. } => {
                 modes.iter().position(Option::is_some).unwrap_or(0)
             }

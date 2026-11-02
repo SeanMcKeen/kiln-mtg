@@ -2,7 +2,7 @@
 type: design
 status: draft
 tags: [policies, search, mcts, ai]
-updated: 2026-10-22
+updated: 2026-11-02
 ---
 
 # D: Generic Search AI
@@ -47,5 +47,6 @@ Clone cost and playout speed set quality per millisecond ([[Performance & Cheap 
 - Integer PUCT (exploration 0.7, the guide's pick 40% of the prior), progressive widening for priority, up to 8 options elsewhere; the final choice is the best mean value among well-tried options.
 - Playouts cut at `rollout_depth` real choices (default 100) and scored by `evaluate_after`: discounted wins (1000 − 25/turn, ≥ 850), late losses (≤ 40), heuristic positions in 50–800.
 - Guards: each ability at most once a turn; at most 40 searched decisions a turn.
+- The guide's pick stands unless another option's mean beats it by more than one standard error of the difference (2026-11-02, [[Play Quality Audit]]). Decisions search skips go to the guide built for piloting (`SearchPolicy::with_guide`); copies of one card in a tutor count once.
 - Spec: `{ kind: search, budget: { iterations: 32, rollout_depth: 100, ms }, guide: <policy> }`. `SearchPolicy::last_search()` exposes the last decision's options with visits and values.
 - Puzzle suite: `tests/puzzles/` and `kiln dev puzzles` ([[Measuring Play Quality]]).

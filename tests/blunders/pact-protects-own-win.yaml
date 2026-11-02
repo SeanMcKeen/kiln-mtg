@@ -1,0 +1,26 @@
+blunder: kiln-blunder/1
+name: "Pact of Negation to protect your own win"
+why: >-
+  P1's Thassa's Oracle wins on resolution (empty library) and P2 is
+  countering it. Pact of Negation's upkeep payment never comes due when the
+  game ends now: the counter is free. Counters exist to protect your win
+  (Harvey McGuinness, "Interaction in cEDH").
+pick: [Cast Pact of Negation]
+board:
+  scenario: kiln-scenario/1
+  name: pact protects oracle
+  players:
+    - battlefield: [Island, Island]
+      hand: ["Thassa's Oracle", Pact of Negation]
+      library: []
+    - battlefield: [Island, Island]
+      hand: [Counterspell]
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: "Cast Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - { player: P1, choose: Pass }
+    - { player: P2, choose: Cast Counterspell }
+    - choose: "Target Thassa's Oracle"
+    - choose: "Pay with Island, Island"
+    - { player: P2, choose: Pass }

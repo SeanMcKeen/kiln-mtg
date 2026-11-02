@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [research, index]
-updated: 2026-10-20
+updated: 2026-11-02
 ---
 
 # Research Index
@@ -18,6 +18,7 @@ updated: 2026-10-20
 - [[MTG Complexity & Loops]]: MTG is Turing complete, so caps and shortcuts are necessary.
 - [[MCTS & ISMCTS for MTG]]: ensemble determinization (Cowling et al. 2012), ISMCTS.
 - [[LLMs Playing MTG]]: MageBench, MTG Bench, UrzaGPT.
+- [[High-Level Play Principles]]: what strong cEDH players agree on (interaction for wins, turn order, development, card discipline); applied in [[Play Quality Audit]].
 
 ## Data & statistics
 - [[Card Data Sources]] (in 06): Scryfall vs. MTGJSON.
