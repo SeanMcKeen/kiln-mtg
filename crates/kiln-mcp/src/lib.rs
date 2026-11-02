@@ -24,7 +24,7 @@ use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{Implementation, ServerCapabilities, ServerConfig};
 use rmcp::{ServerHandler, ServiceExt, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 /// What the server needs, built once at startup.
@@ -68,6 +68,8 @@ pub struct KilnServer {
     state: Arc<ServerState>,
     jobs: Arc<Mutex<BTreeMap<String, Job>>>,
     games: Arc<Mutex<BTreeMap<String, kiln_sim::live::LiveGame>>>,
+    /// Each live game's session record, saved after every answer.
+    sessions: Arc<Mutex<BTreeMap<String, LiveSession>>>,
     tool_router: ToolRouter<Self>,
 }
 
@@ -259,6 +261,11 @@ pub struct LiveStartParams {
     pub spec_text: String,
     /// The deck id whose seat you play.
     pub deck: String,
+    /// Resume a game saved in this work folder by its game_id (after a server
+    /// restart): its spec, deck, game, options and answers come from
+    /// `live/<id>.session.json`, and the other parameters are ignored.
+    #[serde(default)]
+    pub resume: Option<String>,
     /// Which game of the spec to deal (its seating and seed). Default 0.
     #[serde(default)]
     pub game: u64,
@@ -280,16 +287,34 @@ pub struct LiveStartParams {
     pub moves: Vec<LiveMove>,
 }
 
-#[derive(Debug, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct LiveMove {
     pub option: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rationale: Option<String>,
     /// Standing rules set with this move (as in kiln_live_decide).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rules: Option<Vec<String>>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub until: Option<String>,
+    /// With `auto`: how many decisions (default 1; 0 = the rest of the game).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub count: Option<u32>,
+}
+
+/// A live game as it can be played again (`live/<id>.session.json`): the
+/// start parameters and every answer so far. Games are deterministic, so a
+/// new server resumes one from this (`kiln_live_start resume=<id>`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct LiveSession {
+    spec_text: String,
+    deck: String,
+    game: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ask: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    compact: Option<bool>,
+    moves: Vec<LiveMove>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -360,11 +385,23 @@ impl KilnServer {
             state: Arc::new(state),
             jobs: Arc::new(Mutex::new(BTreeMap::new())),
             games: Arc::new(Mutex::new(BTreeMap::new())),
+            sessions: Arc::new(Mutex::new(BTreeMap::new())),
             tool_router,
         }
     }
 
     /// A live game's payload, saving the annotated replay once it's over.
+    /// Writes a live game's session record (`live/<id>.session.json`), so a
+    /// new server can resume it. Best effort: play goes on if it can't.
+    fn save_session(&self, id: &str, session: &LiveSession) {
+        let dir = self.state.workdir.join("live");
+        if std::fs::create_dir_all(&dir).is_ok()
+            && let Ok(text) = serde_json::to_string_pretty(session)
+        {
+            let _ = std::fs::write(dir.join(format!("{id}.session.json")), text);
+        }
+    }
+
     fn live_payload(
         &self,
         id: &str,
@@ -860,12 +897,37 @@ impl KilnServer {
         &self,
         Parameters(p): Parameters<LiveStartParams>,
     ) -> Result<String, String> {
-        let resolved = kiln_protocol::load_spec(&p.spec_text).map_err(|e| e.to_string())?;
+        let resumed = p.resume.clone();
+        let session = match &resumed {
+            Some(id) => {
+                let file = self
+                    .state
+                    .workdir
+                    .join("live")
+                    .join(format!("{id}.session.json"));
+                let text = std::fs::read_to_string(&file)
+                    .map_err(|e| format!("can't resume {id}: {}: {e}", file.display()))?;
+                serde_json::from_str::<LiveSession>(&text)
+                    .map_err(|e| format!("can't resume {id}: {e}"))?
+            }
+            None => LiveSession {
+                spec_text: p.spec_text.clone(),
+                deck: p.deck.clone(),
+                game: p.game,
+                ask: p.ask.clone(),
+                compact: p.compact,
+                moves: Vec::new(),
+            },
+        };
+        let resolved = kiln_protocol::load_spec(&session.spec_text).map_err(|e| e.to_string())?;
+        let spec_name = slug(&resolved.spec.name);
         let st = Arc::clone(&self.state);
-        let ask = kiln_sim::live::Ask::parse(p.ask.as_deref())?;
-        let compact = p.compact.unwrap_or(true);
-        let (deck, game) = (p.deck.clone(), p.game);
-        let moves = p.moves;
+        let ask = kiln_sim::live::Ask::parse(session.ask.as_deref())?;
+        let compact = session.compact.unwrap_or(true);
+        let (deck, game) = (session.deck.clone(), session.game);
+        let mut moves = session.moves.clone();
+        moves.extend(p.moves.iter().cloned());
+        let replay = moves.clone();
         let mut live = blocking(move || {
             let exp = Experiment::prepare(resolved, &st.workdir, &st.db, &st.lib)
                 .map_err(|e| e.to_string())?;
@@ -879,7 +941,7 @@ impl KilnServer {
                     live.set_rules(rules.clone(), until);
                 }
                 let r = if option == "auto" {
-                    live.auto(1).map(|_| ())
+                    live.auto(m.count.unwrap_or(1)).map(|_| ())
                 } else {
                     live.decide(option, why.as_deref())
                 };
@@ -889,7 +951,21 @@ impl KilnServer {
         })
         .await??;
         let mut games = self.games.lock().map_err(|e| e.to_string())?;
-        let id = reserve_live_id(&self.state.workdir, games.len());
+        let id = match resumed {
+            Some(id) => id,
+            None => reserve_live_id(
+                &self.state.workdir,
+                &format!("{spec_name}-g{game}"),
+                games.len(),
+            ),
+        };
+        let mut session = session;
+        session.moves = replay;
+        self.save_session(&id, &session);
+        self.sessions
+            .lock()
+            .map_err(|e| e.to_string())?
+            .insert(id.clone(), session);
         let text = self.live_payload(&id, &mut live, false);
         games.insert(id, live);
         Ok(text)
@@ -909,15 +985,32 @@ impl KilnServer {
                 p.game_id
             )
         })?;
-        if let Some(rules) = p.rules {
-            live.set_rules(rules, kiln_sim::live::Until::parse(p.until.as_deref())?);
+        if let Some(rules) = &p.rules {
+            live.set_rules(
+                rules.clone(),
+                kiln_sim::live::Until::parse(p.until.as_deref())?,
+            );
         }
         if p.option == "auto" {
             live.auto(p.count.unwrap_or(1))?;
         } else {
             live.decide(&p.option, p.rationale.as_deref())?;
         }
-        Ok(self.live_payload(&p.game_id, live, false))
+        let text = self.live_payload(&p.game_id, live, false);
+        let mut sessions = self.sessions.lock().map_err(|e| e.to_string())?;
+        if let Some(s) = sessions.get_mut(&p.game_id) {
+            s.moves.push(LiveMove {
+                option: p.option.clone(),
+                rationale: p.rationale.clone(),
+                rules: p.rules.clone(),
+                until: p.until.clone(),
+                count: p.count,
+            });
+            let s = s.clone();
+            drop(sessions);
+            self.save_session(&p.game_id, &s);
+        }
+        Ok(text)
     }
 
     #[tool(
@@ -980,15 +1073,20 @@ impl KilnServer {
     }
 }
 
-/// A live game id whose replay file no other game uses: `live-N` with the
-/// file `live/live-N.replay.json` created now (several servers may share a
-/// work folder, each counting its own games). Falls back to this server's
-/// count if the folder can't be written.
-fn reserve_live_id(workdir: &std::path::Path, started: usize) -> String {
+/// A live game id whose replay file no other game uses: `base` (the spec's
+/// name and game index, `us6-llm-pilot-g6`), else `base-2`, `base-3`…, with
+/// `live/<id>.replay.json` created now (several servers may share a work
+/// folder). Falls back to this server's count if the folder can't be written.
+fn reserve_live_id(workdir: &std::path::Path, base: &str, started: usize) -> String {
     let dir = workdir.join("live");
     if std::fs::create_dir_all(&dir).is_ok() {
         for n in 1..100_000 {
-            let file = dir.join(format!("live-{n}.replay.json"));
+            let id = if n == 1 {
+                base.to_owned()
+            } else {
+                format!("{base}-{n}")
+            };
+            let file = dir.join(format!("{id}.replay.json"));
             let claimed = std::fs::OpenOptions::new()
                 .write(true)
                 .create_new(true)
@@ -997,7 +1095,7 @@ fn reserve_live_id(workdir: &std::path::Path, started: usize) -> String {
                     std::io::Write::write_all(&mut f, b"{\"status\": \"in progress\"}\n")
                 });
             if claimed.is_ok() {
-                return format!("live-{n}");
+                return id;
             }
         }
     }
@@ -1120,9 +1218,10 @@ mod tests {
         );
         let r = s
             .kiln_live_start(Parameters(LiveStartParams {
-                spec_text: spec,
+                spec_text: spec.clone(),
                 deck: "najeela".into(),
                 game: 0,
+                resume: None,
                 ask: Some("lean".into()),
                 compact: None,
                 moves: Vec::new(),
@@ -1183,5 +1282,25 @@ mod tests {
                 .is_some_and(|f| f.ends_with(".replay.json")),
             "{v}"
         );
+        // The id names the spec and game; its session file resumes it on a
+        // fresh server to the same result.
+        assert_eq!(id, "live-g0", "{id}");
+        // A restart: the server forgets its games.
+        s.games.lock().unwrap_or_else(|e| panic!("{e}")).clear();
+        s.sessions.lock().unwrap_or_else(|e| panic!("{e}")).clear();
+        let r = s
+            .kiln_live_start(Parameters(LiveStartParams {
+                spec_text: String::new(),
+                deck: String::new(),
+                game: 0,
+                resume: Some(id.clone()),
+                ask: None,
+                compact: None,
+                moves: Vec::new(),
+            }))
+            .await
+            .unwrap_or_else(|e| panic!("{e}"));
+        let again: Value = serde_json::from_str(&r).unwrap_or_default();
+        assert_eq!(again["result"], v["result"], "resumed: {again}");
     }
 }

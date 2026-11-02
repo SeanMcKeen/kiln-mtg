@@ -190,6 +190,8 @@ pub fn run(
             manifest.games_done
         )
         .map_err(|e| io(&progress_path, e))?;
+        // The manifest is what status reads: keep its count current.
+        write_manifest(dir, &manifest)?;
         (opts.on_progress)(Progress {
             done: manifest.games_done,
             total,

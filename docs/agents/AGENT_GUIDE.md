@@ -2,7 +2,7 @@
 type: guide
 status: active
 tags: [agents, guide, mcp, simulation]
-updated: 2026-10-29
+updated: 2026-11-01
 ---
 
 # Kiln Agent Guide
@@ -123,7 +123,8 @@ Every question is a round trip, so play fast:
 - Set **standing rules** with any answer: `rules: ["Yes", "* attacks P3"], until: step` answers the rest of a combat (token triggers, attack declarations) without asking; `rules: ["Pass"], until: my_turn` skips to your next turn when you hold nothing to cast. Rules only answer routine choices: you're still asked while an opponent's spell or ability is on the stack, in your own main phase with an empty stack, while you have mana floating, and for any choice an opponent's object caused (an opponent's Warrior attacking triggers Najeela: `because_of` says so). `rules: []` clears them.
 - Choices made while something resolves say what they're about: `resolving` (the spell or ability) and `because_of` (what triggered it). Mana and color choices outside a payment plan are yours too.
 - Keep rationales to one line, and don't call `kiln_live_view` unless an option you expect is missing.
-- Games are independent and deterministic: several sessions can play different `game` indices at once.
+- Games are independent and deterministic: several sessions can play different `game` indices at once. A game's id names the spec and index (`us6-llm-pilot-g6`; `-2` if that's taken), and so does its replay file.
+- Every answer is saved in `live/<id>.session.json`. If the server restarts, `kiln_live_start resume=<id>` replays the game to where you were.
 
 ## Deck tuning: bulk sweeps, then a final pass
 

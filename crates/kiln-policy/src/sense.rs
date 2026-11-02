@@ -15,7 +15,7 @@
 //! compares [`Game::effect_digest`] before and after.
 
 use kiln_engine::CardDef;
-use kiln_engine::ir::{self, Effect, PlayerRuleKind, Trigger};
+use kiln_engine::ir::{self, Effect, PlayerRuleKind, TargetKind, TargetSpec, Trigger};
 use kiln_engine::{Action, DecisionKind, Game, PendingDecision, PlayerView, Step, Target};
 use kiln_types::CardType;
 use kiln_types::{ObjectId, PlayerId};
@@ -37,6 +37,8 @@ pub enum Folly {
     WastedMana,
     /// Attacking with no power and nothing that triggers on the attack.
     PointlessAttack,
+    /// Not blocking while the damage coming at the player would kill them.
+    LethalUnblocked,
 }
 
 impl Folly {
@@ -48,6 +50,7 @@ impl Folly {
             Self::OutOfWindow => "nothing to respond to",
             Self::WastedMana => "wasted mana",
             Self::PointlessAttack => "pointless attack",
+            Self::LethalUnblocked => "lethal left unblocked",
         }
     }
 }
@@ -124,6 +127,22 @@ pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Op
             targets
                 .iter()
                 .map(|t| (t.is_some() && pointless).then_some(Folly::PointlessAttack))
+                .collect()
+        }
+        DecisionKind::DeclareBlocker { attackers, .. } => {
+            // The power of the attackers this creature could block (the
+            // ones coming at its controller): lethal, then not blocking is a
+            // folly. Any block is at least a chance to survive.
+            let incoming: i64 = attackers
+                .iter()
+                .flatten()
+                .filter_map(|a| view.object(*a).and_then(|o| o.power))
+                .map(|p| i64::from(p.max(0)))
+                .sum();
+            let lethal = incoming >= view.player(view.me()).life;
+            attackers
+                .iter()
+                .map(|a| (a.is_none() && lethal).then_some(Folly::LethalUnblocked))
                 .collect()
         }
         _ => vec![None; n],
@@ -205,11 +224,37 @@ fn helpful(e: &Effect) -> bool {
     good
 }
 
-/// [`Aim`] of an effect: harm wins over help (a "destroy, then its
-/// controller makes a token" spell is removal).
+/// Whether an effect pays the target's controller or owner back (An Offer
+/// You Can't Refuse's Treasures, Beast Within's Beast, Stroke of Midnight's
+/// Human): aimed at one's own, it can be a deliberate trade.
+fn compensates(e: &Effect) -> bool {
+    let theirs = |p: &ir::PlayerRef| {
+        matches!(
+            p,
+            ir::PlayerRef::ControllerOf(_) | ir::PlayerRef::OwnerOf(_)
+        )
+    };
+    let mut pays = false;
+    e.walk(&mut |x| {
+        pays |= match x {
+            Effect::CreateToken { controller, .. } => theirs(controller),
+            Effect::Draw { who, .. } | Effect::GainLife { who, .. } => theirs(who),
+            _ => false,
+        };
+    });
+    pays
+}
+
+/// [`Aim`] of an effect: harm wins over help, except that harm paid back
+/// to its target's controller (Offer, Beast Within, Generous Gift) is
+/// neutral: worth it on one's own permanent or spell at times.
 pub fn aim(e: &Effect) -> Aim {
     if harmful(e) {
-        Aim::Harm
+        if compensates(e) {
+            Aim::Neutral
+        } else {
+            Aim::Harm
+        }
     } else if helpful(e) {
         Aim::Help
     } else {
@@ -340,7 +385,15 @@ pub fn action_folly(
     match *a {
         Action::Cast(id) => {
             let def = view.card(id)?;
+            // A permanent that might not enter (Mox Diamond with no land to
+            // discard): the dry run says whether it would.
+            if depth == Depth::DryRun && may_fail_to_enter(def) && dry_run_is_noop(view, d, index) {
+                return Some(Folly::NoEffect);
+            }
             let spell = def.spell()?;
+            if no_victim(view, &spell.targets, &spell.effect) {
+                return Some(Folly::SelfHarm);
+            }
             if protective_only(&spell.effect) && !opponent_on_stack(view) {
                 return Some(Folly::OutOfWindow);
             }
@@ -360,6 +413,9 @@ pub fn action_folly(
             if mana_only(&x.effect) && !mana_usable(view) {
                 return Some(Folly::WastedMana);
             }
+            if no_victim(view, &x.targets, &x.effect) {
+                return Some(Folly::SelfHarm);
+            }
             if depth == Depth::DryRun && dry_run_is_noop(view, d, index) {
                 return Some(Folly::NoEffect);
             }
@@ -367,6 +423,53 @@ pub fn action_folly(
         }
         Action::Pass | Action::PlayLand(_) | Action::ActivateMana { .. } => None,
     }
+}
+
+/// A harmful targeted effect with nothing of an opponent's to aim at, so
+/// it could only hit the player's own (Deadly Rollick with only one's own
+/// commander on the battlefield, a counterspell with only one's own spells
+/// on the stack). Cards in graveyards and other zones aren't judged.
+fn no_victim(view: &PlayerView<'_>, targets: &[TargetSpec], effect: &Effect) -> bool {
+    if targets.is_empty() || aim(effect) != Aim::Harm {
+        return false;
+    }
+    let me = view.me();
+    let types_match = |id: ObjectId, f: &ir::ObjectFilter| {
+        view.card(id).is_some_and(|d| {
+            f.types.is_empty()
+                || f.types.iter().any(|t| {
+                    CardType::ALL
+                        .iter()
+                        .any(|ct| ct.word().eq_ignore_ascii_case(t) && d.is(*ct))
+                })
+        })
+    };
+    let opponent_permanent = |f: &ir::ObjectFilter| {
+        view.battlefield()
+            .iter()
+            .any(|id| view.object(*id).is_some_and(|o| o.controller != me) && types_match(*id, f))
+    };
+    let opponent_stack = || view.stack().iter().any(|s| s.controller != me);
+    targets.iter().any(|t| match &t.what {
+        TargetKind::Object(f) if f.zone.is_none_or(|z| z == ir::ZoneName::Battlefield) => {
+            !opponent_permanent(f)
+        }
+        TargetKind::Spell(_) | TargetKind::Ability | TargetKind::SpellOrAbility(_) => {
+            !opponent_stack()
+        }
+        _ => false,
+    })
+}
+
+/// Whether a permanent card might not enter as it resolves: it has a
+/// replacement for its own entering (Mox Diamond's "discard a land
+/// instead … if you don't, put it into its owner's graveyard").
+fn may_fail_to_enter(def: &CardDef) -> bool {
+    !(def.is(CardType::Instant) || def.is(CardType::Sorcery))
+        && def.abilities.iter().any(|a| {
+            matches!(a, ir::Ability::Replacement(r)
+                if matches!(&r.event, ir::ReplaceEvent::WouldEnter(f) if f.this))
+        })
 }
 
 /// Whether attacking with `creature` can do nothing: no power, and no
@@ -543,11 +646,26 @@ fn dry_run_is_noop(view: &PlayerView<'_>, d: &PendingDecision, index: usize) -> 
     }) else {
         return false;
     };
+    let spell = g
+        .view(me)
+        .stack()
+        .last()
+        .is_some_and(|s| s.object == item && s.ability.is_none());
     let before = (g.effect_digest(item, true), g.effect_digest(item, false));
     g.set_event_log(true);
     let from = g.events().len();
     // Everyone passes until it has resolved.
     if drive_passing(&mut g, &mut pilots, depth).is_none() {
+        return false;
+    }
+    // A permanent spell that entered did something (its own arena slot is
+    // left out of the digest).
+    if spell
+        && g.view(me)
+            .battlefield()
+            .iter()
+            .any(|id| id.index == item.index)
+    {
         return false;
     }
     let after = (g.effect_digest(item, true), g.effect_digest(item, false));

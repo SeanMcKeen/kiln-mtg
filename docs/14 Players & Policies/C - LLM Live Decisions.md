@@ -2,7 +2,7 @@
 type: design
 status: draft
 tags: [policies, llm, agents]
-updated: 2026-10-29
+updated: 2026-11-01
 ---
 
 # C: LLM Live Decisions
@@ -42,6 +42,7 @@ LLM runs are marked `reproducible: false`. Their replays are fully reproducible 
   - **`ask: lean`**: as `key`, minus priority with an empty stack and no activated ability to use outside your main phases, your declare-attackers step and opponents' end steps (those pass). On game 0's decisions it would skip 27 of 223.
   - **Standing rules** (`kiln_live_decide rules=[…] until=step|turn|my_turn`): option-label patterns (`*` wildcard) that answer later matching decisions without a question, never priority while an opponent's spell or ability is on the stack. One call covers a whole Najeela combat (`["Yes", "* attacks P3"]`). On game 0's decisions, combat rules alone cut 223 questions to 168; with `lean`, 141.
   - Together: about 37% fewer questions and about 80% fewer characters per game; several sessions can play different game indices in parallel (each server ~310 MB, 0.4 s start-up).
+- **Sessions (2026-11-01).** Ids are `<spec name>-g<index>` (unique across servers sharing a work folder); each game's start parameters and answers are saved in `live/<id>.session.json` after every answer, and `kiln_live_start resume=<id>` replays them on a new server. The first parallel US-6 run lost a game to a restart and couldn't match replays to game indices.
 - **Rationales** go into replay `annotations` (`Policy::rationale`): the model's reason, the live caller's, or the options search weighed.
 
 ## Related
