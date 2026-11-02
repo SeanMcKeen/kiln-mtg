@@ -52,7 +52,7 @@ policies:
   kinnan:  { kind: playbook, playbook: playbooks/kinnan.rhai }   # optional
 ```
 
-4. **Poll** `kiln_sim_status { run_id: "kinnan-vs-meta" }` until `status` is `complete`. 5,000 greedy games take about 30 s on 2 threads.
+4. **Poll** `kiln_sim_status { run_id: "kinnan-vs-meta" }` until `status` is `complete` (`games_done` updates after each batch). 5,000 greedy games take about 30 s on 2 threads.
 5. **Read** `kiln_sim_report { run_id }`: the concise form has win rates with intervals, by-seat rates, median win turns, win types, keep rates, warnings and `next` hints. Ask for `format: detailed` with `sections: [per_card]` for card-level data.
 6. **Answer with the intervals.** See "Reading results".
 

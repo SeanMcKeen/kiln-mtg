@@ -39,7 +39,7 @@ A declarative rule layer can still sit on top later. Details: [[M8 Agent Integra
 - A playbook defines functions named after decision kinds (`mulligan`, `priority`, `choose_target`, `declare_attacker`, `bottom_card`, …) or a catch-all `decide`, each taking `(view, decision)`. It returns an option index or label, or `()` to defer.
 - `decision` has `kind`, `options` (labels such as "Cast Sol Ring", "Play Island", "Keep") and `count`. `view` is read lazily from the redacted player view: `me`, `turn`, `my_turn`, `step`, `players[i]` (life, hand_count, library_count, …), `hand`, `battlefield`, `stack`, `graveyard`, `graveyards`, `command`. Objects carry `name`, `types`, `mana_value`, `land`, `creature`, `controller`, `tapped`, `power`, `toughness` and more.
 - Helpers: `find_option(options, text)`, `has_option(options, text)`, `names(cards)`, `tag(name)`.
-- Limits: 200,000 operations per call, plus call-depth and size limits. A runtime error, a limit hit or an invalid answer defers and is counted (`playbook:errors`).
+- Limits: 200,000 operations per call, plus call-depth and size limits (arrays and maps up to 100,000 entries: real boards built maps past Rhai's 2,000 default in the US-6 run). A runtime error, a limit hit or an invalid answer defers and is counted (`playbook:errors`).
 - Example: `examples/playbooks/generic-cedh.rhai`.
 
 ### Alternative: declarative playbooks
