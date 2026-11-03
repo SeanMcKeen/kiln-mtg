@@ -17,7 +17,7 @@ updated: 2026-11-03
 - [ ] 13.3 Win lines, hand-written per fixture deck, plus their consumers (tutors, mulligans, "go for it", holding interaction, archenemy, evaluation v2, a scored search prior). Restore the fixture decks' real win conditions (Q46, Q47, Q51)
   - [x] the line library and tutors, one-shot holds, deploys, imprint (2026-11-03, [[Win Lines]])
   - [x] removal aims at opponents' line pieces first (Q46, the removal part)
-  - [ ] evaluation v2 (see results)
+  - [ ] evaluation v2: tried and not adopted (2026-11-03, results)
   - [ ] mulligans, holding interaction, archenemy for attacks and counters, a scored search prior
   - [ ] realistic decklists: the fixture lists' lines are too slow for the realism targets (results)
 - [ ] 13.4 `kiln deck lines`: engine-verified discovery of 2–3-card win lines, cached by deck hash
@@ -79,6 +79,20 @@ Every phase keeps cost within 1.5× of the 2026-11-02 baseline per game (`m6-ab`
 | Cost: 800 greedy games (`m6-ab`, 2 threads, same machine and hour) | 44.2 s | 48.5 s (1.10×) |
 
 **Reading.** The loops run whenever their pieces are on the battlefield, and search finds every loop puzzle. Pods barely move because greedy rarely puts the pieces together: tutors don't fetch the missing piece, mulligans don't keep toward a line, nothing protects the turn it goes off. That is 13.3's job, which makes it the phase that should move the realism block.
+
+### 13.2 and 13.3 so far (2026-11-03)
+| Measure | 13.1 | Win lines and removal targeting |
+|---|---|---|
+| Known-answer swaps, greedy, 400 paired seeds | 0/6 | Oracle for Fabricate **+10.1 pp [+4.3, +16.2]**; Seal −1.0, Sol Ring −1.8, the Swamp control +3.0 (all n.s.). Two first-draft swaps proved not to be known answers (see [[Measuring Play Quality]]) and were replaced |
+| Najeela's win rate in that pod | 33.0% | 40.7% |
+| Pod shape (greedy) | 12 rounds, no seat edge, 83% by life | 12 rounds, 25.6% vs 24.3%, 81% |
+| Najeela goldfish, 400 games | win 78.6%, own turn 10 | win 87.4%, own turn 10 |
+| Puzzles, search / greedy | 13/13, 8/13 | 13/13, 8/13 |
+| Blunders, greedy and search | 15/15 | 17/17 (two new: tutor the Kiki-Jiki half, Consultation waits for its outlet) |
+
+**Evaluation v2, not adopted.** Concave life (10 a point to 20, 3 above), 15 per untapped mana source, 150 per assembled win-line slot past the first. Same puzzles and blunders as v1, and the noise floor (13.2) fixed the one blunder it exposed. In the search ladder (two search, two greedy Najeela seats, 40 games, seed 9) the search seats won 62.5% with v2 against 75.0% with v1. The intervals are wide (about ±15 points), but the point estimate is worse, and ADR-0015 lets the yardstick decide. Q47 keeps the record; a retry should tune weights from data (13.5) instead of setting them by hand.
+
+**Reading.** Win lines are the first change the known-answer suite can see: the deck plays its Oracle line, and its line pieces now matter. Pods still run 12 rounds, and Najeela still goldfishes to her own turn 10, because the fixture lists' lines are slow (Aetherflux with Exquisite Blood needs 51 life first; Najeela's real kill, infinite combats with Nature's Will, isn't in the list). The realism targets need cEDH lists of verified cards (Q51, Q43).
 
 ## Related
 [[Decision Model R&D]] · [[Play Quality Audit]] · [[Measuring Play Quality]] · [[ADR-0015 Goal-Directed Play]] · [[ADR-0014 Search AI Design]] · [[Roadmap]]

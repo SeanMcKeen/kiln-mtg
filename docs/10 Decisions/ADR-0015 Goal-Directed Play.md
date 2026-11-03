@@ -41,7 +41,7 @@ Option 2, in the phases of [[M13 Goal-Directed Play]]. When the corresponding ph
 
 **Accept by:** M13 13.1 (guards) and 13.3 (values); learned weights by 13.5.
 
-**Progress.** The guards clause is implemented (13.1, 2026-11-03): repeats need progress in the same step, and search takes X as a key decision. Puzzles: search 13/13 win now, greedy 8/13. The values clause waits for 13.3.
+**Progress.** The guards clause is implemented (13.1, 2026-11-03): repeats need progress in the same step, and search takes X as a key decision. Puzzles: search 13/13 win now, greedy 8/13. The values clause waits for 13.3. Win lines run through the guide and playouts (13.3, part). A hand-weighted evaluation v2 was tried and not adopted: it did worse in a 40-game search ladder, so evaluation weights wait for 13.5's tuning from data.
 
 ## Related
 [[ADR-0014 Search AI Design]] · [[M13 Goal-Directed Play]] · [[Decision Model R&D]] · [[Measuring Play Quality]]
