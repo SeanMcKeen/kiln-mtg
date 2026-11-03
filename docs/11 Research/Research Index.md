@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [research, index]
-updated: 2026-11-02
+updated: 2026-11-03
 ---
 
 # Research Index
@@ -25,7 +25,8 @@ updated: 2026-11-02
 - [[Card Data Sources]] (in 06): Scryfall vs. MTGJSON.
 - [[Oracle Text Corpus Analysis]] (in 05): 89% of distinct ability lines are unique.
 - [[Statistics for Multiplayer Simulation]]: Wilson CIs, seat effects, paired A/B.
-- [[cEDH Ground-Truth Data]]: EDHTop16 GraphQL API.
+- [[cEDH Ground-Truth Data]]: EDHTop16, TopDeck, EDHREC, cedhstats.
+- [[cEDH Meta Snapshot 2026-11]]: the top 30 commanders' real tournament lists (≈59% of the meta), their coverage (53.6% of slots verified) and the engine features that block them; the evidence for [[M15 Tournament Meta Decks]].
 
 ## Engineering
 - [[Rust Ecosystem]]: candidate crates.

@@ -1,0 +1,108 @@
+// Name: Ob Nixilis, Captive Kingpin (EDHTop16 meta rank 17, 1.19% of entries, 6 months to 2026-11-03)
+// Event: Mulligan Championship Series - October w/ Guaranteed Volcanic Island, 2026-10-04, 2nd of 69
+// Source: https://edhtop16.com/tournament/mulligan-championship-series-october-w-guaranteed/decklist/rOKv1xsmaNWFykaGFvxzxlhVVAJ2
+// Original list: https://topdeck.gg/deck/mulligan-championship-series-october-w-guaranteed/rOKv1xsmaNWFykaGFvxzxlhVVAJ2
+// Snapshot: tests/fixtures/meta/2026-11 (see docs/11 Research/cEDH Meta Snapshot 2026-11.md)
+Commander
+1 Ob Nixilis, Captive Kingpin
+
+Deck
+1 Birgi, God of Storytelling // Harnfel, Horn of Bounty
+1 Coruscation Mage
+1 Firebrand Archer
+1 Gandalf, Goblins' Bane // Flameshape
+1 Gideon the Oathless
+1 Hexing Squelcher
+1 Ingris Stingerquill
+1 Kederekt Parasite
+1 Kessig Flamebreather
+1 Mayhem Devil
+1 Orcish Bowmasters
+1 Party Thrasher
+1 Professional Face-Breaker
+1 Prosper, Tome-Bound
+1 Ragavan, Nimble Pilferer
+1 Razorkin Needlehead
+1 Scrawling Crawler
+1 Simian Spirit Guide
+1 Walking Ballista
+1 Bolt Bend
+1 Cabal Ritual
+1 Culling the Weak
+1 Dark Ritual
+1 Deadly Rollick
+1 Deflecting Swat
+1 Desperate Ritual
+1 Final Fortune
+1 Fire Covenant
+1 Flare of Duplication
+1 Pyretic Ritual
+1 Pyroblast
+1 Rain of Filth
+1 Red Elemental Blast
+1 Redirect Lightning
+1 Tainted Pact
+1 The Last Agni Kai
+1 Tibalt's Trickery
+1 Untimely Malfunction
+1 Vampiric Tutor
+1 Vivi's Persistence
+1 Demonic Tutor
+1 Diabolic Intent
+1 End the Festivities
+1 Gamble
+1 Grapeshot
+1 Imperial Seal
+1 Jeska's Will
+1 Praetor's Grasp
+1 Reanimate
+1 Rite of Flame
+1 Strike It Rich
+1 Wheel of Fortune
+1 Yawgmoth's Will
+1 Agatha's Soul Cauldron
+1 Arcane Signet
+1 Black Mage's Rod
+1 Chrome Mox
+1 Fellwar Stone
+1 Grim Monolith
+1 Grinding Station
+1 Lion's Eye Diamond
+1 Lotus Petal
+1 Mana Vault
+1 Mox Amber
+1 Mox Diamond
+1 Mox Opal
+1 Sol Ring
+1 Talisman of Indulgence
+1 Unstable Amulet
+1 Wishclaw Talisman
+1 Shadow of the Goblin
+1 Underworld Breach
+1 Ancient Tomb
+1 Arid Mesa
+1 Badlands
+1 Blazemire Verge
+1 Blood Crypt
+1 Bloodstained Mire
+1 City of Brass
+1 City of Traitors
+1 Command Tower
+1 Emergence Zone
+1 Exotic Orchard
+1 Gemstone Caverns
+1 Great Furnace
+1 Lindblum, Industrial Regency // Mage Siege
+1 Luxury Suite
+1 Mana Confluence
+1 Marsh Flats
+1 Mount Doom
+1 Mountain
+1 Polluted Delta
+1 Raucous Theater
+1 Scalding Tarn
+1 Starting Town
+1 Swamp
+1 Vault of Whispers
+1 Verdant Catacombs
+1 Wooded Foothills

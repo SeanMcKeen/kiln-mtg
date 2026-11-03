@@ -3,7 +3,7 @@ type: milestone
 status: review
 milestone: M11
 tags: [milestone, cards]
-updated: 2026-10-28
+updated: 2026-11-03
 ---
 
 # M11: Full Card Pool
@@ -53,5 +53,13 @@ updated: 2026-10-28
 - **Verified cards:** 278 → 402 (124 more) with 0 unsupported definitions and 0 failing scenarios; overall Commander coverage is published in [[Coverage Report]] (1.3% verified, 9.8% runnable of 32,116 legal cards).
 - **Bugs found by fuzzing the new cards** (each with a regression scenario): a spell could be offered when only discarding itself paid its additional cost (CR 601.2a); an Aura entering with the permanents it could enchant attached to one (CR 303.4g); loop shortcuts spent restricted mana (CR 106.6); Tainted Pact moved a commander to hand without its owner's choice (CR 903.9b); a mandatory life loop against a player who can't lose never ended (now a draw, CR 104.4b); "spells your opponents cast" cost increases judged an exiled card by its owner, not its caster (CR 601.2f). Fuzz runs: 0 violations over 1,500–2,000-game commander and two-color batches on several seeds.
 
+### Real tournament corpus (2026-11-03)
+Q43 is resolved. The exit criterion is now measured on 30 real tournament lists, the top 30 commanders by EDHTop16 meta share ([[cEDH Meta Snapshot 2026-11]]):
+- **53.6% of card slots verified** (1,607 of 3,000).
+- 728 distinct cards to go.
+- 0 lists fully verified.
+
+The remaining work is planned in [[M15 Tournament Meta Decks]].
+
 ## Related
-[[Curated cEDH Core Pool]] · [[cEDH Ground-Truth Data]] · [[ADR-0007 Card Definition Approach]]
+[[M15 Tournament Meta Decks]] · [[Curated cEDH Core Pool]] · [[cEDH Ground-Truth Data]] · [[ADR-0007 Card Definition Approach]]

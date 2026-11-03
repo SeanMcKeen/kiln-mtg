@@ -14,7 +14,7 @@ updated: 2026-11-02
 - [x] 13.0 Yardstick: playbook string limit fixed; fallback-rate validity gate; realism block in pod reports; known-answer A/B suite; baseline recorded (below)
 - [ ] 13.1 Repeatable activations: a per-step budget per `(source, ability)` instead of once a turn, continuing while the last activation improved the player's public position and isn't a folly; a mana-sink rule; a read-only shortcut summary for the proposer (`Game::pending_shortcut()`); the same in search's candidates and its per-turn search cap (Q49, Q37)
 - [ ] 13.2 Known library positions per viewer, kept by `determinized()` (Q50)
-- [ ] 13.3 Win lines, hand-written per fixture deck, plus their consumers (tutors, mulligans, "go for it", holding interaction, archenemy, evaluation v2, a scored search prior). Restore the fixture decks' real win conditions (Q46, Q47, Q51)
+- [ ] 13.3 Win lines, hand-written per fixture deck, plus their consumers (tutors, mulligans, "go for it", holding interaction, archenemy, evaluation v2, a scored search prior). Restore the fixture decks' real win conditions (Q46, Q47, Q51); real tournament lists with real win lines join as they reach fully verified ([[M15 Tournament Meta Decks]])
 - [ ] 13.4 `kiln deck lines`: engine-verified discovery of 2–3-card win lines, cached by deck hash
 - [ ] 13.5 Tuned evaluation weights (offline logistic regression, checked-in integer weights; Q52, [[ADR-0015 Goal-Directed Play]])
 
@@ -62,4 +62,4 @@ Every phase keeps cost within 1.5× of the 2026-11-02 baseline per game (`m6-ab`
 | Playbook errors | 0 in a 600-game sweep (US-6b: 14,983 per deck in 2,000 games) |
 
 ## Related
-[[Decision Model R&D]] · [[Play Quality Audit]] · [[Measuring Play Quality]] · [[ADR-0015 Goal-Directed Play]] · [[ADR-0014 Search AI Design]] · [[Roadmap]]
+[[Decision Model R&D]] · [[M15 Tournament Meta Decks]] · [[Play Quality Audit]] · [[Measuring Play Quality]] · [[ADR-0015 Goal-Directed Play]] · [[ADR-0014 Search AI Design]] · [[Roadmap]]

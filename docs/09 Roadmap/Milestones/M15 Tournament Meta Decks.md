@@ -1,0 +1,75 @@
+---
+type: milestone
+status: in-progress
+milestone: M15
+tags: [milestone, cards, cedh, coverage]
+updated: 2026-11-03
+---
+
+# M15: Tournament Meta Decks
+
+**Goal:** the 30 real tournament lists in `tests/fixtures/meta/2026-11/` play full games.
+- The lists are the top 30 cEDH commanders by EDHTop16 meta share, about 59% of the field ([[cEDH Meta Snapshot 2026-11]]).
+- They are measured by the same verified-card standard as every other card.
+- The work is ordered so the engine features with the most leverage come first. They are also the base for every other card.
+
+This is [[M11 Full Card Pool]]'s continuous card work, pointed at real lists. M11's exit criterion is now measured on this corpus (Q43). M15 runs alongside [[M13 Goal-Directed Play]] and feeds it real win lines (13.3).
+
+## Checklist
+- [x] 15.0 Corpus, research note, per-deck readiness on the dashboard, `ready.txt` ratchet test
+- [ ] 15.1 Override-only staples: cards in two or more lists that need no new engine feature, most-played first (City of Traitors in 17 lists, Emergence Zone, Starting Town, Talon Gates of Madara, Vexing Bauble, Hexing Squelcher, Ranger-Captain of Eos…)
+- [ ] 15.2 Feature pack A: multi-face cards (split CR 709, double-faced CR 712, adventurer CR 715, battles CR 310), cast/play permissions, stack manipulation (CR 115.7, 707.10), Sagas (CR 714)
+- [ ] 15.3 Feature pack B:
+  - cost keywords (evoke, bargain, gift, harmonize, spree, buyback, splice, entwine, escalate, casualty, cleave, plot, improvise; cycling)
+  - extra turns
+  - as-enters choices; mana restrictions
+  - hybrid/Phyrexian mana outside casting
+  - clone exceptions
+  - vehicles
+  - prowess/exalted/battle cry/magecraft; undying/persist/modular
+  - energy; more predefined tokens
+- [ ] 15.4 The long tail, deck by deck, closest to fully verified first (dashboard order)
+- [ ] 15.5 Validation: all 30 decks fuzzed with 0 violations, a meta pod spec, dashboard regenerated, lists handed to M13 13.3
+
+## Exit criteria
+- **All 30 lists fully verified:** `kiln deck check` reports `experiment_ready` for every deck, and every deck is listed in `ready.txt`.
+- **Fuzz:** `kiln dev fuzz --verified --decks tests/fixtures/meta/2026-11/*.txt --policy mixed --games 2000 --commander` gives 0 invariant violations.
+- **Pod spec:** a 4-deck pod spec of real lists runs, with its realism block recorded.
+- **No regressions:** blunders and puzzles hold. Cost stays within M13's 1.5× budget.
+
+## Plan
+### Design decisions
+| # | Decision | Why |
+|---|---|---|
+| T1 | **Dated corpus folders** (`tests/fixtures/meta/<yyyy-mm>/`). Each file holds card names and a header naming the event, date, finish, EDHTop16 page and TopDeck original. No player names. | Reproducible and attributable. Later snapshots sit beside it. No Oracle text (ADR-0002). |
+| T2 | **Order engine work by slots unlocked**; author the long tail deck by deck, closest first. | Each feature pack moves many lists at once. Finishing decks one at a time makes "decks playable" climb steadily. |
+| T3 | **A ratchet, not a target list:** `ready.txt` names the fully verified decks. `crates/kiln-testkit/tests/meta_corpus.rs` keeps them verified, keeps every list legal, and fails when a newly verified deck isn't listed. | Progress is recorded in the repository and can't silently regress. |
+| T4 | **Per-deck readiness on the dashboard:** the "Decklist corpus: decks" section of `kiln data coverage --dashboard --decklists DIR` (`DeckReadiness`). | The work queue for 15.4 comes from the tool, not a hand-kept list. |
+| T5 | **Same card standard:** an override or parser template, plus a CR-cited real-card scenario (ADR-0007). Rust escapes only for truly unique cards. | No second tier of "good enough" cards. Q53 asks whether all 32k cards need a different tier. |
+
+### Feature packs (from [[cEDH Meta Snapshot 2026-11]])
+| Pack | Feature | Slots unlocked | Notes |
+|---|---|---|---|
+| A | Multi-face cards: MDFC, transform, adventure, split, battle | 77 (25 lists) | `CardDef` gets per-face characteristics. Objects carry face state that layers read. Casting and playing choose a face. Remove the `card.rs` and `library.rs` "multi-face layouts" rejections; the data side (`kiln-data` `Layout`, `FaceRecord`) is ready. Commanders Ral, Kefka, Etali and Brigid. Also unblocks 846 pool cards. |
+| A | Cast/play permissions | 86 (28 lists) | Generalise `MayCastThisTurn` and `MayCastFromExile` into a permission: zone, duration, who, play vs cast, and cost changes such as granted flashback. |
+| A | Stack manipulation | 65 (25 lists) | Single-target change (CR 115.7a), control of a spell (Commandeer), copy an ability (CR 707.10). Builds on `ChangeTargets`, `CopySpell` and `GainControl`. |
+| A | Sagas (CR 714) | 13 (13 lists) | Urza's Saga only, but it's in 13 lists. |
+| B | Mana restrictions and as-enters choices | 80 (22 lists) | `support.rs` rejects these today: timing-restricted mana abilities, "as this enters, choose", Cavern's uncounterable rider. |
+| B | Cost keywords | ~45 (20 lists) | The free Elementals (evoke), Beseech the Mirror (bargain), Into the Flood Maw (gift), Nature's Rhythm (harmonize). |
+| B | Extra turns, clone exceptions, hybrid/Phyrexian outside casting, vehicles, minor keywords, energy, tokens | ~150 | Ordered by slots. |
+
+## Progress
+| Phase | Status | Notes |
+|---|---|---|
+| 15.0 | ✅ 2026-11-03 | 30 lists saved. Research note written. Dashboard "Decklist corpus: decks" section added. `meta_corpus` ratchet test added (`ready.txt` empty). Baseline: 1,607 / 3,000 slots verified (53.6% with basics, `kiln deck check`); 52.8% of the 2,941 non-basic copies (dashboard); 728 distinct cards to go; 0 decks fully verified. Closest: Rograkh/Silas, Kefka, Tivit (28 cards each), Malcolm/Vial Smasher (29). |
+
+## After M15: the path to every card
+The headline goal is every official card and interaction. After the meta decks:
+1. **Drive work by the dashboard's mechanic and keyword slices** across all 32k Commander-legal cards. Prefer parser templates over per-card overrides, since one template covers many cards and the renderer lint keeps it honest.
+2. **Finish the multi-face family:** flip, meld, rooms, prototype, class, case, leveler, mutate.
+3. **Remaining mechanics from M11's open item:** face-down (morph, disguise, cloak, manifest), day/night, monarch, initiative and dungeons, the Ring tempts you, Attractions and stickers, restart and subgames.
+4. **Then [[M12 More Formats & Bindings]].**
+5. **Q53:** decide whether one hand-written scenario per card scales to 32k cards, or whether a second trust tier is needed (parsed + renderer lint + generated smoke scenario + fuzz). Any such tier would be a new ADR next to ADR-0007, not a change to it.
+
+## Related
+[[cEDH Meta Snapshot 2026-11]] · [[M11 Full Card Pool]] · [[M13 Goal-Directed Play]] · [[Coverage Report]] · [[ADR-0007 Card Definition Approach]] · [[Roadmap]]

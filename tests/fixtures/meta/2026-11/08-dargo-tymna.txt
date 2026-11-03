@@ -1,0 +1,108 @@
+// Name: Dargo, the Shipwrecker / Tymna the Weaver (EDHTop16 meta rank 8, 2.04% of entries, 6 months to 2026-11-03)
+// Event: MBG August 8th Mox Diamond Event, 2026-08-08, 1st of 61
+// Source: https://edhtop16.com/tournament/mbg-august-8th-mox-diamond-event/decklist/eRh1ZtCgV6NX6GDyneoSA7BCUmz1
+// Original list: https://topdeck.gg/deck/mbg-august-8th-mox-diamond-event/eRh1ZtCgV6NX6GDyneoSA7BCUmz1
+// Snapshot: tests/fixtures/meta/2026-11 (see docs/11 Research/cEDH Meta Snapshot 2026-11.md)
+Commander
+1 Dargo, the Shipwrecker
+1 Tymna the Weaver
+
+Deck
+1 Ajani, Nacatl Pariah // Ajani, Nacatl Avenger
+1 Altar of the Wretched // Wretched Bonemass
+1 Birgi, God of Storytelling // Harnfel, Horn of Bounty
+1 Deadpool, Trading Card
+1 Dragon's Rage Channeler
+1 Esper Sentinel
+1 Goblin Engineer
+1 Grand Abolisher
+1 Greedy Freebooter
+1 Hexing Squelcher
+1 Hope of Ghirapur
+1 Impulsive Pilferer
+1 Insolent Neonate
+1 Knuckles the Echidna
+1 Lotho, Corrupt Shirriff
+1 Mardu Devotee
+1 Marionette Apprentice
+1 Memnite
+1 Orcish Bowmasters
+1 Ragavan, Nimble Pilferer
+1 Rakdos, the Muscle
+1 Ranger-Captain of Eos
+1 Razaketh, the Foulblooded
+1 Ruthless Technomancer
+1 Shambling Ghast
+1 Simian Spirit Guide
+1 Tataru Taru
+1 The Jolly Balloon Man
+1 The Queen of Dale
+1 Voice of Victory
+1 Warren Soultrader
+1 Ad Nauseam
+1 Burnt Offering
+1 Cabal Ritual
+1 Culling the Weak
+1 Dark Ritual
+1 Deflecting Swat
+1 Enlightened Tutor
+1 Entomb
+1 Final Fortune
+1 Sacrifice
+1 Silence
+1 Tainted Pact
+1 Vampiric Tutor
+1 Beseech the Mirror
+1 Demonic Tutor
+1 Diabolic Intent
+1 Gamble
+1 Imperial Seal
+1 Infernal Plunge
+1 Lively Dirge
+1 Reanimate
+1 Rite of Flame
+1 Sevinne's Reclamation
+1 Agatha's Soul Cauldron
+1 Altar of Dementia
+1 Arcane Signet
+1 Chrome Mox
+1 Lion's Eye Diamond
+1 Lotus Petal
+1 Mana Vault
+1 Mox Amber
+1 Mox Diamond
+1 Mox Opal
+1 Prized Statue
+1 Relic of Legends
+1 Sol Ring
+1 Vexing Bauble
+1 Wishclaw Talisman
+1 Gleaming Splendor
+1 Goblin Bombardment
+1 Necropotence
+1 Static Prison
+1 Underworld Breach
+1 Ancient Tomb
+1 Arid Mesa
+1 Badlands
+1 Blood Crypt
+1 Bloodstained Mire
+1 Cavern of Souls
+1 City of Brass
+1 City of Traitors
+1 Command Tower
+1 Emergence Zone
+1 Gemstone Caverns
+1 Godless Shrine
+1 Great Furnace
+1 Mana Confluence
+1 Marsh Flats
+1 Phyrexian Tower
+1 Plateau
+1 Polluted Delta
+1 Sacred Foundry
+1 Scrubland
+1 Starting Town
+1 Verdant Catacombs
+1 Windswept Heath
+1 Wooded Foothills
