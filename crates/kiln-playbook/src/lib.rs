@@ -272,7 +272,10 @@ fn sandbox() -> Engine {
     e.set_max_operations(MAX_OPERATIONS)
         .set_max_call_levels(32)
         .set_max_expr_depths(64, 32)
-        .set_max_string_size(10_000)
+        // Rhai checks this against the total length of the strings inside
+        // an array or map, so it bounds `view.stack` or `view.battlefield`
+        // as a whole, not one name (`big_boards_fit_the_size_limits`).
+        .set_max_string_size(4_000_000)
         // Room for real boards (a Najeela army after extra combats lists
         // thousands of targets); the operation limit still stops runaway scripts.
         .set_max_array_size(100_000)
@@ -549,6 +552,26 @@ mod tests {
             kind_name(&DecisionKind::Mulligan { mulligans_taken: 0 }),
             "mulligan"
         );
+    }
+
+    /// A Najeela army after extra combats puts hundreds of triggers on the
+    /// stack and thousands of Warriors on the battlefield. Rhai sizes an
+    /// array or map by all the strings inside it, so `view.stack` or
+    /// `view.battlefield` passed the old 10,000-byte string limit and the
+    /// decision fell back ("Length of string too large", 14,983 times for
+    /// Najeela and Thrasios each in US-6b's 2,000 games).
+    #[test]
+    fn big_boards_fit_the_size_limits() {
+        let b = Playbook::compile(
+            "big",
+            "fn f() { let stack = []; for i in 0..3000 { stack.push(#{ name: \"Najeela, the Blade-Blossom\", types: [\"creature\"] }); } stack.len() }",
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        let r = b
+            .engine
+            .call_fn::<Dynamic>(&mut Scope::new(), &b.ast, "f", ());
+        let n = r.unwrap_or_else(|e| panic!("{e}")).as_int().unwrap_or(-1);
+        assert_eq!(n, 3000);
     }
 
     #[test]

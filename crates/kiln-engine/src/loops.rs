@@ -17,9 +17,12 @@
 //!   to act (CR 732.5).
 //! - Loops where several players make choices (CR 732.3) aren't shortcut.
 //!
-//! Identity: objects keep their ids across iterations only if they don't
-//! change zones, so loops that move cards (Underworld Breach) aren't detected
-//! yet (M4 note, known limitations).
+//! Identity: an object that changes zones and comes back to the same arena
+//! slot hashes as the same object (Q26, [`Game::loop_hash`]), so zone-change
+//! loops such as Worldgorger Dragon are detected. Lines that change a
+//! library, hand, graveyard or token count every pass (Underworld Breach
+//! with Brain Freeze, mill, draw or token engines) never repeat a state:
+//! they're finite sequences, played out choice by choice, not loops.
 
 use std::hash::{Hash, Hasher};
 

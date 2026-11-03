@@ -19,6 +19,7 @@ updated: 2026-11-02
 - [[MCTS & ISMCTS for MTG]]: ensemble determinization (Cowling et al. 2012), ISMCTS.
 - [[LLMs Playing MTG]]: MageBench, MTG Bench, UrzaGPT.
 - [[High-Level Play Principles]]: what strong cEDH players agree on (interaction for wins, turn order, development, card discipline); applied in [[Play Quality Audit]].
+- [[Decision Model R&D]]: why simulated pods don't look like cEDH (once-a-turn activations block combos, forgotten library positions, a "fair Magic" evaluation) and the plan, [[M13 Goal-Directed Play]].
 
 ## Data & statistics
 - [[Card Data Sources]] (in 06): Scryfall vs. MTGJSON.

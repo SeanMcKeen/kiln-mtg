@@ -1,0 +1,65 @@
+---
+type: milestone
+status: in-progress
+milestone: M13
+tags: [milestone, policies, search, evaluation, validity]
+updated: 2026-11-02
+---
+
+# M13: Goal-Directed Play
+
+**Goal:** simulated cEDH pods that end on realistic turns through the decks' real win lines, show the seat-order edge, and rank cards strong players agree on the right way round. Until then, deck-vs-deck statistics measure the pilots. The evidence and reasoning are in [[Decision Model R&D]]. Scheduled **before M12** (formats and bindings): US-1's statistics depend on it.
+
+## Checklist
+- [x] 13.0 Yardstick: playbook string limit fixed; fallback-rate validity gate; realism block in pod reports; known-answer A/B suite; baseline recorded (below)
+- [ ] 13.1 Repeatable activations: a per-step budget per `(source, ability)` instead of once a turn, continuing while the last activation improved the player's public position and isn't a folly; a mana-sink rule; a read-only shortcut summary for the proposer (`Game::pending_shortcut()`); the same in search's candidates and its per-turn search cap (Q49, Q37)
+- [ ] 13.2 Known library positions per viewer, kept by `determinized()` (Q50)
+- [ ] 13.3 Win lines, hand-written per fixture deck, plus their consumers (tutors, mulligans, "go for it", holding interaction, archenemy, evaluation v2, a scored search prior). Restore the fixture decks' real win conditions (Q46, Q47, Q51)
+- [ ] 13.4 `kiln deck lines`: engine-verified discovery of 2–3-card win lines, cached by deck hash
+- [ ] 13.5 Tuned evaluation weights (offline logistic regression, checked-in integer weights; Q52, [[ADR-0015 Goal-Directed Play]])
+
+## Exit criteria
+| Phase | Criterion |
+|---|---|
+| 13.0 | Playbook errors under 1 per 1,000 decisions; realism block and known-answer suite in place with a recorded baseline |
+| 13.1 | Greedy and search solve `win-ballista-heliod` and new puzzles for Kinnan + Basalt Monolith + Walking Ballista, Isochron Scepter + Dramatic Reversal, Kiki-Jiki + Conscripts, Dualcaster Mage + Twinflame and Underworld Breach + Lion's Eye Diamond + Brain Freeze: greedy ≥ 4/5, search 5/5. Re-fuzz with real decks: 0 violations. Blunders still 15/15. Median game length ≤ 10 rounds |
+| 13.2 | A new blunder position: search keeps the card Imperial Seal put on top. Seal ≥ Diabolic Tutor in the known-answer suite |
+| 13.3 | ≥ 5 of 6 known-answer swaps the right way, with intervals excluding zero for the controls; seat 1 − seat 4 ≥ +8 pp with separated intervals; median game length within rounds 3–8 |
+| 13.4 | ≥ 90% recall against the hand-written lines; every found line replays to a win; under 20 minutes per deck on one thread |
+| 13.5 | Lower held-out log-loss than evaluation v2; v3 ≥ 55% against v2 in mirror pods |
+
+Every phase keeps cost within 1.5× of the 2026-11-02 baseline per game (`m6-ab` 22.5 s for 800 games on 2 threads; the 20-game search ladder 137 s).
+
+## Plan
+### Design decisions
+| # | Decision | Why |
+|---|---|---|
+| G1 | **Execution before knowledge.** Unblock repeated activations (13.1) and known positions (13.2) before any goal model | They are hard blocks: no amount of evaluation lets a pilot run a line the policy can't take twice |
+| G2 | **A budget, not a ban.** An ability may repeat within a step while each repeat improves the player's public position (own pool, counters, opponents' total life, own life or cards) and isn't a [[Decision Sense]] folly; zero-change loops end by the budget | Keeps Q37's no-progress loops bounded without blocking real combos |
+| G3 | **Win lines are data, verified by the engine.** A line is a set of cards with the zones they must be in, the mana and colors to execute, and what it does (win, unbounded damage, mill or life). Hand-written files come first; discovery (13.4) reproduces them; each line has a scenario that replays to a win | Policies get goal knowledge without card-specific code; engine verification keeps the knowledge honest |
+| G4 | **Threat from public information only.** The archenemy score reads the battlefield, graveyards, exile, the stack, revealed cards, cast and tutor events, open mana, hand counts and open decklists as priors | [[Policy Interface]]: policies never read hidden information |
+| G5 | **Features before learning.** Tune evaluation weights only after evaluation v2 has mana, line and threat terms | Tuning today's evaluation would only rescale life and cards |
+| G6 | **Measure every phase with the same yardstick**: realism block, known-answer suite, puzzles, blunders, ladder | So "better" is a number, not a claim |
+
+### Work items
+| # | Item | Test / evidence |
+|---|---|---|
+| 13.0a | Rhai `max_string_size` 10,000 → 4,000,000 (it bounds all strings in a container) | `big_boards_fit_the_size_limits`; a 600-game playbook sweep with 0 errors |
+| 13.0b | Fallback-rate gate: a configuration is called invalid above 1 playbook error per 1,000 decisions | `playbook_errors_above_one_per_thousand_invalidate_a_configuration` |
+| 13.0c | Realism block in pod and A/B reports (median rounds, seat 1 vs seat 4, wins by life), plus a notable line when out of range | `long_even_pods_are_out_of_range`, `short_pods_with_a_seat_1_edge_are_in_range` |
+| 13.0d | `examples/specs/known-answers.yaml`: six swaps with agreed signs in Najeela, 1,000 paired seeds, greedy (3 minutes on 2 threads) | baseline below |
+
+## Results
+### Baseline (2026-11-02, before 13.1)
+| Measure | Value |
+|---|---|
+| Known-answer swaps right with interval excluding zero | **0 / 6** (point estimates wrong for 3: Demonic Tutor → Swamp +2.7 pp, Lotus Petal −2.2, Imperial Seal −0.2) |
+| Median game length | 12 rounds (greedy, known-answers base, 1,000 games); 8 rounds (search ladder, 200 games) |
+| Seat 1 vs seat 4 | 24.8% vs 23.8% (greedy); 31.0% vs 27.5% (search ladder): no clear edge |
+| Wins by life total | 87% (greedy); 97% (search ladder) |
+| Puzzles (search) | 8/9 win now, 5/5 stop the win (fails `win-ballista-heliod`) |
+| Blunders | 15/15 greedy and search |
+| Playbook errors | 0 in a 600-game sweep (US-6b: 14,983 per deck in 2,000 games) |
+
+## Related
+[[Decision Model R&D]] · [[Play Quality Audit]] · [[Measuring Play Quality]] · [[ADR-0015 Goal-Directed Play]] · [[ADR-0014 Search AI Design]] · [[Roadmap]]
