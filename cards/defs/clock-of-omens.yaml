@@ -1,0 +1,7 @@
+card: Clock of Omens
+faces:
+  - abilities:
+      - activated:
+          cost: [{ tap_untapped: { what: { types: [artifact] }, count: 2 } }]
+          targets: [{ what: { object: { types: [artifact] } } }]
+          effect: { untap: { one: { target: 0 } } }

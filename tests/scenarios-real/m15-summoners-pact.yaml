@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Summoner's Pact: search for a green creature; lose at the next upkeep unless you pay {2}{G}{G}"
+cr: ["701.23a", "603.7a", "104.3e"]
+verifies: ["Summoner's Pact"]
+players:
+  - hand: ["Summoner's Pact"]
+    library: [Lightning Bolt, Birds of Paradise]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Summoner's Pact"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Lightning Bolt] } }
+  - choose: Find Birds of Paradise
+expect:
+  zones: { P1.hand: [Birds of Paradise] }

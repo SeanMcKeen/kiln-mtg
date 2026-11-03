@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hullbreaker Horror: whenever you cast a spell, return up to one target nonland permanent or opposing spell"
+cr: ["700.2b", "603.3c"]
+verifies: [Hullbreaker Horror]
+players:
+  - battlefield: [Hullbreaker Horror, Island]
+    hand: [Opt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - choose: Mode 2
+  - choose: Target Grizzly Bears (P2)
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], stack: [Opt] }

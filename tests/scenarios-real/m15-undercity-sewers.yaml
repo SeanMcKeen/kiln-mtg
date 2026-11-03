@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Undercity Sewers: enters tapped, then surveil 1"
+cr: ["614.1c", "701.25a", "305.6"]
+verifies: [Undercity Sewers]
+players:
+  - hand: [Undercity Sewers]
+    library: [Lightning Bolt, Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Undercity Sewers
+  - pass_all
+  - choose: Take Lightning Bolt
+expect:
+  tapped: { Undercity Sewers: true }
+  zones: { P1.graveyard: [Lightning Bolt] }
+  library_top: { P1: [Opt] }

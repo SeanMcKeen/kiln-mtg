@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "High Fae Trickster: its controller may cast spells as though they had flash"
+cr: ["601.3b", "702.8a"]
+verifies: [High Fae Trickster]
+players:
+  - battlefield: [High Fae Trickster, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [High Fae Trickster, Forest, Forest, Grizzly Bears] }

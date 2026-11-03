@@ -1,0 +1,8 @@
+card: Solve the Equation
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - search: { who: you, filter: { types: [instant, sorcery] }, count: 1, to: hand, reveal: true }
+              - shuffle: you

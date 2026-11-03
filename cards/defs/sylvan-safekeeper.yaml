@@ -1,0 +1,7 @@
+card: Sylvan Safekeeper
+faces:
+  - abilities:
+      - activated:
+          cost: [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [land] }, count: 1 } } }]
+          targets: [{ what: { object: { types: [creature], controller: you } } }]
+          effect: { gain_keyword: { what: { one: { target: 0 } }, keyword: shroud } }
