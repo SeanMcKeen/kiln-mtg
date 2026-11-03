@@ -425,6 +425,97 @@ fn policy_report(spec: &Spec, records: &[&GameRecord]) -> Vec<kiln_protocol::rep
         .collect()
 }
 
+/// Playbook runtime errors per this many decisions the playbook was asked
+/// about, above which a configuration's results measure its fallback more
+/// than its playbook (Validity & Caveats: US-6b's screens raised about 15,000
+/// errors per deck in 2,000 games, and none of their swap results held).
+pub const PLAYBOOK_ERRORS_INVALID_PER_MILLE: u64 = 1;
+
+/// The warning for a playbook that raised runtime errors: how many, at what
+/// rate, and whether that rate makes the configuration's results invalid.
+fn playbook_error_warning(
+    config: &str,
+    p: &kiln_protocol::report::DeckPolicy,
+    first: &str,
+) -> String {
+    let count = |k: &str| p.counters.get(k).copied().unwrap_or(0);
+    let errors = count("playbook:errors");
+    // Every decision a playbook is asked about ends answered by it or by
+    // its fallback (errors and deferrals both go to the fallback).
+    let asked = count("playbook:answered") + count("fallback:answered");
+    let tenths = (errors * 10_000).checked_div(asked).unwrap_or(0);
+    let rate = format!("{}.{} per 1,000 decisions", tenths / 10, tenths % 10);
+    if errors * 1000 > PLAYBOOK_ERRORS_INVALID_PER_MILLE * asked {
+        format!(
+            "{config}: invalid for {}: its playbook raised {errors} runtime error(s) ({rate}, above {PLAYBOOK_ERRORS_INVALID_PER_MILLE} per 1,000), so these results largely measure its fallback; fix it (kiln playbook check) and run again; first: {first}",
+            p.deck
+        )
+    } else {
+        format!(
+            "{config}: {}'s playbook raised {errors} runtime error(s) ({rate}), which deferred to its fallback; first: {first}",
+            p.deck
+        )
+    }
+}
+
+/// Real cEDH pods mostly end in rounds 3–8 (playgroup.gg trackers' average
+/// winning rounds; `docs/11 Research/Decision Model R&D.md`).
+pub const REALISM_ROUNDS: [u32; 2] = [3, 8];
+/// Real cEDH seat 1 wins 35–40% and seat 4 10–15% (EDHREC, "Does cEDH Have
+/// a Seat Order Problem?", 2026-03-24).
+pub const REALISM_SEAT_1: &str = "35–40%";
+pub const REALISM_SEAT_4: &str = "10–15%";
+
+/// How a four-player pod's shape compares with real cEDH (M13 13.0): the
+/// median game length in rounds, the seat 1 vs seat 4 edge and the share of
+/// wins by life total. A pilot that can't execute its deck's lines plays
+/// long, even games that measure the pilot more than the deck.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Realism {
+    pub rounds: u32,
+    pub rounds_in_range: bool,
+    pub seat_1: Rate,
+    pub seat_4: Rate,
+    /// Seat 1's interval lies above seat 4's.
+    pub seat_edge: bool,
+    /// Wins where the last opponent's life reached 0 (combat, drain or
+    /// burn alike: the win type doesn't tell them apart), of all wins.
+    pub life_wins: Rate,
+}
+
+impl Realism {
+    pub fn in_range(&self) -> bool {
+        self.rounds_in_range && self.seat_edge
+    }
+}
+
+/// The realism check for a four-player pod configuration, if it applies.
+pub fn realism(c: &ConfigReport, mode: &str) -> Option<Realism> {
+    if !matches!(mode, "pod" | "ab") {
+        return None;
+    }
+    let wr = c.win_rates.as_ref()?;
+    let gs = c.game_shape.as_ref()?;
+    let [seat_1, _, _, seat_4] = wr.by_seat.as_slice() else {
+        return None;
+    };
+    let (mut life, mut wins) = (0, 0);
+    for d in &gs.decks {
+        if let Some(x) = d.win_types.get("life") {
+            life += x.k;
+        }
+        wins += d.win_types.values().next().map_or(0, |x| x.n);
+    }
+    Some(Realism {
+        rounds: gs.rounds.median,
+        rounds_in_range: (REALISM_ROUNDS[0]..=REALISM_ROUNDS[1]).contains(&gs.rounds.median),
+        seat_1: seat_1.clone(),
+        seat_4: seat_4.clone(),
+        seat_edge: seat_1.ci95[0] > seat_4.ci95[1],
+        life_wins: rate(life, wins),
+    })
+}
+
 /// Validity warnings computed from results (Validity & Caveats).
 fn result_warnings(spec: &Spec, manifest: &RunManifest, configs: &[ConfigReport]) -> Vec<String> {
     let mut w = Vec::new();
@@ -476,12 +567,7 @@ fn result_warnings(spec: &Spec, manifest: &RunManifest, configs: &[ConfigReport]
     for c in configs {
         for p in &c.policies {
             if let Some(e) = p.errors.first() {
-                w.push(format!(
-                    "{}: {}'s playbook raised {} runtime error(s), which deferred to its fallback; first: {e}",
-                    c.config,
-                    p.deck,
-                    p.counters.get("playbook:errors").copied().unwrap_or(0)
-                ));
+                w.push(playbook_error_warning(&c.config, p, e));
             }
         }
     }
@@ -546,6 +632,33 @@ fn notable(configs: &[ConfigReport], mode: Mode) -> Vec<String> {
         return out;
     };
     let overlap = |a: &Rate, b: &Rate| a.ci95[0] <= b.ci95[1] && b.ci95[0] <= a.ci95[1];
+    let pod = if matches!(mode, Mode::Pod | Mode::Ab) {
+        "pod"
+    } else {
+        ""
+    };
+    if let Some(x) = realism(base, pod).filter(|x| !x.in_range()) {
+        let mut unlike = Vec::new();
+        if !x.rounds_in_range {
+            unlike.push(format!(
+                "games run a median {} rounds (real pods mostly end in rounds {}–{})",
+                x.rounds, REALISM_ROUNDS[0], REALISM_ROUNDS[1]
+            ));
+        }
+        if !x.seat_edge {
+            unlike.push(format!(
+                "seat 1 wins {} vs seat 4 {}, no clear edge (real: {} vs {})",
+                pct(x.seat_1.rate),
+                pct(x.seat_4.rate),
+                REALISM_SEAT_1,
+                REALISM_SEAT_4
+            ));
+        }
+        out.push(format!(
+            "Unlike real cEDH: {}. The pilots likely decide these results more than the decks do (Validity & Caveats)",
+            unlike.join("; ")
+        ));
+    }
     if let Some(wr) = &base.win_rates {
         // Goldfish seats hold one deck and passive players: no seat effect to show.
         if let (Some(first), Some(last)) = (wr.by_seat.first(), wr.by_seat.last())
@@ -858,6 +971,34 @@ pub fn markdown(r: &Report) -> String {
                 }
             }
             s.push('\n');
+        }
+        if let Some(x) = realism(c, &r.mode) {
+            let mark = |ok: bool| if ok { "in range" } else { "**out of range**" };
+            let _ = writeln!(
+                s,
+                "| Realism | This run | Real cEDH | |\n|---|---|---|---|\n\
+                 | Median game length | {} rounds | wins mostly in rounds {}–{} | {} |\n\
+                 | Seat 1 vs seat 4 | {} [{}, {}] vs {} [{}, {}] | {} vs {} | {} |\n\
+                 | Wins by life total | {} of wins | mostly combo (no published share) | |\n",
+                x.rounds,
+                REALISM_ROUNDS[0],
+                REALISM_ROUNDS[1],
+                mark(x.rounds_in_range),
+                pct(x.seat_1.rate),
+                pct(x.seat_1.ci95[0]),
+                pct(x.seat_1.ci95[1]),
+                pct(x.seat_4.rate),
+                pct(x.seat_4.ci95[0]),
+                pct(x.seat_4.ci95[1]),
+                REALISM_SEAT_1,
+                REALISM_SEAT_4,
+                if x.seat_edge {
+                    "in range"
+                } else {
+                    "**no clear seat-1 edge**"
+                },
+                pct(x.life_wins.rate),
+            );
         }
         if c.policies.iter().any(|p| !p.counters.is_empty()) {
             let _ = writeln!(
@@ -1329,4 +1470,97 @@ fn opening_report(spec: &Spec, records: &[GameRecord]) -> Vec<OpeningHandStats> 
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dist(median: u32) -> Dist {
+        Dist {
+            n: 100,
+            mean: f64::from(median),
+            median,
+            median_ci95: [median, median],
+            p10: median,
+            p90: median,
+        }
+    }
+
+    /// A four-seat configuration whose seats won `seats` of 400 games and
+    /// whose one deck won `life` of its 100 wins by life total.
+    fn pod(rounds: u32, seats: [u64; 4], life: u64) -> ConfigReport {
+        let mut win_types = BTreeMap::new();
+        win_types.insert("life".to_owned(), rate(life, 100));
+        win_types.insert("alt_win".to_owned(), rate(100 - life, 100));
+        ConfigReport {
+            config: "base".into(),
+            games: 400,
+            capped: rate(0, 400),
+            draws: rate(0, 400),
+            win_rates: Some(WinRates {
+                decks: Vec::new(),
+                by_seat: seats.iter().map(|k| rate(*k, 400)).collect(),
+                head_to_head: BTreeMap::new(),
+            }),
+            game_shape: Some(GameShape {
+                turns: dist(rounds * 4),
+                rounds: dist(rounds),
+                decks: vec![DeckShape {
+                    deck: "a".into(),
+                    win_turn: Some(dist(rounds)),
+                    win_types,
+                    loss_turn: None,
+                }],
+            }),
+            mulligans: Vec::new(),
+            decision_stats: None,
+            per_card: None,
+            interaction: None,
+            mana: None,
+            timing: None,
+            policies: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn long_even_pods_are_out_of_range() {
+        // runs/m6-ab: 12 rounds, seat 1 23.2% and seat 4 24.5% of 400 games.
+        let base = pod(12, [93, 87, 122, 98], 90);
+        let x = realism(&base, "pod").unwrap_or_else(|| panic!("applies"));
+        assert!(!x.rounds_in_range && !x.seat_edge && !x.in_range());
+        assert_eq!((x.life_wins.k, x.life_wins.n), (90, 100));
+        assert!(notable(&[base], Mode::Pod)[0].starts_with("Unlike real cEDH"));
+    }
+
+    #[test]
+    fn short_pods_with_a_seat_1_edge_are_in_range() {
+        let base = pod(5, [150, 110, 80, 50], 30);
+        assert!(realism(&base, "ab").is_some_and(|x| x.in_range()));
+        assert!(realism(&base, "goldfish").is_none());
+        assert!(!notable(&[base], Mode::Pod)[0].starts_with("Unlike"));
+    }
+
+    #[test]
+    fn playbook_errors_above_one_per_thousand_invalidate_a_configuration() {
+        let policy = |errors: u64| kiln_protocol::report::DeckPolicy {
+            deck: "najeela".into(),
+            recipe: "playbook(najeela.rhai) → greedy".into(),
+            counters: [
+                ("playbook:answered".to_owned(), 1_000),
+                ("fallback:answered".to_owned(), 9_000),
+                ("playbook:errors".to_owned(), errors),
+            ]
+            .into_iter()
+            .collect(),
+            playbook_share: None,
+            errors: vec!["priority: boom".into()],
+        };
+        let w = playbook_error_warning("base", &policy(150), "priority: boom");
+        assert!(w.starts_with("base: invalid for najeela"), "{w}");
+        assert!(w.contains("(15.0 per 1,000 decisions"), "{w}");
+        let w = playbook_error_warning("base", &policy(5), "priority: boom");
+        assert!(w.starts_with("base: najeela's playbook raised 5"), "{w}");
+        assert!(w.contains("(0.5 per 1,000 decisions)"), "{w}");
+    }
 }

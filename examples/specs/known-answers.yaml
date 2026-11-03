@@ -1,0 +1,34 @@
+# Known-answer A/B suite (M13 13.0): card swaps whose direction strong
+# players agree on, measured with paired seeds. A pilot that plays the deck
+# well enough for card choices to matter gets every sign right; a swap that
+# comes out the wrong way, with an interval that excludes zero, is a policy
+# finding, not a deck finding (docs/14 Players & Policies/Measuring Play Quality.md).
+#
+# Expected signs (variant minus base, Najeela's win rate):
+#   seal_for_diabolic    +  Imperial Seal costs 1 instead of 3 for the same tutor
+#   swan_for_cancel      +  Swan Song costs 1 instead of 3 for most targets that matter
+#   petal_for_blood      +  free colored mana instead of a 5-mana enchantment
+#   sol_ring_for_divination  +  the best mana rock instead of a 3-mana draw-two
+#   oracle_for_fabricate +  Thassa's Oracle turns the deck's Demonic Consultation into a win
+#   no_demonic_tutor     -  Demonic Tutor for a basic Swamp (a negative control)
+#
+# Run: kiln sim run examples/specs/known-answers.yaml --threads 2  (about 4 minutes)
+spec: kiln-spec/1
+name: known-answers
+mode: ab
+games: 1000
+seed: 13
+decks:
+  - { id: kinnan, source: { file: ../../tests/fixtures/decks/kinnan-verified.txt } }
+  - { id: thrasios_tymna, source: { file: ../../tests/fixtures/decks/thrasios-tymna.txt } }
+  - { id: najeela, source: { file: ../../tests/fixtures/decks/najeela.txt } }
+  - { id: rograkh_silas, source: { file: ../../tests/fixtures/decks/rograkh-silas.txt } }
+variants:
+  seal_for_diabolic: { base: najeela, swap: { out: [Diabolic Tutor], in: [Imperial Seal] } }
+  swan_for_cancel: { base: najeela, swap: { out: [Cancel], in: [Swan Song] } }
+  petal_for_blood: { base: najeela, swap: { out: [Exquisite Blood], in: [Lotus Petal] } }
+  sol_ring_for_divination: { base: najeela, swap: { out: [Divination], in: [Sol Ring] } }
+  oracle_for_fabricate: { base: najeela, swap: { out: [Fabricate], in: [Thassa's Oracle] } }
+  no_demonic_tutor: { base: najeela, swap: { out: [Demonic Tutor], in: [Swamp] } }
+policies:
+  default: { kind: greedy }

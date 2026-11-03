@@ -2,7 +2,7 @@
 type: roadmap
 status: living
 tags: [roadmap]
-updated: 2026-10-28
+updated: 2026-11-02
 ---
 
 # Roadmap
@@ -22,6 +22,7 @@ M0 Groundwork ─► M1 Foundations & Data ─► M2 Core Game Loop ─► M3 Ca
                          M8 Agent Integration & Playbooks ─► M9 Search AI ─► M10 LLM Bridge & Judge
                                                                                  │
                                     M11 Full Card Pool (continuous from M6) ◄────┘
+                                    M13 Goal-Directed Play (before M12)
                                     M12 More Formats & Bindings
 ```
 
@@ -39,6 +40,7 @@ M0 Groundwork ─► M1 Foundations & Data ─► M2 Core Game Loop ─► M3 Ca
 | M9 | [[M9 Search AI]] | ISMCTS player, playbook-guided search, play-quality suite | Meets the [[Measuring Play Quality]] v1 bar; **done** 2026-10-28 (puzzles 8/9 + 5/5, 82% mirror share) |
 | M10 | [[M10 LLM Bridge & Judge]] | Live LLM policy, judge REPL with explanations | US-5 and US-6 work; **done** 2026-10-28 (US-6 in chat; API run awaits go-ahead, Q42) |
 | M11 | [[M11 Full Card Pool]] | Scale to all Commander-legal cards, cEDH-legal first | ≥ 95% of cEDH-relevant cards verified, coverage dashboard; **done** 2026-10-28 on the proxy measure (99.9% of corpus appearances, Game Changers 81%, EDHREC top 100 93%; tournament data Q43); long tail continues |
+| M13 | [[M13 Goal-Directed Play]] | Pilots that execute their decks' win lines, so pods look like cEDH | Realism block in range (rounds 3–8, a clear seat-1 edge), ≥ 5/6 known-answer swaps right, combo puzzles solved; **in progress** (13.0 done 2026-11-02). Comes **before M12**: [[Decision Model R&D]] |
 | M12 | [[M12 More Formats & Bindings]] | 1v1, 2HG and teams, Limited, Python, WASM | Each format has its own scenario suite. Wheels and npm published |
 
 **Ongoing from M1:** the [[CR Update Process]], card DB refreshes, and validation against [[cEDH Ground-Truth Data]].
