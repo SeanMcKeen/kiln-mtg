@@ -244,6 +244,12 @@ pub struct Game {
     pub(crate) copies: Vec<ObjectId>,
     /// Cards exiled face down (CR 406.3): no player may look at them.
     pub(crate) face_down: Vec<ObjectId>,
+    /// Library cards whose identity and place a player knows because they
+    /// were put on top where that player could see them (M13 13.2): `None`,
+    /// everyone (from a public zone); `Some(p)`, their owner (Brainstorm's
+    /// put-backs, Imperial Seal, a scry). Forgotten when the card leaves the
+    /// library or the library is shuffled. Determinization keeps them.
+    pub(crate) known_in_library: Vec<(ObjectId, Option<PlayerId>)>,
     /// Delayed triggered abilities waiting for their event (CR 603.7).
     pub(crate) delayed: Vec<crate::triggers::DelayedTrigger>,
     /// Spells cast this turn, by caster ("first ... each turn"; tracked only
@@ -379,6 +385,7 @@ impl Game {
             linked: Vec::new(),
             copies: Vec::new(),
             face_down: Vec::new(),
+            known_in_library: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
@@ -727,6 +734,9 @@ impl Game {
         if !self.face_down.is_empty() {
             self.face_down.hash(&mut h);
         }
+        if !self.known_in_library.is_empty() {
+            self.known_in_library.hash(&mut h);
+        }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
         }
@@ -1010,6 +1020,9 @@ impl Game {
         if old.zone == ZoneId::Exile && !self.face_down.is_empty() {
             self.face_down.retain(|x| *x != id);
         }
+        if matches!(old.zone, ZoneId::Library(_)) && !self.known_in_library.is_empty() {
+            self.known_in_library.retain(|(x, _)| *x != id);
+        }
         let was_copy = !self.copies.is_empty() && self.copies.contains(&id);
         if was_copy {
             self.copies.retain(|x| *x != id);
@@ -1040,6 +1053,18 @@ impl Game {
         if to != ZoneId::Stack {
             let v = self.zone_vec_mut(to);
             if top { v.push(new) } else { v.insert(0, new) }
+        }
+        // Put on top of a library: whoever saw it there knows it (M13 13.2).
+        // From a public zone, everyone (CR 400.2); from a hand or a library
+        // (a put-back, a tutor to the top, a scry), its owner. The bottom
+        // isn't recorded: cards often go there in a random order the owner
+        // doesn't see ("put the rest on the bottom in a random order").
+        if top && let ZoneId::Library(_) = to {
+            let who = match old.zone {
+                ZoneId::Hand(_) | ZoneId::Library(_) => Some(old.owner),
+                _ => None,
+            };
+            self.known_in_library.push((new, who));
         }
         self.commander_moved(id, Some(new), to);
         if !self.uncounterable.is_empty() {
@@ -1724,6 +1749,7 @@ impl Game {
             let mut lib = std::mem::take(&mut self.player_mut(p).library);
             self.rng.shuffle(&mut lib);
             self.player_mut(p).library = lib;
+            self.forget_library(p);
             for _ in 0..self.rules.starting_hand_size {
                 self.draw(p);
             }

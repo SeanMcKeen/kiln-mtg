@@ -106,12 +106,15 @@ const INDIFFERENT: i64 = 15;
 /// …or the best is ahead of the rest by this much.
 const CLEAR: i64 = 200;
 /// Whether `a`'s mean value beats `b`'s by no more than one standard error
-/// of the difference (integer arithmetic: squared, in millionths).
+/// of the difference (integer arithmetic: squared, in millionths), or by no
+/// more than [`INDIFFERENT`]: playouts that barely vary have a standard
+/// error near zero, and a few thousandths then decided against the guide
+/// (Force of Will on a Brainstorm, 0.413 against 0.407, M13 13.3).
 fn within_noise(a: &Child, b: &Child) -> bool {
     let (na, nb) = (i64::from(a.visits.max(1)), i64::from(b.visits.max(1)));
     let (ma, mb) = (a.value / na, b.value / nb);
     let diff = ma - mb;
-    if diff <= 0 {
+    if diff <= INDIFFERENT {
         return true;
     }
     // Variance of each mean: (E[v²] − mean²) / n.

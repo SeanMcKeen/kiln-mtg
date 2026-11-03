@@ -13,8 +13,13 @@ updated: 2026-11-03
 ## Checklist
 - [x] 13.0 Yardstick: playbook string limit fixed; fallback-rate validity gate; realism block in pod reports; known-answer A/B suite; baseline recorded (below)
 - [x] 13.1 Repeatable activations (2026-11-03): repeats in the step of the last activation while the player's public position improved (`kiln_policy::repeat`), mana engines (`sense::mana_engine`), X as a key decision for search, and the sense and engine fixes the loop puzzles found; results below (Q49, Q37). Not needed after all: a shortcut summary for the proposer (greedy takes the largest repeat) and a change to search's per-turn cap (search solves every loop puzzle within it)
-- [ ] 13.2 Known library positions per viewer, kept by `determinized()` (Q50)
+- [x] 13.2 Known library positions (2026-11-03): `known_in_library` in game state, kept by `determinized()` (Q50; [[Hidden Information & Player Views]]). The exit criterion's blunder position isn't possible as stated: the real game keeps the Sealed card on top whatever search believes, so the effect is in search's valuations. A determinization test covers the contract instead (`a_card_put_on_top_stays_known_to_its_owner`)
 - [ ] 13.3 Win lines, hand-written per fixture deck, plus their consumers (tutors, mulligans, "go for it", holding interaction, archenemy, evaluation v2, a scored search prior). Restore the fixture decks' real win conditions (Q46, Q47, Q51)
+  - [x] the line library and tutors, one-shot holds, deploys, imprint (2026-11-03, [[Win Lines]])
+  - [x] removal aims at opponents' line pieces first (Q46, the removal part)
+  - [ ] evaluation v2 (see results)
+  - [ ] mulligans, holding interaction, archenemy for attacks and counters, a scored search prior
+  - [ ] realistic decklists: the fixture lists' lines are too slow for the realism targets (results)
 - [ ] 13.4 `kiln deck lines`: engine-verified discovery of 2–3-card win lines, cached by deck hash
 - [ ] 13.5 Tuned evaluation weights (offline logistic regression, checked-in integer weights; Q52, [[ADR-0015 Goal-Directed Play]])
 

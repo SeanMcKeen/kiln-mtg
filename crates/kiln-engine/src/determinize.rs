@@ -61,9 +61,11 @@ impl Game {
             } else {
                 player.hand.iter().chain(&player.library).copied().collect()
             };
+            // Cards the viewer is offered, or put on top themselves (Imperial
+            // Seal, Brainstorm) or saw put there (M13 13.2), stay put.
             let hidden: Vec<_> = hidden
                 .into_iter()
-                .filter(|id| !offered.contains(id))
+                .filter(|id| !offered.contains(id) && !g.knows_in_library(me, *id))
                 .collect();
             let mut defs: Vec<_> = hidden
                 .iter()
@@ -80,5 +82,50 @@ impl Game {
         // Characteristics are cached per epoch; the hidden cards changed.
         g.bump_layers();
         g
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use kiln_types::PlayerId;
+
+    use crate::{CardPool, GameBuilder, ZoneId};
+
+    /// M13 13.2: a card its owner put on top stays on top in the owner's
+    /// samples (they know it), moves in an opponent's (they don't), and is
+    /// forgotten when the library is shuffled (CR 701.24a).
+    #[test]
+    fn a_card_put_on_top_stays_known_to_its_owner() {
+        let pool = Arc::new(CardPool::test_set());
+        let id = |n: &str| pool.by_name(n).unwrap_or_else(|| panic!("{n}"));
+        let (bear, ogre, wastes) = (id("Test Bear"), id("Test Ogre"), id("Test Wastes"));
+        let mut g = GameBuilder::new(pool.clone(), 2)
+            .library(PlayerId(0), vec![wastes; 12])
+            .hand(PlayerId(0), vec![bear, ogre])
+            .build();
+        let me = PlayerId(0);
+        let put = g.player(me).hand[0];
+        let top = g
+            .move_object(put, ZoneId::Library(me), true)
+            .unwrap_or_else(|| panic!("moved"));
+        let top_def = |g: &crate::Game| {
+            let lib = &g.player(me).library;
+            g.objects.get(lib[lib.len() - 1]).map(|o| o.def)
+        };
+        let before = top_def(&g);
+        assert_eq!(g.objects.get(top).map(|o| o.def), before);
+        for seed in 0..16 {
+            assert_eq!(
+                top_def(&g.view(me).determinize(seed)),
+                before,
+                "seed {seed}"
+            );
+        }
+        let moved = (0..16).any(|seed| top_def(&g.view(PlayerId(1)).determinize(seed)) != before);
+        assert!(moved, "an opponent's samples redeal it");
+        g.shuffle_library(me);
+        assert!(!g.knows_in_library(me, top));
     }
 }
