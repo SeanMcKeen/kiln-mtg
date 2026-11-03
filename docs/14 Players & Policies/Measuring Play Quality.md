@@ -31,7 +31,7 @@ Without measurement, "the search AI plays decently" is just a claim ([[Design Pr
 - Monotone in budget.
 
 ## As implemented (M9)
-- Puzzle suite: `tests/puzzles/*.yaml` (`kiln-puzzle/1`: a scenario board plus `kind`, `solver`, `within_turns`, `opponents`), run with `kiln dev puzzles --policy search|greedy [--iterations N]`. Nine "win now" and five "stop the win" puzzles on real cards.
+- Puzzle suite: `tests/puzzles/*.yaml` (`kiln-puzzle/1`: a scenario board plus `kind`, `solver`, `within_turns`, `opponents`), run with `kiln dev puzzles --policy search|greedy [--iterations N]`. Thirteen "win now" and five "stop the win" puzzles on real cards; five of the win-now puzzles are loops that use an ability many times (M13 13.1: search 13/13, greedy 8/13).
 - Ladder: `examples/specs/m9-ladder-najeela.yaml` (two search and two greedy Najeela seats); budget monotonicity: `examples/specs/m9-budget-najeela.yaml`.
 - Results against the v1 bar are in [[M9 Search AI]]: 8/9 and 5/5 puzzles, 82% mirror share, monotone in budget.
 

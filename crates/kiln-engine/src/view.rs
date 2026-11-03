@@ -481,6 +481,16 @@ impl<'g> PlayerView<'g> {
         }
     }
 
+    /// Spells player `p` has cast this turn, copies they cast included
+    /// (public: storm counts them, CR 702.40a).
+    pub fn spells_cast_this_turn(&self, p: PlayerId) -> usize {
+        self.game
+            .cast_this_turn
+            .iter()
+            .filter(|c| c.player == p)
+            .count()
+    }
+
     /// Whether the viewer may see object `id` (CR 400.2).
     pub fn can_see(&self, id: ObjectId) -> bool {
         // The cards the viewer's own pending choice offers are in front of
@@ -545,20 +555,28 @@ impl<'g> PlayerView<'g> {
             zone: o.zone,
             tapped: o.tapped,
             damage: o.damage,
-            power: def.power.map(|p| {
-                if o.zone == ZoneId::Battlefield {
-                    self.game.power(id)
-                } else {
-                    p
-                }
-            }),
-            toughness: def.toughness.map(|t| {
-                if o.zone == ZoneId::Battlefield {
-                    self.game.toughness(id)
-                } else {
-                    t
-                }
-            }),
+            // A noncreature permanent has no power or toughness, printed or
+            // not (CR 208.3: Heliod below five devotion, an uncrewed Vehicle).
+            power: def
+                .power
+                .filter(|_| o.zone != ZoneId::Battlefield || self.game.is_creature(id))
+                .map(|p| {
+                    if o.zone == ZoneId::Battlefield {
+                        self.game.power(id)
+                    } else {
+                        p
+                    }
+                }),
+            toughness: def
+                .toughness
+                .filter(|_| o.zone != ZoneId::Battlefield || self.game.is_creature(id))
+                .map(|t| {
+                    if o.zone == ZoneId::Battlefield {
+                        self.game.toughness(id)
+                    } else {
+                        t
+                    }
+                }),
             attacking: combat.and_then(|c| c.attacker(id)).map(|a| a.defending),
             blocking: combat.and_then(|c| c.blocks.iter().find(|(b, _)| *b == id).map(|(_, a)| *a)),
             counters: self.game.counters_of(id),

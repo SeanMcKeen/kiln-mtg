@@ -5,7 +5,7 @@ cr: ["104.4b", "104.4f", "732"]
 impl_status: partial
 milestone: M4
 tags: [subsystem, loops, shortcuts, cedh]
-updated: 2026-10-22
+updated: 2026-11-03
 ---
 
 # Loops & Shortcuts
@@ -49,7 +49,7 @@ updated: 2026-10-22
 - **Performance.** The Isochron/Reversal shortcut of 10⁹ iterations applies in about 50 µs, even in a debug build. Normal games pay nothing measurable.
 
 Limitations:
-- **Zone-changing loops aren't detected** (Q26). A card that changes zones gets a new id, so the hash never repeats.
+- **Zone changes.** Objects are hashed by arena slot since M6 (Q26), so a card that leaves and comes back counts as the same and Worldgorger Dragon loops are detected. Lines that change a library, hand, graveyard or token count every pass (Underworld Breach with Brain Freeze, mill, draw or token engines such as Kiki-Jiki with Deceiver Exarch) never repeat a state. They're finite sequences, played out choice by choice; the policies' repeat budget bounds them ([[Decision Sense]], M13 13.1).
 - **Loops where several players act aren't shortcut** (CR 732.3).
 - **Shortening is simplified.** A shortened shortcut stops at the loop point. The shortener then acts at their next priority, rather than exactly where they named (CR 732.2c).
 

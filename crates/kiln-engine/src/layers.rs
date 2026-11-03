@@ -624,8 +624,8 @@ impl Game {
                     let d = self.counter_pt(*id);
                     if d != 0 {
                         let c = &mut board.chars[i];
-                        c.power = c.power.map(|p| p + d);
-                        c.toughness = c.toughness.map(|t| t + d);
+                        c.power = c.power.map(|p| p.saturating_add(d));
+                        c.toughness = c.toughness.map(|t| t.saturating_add(d));
                         board.touched[i] = true;
                     }
                 }
@@ -941,8 +941,8 @@ impl Game {
                     c.toughness = Some(toughness);
                 }
                 &LayerEffect::ModifyPt { power, toughness } => {
-                    c.power = c.power.map(|p| p + power);
-                    c.toughness = c.toughness.map(|t| t + toughness);
+                    c.power = c.power.map(|p| p.saturating_add(power));
+                    c.toughness = c.toughness.map(|t| t.saturating_add(toughness));
                 }
             },
             Part::Static(s) => {
@@ -1028,8 +1028,8 @@ impl Game {
             StaticEffect::Pump {
                 power, toughness, ..
             } => {
-                c.power = c.power.map(|p| p + power);
-                c.toughness = c.toughness.map(|t| t + toughness);
+                c.power = c.power.map(|p| p.saturating_add(*power));
+                c.toughness = c.toughness.map(|t| t.saturating_add(*toughness));
             }
             _ => {}
         }
@@ -1191,7 +1191,9 @@ impl Game {
             Some(Chars::Printed { def, .. }) => {
                 let printed = if power { def.power } else { def.toughness };
                 let on_field = self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield);
-                printed.unwrap_or(0) + if on_field { self.counter_pt(id) } else { 0 }
+                printed
+                    .unwrap_or(0)
+                    .saturating_add(if on_field { self.counter_pt(id) } else { 0 })
             }
             Some(c @ Chars::Computed(..)) => c
                 .computed()

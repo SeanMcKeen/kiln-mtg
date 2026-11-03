@@ -138,6 +138,41 @@ fn puzzles_meet_the_v1_bar() {
     assert!(st * 10 >= stn * 6, "stop the win {st}/{stn}");
 }
 
+/// The combo lines that need an ability more than once a turn (M13 13.1,
+/// Q49): search solves all five, greedy all but Heliod (which needs X = 1
+/// to keep mana for lifelink, a plan greedy doesn't make).
+#[test]
+fn repeated_activation_combos_win() {
+    let Some(db) = kiln_testkit::real::locate_db() else {
+        return;
+    };
+    let root = kiln_testkit::real::repo_root();
+    let defs =
+        kiln_cards::defs::load_dir(&root.join("cards/defs")).unwrap_or_else(|e| panic!("{e}"));
+    let pool = Arc::new(kiln_testkit::real::real_pool(&db, &defs).0);
+    let loops = [
+        "win-aetherflux-exquisite-blood.yaml",
+        "win-kiki-exarch.yaml",
+        "win-kinnan-basalt-ballista.yaml",
+        "win-scepter-reversal-aetherflux.yaml",
+        "win-ballista-heliod.yaml",
+    ];
+    for (file, greedy_too) in loops.iter().map(|f| (*f, !f.contains("heliod"))) {
+        let p = kiln_testkit::puzzle::load(&root.join("tests/puzzles").join(file))
+            .unwrap_or_else(|e| panic!("{e}"));
+        let mut search = SearchPolicy::greedy(SearchConfig::default());
+        let s = kiln_testkit::puzzle::attempt(&p, file, &pool, &mut search)
+            .unwrap_or_else(|e| panic!("{e}"));
+        assert!(s.solved, "search: {file}: {}", s.outcome);
+        if greedy_too {
+            let mut greedy = kiln_policy::GreedyPolicy::piloting();
+            let s = kiln_testkit::puzzle::attempt(&p, file, &pool, &mut greedy)
+                .unwrap_or_else(|e| panic!("{e}"));
+            assert!(s.solved, "greedy: {file}: {}", s.outcome);
+        }
+    }
+}
+
 #[test]
 fn search_avoids_every_blunder() {
     // `tests/blunders/`: decisions strong players agree on, at the default

@@ -4,7 +4,7 @@ status: proposed
 decided:
 supersedes:
 tags: [adr, ai, policies, search, evaluation]
-updated: 2026-11-02
+updated: 2026-11-03
 ---
 
 # ADR-0015: Goal-Directed Play
@@ -40,6 +40,8 @@ Option 2, in the phases of [[M13 Goal-Directed Play]]. When the corresponding ph
 - **The yardstick decides acceptance.** The realism block, the known-answer suite (`examples/specs/known-answers.yaml`), the puzzles and the blunders must show the gains in M13's exit criteria.
 
 **Accept by:** M13 13.1 (guards) and 13.3 (values); learned weights by 13.5.
+
+**Progress.** The guards clause is implemented (13.1, 2026-11-03): repeats need progress in the same step, and search takes X as a key decision. Puzzles: search 13/13 win now, greedy 8/13. The values clause waits for 13.3.
 
 ## Related
 [[ADR-0014 Search AI Design]] · [[M13 Goal-Directed Play]] · [[Decision Model R&D]] · [[Measuring Play Quality]]

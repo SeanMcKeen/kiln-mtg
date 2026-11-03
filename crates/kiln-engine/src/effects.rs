@@ -3088,7 +3088,7 @@ impl Game {
             }
         }
         match ctx.discarded.iter_mut().find(|(q, _)| *q == p) {
-            Some((_, c)) => *c += n,
+            Some((_, c)) => *c = c.saturating_add(n),
             None => ctx.discarded.push((p, n)),
         }
         // "the discarded card" later in the effect (Malcolm).

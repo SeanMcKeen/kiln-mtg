@@ -449,7 +449,7 @@ impl Game {
             .iter_mut()
             .find(|(s, x, _)| *s == source && *x == r)
         {
-            e.2 += n;
+            e.2 = e.2.saturating_add(n);
         } else {
             t.assignments.push((source, r, n));
         }

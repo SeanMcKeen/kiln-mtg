@@ -9,6 +9,7 @@ use std::collections::VecDeque;
 
 pub mod eval;
 mod greedy;
+pub mod repeat;
 pub mod sense;
 
 pub use greedy::GreedyPolicy;
@@ -261,7 +262,11 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
         | DecisionKind::Discard { .. }
         | DecisionKind::ChooseMode { .. }
         | DecisionKind::ChooseName { .. }
-        | DecisionKind::ChoosePlayer { .. } => d.option_count() >= 2,
+        | DecisionKind::ChoosePlayer { .. }
+        // An X: rare and decisive. Walking Ballista for X = 1 leaves the
+        // {1}{W} Heliod's lifelink needs, the line greedy's "biggest X
+        // that plays out best" misses (M13 13.1).
+        | DecisionKind::ChooseNumber { .. } => d.option_count() >= 2,
         DecisionKind::ChooseCard { purpose, .. } => {
             matches!(
                 purpose,

@@ -2,7 +2,7 @@
 type: design
 status: implemented
 tags: [policies, search, play-quality]
-updated: 2026-11-02
+updated: 2026-11-03
 ---
 
 # Decision Sense
@@ -43,6 +43,31 @@ Beyond follies, `sense` also assesses threats (`stack_threat`: would everyone pa
 
 - **Greedy** scores actions best-first and skips follies. Piloting a seat in the real game, it dry-runs only its leading choice, once per action and step (`GreedyPolicy::piloting()`); inside search's playouts it uses the rules-text checks only.
 - **Search** drops follies from its candidates (dry runs at the root, text checks in the tree) and vetoes its guide's pick when a dry run shows it's a folly (`veto_folly`). `{ kind: search, budget: { sense: false } }` is M9's search, for comparisons.
+
+## Repeated activations (M13 13.1)
+
+Until 13.1 greedy and search activated each ability at most once a turn. That ended loops that change nothing, but it also blocked every combo that uses an ability twice ([[Decision Model R&D]], Q49).
+
+- **Progress, not a ban** (`kiln_policy::repeat`). An ability's first activation in a turn is free, as before. A repeat is allowed while the player's public position has improved since that ability's last activation (`Progress`), up to 64 activations of one ability a turn. Progress means any of these:
+  - an opponent lost the game, life, cards in library or gained poison;
+  - the player gained life, mana in the pool, permanents, counters or cards in hand;
+  - the player cast another spell (storm, CR 702.40a).
+
+  Basalt Monolith alone, or a free re-equip, makes no progress and stops after one round. Long loops reach the engine's shortcut (CR 732.2a), and greedy takes the largest repeat offered.
+- **Mana engines** (`sense::mana_engine`): a permanent with a {T} mana ability and an "untap this" ability is an engine when one cycle (tap it, pay for the untap) ends with more mana in the pool and every other permanent the player controls in the same tapped state. The cycle is dry-run. Basalt Monolith with Kinnan nets one mana a cycle: Kinnan's trigger is a mana ability (CR 605.1b). Grim Monolith's untap paid with Basalt Monolith's mana isn't an engine; it just spends Basalt.
+  - A static pre-check skips the dry run unless the source makes more than its untap costs, or the player controls a permanent that triggers on tapping for mana.
+  - Greedy runs an engine's next half before anything that spends mana, and stops at a million mana in the pool. X is capped at 1,000, far below the pool's limit.
+- **"Untap this" on an untapped permanent is a folly** (no effect). Paying for it with the permanent's own mana only spends what tapping it would have made (Q37).
+- **Sacrificing what the effect made isn't harm to its target.** Kiki-Jiki's token copy is sacrificed at the next end step (CR 603.7). Sense used to call copying one's own creature self-harm, so Kiki-Jiki never activated.
+- **+1/+1 counters and pumps go on creatures.** On a noncreature they do nothing (CR 208.3). Heliod's counter goes on Walking Ballista, not on Heliod below five devotion.
+- **An X is a key decision for search.** Walking Ballista for X = 1 keeps the {1}{W} Heliod's lifelink needs; greedy's "the X that plays out best" picks the largest.
+
+Results: greedy solves 8 of 13 win-now puzzles (4 before), search 13 of 13 (8 before). The five loop puzzles are Kinnan + Basalt + Ballista, Kiki-Jiki + Exarch, Isochron Scepter + Dramatic Reversal + Aetherflux, Aetherflux + Exquisite Blood and Ballista + Heliod. Greedy solves all but the last; search solves all five. Blunders stay 15/15 for both. See [[M13 Goal-Directed Play]].
+
+Engine fixes found on the way:
+- `PlayerView::object` reported a noncreature permanent's printed power and toughness (Heliod below five devotion, an uncrewed Vehicle). It has none (CR 208.3).
+- Counters, marked damage, commander damage, combat damage assignments and life now saturate. A shortcut that adds a billion counters at a time used to wrap the count, so a huge Walking Ballista lost its counters, and power past `i32::MAX` read as 0, a toughness that kills (CR 704.5f).
+- The "does nothing" dry run left an ability's source out of the comparison, so an ability that untaps or pumps its own source looked like it did nothing. `Game::ability_effect_digest` leaves out only the ability's own stack entry.
 
 ## Payment
 

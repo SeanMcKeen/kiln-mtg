@@ -624,6 +624,27 @@ impl Game {
     /// 400.7), as are the procedure, priority and timestamps.
     pub fn effect_digest(&self, except: ObjectId, library_order: bool) -> u64 {
         let keep = |id: &ObjectId| id.index != except.index;
+        self.digest_keeping(&keep, &keep, library_order)
+    }
+
+    /// [`Self::effect_digest`] for an ability of `source` on the stack: only
+    /// the ability's own stack entry is left out, so what it does to its
+    /// source counts (Basalt Monolith untapping itself, Walking Ballista
+    /// putting a counter on itself).
+    pub fn ability_effect_digest(&self, source: ObjectId, library_order: bool) -> u64 {
+        let all = |_: &ObjectId| true;
+        let others = |id: &ObjectId| id.index != source.index;
+        self.digest_keeping(&all, &others, library_order)
+    }
+
+    /// The effect digest over the objects `keep` keeps, and the stack
+    /// entries whose object `keep_stack` keeps.
+    fn digest_keeping(
+        &self,
+        keep: &dyn Fn(&ObjectId) -> bool,
+        keep_stack: &dyn Fn(&ObjectId) -> bool,
+        library_order: bool,
+    ) -> u64 {
         let mut h = StableHasher::default();
         for p in &self.players {
             (p.life, p.poison, p.pool, p.status).hash(&mut h);
@@ -636,7 +657,7 @@ impl Game {
             }
         }
         self.extra_combats.hash(&mut h);
-        for item in self.stack.iter().filter(|i| keep(&i.object)) {
+        for item in self.stack.iter().filter(|i| keep_stack(&i.object)) {
             (item.object, item.ability, item.controller).hash(&mut h);
         }
         for id in self.battlefield.iter().filter(|id| keep(id)) {
@@ -1136,7 +1157,8 @@ impl Game {
         if amount == 0 || self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange) {
             return 0;
         }
-        self.player_mut(p).life -= i64::from(amount);
+        let pl = self.player_mut(p);
+        pl.life = pl.life.saturating_sub(i64::from(amount));
         self.log(Event::LifeLost { player: p, amount });
         amount
     }
@@ -1148,7 +1170,8 @@ impl Game {
         {
             return;
         }
-        self.player_mut(p).life += i64::from(amount);
+        let pl = self.player_mut(p);
+        pl.life = pl.life.saturating_add(i64::from(amount));
         self.log(Event::LifeGained { player: p, amount });
     }
 
@@ -2697,7 +2720,7 @@ impl Game {
                 if o.zone != ZoneId::Battlefield {
                     return;
                 }
-                o.damage += amount;
+                o.damage = o.damage.saturating_add(amount);
                 if kw.has(Keywords::DEATHTOUCH) {
                     o.deathtouch_damage = true;
                 }

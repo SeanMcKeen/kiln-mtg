@@ -315,7 +315,7 @@ impl Game {
             if c.damage.len() < n {
                 c.damage.resize(n, 0);
             }
-            c.damage[p.0 as usize] += amount;
+            c.damage[p.0 as usize] = c.damage[p.0 as usize].saturating_add(amount);
         }
     }
 

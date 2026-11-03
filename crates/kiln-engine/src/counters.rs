@@ -47,7 +47,8 @@ impl Game {
             .iter_mut()
             .find(|(o, k, _)| *o == id && *k == kind)
         {
-            Some((_, _, have)) => *have += n,
+            // Loop shortcuts add billions at once (CR 732.2c): saturate.
+            Some((_, _, have)) => *have = have.saturating_add(n),
             None => {
                 self.counters.push((id, kind, n));
                 // Sorted, so the table (and the state hash) doesn't depend on history.
@@ -100,7 +101,10 @@ impl Game {
         }
         let plus = i64::from(self.counters_on(id, CounterKind::PlusOne));
         let minus = i64::from(self.counters_on(id, CounterKind::MinusOne));
-        i32::try_from(plus - minus).unwrap_or(0)
+        // Billions of counters from a loop shortcut saturate; they never
+        // wrap to 0 (which would kill a huge Walking Ballista, CR 704.5f).
+        let net = (plus - minus).clamp(i64::from(i32::MIN), i64::from(i32::MAX));
+        i32::try_from(net).unwrap_or(0)
     }
 
     /// CR 111.2: creates `n` tokens owned and controlled by `owner`, on the battlefield.
@@ -186,5 +190,37 @@ impl Game {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use kiln_cards::ir::CounterKind;
+    use kiln_types::PlayerId;
+
+    use crate::{CardPool, GameBuilder, PermanentOpts};
+
+    /// A loop shortcut adds billions of counters at once (CR 732.2c): the
+    /// count saturates and power and toughness stay at their maximum, never
+    /// wrapping to 0 (which would put a huge Walking Ballista into the
+    /// graveyard, CR 704.5f).
+    #[test]
+    fn counters_from_shortcuts_saturate() {
+        let pool = Arc::new(CardPool::test_set());
+        let bear = pool
+            .by_name("Test Bear")
+            .unwrap_or_else(|| panic!("Test Bear"));
+        let mut g = GameBuilder::new(pool, 2)
+            .permanent(PlayerId(0), bear, PermanentOpts::default())
+            .build();
+        let id = g.view(PlayerId(0)).battlefield()[0];
+        g.add_counters(id, CounterKind::PlusOne, u32::MAX);
+        g.add_counters(id, CounterKind::PlusOne, u32::MAX);
+        assert_eq!(g.counters_on(id, CounterKind::PlusOne), u32::MAX);
+        assert_eq!(g.counter_pt(id), i32::MAX);
+        assert_eq!(g.power(id), i32::MAX);
+        assert_eq!(g.toughness(id), i32::MAX);
     }
 }

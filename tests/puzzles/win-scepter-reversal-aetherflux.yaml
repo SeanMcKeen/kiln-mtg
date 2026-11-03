@@ -1,0 +1,15 @@
+puzzle: kiln-puzzle/1
+name: "Isochron Scepter with Dramatic Reversal and two Monoliths: mana and Aetherflux life each loop, then 50 damage"
+kind: win_now
+solver: P1
+within_turns: 0
+opponents: greedy
+board:
+  scenario: kiln-scenario/1
+  name: "Isochron Scepter with Dramatic Reversal and two Monoliths: mana and Aetherflux life each loop, then 50 damage"
+  players:
+    - battlefield: [Aetherflux Reservoir, Basalt Monolith, Grim Monolith, Island, Island]
+      hand: [Isochron Scepter, Dramatic Reversal]
+      life: 20
+    - life: 40
+  script: []

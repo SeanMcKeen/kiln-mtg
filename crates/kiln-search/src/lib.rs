@@ -19,6 +19,7 @@ use std::time::Instant;
 use kiln_engine::decision::CardPurpose;
 use kiln_engine::rng::splitmix64;
 use kiln_engine::{Action, DecisionKind, Game, GameResult, PendingDecision, PlayerView};
+use kiln_policy::repeat::Repeats;
 use kiln_policy::{GreedyPolicy, Policy, is_key_decision};
 use kiln_types::{ObjectId, PlayerId};
 
@@ -74,10 +75,11 @@ pub struct SearchPolicy {
     decisions: u64,
     searched: u64,
     iterations: u64,
-    /// The real game's turn, the abilities search activated in it, and how
-    /// many decisions it searched in it.
+    /// The real game's turn, the abilities search activated in it (and
+    /// where it stood each time, [`Repeats`]), and how many decisions it
+    /// searched in it.
     turn: u32,
-    activated: Vec<(ObjectId, u8)>,
+    repeats: Repeats,
     searched_this_turn: u32,
     last: Vec<RootOption>,
 }
@@ -163,7 +165,7 @@ impl SearchPolicy {
             searched: 0,
             iterations: 0,
             turn: 0,
-            activated: Vec::new(),
+            repeats: Repeats::default(),
             searched_this_turn: 0,
             last: Vec::new(),
         }
@@ -194,7 +196,7 @@ impl Policy for SearchPolicy {
         self.searched = 0;
         self.iterations = 0;
         self.turn = 0;
-        self.activated.clear();
+        self.repeats.clear();
         self.searched_this_turn = 0;
         self.guide.begin_game(seat, seed);
         let mut pilot = (self.make_pilot)();
@@ -208,7 +210,6 @@ impl Policy for SearchPolicy {
         let turn = view.turn().number;
         if turn != self.turn {
             self.turn = turn;
-            self.activated.clear();
             self.searched_this_turn = 0;
         }
         if !is_key_decision(d) || self.searched_this_turn >= SEARCHES_PER_TURN {
@@ -226,7 +227,7 @@ impl Policy for SearchPolicy {
             me: view.me(),
             pilot: pilot.as_mut(),
             nodes: vec![Node::default()],
-            root_activated: &self.activated,
+            root_repeats: &self.repeats,
         };
         let result = search.run(view, d, seed);
         self.last = search.nodes[0]
@@ -250,8 +251,8 @@ impl Policy for SearchPolicy {
         self.searched += 1;
         self.searched_this_turn += 1;
         self.iterations += u64::from(iterations);
-        if let Some(a) = activation(d, choice) {
-            self.activated.push(a);
+        if let Some((source, ability)) = activation(d, choice) {
+            self.repeats.record(view, source, ability);
         }
         choice
     }
@@ -310,9 +311,9 @@ fn activation(d: &PendingDecision, i: u32) -> Option<(ObjectId, u8)> {
 
 /// The options search considers, as (key, option index), in prior order: the
 /// pilot's pick, then passing, then the rest. Bare mana abilities at priority
-/// are left out (payment activates them), and so are abilities already
-/// activated this turn: like greedy, search activates each at most once a
-/// turn, so loops that change nothing (a monolith untapping itself) end.
+/// are left out (payment activates them), and so are repeats of an ability
+/// that made no progress since its last activation this turn ([`Repeats`]),
+/// so loops that change nothing (a monolith untapping itself) end.
 /// Keys are labels, numbered when two options share one.
 /// The guide's pick in the real game, unless a dry run shows the action it
 /// picked would do nothing or is otherwise a folly ([`kiln_policy::sense`]):
@@ -354,7 +355,7 @@ fn candidates(
     view: &PlayerView<'_>,
     d: &PendingDecision,
     pick: u32,
-    activated: &[(ObjectId, u8)],
+    repeats: &Repeats,
     depth: kiln_policy::sense::Depth,
 ) -> Vec<(String, u32)> {
     let n = d.option_count();
@@ -388,7 +389,7 @@ fn candidates(
             );
         if (mana && i != pick)
             || (same_card && i != pick)
-            || activation(d, i).is_some_and(|a| activated.contains(&a))
+            || activation(d, i).is_some_and(|(s, a)| !repeats.allows(view, s, a))
             || !sensible.get(i as usize).copied().unwrap_or(true)
         {
             continue;
@@ -434,7 +435,7 @@ struct Search<'a> {
     pilot: &'a mut dyn Policy,
     nodes: Vec<Node>,
     /// Abilities activated this turn in the real game.
-    root_activated: &'a [(ObjectId, u8)],
+    root_repeats: &'a Repeats,
 }
 
 impl Search<'_> {
@@ -447,7 +448,7 @@ impl Search<'_> {
         } else {
             kiln_policy::sense::Depth::Off
         };
-        let root = candidates(view, d, pick, self.root_activated, depth);
+        let root = candidates(view, d, pick, self.root_repeats, depth);
         if root.len() < 2 {
             return None;
         }
@@ -523,9 +524,8 @@ impl Search<'_> {
         self.pilot.begin_game(me, splitmix64(seed ^ 0x9170));
         let mut node = Some(0usize);
         let mut path: Vec<(usize, usize)> = Vec::new();
-        let mut activated = self.root_activated.to_vec();
-        let mut turn = game.turn().number;
-        let start_turn = turn;
+        let mut repeats = self.root_repeats.clone();
+        let start_turn = game.turn().number;
         let mut choices = 0u32;
         let mut steps = 0u32;
         let cap = self.config.rollout_depth.saturating_mul(20).max(1000);
@@ -544,10 +544,6 @@ impl Search<'_> {
             } else {
                 choices += 1;
                 let view = game.view(decider);
-                if view.turn().number != turn {
-                    turn = view.turn().number;
-                    activated.clear();
-                }
                 match node {
                     Some(at) if decider == me && is_key_decision(&d) => {
                         let pick = self.pilot.decide(&view, &d);
@@ -556,13 +552,13 @@ impl Search<'_> {
                         } else {
                             kiln_policy::sense::Depth::Off
                         };
-                        let options = candidates(&view, &d, pick, &activated, depth);
+                        let options = candidates(&view, &d, pick, &repeats, depth);
                         let all = !matches!(d.kind, DecisionKind::Priority { .. });
                         match self.select(at, &options, all) {
                             Some((child, option)) => {
                                 path.push((at, child));
-                                if let Some(a) = activation(&d, option) {
-                                    activated.push(a);
+                                if let Some((source, ability)) = activation(&d, option) {
+                                    repeats.record(&view, source, ability);
                                 }
                                 node = match self.nodes[at].children[child].node {
                                     Some(next) => Some(next),
