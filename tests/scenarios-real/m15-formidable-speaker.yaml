@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Formidable Speaker: discard a card to search for a creature card"
+cr: ["118.12", "701.23a"]
+verifies: [Formidable Speaker]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Formidable Speaker, Island]
+    library: [Opt, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Formidable Speaker
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Grizzly Bears
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Island] }

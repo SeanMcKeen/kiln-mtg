@@ -545,7 +545,7 @@ impl Game {
         }
         // CR 117.1a, 702.8a: instants and flash any time the player has
         // priority; everything else at sorcery timing.
-        if !(def.is(CardType::Instant) || def.keywords.has(Keywords::FLASH)) && !sorcery_timing {
+        if !self.cast_any_time(p, def) && !sorcery_timing {
             return false;
         }
         if let Some(spell) = def.spell()
@@ -561,6 +561,18 @@ impl Game {
         }
         let ctx = cast_ctx(def_id, def, None, id, p);
         !self.cost_options(def, &ctx, p).is_empty()
+    }
+
+    /// Whether `p` may cast `def` any time they have priority: an instant,
+    /// flash (CR 702.8a), or an effect letting them cast it as though it had
+    /// flash (CR 601.3b).
+    pub(crate) fn cast_any_time(&self, p: PlayerId, def: &CardDef) -> bool {
+        use kiln_cards::ir::PlayerRuleKind as R;
+        def.is(CardType::Instant)
+            || def.keywords.has(Keywords::FLASH)
+            || self.player_has_rule(p, R::CastAsThoughFlash)
+            || (!def.is(CardType::Creature)
+                && self.player_has_rule(p, R::CastNoncreatureAsThoughFlash))
     }
 
     /// Whether every target slot of a non-modal spell has a legal target.
@@ -1612,9 +1624,7 @@ impl Game {
                     let by = source.map_or_else(String::new, |s| format!("{}: ", name(s)));
                     out.push(explain("101.2", format!("{by}{what}")));
                 }
-                if !(def.is(CardType::Instant) || def.keywords.has(Keywords::FLASH))
-                    && !sorcery_timing
-                {
+                if !self.cast_any_time(p, def) && !sorcery_timing {
                     timing(&mut out, "117.1a", "a noninstant spell can be cast");
                 }
                 if let Some(spell) = def.spell()

@@ -1,0 +1,8 @@
+card: City of Traitors
+faces:
+  - abilities:
+      # "When you play another land, sacrifice this land" (CR 305.1: playing, not entering).
+      - triggered:
+          trigger: { plays_land: { by: you, other: true } }
+          effect: { sacrifice: { who: you, what: { one: this } } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}{C}" } } } }

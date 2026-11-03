@@ -130,6 +130,12 @@ impl Game {
                 return false;
             }
         }
+        // CR 208.1: in any zone, a card's power and toughness are its printed values.
+        if f.max_power.is_some_and(|m| self.power(id) > m)
+            || f.max_toughness.is_some_and(|m| self.toughness(id) > m)
+        {
+            return false;
+        }
         true
     }
 

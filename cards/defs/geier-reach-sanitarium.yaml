@@ -1,0 +1,11 @@
+card: Geier Reach Sanitarium
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      # "Each player draws a card, then discards a card" (APNAP order, CR 101.4).
+      - activated:
+          cost: [{ mana: "{2}" }, tap]
+          effect:
+            seq:
+              - for_each_player: { players: any, effect: { draw: { who: each, amount: 1 } } }
+              - for_each_player: { players: any, effect: { discard: { who: each, what: { chosen: { count: 1 } } } } }

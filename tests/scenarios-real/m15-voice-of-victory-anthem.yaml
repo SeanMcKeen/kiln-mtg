@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Voice of Victory with Glorious Anthem: both mobilized tokens get +1/+1 (regression: the second token missed the layer cache)"
+cr: ["702.181a", "613.4c", "111.1"]
+verifies: [Voice of Victory]
+players:
+  - battlefield: [Voice of Victory, Glorious Anthem]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Voice of Victory attacks P2
+  - pass_all
+expect:
+  pt: { Voice of Victory: [2, 4], Warrior Token: [2, 2], "Warrior Token#2": [2, 2] }

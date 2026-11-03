@@ -769,6 +769,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             count: Quantity::Fixed(n),
             controller: PlayerRef::You,
             attacking: false,
+            tapped: false,
+            remember: None,
         });
     }
     // "<objects> get(s) +N/+M until end of turn"

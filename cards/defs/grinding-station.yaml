@@ -1,0 +1,11 @@
+card: Grinding Station
+faces:
+  - abilities:
+      # Mill three (CR 701.13a).
+      - activated:
+          cost: [tap, { sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [artifact] }, count: 1 } } }]
+          targets: [{ what: { player: any } }]
+          effect: { move: { what: { top_of_library: { owner: { target: 0 }, count: 3 } }, to: graveyard } }
+      - triggered:
+          trigger: { enters: { types: [artifact] } }
+          effect: { may: { untap: { one: this } } }

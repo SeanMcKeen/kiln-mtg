@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Valley Floodcaller: noncreature spells as though they had flash; casting one pumps and untaps Otters"
+cr: ["601.3b", "603.2", "611.2a"]
+verifies: [Valley Floodcaller]
+players:
+  - battlefield: [{ card: Valley Floodcaller, tapped: true }, Island]
+    hand: [Ponder, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Ponder], options_exclude: [Cast Grizzly Bears] } }
+  - choose: Cast Ponder
+  - choose: Pay with Island
+  - pass_all
+expect:
+  pt: { Valley Floodcaller: [3, 3] }
+  tapped: { Valley Floodcaller: false }
+  zones: { stack: [Ponder] }

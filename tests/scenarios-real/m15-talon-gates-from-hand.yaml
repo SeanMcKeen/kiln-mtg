@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Talon Gates of Madara: {4} from the hand puts it onto the battlefield at instant speed, not as a land play"
+cr: ["113.6b", "305.4"]
+verifies: [Talon Gates of Madara]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Talon Gates of Madara]
+  - {}
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: Activate Talon Gates of Madara ability 4
+  - choose: Pay with Island, Island, Island, Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Island, Talon Gates of Madara] }

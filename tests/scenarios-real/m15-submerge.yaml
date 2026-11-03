@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Submerge: free if an opponent controls a Forest and you control an Island; put a creature on top of its owner's library"
+cr: ["118.9"]
+verifies: [Submerge]
+players:
+  - battlefield: [Island]
+    hand: [Submerge]
+  - battlefield: [Forest, Grizzly Bears]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: Cast Submerge
+  - choose: Target Grizzly Bears (P2)
+  - pass_all
+expect:
+  library_top: { P2: [Grizzly Bears] }
+  tapped: { Island: false }

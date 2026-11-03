@@ -1,0 +1,16 @@
+card: "Inventors' Fair"
+faces:
+  - abilities:
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: you } }
+          condition: { at_least: [{ count: { types: [artifact], controller: you } }, 3] }
+          effect: { gain_life: { who: you, amount: 1 } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated:
+          cost: [{ mana: "{4}" }, tap, { sacrifice: { one: this } }]
+          timing: sorcery
+          condition: { at_least: [{ count: { types: [artifact], controller: you } }, 3] }
+          effect:
+            seq:
+              - search: { who: you, filter: { types: [artifact] }, count: 1, to: hand, reveal: true }
+              - shuffle: you

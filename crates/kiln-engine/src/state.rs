@@ -251,6 +251,9 @@ pub struct Player {
     pub kept: bool,
     /// Number of this player's most recent turn (0 = none yet). CR 302.6.
     pub last_turn: u32,
+    /// How many turns this player has begun ("your third turn of the game";
+    /// Starting Town).
+    pub turns_taken: u32,
 }
 
 impl Player {

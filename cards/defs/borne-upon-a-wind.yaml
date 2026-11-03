@@ -1,0 +1,8 @@
+card: Borne Upon a Wind
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - player_rule: { who: you, rule: cast_as_though_flash, until_end_of_turn: true }
+              - draw: { who: you, amount: 1 }

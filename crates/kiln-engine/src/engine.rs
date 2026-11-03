@@ -463,6 +463,7 @@ impl Game {
                 mulligans: 0,
                 kept: false,
                 last_turn: 0,
+                turns_taken: 0,
             });
         }
         game.log(Event::GameStarted { starting_player });
@@ -1757,6 +1758,7 @@ impl Game {
         self.turn.extra_cleanup = false;
         let number = self.turn.number;
         self.player_mut(next).last_turn = number;
+        self.player_mut(next).turns_taken += 1;
         for p in &mut self.players {
             p.lands_played = 0;
         }

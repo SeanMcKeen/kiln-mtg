@@ -612,6 +612,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Attacks(_)
         | T::BecomesTapped(_)
         | T::Searches { .. }
+        | T::PlaysLand { .. }
         | T::Activates { .. }
         | T::DealsCombatDamageToPlayer(_) => Ok(()),
     }
@@ -707,8 +708,10 @@ fn condition(c: &Condition) -> Check {
             quantity(b)
         }
         Condition::Not(c) => condition(c),
+        Condition::All(cs) => cs.iter().try_for_each(condition),
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
+        | Condition::YourTurnNumberAtMost(_)
         | Condition::ThisTapped
         | Condition::InCombat
         | Condition::UnusedThisTurn

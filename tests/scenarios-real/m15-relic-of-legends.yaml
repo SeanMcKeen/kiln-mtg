@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Relic of Legends: tap an untapped legendary creature you control for mana, even a summoning-sick one"
+cr: ["605.1a", "302.6"]
+verifies: [Relic of Legends]
+players:
+  - battlefield: [{ card: "Relic of Legends", tapped: true }, { card: "Kinnan, Bonder Prodigy", sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Relic of Legends for mana
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }
+  tapped: { "Kinnan, Bonder Prodigy": true }

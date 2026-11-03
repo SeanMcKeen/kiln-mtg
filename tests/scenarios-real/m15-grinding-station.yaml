@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Grinding Station: sacrifice an artifact to mill three; an artifact entering may untap it"
+cr: ["701.13a", "603.2"]
+verifies: [Grinding Station]
+players:
+  - battlefield: [Grinding Station, Sol Ring]
+    hand: [Lotus Petal]
+  - library: [Opt, Ponder, Preordain, Brainstorm]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Grinding Station ability 1
+  - choose: Target P2
+  - choose: Sacrifice Sol Ring (P1)
+  - pass_all
+  - check: { zones: { P2.graveyard: [Opt, Ponder, Preordain], P1.graveyard: [Sol Ring] }, tapped: { Grinding Station: true } }
+  - choose: Cast Lotus Petal
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  tapped: { Grinding Station: false }

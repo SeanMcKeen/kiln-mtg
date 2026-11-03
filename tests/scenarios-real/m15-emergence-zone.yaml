@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Emergence Zone: sacrifice it to cast spells this turn as though they had flash"
+cr: ["601.3b", "602.2"]
+verifies: [Emergence Zone]
+players:
+  - battlefield: [Emergence Zone, Island, Island]
+    hand: [Ponder]
+  - {}
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Ponder] } }
+  - choose: Activate Emergence Zone ability 2
+  - choose: Pay with Island
+  - pass_all
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Ponder] } }
+expect:
+  zones: { P1.graveyard: [Emergence Zone] }

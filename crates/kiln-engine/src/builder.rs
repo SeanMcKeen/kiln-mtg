@@ -262,6 +262,16 @@ impl GameBuilder {
                 mulligans: 0,
                 kept: true,
                 last_turn,
+                // Turns so far ran in seat order, ending with the active
+                // player's current turn.
+                turns_taken: {
+                    let a = usize::from(self.active.0);
+                    let t = usize::try_from(self.turn).unwrap_or(0);
+                    let taken = (1..=t)
+                        .filter(|k| (a + n * t - (t - k)) % n.max(1) == i)
+                        .count();
+                    u32::try_from(taken).unwrap_or(u32::MAX)
+                },
             });
         }
         let mut game = Game {
@@ -337,6 +347,7 @@ impl GameBuilder {
             game.starting_player = self.active;
             for p in &mut game.players {
                 p.last_turn = 0;
+                p.turns_taken = 0;
             }
             let order = game.turn_order_from(self.active).into_iter().collect();
             game.tasks = vec![Task::BeginTurn, Task::Pregame { order, next: 0 }];

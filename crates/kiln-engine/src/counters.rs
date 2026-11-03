@@ -127,6 +127,9 @@ impl Game {
             });
             self.battlefield.push(id);
             made.push(id);
+            // Logging can run trigger checks that read (and cache) the
+            // layers, so each token bumps the epoch once it exists.
+            self.bump_layers();
             self.log(Event::TokenCreated {
                 player: owner,
                 object: id,

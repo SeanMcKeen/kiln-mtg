@@ -348,6 +348,12 @@ impl Game {
                 "an effect says this player can't cast spells this turn",
             ));
         }
+        if self.noncreature_cast_forbidden(p, card) {
+            return Some((
+                None,
+                "an effect says this player can't cast noncreature spells this turn",
+            ));
+        }
         let zone = self.obj(card).map(|o| o.zone);
         self.active_rule_statics()
             .iter()
@@ -359,6 +365,12 @@ impl Game {
                     }
                     StaticEffect::Rule(ir::RuleMod::OneSpellEachTurn) => {
                         self.cast_this_turn.iter().any(|r| r.player == p)
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OneNoncreatureSpellEachTurn) => {
+                        self.another_of_kind(p, card, kiln_types::CardType::Creature)
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
+                        self.another_of_kind(p, card, kiln_types::CardType::Artifact)
                     }
                     StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                         p != *controller && zone != Some(crate::state::ZoneId::Hand(p))
@@ -372,6 +384,12 @@ impl Game {
                 let what = match e {
                     StaticEffect::Rule(ir::RuleMod::OneSpellEachTurn) => {
                         "each player can cast only one spell each turn, and this player already has"
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OneNoncreatureSpellEachTurn) => {
+                        "each player can cast only one noncreature spell each turn, and this player already has"
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
+                        "this player has cast a nonartifact spell this turn and can't cast another"
                     }
                     StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                         "its controller's opponents can cast spells only from their hands"
@@ -398,10 +416,30 @@ impl Game {
             .map(|(source, _, _)| *source)
     }
 
+    /// `card` isn't a `not` card (a "non[type]" spell) and `p` already cast a
+    /// non[type] spell this turn (Deafening Silence, Ethersworn Canonist).
+    fn another_of_kind(&self, p: PlayerId, card: ObjectId, not: kiln_types::CardType) -> bool {
+        self.obj_def(card).is_some_and(|d| !d.is(not))
+            && self
+                .cast_this_turn
+                .iter()
+                .any(|r| r.player == p && !self.def(r.def).is(not))
+    }
+
+    /// "[player] can't cast noncreature spells this turn" applies to `card`.
+    fn noncreature_cast_forbidden(&self, p: PlayerId, card: ObjectId) -> bool {
+        self.has_player_rule(p, ir::PlayerRuleKind::CantCastNoncreatureSpells)
+            && self
+                .obj_def(card)
+                .is_some_and(|d| !d.is(kiln_types::CardType::Creature))
+    }
+
     /// "[who] can't cast [spells]" (Grand Abolisher): whether `p` may cast `card`.
     pub(crate) fn cast_allowed(&self, p: PlayerId, card: ObjectId) -> bool {
         // "[player] can't cast spells this turn" (Silence, Orim's Chant).
-        if self.has_player_rule(p, ir::PlayerRuleKind::CantCastSpells) {
+        if self.has_player_rule(p, ir::PlayerRuleKind::CantCastSpells)
+            || self.noncreature_cast_forbidden(p, card)
+        {
             return false;
         }
         let zone = self.obj(card).map(|o| o.zone);
@@ -414,6 +452,12 @@ impl Game {
                 }
                 StaticEffect::Rule(ir::RuleMod::OneSpellEachTurn) => {
                     !self.cast_this_turn.iter().any(|r| r.player == p)
+                }
+                StaticEffect::Rule(ir::RuleMod::OneNoncreatureSpellEachTurn) => {
+                    !self.another_of_kind(p, card, kiln_types::CardType::Creature)
+                }
+                StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
+                    !self.another_of_kind(p, card, kiln_types::CardType::Artifact)
                 }
                 StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                     p == *controller || zone == Some(crate::state::ZoneId::Hand(p))

@@ -1,0 +1,14 @@
+card: Goblin Engineer
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            may:
+              seq:
+                - search: { who: you, filter: { types: [artifact] }, count: 1, to: graveyard, reveal: false }
+                - shuffle: you
+      - activated:
+          cost: [{ mana: "{R}" }, tap, { sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [artifact] }, count: 1 } } }]
+          targets: [{ what: { object: { types: [artifact], zone: graveyard, owner: you, max_mana_value: 3 } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: battlefield } }

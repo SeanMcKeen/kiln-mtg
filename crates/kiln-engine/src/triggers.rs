@@ -127,6 +127,9 @@ pub(crate) fn card_matches(
         })
         && g.player_rel(f.controller, you, controller)
         && f.token.is_none_or(|tok| tok == d.token)
+        && f.max_power.is_none_or(|m| d.power.unwrap_or(0) <= m)
+        && f.max_toughness
+            .is_none_or(|m| d.toughness.unwrap_or(0) <= m)
 }
 
 pub(crate) fn step_is(s: StepName, step: Step) -> bool {
@@ -487,6 +490,11 @@ impl Game {
                 let active = self.turn.active;
                 (step_is(*step, *now) && self.player_rel(*whose, you, active))
                     .then(|| seen(None, Some(active)))
+            }
+            // CR 305.1: playing a land, not putting one onto the battlefield.
+            (Trigger::PlaysLand { by, other }, Event::LandPlayed { player, object }) => {
+                (self.player_rel(*by, you, *player) && !(*other && *object == source))
+                    .then(|| seen(Some(*object), Some(*player)))
             }
             (Trigger::Searches { by }, Event::Searched { player, .. }) => self
                 .player_rel(*by, you, *player)

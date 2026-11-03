@@ -1,0 +1,7 @@
+card: Relic of Legends
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } }
+      - activated:
+          cost: [{ tap_untapped: { what: { types: [creature], supertypes: [legendary] } } }]
+          effect: { add_mana: { mana: { any_color: 1 } } }

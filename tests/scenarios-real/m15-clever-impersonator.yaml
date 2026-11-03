@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Clever Impersonator: enters as a copy of any nonland permanent"
+cr: ["707.9", "614.1c"]
+verifies: [Clever Impersonator]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Clever Impersonator]
+  - battlefield: [Smothering Tithe, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Clever Impersonator
+  - choose: Pay with Island, Island, Island, Island
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Copy Island (P2)] } }
+  - choose: Copy Smothering Tithe (P2)
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Island, Smothering Tithe] }

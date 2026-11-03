@@ -337,6 +337,14 @@ pub enum Trigger {
     Activates {
         by: PlayerRel,
     },
+    /// "When/Whenever [player] plays [another] land" (CR 305.1: playing a
+    /// land is a special action, not casting; City of Traitors).
+    PlaysLand {
+        by: PlayerRel,
+        /// "another land": not this object.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        other: bool,
+    },
     /// Several trigger conditions for one ability ("When ~ enters and whenever …").
     AnyOf(Vec<Trigger>),
 }
@@ -459,6 +467,12 @@ pub enum RuleMod {
     CreaturesEnteringDontTrigger,
     /// "Each player can't cast more than one spell each turn" (Rule of Law).
     OneSpellEachTurn,
+    /// "Each player can't cast more than one noncreature spell each turn"
+    /// (Deafening Silence).
+    OneNoncreatureSpellEachTurn,
+    /// "Each player who has cast a nonartifact spell this turn can't cast
+    /// additional nonartifact spells" (Ethersworn Canonist).
+    OneNonartifactSpellEachTurn,
     /// "Your opponents can't cast spells from anywhere other than their
     /// hands" (Drannith Magistrate).
     OpponentsCastOnlyFromHand,
@@ -547,6 +561,8 @@ pub enum PlayerRuleKind {
     HexproofFrom(kiln_types::Colors),
     /// "[player] can't cast spells" (Silence, Orim's Chant).
     CantCastSpells,
+    /// "[player] can't cast noncreature spells" (Ranger-Captain of Eos).
+    CantCastNoncreatureSpells,
     /// "Damage that would reduce your life total to less than 1 reduces it
     /// to 1 instead" (Angel's Grace).
     DamageCantReduceBelowOne,
@@ -558,6 +574,12 @@ pub enum PlayerRuleKind {
     /// "Untap all permanents you control during each other player's untap
     /// step" (Seedborn Muse; CR 502.3).
     UntapDuringOthersUntapSteps,
+    /// "You may cast spells [this turn] as though they had flash"
+    /// (Borne Upon a Wind, Emergence Zone; CR 601.3b, 702.8a).
+    CastAsThoughFlash,
+    /// "You may cast noncreature spells as though they had flash" (Valley
+    /// Floodcaller; CR 601.3b).
+    CastNoncreatureAsThoughFlash,
 }
 
 /// A base power or toughness set by a static ability (CR 613.4b).
@@ -817,6 +839,13 @@ pub enum Effect {
         /// "that's tapped and attacking" (CR 508.4).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         attacking: bool,
+        /// "create a tapped [token]" (CR 111.1; Tataru Taru's Treasure).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        tapped: bool,
+        /// Names the tokens for the rest of the effect ("sacrifice them at
+        /// the beginning of the next end step"; mobilize, CR 702.181a).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        remember: Option<String>,
     },
     /// "Put N [kind] counters on [objects]" (CR 122.1, 122.6).
     PutCounters {
@@ -1262,6 +1291,12 @@ pub struct ObjectFilter {
     /// "with mana value N or less" (CR 202.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_mana_value: Option<u32>,
+    /// "with power N or less" (CR 208.1; Imperial Recruiter).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_power: Option<i32>,
+    /// "with toughness N or less" (CR 208.1; Recruiter of the Guard).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_toughness: Option<i32>,
     /// "attacking creatures" (CR 506.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attacking: bool,
@@ -1357,6 +1392,12 @@ pub enum Condition {
     },
     /// "If you do" bookkeeping is in [`Effect::IfDoes`], not here.
     Not(Box<Condition>),
+    /// Every condition holds ("if an opponent controls a Forest and you
+    /// control an Island", Submerge).
+    All(Vec<Condition>),
+    /// "it's your first, second, or third turn of the game": it's your turn
+    /// and you've begun at most N turns (Starting Town; CR 500.1).
+    YourTurnNumberAtMost(u32),
 }
 
 /// Parts of a cost (CR 118).

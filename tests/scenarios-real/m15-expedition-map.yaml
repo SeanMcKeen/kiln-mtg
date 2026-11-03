@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Expedition Map: {2}, {T}, sacrifice it to search for a land card"
+cr: ["701.23a", "602.2"]
+verifies: [Expedition Map]
+players:
+  - battlefield: [Expedition Map, Island, Island]
+    library: [Ponder, Gaea's Cradle, Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Expedition Map ability 1
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Find Gaea's Cradle"
+expect:
+  zones: { P1.hand: ["Gaea's Cradle"], P1.graveyard: [Expedition Map] }

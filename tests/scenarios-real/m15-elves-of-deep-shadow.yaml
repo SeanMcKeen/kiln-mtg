@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Elves of Deep Shadow: {T}: add {B}, and it deals 1 damage to you"
+cr: ["605.1a", "120.3a"]
+verifies: [Elves of Deep Shadow]
+players:
+  - battlefield: [Elves of Deep Shadow]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Elves of Deep Shadow for {B}"
+expect:
+  life: { P1: 19 }
+  pool: { P1: "{B}" }

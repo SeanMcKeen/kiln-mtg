@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spellseeker: may search for an instant or sorcery with mana value 2 or less"
+cr: ["701.23a", "603.6a"]
+verifies: [Spellseeker]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Spellseeker]
+    library: [Grizzly Bears, Counterspell, Rhystic Study, Brainstorm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Spellseeker
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Counterspell
+expect:
+  zones: { P1.hand: [Counterspell] }

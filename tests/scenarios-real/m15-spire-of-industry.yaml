@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Spire of Industry: any color for 1 life only while you control an artifact"
+cr: ["602.5b", "605.1a"]
+verifies: [Spire of Industry]
+players:
+  - battlefield: [Spire of Industry, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Spire of Industry for mana
+  - choose: "Add {B}"
+expect:
+  life: { P1: 19 }
+  pool: { P1: "{B}" }

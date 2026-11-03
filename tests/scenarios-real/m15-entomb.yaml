@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Entomb: search for any card and put it into the graveyard"
+cr: ["701.23a"]
+verifies: [Entomb]
+players:
+  - battlefield: [Swamp]
+    hand: [Entomb]
+    library: [Grizzly Bears, Rhystic Study]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Entomb
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: Find Rhystic Study
+expect:
+  zones: { P1.graveyard: [Rhystic Study, Entomb] }

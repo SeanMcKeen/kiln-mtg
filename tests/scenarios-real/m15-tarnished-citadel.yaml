@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tarnished Citadel: {C}, or any color and 3 damage to you"
+cr: ["605.1a", "106.1"]
+verifies: [Tarnished Citadel]
+players:
+  - battlefield: [Tarnished Citadel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Tarnished Citadel for mana
+  - choose: "Add {R}"
+expect:
+  life: { P1: 17 }
+  pool: { P1: "{R}" }

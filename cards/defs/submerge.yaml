@@ -1,0 +1,12 @@
+card: Submerge
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: top_of_library } }
+          alternative_costs:
+            - cost: []
+              condition:
+                all:
+                  - { at_least: [{ count: { subtypes: [Forest], controller: opponent } }, 1] }
+                  - { at_least: [{ count: { subtypes: [Island], controller: you } }, 1] }

@@ -1,0 +1,10 @@
+card: Recruiter of the Guard
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            may:
+              seq:
+                - search: { who: you, filter: { types: [creature], max_toughness: 2 }, count: 1, to: hand, reveal: true }
+                - shuffle: you

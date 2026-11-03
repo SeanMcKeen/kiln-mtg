@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ethersworn Canonist: after a nonartifact spell, no more nonartifact spells this turn; artifact spells still can"
+cr: ["101.2", "601.3"]
+verifies: [Ethersworn Canonist]
+players:
+  - battlefield: [Ethersworn Canonist, Island, Island]
+    hand: [Opt, Brainstorm, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: Stop
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Brainstorm], options_include: [Cast Sol Ring] } }
+expect:
+  zones: { P1.graveyard: [Opt] }

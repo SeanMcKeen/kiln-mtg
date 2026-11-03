@@ -1,0 +1,9 @@
+card: Imperial Recruiter
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            seq:
+              - search: { who: you, filter: { types: [creature], max_power: 2 }, count: 1, to: hand, reveal: true }
+              - shuffle: you

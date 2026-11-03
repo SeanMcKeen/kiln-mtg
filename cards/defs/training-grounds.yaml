@@ -1,0 +1,4 @@
+card: Training Grounds
+faces:
+  - abilities:
+      - static: { effect: { activation_cost_reduction: { affected: { types: [creature], controller: you }, amount: 2 } } }

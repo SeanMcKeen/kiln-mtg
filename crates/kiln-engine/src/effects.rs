@@ -1999,12 +1999,27 @@ impl Game {
                 count,
                 controller,
                 attacking,
+                tapped,
+                remember,
             } => {
                 let n = self.amount(&t.ctx, count);
                 if let (Some(def), Some(p)) =
                     (self.pool.token(token), self.player_ref(&t.ctx, controller))
                 {
                     let made = self.create_tokens(def, p, n);
+                    if let Some(name) = remember {
+                        t.ctx.remembered.retain(|(k, _)| k != name);
+                        t.ctx
+                            .remembered
+                            .push((name.clone(), made.iter().copied().collect()));
+                    }
+                    if *tapped && !*attacking {
+                        for &id in &made {
+                            if let Some(o) = self.objects.get_mut(id) {
+                                o.tapped = true;
+                            }
+                        }
+                    }
                     if *attacking {
                         // "Tapped and attacking": it enters tapped (not "becomes
                         // tapped"), then its controller chooses what it attacks.
@@ -2316,6 +2331,9 @@ impl Game {
     pub(crate) fn condition(&self, ctx: &EffectCtx, c: &Condition) -> bool {
         match c {
             Condition::YourTurn => self.turn.active == ctx.controller,
+            Condition::YourTurnNumberAtMost(n) => {
+                self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n
+            }
             Condition::ThisTapped => self.obj(ctx.source).is_some_and(|o| o.tapped),
             Condition::InCombat => {
                 use crate::state::Step;
@@ -2348,6 +2366,7 @@ impl Game {
                 .and_then(|p| self.player(p).library.last().copied())
                 .is_some_and(|top| self.matches_card(ctx, top, filter)),
             Condition::Not(c) => !self.condition(ctx, c),
+            Condition::All(cs) => cs.iter().all(|c| self.condition(ctx, c)),
             // CR 903.3d: a commander on the battlefield the controller controls.
             Condition::ControlCommander => self.controls_commander(ctx.controller),
         }

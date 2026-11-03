@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Borne Upon a Wind: draw, then cast a creature during an opponent's turn as though it had flash"
+cr: ["601.3b", "702.8a", "117.1a"]
+verifies: [Borne Upon a Wind]
+players:
+  - battlefield: [Island, Island, Forest, Forest]
+    hand: [Borne Upon a Wind, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Grizzly Bears] } }
+  - choose: Cast Borne Upon a Wind
+  - choose: Pay with Island, Island
+  - pass_all
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Grizzly Bears] } }
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Forest, Forest, Grizzly Bears], P1.graveyard: [Borne Upon a Wind] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mirrormade: enters as a copy of an artifact"
+cr: ["707.9", "614.1c"]
+verifies: [Mirrormade]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Mirrormade]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mirrormade
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Copy Sol Ring (P2)
+  - choose: "Tap Sol Ring for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }
+  zones: { P1.battlefield: [Island, Island, Island, Sol Ring] }

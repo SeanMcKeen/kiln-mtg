@@ -296,6 +296,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::ControlOpponentsWhileSearching
                     | kiln_cards::ir::RuleMod::MayPlayExiledWithThis { .. }
                     | kiln_cards::ir::RuleMod::OneSpellEachTurn
+                    | kiln_cards::ir::RuleMod::OneNoncreatureSpellEachTurn
+                    | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
                     | kiln_cards::ir::RuleMod::OpponentsSearchTopFour
@@ -842,6 +844,8 @@ impl Game {
             && f.token.is_none_or(|tok| self.obj(id).is_some_and(|o| self.def(o.def).token == tok))
             && f.min_mana_value.is_none_or(|m| def.mana_value() >= m)
             && f.max_mana_value.is_none_or(|m| def.mana_value() <= m)
+            && f.max_power.is_none_or(|m| c.power.unwrap_or(0) <= m)
+            && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
     }
 
     /// CR 613.8: the next effect to apply among `cands` (all in one layer):

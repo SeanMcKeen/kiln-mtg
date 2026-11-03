@@ -1,0 +1,11 @@
+card: Manifold Key
+faces:
+  - abilities:
+      - activated:
+          cost: [{ mana: "{1}" }, tap]
+          targets: [{ what: { object: { types: [artifact], other: true } } }]
+          effect: { untap: { one: { target: 0 } } }
+      - activated:
+          cost: [{ mana: "{3}" }, tap]
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect: { gain_keyword: { what: { one: { target: 0 } }, keyword: cant_be_blocked } }

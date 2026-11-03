@@ -1,0 +1,4 @@
+card: Deafening Silence
+faces:
+  - abilities:
+      - static: { effect: { rule: one_noncreature_spell_each_turn } }

@@ -1,0 +1,7 @@
+card: Earthcraft
+faces:
+  - abilities:
+      - activated:
+          cost: [{ tap_untapped: { what: { types: [creature] } } }]
+          targets: [{ what: { object: { types: [land], supertypes: [basic] } } }]
+          effect: { untap: { one: { target: 0 } } }
