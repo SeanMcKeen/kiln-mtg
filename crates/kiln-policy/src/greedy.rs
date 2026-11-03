@@ -15,6 +15,7 @@ use kiln_types::{CardType, ObjectId, PlayerId};
 
 use crate::Policy;
 use crate::eval;
+use crate::lines;
 use crate::repeat::{Progress, Repeats};
 use crate::sense::{self, Depth, harmful};
 
@@ -61,6 +62,9 @@ const MANA_ENGINE: i64 = 960;
 const WIN_LINE: i64 = 3000;
 /// An action a dry run shows wins the game.
 const WINS_NOW: i64 = 5000;
+/// A permanent piece of a live win line ([`lines`]): deployed before other
+/// spells of its cost.
+const LINE_PIECE: i64 = 300;
 /// Library orders sampled before one more repeat (Ad Nauseam).
 const REPEAT_SAMPLES: u64 = 4;
 /// Repeating stops before the player's life could drop below this.
@@ -378,6 +382,28 @@ impl GreedyPolicy {
                 }
             }
         }
+        // Win lines: a one-shot piece waits until the rest of its line is
+        // ready (unless it wins now), a permanent piece comes down early.
+        let states = lines::states(view);
+        if !states.is_empty() {
+            for (score, i) in &mut scored {
+                let Action::Cast(id) = actions[*i] else {
+                    continue;
+                };
+                let Some(name) = view.card(id).map(|c| c.name.as_str()) else {
+                    continue;
+                };
+                if *score >= WIN_LINE {
+                    continue;
+                }
+                if lines::holds(&states, name) {
+                    *score = 0;
+                } else if *score < MANA_FIRST && lines::deploys(&states, name) {
+                    *score += LINE_PIECE;
+                }
+            }
+            scored.retain(|(score, _)| *score > 0);
+        }
         // Highest score first; ties to the lowest index.
         scored.sort_by_key(|(score, i)| (std::cmp::Reverse(*score), *i));
         let step = view.turn().step;
@@ -632,6 +658,13 @@ impl GreedyPolicy {
                 let value = Self::keep_value(view, id).max(1);
                 match (bad, mine(controller)) {
                     (true, true) | (false, false) => -100,
+                    // An opponent's win-line piece first (Q46).
+                    (true, false)
+                        if view.battlefield().contains(&id)
+                            && view.card(id).is_some_and(|d| lines::is_piece(&d.name)) =>
+                    {
+                        530 + value
+                    }
                     (true, false) | (false, true) => 30 + value,
                 }
             }
@@ -715,6 +748,7 @@ impl GreedyPolicy {
 
     fn choose_card(
         view: &PlayerView<'_>,
+        source: ObjectId,
         purpose: CardPurpose,
         cards: &[Option<ObjectId>],
     ) -> usize {
@@ -722,9 +756,36 @@ impl GreedyPolicy {
         match purpose {
             CardPurpose::Search | CardPurpose::Take => {
                 let mana = Self::mana_sources(view);
+                let states = lines::states(view);
                 argmax(cards.iter().map(|c| match c {
                     None => -1,
-                    Some(id) => Self::tutor_value(view, *id, lands, mana),
+                    Some(id) => {
+                        let line = view
+                            .card(*id)
+                            .map_or(0, |d| lines::tutor_value(&states, &d.name));
+                        Self::tutor_value(view, *id, lands, mana).max(line)
+                    }
+                }))
+            }
+            // Imprint: the piece of a line that goes onto this permanent
+            // (Dramatic Reversal on Isochron Scepter), else the least valuable.
+            CardPurpose::Exile
+                if view.card(source).is_some_and(|src| {
+                    let states = lines::states(view);
+                    cards.iter().flatten().any(|c| {
+                        view.card(*c)
+                            .is_some_and(|d| lines::imprints_on(&states, &d.name, &src.name))
+                    })
+                }) =>
+            {
+                let states = lines::states(view);
+                let src = view.card(source).map(|d| d.name.as_str()).unwrap_or("");
+                argmax(cards.iter().map(|c| match c {
+                    None => i64::MIN,
+                    Some(id) => match view.card(*id) {
+                        Some(d) if lines::imprints_on(&states, &d.name, src) => 1,
+                        _ => -Self::keep_value(view, *id),
+                    },
                 }))
             }
             CardPurpose::PutOnBottom => argmax(cards.iter().map(|c| match c {
@@ -1121,8 +1182,12 @@ impl Policy for GreedyPolicy {
                 creature,
                 attackers,
             } => Self::block(view, *creature, attackers),
-            DecisionKind::ChooseCard { purpose, cards, .. } => {
-                Self::choose_card(view, *purpose, cards)
+            DecisionKind::ChooseCard {
+                source,
+                purpose,
+                cards,
+            } => {
+                Self::choose_card(view, *source, *purpose, cards)
             }
             DecisionKind::ChooseName { names, .. } => Self::choose_name(view, names),
             // "You may", "if you do", and paying to stop an "unless" effect.

@@ -173,6 +173,36 @@ fn repeated_activation_combos_win() {
     }
 }
 
+/// Win lines are policy knowledge the engine must back up (M13 13.3): each
+/// line in `kiln-policy/lines.yaml` names a puzzle, and search wins it.
+#[test]
+fn every_win_line_has_a_solved_puzzle() {
+    let Some(db) = kiln_testkit::real::locate_db() else {
+        return;
+    };
+    let root = kiln_testkit::real::repo_root();
+    let defs =
+        kiln_cards::defs::load_dir(&root.join("cards/defs")).unwrap_or_else(|e| panic!("{e}"));
+    let pool = Arc::new(kiln_testkit::real::real_pool(&db, &defs).0);
+    for line in kiln_policy::lines::library() {
+        let p = kiln_testkit::puzzle::load(&root.join("tests/puzzles").join(&line.puzzle))
+            .unwrap_or_else(|e| panic!("{}: {e}", line.name));
+        let mut search = SearchPolicy::greedy(SearchConfig::default());
+        let s = kiln_testkit::puzzle::attempt(&p, &line.puzzle, &pool, &mut search)
+            .unwrap_or_else(|e| panic!("{e}"));
+        assert!(s.solved, "{}: {}", line.name, s.outcome);
+        for slot in &line.slots {
+            for card in &slot.cards {
+                assert!(
+                    pool.by_name(card).is_some(),
+                    "{}: {card} isn't a supported card",
+                    line.name
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn search_avoids_every_blunder() {
     // `tests/blunders/`: decisions strong players agree on, at the default

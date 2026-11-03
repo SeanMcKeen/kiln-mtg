@@ -1,0 +1,60 @@
+# Win lines (M13 13.3, ADR-0015): sets of cards that win together, which the
+# policies play toward. Hand-written for the fixture decks' lines first;
+# `kiln deck lines` (13.4) will discover more. Facts about how cards
+# interact, written for Kiln: no Oracle text, no third-party combo data.
+#
+# A line applies to a player who owns a card for every slot (in hand, on the
+# battlefield or in their library). Each slot is a set of interchangeable
+# cards:
+#   one_shot: the slot's cards that do their part once, as they're cast or
+#             enter (Demonic Consultation, Thassa's Oracle): cast them only
+#             once the line's other slots are ready. The rest are permanents
+#             to deploy early.
+#   imprint:  the permanent the slot's card is exiled onto, not cast.
+# nonland_mana: mana the player's nonland permanents must make together
+#               for the line to run (Dramatic Reversal untaps them).
+# puzzle: a position in tests/puzzles/ the line wins, which search must solve
+#         (kiln-search's `every_win_line_has_a_solved_puzzle`).
+lines:
+  - name: Empty-library win (Thassa's Oracle, Laboratory Maniac or Jace with Demonic Consultation or Tainted Pact)
+    slots:
+      - cards: [Thassa's Oracle, Laboratory Maniac, "Jace, Wielder of Mysteries"]
+        one_shot: [Thassa's Oracle]
+      - cards: [Demonic Consultation, Tainted Pact]
+        one_shot: [Demonic Consultation, Tainted Pact]
+    puzzle: win-oracle-consultation.yaml
+
+  - name: Aetherflux Reservoir with Exquisite Blood
+    slots:
+      - cards: [Aetherflux Reservoir]
+      - cards: [Exquisite Blood]
+    puzzle: win-aetherflux-exquisite-blood.yaml
+
+  - name: Isochron Scepter with Dramatic Reversal and Aetherflux Reservoir
+    slots:
+      - cards: [Isochron Scepter]
+      - cards: [Dramatic Reversal]
+        one_shot: [Dramatic Reversal]
+        imprint: Isochron Scepter
+      - cards: [Aetherflux Reservoir]
+    nonland_mana: 3
+    puzzle: win-scepter-reversal-aetherflux.yaml
+
+  - name: Kiki-Jiki with Deceiver Exarch, Pestermite or Zealous Conscripts
+    slots:
+      - cards: ["Kiki-Jiki, Mirror Breaker"]
+      - cards: [Deceiver Exarch, Pestermite, Zealous Conscripts]
+    puzzle: win-kiki-exarch.yaml
+
+  - name: Heliod, Sun-Crowned with Walking Ballista
+    slots:
+      - cards: ["Heliod, Sun-Crowned"]
+      - cards: [Walking Ballista]
+    puzzle: win-ballista-heliod.yaml
+
+  - name: Kinnan with Basalt Monolith and Walking Ballista
+    slots:
+      - cards: ["Kinnan, Bonder Prodigy"]
+      - cards: [Basalt Monolith]
+      - cards: [Walking Ballista]
+    puzzle: win-kinnan-basalt-ballista.yaml

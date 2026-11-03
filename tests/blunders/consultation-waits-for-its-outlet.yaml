@@ -1,0 +1,19 @@
+blunder: kiln-blunder/1
+name: "Demonic Consultation waits for Thassa's Oracle"
+why: >-
+  Demonic Consultation exiles the library down to a named card; it wins
+  only with Thassa's Oracle, Laboratory Maniac or Jace on hand to finish
+  (the empty-library line in crates/kiln-policy/lines.yaml, tests/puzzles/win-oracle-consultation.yaml).
+  Cast without its outlet, it throws away the deck, the Oracle with it. With
+  the Oracle still in the library, keep it for the turn the line is ready.
+avoid: ["Cast Demonic Consultation"]
+board:
+  scenario: kiln-scenario/1
+  name: consultation
+  players:
+    - battlefield: [Swamp, Swamp, Island, Island]
+      hand: [Demonic Consultation]
+      library: [Island, "Thassa's Oracle", Swamp, Brainstorm, Island, Swamp, Island, Island]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script: []

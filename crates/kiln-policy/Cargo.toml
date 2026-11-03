@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 kiln-types.workspace = true
 kiln-engine.workspace = true
+serde.workspace = true
+yaml_serde.workspace = true
 
 [lints]
 workspace = true

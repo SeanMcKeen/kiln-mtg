@@ -1,0 +1,22 @@
+blunder: kiln-blunder/1
+name: "With Kiki-Jiki out, tutor Deceiver Exarch, not the costliest card"
+why: >-
+  Kiki-Jiki copies Deceiver Exarch, whose copy untaps Kiki-Jiki: hasty
+  tokens until the table is dead (M13 13.3, the line in crates/kiln-policy/lines.yaml,
+  proven by tests/puzzles/win-kiki-exarch.yaml). Force of Will costs more
+  and wins nothing. Tutors are worth what they lead to soon (Matt Sperling,
+  "Can I Keep This?").
+pick: ["Find Deceiver Exarch"]
+board:
+  scenario: kiln-scenario/1
+  name: tutor
+  players:
+    - battlefield: ["Kiki-Jiki, Mirror Breaker", Island, Island, Island, Swamp, Swamp]
+      hand: [Demonic Tutor]
+      library: [Force of Will, Island, Deceiver Exarch, Brainstorm, Swamp, Island]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script:
+    - choose: Cast Demonic Tutor
+    - choose: "Pay with Island, Swamp"
+    - pass_all

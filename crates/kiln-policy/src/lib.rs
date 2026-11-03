@@ -9,6 +9,7 @@ use std::collections::VecDeque;
 
 pub mod eval;
 mod greedy;
+pub mod lines;
 pub mod repeat;
 pub mod sense;
 
