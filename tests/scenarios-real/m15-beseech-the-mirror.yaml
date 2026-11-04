@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Beseech the Mirror bargained: sacrifice a Treasure, search a card face down and cast it free (mana value 4 or less)"
+cr: ["702.166a", "702.166b", "406.3", "601.2"]
+verifies: [Beseech the Mirror]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Sol Ring]
+    hand: [Beseech the Mirror]
+    library: [Grizzly Bears, Rhystic Study]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Beseech the Mirror
+  - choose: Bargain
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp
+  - choose: Sacrifice Sol Ring (P1)
+  - pass_all
+  - choose: Find Rhystic Study
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Rhystic Study], P1.graveyard: [Sol Ring, Beseech the Mirror] }

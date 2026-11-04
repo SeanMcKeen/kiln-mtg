@@ -1,0 +1,15 @@
+card: Beseech the Mirror
+faces:
+  - abilities:
+      - keyword: bargain
+      - spell:
+          effect:
+            seq:
+              - search: { who: you, filter: {}, count: 1, to: exile_face_down, reveal: false, remember: beseeched }
+              - shuffle: you
+              # "If this spell was bargained, you may cast the exiled card without paying its mana cost if that spell's mana value is 4 or less."
+              - if:
+                  condition: { all: [bargained, { at_least: [4, { mana_value_of: { remembered: beseeched } }] }] }
+                  then: { may: { cast: { what: { one: { remembered: beseeched } }, without_paying: true } } }
+              # "Put the exiled card into your hand if it wasn't cast this way."
+              - move: { what: { one: { remembered: beseeched } }, to: hand }

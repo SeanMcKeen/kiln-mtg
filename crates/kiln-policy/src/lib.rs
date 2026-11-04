@@ -278,6 +278,7 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
                 | OptionalKind::IfDoes
                 | OptionalKind::PayUnless
                 | OptionalKind::Kicker
+                | OptionalKind::Bargain
         ),
         _ => false,
     }

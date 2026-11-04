@@ -106,6 +106,9 @@ pub enum Keyword {
     SplitSecond,
     /// CR 702.33: an optional additional cost.
     Kicker(Vec<CostPart>),
+    /// "As an additional cost to cast this spell, you may sacrifice an
+    /// artifact, enchantment, or token" (CR 702.166a).
+    Bargain,
     /// CR 702.11d: "hexproof from [colors]".
     HexproofFrom(kiln_types::Colors),
     /// CR 702.109: an alternative cost; the permanent gains haste and
@@ -956,6 +959,12 @@ pub enum Effect {
     },
     /// "[effect]. You may repeat this process any number of times" (Ad Nauseam).
     Repeat(Box<Effect>),
+    /// "Untap up to N [permanents]" (Snap): chosen, not targeted, from every
+    /// matching permanent (CR 701.26b).
+    UntapUpTo {
+        filter: ObjectFilter,
+        count: u32,
+    },
     /// "[objects] gain [keyword] until end of turn" (layer 6).
     GainKeyword {
         what: ObjectSet,
@@ -1115,6 +1124,8 @@ pub enum Destination {
     BottomOfLibrary,
     Graveyard,
     Exile,
+    /// Exiled face down (CR 406.3; Beseech the Mirror).
+    ExileFaceDown,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1377,6 +1388,10 @@ pub struct ObjectFilter {
     /// "with mana value N or less" (CR 202.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_mana_value: Option<u32>,
+    /// Any of these filters matches as well as the rest ("an artifact,
+    /// enchantment, or token": bargain, CR 702.166a).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub any_of: Vec<ObjectFilter>,
     /// "except during its controller's turn" (Defense Grid): a spell matches
     /// only while its caster isn't the active player.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1482,6 +1497,8 @@ pub enum Condition {
     UnusedThisTurn,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
+    /// "If this spell was bargained" (CR 702.166b).
+    Bargained,
     /// "if it's [filter]": the object in a target slot (Pyroblast: "if it's blue").
     TargetMatches {
         target: u8,
@@ -1549,6 +1566,11 @@ pub enum CostPart {
     ManaRepeated {
         mana: String,
         times: Quantity,
+    },
+    /// "Return N [permanents] you control to their owner's hand" (Daze).
+    ReturnToHand {
+        what: ObjectFilter,
+        count: u32,
     },
 }
 

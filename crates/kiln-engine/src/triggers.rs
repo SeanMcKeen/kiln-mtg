@@ -131,6 +131,10 @@ pub(crate) fn card_matches(
             || d.mana_cost
                 .as_ref()
                 .is_some_and(|m| f.mana_cost_in.contains(&m.to_string())))
+        && (f.any_of.is_empty()
+            || f.any_of
+                .iter()
+                .any(|h| card_matches(g, d, controller, h, you)))
         && f.max_power.is_none_or(|m| d.power.unwrap_or(0) <= m)
         && f.max_toughness
             .is_none_or(|m| d.toughness.unwrap_or(0) <= m)

@@ -332,6 +332,7 @@ impl GameBuilder {
             cast_permissions: Vec::new(),
             granted_flashback: Vec::new(),
             extra_turns: Vec::new(),
+            bargained: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),

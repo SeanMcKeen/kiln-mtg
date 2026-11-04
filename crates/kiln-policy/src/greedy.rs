@@ -1027,7 +1027,7 @@ impl Policy for GreedyPolicy {
             // "You may", "if you do", and paying to stop an "unless" effect.
             DecisionKind::Optional { kind, .. } => match kind {
                 OptionalKind::May => Self::may(view),
-                OptionalKind::Kicker => 1,
+                OptionalKind::Kicker | OptionalKind::Bargain => 1,
                 OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),
                 OptionalKind::Repeat => self.repeat(view, d),
                 // Pestermite: untap one's own, tap an opponent's.

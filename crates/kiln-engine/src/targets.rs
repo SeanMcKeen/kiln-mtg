@@ -130,6 +130,15 @@ impl Game {
                 return false;
             }
         }
+        // "an artifact, enchantment, or token": one of these matches too.
+        if !f.any_of.is_empty()
+            && !f
+                .any_of
+                .iter()
+                .any(|g| self.matches_filter(id, g, you, this))
+        {
+            return false;
+        }
         // "with mana cost {0} or {1}": the printed mana cost (CR 202.1).
         if !f.mana_cost_in.is_empty() {
             let def = self.def(c.def_id());

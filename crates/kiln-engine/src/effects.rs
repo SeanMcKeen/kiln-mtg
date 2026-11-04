@@ -267,6 +267,8 @@ pub(crate) enum AfterPick {
     Sacrifice,
     /// All picks are tapped (a cost, CR 701.26a).
     Tap,
+    /// All picks are untapped (CR 701.26b; Snap).
+    Untap,
     /// All picks are exiled together, optionally remembered.
     Exile {
         remember: Option<String>,
@@ -822,7 +824,12 @@ impl Game {
                 if option == 1 {
                     self.lose_life(who, 4);
                 } else {
-                    self.place(&mut t.ctx, card, Destination::TopOfLibrary, who);
+                    // Through `Place`, so a commander's owner gets the CR 903.9b choice.
+                    t.frames.push(Frame::Place {
+                        ids: vec![card],
+                        to: Destination::TopOfLibrary,
+                        who,
+                    });
                 }
             }
             (frame, kind) => unreachable!("effect frame {frame:?} answered with {kind:?}"),
@@ -948,7 +955,11 @@ impl Game {
                 }
                 // CR 119.4: 4 life can be paid only with at least 4 life.
                 if self.player(who).life < 4 {
-                    self.place(&mut t.ctx, card, Destination::TopOfLibrary, who);
+                    t.frames.push(Frame::Place {
+                        ids: vec![card],
+                        to: Destination::TopOfLibrary,
+                        who,
+                    });
                     return Flow::Continue;
                 }
                 t.frames.push(Frame::SylvanCard { card });
@@ -1813,6 +1824,28 @@ impl Game {
                     );
                 }
             }
+            Effect::UntapUpTo { filter, count } => {
+                let you = t.ctx.controller;
+                let source = t.ctx.source;
+                let candidates: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| self.matches_filter(*id, filter, you, Some(source)))
+                    .collect();
+                let max = (*count).min(u32::try_from(candidates.len()).unwrap_or(u32::MAX));
+                if max > 0 {
+                    t.frames.push(Frame::Pick(Pick {
+                        who: you,
+                        purpose: CardPurpose::Untap,
+                        candidates,
+                        picked: Vec::new(),
+                        max,
+                        min: 0,
+                        then: AfterPick::Untap,
+                    }));
+                }
+            }
             Effect::GainAbility {
                 what,
                 ability,
@@ -2440,6 +2473,7 @@ impl Game {
             Condition::AtLeast(a, b) => self.quantity(ctx, a) >= self.quantity(ctx, b),
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
+            Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::TargetMatches { target, filter } => ctx
                 .targets
                 .get(usize::from(*target))
@@ -2822,7 +2856,7 @@ impl Game {
             Destination::TopOfLibrary | Destination::BottomOfLibrary => ZoneId::Library(owner),
             Destination::Hand => ZoneId::Hand(owner),
             Destination::Graveyard => ZoneId::Graveyard(owner),
-            Destination::Exile => ZoneId::Exile,
+            Destination::Exile | Destination::ExileFaceDown => ZoneId::Exile,
             Destination::Battlefield | Destination::BattlefieldTapped => ZoneId::Battlefield,
         })
     }
@@ -2879,6 +2913,12 @@ impl Game {
             }
             Destination::Exile => {
                 self.fx_move(ctx, id, ZoneId::Exile, true);
+            }
+            // CR 406.3: no player may look at it.
+            Destination::ExileFaceDown => {
+                if let Some(new) = self.fx_move(ctx, id, ZoneId::Exile, true) {
+                    self.face_down.push(new);
+                }
             }
             Destination::Battlefield | Destination::BattlefieldTapped => {
                 // Grafdigger's Cage: it stays where it is.
@@ -3891,6 +3931,11 @@ impl Game {
                     self.tap(id);
                 }
             }
+            AfterPick::Untap => {
+                for id in picked {
+                    self.untap(id);
+                }
+            }
             AfterPick::Amass { n, subtype } => {
                 for id in picked {
                     self.amass_onto(id, n, &subtype);
@@ -4197,6 +4242,9 @@ impl Game {
                     >= *count as usize
             }
             CostPart::Exile { what, .. } => !self.own_permanents(ctx, who, what).is_empty(),
+            CostPart::ReturnToHand { what, count } => {
+                self.own_permanents(ctx, who, what).len() >= *count as usize
+            }
             CostPart::RemoveCounters { counter, amount } => {
                 self.counters_on(ctx.source, *counter) >= *amount
             }
@@ -4277,6 +4325,17 @@ impl Game {
             }
             CostPart::Discard(spec) => {
                 self.discard(t, who, &spec);
+                Flow::Continue
+            }
+            CostPart::ReturnToHand { what, count } => {
+                let candidates = self.own_permanents(&t.ctx, who, &what);
+                t.frames.push(Frame::Pick(exact_pick(
+                    who,
+                    CardPurpose::ReturnToHand,
+                    candidates,
+                    count,
+                    AfterPick::Place(Destination::Hand),
+                )));
                 Flow::Continue
             }
             CostPart::TapUntapped { what, count } => {
@@ -4413,7 +4472,7 @@ fn purpose_for(to: Destination) -> CardPurpose {
         Destination::TopOfLibrary => CardPurpose::PutOnTop,
         Destination::BottomOfLibrary => CardPurpose::PutOnBottom,
         Destination::Graveyard => CardPurpose::PutIntoGraveyard,
-        Destination::Exile => CardPurpose::Exile,
+        Destination::Exile | Destination::ExileFaceDown => CardPurpose::Exile,
     }
 }
 

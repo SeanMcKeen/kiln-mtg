@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Snap: return target creature to its owner's hand, then untap up to two lands"
+cr: ["701.26b", "608.2c"]
+verifies: [Snap]
+players:
+  - battlefield: [Island, Island, { card: Forest, tapped: true }]
+    hand: [Snap]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Snap
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: Untap Island (P1)
+  - choose: Untap Island (P1)
+expect:
+  zones: { P2.hand: [Grizzly Bears] }
+  tapped: { Island: false, "Island#2": false, Forest: true }

@@ -271,6 +271,8 @@ pub enum OptionalKind {
     PayUnless,
     /// Whether to pay a spell's kicker (CR 702.33a).
     Kicker,
+    /// Whether to bargain (CR 702.166a).
+    Bargain,
     /// Whether to repeat the process ("any number of times").
     Repeat,
     /// "Tap or untap": option 0 taps, option 1 untaps (Pestermite).
@@ -296,6 +298,8 @@ pub enum CardPurpose {
     Take,
     /// Return it to its owner's hand.
     ReturnToHand,
+    /// Untap it (CR 701.26b).
+    Untap,
     /// Put it onto the battlefield.
     PutOntoBattlefield,
     /// Put it into its owner's graveyard.

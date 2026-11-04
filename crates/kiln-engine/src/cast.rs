@@ -40,6 +40,8 @@ pub(crate) enum CastStage {
     Done,
     /// CR 702.33a: whether to pay kicker (after the cost is chosen).
     Kicker,
+    /// CR 702.166a: whether to bargain (after kicker).
+    Bargain,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -128,6 +130,37 @@ fn kicker_cost(def: &CardDef) -> Option<&[CostPart]> {
         Ability::Keyword(kiln_cards::ir::Keyword::Kicker(c)) => Some(c.as_slice()),
         _ => None,
     })
+}
+
+/// A spell's bargain cost (CR 702.166a): sacrifice an artifact, enchantment, or token.
+fn bargain_cost(def: &CardDef) -> Option<Vec<CostPart>> {
+    def.abilities
+        .contains(&Ability::Keyword(kiln_cards::ir::Keyword::Bargain))
+        .then(|| {
+            let any = |f: kiln_cards::ir::ObjectFilter| f;
+            vec![CostPart::Sacrifice(kiln_cards::ir::ObjectSet::ChosenFrom {
+                who: kiln_cards::ir::PlayerRef::You,
+                zone: kiln_cards::ir::ZoneName::Battlefield,
+                filter: kiln_cards::ir::ObjectFilter {
+                    any_of: vec![
+                        any(kiln_cards::ir::ObjectFilter {
+                            types: vec!["Artifact".into()],
+                            ..Default::default()
+                        }),
+                        any(kiln_cards::ir::ObjectFilter {
+                            types: vec!["Enchantment".into()],
+                            ..Default::default()
+                        }),
+                        any(kiln_cards::ir::ObjectFilter {
+                            token: Some(true),
+                            ..Default::default()
+                        }),
+                    ],
+                    ..Default::default()
+                },
+                count: kiln_cards::ir::Quantity::Fixed(1),
+            })]
+        })
 }
 
 /// Adds cost parts (mana symbols and other parts) to a cost shape.
@@ -951,7 +984,7 @@ impl Game {
                         })
                         .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except));
                 if !kickable {
-                    return self.advance(t, CastStage::X);
+                    return self.advance(t, CastStage::Bargain);
                 }
                 self.tasks.push(Task::Cast(t));
                 self.decide(
@@ -961,6 +994,30 @@ impl Game {
                         kind: crate::decision::OptionalKind::Kicker,
                     },
                     "702.33a",
+                );
+            }
+            // CR 702.166a: offered only if the total cost with it can be paid.
+            CastStage::Bargain => {
+                let cost = bargain_cost(def);
+                let payable = cost.as_ref().is_some_and(|b| {
+                    self.spell_shape(def, None, item.cost, item.object, item.controller)
+                        .map(|mut s| {
+                            add_parts(&mut s, b);
+                            s
+                        })
+                        .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except))
+                });
+                if !payable {
+                    return self.advance(t, CastStage::X);
+                }
+                self.tasks.push(Task::Cast(t));
+                self.decide(
+                    t.caster,
+                    DecisionKind::Optional {
+                        source: t.spell,
+                        kind: crate::decision::OptionalKind::Bargain,
+                    },
+                    "702.166a",
                 );
             }
             CastStage::X => {
@@ -1285,6 +1342,13 @@ impl Game {
         {
             add_parts(&mut shape, k);
         }
+        // CR 702.166a: a paid bargain is part of the total cost.
+        if ability.is_none()
+            && self.bargained.contains(&object)
+            && let Some(b) = bargain_cost(def)
+        {
+            add_parts(&mut shape, &b);
+        }
         // CR 601.2f: cost increases apply whatever cost is paid (T24).
         if ability.is_none() {
             let more = self.cost_increase(object, caster);
@@ -1388,6 +1452,15 @@ impl Game {
             } => {
                 if option == 1 && !self.kicked.contains(&t.spell) {
                     self.kicked.push(t.spell);
+                }
+                self.advance(t, CastStage::Bargain);
+            }
+            DecisionKind::Optional {
+                kind: crate::decision::OptionalKind::Bargain,
+                ..
+            } => {
+                if option == 1 && !self.bargained.contains(&t.spell) {
+                    self.bargained.push(t.spell);
                 }
                 self.advance(t, CastStage::X);
             }

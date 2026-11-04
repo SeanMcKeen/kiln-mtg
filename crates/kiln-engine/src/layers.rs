@@ -856,6 +856,8 @@ impl Game {
                     .mana_cost
                     .as_ref()
                     .is_some_and(|m| f.mana_cost_in.contains(&m.to_string())))
+            && (f.any_of.is_empty()
+                || f.any_of.iter().any(|h| self.chars_match(c, id, h, you, this)))
             && f.max_power.is_none_or(|m| c.power.unwrap_or(0) <= m)
             && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
     }

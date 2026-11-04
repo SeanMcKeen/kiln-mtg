@@ -1,0 +1,9 @@
+card: Snap
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect:
+            seq:
+              - move: { what: { one: { target: 0 } }, to: hand }
+              - untap_up_to: { filter: { types: [land] }, count: 2 }

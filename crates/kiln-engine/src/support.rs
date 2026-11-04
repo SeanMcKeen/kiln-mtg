@@ -67,6 +67,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             ) => {}
             // CR 702.33: an optional additional cost.
             Ability::Keyword(kiln_cards::ir::Keyword::Kicker(c)) => cast_cost(c)?,
+            // CR 702.166a: an optional additional cost (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Bargain) => {}
             // CR 702.11d: checked while choosing targets.
             Ability::Keyword(kiln_cards::ir::Keyword::HexproofFrom(_)) => {}
             // CR 702.109: an alternative cost for a permanent card.
@@ -415,6 +417,7 @@ fn effect(e: &Effect) -> Check {
         Effect::PhaseOut { what } => set(what),
         Effect::PlayerRule { who, .. } => player(who),
         Effect::ReturnAttached => Ok(()),
+        Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;
             crate::card::granted_def(ability)
@@ -732,6 +735,7 @@ fn condition(c: &Condition) -> Check {
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
         | Condition::YourTurnNumberAtMost(_)
+        | Condition::Bargained
         | Condition::TriggeringPlayersTurn
         | Condition::ThisTapped
         | Condition::InCombat
