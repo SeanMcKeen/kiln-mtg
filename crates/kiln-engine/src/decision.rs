@@ -212,6 +212,10 @@ pub enum DecisionKind {
         index: u8,
         current: Target,
         options: Vec<Target>,
+        /// The target must change (CR 115.7a): no option keeps it, and
+        /// option `i` is `options[i]`.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        must: bool,
     },
     /// CR 616.1: which replacement effect to apply to the event first
     /// (`(source, definition, ability index)`).
@@ -365,7 +369,7 @@ impl PendingDecision {
             DecisionKind::ChooseMode { modes, .. } => modes.len(),
             DecisionKind::OrderTriggers { triggers } => triggers.len(),
             DecisionKind::ChooseReplacement { options } => options.len(),
-            DecisionKind::ChangeTarget { options, .. } => options.len() + 1,
+            DecisionKind::ChangeTarget { options, must, .. } => options.len() + usize::from(!*must),
             DecisionKind::ProposeShortcut { counts } => counts.len() + 1,
             DecisionKind::RespondShortcut { stops, .. } => stops.len() + 1,
             DecisionKind::ChooseCost { options, .. } => options.len(),

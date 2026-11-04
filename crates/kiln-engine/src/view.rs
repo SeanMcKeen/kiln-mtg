@@ -396,6 +396,19 @@ impl Game {
                 _ => format!("Stop after {} iterations", stops[i - 1]),
             },
             DecisionKind::ChangeTarget {
+                options,
+                must: true,
+                ..
+            } => match options[i] {
+                Target::Player(p) => format!("Change the target to {p}"),
+                Target::Object(id) => format!("Change the target to {}", who(id)),
+                Target::StackAbility {
+                    source,
+                    ability,
+                    nth,
+                } => stack_ability_label("Change the target to", &name(source), ability, nth),
+            },
+            DecisionKind::ChangeTarget {
                 current, options, ..
             } => match i {
                 0 => match current {

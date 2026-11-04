@@ -218,6 +218,13 @@ pub(crate) enum Frame {
         index: u8,
         chooser: PlayerId,
     },
+    /// "Change the target" (CR 115.7a): like [`Frame::ChangeTargets`], but
+    /// each target must change when another legal one exists.
+    ChangeTargetsMust {
+        item: Target,
+        index: u8,
+        chooser: PlayerId,
+    },
     /// Choose which mana to add (`options` has at least two outcomes).
     Mana {
         who: PlayerId,
@@ -689,6 +696,17 @@ impl Game {
                 let ctx = t.ctx.clone();
                 self.mana_added(&ctx, who, &options[option]);
             }
+            // CR 115.7a: a mandatory change takes `options[option]`.
+            (
+                Frame::ChangeTargetsMust { item, index, .. },
+                DecisionKind::ChangeTarget { options, .. },
+            ) => {
+                if let Some(pos) = self.stack_position(item)
+                    && let Some(t) = self.stack[pos].targets.get_mut(usize::from(index))
+                {
+                    *t = options[option];
+                }
+            }
             // CR 707.10c: option 0 keeps the target.
             (
                 Frame::ChangeTargets { item, index, .. },
@@ -844,7 +862,12 @@ impl Game {
                 item,
                 index,
                 chooser,
-            } => self.change_targets_step(t, item, index, chooser),
+            } => self.change_targets_step(t, item, index, chooser, false),
+            Frame::ChangeTargetsMust {
+                item,
+                index,
+                chooser,
+            } => self.change_targets_step(t, item, index, chooser, true),
             Frame::TaintedPact { names, last } => self.tainted_pact_step(t, names, last),
             Frame::EnterAttacking { creature } => {
                 let Some(o) = self.obj(creature).copied() else {
@@ -1495,10 +1518,15 @@ impl Game {
                 up_to,
                 different_names,
                 split,
+                library: whose,
             } => {
                 let Some(p) = self.player_ref(&t.ctx, who) else {
                     return Flow::Continue;
                 };
+                let owner = whose
+                    .as_ref()
+                    .and_then(|r| self.player_ref(&t.ctx, r))
+                    .unwrap_or(p);
                 let split = match split {
                     Some(s) => match self.player_ref(&t.ctx, &s.chooser) {
                         Some(chooser) => {
@@ -1509,7 +1537,7 @@ impl Game {
                     None => None,
                 };
                 let count = self.amount(&t.ctx, count);
-                let library = self.player(p).library.clone();
+                let library = self.player(owner).library.clone();
                 // Aven Mindcensor: an opponent of its controller searches the top four.
                 let top_four = self.active_rule_statics().iter().any(|(_, controller, e)| {
                     *controller != p
@@ -1979,6 +2007,28 @@ impl Game {
                     if !self.granted_flashback.contains(&id) {
                         self.granted_flashback.push(id);
                     }
+                }
+            }
+            Effect::ChangeTarget(r) => {
+                let items: Vec<Target> = match r {
+                    ObjectRef::Target(n) => t
+                        .ctx
+                        .targets
+                        .get(usize::from(*n))
+                        .map(|slot| slot.to_vec())
+                        .unwrap_or_default(),
+                    other => self
+                        .object_refs(&t.ctx, other)
+                        .into_iter()
+                        .map(Target::Object)
+                        .collect(),
+                };
+                for item in items.into_iter().rev() {
+                    t.frames.push(Frame::ChangeTargetsMust {
+                        item,
+                        index: 0,
+                        chooser: t.ctx.controller,
+                    });
                 }
             }
             Effect::ChangeTargets(r) => {
@@ -3564,6 +3614,7 @@ impl Game {
         target: Target,
         index: u8,
         chooser: PlayerId,
+        must: bool,
     ) -> Flow {
         let Some(item) = self
             .stack_position(target)
@@ -3592,19 +3643,27 @@ impl Game {
                     .collect()
             })
             .unwrap_or_default();
-        t.frames.push(Frame::ChangeTargets {
-            item: target,
-            index: index + 1,
-            chooser,
-        });
+        let frame = |index| {
+            if must {
+                Frame::ChangeTargetsMust {
+                    item: target,
+                    index,
+                    chooser,
+                }
+            } else {
+                Frame::ChangeTargets {
+                    item: target,
+                    index,
+                    chooser,
+                }
+            }
+        };
+        t.frames.push(frame(index + 1));
+        // CR 115.7a: with no other legal target, it stays unchanged.
         if options.is_empty() {
             return Flow::Continue;
         }
-        t.frames.push(Frame::ChangeTargets {
-            item: target,
-            index,
-            chooser,
-        });
+        t.frames.push(frame(index));
         Flow::Decide(
             chooser,
             DecisionKind::ChangeTarget {
@@ -3612,8 +3671,9 @@ impl Game {
                 index,
                 current,
                 options,
+                must,
             },
-            "115.7d",
+            if must { "115.7a" } else { "115.7d" },
         )
     }
 

@@ -806,6 +806,10 @@ pub enum Effect {
         /// rest [`to`]" (Intuition, Gifts Ungiven).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         split: Option<SearchSplit>,
+        /// Whose library, if not the searcher's ("Search target opponent's
+        /// library", Praetor's Grasp).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        library: Option<PlayerRef>,
     },
     Shuffle(PlayerRef),
     /// CR 701.22
@@ -1027,6 +1031,9 @@ pub enum Effect {
     /// "You may choose new targets for [spell or ability]" (CR 115.7d;
     /// Deflecting Swat): each target may be kept or changed to a legal one.
     ChangeTargets(ObjectRef),
+    /// "Change the target of [spell or ability]" (Misdirection): each target
+    /// must change to another legal one if there is one (CR 115.7a).
+    ChangeTarget(ObjectRef),
     /// "Copy [object]": a copy of a card, created in the zone the card is in
     /// (CR 707.12), named `remember` for the rest of the effect.
     CopyCard {
@@ -1388,6 +1395,9 @@ pub struct ObjectFilter {
     /// "with mana value N or less" (CR 202.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_mana_value: Option<u32>,
+    /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub single_target: bool,
     /// Any of these filters matches as well as the rest ("an artifact,
     /// enchantment, or token": bargain, CR 702.166a).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

@@ -130,6 +130,15 @@ impl Game {
                 return false;
             }
         }
+        // "a spell with a single target" (CR 115.10a).
+        if f.single_target
+            && !self
+                .stack
+                .iter()
+                .any(|s| s.object == id && s.targets.len() == 1)
+        {
+            return false;
+        }
         // "an artifact, enchantment, or token": one of these matches too.
         if !f.any_of.is_empty()
             && !f

@@ -382,7 +382,7 @@ fn effect(e: &Effect) -> Check {
             }
             set(what)
         }
-        Effect::ChangeTargets(r) => object(r),
+        Effect::ChangeTargets(r) | Effect::ChangeTarget(r) => object(r),
         Effect::EndTheTurn | Effect::CopyTriggeringAbility { .. } => Ok(()),
         Effect::Flicker(what) => set(what),
         Effect::AdditionalCombatPhase => Ok(()),

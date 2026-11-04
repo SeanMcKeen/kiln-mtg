@@ -1046,11 +1046,14 @@ impl Policy for GreedyPolicy {
                 spell,
                 current,
                 options,
+                must,
                 ..
             } => {
                 let bad = sense::aimed(view, *spell) != sense::Aim::Help;
+                // A mandatory change (CR 115.7a) has no "keep" option.
+                let keep = (!*must).then_some(Some(*current));
                 argmax(
-                    std::iter::once(Some(*current))
+                    keep.into_iter()
                         .chain(options.iter().map(|t| Some(*t)))
                         .map(|t| Self::target_score(view, t, bad)),
                 )

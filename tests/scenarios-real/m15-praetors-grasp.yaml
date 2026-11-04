@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Praetor's Grasp: search an opponent's library, exile a card face down, and play it while it stays exiled"
+cr: ["701.23a", "406.3", "601.3", "305.1"]
+verifies: ["Praetor's Grasp"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Praetor's Grasp"]
+  - library: [Opt, Gaea's Cradle, Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Praetor's Grasp"
+  - choose: Target P2
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - choose: "Find Gaea's Cradle"
+  - check: { zones: { exile: ["Gaea's Cradle"] }, decision: { player: P1, options_include: ["Play Gaea's Cradle"] } }
+  - choose: "Play Gaea's Cradle"
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, "Gaea's Cradle"] }

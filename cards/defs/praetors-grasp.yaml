@@ -1,0 +1,11 @@
+card: "Praetor's Grasp"
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { player: opponent } }]
+          effect:
+            seq:
+              - search: { who: you, library: { target: 0 }, filter: {}, count: 1, to: exile_face_down, reveal: false, remember: grasped }
+              - shuffle: { target: 0 }
+              # "You may play that card for as long as it remains exiled."
+              - may_play: { what: { one: { remembered: grasped } }, lands: true, while_exiled: true }

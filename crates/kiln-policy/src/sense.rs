@@ -417,7 +417,7 @@ fn protective_only(e: &Effect) -> bool {
                 | PlayerRuleKind::HexproofFrom(_)
                 | PlayerRuleKind::LifeCantChange
         ),
-        Effect::GainKeyword { .. } | Effect::ChangeTargets(_) => true,
+        Effect::GainKeyword { .. } | Effect::ChangeTargets(_) | Effect::ChangeTarget(_) => true,
         _ => false,
     })
 }
