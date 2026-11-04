@@ -1087,6 +1087,7 @@ fn triggered(line: &str) -> Option<Ability> {
                 targets: ctx.targets,
                 effect,
                 resolves_anyway: false,
+                once_each_turn: false,
             }));
         }
         start = split + 2;

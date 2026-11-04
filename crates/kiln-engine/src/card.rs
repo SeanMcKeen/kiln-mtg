@@ -858,6 +858,7 @@ fn storm() -> Ability {
         },
         condition: None,
         resolves_anyway: false,
+        once_each_turn: false,
         targets: Vec::new(),
         effect: ir::Effect::CopySpell {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
@@ -1015,6 +1016,10 @@ pub struct CardPool {
     has_rule_statics: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_spells: bool,
+    /// Whether some definition asks how much mana was spent to cast a spell
+    /// (Vexing Bauble); only then do games record it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_mana_spent: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_zone_replacements: bool,
     /// Hidden definitions holding each land type's intrinsic mana ability
@@ -1025,6 +1030,55 @@ pub struct CardPool {
     /// every characteristic (CR 707.2), the definition only makes it a token.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     copy_token: Option<DefId>,
+    /// Hidden definitions holding each ability a static or effect grants
+    /// (CR 613.1f), keyed by the ability's IR.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    granted: BTreeMap<String, DefId>,
+}
+
+/// The abilities these abilities grant to other objects (layer 6).
+fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
+    fn statics(e: &ir::StaticEffect, out: &mut Vec<Ability>) {
+        match e {
+            ir::StaticEffect::GrantAbility { ability, .. } => out.push((**ability).clone()),
+            ir::StaticEffect::Multi(v) => v.iter().for_each(|e| statics(e, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    for a in abilities {
+        let root = match a {
+            Ability::Static(s) => {
+                statics(&s.effect, &mut out);
+                continue;
+            }
+            Ability::Spell(s) => &s.effect,
+            Ability::Activated(x) => &x.effect,
+            Ability::Triggered(t) => &t.effect,
+            Ability::Replacement(r) => &r.instead,
+            _ => continue,
+        };
+        root.walk(&mut |e| {
+            if let ir::Effect::GainAbility { ability, .. } = e {
+                out.push((**ability).clone());
+            }
+        });
+    }
+    out
+}
+
+/// A hidden definition holding one granted ability (CR 613.1f): the layers
+/// give its abilities to the affected objects. Building it checks the ability.
+pub(crate) fn granted_def(a: &Ability) -> Result<CardDef, Unsupported> {
+    CardDef::new(
+        synthetic("Granted ability", None, "Artifact", None),
+        vec![a.clone()],
+    )
+}
+
+/// The pool key of a granted ability.
+fn granted_key(a: &Ability) -> String {
+    serde_json::to_string(a).unwrap_or_default()
 }
 
 /// Whether these abilities create token copies.
@@ -1174,6 +1228,7 @@ fn ward(cost: Vec<CostPart>) -> Ability {
         },
         condition: None,
         resolves_anyway: false,
+        once_each_turn: false,
         targets: Vec::new(),
         effect: ir::Effect::Unless {
             payer: ir::PlayerRef::Triggering,
@@ -1211,6 +1266,7 @@ fn cumulative_upkeep(cost: &[CostPart]) -> Result<Ability, String> {
         },
         condition: None,
         resolves_anyway: false,
+        once_each_turn: false,
         targets: Vec::new(),
         effect: ir::Effect::Seq(vec![
             ir::Effect::PutCounters {
@@ -1342,7 +1398,19 @@ impl CardPool {
             .map(|s| Ok((token_key(s), token_def(s)?)))
             .collect::<Result<_, Unsupported>>()?;
         let granted = granted_land_types(&def.abilities);
+        let grants: Vec<(String, CardDef)> = granted_abilities(&def.abilities)
+            .iter()
+            .map(|a| (granted_key(a), a))
+            .filter(|(k, _)| !self.granted.contains_key(k))
+            .map(|(k, a)| Ok((k, granted_def(a)?)))
+            .collect::<Result<_, Unsupported>>()?;
         let id = self.push(def);
+        for (key, d) in grants {
+            if !self.granted.contains_key(&key) {
+                let gid = self.push(d);
+                self.granted.insert(key, gid);
+            }
+        }
         self.by_name
             .insert(self.defs[id.0 as usize].name.clone(), id);
         for (key, t) in tokens {
@@ -1402,11 +1470,25 @@ impl CardPool {
                 j.contains("\"spells_cast_this_turn\"")
                     || j.contains("\"most_spells_cast_by_an_opponent\"")
                     || j.contains("\"one_spell_each_turn\"")
+                    || j.contains("\"one_noncreature_spell_each_turn\"")
+                    || j.contains("\"one_nonartifact_spell_each_turn\"")
                     || j.contains("\"second_each_turn\"")
             });
+        self.tracks_mana_spent |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"mana_spent_to_cast\""));
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id
+    }
+
+    /// The hidden definition holding a granted ability, if the pool has it.
+    pub(crate) fn granted(&self, a: &Ability) -> Option<DefId> {
+        self.granted.get(&granted_key(a)).copied()
+    }
+
+    /// Whether games record the mana spent to cast each spell; see the field.
+    pub fn tracks_mana_spent(&self) -> bool {
+        self.tracks_mana_spent
     }
 
     /// Whether any definition can trigger (CR 603); see the field.

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hexing Squelcher: P1's spells can't be countered"
+cr: ["101.2", "701.6a"]
+verifies: [Hexing Squelcher]
+players:
+  - battlefield: [Hexing Squelcher, Forest, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: [Island, Island]
+    hand: [Counterspell]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass: 1
+  - { player: P2, choose: Cast Counterspell }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Island, Island
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Hexing Squelcher, Forest, Forest, Grizzly Bears], P2.graveyard: [Counterspell] }

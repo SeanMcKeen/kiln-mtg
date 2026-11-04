@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rain of Filth: until end of turn, lands you control gain \"Sacrifice this land: Add {B}\""
+cr: ["613.1f", "611.2a", "605.1a"]
+verifies: [Rain of Filth]
+players:
+  - battlefield: [Swamp, Island]
+    hand: [Rain of Filth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rain of Filth
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: "Activate Island for {B}"
+expect:
+  pool: { P1: "{B}" }
+  zones: { P1.graveyard: [Rain of Filth, Island] }

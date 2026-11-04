@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "The Cabbage Merchant: a Food when an opponent casts a noncreature spell; tap two Foods for any color"
+cr: ["603.2", "111.10b", "605.1a"]
+verifies: [The Cabbage Merchant]
+players:
+  - battlefield: [The Cabbage Merchant]
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - { player: P2, choose: Cast Lightning Bolt }
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - pass: 1
+  - choose: Activate The Cabbage Merchant for mana
+  - choose: "Add {G}"
+expect:
+  life: { P1: 14 }
+  pool: { P1: "{G}" }
+  tapped: { Food: true, "Food#2": true }

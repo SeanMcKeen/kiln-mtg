@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Paradise Mantle: equipped creature has {T}: add any color"
+cr: ["702.6a", "613.1f", "605.1a"]
+verifies: [Paradise Mantle]
+players:
+  - battlefield: [Paradise Mantle, Grizzly Bears, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Paradise Mantle ability 3
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Island
+  - pass_all
+  - choose: Tap Grizzly Bears for mana
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

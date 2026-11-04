@@ -409,6 +409,12 @@ fn effect(e: &Effect) -> Check {
         Effect::PhaseOut { what } => set(what),
         Effect::PlayerRule { who, .. } => player(who),
         Effect::ReturnAttached => Ok(()),
+        Effect::GainAbility { what, ability } => {
+            set(what)?;
+            crate::card::granted_def(ability)
+                .map(|_| ())
+                .map_err(|e| e.reason)
+        }
         Effect::GainKeyword { what, keyword } => match Keywords::of_ir(keyword) {
             Some(bit) if IMPLEMENTED_KEYWORDS.contains(&bit) => set(what),
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => set(what),
@@ -531,6 +537,10 @@ fn layer_static(e: &StaticEffect) -> Check {
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => Ok(()),
             _ => Err(format!("granting {}", keyword_gap(keyword))),
         },
+        // Building the hidden definition checks the granted ability.
+        StaticEffect::GrantAbility { ability, .. } => crate::card::granted_def(ability)
+            .map(|_| ())
+            .map_err(|e| e.reason),
         StaticEffect::LandType { .. }
         | StaticEffect::RemoveTypes { .. }
         | StaticEffect::LoseAllAbilities { .. }
@@ -613,6 +623,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BecomesTapped(_)
         | T::Searches { .. }
         | T::PlaysLand { .. }
+        | T::CombatDamageToPlayer { .. }
         | T::Activates { .. }
         | T::DealsCombatDamageToPlayer(_) => Ok(()),
     }
@@ -662,7 +673,8 @@ fn quantity(q: &Quantity) -> Check {
         Quantity::Expr(e) => match e {
             QuantityExpr::PowerOf(o)
             | QuantityExpr::ManaValueOf(o)
-            | QuantityExpr::CountersOn { what: o, .. } => object(o),
+            | QuantityExpr::CountersOn { what: o, .. }
+            | QuantityExpr::ManaSpentToCast(o) => object(o),
             QuantityExpr::CardsInLibrary(p) | QuantityExpr::CountOf { controller: p, .. } => {
                 player(p)
             }
@@ -712,6 +724,7 @@ fn condition(c: &Condition) -> Check {
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
         | Condition::YourTurnNumberAtMost(_)
+        | Condition::TriggeringPlayersTurn
         | Condition::ThisTapped
         | Condition::InCombat
         | Condition::UnusedThisTurn

@@ -1,0 +1,12 @@
+card: The Cabbage Merchant
+faces:
+  - abilities:
+      - triggered:
+          trigger: { cast: { by: opponent, spell: { not_types: [creature] } } }
+          effect: { create_token: { token: { predefined: Food }, count: 1, controller: you } }
+      - triggered:
+          trigger: { combat_damage_to_player: { what: { types: [creature] }, to: you } }
+          effect: { sacrifice: { who: you, what: { chosen_from: { who: you, zone: battlefield, filter: { subtypes: [Food], token: true }, count: 1 } } } }
+      - activated:
+          cost: [{ tap_untapped: { what: { subtypes: [Food] }, count: 2 } }]
+          effect: { add_mana: { mana: { any_color: 1 } } }

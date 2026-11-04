@@ -304,6 +304,8 @@ impl GameBuilder {
             layer_epoch: 0,
             layer_cache: crate::layers::LayerCache::default(),
             activated_this_turn: Vec::new(),
+            triggered_this_turn: Vec::new(),
+            mana_spent: Vec::new(),
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),

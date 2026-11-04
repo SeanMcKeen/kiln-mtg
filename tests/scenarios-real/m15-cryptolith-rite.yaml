@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cryptolith Rite: creatures you control have {T}: add any color; summoning-sick ones can't use it"
+cr: ["613.1f", "302.6", "605.1a"]
+verifies: [Cryptolith Rite]
+players:
+  - battlefield: [Cryptolith Rite, Grizzly Bears, { card: Birds of Paradise, sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: [Tap Birds of Paradise for mana] } }
+  - choose: Tap Grizzly Bears for mana
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }
+  tapped: { Grizzly Bears: true }

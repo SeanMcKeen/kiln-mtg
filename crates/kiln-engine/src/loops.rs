@@ -181,6 +181,7 @@ impl Game {
             (&e.affected, &e.effect, e.duration).hash(&mut h);
         }
         self.activated_this_turn.hash(&mut h);
+        self.triggered_this_turn.hash(&mut h);
         self.pending_triggers.hash(&mut h);
         self.delayed.hash(&mut h);
         self.face_down.hash(&mut h);

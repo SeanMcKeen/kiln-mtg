@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hexing Squelcher: other creatures you control have ward (pay 2 life); the targeting spell is countered unless its controller pays"
+cr: ["702.21a", "613.1f", "118.12"]
+verifies: [Hexing Squelcher]
+players:
+  - battlefield: [Hexing Squelcher, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain
+  - pass_all
+  - { player: P2, choose: "Don't pay" }
+expect:
+  life: { P2: 20 }
+  zones: { P1.battlefield: [Hexing Squelcher, Grizzly Bears], P2.graveyard: [Lightning Bolt] }

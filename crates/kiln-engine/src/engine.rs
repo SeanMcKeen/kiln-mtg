@@ -210,6 +210,12 @@ pub struct Game {
     pub(crate) layer_cache: crate::layers::LayerCache,
     /// "Activate only once each turn" abilities activated this turn (CR 602.5b).
     pub(crate) activated_this_turn: Vec<(ObjectId, u8)>,
+    /// Triggered abilities that trigger only once each turn and already did
+    /// (source, ability index).
+    pub(crate) triggered_this_turn: Vec<(ObjectId, u8)>,
+    /// Mana spent to cast each spell on the stack (CR 601.2h), recorded only
+    /// when the pool asks for it ([`CardPool::tracks_mana_spent`]).
+    pub(crate) mana_spent: Vec<(ObjectId, u32)>,
     /// Counters on objects (CR 122), sorted by object and kind.
     pub(crate) counters: Vec<(ObjectId, ir::CounterKind, u32)>,
     /// Triggered abilities waiting to be put on the stack (CR 603.3).
@@ -367,6 +373,8 @@ impl Game {
             layer_epoch: 0,
             layer_cache: crate::layers::LayerCache::default(),
             activated_this_turn: Vec::new(),
+            triggered_this_turn: Vec::new(),
+            mana_spent: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -691,6 +699,12 @@ impl Game {
         self.timestamp.hash(&mut h);
         if !self.activated_this_turn.is_empty() {
             self.activated_this_turn.hash(&mut h);
+        }
+        if !self.triggered_this_turn.is_empty() {
+            self.triggered_this_turn.hash(&mut h);
+        }
+        if !self.mana_spent.is_empty() {
+            self.mana_spent.hash(&mut h);
         }
         if !self.counters.is_empty() {
             self.counters.hash(&mut h);
@@ -1763,6 +1777,8 @@ impl Game {
             p.lands_played = 0;
         }
         self.activated_this_turn.clear();
+        self.triggered_this_turn.clear();
+        self.mana_spent.clear();
         self.drew_in_draw_step = false;
         self.cast_this_turn.clear();
         self.drawn_this_turn.clear();

@@ -1498,6 +1498,7 @@ impl Game {
                 if t.remaining.pay_one(m) {
                     self.player_mut(t.payer).pool.0[m.index()] -= 1;
                     let spell = self.spell_being_cast(t.spell).then_some(t.spell);
+                    self.note_mana_spent(spell, 1);
                     self.consume_restricted(t.payer, m, 1, spell);
                 }
                 self.tasks.push(Task::ManualPay(t));

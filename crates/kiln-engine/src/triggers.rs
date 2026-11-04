@@ -294,6 +294,13 @@ impl Game {
             }
         }
         for p in found {
+            // "This ability triggers only once each turn."
+            if p.delayed.is_none() && self.triggers_once_each_turn(p.source_def, p.ability) {
+                if self.triggered_this_turn.contains(&(p.source, p.ability)) {
+                    continue;
+                }
+                self.triggered_this_turn.push((p.source, p.ability));
+            }
             self.log(Event::Triggered {
                 source: p.source,
                 def: p.source_def,
@@ -309,6 +316,16 @@ impl Game {
                 self.pending_triggers.push(p);
             }
         }
+    }
+
+    fn triggers_once_each_turn(&self, def: DefId, ability: u8) -> bool {
+        matches!(
+            self.def(def).abilities.get(usize::from(ability)),
+            Some(Ability::Triggered(TriggeredAbility {
+                once_each_turn: true,
+                ..
+            }))
+        )
     }
 
     /// CR 605.1b: a triggered ability that triggers from a mana ability and
@@ -531,6 +548,18 @@ impl Game {
                 };
                 ok.then(|| seen(Some(*by), Some(*p)))
             }
+            // CR 510.2: combat damage to a named player.
+            (
+                Trigger::CombatDamageToPlayer { what, to },
+                Event::Damage {
+                    source: by,
+                    target: crate::state::Target::Player(p),
+                    combat: true,
+                    ..
+                },
+            ) => (self.player_rel(*to, you, *p)
+                && self.matches_filter(*by, what, you, Some(source)))
+            .then(|| seen(Some(*by), Some(*p))),
             // CR 605.1b
             (
                 Trigger::TapsForMana { by, what },

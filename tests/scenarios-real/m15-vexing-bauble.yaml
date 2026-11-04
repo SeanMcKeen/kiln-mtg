@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vexing Bauble: a spell cast with no mana spent is countered; one paid for isn't"
+cr: ["601.2h", "603.4", "701.6a"]
+verifies: [Vexing Bauble]
+players:
+  - battlefield: [Vexing Bauble]
+  - battlefield: [Mountain]
+    hand: [Lotus Petal, Lightning Bolt]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lotus Petal }
+  - pass_all
+  - check: { zones: { P2.graveyard: [Lotus Petal] } }
+  - { player: P2, choose: Cast Lightning Bolt }
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones: { P2.graveyard: [Lotus Petal, Lightning Bolt] }

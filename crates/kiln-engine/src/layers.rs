@@ -41,6 +41,9 @@ pub(crate) enum LayerEffect {
     AddSubtype(String),
     /// Layer 6: it has this keyword (CR 613.1f).
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
+    /// Layer 6: it has the abilities of this hidden definition (a granted
+    /// ability, CR 613.1f).
+    GrantAbilities(DefId),
     /// Layer 7b: base power and toughness become these (CR 613.4b).
     SetBasePt { power: i32, toughness: i32 },
     /// Layer 7c: "+N/+M" (CR 613.4c).
@@ -245,7 +248,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
             LayerEffect::AddSubtype(_) => Some(4),
-            LayerEffect::GrantKeyword(_) => Some(6),
+            LayerEffect::GrantKeyword(_) | LayerEffect::GrantAbilities(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
             LayerEffect::ModifyPt { .. } => Some(73),
         },
@@ -253,7 +256,9 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             StaticEffect::LandType { .. }
             | StaticEffect::AddTypes { .. }
             | StaticEffect::RemoveTypes { .. } => Some(4),
-            StaticEffect::LoseAllAbilities { .. } | StaticEffect::Grant { .. } => Some(6),
+            StaticEffect::LoseAllAbilities { .. }
+            | StaticEffect::Grant { .. }
+            | StaticEffect::GrantAbility { .. } => Some(6),
             StaticEffect::SetBasePt { .. } => Some(72),
             StaticEffect::Pump { .. } => Some(73),
             _ => None,
@@ -270,6 +275,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
             | StaticEffect::RemoveTypes { affected, .. }
             | StaticEffect::LoseAllAbilities { affected }
             | StaticEffect::Grant { affected, .. }
+            | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
             | StaticEffect::Pump { affected, .. },
         ) => Some(affected),
@@ -940,6 +946,7 @@ impl Game {
                         c.keywords = c.keywords.with(bit);
                     }
                 }
+                &LayerEffect::GrantAbilities(gid) => self.grant_abilities(c, gid),
                 &LayerEffect::SetBasePt { power, toughness } => {
                     c.power = Some(power);
                     c.toughness = Some(toughness);
@@ -956,8 +963,27 @@ impl Game {
         }
     }
 
+    /// Layer 6: adds a hidden definition's abilities (and keywords) to `c`.
+    fn grant_abilities(&self, c: &mut Characteristics, gid: DefId) {
+        let d = self.def(gid);
+        c.keywords = c.keywords.with(d.keywords);
+        for i in 0..d.printed_abilities().len() {
+            if let Ok(ability) = u8::try_from(i) {
+                let r = AbilityRef { def: gid, ability };
+                if !c.abilities.contains(&r) {
+                    c.abilities.push(r);
+                }
+            }
+        }
+    }
+
     fn apply_static(&self, c: &mut Characteristics, s: &StaticEffect, mana_value: u32) {
         match s {
+            StaticEffect::GrantAbility { ability, .. } => {
+                if let Some(gid) = self.pool.granted(ability) {
+                    self.grant_abilities(c, gid);
+                }
+            }
             // CR 305.7: a land whose subtype is set to a basic land type
             // loses its other land types and its rules-text abilities, and
             // has the new type's mana ability.

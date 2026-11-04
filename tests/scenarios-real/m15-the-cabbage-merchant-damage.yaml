@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "The Cabbage Merchant: a creature dealing combat damage to you makes you sacrifice a Food"
+cr: ["510.2", "603.2", "701.17a"]
+verifies: [The Cabbage Merchant]
+players:
+  - battlefield: [The Cabbage Merchant]
+  - battlefield: [Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [The Cabbage Merchant, Food] } }
+  - pass_all
+  - pass_all
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass_all
+  - choose: "The Cabbage Merchant doesn't block"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 15 }
+  zones: { P1.battlefield: [The Cabbage Merchant] }

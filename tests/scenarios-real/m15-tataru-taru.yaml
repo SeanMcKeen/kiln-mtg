@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Tataru Taru: you draw and an opponent may draw; an opponent drawing off their turn makes one tapped Treasure, only once each turn"
+cr: ["603.4", "111.10a", "121.1"]
+verifies: [Tataru Taru]
+players:
+  - battlefield: [Plains, Plains, Geier Reach Sanitarium, Sol Ring]
+    hand: [Tataru Taru]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tataru Taru
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - choose: Target P2
+  - pass_all
+  - { player: P2, choose: "Yes" }
+  - pass_all
+  - check: { zones: { P1.battlefield: [Plains, Plains, Geier Reach Sanitarium, Sol Ring, Tataru Taru, Treasure] }, tapped: { Treasure: true } }
+  - choose: Activate Geier Reach Sanitarium ability 2
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Geier Reach Sanitarium, Sol Ring, Tataru Taru, Treasure] }

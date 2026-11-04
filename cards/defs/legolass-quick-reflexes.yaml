@@ -1,0 +1,18 @@
+card: "Legolas's Quick Reflexes"
+faces:
+  - abilities:
+      - keyword: split_second
+      - spell:
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect:
+            seq:
+              - untap: { one: { target: 0 } }
+              - gain_keyword: { what: { one: { target: 0 } }, keyword: reach }
+              - gain_keyword: { what: { one: { target: 0 } }, keyword: hexproof }
+              - gain_ability:
+                  what: { one: { target: 0 } }
+                  ability:
+                    triggered:
+                      trigger: { becomes_tapped: { this: true } }
+                      targets: [{ what: { object: { types: [creature] } }, up_to: 1 }]
+                      effect: { deal_damage: { to: { target: 0 }, amount: { power_of: this } } }

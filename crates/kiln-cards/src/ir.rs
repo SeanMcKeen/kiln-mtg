@@ -222,6 +222,10 @@ pub struct TriggeredAbility {
     /// exception to CR 608.2b; Gilded Drake).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub resolves_anyway: bool,
+    /// "This ability triggers only once each turn" (Tataru Taru): after it
+    /// triggers, its source's later matching events that turn are ignored.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub once_each_turn: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -332,6 +336,13 @@ pub enum Trigger {
     },
     /// "Whenever [source] deals combat damage to a player".
     DealsCombatDamageToPlayer(ObjectFilter),
+    /// "Whenever [object] deals combat damage to [player]" with the player
+    /// named ("Whenever a creature deals combat damage to you", The Cabbage
+    /// Merchant; CR 510.2).
+    CombatDamageToPlayer {
+        what: ObjectFilter,
+        to: PlayerRel,
+    },
     /// "Whenever [player] activates an ability that isn't a mana ability"
     /// (CR 602.2b; mana abilities don't use the stack, CR 605.3a).
     Activates {
@@ -378,6 +389,11 @@ pub enum StaticEffect {
     Grant {
         affected: ObjectFilter,
         keyword: Keyword,
+    },
+    /// Layer 6: "[objects] have \"[ability]\"" (Cryptolith Rite; CR 613.1f).
+    GrantAbility {
+        affected: ObjectFilter,
+        ability: Box<Ability>,
     },
     /// Layer 6 for cards in a zone: Underworld Breach's escape.
     GrantEscape {
@@ -918,6 +934,11 @@ pub enum Effect {
         what: ObjectSet,
         keyword: Keyword,
     },
+    /// "[objects] gain \"[ability]\" until end of turn" (layer 6; Rain of Filth).
+    GainAbility {
+        what: ObjectSet,
+        ability: Box<Ability>,
+    },
     /// "You may have this enter as a copy of [object] on the battlefield,
     /// except ..." (CR 707.9, 614.1c): the instead-effect of a self-replacement.
     EnterAsCopy {
@@ -1361,6 +1382,9 @@ pub enum QuantityExpr {
     /// The number of opponents still in the game (bond lands: "two or more
     /// opponents"; CR 102.2).
     Opponents,
+    /// The total mana spent to cast a spell (CR 601.2h; Vexing Bauble: "if
+    /// no mana was spent to cast it").
+    ManaSpentToCast(ObjectRef),
 }
 
 /// Conditions (intervening ifs, "if you control …").
@@ -1392,6 +1416,9 @@ pub enum Condition {
     },
     /// "If you do" bookkeeping is in [`Effect::IfDoes`], not here.
     Not(Box<Condition>),
+    /// "if it's [the triggering player]'s turn" (Tataru Taru: "if it
+    /// isn't that player's turn").
+    TriggeringPlayersTurn,
     /// Every condition holds ("if an opponent controls a Forest and you
     /// control an Island", Submerge).
     All(Vec<Condition>),

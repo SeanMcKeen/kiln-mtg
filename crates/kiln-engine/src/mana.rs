@@ -758,7 +758,21 @@ impl Game {
             let pool = &mut self.player_mut(p).pool;
             debug_assert!(pool.get(t) >= n, "plan spends more {t} than the pool holds");
             pool.0[t.index()] = pool.get(t).saturating_sub(n);
+            self.note_mana_spent(spell, n);
             self.consume_restricted(p, t, n, spell);
+        }
+    }
+
+    /// CR 601.2h: counts mana spent on `spell` (a spell being cast), when the
+    /// pool needs it.
+    pub(crate) fn note_mana_spent(&mut self, spell: Option<ObjectId>, n: u32) {
+        let Some(s) = spell else { return };
+        if n == 0 || !self.pool.tracks_mana_spent() || !self.spell_being_cast(s) {
+            return;
+        }
+        match self.mana_spent.iter_mut().find(|(o, _)| *o == s) {
+            Some((_, k)) => *k += n,
+            None => self.mana_spent.push((s, n)),
         }
     }
 

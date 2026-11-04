@@ -1812,6 +1812,22 @@ impl Game {
                     );
                 }
             }
+            Effect::GainAbility { what, ability } => {
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if let Some(gid) = self.pool.granted(ability)
+                    && !affected.is_empty()
+                {
+                    self.add_effect(
+                        affected,
+                        crate::layers::LayerEffect::GrantAbilities(gid),
+                        crate::layers::Duration::EndOfTurn,
+                    );
+                }
+            }
             Effect::EnterAsCopy { of, .. } => {
                 // CR 707.9, 614.12a: choose as it would enter ("you may").
                 let this = t.ctx.source;
@@ -2252,6 +2268,11 @@ impl Game {
                 QuantityExpr::LifeOf(p) => {
                     self.player_ref(ctx, p).map_or(0, |p| self.player(p).life)
                 }
+                QuantityExpr::ManaSpentToCast(r) => self
+                    .object_refs(ctx, r)
+                    .first()
+                    .and_then(|o| self.mana_spent.iter().find(|(s, _)| s == o))
+                    .map_or(0, |(_, n)| i64::from(*n)),
                 QuantityExpr::Opponents => i64::try_from(
                     self.players
                         .iter()
@@ -2366,6 +2387,7 @@ impl Game {
                 .and_then(|p| self.player(p).library.last().copied())
                 .is_some_and(|top| self.matches_card(ctx, top, filter)),
             Condition::Not(c) => !self.condition(ctx, c),
+            Condition::TriggeringPlayersTurn => ctx.triggering_player == Some(self.turn.active),
             Condition::All(cs) => cs.iter().all(|c| self.condition(ctx, c)),
             // CR 903.3d: a commander on the battlefield the controller controls.
             Condition::ControlCommander => self.controls_commander(ctx.controller),
