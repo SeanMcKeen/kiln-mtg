@@ -356,6 +356,10 @@ pub enum Trigger {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         other: bool,
     },
+    /// A Saga's chapter N (CR 714.2b): "When one or more lore counters are
+    /// put onto this Saga, if the number of lore counters on it was less
+    /// than N and became at least N".
+    Chapter(u32),
     /// Several trigger conditions for one ability ("When ~ enters and whenever …").
     AnyOf(Vec<Trigger>),
 }
@@ -416,6 +420,12 @@ pub enum StaticEffect {
     },
     /// Layer 6: "[objects] lose all abilities" (Humility, Dress Down).
     LoseAllAbilities { affected: ObjectFilter },
+    /// Layer 7c: "[objects] get +1/+1 for each [per]" (Urza's Saga's
+    /// Construct: "for each artifact you control"; CR 613.4c).
+    PumpPer {
+        affected: ObjectFilter,
+        per: ObjectFilter,
+    },
     /// Layer 7b: "[objects] have base power and toughness N/M" (CR 613.4b).
     SetBasePt {
         affected: ObjectFilter,
@@ -938,6 +948,10 @@ pub enum Effect {
     GainAbility {
         what: ObjectSet,
         ability: Box<Ability>,
+        /// No duration: for as long as the object stays (Urza's Saga's
+        /// chapters, CR 611.2a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        permanent: bool,
     },
     /// "You may have this enter as a copy of [object] on the battlefield,
     /// except ..." (CR 707.9, 614.1c): the instead-effect of a self-replacement.
@@ -1079,6 +1093,12 @@ pub enum TokenSpec {
         keywords: Vec<Keyword>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// Card types besides creature ("artifact creature", CR 111.4).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        types: Vec<String>,
+        /// Other abilities the token has (Urza's Saga's Construct).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        abilities: Vec<Ability>,
     },
 }
 
@@ -1105,6 +1125,9 @@ pub enum CounterKind {
     /// Suspend's counters (CR 702.62a).
     #[serde(rename = "time")]
     Time,
+    /// Sagas (CR 714.3).
+    #[serde(rename = "lore")]
+    Lore,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1312,6 +1335,10 @@ pub struct ObjectFilter {
     /// "with mana value N or less" (CR 202.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_mana_value: Option<u32>,
+    /// "with mana cost {0} or {1}" (Urza's Saga): the printed mana cost is
+    /// one of these; a card without a mana cost matches none (CR 202.1b).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mana_cost_in: Vec<String>,
     /// "with power N or less" (CR 208.1; Imperial Recruiter).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_power: Option<i32>,

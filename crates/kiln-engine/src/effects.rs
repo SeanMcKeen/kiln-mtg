@@ -1812,7 +1812,11 @@ impl Game {
                     );
                 }
             }
-            Effect::GainAbility { what, ability } => {
+            Effect::GainAbility {
+                what,
+                ability,
+                permanent,
+            } => {
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)
                     .into_iter()
@@ -1824,7 +1828,11 @@ impl Game {
                     self.add_effect(
                         affected,
                         crate::layers::LayerEffect::GrantAbilities(gid),
-                        crate::layers::Duration::EndOfTurn,
+                        if *permanent {
+                            crate::layers::Duration::Permanent
+                        } else {
+                            crate::layers::Duration::EndOfTurn
+                        },
                     );
                 }
             }

@@ -130,6 +130,14 @@ impl Game {
                 return false;
             }
         }
+        // "with mana cost {0} or {1}": the printed mana cost (CR 202.1).
+        if !f.mana_cost_in.is_empty() {
+            let def = self.def(c.def_id());
+            let cost = def.mana_cost.as_ref().map(ToString::to_string);
+            if !cost.is_some_and(|m| f.mana_cost_in.contains(&m)) {
+                return false;
+            }
+        }
         // CR 208.1: in any zone, a card's power and toughness are its printed values.
         if f.max_power.is_some_and(|m| self.power(id) > m)
             || f.max_toughness.is_some_and(|m| self.toughness(id) > m)

@@ -260,7 +260,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             | StaticEffect::Grant { .. }
             | StaticEffect::GrantAbility { .. } => Some(6),
             StaticEffect::SetBasePt { .. } => Some(72),
-            StaticEffect::Pump { .. } => Some(73),
+            StaticEffect::Pump { .. } | StaticEffect::PumpPer { .. } => Some(73),
             _ => None,
         },
     }
@@ -277,7 +277,8 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
             | StaticEffect::Grant { affected, .. }
             | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
-            | StaticEffect::Pump { affected, .. },
+            | StaticEffect::Pump { affected, .. }
+            | StaticEffect::PumpPer { affected, .. },
         ) => Some(affected),
         Part::Static(_) => None,
     }
@@ -850,6 +851,11 @@ impl Game {
             && f.token.is_none_or(|tok| self.obj(id).is_some_and(|o| self.def(o.def).token == tok))
             && f.min_mana_value.is_none_or(|m| def.mana_value() >= m)
             && f.max_mana_value.is_none_or(|m| def.mana_value() <= m)
+            && (f.mana_cost_in.is_empty()
+                || def
+                    .mana_cost
+                    .as_ref()
+                    .is_some_and(|m| f.mana_cost_in.contains(&m.to_string())))
             && f.max_power.is_none_or(|m| c.power.unwrap_or(0) <= m)
             && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
     }
@@ -920,6 +926,26 @@ impl Game {
     /// Applies an effect's parts in `layer` to `set`.
     fn apply_parts(&self, board: &mut Board, l: &Live<'_>, layer: u8, set: &[ObjectId]) {
         for part in l.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
+            // "+1/+1 for each [per]": counted on the board as layer 7c applies.
+            if let Part::Static(StaticEffect::PumpPer { per, .. }) = part {
+                let this = l.source.map(|(s, _)| s);
+                let n = board
+                    .ids
+                    .iter()
+                    .zip(&board.chars)
+                    .filter(|(id, c)| self.chars_match(c, **id, per, l.controller, this))
+                    .count();
+                let n = i32::try_from(n).unwrap_or(i32::MAX);
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        let c = &mut board.chars[i];
+                        c.power = c.power.map(|p| p + n);
+                        c.toughness = c.toughness.map(|t| t + n);
+                    }
+                }
+                continue;
+            }
             for id in set {
                 if let Some(i) = board.pos(*id) {
                     board.touched[i] = true;

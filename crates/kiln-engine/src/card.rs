@@ -1120,6 +1120,21 @@ fn copy_exception_abilities(abilities: &[Ability]) -> Vec<Ability> {
 
 impl CardDef {
     /// The abilities printed on the card (without copy-granted ones).
+    /// A Saga's final chapter number (CR 714.2d): the greatest chapter
+    /// among its abilities, `None` without any.
+    pub fn final_chapter(&self) -> Option<u32> {
+        self.abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Triggered(ir::TriggeredAbility {
+                    trigger: ir::Trigger::Chapter(n),
+                    ..
+                }) => Some(*n),
+                _ => None,
+            })
+            .max()
+    }
+
     pub fn printed_abilities(&self) -> &[Ability] {
         match self.hidden_from {
             Some(n) => &self.abilities[..usize::from(n)],
@@ -1188,6 +1203,8 @@ pub fn amass_token(subtype: &str) -> ir::TokenSpec {
         subtypes: vec![subtype.to_owned(), "Army".into()],
         keywords: Vec::new(),
         name: None,
+        types: Vec::new(),
+        abilities: Vec::new(),
     }
 }
 
@@ -1353,19 +1370,25 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
             subtypes,
             keywords,
             name,
+            types,
+            abilities,
         } => {
             let subtypes_text = subtypes.join(" ");
             let name = name
                 .clone()
                 .unwrap_or_else(|| format!("{subtypes_text} Token"));
+            let mut type_words: Vec<String> = types.clone();
+            type_words.push("Creature".into());
             let mut ch = synthetic(
                 &name,
                 None,
-                &format!("Creature — {subtypes_text}"),
+                &format!("{} — {subtypes_text}", type_words.join(" ")),
                 Some((*power, *toughness)),
             );
             ch.colors = colors.parse().unwrap_or(Colors::COLORLESS);
-            (ch, keywords.iter().cloned().map(Ability::Keyword).collect())
+            let mut all: Vec<Ability> = keywords.iter().cloned().map(Ability::Keyword).collect();
+            all.extend(abilities.iter().cloned());
+            (ch, all)
         }
     };
     let mut def = CardDef::new(ch, abilities)?;
@@ -1407,8 +1430,20 @@ impl CardPool {
         let id = self.push(def);
         for (key, d) in grants {
             if !self.granted.contains_key(&key) {
+                // Tokens a granted ability creates (Urza's Saga's Construct).
+                let tokens: Vec<(String, CardDef)> = token_specs(&d.abilities)
+                    .iter()
+                    .filter(|s| !self.tokens.contains_key(&token_key(s)))
+                    .map(|s| Ok((token_key(s), token_def(s)?)))
+                    .collect::<Result<_, Unsupported>>()?;
                 let gid = self.push(d);
                 self.granted.insert(key, gid);
+                for (tkey, t) in tokens {
+                    if !self.tokens.contains_key(&tkey) {
+                        let tid = self.push(t);
+                        self.tokens.insert(tkey, tid);
+                    }
+                }
             }
         }
         self.by_name
@@ -1956,7 +1991,8 @@ mod tests {
             // Planeswalkers need a printed loyalty (made-up ones have none).
             ("Legendary Planeswalker — Test", "306.5b"),
             ("Battle — Siege", "704.5v"),
-            ("Enchantment — Saga", "704.5s"),
+            // A Saga needs a chapter ability (CR 714.2d); with one it runs.
+            ("Enchantment — Saga", "714.2d"),
             ("World Enchantment", "704.5k"),
         ] {
             let ch = synthetic("Test Kind", Some("{1}"), types, None);
@@ -1966,6 +2002,19 @@ mod tests {
                 "{types}: {err:?}"
             );
         }
+        let saga = synthetic("Test Saga", Some("{1}"), "Enchantment — Saga", None);
+        let chapter = Ability::Triggered(ir::TriggeredAbility {
+            trigger: ir::Trigger::Chapter(1),
+            condition: None,
+            targets: Vec::new(),
+            effect: ir::Effect::Draw {
+                who: ir::PlayerRef::You,
+                amount: Quantity::Fixed(1),
+            },
+            resolves_anyway: false,
+            once_each_turn: false,
+        });
+        assert!(CardDef::new(saga, vec![chapter]).is_ok());
         // Unattached Equipment does nothing, so it stays supported.
         let blade = synthetic("Test Kind", Some("{1}"), "Artifact — Equipment", None);
         assert!(CardDef::new(blade, Vec::new()).is_ok());

@@ -41,6 +41,8 @@ struct SbaChecks {
     auras: Vec<ObjectId>,
     /// Equipment and other objects to unattach (CR 704.5n, 704.5p).
     unattach: Vec<ObjectId>,
+    /// Sagas whose controllers sacrifice them (CR 704.5s, 714.4).
+    sagas: Vec<ObjectId>,
 }
 
 impl SbaChecks {
@@ -51,6 +53,7 @@ impl SbaChecks {
             || !self.pairs.is_empty()
             || !self.auras.is_empty()
             || !self.unattach.is_empty()
+            || !self.sagas.is_empty()
     }
 }
 
@@ -153,7 +156,34 @@ impl Game {
             pairs: self.counter_pairs(),
             auras,
             unattach,
+            sagas: self.finished_sagas(),
         }
+    }
+
+    /// CR 704.5s, 714.4: Sagas with lore counters at or past their final
+    /// chapter that aren't the source of a chapter ability waiting to resolve.
+    fn finished_sagas(&self) -> Vec<ObjectId> {
+        self.battlefield
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let Some(c) = self.chars(id) else {
+                    return false;
+                };
+                if !c.type_line().has_subtype("Saga") {
+                    return false;
+                }
+                let Some(last) = self.def(c.def_id()).final_chapter() else {
+                    return false;
+                };
+                let chapter_waiting = self.pending_triggers.iter().any(|t| t.source == id)
+                    || self
+                        .stack
+                        .iter()
+                        .any(|s| s.object == id && s.trigger.is_some());
+                self.counters_on(id, CounterKind::Lore) >= last && !chapter_waiting
+            })
+            .collect()
     }
 
     /// Whether any SBA would be performed now (used by cleanup, CR 514.3a).
@@ -195,6 +225,7 @@ impl Game {
             pairs,
             auras,
             unattach,
+            sagas,
         } = checks;
         for id in unattach {
             self.unattach(id);
@@ -212,6 +243,12 @@ impl Game {
         for (id, n) in pairs {
             self.remove_counters(id, CounterKind::PlusOne, n);
             self.remove_counters(id, CounterKind::MinusOne, n);
+        }
+        for id in sagas {
+            if let Some(owner) = self.obj(id).map(|o| o.owner) {
+                self.log(Event::Sacrificed { object: id });
+                self.move_object(id, ZoneId::Graveyard(owner), true);
+            }
         }
         // Everything this check puts into graveyards leaves at once (CR 704.3, 603.10a).
         let mut leaving: Vec<ObjectId> = dying.iter().map(|(id, _)| *id).collect();

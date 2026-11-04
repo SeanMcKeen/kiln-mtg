@@ -409,7 +409,7 @@ fn effect(e: &Effect) -> Check {
         Effect::PhaseOut { what } => set(what),
         Effect::PlayerRule { who, .. } => player(who),
         Effect::ReturnAttached => Ok(()),
-        Effect::GainAbility { what, ability } => {
+        Effect::GainAbility { what, ability, .. } => {
             set(what)?;
             crate::card::granted_def(ability)
                 .map(|_| ())
@@ -471,16 +471,11 @@ fn permanent_kind(def: &CardDef) -> Check {
     }
     // Equipment and Fortifications stay: without an equip ability (not in
     // the IR yet) they are never attached, and unattached ones do nothing.
-    for (sub, why) in [
-        (
-            "Saga",
-            "Sagas: lore counters and chapters (CR 714.2, 704.5s; M5)",
-        ),
-        ("Role", "Roles (CR 704.5y)"),
-    ] {
-        if t.has_subtype(sub) {
-            return Err(why.into());
-        }
+    if t.has_subtype("Saga") && def.final_chapter().is_none() {
+        return Err("a Saga without chapter abilities (CR 714.2d)".into());
+    }
+    if t.has_subtype("Role") {
+        return Err("Roles (CR 704.5y)".into());
     }
     Ok(())
 }
@@ -545,7 +540,8 @@ fn layer_static(e: &StaticEffect) -> Check {
         | StaticEffect::RemoveTypes { .. }
         | StaticEffect::LoseAllAbilities { .. }
         | StaticEffect::SetBasePt { .. }
-        | StaticEffect::Pump { .. } => Ok(()),
+        | StaticEffect::Pump { .. }
+        | StaticEffect::PumpPer { .. } => Ok(()),
         _ => Err("static abilities (M5)".into()),
     }
 }
@@ -624,6 +620,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Searches { .. }
         | T::PlaysLand { .. }
         | T::CombatDamageToPlayer { .. }
+        | T::Chapter(_)
         | T::Activates { .. }
         | T::DealsCombatDamageToPlayer(_) => Ok(()),
     }

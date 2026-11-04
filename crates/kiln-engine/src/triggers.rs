@@ -127,6 +127,10 @@ pub(crate) fn card_matches(
         })
         && g.player_rel(f.controller, you, controller)
         && f.token.is_none_or(|tok| tok == d.token)
+        && (f.mana_cost_in.is_empty()
+            || d.mana_cost
+                .as_ref()
+                .is_some_and(|m| f.mana_cost_in.contains(&m.to_string())))
         && f.max_power.is_none_or(|m| d.power.unwrap_or(0) <= m)
         && f.max_toughness
             .is_none_or(|m| d.toughness.unwrap_or(0) <= m)
@@ -547,6 +551,19 @@ impl Game {
                     self.matches_filter(*by, f, you, Some(source))
                 };
                 ok.then(|| seen(Some(*by), Some(*p)))
+            }
+            // CR 714.2b: chapter N when lore counters take this Saga from below N to N or more.
+            (
+                Trigger::Chapter(n),
+                Event::CountersPut {
+                    object,
+                    counter: kiln_cards::ir::CounterKind::Lore,
+                    amount,
+                },
+            ) if *object == source => {
+                let after = self.counters_on(source, kiln_cards::ir::CounterKind::Lore);
+                let before = after.saturating_sub(*amount);
+                (before < *n && after >= *n).then(|| seen(Some(source), None))
             }
             // CR 510.2: combat damage to a named player.
             (

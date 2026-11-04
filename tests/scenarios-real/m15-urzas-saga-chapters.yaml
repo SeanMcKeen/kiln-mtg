@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Urza's Saga: chapter II at the precombat main phase adds the Construct ability; the Construct gets +1/+1 for each artifact you control"
+cr: ["714.2b", "714.3c", "613.4c", "111.4"]
+verifies: ["Urza's Saga"]
+players:
+  - battlefield: [{ card: "Urza's Saga", counters: { lore: 1 } }, Island, Island, Sol Ring]
+  - {}
+turn: { number: 5, active: P1, step: draw }
+script:
+  - pass_all
+  - check: { counters: { "Urza's Saga": { lore: 2 } } }
+  - pass_all
+  - choose: "Activate Urza's Saga ability 4"
+  - choose: Pay with Island, Island
+  - pass_all
+expect:
+  pt: { Construct Token: [2, 2] }
+  counters: { "Urza's Saga": { lore: 2 } }

@@ -1090,6 +1090,15 @@ impl Game {
             self.tokens_off_field.push(new);
         }
         entering(self, new);
+        // CR 714.3a: a Saga enters with a lore counter (chapter I triggers).
+        if to == ZoneId::Battlefield {
+            let def = self.chars(new).map_or(old.def, |c| c.def_id());
+            if self.def(def).type_line.has_subtype("Saga")
+                && self.def(def).final_chapter().is_some()
+            {
+                self.add_counters(new, kiln_cards::ir::CounterKind::Lore, 1);
+            }
+        }
         // CR 306.5b: a planeswalker enters with its printed loyalty (a
         // copy's, since the copy effect applies as it enters, CR 707.2).
         if to == ZoneId::Battlefield {
@@ -1888,11 +1897,26 @@ impl Game {
                 self.tasks.push(Task::CombatDamage(t));
             }
             Step::Cleanup => self.tasks.push(Task::Cleanup { discarded: false }),
-            Step::Upkeep
-            | Step::PrecombatMain
-            | Step::EndCombat
-            | Step::PostcombatMain
-            | Step::End => {
+            Step::PrecombatMain => {
+                // CR 714.3c: a lore counter on each of the active player's Sagas.
+                let sagas: SmallVec<[ObjectId; 2]> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.obj(*id).is_some_and(|o| o.controller == active)
+                            && self.chars(*id).is_some_and(|c| {
+                                c.type_line().has_subtype("Saga")
+                                    && self.def(c.def_id()).final_chapter().is_some()
+                            })
+                    })
+                    .collect();
+                for id in sagas {
+                    self.add_counters(id, kiln_cards::ir::CounterKind::Lore, 1);
+                }
+                self.tasks.push(Task::Priority { checked: false });
+            }
+            Step::Upkeep | Step::EndCombat | Step::PostcombatMain | Step::End => {
                 self.tasks.push(Task::Priority { checked: false });
             }
         }
