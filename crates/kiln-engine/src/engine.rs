@@ -282,6 +282,8 @@ pub struct Game {
     /// Cards with flashback granted until end of turn, its cost their mana
     /// cost (Snapcaster Mage; CR 702.34a). Follows a card onto the stack.
     pub(crate) granted_flashback: Vec<ObjectId>,
+    /// Extra turns to take, the most recently created last (CR 500.7).
+    pub(crate) extra_turns: Vec<crate::state::ExtraTurn>,
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
@@ -403,6 +405,7 @@ impl Game {
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
             granted_flashback: Vec::new(),
+            extra_turns: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
@@ -772,6 +775,9 @@ impl Game {
         }
         if !self.granted_flashback.is_empty() {
             self.granted_flashback.hash(&mut h);
+        }
+        if !self.extra_turns.is_empty() {
+            self.extra_turns.hash(&mut h);
         }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
@@ -1768,11 +1774,25 @@ impl Game {
     // ---- turns and steps ---------------------------------------------------
 
     fn begin_turn(&mut self) {
-        let next = if self.turn.number == 0 {
+        // CR 500.7: the most recently created extra turn is taken first; one
+        // for a player who has left the game is skipped (CR 800.4a).
+        let mut extra = None;
+        while let Some(x) = self.extra_turns.pop() {
+            if self.in_game(x.player) {
+                extra = Some(x);
+                break;
+            }
+        }
+        let next = if let Some(x) = &extra {
+            x.player
+        } else if self.turn.number == 0 {
             self.starting_player
         } else {
             self.next_in_game(self.turn.active)
         };
+        if let Some(d) = extra.and_then(|x| x.at_end) {
+            self.delayed.push(d);
+        }
         if let Some(limit) = self.rules.turn_limit
             && self.turn.number >= limit
         {

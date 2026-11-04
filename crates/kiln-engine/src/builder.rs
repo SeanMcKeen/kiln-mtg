@@ -331,6 +331,7 @@ impl GameBuilder {
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
             granted_flashback: Vec::new(),
+            extra_turns: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),

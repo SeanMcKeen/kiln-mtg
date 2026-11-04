@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Final Fortune: an extra turn after this one; at the beginning of that turn's end step, its caster loses"
+cr: ["500.7", "603.7", "104.3e"]
+verifies: [Final Fortune]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Final Fortune]
+  - {}
+turn: { number: 3, active: P1, step: end }
+script:
+  - choose: Cast Final Fortune
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority }, step: precombat_main }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  result: win P2

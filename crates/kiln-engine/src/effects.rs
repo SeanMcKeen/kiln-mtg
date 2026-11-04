@@ -459,6 +459,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
             _ => None,
         },
         Effect::ExchangeControl { otherwise, .. } => (i == 0).then_some(otherwise.as_deref()?),
+        Effect::ExtraTurn { at_end, .. } => (i == 0).then_some(at_end.as_deref()?),
         Effect::Repeat(x) => (i == 0).then_some(&**x),
         _ => None,
     }
@@ -2014,6 +2015,21 @@ impl Game {
                 // CR 104.3e
                 if let Some(p) = self.player_ref(&t.ctx, who) {
                     self.players_lose(&[(p, crate::state::LossReason::Effect)]);
+                }
+            }
+            Effect::ExtraTurn { who, at_end } => {
+                if let Some(player) = self.player_ref(&t.ctx, who) {
+                    // CR 603.7: "that turn's end step", set up as the turn begins.
+                    let at_end = at_end.as_ref().map(|_| crate::triggers::DelayedTrigger {
+                        trigger: kiln_cards::ir::Trigger::BeginningOf {
+                            step: kiln_cards::ir::StepName::End,
+                            whose: kiln_cards::ir::PlayerRel::Any,
+                        },
+                        path: with(path, 0),
+                        ctx: t.ctx.clone(),
+                    });
+                    self.extra_turns
+                        .push(crate::state::ExtraTurn { player, at_end });
                 }
             }
             Effect::Delayed { at, .. } => {

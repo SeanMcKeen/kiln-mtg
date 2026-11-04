@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Last Chance: a sorcery-speed extra turn; its caster takes the next turn too, then loses at that turn's end step"
+cr: ["500.7", "603.7", "104.3e"]
+verifies: [Last Chance]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Last Chance]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: Cast Last Chance
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority }, step: precombat_main }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  result: win P2

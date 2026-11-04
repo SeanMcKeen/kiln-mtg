@@ -909,6 +909,14 @@ pub enum Effect {
         at: Trigger,
         effect: Box<Effect>,
     },
+    /// "[player] takes an extra turn after this one" (CR 500.7); `at_end`:
+    /// "At the beginning of that turn's end step, [effect]" (Final Fortune),
+    /// a delayed trigger set up as that turn begins.
+    ExtraTurn {
+        who: PlayerRef,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at_end: Option<Box<Effect>>,
+    },
     /// "[objects] phase out" (CR 702.26).
     PhaseOut {
         what: ObjectSet,
@@ -1619,6 +1627,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
             v
         }
         Effect::ExchangeControl { otherwise, .. } => otherwise.as_deref().into_iter().collect(),
+        Effect::ExtraTurn { at_end, .. } => at_end.as_deref().into_iter().collect(),
         Effect::Repeat(x) => vec![x],
         _ => Vec::new(),
     }

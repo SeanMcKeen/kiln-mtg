@@ -453,6 +453,10 @@ fn effect(e: &Effect) -> Check {
             trigger(at)?;
             effect(x)
         }
+        Effect::ExtraTurn { who, at_end } => {
+            player(who)?;
+            at_end.as_deref().map_or(Ok(()), effect)
+        }
         Effect::LoseGame(who) => player(who),
         Effect::Escape(x) => match crate::escapes::lookup(&x.function) {
             Some(_) => Ok(()),

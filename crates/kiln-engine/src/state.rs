@@ -200,6 +200,14 @@ pub(crate) type RestrictedKey = (
 
 /// A spell cast this turn (CR 601.2i): who, what, the spell object and its
 /// colors as it was cast. Storm, Kraum, Mindbreak Trap and Veil of Summer read these.
+/// An extra turn waiting to be taken (CR 500.7).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct ExtraTurn {
+    pub player: PlayerId,
+    /// A delayed trigger for that turn's end step, registered as it begins.
+    pub at_end: Option<crate::triggers::DelayedTrigger>,
+}
+
 /// A permission to cast (or play) a card (CR 601.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct Permission {

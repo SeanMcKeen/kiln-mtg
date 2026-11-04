@@ -1,0 +1,9 @@
+card: Chromatic Star
+faces:
+  - abilities:
+      - activated:
+          cost: [{ mana: "{1}" }, tap, { sacrifice: { one: this } }]
+          effect: { add_mana: { mana: { any_color: 1 } } }
+      - triggered:
+          trigger: { dies: { this: true } }
+          effect: { draw: { who: you, amount: 1 } }
