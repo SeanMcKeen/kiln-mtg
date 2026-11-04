@@ -684,6 +684,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::ManaSpentToCast(o) => object(o),
             QuantityExpr::CardsInLibrary(p)
             | QuantityExpr::CardsInHand(p)
+            | QuantityExpr::CardTypesInGraveyard(p)
             | QuantityExpr::CountOf { controller: p, .. } => player(p),
             QuantityExpr::Plus(q, _) | QuantityExpr::Neg(q) | QuantityExpr::HalfRoundedUp(q) => {
                 quantity(q)

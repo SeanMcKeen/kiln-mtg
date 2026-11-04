@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Demonic Counsel: a Demon card, or with delirium any card"
+cr: ["701.23a", "205.2a"]
+verifies: [Demonic Counsel]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Demonic Counsel]
+    graveyard: [Grizzly Bears, Sol Ring, Lightning Bolt, Island]
+    library: [Opt, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Demonic Counsel
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - choose: Find Opt
+expect:
+  zones: { P1.hand: [Opt] }

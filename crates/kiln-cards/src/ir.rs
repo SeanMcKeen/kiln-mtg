@@ -1377,6 +1377,10 @@ pub struct ObjectFilter {
     /// "with mana value N or less" (CR 202.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_mana_value: Option<u32>,
+    /// "except during its controller's turn" (Defense Grid): a spell matches
+    /// only while its caster isn't the active player.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub not_on_controllers_turn: bool,
     /// "with mana cost {0} or {1}" (Urza's Saga): the printed mana cost is
     /// one of these; a card without a mana cost matches none (CR 202.1b).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1440,6 +1444,9 @@ pub enum QuantityExpr {
     LifeOf(PlayerRef),
     /// The number of cards in a player's hand (Jeska's Will).
     CardsInHand(PlayerRef),
+    /// The number of card types among cards in a player's graveyard
+    /// (delirium; CR 205.2a).
+    CardTypesInGraveyard(PlayerRef),
     /// The mana value of the top card of a player's library (Ad Nauseam).
     TopOfLibraryManaValue(PlayerRef),
     /// "the number of [objects] [player] controls" (Carpet of Flowers: Islands

@@ -568,13 +568,14 @@ impl Game {
             .iter()
             .filter_map(|(source, controller, e)| match e {
                 StaticEffect::CostIncrease { spells, amount }
-                    if self.spell_matches_for_caster(
-                        card,
-                        spells,
-                        *controller,
-                        *source,
-                        caster,
-                    ) =>
+                    if !(spells.not_on_controllers_turn && caster == self.turn.active)
+                        && self.spell_matches_for_caster(
+                            card,
+                            spells,
+                            *controller,
+                            *source,
+                            caster,
+                        ) =>
                 {
                     Some(*amount)
                 }

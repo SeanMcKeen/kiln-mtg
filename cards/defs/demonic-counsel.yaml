@@ -1,0 +1,12 @@
+card: Demonic Counsel
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              # Delirium: four or more card types among cards in your graveyard.
+              - if:
+                  condition: { at_least: [{ card_types_in_graveyard: you }, 4] }
+                  then: { search: { who: you, filter: {}, count: 1, to: hand, reveal: false } }
+                  otherwise: { search: { who: you, filter: { subtypes: [Demon] }, count: 1, to: hand, reveal: true } }
+              - shuffle: you

@@ -2318,6 +2318,19 @@ impl Game {
                     let n = self.quantity(ctx, q);
                     n / 2 + n % 2
                 }
+                QuantityExpr::CardTypesInGraveyard(p) => self.player_ref(ctx, p).map_or(0, |p| {
+                    let mut types: Vec<kiln_types::CardType> = Vec::new();
+                    for &id in &self.player(p).graveyard {
+                        if let Some(c) = self.chars(id) {
+                            for t in &c.type_line().card_types {
+                                if !types.contains(t) {
+                                    types.push(*t);
+                                }
+                            }
+                        }
+                    }
+                    i64::try_from(types.len()).unwrap_or(0)
+                }),
                 QuantityExpr::CardsInHand(p) => self
                     .player_ref(ctx, p)
                     .map_or(0, |p| i64::try_from(self.player(p).hand.len()).unwrap_or(0)),
