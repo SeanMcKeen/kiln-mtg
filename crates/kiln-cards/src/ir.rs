@@ -109,6 +109,10 @@ pub enum Keyword {
     /// "As an additional cost to cast this spell, you may sacrifice an
     /// artifact, enchantment, or token" (CR 702.166a).
     Bargain,
+    /// "You may promise an opponent a gift as you cast this spell" (CR
+    /// 702.174a); what the gift does is in the spell's effect, under
+    /// `gift_promised`, for `gift_recipient`.
+    Gift,
     /// CR 702.11d: "hexproof from [colors]".
     HexproofFrom(kiln_types::Colors),
     /// CR 702.109: an alternative cost; the permanent gains haste and
@@ -1296,6 +1300,8 @@ pub enum PlayerRef {
     Each,
     /// A player chosen earlier in the effect (`choose: opponent`, stored under this name).
     Chosen(String),
+    /// The opponent promised the spell's gift (CR 702.174a).
+    GiftRecipient,
 }
 
 /// A relation to the ability's controller, for filters and "each" effects.
@@ -1316,6 +1322,10 @@ pub struct TargetSpec {
     /// "up to N" targets; default exactly 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub up_to: Option<u32>,
+    /// A target only if this holds as the spell is cast ("If the gift was
+    /// promised, instead … target"; CR 601.2c, 702.174m).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub when: Option<Condition>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1509,6 +1519,8 @@ pub enum Condition {
     Kicked,
     /// "If this spell was bargained" (CR 702.166b).
     Bargained,
+    /// "If the gift was promised" (CR 702.174k).
+    GiftPromised,
     /// "if it's [filter]": the object in a target slot (Pyroblast: "if it's blue").
     TargetMatches {
         target: u8,

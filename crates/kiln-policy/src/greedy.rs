@@ -1028,6 +1028,8 @@ impl Policy for GreedyPolicy {
             DecisionKind::Optional { kind, .. } => match kind {
                 OptionalKind::May => Self::may(view),
                 OptionalKind::Kicker | OptionalKind::Bargain => 1,
+                // A gift helps an opponent: promise only when the spell needs it.
+                OptionalKind::Gift => 0,
                 OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),
                 OptionalKind::Repeat => self.repeat(view, d),
                 // Pestermite: untap one's own, tap an opponent's.

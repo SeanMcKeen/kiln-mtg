@@ -286,6 +286,8 @@ pub struct Game {
     pub(crate) extra_turns: Vec<crate::state::ExtraTurn>,
     /// Spells whose bargain was paid (CR 702.166b).
     pub(crate) bargained: Vec<ObjectId>,
+    /// Spells whose gift was promised, and to whom (CR 702.174k).
+    pub(crate) gifts: Vec<(ObjectId, PlayerId)>,
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
@@ -409,6 +411,7 @@ impl Game {
             granted_flashback: Vec::new(),
             extra_turns: Vec::new(),
             bargained: Vec::new(),
+            gifts: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
@@ -785,6 +788,9 @@ impl Game {
         if !self.bargained.is_empty() {
             self.bargained.hash(&mut h);
         }
+        if !self.gifts.is_empty() {
+            self.gifts.hash(&mut h);
+        }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
         }
@@ -1063,6 +1069,9 @@ impl Game {
         }
         if !self.bargained.is_empty() {
             self.bargained.retain(|x| *x != id);
+        }
+        if !self.gifts.is_empty() {
+            self.gifts.retain(|(x, _)| *x != id);
         }
         if !self.cast_permissions.is_empty() {
             self.cast_permissions.retain(|x| x.card != id);

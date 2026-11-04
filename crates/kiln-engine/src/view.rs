@@ -313,6 +313,8 @@ impl Game {
                 (OptionalKind::Kicker, _) => "Kick".into(),
                 (OptionalKind::Bargain, 0) => "Don't bargain".into(),
                 (OptionalKind::Bargain, _) => "Bargain".into(),
+                (OptionalKind::Gift, 0) => "Don't promise a gift".into(),
+                (OptionalKind::Gift, _) => "Promise a gift".into(),
                 (OptionalKind::Repeat, 0) => "Stop".into(),
                 (OptionalKind::Repeat, _) => "Repeat".into(),
                 (OptionalKind::TapOrUntap, 0) => "Tap".into(),

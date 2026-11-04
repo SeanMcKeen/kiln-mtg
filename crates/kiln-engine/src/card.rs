@@ -432,6 +432,7 @@ impl CardDef {
             Ability::Keyword(ir::Keyword::Enchant(k)) => Some(ir::TargetSpec {
                 what: k.clone(),
                 up_to: None,
+                when: None,
             }),
             _ => None,
         });
@@ -1219,6 +1220,7 @@ fn equip(cost: Vec<CostPart>) -> Ability {
                 ..ir::ObjectFilter::default()
             }),
             up_to: None,
+            when: None,
         }],
         effect: ir::Effect::Attach {
             to: ir::ObjectRef::Target(0),
@@ -1849,7 +1851,11 @@ fn spell(targets: Vec<TargetSpec>, effect: ir::Effect) -> SpellAbility {
 }
 
 fn one_target(what: TargetKind) -> Vec<TargetSpec> {
-    vec![TargetSpec { what, up_to: None }]
+    vec![TargetSpec {
+        what,
+        up_to: None,
+        when: None,
+    }]
 }
 
 /// "~ deals N damage to any target."

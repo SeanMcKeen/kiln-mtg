@@ -277,6 +277,8 @@ pub enum OptionalKind {
     Kicker,
     /// Whether to bargain (CR 702.166a).
     Bargain,
+    /// Whether to promise a gift (CR 702.174a).
+    Gift,
     /// Whether to repeat the process ("any number of times").
     Repeat,
     /// "Tap or untap": option 0 taps, option 1 untaps (Pestermite).

@@ -2285,6 +2285,11 @@ impl Game {
                 .find(|(k, _)| k == name)
                 .and_then(|(_, v)| u8::try_from(*v).ok())
                 .map(PlayerId),
+            PlayerRef::GiftRecipient => self
+                .gifts
+                .iter()
+                .find(|(s, _)| *s == ctx.source)
+                .map(|(_, p)| *p),
         };
         p.filter(|p| self.in_game(*p))
     }
@@ -2524,6 +2529,7 @@ impl Game {
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
             Condition::Bargained => self.bargained.contains(&ctx.source),
+            Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::TargetMatches { target, filter } => ctx
                 .targets
                 .get(usize::from(*target))

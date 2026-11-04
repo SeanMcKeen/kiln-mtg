@@ -42,6 +42,23 @@ pub(crate) enum CastStage {
     Kicker,
     /// CR 702.166a: whether to bargain (after kicker).
     Bargain,
+    /// CR 702.174a: whether to promise a gift, and to whom (after bargain).
+    Gift,
+}
+
+/// Whether target slot `spec` is required with the gift promised or not:
+/// only `gift_promised` and its negation are judged here (CR 702.174m).
+fn slot_applies(spec: &TargetSpec, promised: bool) -> bool {
+    match &spec.when {
+        None => true,
+        Some(kiln_cards::ir::Condition::GiftPromised) => promised,
+        Some(kiln_cards::ir::Condition::Not(c))
+            if matches!(**c, kiln_cards::ir::Condition::GiftPromised) =>
+        {
+            !promised
+        }
+        Some(_) => true,
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -619,7 +636,27 @@ impl Game {
     fn spell_targets_ok(&self, def: &CardDef, p: PlayerId) -> bool {
         def.spell().is_none_or(|spell| {
             matches!(spell.effect, Effect::Modal { .. })
-                || spell.targets.iter().all(|t| self.slot_ok(t, p, None, def))
+                || self.gift_branch_ok(def, p, false)
+                || (self.has_gift(def) && self.gift_branch_ok(def, p, true))
+        })
+    }
+
+    fn has_gift(&self, def: &CardDef) -> bool {
+        def.abilities
+            .contains(&Ability::Keyword(kiln_cards::ir::Keyword::Gift))
+    }
+
+    /// Whether every target slot required with the gift promised (or not)
+    /// has a legal target, and a promise has an opponent to go to.
+    fn gift_branch_ok(&self, def: &CardDef, p: PlayerId, promised: bool) -> bool {
+        let opponents = self.players.iter().any(|q| q.in_game() && q.id != p);
+        def.spell().is_none_or(|spell| {
+            (!promised || opponents)
+                && spell
+                    .targets
+                    .iter()
+                    .filter(|t| slot_applies(t, promised))
+                    .all(|t| self.slot_ok(t, p, None, def))
         })
     }
 
@@ -1008,7 +1045,7 @@ impl Game {
                         .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except))
                 });
                 if !payable {
-                    return self.advance(t, CastStage::X);
+                    return self.advance(t, CastStage::Gift);
                 }
                 self.tasks.push(Task::Cast(t));
                 self.decide(
@@ -1019,6 +1056,29 @@ impl Game {
                     },
                     "702.166a",
                 );
+            }
+            // CR 702.174a: offered when either answer leaves legal targets.
+            CastStage::Gift => {
+                if item.ability.is_some() || !self.has_gift(def) {
+                    return self.advance(t, CastStage::X);
+                }
+                let without = self.gift_branch_ok(def, t.caster, false);
+                let with = self.gift_branch_ok(def, t.caster, true);
+                match (without, with) {
+                    (true, false) | (false, false) => self.advance(t, CastStage::X),
+                    (false, true) => self.promise_gift(t),
+                    (true, true) => {
+                        self.tasks.push(Task::Cast(t));
+                        self.decide(
+                            t.caster,
+                            DecisionKind::Optional {
+                                source: t.spell,
+                                kind: crate::decision::OptionalKind::Gift,
+                            },
+                            "702.174a",
+                        );
+                    }
+                }
             }
             CastStage::X => {
                 let Some(shape) =
@@ -1114,7 +1174,9 @@ impl Game {
                         .modes
                         .iter()
                         .any(|m| masks[usize::from(*m)] & (1 << slot) != 0);
-                if !required {
+                // CR 702.174m: a slot that depends on the gift.
+                let promised = self.gifts.iter().any(|(s, _)| *s == t.spell);
+                if !required || !slot_applies(spec, promised) {
                     self.tasks.push(Task::Cast(next_slot));
                     return;
                 }
@@ -1422,6 +1484,33 @@ impl Game {
             .unwrap_or_default()
     }
 
+    /// CR 702.174a: the caster chooses the opponent who gets the gift.
+    fn promise_gift(&mut self, t: CastTask) {
+        let opponents: Vec<PlayerId> = self
+            .turn_order_from(t.caster)
+            .into_iter()
+            .filter(|q| *q != t.caster && self.in_game(*q))
+            .collect();
+        match opponents.as_slice() {
+            [] => self.advance(t, CastStage::X),
+            [only] => {
+                self.gifts.push((t.spell, *only));
+                self.advance(t, CastStage::X);
+            }
+            _ => {
+                self.tasks.push(Task::Cast(t));
+                self.decide(
+                    t.caster,
+                    DecisionKind::ChoosePlayer {
+                        source: t.spell,
+                        players: opponents,
+                    },
+                    "702.174a",
+                );
+            }
+        }
+    }
+
     pub(crate) fn cast_answer(&mut self, t: CastTask, kind: DecisionKind, option: usize) {
         match kind {
             DecisionKind::ChooseMode { modes, .. } => match modes[option] {
@@ -1461,6 +1550,23 @@ impl Game {
             } => {
                 if option == 1 && !self.bargained.contains(&t.spell) {
                     self.bargained.push(t.spell);
+                }
+                self.advance(t, CastStage::Gift);
+            }
+            DecisionKind::Optional {
+                kind: crate::decision::OptionalKind::Gift,
+                ..
+            } => {
+                if option == 1 {
+                    self.promise_gift(t);
+                } else {
+                    self.advance(t, CastStage::X);
+                }
+            }
+            DecisionKind::ChoosePlayer { players, .. } => {
+                if let Some(&p) = players.get(option) {
+                    self.gifts.retain(|(s, _)| *s != t.spell);
+                    self.gifts.push((t.spell, p));
                 }
                 self.advance(t, CastStage::X);
             }

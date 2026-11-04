@@ -425,6 +425,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Any,
             up_to,
+            when: None,
         }));
     }
     if !(c.lit("target ") || c.lit("another target ")) {
@@ -436,12 +437,14 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Player(PlayerRel::Any),
             up_to,
+            when: None,
         }));
     }
     if c.word("opponent") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Player(PlayerRel::Opponent),
             up_to,
+            when: None,
         }));
     }
     let mut probe = *c;
@@ -452,18 +455,21 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             return Some(ctx.add(TargetSpec {
                 what: TargetKind::Spell(f),
                 up_to,
+                when: None,
             }));
         }
         *c = probe;
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Object(f),
             up_to,
+            when: None,
         }));
     }
     if c.lit("spell") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Spell(ObjectFilter::default()),
             up_to,
+            when: None,
         }));
     }
     *c = save;

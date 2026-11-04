@@ -132,6 +132,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Storm => "storm".into(),
         Keyword::SplitSecond => "split second".into(),
         Keyword::Bargain => "bargain".into(),
+        Keyword::Gift => "gift".into(),
         Keyword::Kicker(c) => format!("kicker {}", costs(c)),
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),

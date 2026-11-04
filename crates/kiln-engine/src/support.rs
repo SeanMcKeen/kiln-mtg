@@ -67,8 +67,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             ) => {}
             // CR 702.33: an optional additional cost.
             Ability::Keyword(kiln_cards::ir::Keyword::Kicker(c)) => cast_cost(c)?,
-            // CR 702.166a: an optional additional cost (cast.rs).
-            Ability::Keyword(kiln_cards::ir::Keyword::Bargain) => {}
+            // CR 702.166a, 702.174a: optional choices as it's cast (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Bargain | kiln_cards::ir::Keyword::Gift) => {}
             // CR 702.11d: checked while choosing targets.
             Ability::Keyword(kiln_cards::ir::Keyword::HexproofFrom(_)) => {}
             // CR 702.109: an alternative cost for a permanent card.
@@ -657,7 +657,8 @@ fn player(p: &PlayerRef) -> Check {
         | PlayerRef::You
         | PlayerRef::Target(_)
         | PlayerRef::Each
-        | PlayerRef::Chosen(_) => Ok(()),
+        | PlayerRef::Chosen(_)
+        | PlayerRef::GiftRecipient => Ok(()),
     }
 }
 
@@ -736,6 +737,7 @@ fn condition(c: &Condition) -> Check {
         Condition::YourTurn
         | Condition::YourTurnNumberAtMost(_)
         | Condition::Bargained
+        | Condition::GiftPromised
         | Condition::TriggeringPlayersTurn
         | Condition::ThisTapped
         | Condition::InCombat
