@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Flare of Duplication: sacrifice a nontoken red creature instead of paying; copy an instant or sorcery"
+cr: ["118.9", "707.10c"]
+verifies: [Flare of Duplication]
+players:
+  - battlefield: [Mountain, "Ragavan, Nimble Pilferer"]
+    hand: [Lightning Bolt, Flare of Duplication]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: Cast Flare of Duplication
+  - choose: Target Lightning Bolt
+  - pass_all
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P1.graveyard: ["Ragavan, Nimble Pilferer", Lightning Bolt, Flare of Duplication] }
