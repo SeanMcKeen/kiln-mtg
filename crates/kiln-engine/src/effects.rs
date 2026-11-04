@@ -1915,7 +1915,36 @@ impl Game {
             }
             Effect::MayCastThisTurn(what) => {
                 for id in self.set_now(&t.ctx, what) {
-                    self.cast_permissions.push((id, t.ctx.controller));
+                    self.cast_permissions.push(crate::state::Permission {
+                        card: id,
+                        player: t.ctx.controller,
+                        lands: false,
+                        any_mana: false,
+                        this_turn: true,
+                    });
+                }
+            }
+            Effect::MayPlay {
+                what,
+                lands,
+                any_mana,
+                while_exiled,
+            } => {
+                for id in self.set_now(&t.ctx, what) {
+                    self.cast_permissions.push(crate::state::Permission {
+                        card: id,
+                        player: t.ctx.controller,
+                        lands: *lands,
+                        any_mana: *any_mana,
+                        this_turn: !*while_exiled,
+                    });
+                }
+            }
+            Effect::GainFlashback(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    if !self.granted_flashback.contains(&id) {
+                        self.granted_flashback.push(id);
+                    }
                 }
             }
             Effect::ChangeTargets(r) => {
@@ -2273,6 +2302,9 @@ impl Game {
                     let n = self.quantity(ctx, q);
                     n / 2 + n % 2
                 }
+                QuantityExpr::CardsInHand(p) => self
+                    .player_ref(ctx, p)
+                    .map_or(0, |p| i64::try_from(self.player(p).hand.len()).unwrap_or(0)),
                 QuantityExpr::LifeOf(p) => {
                     self.player_ref(ctx, p).map_or(0, |p| self.player(p).life)
                 }

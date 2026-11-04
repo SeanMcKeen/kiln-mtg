@@ -1112,7 +1112,8 @@ impl Game {
     pub(crate) fn end_turn_effects(&mut self) {
         self.end_effects(|e| e.duration == Duration::EndOfTurn);
         self.player_rules_eot.clear();
-        self.cast_permissions.clear();
+        self.cast_permissions.retain(|x| !x.this_turn);
+        self.granted_flashback.clear();
     }
 
     /// Ends the effects `ending` selects (and effects whose objects are

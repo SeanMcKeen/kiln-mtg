@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Jeska's Will with a commander: both modes, {R} per card in target opponent's hand and play the top three cards this turn"
+cr: ["700.2", "601.3", "305.1"]
+verifies: ["Jeska's Will"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: ["Jeska's Will"]
+    commanders: [{ card: "Kinnan, Bonder Prodigy", zone: battlefield }]
+    library: [Island, Lightning Bolt, Opt]
+  - hand: [Opt, Ponder, Preordain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jeska's Will"
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: Target P2
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check: { pool: { P1: "{R}{R}{R}" }, decision: { player: P1, options_include: [Play Island, Cast Lightning Bolt] } }
+expect:
+  zones: { exile: [Island, Lightning Bolt, Opt] }

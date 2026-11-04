@@ -1,0 +1,13 @@
+card: Mnemonic Betrayal
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - exile: { what: { all: { zone: graveyard, owner: opponent } }, remember: betrayed }
+              - may_play: { what: { one: { remembered: betrayed } }, any_mana: true }
+              # CR 603.7: the cards still exiled go back to their owners' graveyards.
+              - delayed:
+                  at: { beginning_of: { step: end, whose: any } }
+                  effect: { move: { what: { one: { remembered: betrayed } }, to: graveyard } }
+              - exile: { what: { one: this } }

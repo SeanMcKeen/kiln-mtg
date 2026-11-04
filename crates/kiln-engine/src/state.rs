@@ -200,6 +200,19 @@ pub(crate) type RestrictedKey = (
 
 /// A spell cast this turn (CR 601.2i): who, what, the spell object and its
 /// colors as it was cast. Storm, Kraum, Mindbreak Trap and Veil of Summer read these.
+/// A permission to cast (or play) a card (CR 601.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct Permission {
+    pub card: ObjectId,
+    pub player: PlayerId,
+    /// Lands among them may be played (CR 305.1).
+    pub lands: bool,
+    /// Mana of any type may pay (Mnemonic Betrayal).
+    pub any_mana: bool,
+    /// Ends in the cleanup step; otherwise while the card stays in its zone.
+    pub this_turn: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct CastRecord {
     pub player: PlayerId,

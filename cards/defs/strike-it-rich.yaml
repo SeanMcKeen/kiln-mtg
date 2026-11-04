@@ -1,0 +1,5 @@
+card: Strike It Rich
+faces:
+  - abilities:
+      - spell: { effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } } }
+      - keyword: { flashback: [{ mana: "{2}{R}" }] }

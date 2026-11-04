@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Past in Flames: each instant and sorcery in your graveyard gains flashback"
+cr: ["702.34a"]
+verifies: [Past in Flames]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Swamp]
+    hand: [Past in Flames]
+    graveyard: [Dark Ritual, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Past in Flames
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Cast Dark Ritual], options_exclude: [Cast Grizzly Bears] } }
+  - choose: Cast Dark Ritual
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  pool: { P1: "{B}{B}{B}" }
+  zones: { exile: [Dark Ritual] }

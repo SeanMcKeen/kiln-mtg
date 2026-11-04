@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ragavan: a land it exiles can't be played (a permission to cast doesn't cover lands; regression)"
+cr: ["305.1", "601.3"]
+verifies: ["Ragavan, Nimble Pilferer"]
+players:
+  - battlefield: ["Ragavan, Nimble Pilferer"]
+  - library: [Island, Opt]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Ragavan, Nimble Pilferer attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { exile: [Island] }, step: postcombat_main, decision: { player: P1, kind: priority, options_exclude: [Play Island] } }
+expect:
+  zones: { exile: [Island] }

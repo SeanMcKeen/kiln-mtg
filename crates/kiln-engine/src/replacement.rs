@@ -290,6 +290,13 @@ impl Game {
         to: crate::state::ZoneId,
     ) -> crate::state::ZoneId {
         use crate::state::ZoneId;
+        // Yawgmoth's Will: cards that would go to this player's graveyard are exiled.
+        if let ZoneId::Graveyard(p) = to
+            && from != ZoneId::Exile
+            && self.has_player_rule(p, ir::PlayerRuleKind::GraveyardExileInstead)
+        {
+            return ZoneId::Exile;
+        }
         if !self.pool.has_zone_replacements() {
             return to;
         }

@@ -1,0 +1,8 @@
+card: Snapcaster Mage
+faces:
+  - abilities:
+      - keyword: flash
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [instant, sorcery], zone: graveyard, owner: you } } }]
+          effect: { gain_flashback: { one: { target: 0 } } }

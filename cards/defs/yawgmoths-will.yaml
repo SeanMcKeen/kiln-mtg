@@ -1,0 +1,8 @@
+card: "Yawgmoth's Will"
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - player_rule: { who: you, rule: play_from_graveyard, until_end_of_turn: true }
+              - player_rule: { who: you, rule: graveyard_exile_instead, until_end_of_turn: true }

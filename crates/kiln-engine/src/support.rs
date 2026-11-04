@@ -119,7 +119,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 if let Some(c) = &t.condition {
                     condition(c)?;
                 }
-                if let Effect::Modal { min, max, modes } = &t.effect
+                if let Effect::Modal {
+                    min, max, modes, ..
+                } = &t.effect
                     && (min > max || *max as usize > modes.len())
                 {
                     return Err("modal triggered ability with impossible mode counts".into());
@@ -187,7 +189,9 @@ fn spell(s: &SpellAbility) -> Check {
     if s.targets.len() > 32 {
         return Err("more than 32 target slots".into());
     }
-    if let Effect::Modal { min, max, modes } = &s.effect
+    if let Effect::Modal {
+        min, max, modes, ..
+    } = &s.effect
         && (min > max || *max as usize > modes.len())
     {
         return Err("modal spell with impossible mode counts".into());
@@ -397,7 +401,9 @@ fn effect(e: &Effect) -> Check {
             }
             set(what)
         }
-        Effect::MayCastThisTurn(what) => set(what),
+        Effect::MayCastThisTurn(what)
+        | Effect::MayPlay { what, .. }
+        | Effect::GainFlashback(what) => set(what),
         Effect::Repeat(x) => effect(x),
         Effect::GainControl { what, .. } => set(what),
         Effect::ExchangeControl { a, b, otherwise } => {
@@ -672,9 +678,9 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::ManaValueOf(o)
             | QuantityExpr::CountersOn { what: o, .. }
             | QuantityExpr::ManaSpentToCast(o) => object(o),
-            QuantityExpr::CardsInLibrary(p) | QuantityExpr::CountOf { controller: p, .. } => {
-                player(p)
-            }
+            QuantityExpr::CardsInLibrary(p)
+            | QuantityExpr::CardsInHand(p)
+            | QuantityExpr::CountOf { controller: p, .. } => player(p),
             QuantityExpr::Plus(q, _) | QuantityExpr::Neg(q) | QuantityExpr::HalfRoundedUp(q) => {
                 quantity(q)
             }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Strike It Rich: a Treasure; flashback {2}{R} from the graveyard, then it's exiled"
+cr: ["702.34a", "111.10a"]
+verifies: [Strike It Rich]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Strike It Rich]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Strike It Rich
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Cast Strike It Rich
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Treasure, Treasure], exile: [Strike It Rich] }

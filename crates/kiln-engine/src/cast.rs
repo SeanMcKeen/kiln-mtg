@@ -244,7 +244,11 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 118.9: no mana cost (and so X is 0, CR 107.3b); additional costs remain.
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
-        CastCost::Flashback => add(def.flashback_cost()?, &mut symbols),
+        // A granted flashback's cost is the card's mana cost (Snapcaster Mage).
+        CastCost::Flashback => match def.flashback_cost() {
+            Some(c) => add(c, &mut symbols),
+            None => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
+        },
         // CR 702.138a: the mana cost plus the escape grant's extra cost
         // (added by the game, which knows the grant).
         CastCost::Escape => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
@@ -505,7 +509,10 @@ impl Game {
         let own_graveyard = self
             .obj(ctx.source)
             .is_some_and(|o| o.zone == ZoneId::Graveyard(p) || o.zone == ZoneId::Stack);
-        if from_graveyard && own_graveyard && def.flashback_cost().is_some() {
+        if from_graveyard
+            && own_graveyard
+            && (def.flashback_cost().is_some() || self.granted_flashback.contains(&ctx.source))
+        {
             candidates.push(CastCost::Flashback);
         }
         let mut out = Vec::new();
@@ -671,7 +678,9 @@ impl Game {
         let Some(def) = self.obj(card).map(|o| o.def) else {
             return;
         };
-        let any_color = self.exile_permission(card).is_some_and(|(_, any)| any);
+        let any_color = self.exile_permission(card).is_some_and(|(_, any)| any)
+            || self.any_mana_permitted(card, p);
+        let granted_flashback = self.granted_flashback.contains(&card);
         let tax = self.command_zone_tax(card);
         let escape = self.escape_cost(card, p);
         let from_graveyard = self
@@ -686,6 +695,9 @@ impl Game {
         };
         if from_library {
             self.library_casts.push(spell);
+        }
+        if from_graveyard && granted_flashback {
+            self.granted_flashback.push(spell);
         }
         if from_graveyard {
             self.graveyard_casts.push((spell, permitted));
@@ -860,8 +872,15 @@ impl Game {
                         _ => (None, CastStage::Cost, "700.2a"),
                     },
                 };
-                let Some(Effect::Modal { min, max, .. }) = effect else {
+                let Some(Effect::Modal {
+                    min, max, max_if, ..
+                }) = effect
+                else {
                     return self.advance(t, next);
+                };
+                let max = match max_if {
+                    Some(m) if self.condition(&ctx, &m.condition) => &m.max,
+                    _ => max,
                 };
                 let chosen = item.modes.len();
                 let mut modes: Vec<Option<u8>> = Vec::new();
@@ -1312,7 +1331,11 @@ impl Game {
         }
         let any_color = ability.is_none()
             && (self.any_color_spells.contains(&object)
-                || self.exile_permission(object).is_some_and(|(_, any)| any));
+                || self.exile_permission(object).is_some_and(|(_, any)| any)
+                || self
+                    .cast_permissions
+                    .iter()
+                    .any(|x| x.card == object && x.any_mana));
         if any_color {
             for s in &mut shape.symbols {
                 if matches!(

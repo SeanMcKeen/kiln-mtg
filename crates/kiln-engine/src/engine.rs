@@ -277,8 +277,11 @@ pub struct Game {
     pub(crate) kicked: Vec<ObjectId>,
     /// Player rules until end of turn (Veil of Summer, Angel's Grace).
     pub(crate) player_rules_eot: Vec<(PlayerId, kiln_cards::ir::PlayerRuleKind)>,
-    /// "You may cast that card this turn": (card, player).
-    pub(crate) cast_permissions: Vec<(ObjectId, PlayerId)>,
+    /// "You may cast/play that card": who may, and how (CR 601.3, 305.1).
+    pub(crate) cast_permissions: Vec<crate::state::Permission>,
+    /// Cards with flashback granted until end of turn, its cost their mana
+    /// cost (Snapcaster Mage; CR 702.34a). Follows a card onto the stack.
+    pub(crate) granted_flashback: Vec<ObjectId>,
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
@@ -399,6 +402,7 @@ impl Game {
             kicked: Vec::new(),
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
+            granted_flashback: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
@@ -766,6 +770,9 @@ impl Game {
         if !self.cast_permissions.is_empty() {
             self.cast_permissions.hash(&mut h);
         }
+        if !self.granted_flashback.is_empty() {
+            self.granted_flashback.hash(&mut h);
+        }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
         }
@@ -1043,7 +1050,10 @@ impl Game {
             self.kicked.retain(|x| *x != id);
         }
         if !self.cast_permissions.is_empty() {
-            self.cast_permissions.retain(|(x, _)| *x != id);
+            self.cast_permissions.retain(|x| x.card != id);
+        }
+        if !self.granted_flashback.is_empty() && to != ZoneId::Stack {
+            self.granted_flashback.retain(|x| *x != id);
         }
         if !self.escaping.is_empty() {
             self.escaping.retain(|(x, _)| *x != id);
@@ -2118,11 +2128,31 @@ impl Game {
             .flatten()
     }
 
-    /// Whether `p` may cast card `id` this turn by an effect's permission.
+    /// Whether `p` may cast card `id` by an effect's permission, including
+    /// "you may cast spells from your graveyard" (Yawgmoth's Will).
     pub(crate) fn cast_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
         self.cast_permissions
             .iter()
-            .any(|(c, q)| *c == id && *q == p)
+            .any(|x| x.card == id && x.player == p)
+            || (self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p))
+                && self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard))
+    }
+
+    /// Whether `p` may play land card `id` by an effect's permission ("you
+    /// may play that card"; a permission to cast doesn't cover lands, CR 305.1).
+    pub(crate) fn play_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
+        self.cast_permissions
+            .iter()
+            .any(|x| x.card == id && x.player == p && x.lands)
+            || (self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p))
+                && self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard))
+    }
+
+    /// Whether a permission lets mana of any type pay for `id` (Mnemonic Betrayal).
+    pub(crate) fn any_mana_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
+        self.cast_permissions
+            .iter()
+            .any(|x| x.card == id && x.player == p && x.any_mana)
     }
 
     /// CR 702.138a: the extra cost of casting card `id` from `p`'s graveyard
@@ -2245,11 +2275,15 @@ impl Game {
         // a permission ("you may cast that card this turn").
         for &id in &self.player(p).graveyard {
             if self.obj_def(id).is_none_or(|d| d.is(CardType::Land)) {
+                if sorcery_timing && self.player(p).lands_played < 1 && self.play_permitted(id, p) {
+                    actions.push(Action::PlayLand(id));
+                }
                 continue;
             }
             let flashback = self
                 .obj_def(id)
-                .is_some_and(|d| d.flashback_cost().is_some());
+                .is_some_and(|d| d.flashback_cost().is_some())
+                || self.granted_flashback.contains(&id);
             if (self.cast_permitted(id, p) || self.escape_cost(id, p).is_some() || flashback)
                 && self.can_cast(p, id, sorcery_timing)
             {
@@ -2274,7 +2308,11 @@ impl Game {
                     continue;
                 };
                 if def.is(CardType::Land) {
-                    if sorcery_timing && self.player(p).lands_played < 1 {
+                    // A permission to cast doesn't let a land be played (CR 305.1).
+                    let may_play = self.play_permitted(id, p)
+                        || self.exile_permission(id).is_some_and(|(q, _)| q == p)
+                        || own_permission;
+                    if may_play && sorcery_timing && self.player(p).lands_played < 1 {
                         actions.push(Action::PlayLand(id));
                     }
                 } else if self.can_cast(p, id, sorcery_timing) {

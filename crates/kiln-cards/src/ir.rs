@@ -600,6 +600,11 @@ pub enum PlayerRuleKind {
     /// "Untap all permanents you control during each other player's untap
     /// step" (Seedborn Muse; CR 502.3).
     UntapDuringOthersUntapSteps,
+    /// "You may play lands and cast spells from your graveyard" (Yawgmoth's Will).
+    PlayFromGraveyard,
+    /// "If a card would be put into your graveyard from anywhere, exile that
+    /// card instead" (Yawgmoth's Will; CR 614.1a).
+    GraveyardExileInstead,
     /// "You may cast spells [this turn] as though they had flash"
     /// (Borne Upon a Wind, Emergence Zone; CR 601.3b, 702.8a).
     CastAsThoughFlash,
@@ -630,6 +635,10 @@ pub enum Effect {
         min: u32,
         max: u32,
         modes: Vec<Effect>,
+        /// "If you control a commander as you cast this spell, you may choose
+        /// both instead" (Jeska's Will): a higher maximum under a condition.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_if: Option<Box<MaxIf>>,
     },
     /// "You may [effect]" (the controller chooses at resolution, CR 608.2d).
     May(Box<Effect>),
@@ -981,6 +990,23 @@ pub enum Effect {
     },
     /// "Until end of turn, you may cast that card" (Ragavan, Silas Renn).
     MayCastThisTurn(ObjectSet),
+    /// "You may play those cards this turn" (Jeska's Will) and its kin:
+    /// `lands` lets lands among them be played (CR 305.1); `any_mana`
+    /// lets mana of any type pay (Mnemonic Betrayal); `while_exiled` keeps
+    /// the permission past this turn, while the card stays exiled
+    /// (Praetor's Grasp).
+    MayPlay {
+        what: ObjectSet,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        lands: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        any_mana: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        while_exiled: bool,
+    },
+    /// "[cards] gain flashback until end of turn. The flashback cost is equal
+    /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
+    GainFlashback(ObjectSet),
     /// "You may choose new targets for [spell or ability]" (CR 115.7d;
     /// Deflecting Swat): each target may be kept or changed to a legal one.
     ChangeTargets(ObjectRef),
@@ -1002,6 +1028,14 @@ pub enum Effect {
     LoseGame(PlayerRef),
     /// Implemented by a named Rust function.
     Escape(Escape),
+}
+
+/// A modal effect's maximum under a condition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaxIf {
+    pub condition: Condition,
+    pub max: u32,
 }
 
 /// Who or what receives damage.
@@ -1396,6 +1430,8 @@ pub enum QuantityExpr {
     HalfRoundedUp(Box<Quantity>),
     /// A player's life total.
     LifeOf(PlayerRef),
+    /// The number of cards in a player's hand (Jeska's Will).
+    CardsInHand(PlayerRef),
     /// The mana value of the top card of a player's library (Ad Nauseam).
     TopOfLibraryManaValue(PlayerRef),
     /// "the number of [objects] [player] controls" (Carpet of Flowers: Islands

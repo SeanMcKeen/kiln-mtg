@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mnemonic Betrayal: exile opponents' graveyards and cast spells from among them with mana of any type"
+cr: ["601.3", "603.7"]
+verifies: [Mnemonic Betrayal]
+players:
+  - battlefield: [Island, Swamp, Swamp, Swamp]
+    hand: [Mnemonic Betrayal]
+  - graveyard: [Lightning Bolt, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mnemonic Betrayal
+  - choose: Pay with Island, Swamp, Swamp
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { exile: [Mnemonic Betrayal, Grizzly Bears], P2.graveyard: [Lightning Bolt] }
