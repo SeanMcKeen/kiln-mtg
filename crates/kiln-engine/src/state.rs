@@ -179,6 +179,8 @@ pub(crate) struct RestrictedMana {
     pub ability: crate::effects::AbilityRef,
     /// "... and that spell can't be countered".
     pub uncounterable: bool,
+    /// The permanent that made it ("of the chosen type" reads its choice).
+    pub source: Option<ObjectId>,
     /// Units of it in the pool.
     pub amount: u32,
 }
@@ -186,7 +188,13 @@ pub(crate) struct RestrictedMana {
 impl RestrictedMana {
     /// What identifies a record (all but the amount).
     pub fn key(&self) -> RestrictedKey {
-        (self.player, self.mana, self.ability, self.uncounterable)
+        (
+            self.player,
+            self.mana,
+            self.ability,
+            self.uncounterable,
+            self.source,
+        )
     }
 }
 
@@ -196,6 +204,7 @@ pub(crate) type RestrictedKey = (
     crate::card::ManaType,
     crate::effects::AbilityRef,
     bool,
+    Option<ObjectId>,
 );
 
 /// A spell cast this turn (CR 601.2i): who, what, the spell object and its

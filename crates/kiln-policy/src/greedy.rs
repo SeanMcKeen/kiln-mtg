@@ -966,6 +966,8 @@ impl Policy for GreedyPolicy {
 
     fn decide(&mut self, view: &PlayerView<'_>, d: &PendingDecision) -> u32 {
         let i = match &d.kind {
+            // Cavern of Souls: the type most of the player's own creatures share.
+            DecisionKind::ChooseCreatureType { types, .. } => creature_type(view, types),
             DecisionKind::Mulligan { mulligans_taken } => Self::mulligan(view, *mulligans_taken),
             DecisionKind::BottomCard { cards, .. } | DecisionKind::Discard { cards, .. } => {
                 argmax(cards.iter().map(|c| -Self::keep_value(view, *c)))
@@ -1087,4 +1089,32 @@ impl Policy for GreedyPolicy {
         };
         u32::try_from(i.min(d.option_count().saturating_sub(1))).unwrap_or(0)
     }
+}
+
+/// The creature type on the most creature cards the player can see of
+/// their own (hand, battlefield, graveyard); the first on a tie.
+fn creature_type(view: &PlayerView<'_>, types: &[String]) -> usize {
+    let me = view.me();
+    let mine: Vec<&kiln_engine::card::CardDef> = view
+        .hand()
+        .iter()
+        .chain(view.graveyard(me))
+        .copied()
+        .chain(
+            view.battlefield()
+                .iter()
+                .copied()
+                .filter(|id| view.object(*id).is_some_and(|o| o.controller == me)),
+        )
+        .filter_map(|id| view.card(id))
+        .filter(|d| d.is(kiln_types::CardType::Creature))
+        .collect();
+    argmax(types.iter().map(|t| {
+        i64::try_from(
+            mine.iter()
+                .filter(|d| d.type_line.subtypes.iter().any(|s| s.0 == *t))
+                .count(),
+        )
+        .unwrap_or(0)
+    }))
 }

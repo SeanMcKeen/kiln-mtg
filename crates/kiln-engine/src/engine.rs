@@ -139,6 +139,11 @@ pub(crate) enum Task {
     EndStep,
     Resolve,
     Cast(crate::cast::CastTask),
+    /// CR 614.12: a played land's "as this enters, choose" answer, then the play.
+    EnteringLand {
+        player: PlayerId,
+        card: ObjectId,
+    },
     /// CR 712.11, 305.1: which face of a double-faced card is cast or played.
     ChooseFace {
         player: PlayerId,
@@ -1460,8 +1465,8 @@ impl Game {
             Task::EndStep => self.end_step(),
             Task::Resolve => self.resolve_top(),
             Task::Cast(t) => self.cast_step(t),
-            // Waits for its decision; answered in `answer`.
-            Task::ChooseFace { .. } => {}
+            // Wait for their decisions; answered in `answer`.
+            Task::ChooseFace { .. } | Task::EnteringLand { .. } => {}
             Task::ManualPay(t) => self.manual_pay_step(t),
             Task::DeclareAttackers(t) => self.attack_step(t),
             Task::DeclareBlockers(t) => self.block_step(t),
@@ -1530,6 +1535,10 @@ impl Game {
                 self.priority_answer(decision.player, actions[option]);
             }
             (Task::Cast(t), kind) => self.cast_answer(t, kind, option),
+            (Task::EnteringLand { player, card }, kind) => {
+                self.record_entering_choice(&kind, option);
+                self.play_land(player, card);
+            }
             (Task::ChooseFace { player, card, land }, DecisionKind::ChooseFace { faces, .. }) => {
                 if let Some(o) = self.objects.get_mut(card) {
                     o.def = faces[option];
@@ -1591,7 +1600,9 @@ impl Game {
             ) => self.shortcut_answer(t, kind, option),
             (
                 Task::Resolve,
-                kind @ (DecisionKind::ChooseColor { .. } | DecisionKind::ChooseNumber { .. }),
+                kind @ (DecisionKind::ChooseColor { .. }
+                | DecisionKind::ChooseNumber { .. }
+                | DecisionKind::ChooseCreatureType { .. }),
             ) => {
                 self.record_entering_choice(&kind, option);
                 self.tasks.push(Task::Resolve);
@@ -1635,6 +1646,13 @@ impl Game {
                 min: *min,
                 max: *max,
             },
+            ir::ChoiceSpec::CreatureType => {
+                let types = self.pool.creature_types().to_vec();
+                if types.is_empty() {
+                    return None;
+                }
+                DecisionKind::ChooseCreatureType { source: id, types }
+            }
             ir::ChoiceSpec::CardName | ir::ChoiceSpec::Opponent => return None,
         };
         Some((p, kind))
@@ -1652,6 +1670,9 @@ impl Game {
             ),
             DecisionKind::ChooseNumber { source, min, .. } => {
                 (*source, min + i64::try_from(option).unwrap_or(0))
+            }
+            DecisionKind::ChooseCreatureType { source, .. } => {
+                (*source, i64::try_from(option).unwrap_or(0))
             }
             _ => return,
         };
@@ -2329,11 +2350,28 @@ impl Game {
 
     /// CR 702.61a: a spell with split second is on the stack.
     pub(crate) fn split_second_on_stack(&self) -> bool {
+        // Samut: its controller's instant and sorcery spells have split second.
+        let granted: SmallVec<[PlayerId; 2]> = if self.pool.has_rule_statics() {
+            self.active_rule_statics()
+                .iter()
+                .filter(|(_, _, e)| {
+                    matches!(
+                        e,
+                        ir::StaticEffect::Rule(ir::RuleMod::InstantsSorceriesSplitSecond)
+                    )
+                })
+                .map(|(_, controller, _)| *controller)
+                .collect()
+        } else {
+            SmallVec::new()
+        };
         self.stack.iter().any(|s| {
             s.is_spell()
                 && self.obj_def(s.object).is_some_and(|d| {
                     d.abilities
                         .contains(&ir::Ability::Keyword(ir::Keyword::SplitSecond))
+                        || (granted.contains(&s.controller)
+                            && (d.is(CardType::Instant) || d.is(CardType::Sorcery)))
                 })
         })
     }
@@ -2540,6 +2578,15 @@ impl Game {
                 }
                 if let (Some(&face), Some(o)) = (faces.first(), self.objects.get_mut(id)) {
                     o.def = face;
+                }
+                // CR 614.12: "as this enters, choose" before the land is played.
+                if let Some((q, kind)) = self.entering_question(id, p) {
+                    self.tasks.push(Task::EnteringLand {
+                        player: p,
+                        card: id,
+                    });
+                    self.decide(q, kind, "614.12");
+                    return;
                 }
                 self.play_land(p, id);
             }

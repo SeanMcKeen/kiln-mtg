@@ -304,6 +304,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::MayPlayExiledWithThis { .. }
                     | kiln_cards::ir::RuleMod::OneSpellEachTurn
                     | kiln_cards::ir::RuleMod::OneNoncreatureSpellEachTurn
+                    | kiln_cards::ir::RuleMod::InstantsSorceriesSplitSecond
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock

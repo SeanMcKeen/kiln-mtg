@@ -503,6 +503,9 @@ pub enum RuleMod {
     /// "Each player can't cast more than one noncreature spell each turn"
     /// (Deafening Silence).
     OneNoncreatureSpellEachTurn,
+    /// "Instant and sorcery spells you control have split second" (Samut,
+    /// Tyrant of Naktamun; CR 702.61a).
+    InstantsSorceriesSplitSecond,
     /// "Each player who has cast a nonartifact spell this turn can't cast
     /// additional nonartifact spells" (Ethersworn Canonist).
     OneNonartifactSpellEachTurn,
@@ -1209,6 +1212,8 @@ pub enum ChoiceSpec {
     },
     /// An opponent still in the game.
     Opponent,
+    /// A creature type (CR 205.3m; Cavern of Souls).
+    CreatureType,
 }
 
 /// Mana produced by an effect (CR 106).
@@ -1409,6 +1414,10 @@ pub struct ObjectFilter {
     /// "with mana value N or less" (CR 202.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_mana_value: Option<u32>,
+    /// "of the chosen type": a creature type the filter's source chose as
+    /// it entered, stored under this name (Cavern of Souls).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen_subtype: Option<String>,
     /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub single_target: bool,

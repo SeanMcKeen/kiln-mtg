@@ -325,6 +325,7 @@ pub fn kind_name(k: &DecisionKind) -> &'static str {
         DecisionKind::ChooseColor { .. } => "choose_color",
         DecisionKind::ChoosePlayer { .. } => "choose_player",
         DecisionKind::ChooseFace { .. } => "choose_face",
+        DecisionKind::ChooseCreatureType { .. } => "choose_creature_type",
         DecisionKind::ChooseAttacked { .. } => "choose_attacked",
         DecisionKind::Vote { .. } => "vote",
         DecisionKind::ChooseMode { .. } => "choose_mode",

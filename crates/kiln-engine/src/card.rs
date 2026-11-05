@@ -1126,6 +1126,11 @@ pub struct CardPool {
     /// (CR 613.1f), keyed by the ability's IR.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     granted: BTreeMap<String, DefId>,
+    /// The creature types on creature cards and tokens in the pool, sorted:
+    /// the options for "choose a creature type" (CR 205.3m). Derived from
+    /// the definitions, so it stays out of the serialized pool and its hash.
+    #[serde(skip)]
+    creature_types: Vec<String>,
 }
 
 /// The abilities these abilities grant to other objects (layer 6).
@@ -1580,7 +1585,21 @@ impl CardPool {
         Ok(id)
     }
 
+    /// The creature types a "choose a creature type" offers: every type on a
+    /// creature card or token in the pool (types on no card in the game
+    /// can't change it), sorted.
+    pub fn creature_types(&self) -> &[String] {
+        &self.creature_types
+    }
+
     fn push(&mut self, def: CardDef) -> DefId {
+        if def.is(CardType::Creature) {
+            for s in &def.type_line.subtypes {
+                if let Err(i) = self.creature_types.binary_search(&s.0) {
+                    self.creature_types.insert(i, s.0.clone());
+                }
+            }
+        }
         self.has_triggers |= def.abilities.iter().any(|a| {
             matches!(
                 a,

@@ -130,6 +130,27 @@ impl Game {
                 return false;
             }
         }
+        // "of the chosen type": the creature type `this` chose as it entered.
+        if let Some(store) = &f.chosen_subtype {
+            let chosen = this
+                .and_then(|s| {
+                    self.object_vars
+                        .iter()
+                        .find(|v| v.0 == s && v.1 == *store)
+                        .map(|v| v.2)
+                })
+                .and_then(|i| usize::try_from(i).ok())
+                .and_then(|i| self.pool.creature_types().get(i));
+            let has = |w: &str| {
+                c.type_line()
+                    .subtypes
+                    .iter()
+                    .any(|s| s.0.eq_ignore_ascii_case(w))
+            };
+            if !chosen.is_some_and(|w| has(w)) {
+                return false;
+            }
+        }
         // "a spell with a single target" (CR 115.10a).
         if f.single_target
             && !self

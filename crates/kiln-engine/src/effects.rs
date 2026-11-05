@@ -579,7 +579,9 @@ impl Game {
         if matches!(frame, Frame::Place { .. } | Frame::ReturnAttached)
             && matches!(
                 kind,
-                DecisionKind::ChooseColor { .. } | DecisionKind::ChooseNumber { .. }
+                DecisionKind::ChooseColor { .. }
+                    | DecisionKind::ChooseNumber { .. }
+                    | DecisionKind::ChooseCreatureType { .. }
             )
         {
             self.record_entering_choice(&kind, option);
@@ -1112,6 +1114,8 @@ impl Game {
             Frame::Choose { who, spec, store } => {
                 let source = t.ctx.source;
                 let kind = match &spec {
+                    // `support::check` admits it only as an "as this enters" choice.
+                    ChoiceSpec::CreatureType => return Flow::Continue,
                     ChoiceSpec::CardName => DecisionKind::ChooseName {
                         source,
                         names: self.nameable(),
@@ -3759,7 +3763,7 @@ impl Game {
                 if n == 0 {
                     continue;
                 }
-                let key = (who, t, ctx.ability, uncounterable);
+                let key = (who, t, ctx.ability, uncounterable, Some(ctx.source));
                 match self.restricted.iter_mut().find(|r| r.key() == key) {
                     Some(r) => r.amount = r.amount.saturating_add(n),
                     None => self.restricted.push(crate::state::RestrictedMana {
@@ -3767,6 +3771,7 @@ impl Game {
                         mana: t,
                         ability: ctx.ability,
                         uncounterable,
+                        source: Some(ctx.source),
                         amount: n,
                     }),
                 }

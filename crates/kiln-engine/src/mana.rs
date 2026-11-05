@@ -802,7 +802,7 @@ impl Game {
         spell: Option<ObjectId>,
     ) -> bool {
         match (spell, self.restriction_of(r.ability)) {
-            (Some(s), Some(f)) => self.matches_filter(s, &f, r.player, None),
+            (Some(s), Some(f)) => self.matches_filter(s, &f, r.player, r.source),
             _ => false,
         }
     }

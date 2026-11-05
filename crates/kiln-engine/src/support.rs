@@ -140,12 +140,11 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Static(s) => rule_static(s)?,
             Ability::Replacement(r) => replacement(r)?,
             Ability::OpeningHand(o) => effect(&o.effect)?,
+            // Played lands ask it too (`Task::EnteringLand`).
             Ability::AsEnters { choose, .. } => match choose {
-                kiln_cards::ir::ChoiceSpec::Color | kiln_cards::ir::ChoiceSpec::Number { .. } => {
-                    if def.is(kiln_types::CardType::Land) {
-                        return Err("lands with an \"as this enters, choose\" ability".into());
-                    }
-                }
+                kiln_cards::ir::ChoiceSpec::Color
+                | kiln_cards::ir::ChoiceSpec::Number { .. }
+                | kiln_cards::ir::ChoiceSpec::CreatureType => {}
                 kiln_cards::ir::ChoiceSpec::CardName | kiln_cards::ir::ChoiceSpec::Opponent => {
                     return Err("choosing a card name or player as a permanent enters".into());
                 }
@@ -350,6 +349,7 @@ fn effect(e: &Effect) -> Check {
             ChoiceSpec::Number { min, max } if max < min || max - min > 1000 => {
                 Err("a number choice with more than 1,000 options".into())
             }
+            ChoiceSpec::CreatureType => Err("choosing a creature type while resolving".into()),
             _ => Ok(()),
         },
         Effect::WinGame(who) => player(who),

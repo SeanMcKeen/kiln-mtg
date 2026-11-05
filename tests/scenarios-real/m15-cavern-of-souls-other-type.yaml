@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cavern of Souls: its colored mana can't pay for a spell that isn't a creature of the chosen type"
+cr: ["106.6"]
+verifies: [Cavern of Souls]
+players:
+  - hand: [Cavern of Souls, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Cavern of Souls
+  - choose: Choose Bear
+  - choose: Activate Cavern of Souls for mana
+  - choose: "Add {R}"
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+expect:
+  life: { P2: 20 }

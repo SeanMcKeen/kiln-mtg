@@ -1,0 +1,4 @@
+card: "Samut, Tyrant of Naktamun"
+faces:
+  - abilities:
+      - static: { effect: { rule: instants_sorceries_split_second } }

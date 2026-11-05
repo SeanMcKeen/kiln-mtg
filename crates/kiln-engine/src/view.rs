@@ -345,6 +345,7 @@ impl Game {
                 }
             },
             DecisionKind::ChoosePlayer { players, .. } => format!("Choose {}", players[i]),
+            DecisionKind::ChooseCreatureType { types, .. } => format!("Choose {}", types[i]),
             DecisionKind::ChooseFace { faces, .. } => {
                 let face = self.def(faces[i]);
                 let verb = if face.is(kiln_types::CardType::Land) {

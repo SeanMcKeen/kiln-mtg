@@ -158,6 +158,11 @@ pub enum DecisionKind {
         min: i64,
         max: i64,
     },
+    /// "Choose a creature type" (CR 205.3m): option `i` is `types[i]`.
+    ChooseCreatureType {
+        source: ObjectId,
+        types: Vec<String>,
+    },
     /// Which face of a double-faced card to cast or play (CR 712.11-12):
     /// option `i` is `faces[i]`.
     ChooseFace { card: ObjectId, faces: Vec<DefId> },
@@ -366,6 +371,7 @@ impl PendingDecision {
             DecisionKind::ChooseColor { colors, .. } => colors.len(),
             DecisionKind::ChoosePlayer { players, .. } => players.len(),
             DecisionKind::ChooseFace { faces, .. } => faces.len(),
+            DecisionKind::ChooseCreatureType { types, .. } => types.len(),
             DecisionKind::ChooseAttacked {
                 players,
                 planeswalkers,
