@@ -455,10 +455,9 @@ fn nothing_to_spend(view: &PlayerView<'_>, except: ObjectId) -> bool {
         .hand()
         .iter()
         .any(|id| *id != except && view.card(*id).is_some_and(|d| !d.is(CardType::Land)));
-    let commander = view
-        .command()
-        .iter()
-        .any(|id| view.object(*id).is_some_and(|o| o.owner == me));
+    let commander = view.command().iter().any(|id| {
+        view.object(*id).is_some_and(|o| o.owner == me) && !view.card(*id).is_some_and(|d| d.emblem)
+    });
     let ability = view.battlefield().iter().any(|id| {
         view.object(*id).is_some_and(|o| o.controller == me)
             && view.card(*id).is_some_and(|d| {

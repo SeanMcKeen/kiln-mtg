@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Tezzeret, Cruel Captain: artifacts entering add loyalty; 0 untaps an artifact creature and gives it a counter"
+cr: ["606.3", "306.5b"]
+verifies: ["Tezzeret, Cruel Captain"]
+players:
+  - battlefield: [{ card: "Tezzeret, Cruel Captain", counters: { loyalty: 4 } }, { card: Ornithopter, tapped: true }, Plains]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+  - choose: "Activate Tezzeret, Cruel Captain ability 2"
+  - choose: Target Ornithopter (P1)
+  - pass_all
+expect:
+  counters: { "Tezzeret, Cruel Captain": { loyalty: 5 }, Ornithopter: { "+1/+1": 1 } }
+  tapped: { Ornithopter: false }

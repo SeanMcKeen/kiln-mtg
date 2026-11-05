@@ -878,7 +878,20 @@ pub enum Effect {
         base_pt: Option<[i32; 2]>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         add_subtypes: Vec<String>,
+        /// Card types it becomes in addition ("becomes a 0/0 Robot artifact
+        /// creature"; layer 4, CR 613.1d).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        add_types: Vec<String>,
+        /// No "until end of turn": the effect lasts indefinitely (CR 611.2a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        permanent: bool,
     },
+    /// "Transform [permanents]" (CR 701.27a): a double-faced permanent turns
+    /// over to its other face, staying the same object (CR 712.18).
+    Transform(ObjectSet),
+    /// "[You] get an emblem with [ability]" (CR 114.2): an emblem the
+    /// effect's controller owns and controls, in the command zone.
+    CreateEmblem(Box<Ability>),
     /// "Copy that ability", the activated ability that triggered this one
     /// (Rings of Brighthearth; CR 707.10). Its controller may choose new
     /// targets for the copy (CR 707.10c).
@@ -1505,6 +1518,9 @@ pub enum QuantityExpr {
     /// The number of card types among cards in a player's graveyard
     /// (delirium; CR 205.2a).
     CardTypesInGraveyard(PlayerRef),
+    /// The number of card types among [objects] ("for each card type among
+    /// cards discarded this way", Kefka; CR 205.2a).
+    CardTypesAmong(Box<ObjectSet>),
     /// The mana value of the top card of a player's library (Ad Nauseam).
     TopOfLibraryManaValue(PlayerRef),
     /// "the number of [objects] [player] controls" (Carpet of Flowers: Islands

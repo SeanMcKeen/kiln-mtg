@@ -350,6 +350,14 @@ pub struct CardDef {
     pub trigger_mode_slots: SmallVec<[(u8, SmallVec<[u32; 4]>); 1]>,
     /// A token's definition (CR 111): never in a deck, never a nameable card (CR 201.4).
     pub token: bool,
+    /// The front face of a nonmodal (transforming) double-faced card: its
+    /// back face is never cast or played (CR 712.2, 712.11).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nonmodal: bool,
+    /// An emblem's definition (CR 114): no characteristics but its ability,
+    /// neither a card nor a permanent (CR 114.3, 114.5).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub emblem: bool,
     /// Abilities from this index on aren't printed: they're the abilities
     /// its copy effects grant (CR 707.9a), stored here so they can be
     /// referenced. `None`: all abilities are printed.
@@ -549,6 +557,8 @@ impl CardDef {
             mode_slots,
             trigger_mode_slots,
             token: false,
+            nonmodal: false,
+            emblem: false,
             hidden_from,
             enchant,
             back: None,
@@ -1051,13 +1061,17 @@ impl CardDef {
     }
 
     /// Builds a definition from a record and IR for each of its faces: a
-    /// modal double-faced card gets both faces (CR 712.2); other layouts with
-    /// several faces aren't supported yet.
+    /// modal or nonmodal (transforming) double-faced card gets both faces
+    /// (CR 712.2-3); other layouts with several faces aren't supported yet.
     pub fn from_record_faces(rec: &CardRecord, faces: &[FaceIr]) -> Result<CardDef, Unsupported> {
         if rec.faces.len() == 1 {
             return CardDef::from_record_ir(rec, faces.first().unwrap_or(&FaceIr::default()));
         }
-        if rec.layout != kiln_data::Layout::ModalDfc || rec.faces.len() != 2 || faces.len() != 2 {
+        let modal = rec.layout == kiln_data::Layout::ModalDfc;
+        if !(modal || rec.layout == kiln_data::Layout::Transform)
+            || rec.faces.len() != 2
+            || faces.len() != 2
+        {
             return Err(Unsupported {
                 name: rec.name.clone(),
                 reason: "multi-face layouts".into(),
@@ -1072,6 +1086,7 @@ impl CardDef {
             faces[1].abilities.clone(),
         )?;
         front.card_name = Some(rec.name.clone());
+        front.nonmodal = !modal;
         front.back_face = Some(Box::new(back));
         Ok(front)
     }
@@ -1126,6 +1141,9 @@ pub struct CardPool {
     /// (CR 613.1f), keyed by the ability's IR.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     granted: BTreeMap<String, DefId>,
+    /// Emblem definitions (CR 114), keyed by their ability's IR.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    emblems: BTreeMap<String, DefId>,
     /// The creature types on creature cards and tokens in the pool, sorted:
     /// the options for "choose a creature type" (CR 205.3m). Derived from
     /// the definitions, so it stays out of the serialized pool and its hash.
@@ -1176,6 +1194,32 @@ pub(crate) fn granted_def(a: &Ability) -> Result<CardDef, Unsupported> {
 /// The pool key of a granted ability.
 fn granted_key(a: &Ability) -> String {
     serde_json::to_string(a).unwrap_or_default()
+}
+
+/// The abilities of the emblems these abilities create (CR 114.2).
+fn emblem_abilities(abilities: &[Ability]) -> Vec<Ability> {
+    let mut out = Vec::new();
+    for a in abilities {
+        let root = match a {
+            Ability::Spell(s) => &s.effect,
+            Ability::Activated(x) => &x.effect,
+            Ability::Triggered(t) => &t.effect,
+            _ => continue,
+        };
+        root.walk(&mut |e| {
+            if let ir::Effect::CreateEmblem(ability) = e {
+                out.push((**ability).clone());
+            }
+        });
+    }
+    out
+}
+
+/// An emblem's definition: no types, cost or color (CR 114.3).
+fn emblem_def(a: &Ability) -> Result<CardDef, Unsupported> {
+    let mut d = CardDef::new(synthetic("Emblem", None, "", None), vec![a.clone()])?;
+    d.emblem = true;
+    Ok(d)
 }
 
 /// Whether these abilities create token copies.
@@ -1529,7 +1573,19 @@ impl CardPool {
             .filter(|(k, _)| !self.granted.contains_key(k))
             .map(|(k, a)| Ok((k, granted_def(a)?)))
             .collect::<Result<_, Unsupported>>()?;
+        let emblems: Vec<(String, CardDef)> = emblem_abilities(&def.abilities)
+            .iter()
+            .map(|a| (granted_key(a), a))
+            .filter(|(k, _)| !self.emblems.contains_key(k))
+            .map(|(k, a)| Ok((k, emblem_def(a)?)))
+            .collect::<Result<_, Unsupported>>()?;
         let id = self.push(def);
+        for (key, d) in emblems {
+            if !self.emblems.contains_key(&key) {
+                let eid = self.push(d);
+                self.emblems.insert(key, eid);
+            }
+        }
         // CR 712.2: the back face is its own definition, linked both ways.
         if let Some(mut back) = back_face.map(|b| *b) {
             back.front = Some(id);
@@ -1644,6 +1700,11 @@ impl CardPool {
     /// The hidden definition holding a granted ability, if the pool has it.
     pub(crate) fn granted(&self, a: &Ability) -> Option<DefId> {
         self.granted.get(&granted_key(a)).copied()
+    }
+
+    /// The definition of an emblem with this ability (CR 114.2).
+    pub(crate) fn emblem(&self, a: &Ability) -> Option<DefId> {
+        self.emblems.get(&granted_key(a)).copied()
     }
 
     /// Whether games record the mana spent to cast each spell; see the field.

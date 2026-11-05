@@ -2259,8 +2259,9 @@ impl Game {
         let Some(front) = self.obj(id).map(|o| o.def) else {
             return Vec::new();
         };
+        let back = self.def(front).back.filter(|_| !self.def(front).nonmodal);
         std::iter::once(front)
-            .chain(self.def(front).back)
+            .chain(back)
             .filter(|d| self.def(*d).is(CardType::Land))
             .collect()
     }
@@ -2286,7 +2287,9 @@ impl Game {
         }
         // The back face is judged as that face throughout (cost increases,
         // cast restrictions, layers): on a copy of the game where the card is it.
+        // A nonmodal card is cast front face up (CR 712.11).
         if let Some(back) = self.def(front).back
+            && !self.def(front).nonmodal
             && !self.def(back).is(CardType::Land)
         {
             let mut g = self.clone();

@@ -400,12 +400,28 @@ fn effect(e: &Effect) -> Check {
             what,
             base_pt,
             add_subtypes,
+            add_types,
+            ..
         } => {
-            if base_pt.is_none() && add_subtypes.is_empty() {
+            if base_pt.is_none() && add_subtypes.is_empty() && add_types.is_empty() {
                 return Err("a \"becomes\" effect that changes nothing".into());
+            }
+            if add_types.iter().any(|w| {
+                !kiln_types::CardType::ALL
+                    .iter()
+                    .any(|ct| ct.word().eq_ignore_ascii_case(w))
+            }) {
+                return Err("a \"becomes\" effect with an unknown card type".into());
             }
             set(what)
         }
+        // Only triggered abilities of emblems function yet (CR 114.4); the
+        // emblem's definition checks the ability itself.
+        Effect::Transform(s) => set(s),
+        Effect::CreateEmblem(a) => match &**a {
+            kiln_cards::ir::Ability::Triggered(_) => Ok(()),
+            _ => Err("emblems with abilities other than triggered ones".into()),
+        },
         Effect::MayCastThisTurn(what)
         | Effect::MayPlay { what, .. }
         | Effect::GainFlashback(what) => set(what),
@@ -696,6 +712,7 @@ fn quantity(q: &Quantity) -> Check {
             QuantityExpr::Plus(q, _) | QuantityExpr::Neg(q) | QuantityExpr::HalfRoundedUp(q) => {
                 quantity(q)
             }
+            QuantityExpr::CardTypesAmong(s) => set(s),
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::X

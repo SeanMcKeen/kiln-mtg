@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Kefka, Court Mage: as it enters each player discards; draw for each card type among the discarded cards"
+cr: ["205.2a", "603.2", "701.9a"]
+verifies: ["Kefka, Court Mage // Kefka, Ruler of Ruin"]
+players:
+  - battlefield: [Island, Swamp, Mountain, Island, Swamp]
+    hand: ["Kefka, Court Mage", Lightning Bolt]
+    library: [Forest, Forest, Forest, Forest]
+  - hand: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kefka, Court Mage"
+  - choose: Pay with Island, Island, Swamp, Swamp, Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones:
+    P1.hand: [Forest, Forest, Forest]
+    P1.graveyard: [Lightning Bolt]
+    P2.graveyard: [Ornithopter]
+    P1.battlefield: [Island, Swamp, Mountain, Island, Swamp, "Kefka, Court Mage"]

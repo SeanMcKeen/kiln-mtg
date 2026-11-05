@@ -39,6 +39,8 @@ pub(crate) enum LayerEffect {
     Control { to: PlayerId, from: PlayerId },
     /// Layer 4: it's this subtype in addition (amass, CR 701.47a).
     AddSubtype(String),
+    /// Layer 4: it's this card type in addition (CR 613.1d).
+    AddType(CardType),
     /// Layer 6: it has this keyword (CR 613.1f).
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
     /// Layer 6: it has the abilities of this hidden definition (a granted
@@ -247,7 +249,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
         Part::Stored(e) => match e.effect {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
-            LayerEffect::AddSubtype(_) => Some(4),
+            LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) => Some(4),
             LayerEffect::GrantKeyword(_) | LayerEffect::GrantAbilities(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
             LayerEffect::ModifyPt { .. } => Some(73),
@@ -968,6 +970,11 @@ impl Game {
                         Arc::make_mut(&mut c.type_line)
                             .subtypes
                             .push(Subtype(st.clone()));
+                    }
+                }
+                LayerEffect::AddType(ct) => {
+                    if !c.type_line.card_types.contains(ct) {
+                        Arc::make_mut(&mut c.type_line).card_types.push(*ct);
                     }
                 }
                 LayerEffect::GrantKeyword(k) => {

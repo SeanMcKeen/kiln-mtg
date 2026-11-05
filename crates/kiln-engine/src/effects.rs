@@ -1740,7 +1740,14 @@ impl Game {
                 what,
                 base_pt,
                 add_subtypes,
+                add_types,
+                permanent,
             } => {
+                let duration = if *permanent {
+                    crate::layers::Duration::Permanent
+                } else {
+                    crate::layers::Duration::EndOfTurn
+                };
                 // CR 611.2c: the affected set is locked in now.
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)
@@ -1752,16 +1759,79 @@ impl Game {
                         self.add_effect(
                             affected.clone(),
                             crate::layers::LayerEffect::SetBasePt { power, toughness },
-                            crate::layers::Duration::EndOfTurn,
+                            duration,
                         );
+                    }
+                    for w in add_types {
+                        if let Some(ct) = kiln_types::CardType::ALL
+                            .iter()
+                            .find(|ct| ct.word().eq_ignore_ascii_case(w))
+                        {
+                            self.add_effect(
+                                affected.clone(),
+                                crate::layers::LayerEffect::AddType(*ct),
+                                duration,
+                            );
+                        }
                     }
                     for st in add_subtypes {
                         self.add_effect(
                             affected.clone(),
                             crate::layers::LayerEffect::AddSubtype(st.clone()),
-                            crate::layers::Duration::EndOfTurn,
+                            duration,
                         );
                     }
+                }
+            }
+            Effect::Transform(set) => {
+                for id in self.set_now(&t.ctx, set) {
+                    if !self.on_battlefield_now(id) {
+                        continue;
+                    }
+                    let Some(cur) = self.obj(id).map(|o| o.def) else {
+                        continue;
+                    };
+                    let d = self.def(cur);
+                    // CR 701.27c: only double-faced permanents transform.
+                    let Some(other) = d.back.filter(|_| d.nonmodal).or(d.front) else {
+                        continue;
+                    };
+                    // CR 701.27f: its own ability transforms it only if it
+                    // hasn't transformed since (the ability came from this face).
+                    if id == t.ctx.source && t.ctx.ability.def == other {
+                        continue;
+                    }
+                    // CR 701.27d: never into an instant or sorcery face.
+                    let od = self.def(other);
+                    if od.is(kiln_types::CardType::Instant) || od.is(kiln_types::CardType::Sorcery)
+                    {
+                        continue;
+                    }
+                    // CR 712.18: the same object, so effects on it continue.
+                    if let Some(o) = self.objects.get_mut(id) {
+                        o.def = other;
+                    }
+                    self.bump_layers();
+                }
+            }
+            Effect::CreateEmblem(ability) => {
+                // CR 114.2: owned and controlled by the player who gets it.
+                if let Some(def) = self.pool.emblem(ability) {
+                    let owner = t.ctx.controller;
+                    let timestamp = self.next_timestamp();
+                    let id = self.objects.alloc(crate::state::GameObject {
+                        def,
+                        owner,
+                        controller: owner,
+                        zone: ZoneId::Command,
+                        tapped: false,
+                        damage: 0,
+                        deathtouch_damage: false,
+                        control_since: self.turn.number,
+                        timestamp,
+                    });
+                    self.cmd.zone.push(id);
+                    self.bump_layers();
                 }
             }
             Effect::CopyTriggeringAbility { new_targets } => {
@@ -2455,6 +2525,19 @@ impl Game {
                 QuantityExpr::HalfRoundedUp(q) => {
                     let n = self.quantity(ctx, q);
                     n / 2 + n % 2
+                }
+                QuantityExpr::CardTypesAmong(set) => {
+                    let mut types: Vec<kiln_types::CardType> = Vec::new();
+                    for id in self.set_now(ctx, set) {
+                        if let Some(c) = self.chars(id) {
+                            for t in &c.type_line().card_types {
+                                if !types.contains(t) {
+                                    types.push(*t);
+                                }
+                            }
+                        }
+                    }
+                    i64::try_from(types.len()).unwrap_or(0)
                 }
                 QuantityExpr::CardTypesInGraveyard(p) => self.player_ref(ctx, p).map_or(0, |p| {
                     let mut types: Vec<kiln_types::CardType> = Vec::new();
@@ -3352,6 +3435,17 @@ impl Game {
         match ctx.discarded.iter_mut().find(|(q, _)| *q == p) {
             Some((_, c)) => *c += n,
             None => ctx.discarded.push((p, n)),
+        }
+        // "cards discarded this way" across every player's discard (Kefka).
+        match ctx
+            .remembered
+            .iter_mut()
+            .find(|(k, _)| k == "discarded_all")
+        {
+            Some((_, all)) => all.extend(discarded.iter().copied()),
+            None => ctx
+                .remembered
+                .push(("discarded_all".to_owned(), discarded.clone())),
         }
         // "the discarded card" later in the effect (Malcolm).
         ctx.remembered.retain(|(k, _)| k != "discarded");

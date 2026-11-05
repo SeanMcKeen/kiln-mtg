@@ -65,6 +65,7 @@ impl Game {
         for (id, o) in self.objects.iter() {
             // Tokens (CR 111.1) and copies of cards (CR 707.12) aren't deck cards.
             if !self.def(o.def).token
+                && !self.def(o.def).emblem
                 && !self.copies.contains(&id)
                 && let Some(n) = owned.get_mut(o.owner.0 as usize)
             {
