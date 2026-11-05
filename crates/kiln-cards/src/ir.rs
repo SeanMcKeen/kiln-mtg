@@ -448,6 +448,15 @@ pub enum StaticEffect {
     },
     /// Layer 6: "[objects] lose all abilities" (Humility, Dress Down).
     LoseAllAbilities { affected: ObjectFilter },
+    /// "[objects] have all activated abilities of all [cards] exiled with
+    /// this" (Hazel's Brewmaster; layer 6, CR 613.1f, 607.2a).
+    GrantLinkedAbilities {
+        affected: ObjectFilter,
+        /// The linked ability's `remember` name.
+        linked: String,
+        /// Which exiled cards' abilities ("creature cards").
+        cards: ObjectFilter,
+    },
     /// Layer 7c: "[objects] get +1/+1 for each [per]" (Urza's Saga's
     /// Construct: "for each artifact you control"; CR 613.4c).
     PumpPer {

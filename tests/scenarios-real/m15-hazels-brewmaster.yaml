@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hazel's Brewmaster: exile a card from a graveyard and make a Food; Foods have the exiled creature cards' activated abilities"
+cr: ["607.2a", "613.1f", "111.10b"]
+verifies: ["Hazel's Brewmaster"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: ["Hazel's Brewmaster"]
+  - graveyard: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hazel's Brewmaster"
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Target Llanowar Elves
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Food for {G}"] } }
+expect:
+  zones: { exile: [Llanowar Elves], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, "Hazel's Brewmaster", Food] }

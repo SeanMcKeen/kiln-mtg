@@ -3355,11 +3355,19 @@ impl Game {
         if let Some(name) = remember {
             // CR 607.2a: a permanent's ability that exiles links the cards to
             // the permanent's other abilities.
+            // Every card the ability exiles stays linked ("cards exiled with
+            // this", accumulating).
             if self.on_battlefield(ctx.source) {
                 let source = ctx.source;
-                self.linked
-                    .retain(|(s, k, _)| !(*s == source && *k == name));
-                self.linked.push((source, name.clone(), new_ids.clone()));
+                match self
+                    .linked
+                    .iter_mut()
+                    .find(|(s, k, _)| *s == source && *k == name)
+                {
+                    Some((_, _, v)) => v.extend(new_ids.iter().copied()),
+                    None => self.linked.push((source, name.clone(), new_ids.clone())),
+                }
+                self.bump_layers();
             }
             ctx.remembered.retain(|(k, _)| *k != name);
             ctx.remembered.push((name, new_ids));

@@ -1,0 +1,19 @@
+card: "Hazel's Brewmaster"
+faces:
+  - abilities:
+      - keyword: menace
+      - triggered:
+          trigger: { any_of: [{ enters: { this: true } }, { attacks: { this: true } }] }
+          targets: [{ what: { object: { zone: graveyard } }, up_to: 1 }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } }, remember: brewed }
+              - create_token: { token: { predefined: Food }, count: 1, controller: you }
+      # "Foods you control have all activated abilities of all creature cards
+      # exiled with this creature" (CR 607.2a, 613.1f).
+      - static:
+          effect:
+            grant_linked_abilities:
+              affected: { subtypes: [Food], controller: you }
+              linked: brewed
+              cards: { types: [creature] }

@@ -604,7 +604,8 @@ fn layer_static(e: &StaticEffect) -> Check {
         | StaticEffect::LoseAllAbilities { .. }
         | StaticEffect::SetBasePt { .. }
         | StaticEffect::Pump { .. }
-        | StaticEffect::PumpPer { .. } => Ok(()),
+        | StaticEffect::PumpPer { .. }
+        | StaticEffect::GrantLinkedAbilities { .. } => Ok(()),
         _ => Err("static abilities (M5)".into()),
     }
 }

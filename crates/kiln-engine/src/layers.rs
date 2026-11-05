@@ -287,7 +287,8 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             | StaticEffect::RemoveTypes { .. } => Some(4),
             StaticEffect::LoseAllAbilities { .. }
             | StaticEffect::Grant { .. }
-            | StaticEffect::GrantAbility { .. } => Some(6),
+            | StaticEffect::GrantAbility { .. }
+            | StaticEffect::GrantLinkedAbilities { .. } => Some(6),
             StaticEffect::SetBasePt { .. } => Some(72),
             StaticEffect::Pump { .. } | StaticEffect::PumpPer { .. } => Some(73),
             _ => None,
@@ -303,6 +304,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
             | StaticEffect::AddTypes { affected, .. }
             | StaticEffect::RemoveTypes { affected, .. }
             | StaticEffect::LoseAllAbilities { affected }
+            | StaticEffect::GrantLinkedAbilities { affected, .. }
             | StaticEffect::Grant { affected, .. }
             | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
@@ -971,6 +973,55 @@ impl Game {
     /// Applies an effect's parts in `layer` to `set`.
     fn apply_parts(&self, board: &mut Board, l: &Live<'_>, layer: u8, set: &[ObjectId]) {
         for part in l.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
+            // The activated abilities of the cards linked to the source
+            // (CR 607.2a), as references into their definitions.
+            if let Part::Static(StaticEffect::GrantLinkedAbilities { linked, cards, .. }) = part {
+                let Some((source, _)) = l.source else {
+                    continue;
+                };
+                let mut refs: SmallVec<[AbilityRef; 4]> = SmallVec::new();
+                for (_, _, ids) in self
+                    .linked
+                    .iter()
+                    .filter(|(s, k, _)| *s == source && k == linked)
+                {
+                    for &card in ids {
+                        let Some(o) = self.obj(card) else { continue };
+                        if o.zone != ZoneId::Exile
+                            || !crate::triggers::card_matches(
+                                self,
+                                self.def(o.def),
+                                o.controller,
+                                cards,
+                                l.controller,
+                            )
+                        {
+                            continue;
+                        }
+                        for (i, a) in self.def(o.def).printed_abilities().iter().enumerate() {
+                            if matches!(a, Ability::Activated(_))
+                                && let Ok(ability) = u8::try_from(i)
+                            {
+                                refs.push(AbilityRef {
+                                    def: o.def,
+                                    ability,
+                                });
+                            }
+                        }
+                    }
+                }
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        for r in &refs {
+                            if !board.chars[i].abilities.contains(r) {
+                                board.chars[i].abilities.push(*r);
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
             // "+1/+1 for each [per]": counted on the board as layer 7c applies.
             if let Part::Static(StaticEffect::PumpPer { per, .. }) = part {
                 let this = l.source.map(|(s, _)| s);
