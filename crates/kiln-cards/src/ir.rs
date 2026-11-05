@@ -980,6 +980,19 @@ pub enum Effect {
     /// return under their owners' control once it has left; nothing is
     /// exiled if it already has (CR 610.3c).
     ExileUntilSourceLeaves(ObjectSet),
+    /// "Change the target of [spell with a single target] to [object]"
+    /// (Hydroelectric Specimen; CR 115.7a): only if that's a legal target.
+    ChangeTargetTo {
+        what: ObjectRef,
+        to: ObjectRef,
+    },
+    /// "Exchange control of [spell] and [permanent]. Then the spell's
+    /// controller may choose new targets for it" (Sudden Substitution;
+    /// CR 701.12a-b, 115.7d).
+    ExchangeSpellControl {
+        spell: ObjectRef,
+        permanent: ObjectRef,
+    },
     /// "Activated abilities of [the permanent] can't be activated this
     /// turn" (Trickbind): the source of the ability in target slot N.
     SourceCantActivateThisTurn(u8),

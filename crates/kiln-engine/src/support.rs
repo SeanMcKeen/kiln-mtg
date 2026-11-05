@@ -437,6 +437,14 @@ fn effect(e: &Effect) -> Check {
         // emblem's definition checks the ability itself.
         Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
         Effect::SourceCantActivateThisTurn(_) => Ok(()),
+        Effect::ChangeTargetTo { what, to } => {
+            object(what)?;
+            object(to)
+        }
+        Effect::ExchangeSpellControl { spell, permanent } => {
+            object(spell)?;
+            object(permanent)
+        }
         Effect::GainEnergy { who, amount } => {
             player(who)?;
             quantity(amount)

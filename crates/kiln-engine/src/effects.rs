@@ -1888,6 +1888,74 @@ impl Game {
                     }
                 }
             }
+            Effect::ChangeTargetTo { what, to } => {
+                let Some(to) = self.object_ref(&t.ctx, to) else {
+                    return Flow::Continue;
+                };
+                for spell in self.object_refs(&t.ctx, what) {
+                    let Some(i) = self
+                        .stack
+                        .iter()
+                        .position(|s| s.is_spell() && s.object == spell)
+                    else {
+                        continue;
+                    };
+                    let item = &self.stack[i];
+                    if item.targets.len() != 1 {
+                        continue;
+                    }
+                    let def = self.def(item.source_def);
+                    let Some(spec) =
+                        crate::cast::targets_of(def, None).get(usize::from(item.slots[0]))
+                    else {
+                        continue;
+                    };
+                    let new = Target::Object(to);
+                    if item.targets[0] != new
+                        && self.target_still_legal(&spec.what, new, item.controller, Some(def))
+                    {
+                        self.stack[i].targets[0] = new;
+                    }
+                }
+            }
+            Effect::ExchangeSpellControl { spell, permanent } => {
+                let (Some(sp), Some(perm)) = (
+                    self.object_ref(&t.ctx, spell),
+                    self.object_ref(&t.ctx, permanent),
+                ) else {
+                    return Flow::Continue;
+                };
+                let Some(i) = self
+                    .stack
+                    .iter()
+                    .position(|s| s.is_spell() && s.object == sp)
+                else {
+                    return Flow::Continue;
+                };
+                let Some(pc) = self
+                    .obj(perm)
+                    .filter(|o| o.zone == ZoneId::Battlefield)
+                    .map(|o| o.controller)
+                else {
+                    return Flow::Continue;
+                };
+                let sc = self.stack[i].controller;
+                // CR 701.12b: the same controller means nothing changes.
+                if sc != pc {
+                    self.stack[i].controller = pc;
+                    if let Some(o) = self.objects.get_mut(sp) {
+                        o.controller = pc;
+                    }
+                    self.gain_control(perm, sc, crate::layers::Duration::Permanent);
+                    self.bump_layers();
+                    // CR 115.7d: its new controller may choose new targets.
+                    t.frames.push(Frame::ChangeTargets {
+                        item: Target::Object(sp),
+                        index: 0,
+                        chooser: pc,
+                    });
+                }
+            }
             Effect::SourceCantActivateThisTurn(n) => {
                 // The countered ability's source, if it's a permanent.
                 for t in t

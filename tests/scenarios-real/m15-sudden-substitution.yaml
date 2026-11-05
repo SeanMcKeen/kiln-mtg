@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Sudden Substitution: exchange control of a noncreature spell and a creature; the spell's new controller may retarget it"
+cr: ["701.12a", "115.7d", "702.61a"]
+verifies: [Sudden Substitution]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Island, Island, Island, Island, Ornithopter]
+    hand: [Sudden Substitution]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Sudden Substitution }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: "Target Ornithopter (P2)" }
+  - { player: P2, choose: "Pay with Island, Island, Island, Island" }
+  - pass_all
+  - { player: P2, choose: New target P1 }
+  - pass_all
+expect:
+  life: { P1: 17, P2: 20 }
+  zones: { P1.battlefield: [Mountain, Ornithopter] }

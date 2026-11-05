@@ -219,7 +219,7 @@ fn activated(def: &CardDef, i: u8) -> Option<&ActivatedAbility> {
 }
 
 /// The target slots of the spell or ability (CR 601.2c, 602.2b).
-fn targets_of(def: &CardDef, ability: Option<u8>) -> &[TargetSpec] {
+pub(crate) fn targets_of(def: &CardDef, ability: Option<u8>) -> &[TargetSpec] {
     match ability {
         Some(i) => match def.abilities.get(usize::from(i)) {
             Some(Ability::Activated(x)) => &x.targets,
