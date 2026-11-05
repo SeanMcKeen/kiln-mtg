@@ -1881,6 +1881,25 @@ impl Game {
                     }
                 }
             }
+            Effect::PutZoneOnBottom { who, zone } => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    let mut cards: Vec<ObjectId> = match zone {
+                        kiln_cards::ir::ZoneName::Graveyard => self.player(p).graveyard.clone(),
+                        kiln_cards::ir::ZoneName::Hand => self.player(p).hand.clone(),
+                        _ => Vec::new(),
+                    };
+                    self.rng.shuffle(&mut cards);
+                    // Through `Place`, so a commander's owner may choose the
+                    // command zone instead (CR 903.9b).
+                    if !cards.is_empty() {
+                        t.frames.push(Frame::Place {
+                            ids: cards,
+                            to: Destination::BottomOfLibrary,
+                            who: p,
+                        });
+                    }
+                }
+            }
             Effect::ExileUntilSourceLeaves(set) => {
                 let source = t.ctx.source;
                 // CR 610.3c: if the source has already left, nothing is exiled.
@@ -2782,12 +2801,17 @@ impl Game {
                         | Step::EndCombat
                 )
             }
+            Condition::ThisAttacking => self
+                .combat
+                .as_ref()
+                .is_some_and(|c| c.attackers.iter().any(|a| a.object == ctx.source)),
             Condition::AtLeast(a, b) => self.quantity(ctx, a) >= self.quantity(ctx, b),
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
+            Condition::Evoked => self.evoked.contains(&ctx.source),
             Condition::TargetMatches { target, filter } => ctx
                 .targets
                 .get(usize::from(*target))

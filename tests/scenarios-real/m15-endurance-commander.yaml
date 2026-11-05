@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Endurance: a commander put on the bottom of its owner's library may go to the command zone instead"
+cr: ["903.9b", "401.4"]
+verifies: [Endurance]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Endurance]
+  - commanders: [{ card: "Kraum, Ludevic's Opus", zone: graveyard }]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Endurance
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - choose: Target P2
+  - pass_all
+  - check: { decision: { player: P2, kind: commander_zone } }
+  - { player: P2, choose: "Put Kraum, Ludevic's Opus into the command zone" }
+expect:
+  zones: { command: ["Kraum, Ludevic's Opus"], P2.library: [Island] }

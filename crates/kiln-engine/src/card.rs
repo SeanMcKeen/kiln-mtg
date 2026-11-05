@@ -608,6 +608,14 @@ impl CardDef {
         })
     }
 
+    /// The harmonize cost (CR 702.180a).
+    pub fn harmonize_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Harmonize(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     pub fn dash_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Dash(c)) => Some(c.as_slice()),
@@ -1700,8 +1708,8 @@ impl CardPool {
             });
         self.tracks_mana_spent |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"mana_spent_to_cast\""));
-        self.tracks_cast |=
-            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"was_cast\""));
+        self.tracks_cast |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"was_cast\"") || j.contains("\"evoked\""));
         self.tracks_entered_x |= def.abilities.iter().any(|a| match a {
             Ability::Triggered(t) => {
                 matches!(&t.trigger, ir::Trigger::Enters(f) if f.this)

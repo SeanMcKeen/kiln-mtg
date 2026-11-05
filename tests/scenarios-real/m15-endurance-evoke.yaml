@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Endurance evoked: exile a green card instead of its mana cost; it's sacrificed as it enters"
+cr: ["702.74a", "118.9", "603.3b"]
+verifies: [Endurance]
+players:
+  - hand: [Endurance, Worldly Tutor]
+  - graveyard: [Lightning Bolt]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Endurance
+  - pass_all
+  # Put the sacrifice trigger on first, so the graveyard trigger resolves first.
+  - choose: Put Endurance ability 5 on the stack
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Worldly Tutor], P1.graveyard: [Endurance], P2.graveyard: [], P2.library: [Island, Lightning Bolt] }

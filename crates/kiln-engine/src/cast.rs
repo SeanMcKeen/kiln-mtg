@@ -84,6 +84,12 @@ struct CostShape {
     other: Vec<CostPart>,
     /// A spell's cost (restricted mana may count, CR 106.6), not an ability's.
     spell: bool,
+    /// Generic mana taken off the total once X is known (harmonize's
+    /// tapped creature's power, CR 702.180a).
+    discount: u32,
+    /// The creature harmonize taps as the cost is paid (CR 702.180b): not a
+    /// mana source for this payment.
+    tap: Option<ObjectId>,
 }
 
 /// How each kind of hybrid or Phyrexian symbol may be paid (CR 107.4e–f).
@@ -250,6 +256,8 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
                 symbols: Vec::new(),
                 other: Vec::new(),
                 spell: false,
+                discount: 0,
+                tap: None,
             });
         }
         let mut symbols: Vec<ManaSymbol> = Vec::new();
@@ -268,6 +276,8 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
             symbols,
             other,
             spell: false,
+            discount: 0,
+            tap: None,
         });
     }
     let spell = def.spell();
@@ -299,6 +309,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
             Some(c) => add(c, &mut symbols),
             None => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
         },
+        CastCost::Harmonize { .. } => add(def.harmonize_cost()?, &mut symbols),
         // CR 702.138a: the mana cost plus the escape grant's extra cost
         // (added by the game, which knows the grant).
         CastCost::Escape => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
@@ -317,6 +328,8 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         symbols,
         other,
         spell: true,
+        discount: 0,
+        tap: None,
     })
 }
 
@@ -419,6 +432,7 @@ impl Game {
             .map(symbol_options)
             .collect();
         let pool = self.usable_pool(p, shape.spell.then_some(ctx.source));
+        let except = except.or(shape.tap);
         let sources = self.mana_sources_for(p, except, shape.spell.then_some(ctx.source));
         let life = self.player(p).life;
         // Try every completion of the open symbols (a spell has only a few).
@@ -426,7 +440,8 @@ impl Game {
         loop {
             let mut all: SmallVec<[SymbolPay; 4]> = pays.iter().copied().collect();
             all.extend(choice.iter().zip(&open).map(|(i, o)| o[*i]));
-            let (req, paid_life) = requirement(&shape.symbols, x, &all);
+            let (mut req, paid_life) = requirement(&shape.symbols, x, &all);
+            req.generic = req.generic.saturating_sub(shape.discount);
             // CR 119.4: life can be paid only up to the life total.
             let total_life = fixed_life + paid_life;
             if (total_life == 0 || life >= total_life) && payable(&req, &pool, &sources) {
@@ -564,6 +579,18 @@ impl Game {
             && (def.flashback_cost().is_some() || self.granted_flashback.contains(&ctx.source))
         {
             candidates.push(CastCost::Flashback);
+        }
+        // CR 702.180a: harmonize, from its owner's graveyard, tapping up to
+        // one untapped creature its caster controls.
+        if from_graveyard && own_graveyard && def.harmonize_cost().is_some() {
+            candidates.push(CastCost::Harmonize { tap: None });
+            for &c in &self.battlefield {
+                if self.obj(c).is_some_and(|o| o.controller == p && !o.tapped)
+                    && self.chars(c).is_some_and(|ch| ch.is(CardType::Creature))
+                {
+                    candidates.push(CastCost::Harmonize { tap: Some(c) });
+                }
+            }
         }
         let mut out = Vec::new();
         for c in candidates {
@@ -1044,7 +1071,7 @@ impl Game {
                     if let Some(i) = self.item_mut(t.spell) {
                         i.cost = only;
                     }
-                    if only == CastCost::Flashback {
+                    if matches!(only, CastCost::Flashback | CastCost::Harmonize { .. }) {
                         self.flashback.push(t.spell);
                     }
                     return self.advance(t, CastStage::Kicker);
@@ -1279,6 +1306,11 @@ impl Game {
                     return self.advance(t, CastStage::PayOther);
                 }
                 let spell = item.ability.is_none().then_some(t.spell);
+                // Harmonize's creature is tapped for the cost, not for mana.
+                let except = match item.cost {
+                    CastCost::Harmonize { tap: Some(c) } => Some(c),
+                    _ => except,
+                };
                 let plans = enumerate_plans(
                     &req,
                     &self.usable_pool(t.caster, spell),
@@ -1295,6 +1327,10 @@ impl Game {
                 );
             }
             CastStage::PayOther => {
+                // CR 702.180b: harmonize taps its creature as the cost is paid.
+                if let CastCost::Harmonize { tap: Some(c) } = item.cost {
+                    self.tap(c);
+                }
                 self.advance(t, CastStage::Done);
                 let Some(shape) =
                     self.spell_shape(def, item.ability, item.cost, item.object, item.controller)
@@ -1505,6 +1541,11 @@ impl Game {
             }
             shape.symbols.retain(|s| *s != ManaSymbol::Generic(0));
         }
+        // CR 702.180a: harmonize's reduction is the tapped creature's power.
+        if let CastCost::Harmonize { tap: Some(c) } = cost {
+            shape.tap = Some(c);
+            shape.discount = u32::try_from(self.power(c).max(0)).unwrap_or(0);
+        }
         let any_color = ability.is_none()
             && (self.any_color_spells.contains(&object)
                 || self.exile_permission(object).is_some_and(|(_, any)| any)
@@ -1530,7 +1571,11 @@ impl Game {
     /// The mana requirement and Phyrexian life of the chosen cost.
     pub(crate) fn cast_requirement(&self, def: &CardDef, item: &StackItem) -> (CostReq, i64) {
         self.spell_shape(def, item.ability, item.cost, item.object, item.controller)
-            .map(|s| requirement(&s.symbols, item.x, &item.pays))
+            .map(|s| {
+                let (mut req, life) = requirement(&s.symbols, item.x, &item.pays);
+                req.generic = req.generic.saturating_sub(s.discount);
+                (req, life)
+            })
             .unwrap_or_default()
     }
 
@@ -1580,7 +1625,10 @@ impl Game {
                 if let Some(i) = self.item_mut(t.spell) {
                     i.cost = options[option];
                 }
-                if options[option] == CastCost::Flashback {
+                if matches!(
+                    options[option],
+                    CastCost::Flashback | CastCost::Harmonize { .. }
+                ) {
                     self.flashback.push(t.spell);
                 }
                 self.advance(t, CastStage::Kicker);

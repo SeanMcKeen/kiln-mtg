@@ -230,6 +230,9 @@ pub struct Game {
     /// Permanents that entered as resolving spells ("if you cast it"),
     /// recorded only when the pool asks ([`CardPool::tracks_cast`]).
     pub(crate) cast_permanents: Vec<ObjectId>,
+    /// Permanents whose evoke cost was paid (CR 702.74a), recorded with
+    /// `cast_permanents`.
+    pub(crate) evoked: Vec<ObjectId>,
     /// The X each permanent was cast with, for its "when this enters"
     /// abilities (CR 107.3m); recorded only when the pool asks.
     pub(crate) entered_x: Vec<(ObjectId, u32)>,
@@ -408,6 +411,7 @@ impl Game {
             triggered_this_turn: Vec::new(),
             mana_spent: Vec::new(),
             cast_permanents: Vec::new(),
+            evoked: Vec::new(),
             entered_x: Vec::new(),
             exiled_until: Vec::new(),
             counters: Vec::new(),
@@ -745,6 +749,9 @@ impl Game {
         }
         if !self.cast_permanents.is_empty() {
             self.cast_permanents.hash(&mut h);
+        }
+        if !self.evoked.is_empty() {
+            self.evoked.hash(&mut h);
         }
         if !self.entered_x.is_empty() {
             self.entered_x.hash(&mut h);
@@ -1115,6 +1122,9 @@ impl Game {
         }
         if !self.cast_permanents.is_empty() {
             self.cast_permanents.retain(|x| *x != id);
+        }
+        if !self.evoked.is_empty() {
+            self.evoked.retain(|x| *x != id);
         }
         if !self.entered_x.is_empty() {
             self.entered_x.retain(|(x, _)| *x != id);
@@ -2504,7 +2514,7 @@ impl Game {
             }
             let flashback = self
                 .obj_def(id)
-                .is_some_and(|d| d.flashback_cost().is_some())
+                .is_some_and(|d| d.flashback_cost().is_some() || d.harmonize_cost().is_some())
                 || self.granted_flashback.contains(&id);
             if (self.cast_permitted(id, p) || self.escape_cost(id, p).is_some() || flashback)
                 && self.can_cast(p, id, sorcery_timing)
@@ -2758,6 +2768,13 @@ impl Game {
                         _ => None,
                     });
                     let (controller, x) = (item.controller, item.x);
+                    let evoked = match item.cost {
+                        crate::decision::CastCost::Alternative(i) => def
+                            .spell()
+                            .and_then(|s| s.alternative_costs.get(usize::from(i)))
+                            .is_some_and(|a| a.evoke),
+                        _ => false,
+                    };
                     if let Some(new) =
                         self.move_object_with(item.object, ZoneId::Battlefield, true, |g, new| {
                             if let Some(o) = g.objects.get_mut(new) {
@@ -2766,6 +2783,9 @@ impl Game {
                             // "If you cast it" (a copy of a spell wasn't cast, CR 707.10).
                             if g.pool.tracks_cast() && !g.copies.contains(&item.object) {
                                 g.cast_permanents.push(new);
+                                if evoked {
+                                    g.evoked.push(new);
+                                }
                             }
                             if g.pool.tracks_entered_x() && x > 0 {
                                 g.entered_x.push((new, x));

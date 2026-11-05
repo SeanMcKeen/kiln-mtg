@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Endurance: as it enters, up to one target player puts their graveyard on the bottom of their library"
+cr: ["603.2", "401.4"]
+verifies: [Endurance]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Endurance]
+  - graveyard: [Lightning Bolt, Grizzly Bears]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Endurance
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Island, Lightning Bolt, Grizzly Bears], P1.battlefield: [Forest, Forest, Forest, Endurance] }
+  library_top: { P2: [Island] }

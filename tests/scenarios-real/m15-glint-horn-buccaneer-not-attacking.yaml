@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Glint-Horn Buccaneer: its draw ability works only while it's attacking"
+cr: ["602.5b"]
+verifies: [Glint-Horn Buccaneer]
+players:
+  - battlefield: [Glint-Horn Buccaneer, Mountain, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Glint-Horn Buccaneer ability 3"] } }

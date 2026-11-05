@@ -259,6 +259,9 @@ pub enum CastCost {
     LifeInsteadOfMana,
     /// The flashback cost, from its owner's graveyard (CR 702.34a).
     Flashback,
+    /// The harmonize cost from its owner's graveyard, tapping this creature
+    /// to reduce it (CR 702.180a-b).
+    Harmonize { tap: Option<ObjectId> },
 }
 
 /// How one hybrid or Phyrexian mana symbol is paid (CR 107.4e–f).

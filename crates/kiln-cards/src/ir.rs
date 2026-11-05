@@ -131,6 +131,10 @@ pub enum Keyword {
     /// "Flashback [cost]" (CR 702.34a): cast from your graveyard for this
     /// cost rather than its mana cost; then it's exiled when it leaves the stack.
     Flashback(Vec<CostPart>),
+    /// "Harmonize [cost]" (CR 702.180a): cast from your graveyard for this
+    /// cost, tapping up to one untapped creature you control to reduce it by
+    /// that creature's power in generic mana; then exiled as it leaves the stack.
+    Harmonize(Vec<CostPart>),
     /// "[This] can't be blocked": not a keyword ability, but an evasion
     /// restriction tracked like one (CR 509.1b).
     CantBeBlocked,
@@ -175,6 +179,10 @@ pub struct AltCost {
     /// this effect replaces its text ("target" becomes "each").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect: Option<Effect>,
+    /// Evoke (CR 702.74a): a permanent cast this way is "evoked"; its
+    /// "if its evoke cost was paid" trigger checks [`Condition::Evoked`].
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub evoke: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -912,6 +920,12 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         permanent: bool,
     },
+    /// "[player] puts all the cards from their [zone] on the bottom of their
+    /// library in a random order" (Endurance).
+    PutZoneOnBottom {
+        who: PlayerRef,
+        zone: ZoneName,
+    },
     /// "Exile [objects] until this leaves the battlefield" (CR 610.3): they
     /// return under their owners' control once it has left; nothing is
     /// exiled if it already has (CR 610.3c).
@@ -1597,6 +1611,8 @@ pub enum Condition {
     ThisTapped,
     /// "Activate only during combat" (the combat phase, CR 506.1).
     InCombat,
+    /// "if this creature is attacking" (declared as an attacker, CR 508.1).
+    ThisAttacking,
     /// left ≥ right.
     AtLeast(Quantity, Quantity),
     /// "if you haven't added mana with this ability this turn" (Carpet of Flowers).
@@ -1607,6 +1623,8 @@ pub enum Condition {
     Bargained,
     /// "If the gift was promised" (CR 702.174k).
     GiftPromised,
+    /// "if its evoke cost was paid" (CR 702.74a).
+    Evoked,
     /// "if you cast it": this permanent entered as a resolving spell its
     /// controller cast (The One Ring; CR 601.2, 608.3).
     WasCast,

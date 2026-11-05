@@ -468,6 +468,10 @@ impl Game {
                 CastCost::Dash => "Pay the dash cost".into(),
                 CastCost::Escape => "Pay the escape cost".into(),
                 CastCost::Flashback => "Pay the flashback cost".into(),
+                CastCost::Harmonize { tap: None } => "Pay the harmonize cost".into(),
+                CastCost::Harmonize { tap: Some(c) } => {
+                    format!("Pay the harmonize cost, tapping {}", name(c))
+                }
                 CastCost::LifeInsteadOfMana => "Pay life equal to its mana value".into(),
             },
             DecisionKind::ChooseSymbolPay {

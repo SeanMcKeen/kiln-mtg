@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Nature's Rhythm: harmonize from the graveyard, tapping a creature to cut the cost by its power; then exiled"
+cr: ["702.180a", "702.180b", "107.3a"]
+verifies: ["Nature's Rhythm"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Grizzly Bears]
+    graveyard: ["Nature's Rhythm"]
+    library: [Ethersworn Canonist, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nature's Rhythm"
+  - check: { decision: { player: P1, kind: choose_cost, options_include: ["Pay the harmonize cost", "Pay the harmonize cost, tapping Grizzly Bears"] } }
+  - choose: "Pay the harmonize cost, tapping Grizzly Bears"
+  - choose: Choose 2
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+  - choose: Find Ethersworn Canonist
+expect:
+  zones: { exile: ["Nature's Rhythm"], P1.battlefield: [Forest, Forest, Forest, Forest, Grizzly Bears, Ethersworn Canonist] }
+  tapped: { Grizzly Bears: true }

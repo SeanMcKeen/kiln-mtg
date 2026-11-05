@@ -73,7 +73,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::HexproofFrom(_)) => {}
             // CR 702.109: an alternative cost for a permanent card.
             Ability::Keyword(kiln_cards::ir::Keyword::Dash(c)) => cast_cost(c)?,
-            Ability::Keyword(kiln_cards::ir::Keyword::Flashback(c)) => cast_cost(c)?,
+            Ability::Keyword(
+                kiln_cards::ir::Keyword::Flashback(c) | kiln_cards::ir::Keyword::Harmonize(c),
+            ) => cast_cost(c)?,
             // CR 702.51a: creatures join the spell's mana sources.
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Convoke | kiln_cards::ir::Keyword::Improvise,
@@ -160,8 +162,18 @@ pub(crate) fn check(def: &CardDef) -> Check {
             }
         }
     }
+    // A permanent card's "spell" ability only carries how it's cast
+    // (alternative and additional costs, e.g. evoke): it has no effect
+    // (CR 608.3).
+    let casting_only = def.abilities.iter().all(|a| match a {
+        Ability::Spell(s) => {
+            s.effect == kiln_cards::ir::Effect::Seq(Vec::new()) && s.targets.is_empty()
+        }
+        _ => true,
+    });
     match (instant_or_sorcery, spells) {
         (true, 1) | (false, 0) => Ok(()),
+        (false, 1) if casting_only => Ok(()),
         (true, _) => Err("an instant or sorcery needs exactly one spell ability".into()),
         (false, _) => Err("only instants and sorceries have spell abilities".into()),
     }
@@ -424,6 +436,15 @@ fn effect(e: &Effect) -> Check {
         // Only triggered abilities of emblems function yet (CR 114.4); the
         // emblem's definition checks the ability itself.
         Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
+        Effect::PutZoneOnBottom { who, zone } => {
+            if !matches!(
+                zone,
+                kiln_cards::ir::ZoneName::Graveyard | kiln_cards::ir::ZoneName::Hand
+            ) {
+                return Err("putting cards on the bottom from that zone".into());
+            }
+            player(who)
+        }
         Effect::CreateEmblem(a) => match &**a {
             kiln_cards::ir::Ability::Triggered(_) => Ok(()),
             _ => Err("emblems with abilities other than triggered ones".into()),
@@ -770,9 +791,11 @@ fn condition(c: &Condition) -> Check {
         | Condition::TriggeringPlayersTurn
         | Condition::ThisTapped
         | Condition::InCombat
+        | Condition::ThisAttacking
         | Condition::UnusedThisTurn
         | Condition::Kicked
         | Condition::WasCast
+        | Condition::Evoked
         | Condition::TargetMatches { .. }
         | Condition::RememberedMatches { .. } => Ok(()),
     }
