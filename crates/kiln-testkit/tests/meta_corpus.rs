@@ -1,7 +1,7 @@
 //! The tournament meta corpus (`tests/fixtures/meta/<snapshot>/`, M15): real
 //! cEDH decklists from EDHTop16. Needs the card DB; skipped without it.
 //!
-//! Every list must stay legal. Each snapshot's `ready.txt` is a ratchet: the
+//! Every list must stay legal. Each snapshot's `ready.list` is a ratchet: the
 //! decks it names must stay fully verified (`experiment_ready`), and a deck
 //! that becomes fully verified must be added to it, so progress is recorded
 //! and can't silently regress.
@@ -28,15 +28,15 @@ fn decklists(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
         .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
         .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "txt") && !p.ends_with("ready.txt"))
+        .filter(|p| p.extension().is_some_and(|x| x == "txt") && !p.ends_with("ready.list"))
         .collect();
     files.sort();
     files
 }
 
-/// Deck file names listed in `ready.txt` (`#` starts a comment).
+/// Deck file names listed in `ready.list` (`#` starts a comment).
 fn ready(dir: &Path) -> BTreeSet<String> {
-    let path = dir.join("ready.txt");
+    let path = dir.join("ready.list");
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     text.lines()
         .map(|l| l.split('#').next().unwrap_or("").trim())
@@ -72,7 +72,7 @@ fn meta_corpus_lists_are_legal_and_ready_decks_stay_verified() {
             .collect();
         for r in listed.difference(&names) {
             problems.push(format!(
-                "{}/ready.txt names {r}, which isn't in the folder",
+                "{}/ready.list names {r}, which isn't in the folder",
                 dir.display()
             ));
         }
@@ -100,11 +100,11 @@ fn meta_corpus_lists_are_legal_and_ready_decks_stay_verified() {
             let is_ready = report.coverage.experiment_ready;
             match (listed.contains(file), is_ready) {
                 (true, false) => problems.push(format!(
-                    "{file} is in ready.txt but has {} parsed and {} unsupported cards",
+                    "{file} is in ready.list but has {} parsed and {} unsupported cards",
                     report.coverage.parsed, report.coverage.unsupported
                 )),
                 (false, true) => problems.push(format!(
-                    "{file} is now fully verified: add it to {}/ready.txt",
+                    "{file} is now fully verified: add it to {}/ready.list",
                     dir.display()
                 )),
                 _ => {}

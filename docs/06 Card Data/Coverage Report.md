@@ -21,17 +21,16 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | EDHREC top 500 | 495 | 262 | 36 | 197 | 52.9% | 60.2% |
 | EDHREC top 1000 | 992 | 339 | 69 | 584 | 34.2% | 41.1% |
 | EDHREC top 5000 | 4989 | 460 | 276 | 4253 | 9.2% | 14.8% |
-| Decklist corpus: distinct cards (31 lists) | 945 | 307 | 43 | 595 | 32.5% | 37.0% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 307 | 43 | 595 | 32.5% | 37.0% |
 | Decklist corpus: appearances | 2941 | 1996 | 51 | 894 | 67.9% | 69.6% |
 
 ## Decklist corpus: decks
 
-2 of 31 decks fully verified. Closest to fully verified first; counts are non-basic card copies.
+1 of 30 decks fully verified. Closest to fully verified first; counts are non-basic card copies.
 
 | Deck | Cards | Verified | Parsed | Unsupported | Verified % | Not verified yet |
 |---|---|---|---|---|---|---|
 | 04-rograkh-silas.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| ready.txt | 0 | 0 | 0 | 0 | — |  |
 | 18-kefka.txt | 100 | 93 | 0 | 7 | 93.0% | Cavern of Souls, Commandeer, Essence Flux, Kefka, Court Mage // Kefka, Ruler of Ruin, Lim-Dûl's Vault, Samut, Tyrant of Naktamun, Tezzeret, Cruel Captain |
 | 06-thrasios-tymna.txt | 100 | 85 | 0 | 15 | 85.0% | Biomancer's Familiar, Commandeer, Devoted Druid, Endurance, Flash Photography, Hazel's Brewmaster, Mockingbird, Nature's Rhythm, +7 more |
 | 19-tivit.txt | 100 | 85 | 0 | 15 | 85.0% | Abstergo Entertainment, Blind Obedience, Imposter Mech, Lim-Dûl's Vault, Mockingbird, Sink into Stupor // Soporific Springs, Spider-Woman, Stunning Savior, Teferi, Time Raveler, +7 more |
