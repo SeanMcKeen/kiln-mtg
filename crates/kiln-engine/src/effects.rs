@@ -275,6 +275,8 @@ pub(crate) enum AfterPick {
     Sacrifice,
     /// All picks are tapped (a cost, CR 701.26a).
     Tap,
+    /// Tap the picks; "done" only once their total power is `need` (crew).
+    TapPower { need: i64 },
     /// All picks are untapped (CR 701.26b; Snap).
     Untap,
     /// All picks are exiled together, optionally remembered.
@@ -298,6 +300,8 @@ pub(crate) enum AfterPick {
         remember: Option<String>,
         /// Each pick removes the candidates sharing its name (Gifts Ungiven).
         different_names: bool,
+        /// The found cards stay where they are (remembered).
+        hold: bool,
         /// A player chooses this many found cards for this destination;
         /// the rest go `to` (Intuition).
         split: Option<(PlayerId, u32, Destination)>,
@@ -1618,6 +1622,7 @@ impl Game {
                 different_names,
                 split,
                 library: whose,
+                hold,
             } => {
                 let Some(p) = self.player_ref(&t.ctx, who) else {
                     return Flow::Continue;
@@ -1689,6 +1694,7 @@ impl Game {
                         reveal: *reveal,
                         remember: remember.clone(),
                         different_names: *different_names,
+                        hold: *hold,
                         split,
                     },
                 }));
@@ -2092,15 +2098,26 @@ impl Game {
                     );
                 }
             }
-            Effect::EnterAsCopy { of, .. } => {
+            Effect::EnterAsCopy {
+                of, max_mana_value, ..
+            } => {
                 // CR 707.9, 614.12a: choose as it would enter ("you may").
                 let this = t.ctx.source;
                 let you = t.ctx.controller;
+                let cap = max_mana_value
+                    .as_ref()
+                    .map(|q| u32::try_from(self.quantity(&t.ctx, q)).unwrap_or(0));
                 let candidates: Vec<ObjectId> = self
                     .battlefield
                     .iter()
                     .copied()
                     .filter(|id| *id != this && self.matches_filter(*id, of, you, Some(this)))
+                    .filter(|id| {
+                        cap.is_none_or(|n| {
+                            self.chars(*id)
+                                .is_some_and(|c| self.def(c.def_id()).mana_value() <= n)
+                        })
+                    })
                     .collect();
                 t.frames.push(Frame::Pick(Pick {
                     who: you,
@@ -2627,6 +2644,7 @@ impl Game {
                     n / 2 + n % 2
                 }
                 QuantityExpr::HalfRoundedDown(q) => self.quantity(ctx, q) / 2,
+                QuantityExpr::Sum(v) => v.iter().map(|q| self.quantity(ctx, q)).sum(),
                 QuantityExpr::CardTypesAmong(set) => {
                     let mut types: Vec<kiln_types::CardType> = Vec::new();
                     for id in self.set_now(ctx, set) {
@@ -3323,6 +3341,7 @@ impl Game {
                 .iter()
                 .any(|i| i.is_spell() && i.object == ctx.source);
         self.begin_leaving(ids);
+        let mut sacrificed: SmallVec<[ObjectId; 2]> = SmallVec::new();
         for &id in ids {
             let Some(o) = self.obj(id).copied() else {
                 continue;
@@ -3335,9 +3354,16 @@ impl Game {
                     .push((ctx.source, "sacrificed".to_owned(), k));
             }
             self.log(Event::Sacrificed { object: id });
-            self.fx_move(ctx, id, ZoneId::Graveyard(o.owner), true);
+            if let Some(new) = self.fx_move(ctx, id, ZoneId::Graveyard(o.owner), true) {
+                sacrificed.push(new);
+            }
         }
         self.end_leaving();
+        // "the sacrificed artifact" later in the effect (Transmute Artifact).
+        if !sacrificed.is_empty() && !for_spell {
+            ctx.remembered.retain(|(k, _)| k != "sacrificed");
+            ctx.remembered.push(("sacrificed".to_owned(), sacrificed));
+        }
     }
 
     /// CR 701.6a: a countered spell goes to its owner's graveyard.
@@ -3751,6 +3777,19 @@ impl Game {
             }
         }
         cv.not_legendary |= except.not_legendary;
+        if except.only_types {
+            cv.only_types = true;
+            cv.types = except
+                .types
+                .iter()
+                .filter_map(|w| {
+                    kiln_types::CardType::ALL
+                        .iter()
+                        .find(|t| t.word().eq_ignore_ascii_case(w))
+                        .copied()
+                })
+                .collect();
+        }
         Some(cv)
     }
 
@@ -4150,6 +4189,16 @@ impl Game {
 
     fn pick_step(&mut self, t: &mut EffectTask, mut p: Pick) -> Flow {
         p.candidates.retain(|id| self.obj(*id).is_some());
+        // Crew: stopping is allowed once the total power is enough.
+        if let AfterPick::TapPower { need } = p.then {
+            let total: i64 = p
+                .picked
+                .iter()
+                .map(|id| i64::from(self.power(*id).max(0)))
+                .sum();
+            p.max = u32::try_from(p.candidates.len()).unwrap_or(u32::MAX);
+            p.min = u32::from(total < need);
+        }
         let left = u32::try_from(p.candidates.len()).unwrap_or(u32::MAX);
         p.max = p.max.min(left);
         p.min = p.min.min(p.max);
@@ -4270,7 +4319,7 @@ impl Game {
                 }
             }
             AfterPick::Sacrifice => self.sacrifice_all(&mut t.ctx, &picked),
-            AfterPick::Tap => {
+            AfterPick::Tap | AfterPick::TapPower { .. } => {
                 for id in picked {
                     self.tap(id);
                 }
@@ -4338,6 +4387,7 @@ impl Game {
                 reveal,
                 remember,
                 split,
+                hold,
                 ..
             } => {
                 let who = searcher;
@@ -4394,7 +4444,9 @@ impl Game {
                     )));
                     return;
                 }
-                if to == Destination::TopOfLibrary {
+                if hold {
+                    // Later parts of the effect move them.
+                } else if to == Destination::TopOfLibrary {
                     // CR 701.24b: search, shuffle, then put the found cards on top.
                     for &id in &picked {
                         self.player_mut(who).library.retain(|x| *x != id);
@@ -4500,6 +4552,16 @@ impl Game {
     /// pool and untapped sources; mana is paid first, CR 601.2g–h).
     /// Untapped permanents `who` controls matching `f` that can be tapped for a
     /// cost; not the source if the cost also taps it.
+    /// Other untapped creatures `who` controls (crew, CR 702.122a); not a
+    /// {T} cost, so summoning sickness doesn't matter (CR 302.6).
+    fn crew_candidates(&self, ctx: &EffectCtx, who: PlayerId) -> Vec<ObjectId> {
+        let f = ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        };
+        self.untapped_for_cost(ctx, who, &f, Some(ctx.source))
+    }
+
     fn untapped_for_cost(
         &self,
         ctx: &EffectCtx,
@@ -4613,6 +4675,13 @@ impl Game {
             }
             CostPart::TapUntapped { what, count } => {
                 self.untapped_for_cost(ctx, who, what, except).len() >= *count as usize
+            }
+            CostPart::TapPower(n) => {
+                self.crew_candidates(ctx, who)
+                    .iter()
+                    .map(|id| i64::from(self.power(*id).max(0)))
+                    .sum::<i64>()
+                    >= i64::from(*n)
             }
         })
     }
@@ -4756,6 +4825,20 @@ impl Game {
                     count,
                     AfterPick::Tap,
                 )));
+                Flow::Continue
+            }
+            CostPart::TapPower(n) => {
+                let candidates = self.crew_candidates(&t.ctx, who);
+                let max = u32::try_from(candidates.len()).unwrap_or(u32::MAX);
+                t.frames.push(Frame::Pick(Pick {
+                    who,
+                    purpose: CardPurpose::Tap,
+                    candidates,
+                    picked: Vec::new(),
+                    max,
+                    min: 1,
+                    then: AfterPick::TapPower { need: i64::from(n) },
+                }));
                 Flow::Continue
             }
             CostPart::ExileFromHand(f) => {

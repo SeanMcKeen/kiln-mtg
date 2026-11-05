@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flashback given flashback, alone in the graveyard, can't be cast: it can't target itself"
+cr: ["115.5", "601.2c", "702.34a"]
+verifies: [Flashback]
+players:
+  - battlefield: [Island, Island, Mountain]
+    hand: [Snapcaster Mage]
+    graveyard: [Flashback]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Snapcaster Mage
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: Target Flashback
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Flashback] } }

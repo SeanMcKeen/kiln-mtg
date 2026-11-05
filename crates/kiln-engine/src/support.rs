@@ -359,6 +359,10 @@ fn effect(e: &Effect) -> Check {
         Effect::WinGame(who) => player(who),
         Effect::CopyCard { what, .. } => set(what),
         // Only as the instead-effect of "if this would enter" (checked there).
+        Effect::EnterAsCopy {
+            max_mana_value: Some(q),
+            ..
+        } if quantity(q).is_err() => quantity(q),
         Effect::EnterAsCopy { except, .. } | Effect::CreateTokenCopy { except, .. } => {
             for w in &except.types {
                 if !CardType::ALL
@@ -716,6 +720,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::HalfRoundedUp(q)
             | QuantityExpr::HalfRoundedDown(q) => quantity(q),
             QuantityExpr::CardTypesAmong(s) => set(s),
+            QuantityExpr::Sum(v) => v.iter().try_for_each(quantity),
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::X

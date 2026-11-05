@@ -553,6 +553,10 @@ pub struct CopyExcept {
     /// "except it isn't legendary".
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub not_legendary: bool,
+    /// "and it loses all other card types": its card types are exactly
+    /// `types` (CR 205.1a), and it keeps only subtypes of those types.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub only_types: bool,
     /// "it enters with an additional [counter] on it if it's a [type]"
     /// (Spark Double). Not a copiable value (CR 707.9).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -821,6 +825,11 @@ pub enum Effect {
         /// "cards with different names" (Gifts Ungiven).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         different_names: bool,
+        /// The found cards stay in the library, remembered, for later parts
+        /// of the effect to move ("If that card's mana value is ...",
+        /// Transmute Artifact); `to` is unused.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        hold: bool,
         /// "[player] chooses N of them. Put the chosen cards [there] and the
         /// rest [`to`]" (Intuition, Gifts Ungiven).
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1034,6 +1043,10 @@ pub enum Effect {
     EnterAsCopy {
         of: ObjectFilter,
         except: CopyExcept,
+        /// "with mana value less than or equal to [amount]", worked out as
+        /// it enters (Mockingbird: the mana spent to cast it).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_mana_value: Option<Quantity>,
     },
     /// "Create a token that's a copy of [object], except ..." (CR 707.9, 111.10).
     CreateTokenCopy {
@@ -1554,6 +1567,8 @@ pub enum QuantityExpr {
     },
     /// The negation of a quantity ("-X/-X").
     Neg(Box<Quantity>),
+    /// The sum of quantities ("X is the difference": a sum with a `neg`).
+    Sum(Vec<Quantity>),
     /// The number of opponents still in the game (bond lands: "two or more
     /// opponents"; CR 102.2).
     Opponents,
@@ -1646,6 +1661,9 @@ pub enum CostPart {
         #[serde(default = "one")]
         count: u32,
     },
+    /// "Tap any number of other untapped creatures you control with total
+    /// power N or greater" (crew, CR 702.122a).
+    TapPower(u32),
     /// Exile N other cards from your graveyard (escape).
     ExileFromGraveyard {
         count: u32,

@@ -518,7 +518,7 @@ impl Game {
     /// no legal targets, only an overload cost remains (it has no targets,
     /// CR 702.96b).
     fn cost_options(&self, def: &CardDef, ctx: &EffectCtx, p: PlayerId) -> Vec<CastCost> {
-        let targets_ok = self.spell_targets_ok(def, p);
+        let targets_ok = self.spell_targets_ok(def, p, Some(ctx.source));
         let alts = def.spell().map_or(0, |s| s.alternative_costs.len());
         // From a graveyard (before casting, or as it is cast): the mana cost
         // only with a permission; escape if granted.
@@ -659,12 +659,14 @@ impl Game {
             || (def.is(CardType::Sorcery) && self.player_has_rule(p, R::CastSorceriesAsThoughFlash))
     }
 
-    /// Whether every target slot of a non-modal spell has a legal target.
-    fn spell_targets_ok(&self, def: &CardDef, p: PlayerId) -> bool {
+    /// Whether every target slot of a non-modal spell (card `this`) has a
+    /// legal target. Once cast it's on the stack, so it can't be its own
+    /// target (CR 115.5).
+    fn spell_targets_ok(&self, def: &CardDef, p: PlayerId, this: Option<ObjectId>) -> bool {
         def.spell().is_none_or(|spell| {
             matches!(spell.effect, Effect::Modal { .. })
-                || self.gift_branch_ok(def, p, false)
-                || (self.has_gift(def) && self.gift_branch_ok(def, p, true))
+                || self.gift_branch_ok(def, p, false, this)
+                || (self.has_gift(def) && self.gift_branch_ok(def, p, true, this))
         })
     }
 
@@ -675,7 +677,13 @@ impl Game {
 
     /// Whether every target slot required with the gift promised (or not)
     /// has a legal target, and a promise has an opponent to go to.
-    fn gift_branch_ok(&self, def: &CardDef, p: PlayerId, promised: bool) -> bool {
+    fn gift_branch_ok(
+        &self,
+        def: &CardDef,
+        p: PlayerId,
+        promised: bool,
+        this: Option<ObjectId>,
+    ) -> bool {
         let opponents = self.players.iter().any(|q| q.in_game() && q.id != p);
         def.spell().is_none_or(|spell| {
             (!promised || opponents)
@@ -683,7 +691,7 @@ impl Game {
                     .targets
                     .iter()
                     .filter(|t| slot_applies(t, promised))
-                    .all(|t| self.slot_ok(t, p, None, def))
+                    .all(|t| self.slot_ok(t, p, this, def))
         })
     }
 
@@ -1089,8 +1097,8 @@ impl Game {
                 if item.ability.is_some() || !self.has_gift(def) {
                     return self.advance(t, CastStage::X);
                 }
-                let without = self.gift_branch_ok(def, t.caster, false);
-                let with = self.gift_branch_ok(def, t.caster, true);
+                let without = self.gift_branch_ok(def, t.caster, false, Some(t.spell));
+                let with = self.gift_branch_ok(def, t.caster, true, Some(t.spell));
                 match (without, with) {
                     (true, false) | (false, false) => self.advance(t, CastStage::X),
                     (false, true) => self.promise_gift(t),
@@ -1874,7 +1882,7 @@ impl Game {
                         "an Aura needs something to enchant, and nothing can be",
                     ));
                 }
-                if !self.spell_targets_ok(def, p) {
+                if !self.spell_targets_ok(def, p, Some(id)) {
                     out.push(explain("601.2c", "it has no legal target"));
                 }
                 let ctx = cast_ctx(def_id, def, None, id, p);

@@ -262,7 +262,8 @@ impl Game {
                     self.players
                         .iter()
                         .flat_map(|p| p.graveyard.iter().copied())
-                        .filter(|id| self.matches_filter(*id, f, you, None))
+                        // CR 115.5: a card being cast can't target itself.
+                        .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, None))
                         .map(Target::Object),
                 ),
             TargetKind::Object(f) => out.extend(

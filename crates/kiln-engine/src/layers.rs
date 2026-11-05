@@ -62,7 +62,34 @@ pub(crate) struct CopyValues {
     /// Abilities granted by copy exceptions (CR 707.9a).
     pub abilities: SmallVec<[AbilityRef; 2]>,
     pub not_legendary: bool,
+    /// Its card types are exactly `types` (CR 205.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub only_types: bool,
 }
+
+/// Artifact types (CR 205.3g): the subtypes an object that is only an
+/// artifact keeps (CR 205.1a).
+const ARTIFACT_TYPES: [&str; 19] = [
+    "Attraction",
+    "Blood",
+    "Bobblehead",
+    "Clue",
+    "Contraption",
+    "Equipment",
+    "Food",
+    "Fortification",
+    "Gold",
+    "Incubator",
+    "Infinity",
+    "Junk",
+    "Lander",
+    "Map",
+    "Powerstone",
+    "Spacecraft",
+    "Stone",
+    "Treasure",
+    "Vehicle",
+];
 
 /// How long an effect lasts (CR 611.2a–b).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -493,6 +520,14 @@ impl Game {
         let def = self.def(cv.def);
         c.def = cv.def;
         c.type_line = self.printed_type_line(cv.def);
+        if cv.only_types {
+            // CR 205.1a: subtypes of the lost card types go too.
+            let tl = Arc::make_mut(&mut c.type_line);
+            tl.card_types.clear();
+            let artifact = cv.types.contains(&CardType::Artifact);
+            tl.subtypes
+                .retain(|s| artifact && ARTIFACT_TYPES.contains(&s.0.as_str()));
+        }
         for t in &cv.types {
             if !c.type_line.card_types.contains(t) {
                 Arc::make_mut(&mut c.type_line).card_types.push(*t);
@@ -544,6 +579,7 @@ impl Game {
                 subtypes: SmallVec::new(),
                 abilities: SmallVec::new(),
                 not_legendary: false,
+                only_types: false,
             },
         })
     }

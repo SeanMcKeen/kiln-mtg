@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mockingbird: copies a creature with mana value up to the mana spent to cast it; a Bird with flying"
+cr: ["707.9a", "707.9b", "601.2h"]
+verifies: [Mockingbird]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Mockingbird]
+  - battlefield: [Grizzly Bears, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mockingbird
+  - choose: Choose 2
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_card, options_exclude: ["Copy Seedborn Muse (P2)"] } }
+  - choose: "Copy Grizzly Bears (P2)"
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Grizzly Bears] }
+  pt: { Grizzly Bears: [2, 2] }

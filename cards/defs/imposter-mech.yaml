@@ -1,0 +1,23 @@
+card: Imposter Mech
+faces:
+  - abilities:
+      # "You may have this Vehicle enter as a copy of a creature an opponent
+      # controls, except it's a Vehicle artifact with crew 3 and it loses all
+      # other card types" (CR 707.9, 205.1a).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            enter_as_copy:
+              of: { types: [creature], controller: opponent }
+              except:
+                types: [artifact]
+                subtypes: [Vehicle]
+                only_types: true
+                abilities:
+                  - activated:
+                      cost: [{ tap_power: 3 }]
+                      effect: { become: { what: { one: this }, add_types: [artifact, creature] } }
+      # Crew 3 (CR 702.122a).
+      - activated:
+          cost: [{ tap_power: 3 }]
+          effect: { become: { what: { one: this }, add_types: [artifact, creature] } }
