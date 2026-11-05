@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Permission Denied: counter a noncreature spell; opponents can't cast noncreature spells this turn"
+cr: ["701.6a", "613.10"]
+verifies: [Permission Denied]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - battlefield: [Plains, Island]
+    hand: [Permission Denied]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Permission Denied }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: "Pay with Plains, Island" }
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+expect:
+  life: { P2: 20 }

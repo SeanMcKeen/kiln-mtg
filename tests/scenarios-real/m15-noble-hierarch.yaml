@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Noble Hierarch: exalted gives a creature attacking alone +1/+1"
+cr: ["702.83a", "506.5"]
+verifies: [Noble Hierarch]
+players:
+  - battlefield: [Noble Hierarch, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Noble Hierarch doesn't attack
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

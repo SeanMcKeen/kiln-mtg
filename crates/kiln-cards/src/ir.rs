@@ -337,6 +337,8 @@ pub enum Trigger {
         whose: PlayerRel,
     },
     Attacks(ObjectFilter),
+    /// "Whenever [a creature] attacks alone" (exalted, CR 702.83a, 506.5).
+    AttacksAlone(ObjectFilter),
     /// "Whenever [object] becomes tapped" (CR 110.5; City of Brass).
     BecomesTapped(ObjectFilter),
     /// "Whenever [player] searches their library" (CR 701.23; Archivist of Oghma).
@@ -511,6 +513,9 @@ pub enum RuleMod {
     /// "Each opponent can cast spells only any time they could cast a
     /// sorcery" (Teferi, Time Raveler; CR 307.1).
     OpponentsSorceryTiming,
+    /// "Creature cards you own that aren't on the battlefield have flash"
+    /// (Teferi, Mage of Zhalfir; CR 702.8a).
+    OwnCreatureCardsHaveFlash,
     /// "Each player who has cast a nonartifact spell this turn can't cast
     /// additional nonartifact spells" (Ethersworn Canonist).
     OneNonartifactSpellEachTurn,
@@ -825,6 +830,10 @@ pub enum Effect {
         /// "cards with different names" (Gifts Ungiven).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         different_names: bool,
+        /// "with mana value equal to [amount]": a minimum to go with
+        /// `max_mana_value` (Neoform).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        min_mana_value: Option<Quantity>,
         /// The found cards stay in the library, remembered, for later parts
         /// of the effect to move ("If that card's mana value is ...",
         /// Transmute Artifact); `to` is unused.
@@ -1664,6 +1673,11 @@ pub enum CostPart {
     /// "Tap any number of other untapped creatures you control with total
     /// power N or greater" (crew, CR 702.122a).
     TapPower(u32),
+    /// "Put [N] [counter] counters on this" (Devoted Druid; CR 118.3).
+    PutCounters {
+        counter: CounterKind,
+        amount: u32,
+    },
     /// Exile N other cards from your graveyard (escape).
     ExileFromGraveyard {
         count: u32,

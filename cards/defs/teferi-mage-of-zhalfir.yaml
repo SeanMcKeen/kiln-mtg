@@ -1,0 +1,6 @@
+card: "Teferi, Mage of Zhalfir"
+faces:
+  - abilities:
+      - keyword: flash
+      - static: { effect: { rule: own_creature_cards_have_flash } }
+      - static: { effect: { rule: opponents_sorcery_timing } }

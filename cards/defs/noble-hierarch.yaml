@@ -1,0 +1,8 @@
+card: Noble Hierarch
+faces:
+  - abilities:
+      # Exalted (CR 702.83a).
+      - triggered:
+          trigger: { attacks_alone: { types: [creature], controller: you } }
+          effect: { pump: { what: { one: triggering }, power: 1, toughness: 1 } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { one_of: ["{G}", "{W}", "{U}"] } } } }

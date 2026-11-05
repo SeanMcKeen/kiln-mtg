@@ -885,6 +885,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         split: None,
         library: None,
         hold: false,
+        min_mana_value: None,
     })
 }
 

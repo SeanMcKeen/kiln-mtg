@@ -178,6 +178,10 @@ pub enum Event {
         object: ObjectId,
         defending: PlayerId,
     },
+    /// It was the only creature declared as an attacker (CR 506.5).
+    AttackedAlone {
+        object: ObjectId,
+    },
     BlockerDeclared {
         blocker: ObjectId,
         attacker: ObjectId,
@@ -285,6 +289,7 @@ impl Event {
             Event::LifeGained { .. } | Event::LifeLost { .. } => "119.3",
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::AttackerDeclared { .. } => "508.1",
+            Event::AttackedAlone { .. } => "506.5",
             Event::BlockerDeclared { .. } => "509.1",
             Event::Destroyed { .. } => "701.8a",
             Event::Revealed { .. } => "701.20a",

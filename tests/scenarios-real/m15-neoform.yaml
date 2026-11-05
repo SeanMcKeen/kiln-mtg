@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Neoform: sacrifice a creature, find a creature with mana value one more; it gets a +1/+1 counter"
+cr: ["601.2b", "701.23a", "400.7j"]
+verifies: [Neoform]
+players:
+  - battlefield: [Forest, Island, Ornithopter]
+    hand: [Neoform]
+    library: [Grizzly Bears, Esper Sentinel, Seedborn Muse]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Neoform
+  - choose: Pay with Forest, Island
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_card, options_exclude: [Find Grizzly Bears, Find Seedborn Muse] } }
+  - choose: Find Esper Sentinel
+expect:
+  zones: { P1.battlefield: [Forest, Island, Esper Sentinel], P1.graveyard: [Ornithopter, Neoform] }
+  counters: { Esper Sentinel: { "+1/+1": 1 } }

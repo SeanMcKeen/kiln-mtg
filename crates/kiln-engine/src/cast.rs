@@ -613,7 +613,7 @@ impl Game {
         }
         // CR 117.1a, 702.8a: instants and flash any time the player has
         // priority; everything else at sorcery timing.
-        if !self.cast_any_time(p, def) && !sorcery_timing {
+        if !self.cast_any_time(p, def, id) && !sorcery_timing {
             return false;
         }
         if let Some(spell) = def.spell()
@@ -634,8 +634,22 @@ impl Game {
     /// Whether `p` may cast `def` any time they have priority: an instant,
     /// flash (CR 702.8a), or an effect letting them cast it as though it had
     /// flash (CR 601.3b).
-    pub(crate) fn cast_any_time(&self, p: PlayerId, def: &CardDef) -> bool {
+    pub(crate) fn cast_any_time(&self, p: PlayerId, def: &CardDef, card: ObjectId) -> bool {
         use kiln_cards::ir::PlayerRuleKind as R;
+        // Teferi, Mage of Zhalfir: creature cards its controller owns have
+        // flash (it's being cast, so it isn't on the battlefield).
+        let owner = self.obj(card).map(|o| o.owner);
+        let own_flash = def.is(CardType::Creature)
+            && self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                Some(*c) == owner
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::OwnCreatureCardsHaveFlash
+                        )
+                    )
+            });
         // Teferi, Time Raveler: an opponent of its controller casts spells
         // only at sorcery timing.
         if self.pool.has_rule_statics()
@@ -651,7 +665,8 @@ impl Game {
         {
             return false;
         }
-        def.is(CardType::Instant)
+        own_flash
+            || def.is(CardType::Instant)
             || def.keywords.has(Keywords::FLASH)
             || self.player_has_rule(p, R::CastAsThoughFlash)
             || (!def.is(CardType::Creature)
@@ -1862,7 +1877,7 @@ impl Game {
                     let by = source.map_or_else(String::new, |s| format!("{}: ", name(s)));
                     out.push(explain("101.2", format!("{by}{what}")));
                 }
-                if !self.cast_any_time(p, def) && !sorcery_timing {
+                if !self.cast_any_time(p, def, id) && !sorcery_timing {
                     timing(&mut out, "117.1a", "a noninstant spell can be cast");
                 }
                 if let Some(spell) = def.spell()

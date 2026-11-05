@@ -151,6 +151,11 @@ impl Game {
                 blockers: SmallVec::new(),
             });
         }
+        // CR 506.5: the only creature declared as an attacker attacks alone.
+        if let [only] = attackers.as_slice() {
+            let object = only.object;
+            self.log(Event::AttackedAlone { object });
+        }
         if let Some(c) = &mut self.combat {
             c.attackers = attackers;
             c.declared_attackers = true;

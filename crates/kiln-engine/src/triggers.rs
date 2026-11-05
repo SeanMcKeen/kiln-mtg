@@ -554,6 +554,9 @@ impl Game {
                 };
                 ok.then(|| seen(Some(*object), None))
             }
+            (Trigger::AttacksAlone(f), Event::AttackedAlone { object }) => self
+                .matches_filter(*object, f, you, Some(source))
+                .then(|| seen(Some(*object), None)),
             (Trigger::Attacks(f), Event::AttackerDeclared { object, defending }) => {
                 let ok = if f.this {
                     *object == source

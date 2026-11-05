@@ -1,0 +1,22 @@
+card: Neoform
+faces:
+  - abilities:
+      - spell:
+          additional_costs:
+            - sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature] }, count: 1 } }
+          effect:
+            seq:
+              # "mana value equal to 1 plus the sacrificed creature's mana value" (CR 400.7j).
+              - search:
+                  who: you
+                  filter: { types: [creature] }
+                  count: 1
+                  to: battlefield
+                  reveal: false
+                  max_mana_value: { plus: [{ mana_value_of: { remembered: sacrificed } }, 1] }
+                  min_mana_value: { plus: [{ mana_value_of: { remembered: sacrificed } }, 1] }
+                  remember: neoformed
+              # "with an additional +1/+1 counter on it": put on as it arrives,
+              # before anything else happens.
+              - put_counters: { what: { one: { remembered: neoformed } }, counter: +1/+1, amount: 1 }
+              - shuffle: you

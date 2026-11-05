@@ -1623,6 +1623,7 @@ impl Game {
                 split,
                 library: whose,
                 hold,
+                min_mana_value,
             } => {
                 let Some(p) = self.player_ref(&t.ctx, who) else {
                     return Flow::Continue;
@@ -1655,7 +1656,11 @@ impl Game {
                 let searched = if top_four { 4 } else { library.len() };
                 // "with mana value X or less", worked out now.
                 let cap = max_mana_value.as_ref().map(|q| self.amount(&t.ctx, q));
-                let fits = |id: &ObjectId| cap.is_none_or(|c| self.mana_value_of(*id) <= c);
+                let floor = min_mana_value.as_ref().map(|q| self.amount(&t.ctx, q));
+                let fits = |id: &ObjectId| {
+                    let mv = self.mana_value_of(*id);
+                    cap.is_none_or(|c| mv <= c) && floor.is_none_or(|f| mv >= f)
+                };
                 let mut candidates: Vec<ObjectId> = library
                     .iter()
                     .rev()
@@ -4673,6 +4678,8 @@ impl Game {
             CostPart::RemoveCounters { counter, amount } => {
                 self.counters_on(ctx.source, *counter) >= *amount
             }
+            // CR 118.3: putting counters on itself can always be done.
+            CostPart::PutCounters { .. } => true,
             CostPart::TapUntapped { what, count } => {
                 self.untapped_for_cost(ctx, who, what, except).len() >= *count as usize
             }
@@ -4906,6 +4913,10 @@ impl Game {
             }
             CostPart::RemoveCounters { counter, amount } => {
                 self.remove_counters(t.ctx.source, counter, amount);
+                Flow::Continue
+            }
+            CostPart::PutCounters { counter, amount } => {
+                self.add_counters(t.ctx.source, counter, amount);
                 Flow::Continue
             }
             CostPart::Exile { what, remember } => {

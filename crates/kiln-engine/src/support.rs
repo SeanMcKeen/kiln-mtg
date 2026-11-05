@@ -654,6 +654,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Discards { .. }
         | T::BeginningOf { .. }
         | T::Attacks(_)
+        | T::AttacksAlone(_)
         | T::BecomesTapped(_)
         | T::Searches { .. }
         | T::PlaysLand { .. }
