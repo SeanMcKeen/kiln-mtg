@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Double-faced card: each face is judged as itself; with Thalia only Birgi (a creature) is affordable, so no face choice (regression)"
+cr: ["712.11", "601.2f"]
+verifies: ["Birgi, God of Storytelling // Harnfel, Horn of Bounty"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Birgi, God of Storytelling // Harnfel, Horn of Bounty"]
+  - battlefield: ["Thalia, Guardian of Thraben"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Birgi, God of Storytelling"
+  - check: { decision: { player: P1, kind: pay_mana } }
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, "Birgi, God of Storytelling"] }

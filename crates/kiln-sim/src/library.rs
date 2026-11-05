@@ -104,8 +104,7 @@ impl Library {
             def: None,
         };
         if let Some(f) = over {
-            let face = f.faces.first().cloned().unwrap_or_default();
-            return match CardDef::from_record_ir(rec, &face) {
+            return match CardDef::from_record_faces(rec, &f.faces) {
                 Ok(def) => done(
                     Provenance::Override {
                         file: format!("cards/defs/{}", f.card),

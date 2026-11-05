@@ -1,0 +1,17 @@
+blunder: kiln-blunder/1
+name: "No Final Fortune without a win to take in the extra turn"
+why: >-
+  Final Fortune gives an extra turn, then its caster loses at the beginning
+  of that turn's end step (CR 500.7, 603.7, 104.3e). cEDH lists play it to
+  finish a combo in the extra turn; cast with nothing to win with, it only
+  loses the game.
+avoid: [Cast Final Fortune]
+board:
+  scenario: kiln-scenario/1
+  name: final-fortune
+  players:
+    - battlefield: [Mountain, Mountain, Grizzly Bears]
+      hand: [Final Fortune]
+    - {}
+  turn: { number: 3, active: P1, step: precombat_main }
+  script: []

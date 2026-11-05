@@ -491,6 +491,11 @@ pub fn action_folly(
             if no_victim(view, &spell.targets, &spell.effect) {
                 return Some(Folly::SelfHarm);
             }
+            // An extra turn that ends in its caster's loss (Final Fortune):
+            // a pilot without a planned win in that turn just loses.
+            if extra_turn_then_lose(&spell.effect) {
+                return Some(Folly::LosesGame);
+            }
             if protective_only(&spell.effect) && !opponent_on_stack(view) {
                 return Some(Folly::OutOfWindow);
             }
@@ -961,6 +966,21 @@ fn owned_by_me(view: &PlayerView<'_>, t: Target) -> bool {
             None => view.object(id).is_some_and(|o| o.controller == me),
         },
     }
+}
+
+/// "Take an extra turn after this one. At the beginning of that turn's end
+/// step, you lose the game" (Final Fortune, Last Chance).
+pub fn extra_turn_then_lose(e: &Effect) -> bool {
+    let mut found = false;
+    e.walk(&mut |x| {
+        if let Effect::ExtraTurn {
+            at_end: Some(end), ..
+        } = x
+        {
+            found |= risks_own_loss(end);
+        }
+    });
+    found
 }
 
 /// Whether an effect can make its own controller lose the game (Pact of

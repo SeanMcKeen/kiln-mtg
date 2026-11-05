@@ -316,6 +316,7 @@ fn effect(e: &Effect) -> Check {
             spend_only_on,
             uncounterable,
             to,
+            ..
         } => {
             if let Some(p) = to {
                 player(p)?;

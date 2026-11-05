@@ -334,6 +334,7 @@ impl GameBuilder {
             extra_turns: Vec::new(),
             bargained: Vec::new(),
             gifts: Vec::new(),
+            kept_mana: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),

@@ -717,6 +717,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             spend_only_on: None,
             uncounterable: false,
             to: None,
+            keep_until_end_of_turn: false,
         });
     }
     if c.lit("shuffle your library") || c.word("shuffle") {

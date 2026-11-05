@@ -773,6 +773,10 @@ pub enum Effect {
         /// Wild Growth: the player who tapped the land).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<PlayerRef>,
+        /// "Until end of turn, you don't lose this mana as steps and phases
+        /// end" (Birgi; CR 500.5).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        keep_until_end_of_turn: bool,
     },
     /// CR 701.23. A search for "a card" (an empty filter) must find one if
     /// possible (701.23d); a filter states a quality, so finding nothing is

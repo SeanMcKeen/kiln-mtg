@@ -359,6 +359,20 @@ pub struct CardDef {
     /// they'll enchant (CR 303.4a, 702.5a).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enchant: Option<ir::TargetSpec>,
+    /// A modal double-faced card's back face (CR 712.2), set by the pool.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub back: Option<DefId>,
+    /// On a back face: the front face, what the card is outside the stack
+    /// and battlefield (CR 712.8a, 712.14).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub front: Option<DefId>,
+    /// The card's full name when it has two faces ("A // B"); the pool
+    /// finds the front face by it too.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub card_name: Option<String>,
+    /// Before pooling: the back face's definition.
+    #[serde(skip)]
+    pub back_face: Option<Box<CardDef>>,
 }
 
 /// Bitmask of the target slots an effect refers to.
@@ -537,6 +551,10 @@ impl CardDef {
             token: false,
             hidden_from,
             enchant,
+            back: None,
+            front: None,
+            card_name: None,
+            back_face: None,
         };
         crate::support::check(&def).map_err(|reason| Unsupported {
             name: def.name.clone(),
@@ -880,6 +898,7 @@ pub fn tap_for(t: ManaType) -> Ability {
             spend_only_on: None,
             uncounterable: false,
             to: None,
+            keep_until_end_of_turn: false,
         },
         timing: ir::Timing::Any,
         once_per_turn: false,
@@ -898,6 +917,52 @@ pub struct Unsupported {
 }
 
 impl Characteristics {
+    /// Face `i` of a two-faced record (CR 712.2): its own name, cost, types
+    /// and stats; the card's color identity covers both faces (CR 903.4).
+    pub fn from_face(rec: &CardRecord, i: usize) -> Result<Characteristics, Unsupported> {
+        let unsupported = |reason: &str| Unsupported {
+            name: rec.name.clone(),
+            reason: reason.to_owned(),
+        };
+        let f = rec
+            .faces
+            .get(i)
+            .ok_or_else(|| unsupported("no such face"))?;
+        if !f.type_line.other.is_empty() {
+            return Err(unsupported("non-standard type line"));
+        }
+        if f.mana_cost
+            .as_ref()
+            .is_some_and(|c| !c.symbols().iter().all(payable_symbol))
+        {
+            return Err(unsupported("mana cost with snow or non-tournament symbols"));
+        }
+        let stat = |s: &Option<PrintedStat>| match s {
+            Some(PrintedStat::Fixed(n)) => Ok(Some(*n)),
+            None => Ok(None),
+            Some(other) => Err(unsupported(&format!("printed stat {other}"))),
+        };
+        let power = stat(&f.power)?;
+        let toughness = stat(&f.toughness)?;
+        if f.type_line.has_type(CardType::Creature) && (power.is_none() || toughness.is_none()) {
+            return Err(unsupported("creature without fixed power/toughness"));
+        }
+        Ok(Characteristics {
+            name: f.name.clone(),
+            oracle_id: Some(rec.oracle_id),
+            mana_cost: f.mana_cost.clone(),
+            type_line: f.type_line.clone(),
+            colors: f.colors,
+            power,
+            toughness,
+            color_identity: rec.color_identity,
+            loyalty: match &f.loyalty {
+                Some(PrintedStat::Fixed(n)) => Some(*n),
+                _ => None,
+            },
+        })
+    }
+
     /// The front face's characteristics from an ingested record.
     pub fn from_record(rec: &CardRecord) -> Result<Characteristics, Unsupported> {
         let unsupported = |reason: &str| Unsupported {
@@ -983,6 +1048,32 @@ impl CardDef {
     /// Builds a definition from an ingested record and IR for its front face.
     pub fn from_record_ir(rec: &CardRecord, face: &FaceIr) -> Result<CardDef, Unsupported> {
         CardDef::new(Characteristics::from_record(rec)?, face.abilities.clone())
+    }
+
+    /// Builds a definition from a record and IR for each of its faces: a
+    /// modal double-faced card gets both faces (CR 712.2); other layouts with
+    /// several faces aren't supported yet.
+    pub fn from_record_faces(rec: &CardRecord, faces: &[FaceIr]) -> Result<CardDef, Unsupported> {
+        if rec.faces.len() == 1 {
+            return CardDef::from_record_ir(rec, faces.first().unwrap_or(&FaceIr::default()));
+        }
+        if rec.layout != kiln_data::Layout::ModalDfc || rec.faces.len() != 2 || faces.len() != 2 {
+            return Err(Unsupported {
+                name: rec.name.clone(),
+                reason: "multi-face layouts".into(),
+            });
+        }
+        let mut front = CardDef::new(
+            Characteristics::from_face(rec, 0)?,
+            faces[0].abilities.clone(),
+        )?;
+        let back = CardDef::new(
+            Characteristics::from_face(rec, 1)?,
+            faces[1].abilities.clone(),
+        )?;
+        front.card_name = Some(rec.name.clone());
+        front.back_face = Some(Box::new(back));
+        Ok(front)
     }
 }
 
@@ -1331,6 +1422,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         spend_only_on: None,
                         uncounterable: false,
                         to: None,
+                        keep_until_end_of_turn: false,
                     },
                 ),
                 // CR 111.10b
@@ -1422,6 +1514,9 @@ impl CardPool {
             .filter(|s| !self.tokens.contains_key(&token_key(s)))
             .map(|s| Ok((token_key(s), token_def(s)?)))
             .collect::<Result<_, Unsupported>>()?;
+        let mut def = def;
+        let back_face = def.back_face.take();
+        let alias = def.card_name.clone();
         let granted = granted_land_types(&def.abilities);
         let grants: Vec<(String, CardDef)> = granted_abilities(&def.abilities)
             .iter()
@@ -1430,6 +1525,15 @@ impl CardPool {
             .map(|(k, a)| Ok((k, granted_def(a)?)))
             .collect::<Result<_, Unsupported>>()?;
         let id = self.push(def);
+        // CR 712.2: the back face is its own definition, linked both ways.
+        if let Some(mut back) = back_face.map(|b| *b) {
+            back.front = Some(id);
+            let bid = self.push(back);
+            self.defs[id.0 as usize].back = Some(bid);
+        }
+        if let Some(full) = alias {
+            self.by_name.entry(full).or_insert(id);
+        }
         for (key, d) in grants {
             if !self.granted.contains_key(&key) {
                 // Tokens a granted ability creates (Urza's Saga's Construct).

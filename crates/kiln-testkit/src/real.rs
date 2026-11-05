@@ -106,8 +106,7 @@ fn add_real_cards(mut pool: CardPool, db: &CardDb, defs: &[CardFile]) -> (CardPo
     }
     for f in defs {
         let built = record(&f.card).and_then(|r| {
-            let face = f.faces.first().ok_or("no faces")?;
-            let def = CardDef::from_record_ir(r, face).map_err(|e| e.reason)?;
+            let def = CardDef::from_record_faces(r, &f.faces).map_err(|e| e.reason)?;
             pool.try_add(def).map_err(|e| e.reason)
         });
         if let Err(reason) = built {

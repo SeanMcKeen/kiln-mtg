@@ -3704,6 +3704,31 @@ impl Game {
     /// the permanent as "tapped for mana" (Kinnan, CR 605.1b).
     fn mana_added(&mut self, ctx: &EffectCtx, who: PlayerId, bag: &ManaBag) {
         self.add_mana_bag(who, bag, ctx.source);
+        // Birgi: this mana stays in the pool as steps end this turn.
+        let mut keep = false;
+        if let Some(e) = root(&self.pool, ctx.ability) {
+            e.walk(&mut |x| {
+                keep |= matches!(
+                    x,
+                    Effect::AddMana {
+                        keep_until_end_of_turn: true,
+                        ..
+                    }
+                );
+            });
+        }
+        if keep {
+            let i = match self.kept_mana.iter().position(|(q, _)| *q == who) {
+                Some(i) => i,
+                None => {
+                    self.kept_mana.push((who, [0; 6]));
+                    self.kept_mana.len() - 1
+                }
+            };
+            for (k, n) in self.kept_mana[i].1.iter_mut().zip(bag.iter()) {
+                *k = k.saturating_add(u32::from(*n));
+            }
+        }
         // "if you haven't added mana with this ability this turn": now it has.
         if bag.iter().any(|n| *n > 0)
             && matches!(

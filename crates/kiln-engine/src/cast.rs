@@ -596,6 +596,17 @@ impl Game {
         let Some(def_id) = self.obj(id).map(|o| o.def) else {
             return false;
         };
+        self.can_cast_face(p, id, def_id, sorcery_timing)
+    }
+
+    /// [`Game::can_cast`] as face `def_id` of the card (CR 712.11).
+    pub(crate) fn can_cast_face(
+        &self,
+        p: PlayerId,
+        id: ObjectId,
+        def_id: DefId,
+        sorcery_timing: bool,
+    ) -> bool {
         let def = self.def(def_id);
         if !self.cast_allowed(p, id) {
             return false;

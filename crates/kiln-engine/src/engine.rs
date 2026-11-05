@@ -139,6 +139,12 @@ pub(crate) enum Task {
     EndStep,
     Resolve,
     Cast(crate::cast::CastTask),
+    /// CR 712.11, 305.1: which face of a double-faced card is cast or played.
+    ChooseFace {
+        player: PlayerId,
+        card: ObjectId,
+        land: bool,
+    },
     ManualPay(crate::cast::ManualPayTask),
     DeclareAttackers(crate::combat::AttackTask),
     DeclareBlockers(crate::combat::BlockTask),
@@ -288,6 +294,9 @@ pub struct Game {
     pub(crate) bargained: Vec<ObjectId>,
     /// Spells whose gift was promised, and to whom (CR 702.174k).
     pub(crate) gifts: Vec<(ObjectId, PlayerId)>,
+    /// Mana each player doesn't lose as steps end this turn (Birgi): at most
+    /// this much of each type stays in the pool (CR 500.5).
+    pub(crate) kept_mana: Vec<(PlayerId, [u32; 6])>,
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
@@ -412,6 +421,7 @@ impl Game {
             extra_turns: Vec::new(),
             bargained: Vec::new(),
             gifts: Vec::new(),
+            kept_mana: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
@@ -791,6 +801,9 @@ impl Game {
         if !self.gifts.is_empty() {
             self.gifts.hash(&mut h);
         }
+        if !self.kept_mana.is_empty() {
+            self.kept_mana.hash(&mut h);
+        }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
         }
@@ -1045,8 +1058,15 @@ impl Game {
             && self.enters_tapped(old.def, controller, id);
         let timestamp = self.next_timestamp();
         self.bump_layers();
+        // CR 712.8a, 712.14: a double-faced card is its front face outside
+        // the stack and the battlefield.
+        let def = if matches!(to, ZoneId::Stack | ZoneId::Battlefield) {
+            old.def
+        } else {
+            self.def(old.def).front.unwrap_or(old.def)
+        };
         let new = self.objects.alloc(GameObject {
-            def: old.def,
+            def,
             owner: old.owner,
             controller,
             zone: to,
@@ -1440,6 +1460,8 @@ impl Game {
             Task::EndStep => self.end_step(),
             Task::Resolve => self.resolve_top(),
             Task::Cast(t) => self.cast_step(t),
+            // Waits for its decision; answered in `answer`.
+            Task::ChooseFace { .. } => {}
             Task::ManualPay(t) => self.manual_pay_step(t),
             Task::DeclareAttackers(t) => self.attack_step(t),
             Task::DeclareBlockers(t) => self.block_step(t),
@@ -1508,6 +1530,16 @@ impl Game {
                 self.priority_answer(decision.player, actions[option]);
             }
             (Task::Cast(t), kind) => self.cast_answer(t, kind, option),
+            (Task::ChooseFace { player, card, land }, DecisionKind::ChooseFace { faces, .. }) => {
+                if let Some(o) = self.objects.get_mut(card) {
+                    o.def = faces[option];
+                }
+                if land {
+                    self.play_land(player, card);
+                } else {
+                    self.begin_cast(player, card);
+                }
+            }
             (Task::ManualPay(t), DecisionKind::ManaStep { steps, .. }) => {
                 self.manual_pay_answer(t, steps[option]);
             }
@@ -1836,6 +1868,7 @@ impl Game {
         self.activated_this_turn.clear();
         self.triggered_this_turn.clear();
         self.mana_spent.clear();
+        self.kept_mana.clear();
         self.drew_in_draw_step = false;
         self.cast_this_turn.clear();
         self.drawn_this_turn.clear();
@@ -1973,7 +2006,21 @@ impl Game {
     /// CR 500.5: as a step ends, mana pools empty; then the next step begins.
     fn end_step(&mut self) {
         for p in &mut self.players {
-            p.pool.clear();
+            // Mana an effect keeps until end of turn stays, spent last.
+            let kept = self
+                .kept_mana
+                .iter_mut()
+                .find(|(q, _)| *q == p.id)
+                .map(|(_, k)| k);
+            match kept {
+                Some(k) => {
+                    for (i, n) in k.iter_mut().enumerate() {
+                        *n = (*n).min(p.pool.0[i]);
+                        p.pool.0[i] = *n;
+                    }
+                }
+                None => p.pool.clear(),
+            }
         }
         self.restricted.clear();
         let next = match self.turn.step {
@@ -2166,6 +2213,73 @@ impl Game {
             .flatten()
     }
 
+    /// CR 305.1: `p` plays land `id` (its face already chosen).
+    pub(crate) fn play_land(&mut self, p: PlayerId, id: ObjectId) {
+        self.player_mut(p).lands_played += 1;
+        // CR 614.1a, 614.12: an "as this enters" choice replaces the
+        // move (shock lands); the replacement's effect puts it there.
+        if self.replace_entering(id, p, &[]) {
+            self.log(Event::LandPlayed {
+                player: p,
+                object: id,
+            });
+        } else if let Some(new) = self.move_object(id, ZoneId::Battlefield, true) {
+            // The player who plays it controls it (it may be another's card).
+            self.set_controller(new, p);
+            self.log(Event::LandPlayed {
+                player: p,
+                object: new,
+            });
+        }
+    }
+
+    /// The faces of card `id` that are lands (front first; CR 712.12).
+    pub(crate) fn land_faces(&self, id: ObjectId) -> Vec<DefId> {
+        let Some(front) = self.obj(id).map(|o| o.def) else {
+            return Vec::new();
+        };
+        std::iter::once(front)
+            .chain(self.def(front).back)
+            .filter(|d| self.def(*d).is(CardType::Land))
+            .collect()
+    }
+
+    /// Whether some face of card `id` is a land.
+    pub(crate) fn has_land_face(&self, id: ObjectId) -> bool {
+        !self.land_faces(id).is_empty()
+    }
+
+    /// The faces of card `id` that `p` can cast now (front first; CR 712.11).
+    pub(crate) fn castable_faces(
+        &self,
+        p: PlayerId,
+        id: ObjectId,
+        sorcery_timing: bool,
+    ) -> Vec<DefId> {
+        let Some(front) = self.obj(id).map(|o| o.def) else {
+            return Vec::new();
+        };
+        let mut faces = Vec::new();
+        if !self.def(front).is(CardType::Land) && self.can_cast(p, id, sorcery_timing) {
+            faces.push(front);
+        }
+        // The back face is judged as that face throughout (cost increases,
+        // cast restrictions, layers): on a copy of the game where the card is it.
+        if let Some(back) = self.def(front).back
+            && !self.def(back).is(CardType::Land)
+        {
+            let mut g = self.clone();
+            if let Some(o) = g.objects.get_mut(id) {
+                o.def = back;
+            }
+            g.bump_layers();
+            if g.can_cast(p, id, sorcery_timing) {
+                faces.push(back);
+            }
+        }
+        faces
+    }
+
     /// Whether `p` may cast card `id` by an effect's permission, including
     /// "you may cast spells from your graveyard" (Yawgmoth's Will).
     pub(crate) fn cast_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
@@ -2253,12 +2367,14 @@ impl Game {
             let Some(def) = self.obj_def(id) else {
                 continue;
             };
-            if def.is(CardType::Land) {
-                // CR 305.1, 305.2: once per turn, main phase, empty stack.
-                if sorcery_timing && self.player(p).lands_played < 1 {
-                    actions.push(Action::PlayLand(id));
-                }
-            } else if self.can_cast(p, id, sorcery_timing) {
+            // CR 305.1, 305.2: once per turn, main phase, empty stack; a
+            // double-faced card may be played by a land face (CR 712.12).
+            if self.has_land_face(id) && sorcery_timing && self.player(p).lands_played < 1 {
+                actions.push(Action::PlayLand(id));
+            }
+            if !def.is(CardType::Land) && self.can_cast(p, id, sorcery_timing)
+                || (def.back.is_some() && !self.castable_faces(p, id, sorcery_timing).is_empty())
+            {
                 actions.push(Action::Cast(id));
             }
             // Abilities that work from the hand (CR 113.6b: channel, Spirit Guides).
@@ -2411,26 +2527,41 @@ impl Game {
                 // CR 116.2a: a special action; the player keeps priority (CR 117.3c).
                 self.turn.passes = 0;
                 self.tasks.push(Task::Priority { checked: false });
-                self.player_mut(p).lands_played += 1;
-                // CR 614.1a, 614.12: an "as this enters" choice replaces the
-                // move (shock lands); the replacement's effect puts it there.
-                if self.replace_entering(id, p, &[]) {
-                    self.log(Event::LandPlayed {
+                // A double-faced card: play a land face (CR 305.1, 712.12).
+                let faces = self.land_faces(id);
+                if faces.len() > 1 {
+                    self.tasks.push(Task::ChooseFace {
                         player: p,
-                        object: id,
+                        card: id,
+                        land: true,
                     });
-                } else if let Some(new) = self.move_object(id, ZoneId::Battlefield, true) {
-                    // The player who plays it controls it (it may be another's card).
-                    self.set_controller(new, p);
-                    self.log(Event::LandPlayed {
-                        player: p,
-                        object: new,
-                    });
+                    self.decide(p, DecisionKind::ChooseFace { card: id, faces }, "712.12");
+                    return;
                 }
+                if let (Some(&face), Some(o)) = (faces.first(), self.objects.get_mut(id)) {
+                    o.def = face;
+                }
+                self.play_land(p, id);
             }
             Action::Cast(id) => {
                 self.turn.passes = 0;
                 self.tasks.push(Task::Priority { checked: false });
+                // A double-faced card: the face to cast (CR 712.11).
+                let sorcery_timing =
+                    self.turn.active == p && self.turn.step.is_main() && self.stack.is_empty();
+                let faces = self.castable_faces(p, id, sorcery_timing);
+                if faces.len() > 1 {
+                    self.tasks.push(Task::ChooseFace {
+                        player: p,
+                        card: id,
+                        land: false,
+                    });
+                    self.decide(p, DecisionKind::ChooseFace { card: id, faces }, "712.11");
+                    return;
+                }
+                if let (Some(&face), Some(o)) = (faces.first(), self.objects.get_mut(id)) {
+                    o.def = face;
+                }
                 self.begin_cast(p, id);
             }
             Action::ActivateMana { source, ability } => {

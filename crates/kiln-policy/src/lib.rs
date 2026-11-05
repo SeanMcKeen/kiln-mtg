@@ -261,7 +261,8 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
         | DecisionKind::Discard { .. }
         | DecisionKind::ChooseMode { .. }
         | DecisionKind::ChooseName { .. }
-        | DecisionKind::ChoosePlayer { .. } => d.option_count() >= 2,
+        | DecisionKind::ChoosePlayer { .. }
+        | DecisionKind::ChooseFace { .. } => d.option_count() >= 2,
         DecisionKind::ChooseCard { purpose, .. } => {
             matches!(
                 purpose,

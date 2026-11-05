@@ -44,7 +44,8 @@ pub fn random_deck(pool: &CardPool, seed: u64, size: usize) -> Vec<DefId> {
     let pair = Colors::single(a).union(Colors::single(b));
     let mut creatures: Vec<DefId> = Vec::new();
     let mut lands: Vec<DefId> = Vec::new();
-    for (id, def) in pool.iter() {
+    // A back face isn't a card of its own (CR 712.2).
+    for (id, def) in pool.iter().filter(|(_, d)| d.front.is_none()) {
         if def.is(CardType::Land) {
             let produces: Colors = def
                 .mana_abilities

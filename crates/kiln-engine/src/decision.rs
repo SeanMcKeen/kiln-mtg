@@ -158,6 +158,9 @@ pub enum DecisionKind {
         min: i64,
         max: i64,
     },
+    /// Which face of a double-faced card to cast or play (CR 712.11-12):
+    /// option `i` is `faces[i]`.
+    ChooseFace { card: ObjectId, faces: Vec<DefId> },
     /// Choose a player (an opponent, for "an opponent gains control").
     ChoosePlayer {
         source: ObjectId,
@@ -362,6 +365,7 @@ impl PendingDecision {
             }
             DecisionKind::ChooseColor { colors, .. } => colors.len(),
             DecisionKind::ChoosePlayer { players, .. } => players.len(),
+            DecisionKind::ChooseFace { faces, .. } => faces.len(),
             DecisionKind::ChooseAttacked {
                 players,
                 planeswalkers,

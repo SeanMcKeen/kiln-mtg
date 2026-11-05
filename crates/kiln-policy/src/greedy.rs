@@ -1073,6 +1073,7 @@ impl Policy for GreedyPolicy {
             | DecisionKind::ChooseMana { .. }
             | DecisionKind::ChooseColor { .. }
             | DecisionKind::ChoosePlayer { .. }
+            | DecisionKind::ChooseFace { .. }
             | DecisionKind::ChooseAttacked { .. }
             | DecisionKind::Vote { .. }
             | DecisionKind::ChooseCost { .. }
