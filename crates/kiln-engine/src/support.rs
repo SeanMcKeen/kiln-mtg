@@ -282,7 +282,9 @@ fn effect(e: &Effect) -> Check {
         | Effect::Tap(what)
         | Effect::Untap(what)
         | Effect::TapOrUntap(what) => set(what),
-        Effect::RevealUntil { who, .. } | Effect::Shuffle(who) => player(who),
+        Effect::RevealUntil { who, .. }
+        | Effect::Shuffle(who)
+        | Effect::ShuffleBelowTop { who, .. } => player(who),
         Effect::Reveal(what) => set(what),
         Effect::Sacrifice { who, what } => {
             player(who)?;
@@ -407,7 +409,7 @@ fn effect(e: &Effect) -> Check {
         Effect::MayCastThisTurn(what)
         | Effect::MayPlay { what, .. }
         | Effect::GainFlashback(what) => set(what),
-        Effect::Repeat(x) => effect(x),
+        Effect::Repeat(x) | Effect::AnyNumberOfTimes(x) => effect(x),
         Effect::GainControl { what, .. } => set(what),
         Effect::ExchangeControl { a, b, otherwise } => {
             object(a)?;
@@ -744,7 +746,8 @@ fn condition(c: &Condition) -> Check {
         | Condition::InCombat
         | Condition::UnusedThisTurn
         | Condition::Kicked
-        | Condition::TargetMatches { .. } => Ok(()),
+        | Condition::TargetMatches { .. }
+        | Condition::RememberedMatches { .. } => Ok(()),
     }
 }
 

@@ -469,7 +469,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
         },
         Effect::ExchangeControl { otherwise, .. } => (i == 0).then_some(otherwise.as_deref()?),
         Effect::ExtraTurn { at_end, .. } => (i == 0).then_some(at_end.as_deref()?),
-        Effect::Repeat(x) => (i == 0).then_some(&**x),
+        Effect::Repeat(x) | Effect::AnyNumberOfTimes(x) => (i == 0).then_some(&**x),
         _ => None,
     }
 }
@@ -597,6 +597,14 @@ impl Game {
                 match (kind, e) {
                     (OptionalKind::May, _) => {
                         if yes {
+                            t.frames.push(Frame::Run(with(&node, 0)));
+                        }
+                    }
+                    // "As many times as you choose": the process, then the
+                    // node again (which asks only while it can be done).
+                    (OptionalKind::Repeat, Effect::AnyNumberOfTimes(_)) => {
+                        if yes {
+                            t.frames.push(Frame::Run(node.clone()));
                             t.frames.push(Frame::Run(with(&node, 0)));
                         }
                     }
@@ -1839,6 +1847,18 @@ impl Game {
                 for id in self.set_now(&t.ctx, what) {
                     if self.on_battlefield_now(id) {
                         self.gain_control(id, p, duration);
+                    } else if let Some(item) = self
+                        .stack
+                        .iter_mut()
+                        .find(|s| s.is_spell() && s.object == id)
+                    {
+                        // CR 110.2: control of a spell changes; a permanent
+                        // spell then enters under its new controller (CR 608.3a).
+                        item.controller = p;
+                        if let Some(o) = self.objects.get_mut(id) {
+                            o.controller = p;
+                        }
+                        self.bump_layers();
                     }
                 }
             }
@@ -1978,6 +1998,32 @@ impl Game {
                     node: path.clone(),
                 });
                 t.frames.push(Frame::Run(with(path, 0)));
+            }
+            Effect::AnyNumberOfTimes(body) => {
+                // Asked again after each time (see the `Repeat` answer).
+                let first = match &**body {
+                    Effect::Seq(v) => v.first().unwrap_or(body),
+                    other => other,
+                };
+                if self.can_do(&t.ctx, t.ctx.controller, first) {
+                    t.frames.push(Frame::Ask {
+                        who: t.ctx.controller,
+                        kind: OptionalKind::Repeat,
+                        node: path.clone(),
+                    });
+                }
+            }
+            Effect::ShuffleBelowTop { who, keep } => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    // The library's top is its last card.
+                    let lib = &mut self.player_mut(p).library;
+                    let top = lib.split_off(lib.len().saturating_sub(*keep as usize));
+                    let mut rest = std::mem::take(lib);
+                    self.rng.shuffle(&mut rest);
+                    rest.extend(top);
+                    self.player_mut(p).library = rest;
+                    self.log(Event::Shuffled { player: p });
+                }
             }
             Effect::MayCastThisTurn(what) => {
                 for id in self.set_now(&t.ctx, what) {
@@ -2542,6 +2588,12 @@ impl Game {
                     Target::Object(id) => self.matches_card(ctx, *id, filter),
                     Target::Player(_) | Target::StackAbility { .. } => false,
                 }),
+            Condition::RememberedMatches { name, filter } => ctx
+                .remembered
+                .iter()
+                .find(|(k, _)| k == name)
+                .and_then(|(_, ids)| ids.first())
+                .is_some_and(|id| self.matches_card(ctx, *id, filter)),
             Condition::UnusedThisTurn => !self
                 .activated_this_turn
                 .contains(&(ctx.source, ctx.ability.ability)),
@@ -4329,6 +4381,14 @@ impl Game {
                 .hand
                 .iter()
                 .any(|id| (f.this || *id != ctx.source) && self.matches_card(ctx, *id, f)),
+            CostPart::ExileCardsFromHand { what, count } => {
+                self.player(who)
+                    .hand
+                    .iter()
+                    .filter(|id| **id != ctx.source && self.matches_card(ctx, **id, what))
+                    .count()
+                    >= *count as usize
+            }
             CostPart::ExileFromGraveyard { count, other } => {
                 self.player(who)
                     .graveyard
@@ -4460,6 +4520,26 @@ impl Game {
                     CardPurpose::Exile,
                     candidates,
                     1,
+                    AfterPick::Exile {
+                        remember: None,
+                        face_down: false,
+                    },
+                )));
+                Flow::Continue
+            }
+            CostPart::ExileCardsFromHand { what, count } => {
+                let candidates: Vec<ObjectId> = self
+                    .player(who)
+                    .hand
+                    .iter()
+                    .copied()
+                    .filter(|id| *id != t.ctx.source && self.matches_card(&t.ctx, *id, &what))
+                    .collect();
+                t.frames.push(Frame::Pick(exact_pick(
+                    who,
+                    CardPurpose::Exile,
+                    candidates,
+                    count,
                     AfterPick::Exile {
                         remember: None,
                         face_down: false,

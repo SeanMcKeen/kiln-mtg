@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Essence Flux: a non-Spirit returns untapped with no counter"
+cr: ["400.7", "110.5b"]
+verifies: [Essence Flux]
+players:
+  - battlefield: [Island, { card: Grizzly Bears, tapped: true }]
+    hand: [Essence Flux]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Essence Flux
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Grizzly Bears] }
+  tapped: { Grizzly Bears: false }
+  counters: { Grizzly Bears: { "+1/+1": 0 } }

@@ -1,0 +1,18 @@
+card: "Lim-Dûl's Vault"
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              # Looking at the top five reveals nothing to the engine (no
+              # knowledge model); each time, they go to the bottom in any order
+              # and the next five are the ones looked at.
+              - any_number_of_times:
+                  seq:
+                    - pay: { who: you, cost: [{ pay_life: 1 }] }
+                    - look_at_top: { who: you, count: 5, rest: bottom_any_order }
+              # "Then shuffle and put the last cards you looked at on top in
+              # any order": the same outcome as ordering them, then shuffling
+              # the rest of the library.
+              - look_at_top: { who: you, count: 5, rest: top_any_order }
+              - shuffle_below_top: { who: you, keep: 5 }

@@ -1,0 +1,12 @@
+card: Commandeer
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { spell: { not_types: [creature] } } }]
+          effect:
+            seq:
+              - { gain_control: { what: { one: { target: 0 } } } }
+              # "You may choose new targets for it" (CR 115.7d).
+              - { change_targets: { target: 0 } }
+          alternative_costs:
+            - cost: [{ exile_cards_from_hand: { what: { color: U }, count: 2 } }]

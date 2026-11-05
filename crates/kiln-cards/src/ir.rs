@@ -974,6 +974,16 @@ pub enum Effect {
     },
     /// "[effect]. You may repeat this process any number of times" (Ad Nauseam).
     Repeat(Box<Effect>),
+    /// "As many times as you choose, you may [effect]" (Lim-Dûl's Vault):
+    /// asked before each time (none is allowed), and only while the
+    /// effect's first part can be done (a life payment, CR 119.4).
+    AnyNumberOfTimes(Box<Effect>),
+    /// Shuffle a library except its top `keep` cards ("shuffle and put the
+    /// last cards you looked at on top", Lim-Dûl's Vault; CR 701.24a).
+    ShuffleBelowTop {
+        who: PlayerRef,
+        keep: u32,
+    },
     /// "Untap up to N [permanents]" (Snap): chosen, not targeted, from every
     /// matching permanent (CR 701.26b).
     UntapUpTo {
@@ -1539,6 +1549,12 @@ pub enum Condition {
         target: u8,
         filter: ObjectFilter,
     },
+    /// "If it's a [filter]": an object remembered earlier in the effect
+    /// (Essence Flux: "If it's a Spirit").
+    RememberedMatches {
+        name: String,
+        filter: ObjectFilter,
+    },
     /// "If [the top card of who's library] is a [filter] card".
     TopOfLibraryMatches {
         who: PlayerRef,
@@ -1574,6 +1590,12 @@ pub enum CostPart {
     Discard(DiscardSpec),
     /// Exile a card from your hand matching the filter ("exile a blue card from your hand").
     ExileFromHand(ObjectFilter),
+    /// Exile N other cards from your hand matching the filter ("exile two
+    /// blue cards from your hand", Commandeer).
+    ExileCardsFromHand {
+        what: ObjectFilter,
+        count: u32,
+    },
     /// Tap N untapped [objects] you control ("Tap an untapped creature you
     /// control", Springleaf Drum). Summoning sickness doesn't apply: they
     /// aren't paying their own {T} (CR 302.6).
@@ -1692,7 +1714,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
         }
         Effect::ExchangeControl { otherwise, .. } => otherwise.as_deref().into_iter().collect(),
         Effect::ExtraTurn { at_end, .. } => at_end.as_deref().into_iter().collect(),
-        Effect::Repeat(x) => vec![x],
+        Effect::Repeat(x) | Effect::AnyNumberOfTimes(x) => vec![x],
         _ => Vec::new(),
     }
 }
