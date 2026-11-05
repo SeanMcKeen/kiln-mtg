@@ -227,6 +227,12 @@ pub struct Game {
     /// Mana spent to cast each spell on the stack (CR 601.2h), recorded only
     /// when the pool asks for it ([`CardPool::tracks_mana_spent`]).
     pub(crate) mana_spent: Vec<(ObjectId, u32)>,
+    /// Permanents that entered as resolving spells ("if you cast it"),
+    /// recorded only when the pool asks ([`CardPool::tracks_cast`]).
+    pub(crate) cast_permanents: Vec<ObjectId>,
+    /// The X each permanent was cast with, for its "when this enters"
+    /// abilities (CR 107.3m); recorded only when the pool asks.
+    pub(crate) entered_x: Vec<(ObjectId, u32)>,
     /// Counters on objects (CR 122), sorted by object and kind.
     pub(crate) counters: Vec<(ObjectId, ir::CounterKind, u32)>,
     /// Triggered abilities waiting to be put on the stack (CR 603.3).
@@ -398,6 +404,8 @@ impl Game {
             activated_this_turn: Vec::new(),
             triggered_this_turn: Vec::new(),
             mana_spent: Vec::new(),
+            cast_permanents: Vec::new(),
+            entered_x: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -730,6 +738,12 @@ impl Game {
         }
         if !self.triggered_this_turn.is_empty() {
             self.triggered_this_turn.hash(&mut h);
+        }
+        if !self.cast_permanents.is_empty() {
+            self.cast_permanents.hash(&mut h);
+        }
+        if !self.entered_x.is_empty() {
+            self.entered_x.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);
@@ -1091,6 +1105,12 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.cast_permanents.is_empty() {
+            self.cast_permanents.retain(|x| *x != id);
+        }
+        if !self.entered_x.is_empty() {
+            self.entered_x.retain(|(x, _)| *x != id);
         }
         if !self.bargained.is_empty() {
             self.bargained.retain(|x| *x != id);
@@ -2735,6 +2755,13 @@ impl Game {
                         self.move_object_with(item.object, ZoneId::Battlefield, true, |g, new| {
                             if let Some(o) = g.objects.get_mut(new) {
                                 o.controller = controller;
+                            }
+                            // "If you cast it" (a copy of a spell wasn't cast, CR 707.10).
+                            if g.pool.tracks_cast() && !g.copies.contains(&item.object) {
+                                g.cast_permanents.push(new);
+                            }
+                            if g.pool.tracks_entered_x() && x > 0 {
+                                g.entered_x.push((new, x));
                             }
                             g.bump_layers();
                             if let Some((kind, amount)) = &with_counters {

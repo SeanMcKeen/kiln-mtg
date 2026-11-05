@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wan Shi Tong: whenever an opponent searches their library, a +1/+1 counter and a card"
+cr: ["701.23a", "603.2"]
+verifies: ["Wan Shi Tong, Librarian"]
+players:
+  - battlefield: ["Wan Shi Tong, Librarian"]
+    library: [Forest, Forest]
+  - battlefield: [Forest]
+    hand: [Worldly Tutor]
+    library: [Grizzly Bears, Mountain]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Worldly Tutor }
+  - { player: P2, choose: Pay with Forest }
+  - pass_all
+  - { player: P2, choose: Find Grizzly Bears }
+  - pass_all
+expect:
+  counters: { "Wan Shi Tong, Librarian": { "+1/+1": 1 } }
+  zones: { P1.hand: [Forest] }

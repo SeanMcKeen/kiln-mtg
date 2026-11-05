@@ -306,6 +306,8 @@ impl GameBuilder {
             activated_this_turn: Vec::new(),
             triggered_this_turn: Vec::new(),
             mana_spent: Vec::new(),
+            cast_permanents: Vec::new(),
+            entered_x: Vec::new(),
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),

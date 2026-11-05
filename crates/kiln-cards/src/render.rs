@@ -263,6 +263,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         TargetKind::Object(f) => format!("target {}", filter_phrase(f, false)),
         TargetKind::Ability => "target activated or triggered ability".to_owned(),
         TargetKind::SpellOrAbility(_) => "target spell or ability".to_owned(),
+        TargetKind::SpellOrPermanent(f) => format!("target spell or {}", filter_phrase(f, false)),
         TargetKind::Spell(f) => {
             let adj = filter_phrase(f, false);
             let adj = adj

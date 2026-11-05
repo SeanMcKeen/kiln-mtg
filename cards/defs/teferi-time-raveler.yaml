@@ -1,0 +1,15 @@
+card: "Teferi, Time Raveler"
+faces:
+  - abilities:
+      - static: { effect: { rule: opponents_sorcery_timing } }
+      # "Until your next turn" is a player rule's default duration.
+      - activated:
+          cost: [{ loyalty: 1 }]
+          effect: { player_rule: { who: you, rule: cast_sorceries_as_though_flash } }
+      - activated:
+          cost: [{ loyalty: -3 }]
+          targets: [{ what: { object: { types: [artifact, creature, enchantment] } }, up_to: 1 }]
+          effect:
+            seq:
+              - move: { what: { one: { target: 0 } }, to: hand }
+              - draw: { who: you, amount: 1 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Soporific Springs: played as the land face, pay 3 life or it enters tapped"
+cr: ["712.12", "614.12"]
+verifies: ["Sink into Stupor // Soporific Springs"]
+players:
+  - hand: ["Sink into Stupor"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Sink into Stupor"
+  - choose: "Yes"
+expect:
+  life: { P1: 17 }
+  tapped: { Soporific Springs: false }

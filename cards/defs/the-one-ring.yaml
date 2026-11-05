@@ -1,0 +1,18 @@
+card: The One Ring
+faces:
+  - abilities:
+      - keyword: indestructible
+      # "if you cast it": an intervening "if" (CR 603.4).
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: was_cast
+          effect: { player_rule: { who: you, rule: protection_from_everything } }
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: you } }
+          effect: { lose_life: { who: you, amount: { counters_on: { what: this, counter: burden } } } }
+      - activated:
+          cost: [tap]
+          effect:
+            seq:
+              - put_counters: { what: { one: this }, counter: burden, amount: 1 }
+              - draw: { who: you, amount: { counters_on: { what: this, counter: burden } } }

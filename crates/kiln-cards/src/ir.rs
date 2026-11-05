@@ -506,6 +506,9 @@ pub enum RuleMod {
     /// "Instant and sorcery spells you control have split second" (Samut,
     /// Tyrant of Naktamun; CR 702.61a).
     InstantsSorceriesSplitSecond,
+    /// "Each opponent can cast spells only any time they could cast a
+    /// sorcery" (Teferi, Time Raveler; CR 307.1).
+    OpponentsSorceryTiming,
     /// "Each player who has cast a nonartifact spell this turn can't cast
     /// additional nonartifact spells" (Ethersworn Canonist).
     OneNonartifactSpellEachTurn,
@@ -621,6 +624,9 @@ pub enum PlayerRuleKind {
     /// "You may cast noncreature spells as though they had flash" (Valley
     /// Floodcaller; CR 601.3b).
     CastNoncreatureAsThoughFlash,
+    /// "You may cast sorcery spells as though they had flash" (Teferi, Time
+    /// Raveler; CR 601.3b).
+    CastSorceriesAsThoughFlash,
 }
 
 /// A base power or toughness set by a static ability (CR 613.4b).
@@ -1222,6 +1228,9 @@ pub enum CounterKind {
     /// Sagas (CR 714.3).
     #[serde(rename = "lore")]
     Lore,
+    /// The One Ring.
+    #[serde(rename = "burden")]
+    Burden,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1375,6 +1384,9 @@ pub enum TargetKind {
     Ability,
     /// A spell matching the filter, or an ability on the stack (Deflecting Swat).
     SpellOrAbility(ObjectFilter),
+    /// "target spell or [filter] permanent": the filter applies to both
+    /// (Sink into Stupor: "spell or nonland permanent an opponent controls").
+    SpellOrPermanent(ObjectFilter),
 }
 
 /// Object characteristics a filter can test. All present fields must match.
@@ -1511,6 +1523,8 @@ pub enum QuantityExpr {
     MostSpellsCastByAnOpponent,
     /// Half of an amount, rounded up (Peer into the Abyss).
     HalfRoundedUp(Box<Quantity>),
+    /// "half X, rounded down" (Wan Shi Tong).
+    HalfRoundedDown(Box<Quantity>),
     /// A player's life total.
     LifeOf(PlayerRef),
     /// The number of cards in a player's hand (Jeska's Will).
@@ -1560,6 +1574,9 @@ pub enum Condition {
     Bargained,
     /// "If the gift was promised" (CR 702.174k).
     GiftPromised,
+    /// "if you cast it": this permanent entered as a resolving spell its
+    /// controller cast (The One Ring; CR 601.2, 608.3).
+    WasCast,
     /// "if it's [filter]": the object in a target slot (Pyroblast: "if it's blue").
     TargetMatches {
         target: u8,

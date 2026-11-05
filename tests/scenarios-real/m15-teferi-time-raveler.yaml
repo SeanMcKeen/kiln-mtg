@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Teferi, Time Raveler: opponents cast spells only at sorcery timing; -3 bounces and draws"
+cr: ["307.1", "606.3"]
+verifies: ["Teferi, Time Raveler"]
+players:
+  - battlefield: [{ card: "Teferi, Time Raveler", counters: { loyalty: 4 } }]
+    library: [Forest, Forest]
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority } }
+  - choose: "Activate Teferi, Time Raveler ability 3"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+  - pass_all
+expect:
+  zones: { P2.hand: [Lightning Bolt, Grizzly Bears], P1.hand: [Forest] }
+  counters: { "Teferi, Time Raveler": { loyalty: 1 } }

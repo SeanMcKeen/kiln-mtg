@@ -709,9 +709,10 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::CardsInHand(p)
             | QuantityExpr::CardTypesInGraveyard(p)
             | QuantityExpr::CountOf { controller: p, .. } => player(p),
-            QuantityExpr::Plus(q, _) | QuantityExpr::Neg(q) | QuantityExpr::HalfRoundedUp(q) => {
-                quantity(q)
-            }
+            QuantityExpr::Plus(q, _)
+            | QuantityExpr::Neg(q)
+            | QuantityExpr::HalfRoundedUp(q)
+            | QuantityExpr::HalfRoundedDown(q) => quantity(q),
             QuantityExpr::CardTypesAmong(s) => set(s),
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
@@ -763,9 +764,20 @@ fn condition(c: &Condition) -> Check {
         | Condition::InCombat
         | Condition::UnusedThisTurn
         | Condition::Kicked
+        | Condition::WasCast
         | Condition::TargetMatches { .. }
         | Condition::RememberedMatches { .. } => Ok(()),
     }
+}
+
+/// A mana string whose symbols are plain, hybrid or Phyrexian (no X, snow
+/// or non-tournament symbols).
+fn payable_symbols(s: &str) -> bool {
+    s.parse::<kiln_types::ManaCost>().is_ok_and(|c| {
+        c.symbols().iter().all(|x| {
+            crate::card::payable_symbol(x) && !matches!(x, kiln_types::ManaSymbol::Variable(_))
+        })
+    })
 }
 
 fn discard(d: &DiscardSpec) -> Check {
@@ -777,6 +789,8 @@ fn discard(d: &DiscardSpec) -> Check {
 
 fn cost(parts: &[CostPart]) -> Check {
     parts.iter().try_for_each(|p| match p {
+        // Hybrid and Phyrexian symbols are chosen as the cost is paid.
+        CostPart::Mana(s) if !simple_mana(s) && payable_symbols(s) => Ok(()),
         CostPart::Mana(s) | CostPart::ManaRepeated { mana: s, .. } if !simple_mana(s) => Err(
             format!("mana cost {s} needs hybrid/Phyrexian/X payment (M3 B3)"),
         ),

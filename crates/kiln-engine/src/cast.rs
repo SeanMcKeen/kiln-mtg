@@ -636,11 +636,27 @@ impl Game {
     /// flash (CR 601.3b).
     pub(crate) fn cast_any_time(&self, p: PlayerId, def: &CardDef) -> bool {
         use kiln_cards::ir::PlayerRuleKind as R;
+        // Teferi, Time Raveler: an opponent of its controller casts spells
+        // only at sorcery timing.
+        if self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c != p
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::OpponentsSorceryTiming
+                        )
+                    )
+            })
+        {
+            return false;
+        }
         def.is(CardType::Instant)
             || def.keywords.has(Keywords::FLASH)
             || self.player_has_rule(p, R::CastAsThoughFlash)
             || (!def.is(CardType::Creature)
                 && self.player_has_rule(p, R::CastNoncreatureAsThoughFlash))
+            || (def.is(CardType::Sorcery) && self.player_has_rule(p, R::CastSorceriesAsThoughFlash))
     }
 
     /// Whether every target slot of a non-modal spell has a legal target.

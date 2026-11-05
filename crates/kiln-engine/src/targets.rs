@@ -272,6 +272,27 @@ impl Game {
                     .filter(|id| Some(*id) != this && self.is_spell_matching(*id, f, you))
                     .map(Target::Object),
             ),
+            TargetKind::SpellOrPermanent(f) => {
+                out.extend(
+                    self.stack
+                        .iter()
+                        .rev()
+                        .filter(|s| s.is_spell())
+                        .map(|s| s.object)
+                        .filter(|id| Some(*id) != this && self.is_spell_matching(*id, f, you))
+                        .map(Target::Object),
+                );
+                out.extend(
+                    self.battlefield
+                        .iter()
+                        .copied()
+                        .filter(|id| {
+                            self.matches_filter(*id, f, you, None)
+                                && self.targetable_by(*id, you, src)
+                        })
+                        .map(Target::Object),
+                );
+            }
             TargetKind::Ability => out.extend(self.stack_ability_targets(this)),
             TargetKind::SpellOrAbility(f) => {
                 out.extend(
@@ -430,6 +451,13 @@ impl Game {
             }
             (TargetKind::Spell(f) | TargetKind::SpellOrAbility(f), Target::Object(id)) => {
                 self.is_spell_matching(id, f, you)
+            }
+            (TargetKind::SpellOrPermanent(f), Target::Object(id)) => {
+                if self.on_battlefield(id) {
+                    self.matches_filter(id, f, you, None) && self.targetable_by(id, you, src)
+                } else {
+                    self.is_spell_matching(id, f, you)
+                }
             }
             (
                 TargetKind::Ability | TargetKind::SpellOrAbility(_),

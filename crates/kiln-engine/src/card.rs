@@ -1127,6 +1127,14 @@ pub struct CardPool {
     /// (Vexing Bauble); only then do games record it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_mana_spent: bool,
+    /// Whether some definition asks "if you cast it"; only then do games
+    /// record which permanents were cast.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_cast: bool,
+    /// Whether some "when this enters" ability refers to X; only then do
+    /// games record the X a permanent spell was cast with (CR 107.3m).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_entered_x: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_zone_replacements: bool,
     /// Hidden definitions holding each land type's intrinsic mana ability
@@ -1692,6 +1700,15 @@ impl CardPool {
             });
         self.tracks_mana_spent |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"mana_spent_to_cast\""));
+        self.tracks_cast |=
+            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"was_cast\""));
+        self.tracks_entered_x |= def.abilities.iter().any(|a| match a {
+            Ability::Triggered(t) => {
+                matches!(&t.trigger, ir::Trigger::Enters(f) if f.this)
+                    && serde_json::to_string(&t.effect).is_ok_and(|j| j.contains("\"x\""))
+            }
+            _ => false,
+        });
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id
@@ -1710,6 +1727,16 @@ impl CardPool {
     /// Whether games record the mana spent to cast each spell; see the field.
     pub fn tracks_mana_spent(&self) -> bool {
         self.tracks_mana_spent
+    }
+
+    /// Whether games record which permanents were cast; see the field.
+    pub fn tracks_cast(&self) -> bool {
+        self.tracks_cast
+    }
+
+    /// Whether games record the X permanent spells were cast with; see the field.
+    pub fn tracks_entered_x(&self) -> bool {
+        self.tracks_entered_x
     }
 
     /// Whether any definition can trigger (CR 603); see the field.

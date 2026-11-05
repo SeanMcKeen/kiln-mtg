@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spider-Woman: artifacts and creatures her controller's opponents control enter tapped; extort may be declined"
+cr: ["614.1c", "702.101a"]
+verifies: [Blind Obedience, "Spider-Woman, Stunning Savior"]
+players:
+  - battlefield: [Blind Obedience, Plains]
+    hand: [Ornithopter]
+  - battlefield: ["Spider-Woman, Stunning Savior", Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ornithopter
+  - pass_all
+  - choose: "No"
+  - pass_all
+expect:
+  tapped: { Ornithopter: true }

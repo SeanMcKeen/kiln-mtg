@@ -10,6 +10,7 @@
 
 use std::sync::Arc;
 
+use crate::decision::SymbolPay;
 use kiln_cards::ir::{
     Ability, ChoiceSpec, Condition, CostPart, Destination, DiscardSpec, Effect, ManaSpec,
     ObjectFilter, ObjectRef, ObjectSet, PlayerRef, Quantity, QuantityExpr, Recipient, RestOrder,
@@ -438,6 +439,81 @@ fn follow_remembered(ctx: &mut EffectCtx, old: ObjectId, new: Option<ObjectId>, 
     }
 }
 
+/// The hybrid or Phyrexian symbols of a mana string, in order (CR 107.4e-f).
+fn open_symbols(s: &str) -> Vec<kiln_types::ManaSymbol> {
+    s.parse::<kiln_types::ManaCost>()
+        .map(|c| {
+            c.symbols()
+                .iter()
+                .filter(|x| !crate::cast::symbol_options(x).is_empty())
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Every way to pay a mana string's hybrid and Phyrexian symbols: the plain
+/// mana left and the life paid (CR 107.4e-f, 119.4).
+fn symbol_combos(s: &str) -> Vec<(String, i64)> {
+    let Ok(cost) = s.parse::<kiln_types::ManaCost>() else {
+        return Vec::new();
+    };
+    let mut combos: Vec<(String, i64)> = vec![(String::new(), 0)];
+    for sym in cost.symbols() {
+        let options = crate::cast::symbol_options(sym);
+        if options.is_empty() {
+            for c in &mut combos {
+                c.0.push_str(&sym.to_string());
+            }
+            continue;
+        }
+        combos = combos
+            .iter()
+            .flat_map(|(m, l)| {
+                options.iter().map(move |o| match o {
+                    SymbolPay::Mana(t) => (format!("{m}{}", t.symbol()), *l),
+                    SymbolPay::TwoGeneric => (format!("{m}{{2}}"), *l),
+                    SymbolPay::TwoLife => (m.clone(), l + 2),
+                })
+            })
+            .collect();
+    }
+    combos
+}
+
+/// Pays the first open symbol of mana part `i` as `o`: the part keeps the
+/// rest; 2 life becomes a life payment right after it.
+fn pay_first_symbol(parts: &mut Vec<CostPart>, i: usize, o: SymbolPay) {
+    let Some(CostPart::Mana(s)) = parts.get(i) else {
+        return;
+    };
+    let Ok(cost) = s.parse::<kiln_types::ManaCost>() else {
+        return;
+    };
+    let mut out = String::new();
+    let mut done = false;
+    let mut life = false;
+    for sym in cost.symbols() {
+        if !done && !crate::cast::symbol_options(sym).is_empty() {
+            done = true;
+            match o {
+                SymbolPay::Mana(t) => out.push_str(t.symbol()),
+                SymbolPay::TwoGeneric => out.push_str("{2}"),
+                SymbolPay::TwoLife => life = true,
+            }
+        } else {
+            out.push_str(&sym.to_string());
+        }
+    }
+    if out.is_empty() {
+        out.push_str("{0}");
+    }
+    parts[i] = CostPart::Mana(out);
+    if life {
+        parts.insert(i + 1, CostPart::PayLife(Quantity::Fixed(2)));
+    }
+}
+
 /// Child `i` of an effect node; the numbering matches [`Frame`] paths.
 fn child(e: &Effect, i: u8) -> Option<&Effect> {
     let i = usize::from(i);
@@ -638,6 +714,17 @@ impl Game {
                     }
                     (k, e) => unreachable!("optional {k:?} on {e:?}"),
                 }
+            }
+            (Frame::Pay { who, parts, next }, DecisionKind::ChooseSymbolPay { options, .. }) => {
+                // Pay the symbol as chosen, then the same part again.
+                let mut parts = parts;
+                let i = usize::from(next) - 1;
+                pay_first_symbol(&mut parts, i, options[option]);
+                t.frames.push(Frame::Pay {
+                    who,
+                    parts,
+                    next: next - 1,
+                });
             }
             (Frame::Pay { who, parts, next }, DecisionKind::PayMana { plans, .. }) => {
                 if let Some(plan) = plans.get(option) {
@@ -2526,6 +2613,7 @@ impl Game {
                     let n = self.quantity(ctx, q);
                     n / 2 + n % 2
                 }
+                QuantityExpr::HalfRoundedDown(q) => self.quantity(ctx, q) / 2,
                 QuantityExpr::CardTypesAmong(set) => {
                     let mut types: Vec<kiln_types::CardType> = Vec::new();
                     for id in self.set_now(ctx, set) {
@@ -2663,6 +2751,7 @@ impl Game {
             Condition::Kicked => self.kicked.contains(&ctx.source),
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
+            Condition::WasCast => self.cast_permanents.contains(&ctx.source),
             Condition::TargetMatches { target, filter } => ctx
                 .targets
                 .get(usize::from(*target))
@@ -4414,6 +4503,17 @@ impl Game {
     pub(crate) fn can_pay(&self, ctx: &EffectCtx, who: PlayerId, cost: &[CostPart]) -> bool {
         let except = taps_source(cost).then_some(ctx.source);
         cost.iter().all(|part| match part {
+            // Hybrid and Phyrexian symbols: some way to pay them works.
+            CostPart::Mana(s) if !open_symbols(s).is_empty() => {
+                symbol_combos(s).iter().any(|(m, life)| {
+                    payable(
+                        &mana_req(m),
+                        &self.usable_pool(who, None),
+                        &self.mana_sources(who, except),
+                    ) && (*life == 0
+                        || self.can_pay(ctx, who, &[CostPart::PayLife(Quantity::Fixed(*life))]))
+                })
+            }
             CostPart::Mana(_) | CostPart::ManaRepeated { .. } => payable(
                 &self.part_req(ctx, part),
                 &self.usable_pool(who, None),
@@ -4521,6 +4621,52 @@ impl Game {
             next: next + 1,
         });
         match part {
+            // CR 107.4e-f: the payer chooses how to pay each hybrid or
+            // Phyrexian symbol (as when casting, CR 601.2b), then pays the rest.
+            CostPart::Mana(s) if !open_symbols(&s).is_empty() => {
+                let Some(Frame::Pay { parts, .. }) = t.frames.pop() else {
+                    return Flow::Continue;
+                };
+                let i = usize::from(next);
+                let symbol = open_symbols(&s).remove(0);
+                let options: Vec<SymbolPay> = crate::cast::symbol_options(&symbol)
+                    .into_iter()
+                    .filter(|o| {
+                        let mut p = parts.clone();
+                        pay_first_symbol(&mut p, i, *o);
+                        self.can_pay(&t.ctx, who, &p[i..])
+                    })
+                    .collect();
+                match options.as_slice() {
+                    [] => Flow::Continue,
+                    [only] => {
+                        let mut p = parts;
+                        pay_first_symbol(&mut p, i, *only);
+                        t.frames.push(Frame::Pay {
+                            who,
+                            parts: p,
+                            next,
+                        });
+                        Flow::Continue
+                    }
+                    _ => {
+                        t.frames.push(Frame::Pay {
+                            who,
+                            parts,
+                            next: next + 1,
+                        });
+                        Flow::Decide(
+                            who,
+                            DecisionKind::ChooseSymbolPay {
+                                spell: t.ctx.source,
+                                symbol,
+                                options,
+                            },
+                            "601.2b",
+                        )
+                    }
+                }
+            }
             CostPart::Mana(_) | CostPart::ManaRepeated { .. } => {
                 let req = self.part_req(&t.ctx, &part);
                 if req.is_paid() {

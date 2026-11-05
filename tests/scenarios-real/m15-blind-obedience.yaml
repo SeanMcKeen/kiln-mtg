@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Blind Obedience: opponents' creatures enter tapped; extort drains each opponent"
+cr: ["614.1c", "702.101a", "107.4e"]
+verifies: [Blind Obedience]
+players:
+  - battlefield: [Blind Obedience, Plains, Plains]
+    hand: [Ornithopter]
+  - battlefield: [Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ornithopter
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Plains
+  - pass_all
+expect:
+  life: { P1: 22, P2: 19, P3: 19 }
+  tapped: { Ornithopter: false }
