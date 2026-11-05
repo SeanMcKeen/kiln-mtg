@@ -251,6 +251,9 @@ pub struct Game {
     /// Cards exiled "until [source] leaves the battlefield" (CR 610.3):
     /// (source, exiled card).
     pub(crate) exiled_until: Vec<(ObjectId, ObjectId)>,
+    /// Which of a spell's "[A] or [B]" additional costs its caster chose
+    /// (CR 601.2b): (spell, option).
+    pub(crate) cost_choice: Vec<(ObjectId, u8)>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
     /// from the objects, so not hashed; tokens are only ever created on the
     /// battlefield, so a token elsewhere is always in this list.
@@ -414,6 +417,7 @@ impl Game {
             evoked: Vec::new(),
             entered_x: Vec::new(),
             exiled_until: Vec::new(),
+            cost_choice: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -758,6 +762,9 @@ impl Game {
         }
         if !self.exiled_until.is_empty() {
             self.exiled_until.hash(&mut h);
+        }
+        if !self.cost_choice.is_empty() {
+            self.cost_choice.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);
@@ -1125,6 +1132,9 @@ impl Game {
         }
         if !self.evoked.is_empty() {
             self.evoked.retain(|x| *x != id);
+        }
+        if !self.cost_choice.is_empty() {
+            self.cost_choice.retain(|(x, _)| *x != id);
         }
         if !self.entered_x.is_empty() {
             self.entered_x.retain(|(x, _)| *x != id);

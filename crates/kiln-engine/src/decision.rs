@@ -158,6 +158,9 @@ pub enum DecisionKind {
         min: i64,
         max: i64,
     },
+    /// Which "[A] or [B]" additional cost to pay (CR 601.2b): option `i`
+    /// is the spell's additional cost option `options[i]`.
+    ChooseAdditionalCost { spell: ObjectId, options: Vec<u8> },
     /// "Choose a creature type" (CR 205.3m): option `i` is `types[i]`.
     ChooseCreatureType {
         source: ObjectId,
@@ -375,6 +378,7 @@ impl PendingDecision {
             DecisionKind::ChoosePlayer { players, .. } => players.len(),
             DecisionKind::ChooseFace { faces, .. } => faces.len(),
             DecisionKind::ChooseCreatureType { types, .. } => types.len(),
+            DecisionKind::ChooseAdditionalCost { options, .. } => options.len(),
             DecisionKind::ChooseAttacked {
                 players,
                 planeswalkers,

@@ -74,6 +74,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     effect: Effect::Seq(Vec::new()),
                     alternative_costs: Vec::new(),
                     additional_costs: Vec::new(),
+                    additional_cost_options: Vec::new(),
                     per_extra_target: Vec::new(),
                     cost_reduction: None,
                 });

@@ -310,6 +310,7 @@ impl GameBuilder {
             evoked: Vec::new(),
             entered_x: Vec::new(),
             exiled_until: Vec::new(),
+            cost_choice: Vec::new(),
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),

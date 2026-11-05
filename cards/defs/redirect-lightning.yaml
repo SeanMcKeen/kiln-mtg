@@ -1,0 +1,10 @@
+card: Redirect Lightning
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { spell_or_ability: { single_target: true } } }]
+          effect: { change_target: { target: 0 } }
+          # "As an additional cost to cast this spell, pay 5 life or pay {2}."
+          additional_cost_options:
+            - [{ pay_life: 5 }]
+            - [{ mana: "{2}" }]

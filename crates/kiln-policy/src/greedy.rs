@@ -968,6 +968,22 @@ impl Policy for GreedyPolicy {
         let i = match &d.kind {
             // Cavern of Souls: the type most of the player's own creatures share.
             DecisionKind::ChooseCreatureType { types, .. } => creature_type(view, types),
+            // "[A] or [B]": a mana option over life, else the first.
+            DecisionKind::ChooseAdditionalCost { spell, options } => {
+                let parts = view
+                    .card(*spell)
+                    .and_then(|d| d.spell())
+                    .map(|s| s.additional_cost_options.clone())
+                    .unwrap_or_default();
+                options
+                    .iter()
+                    .position(|j| {
+                        parts.get(usize::from(*j)).is_some_and(|v| {
+                            !v.iter().any(|c| matches!(c, ir::CostPart::PayLife(_)))
+                        })
+                    })
+                    .unwrap_or(0)
+            }
             DecisionKind::Mulligan { mulligans_taken } => Self::mulligan(view, *mulligans_taken),
             DecisionKind::BottomCard { cards, .. } | DecisionKind::Discard { cards, .. } => {
                 argmax(cards.iter().map(|c| -Self::keep_value(view, *c)))

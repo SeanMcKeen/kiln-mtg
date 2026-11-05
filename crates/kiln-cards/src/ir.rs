@@ -156,6 +156,10 @@ pub struct SpellAbility {
     /// Additional costs (CR 601.2b).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub additional_costs: Vec<CostPart>,
+    /// "As an additional cost to cast this spell, [A] or [B]": the caster
+    /// chooses one as they cast it (CR 601.2b; Redirect Lightning).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional_cost_options: Vec<Vec<CostPart>>,
     /// Strive: "costs [this] more to cast for each target beyond the first"
     /// (CR 601.2f).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

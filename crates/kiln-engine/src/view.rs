@@ -357,6 +357,26 @@ impl Game {
             },
             DecisionKind::ChoosePlayer { players, .. } => format!("Choose {}", players[i]),
             DecisionKind::ChooseCreatureType { types, .. } => format!("Choose {}", types[i]),
+            DecisionKind::ChooseAdditionalCost { spell, options } => {
+                let parts = self
+                    .obj(*spell)
+                    .and_then(|o| self.def(o.def).spell())
+                    .and_then(|s| s.additional_cost_options.get(usize::from(options[i])))
+                    .map(|v| {
+                        v.iter()
+                            .map(|p| match p {
+                                kiln_cards::ir::CostPart::Mana(m) => m.clone(),
+                                kiln_cards::ir::CostPart::PayLife(
+                                    kiln_cards::ir::Quantity::Fixed(n),
+                                ) => format!("{n} life"),
+                                other => format!("{other:?}"),
+                            })
+                            .collect::<Vec<_>>()
+                            .join(" and ")
+                    })
+                    .unwrap_or_default();
+                format!("Pay {parts}")
+            }
             DecisionKind::ChooseFace { faces, .. } => {
                 let face = self.def(faces[i]);
                 let verb = if face.is(kiln_types::CardType::Land) {

@@ -315,7 +315,12 @@ impl Game {
                         .filter(|id| Some(*id) != this && self.is_spell_matching(*id, f, you))
                         .map(Target::Object),
                 );
-                out.extend(self.stack_ability_targets(this));
+                // "with a single target" applies to abilities too (CR 115.10a).
+                out.extend(
+                    self.stack_ability_targets(this)
+                        .into_iter()
+                        .filter(|t| !f.single_target || self.single_target_ability(*t)),
+                );
             }
         }
         out
@@ -323,6 +328,13 @@ impl Game {
 
     /// Abilities on the stack as targets, top first (CR 115.1; an ability
     /// being put on the stack can't target itself, CR 115.5).
+    /// An ability on the stack with exactly one target (CR 115.10a).
+    fn single_target_ability(&self, t: Target) -> bool {
+        self.stack_position(t)
+            .and_then(|i| self.stack.get(i))
+            .is_some_and(|s| s.targets.len() == 1)
+    }
+
     fn stack_ability_targets(&self, this: Option<ObjectId>) -> Vec<Target> {
         let mut out = Vec::new();
         let mut seen: Vec<(ObjectId, u8)> = Vec::new();
@@ -470,10 +482,13 @@ impl Game {
                     self.is_spell_matching(id, f, you)
                 }
             }
-            (
-                TargetKind::Ability | TargetKind::SpellOrAbility(_),
-                t @ Target::StackAbility { .. },
-            ) => self.stack_position(t).is_some(),
+            (TargetKind::SpellOrAbility(f), t @ Target::StackAbility { .. }) => {
+                self.stack_position(t).is_some()
+                    && (!f.single_target || self.single_target_ability(t))
+            }
+            (TargetKind::Ability, t @ Target::StackAbility { .. }) => {
+                self.stack_position(t).is_some()
+            }
             _ => false,
         }
     }

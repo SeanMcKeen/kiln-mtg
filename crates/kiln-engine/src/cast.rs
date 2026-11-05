@@ -79,6 +79,7 @@ pub(crate) struct ManualPayTask {
 }
 
 /// The parts of a total cost before X and symbol choices (CR 601.2f).
+#[derive(Clone)]
 struct CostShape {
     symbols: Vec<ManaSymbol>,
     other: Vec<CostPart>,
@@ -609,12 +610,55 @@ impl Game {
                 continue;
             }
             if let Some(shape) = self.spell_shape(def, None, c, ctx.source, p)
-                && self.shape_payable(p, ctx, &shape, 0, &[], None)
+                && self.payable_with_some_option(def, ctx, p, &shape)
             {
                 out.push(c);
             }
         }
         out
+    }
+
+    /// The "[A] or [B]" additional cost options `p` could pay with `shape`
+    /// (all of them when none is chosen yet; CR 601.2b).
+    fn payable_options(
+        &self,
+        def: &CardDef,
+        ctx: &EffectCtx,
+        p: PlayerId,
+        shape: &CostShape,
+        except: Option<ObjectId>,
+    ) -> Vec<u8> {
+        let Some(options) = def.spell().map(|s| &s.additional_cost_options) else {
+            return Vec::new();
+        };
+        (0..options.len())
+            .filter_map(|j| u8::try_from(j).ok())
+            .filter(|j| {
+                let mut s = shape.clone();
+                add_parts(&mut s, &options[usize::from(*j)]);
+                self.shape_payable(p, ctx, &s, 0, &[], except)
+            })
+            .collect()
+    }
+
+    /// `shape` is payable, with one of the spell's "[A] or [B]" additional
+    /// costs if it has them and none is chosen yet.
+    fn payable_with_some_option(
+        &self,
+        def: &CardDef,
+        ctx: &EffectCtx,
+        p: PlayerId,
+        shape: &CostShape,
+    ) -> bool {
+        let open = def
+            .spell()
+            .is_some_and(|s| !s.additional_cost_options.is_empty())
+            && !self.cost_choice.iter().any(|(o, _)| *o == ctx.source);
+        if open {
+            !self.payable_options(def, ctx, p, shape, None).is_empty()
+        } else {
+            self.shape_payable(p, ctx, shape, 0, &[], None)
+        }
     }
 
     /// Whether `p` may begin casting card `id` from hand right now, with a
@@ -1163,6 +1207,29 @@ impl Game {
                 else {
                     return;
                 };
+                // CR 601.2b: announce which "[A] or [B]" additional cost.
+                if item.is_spell()
+                    && def
+                        .spell()
+                        .is_some_and(|s| !s.additional_cost_options.is_empty())
+                    && !self.cost_choice.iter().any(|(o, _)| *o == t.spell)
+                {
+                    let options = self.payable_options(def, &ctx, t.caster, &shape, except);
+                    if let [only] = options.as_slice() {
+                        self.cost_choice.push((t.spell, *only));
+                        return self.advance(t, CastStage::X);
+                    }
+                    self.tasks.push(Task::Cast(t));
+                    self.decide(
+                        t.caster,
+                        DecisionKind::ChooseAdditionalCost {
+                            spell: t.spell,
+                            options,
+                        },
+                        "601.2b",
+                    );
+                    return;
+                }
                 // CR 107.3a: X in the mana cost or in an additional cost
                 // ("As an additional cost to cast this spell, pay X life").
                 if !shape
@@ -1497,6 +1564,15 @@ impl Game {
         {
             add_parts(&mut shape, &b);
         }
+        // CR 601.2b: the chosen "[A] or [B]" additional cost.
+        if ability.is_none()
+            && let Some(&(_, j)) = self.cost_choice.iter().find(|(o, _)| *o == object)
+            && let Some(parts) = def
+                .spell()
+                .and_then(|s| s.additional_cost_options.get(usize::from(j)))
+        {
+            add_parts(&mut shape, parts);
+        }
         // CR 601.2f: cost increases apply whatever cost is paid (T24).
         if ability.is_none() {
             let more = self.cost_increase(object, caster);
@@ -1608,6 +1684,10 @@ impl Game {
 
     pub(crate) fn cast_answer(&mut self, t: CastTask, kind: DecisionKind, option: usize) {
         match kind {
+            DecisionKind::ChooseAdditionalCost { options, .. } => {
+                self.cost_choice.push((t.spell, options[option]));
+                self.advance(t, CastStage::X);
+            }
             DecisionKind::ChooseMode { modes, .. } => match modes[option] {
                 None => {
                     let next = self.after_modes(t.spell);
