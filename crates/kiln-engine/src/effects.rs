@@ -1275,6 +1275,13 @@ impl Game {
                     t.frames.push(Frame::Run(with(path, m)));
                 }
             }
+            // "You may cast it" isn't asked when it can't be cast (CR 601.2c).
+            Effect::May(x)
+                if matches!(&**x, Effect::Cast { what, .. }
+                    if !self
+                        .set_now(&t.ctx, what)
+                        .iter()
+                        .any(|id| self.can_cast_free(t.ctx.controller, *id))) => {}
             Effect::May(_) => {
                 t.frames.push(Frame::Ask {
                     who: t.ctx.controller,
@@ -1945,8 +1952,9 @@ impl Game {
                         continue;
                     };
                     let d = self.def(cur);
-                    // CR 701.27c: only double-faced permanents transform.
-                    let Some(other) = d.back.filter(|_| d.nonmodal).or(d.front) else {
+                    // CR 701.27c: only double-faced permanents transform
+                    // (modal ones too, when an ability says so, CR 712.3).
+                    let Some(other) = d.back.or(d.front) else {
                         continue;
                     };
                     // CR 701.27f: its own ability transforms it only if it

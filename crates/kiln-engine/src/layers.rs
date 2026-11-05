@@ -340,6 +340,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::OwnCreatureCardsHaveFlash
                     | kiln_cards::ir::RuleMod::HexproofFromAbilities
                     | kiln_cards::ir::RuleMod::AttacksEachCombat
+                    | kiln_cards::ir::RuleMod::PreventAllDamageToThis
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock

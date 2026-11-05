@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "The Queen of Dale: an opponent's first noncreature spell each turn makes it recruit"
+cr: ["603.2", "701.9a"]
+verifies: [The Queen of Dale]
+players:
+  - battlefield: [The Queen of Dale]
+    hand: [Lightning Bolt]
+    library: [Forest]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - choose: Discard Lightning Bolt
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest], P1.battlefield: [The Queen of Dale, Human Soldier Token] }

@@ -1000,7 +1000,7 @@ impl Game {
 
     /// Whether `p` could cast `id` without paying its mana cost right now
     /// (timing permissions don't apply during resolution, CR 608.2g).
-    fn can_cast_free(&self, p: PlayerId, id: ObjectId) -> bool {
+    pub(crate) fn can_cast_free(&self, p: PlayerId, id: ObjectId) -> bool {
         let Some(def_id) = self.obj(id).map(|o| o.def) else {
             return false;
         };
@@ -1012,12 +1012,17 @@ impl Game {
         if def.is(CardType::Land) {
             return false;
         }
+        // Once cast it's on the stack, so it isn't its own target (CR 115.5).
         if let Some(spell) = def.spell() {
             if let Effect::Modal { min, .. } = &spell.effect {
-                if self.ok_modes(def, None, p, None).len() < *min as usize {
+                if self.ok_modes(def, None, p, Some(id)).len() < *min as usize {
                     return false;
                 }
-            } else if !spell.targets.iter().all(|t| self.slot_ok(t, p, None, def)) {
+            } else if !spell
+                .targets
+                .iter()
+                .all(|t| self.slot_ok(t, p, Some(id), def))
+            {
                 return false;
             }
         }

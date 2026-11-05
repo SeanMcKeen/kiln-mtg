@@ -3057,6 +3057,23 @@ impl Game {
                 self.lose_life(p, amount);
             }
             Target::Object(id) => {
+                // CR 615.1a: "prevent all damage that would be dealt to it".
+                if self.pool.has_rule_statics()
+                    && self.active_rule_statics().iter().any(|(s, _, e)| {
+                        *s == id
+                            && matches!(
+                                e,
+                                ir::StaticEffect::Rule(ir::RuleMod::PreventAllDamageToThis)
+                            )
+                    })
+                {
+                    self.log(Event::DamagePrevented {
+                        source,
+                        target,
+                        amount,
+                    });
+                    return;
+                }
                 // CR 120.3c: damage to a planeswalker removes loyalty counters.
                 if self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
                     && !self.is_creature(id)

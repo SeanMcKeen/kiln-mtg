@@ -557,6 +557,8 @@ pub enum RuleMod {
     OpponentsSorceryTiming,
     /// "[This creature] attacks each combat if able" (CR 508.1d).
     AttacksEachCombat,
+    /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
+    PreventAllDamageToThis,
     /// "Hexproof from activated and triggered abilities": this permanent
     /// can't be the target of abilities its controller's opponents control
     /// (CR 702.11d; Volatile Stormdrake).

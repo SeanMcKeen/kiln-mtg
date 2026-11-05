@@ -1,0 +1,7 @@
+card: "Ishai, Ojutai Dragonspeaker"
+faces:
+  - abilities:
+      - keyword: flying
+      - triggered:
+          trigger: { cast: { by: opponent, spell: {} } }
+          effect: { put_counters: { what: { one: this }, counter: +1/+1, amount: 1 } }

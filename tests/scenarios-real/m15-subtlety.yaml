@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Subtlety evoked: a creature spell goes to the top or bottom of its owner's library (their choice)"
+cr: ["702.74a", "401.4"]
+verifies: [Subtlety]
+players:
+  - hand: [Subtlety, Counterspell]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Mountain]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - pass: 1
+  - choose: Cast Subtlety
+  - pass_all
+  - choose: Put Subtlety ability 5 on the stack
+  - choose: Target Grizzly Bears
+  - pass_all
+  - { player: P2, choose: "No" }
+  - pass_all
+expect:
+  zones: { P2.library: [Mountain, Grizzly Bears], P1.graveyard: [Subtlety], exile: [Counterspell] }
+  library_top: { P2: [Mountain] }

@@ -100,9 +100,11 @@ pub fn pick_commander(pool: &CardPool, deck: &[DefId], seed: u64) -> Option<DefI
     let fits: Vec<DefId> = pool
         .iter()
         .filter(|(_, d)| {
+            // A back face isn't a card of its own (CR 712.2).
             d.is_legendary()
                 && d.is(CardType::Creature)
                 && !d.token
+                && d.front.is_none()
                 && d.mana_cost.is_some()
                 && d.color_identity.is_subset_of(colors)
         })
