@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abstergo Entertainment: return up to one historic card from your graveyard, then exile all graveyards"
+cr: ["700.6", "115.1", "406.3"]
+verifies: [Abstergo Entertainment]
+players:
+  - battlefield: [Abstergo Entertainment, Sol Ring, Plains]
+    graveyard: [Time Sieve, Lightning Bolt]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority } }
+  - choose: "Activate Abstergo Entertainment ability 3"
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: [Target Lightning Bolt] } }
+  - choose: "Target Time Sieve"
+  - choose: Pay with Sol Ring, Plains
+  - pass_all
+expect:
+  zones: { P1.hand: [Time Sieve], P1.graveyard: [], P2.graveyard: [], exile: [Abstergo Entertainment, Lightning Bolt, Grizzly Bears] }

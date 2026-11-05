@@ -139,6 +139,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::CantBeBlocked => "can't be blocked".into(),
         Keyword::Convoke => "convoke".into(),
+        Keyword::Improvise => "improvise".into(),
         Keyword::Partner => "partner".into(),
         Keyword::PartnerWith(n) => format!("partner with {n}"),
         Keyword::Protection(f) => format!(

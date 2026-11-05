@@ -251,12 +251,23 @@ impl Game {
                     format!("Pay with {}", parts.join(", "))
                 }
             },
-            DecisionKind::ManaStep { steps, .. } => match steps[i] {
+            DecisionKind::ManaStep { steps, spell } => match steps[i] {
                 ManaStep::Activate {
                     source,
                     bag,
                     ability: crate::mana::CONVOKE,
-                } => format!("Convoke with {} for {}", name(source), bag_text(&bag)),
+                } => {
+                    // Improvise taps artifacts (CR 702.126a); convoke, creatures.
+                    let improvise = self.obj(*spell).is_some_and(|o| {
+                        self.def(o.def)
+                            .abilities
+                            .contains(&kiln_cards::ir::Ability::Keyword(
+                                kiln_cards::ir::Keyword::Improvise,
+                            ))
+                    });
+                    let how = if improvise { "Improvise" } else { "Convoke" };
+                    format!("{how} with {} for {}", name(source), bag_text(&bag))
+                }
                 ManaStep::Activate { source, bag, .. } => {
                     format!("Tap {} for {}", name(source), bag_text(&bag))
                 }

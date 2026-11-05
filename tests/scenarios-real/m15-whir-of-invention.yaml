@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Whir of Invention: improvise taps artifacts for generic mana; find an artifact with mana value X or less"
+cr: ["702.126a", "107.3a", "701.23a"]
+verifies: [Whir of Invention]
+players:
+  - battlefield: [Island, Island, Island, Sol Ring, Ornithopter]
+    hand: [Whir of Invention]
+    library: [Time Sieve, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Whir of Invention
+  - choose: Choose 2
+  # Ornithopter has no mana ability: only improvise can tap it (CR 702.126a).
+  - check: { decision: { player: P1, kind: pay_mana, options_include: ["Pay with Island, Island, Island, Sol Ring, Ornithopter"] } }
+  - choose: "Pay with Island, Island, Island, Sol Ring, Ornithopter"
+  - pass_all
+  - choose: Find Time Sieve
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Sol Ring, Ornithopter, Time Sieve] }
+  tapped: { Ornithopter: true }

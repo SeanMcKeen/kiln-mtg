@@ -187,13 +187,65 @@ impl Game {
     }
 
     /// Whether any SBA would be performed now (used by cleanup, CR 514.3a).
+    /// Cards exiled until a permanent that has since left the battlefield
+    /// leaves it (CR 610.3a), with their owners.
+    fn exiled_returns_due(&self) -> Vec<(ObjectId, PlayerId)> {
+        self.exiled_until
+            .iter()
+            .filter(|(s, _)| !self.on_battlefield(*s))
+            .filter_map(|(_, c)| {
+                self.obj(*c)
+                    .filter(|o| o.zone == ZoneId::Exile)
+                    .map(|o| (*c, o.owner))
+            })
+            .collect()
+    }
+
     pub(crate) fn sba_pending(&self) -> bool {
-        self.sba_checks().any()
+        (!self.exiled_until.is_empty() && !self.exiled_returns_due().is_empty())
+            || self.sba_checks().any()
             || !self.legend_groups().is_empty()
             || self.commander_offer_pending()
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
+        // CR 610.3a: cards exiled "until this leaves the battlefield" return
+        // under their owners' control once it has (after the event that
+        // moved it, before anything else happens). Their as-enters choices
+        // are asked as they're put onto the battlefield (CR 614.12).
+        if !self.exiled_until.is_empty() {
+            let due = self.exiled_returns_due();
+            let gone: Vec<ObjectId> = self
+                .exiled_until
+                .iter()
+                .filter(|(s, _)| !self.on_battlefield(*s))
+                .map(|(s, _)| *s)
+                .collect();
+            self.exiled_until.retain(|(s, _)| !gone.contains(s));
+            if !due.is_empty() {
+                self.tasks.push(Task::Sba(t));
+                for (card, owner) in due.into_iter().rev() {
+                    let Some(def) = self.obj(card).map(|o| o.def) else {
+                        continue;
+                    };
+                    let ctx = crate::effects::EffectCtx::new(
+                        crate::effects::AbilityRef { def, ability: 0 },
+                        card,
+                        owner,
+                    );
+                    self.tasks
+                        .push(Task::Effect(Box::new(crate::effects::EffectTask {
+                            ctx,
+                            frames: vec![crate::effects::Frame::Place {
+                                ids: vec![card],
+                                to: kiln_cards::ir::Destination::Battlefield,
+                                who: owner,
+                            }],
+                        })));
+                }
+                return;
+            }
+        }
         if !t.started {
             t.started = true;
             t.groups = self.legend_groups();

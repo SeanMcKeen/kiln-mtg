@@ -75,7 +75,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Dash(c)) => cast_cost(c)?,
             Ability::Keyword(kiln_cards::ir::Keyword::Flashback(c)) => cast_cost(c)?,
             // CR 702.51a: creatures join the spell's mana sources.
-            Ability::Keyword(kiln_cards::ir::Keyword::Convoke) => {}
+            Ability::Keyword(
+                kiln_cards::ir::Keyword::Convoke | kiln_cards::ir::Keyword::Improvise,
+            ) => {}
             // Works in exile (CR 113.6f); checked while offering casts.
             Ability::Static(StaticAbility {
                 effect: StaticEffect::Rule(RuleMod::MayCastFromExile),
@@ -417,7 +419,7 @@ fn effect(e: &Effect) -> Check {
         }
         // Only triggered abilities of emblems function yet (CR 114.4); the
         // emblem's definition checks the ability itself.
-        Effect::Transform(s) => set(s),
+        Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
         Effect::CreateEmblem(a) => match &**a {
             kiln_cards::ir::Ability::Triggered(_) => Ok(()),
             _ => Err("emblems with abilities other than triggered ones".into()),

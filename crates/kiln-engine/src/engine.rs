@@ -245,6 +245,9 @@ pub struct Game {
     /// Objects an ability of a permanent exiled and remembered, linked to
     /// that permanent's other abilities (CR 607.2a): (source, name, objects).
     pub(crate) linked: Vec<(ObjectId, String, SmallVec<[ObjectId; 2]>)>,
+    /// Cards exiled "until [source] leaves the battlefield" (CR 610.3):
+    /// (source, exiled card).
+    pub(crate) exiled_until: Vec<(ObjectId, ObjectId)>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
     /// from the objects, so not hashed; tokens are only ever created on the
     /// battlefield, so a token elsewhere is always in this list.
@@ -406,6 +409,7 @@ impl Game {
             mana_spent: Vec::new(),
             cast_permanents: Vec::new(),
             entered_x: Vec::new(),
+            exiled_until: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -744,6 +748,9 @@ impl Game {
         }
         if !self.entered_x.is_empty() {
             self.entered_x.hash(&mut h);
+        }
+        if !self.exiled_until.is_empty() {
+            self.exiled_until.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);

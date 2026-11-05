@@ -829,6 +829,7 @@ impl Game {
             || w.not_types.iter().any(|x| t.card_types.contains(x))
             || (!w.supertypes.is_empty() && !w.supertypes.iter().any(|x| t.supertypes.contains(x)))
             || w.not_supertypes.iter().any(|x| t.supertypes.contains(x))
+            || (f.historic && !crate::targets::historic(t))
         {
             return false;
         }

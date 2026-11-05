@@ -1870,6 +1870,19 @@ impl Game {
                     }
                 }
             }
+            Effect::ExileUntilSourceLeaves(set) => {
+                let source = t.ctx.source;
+                // CR 610.3c: if the source has already left, nothing is exiled.
+                if self.on_battlefield(source) {
+                    for id in self.set_now(&t.ctx, set) {
+                        if self.obj(id).is_some_and(|o| o.zone != ZoneId::Exile)
+                            && let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Exile, true)
+                        {
+                            self.exiled_until.push((source, new));
+                        }
+                    }
+                }
+            }
             Effect::Transform(set) => {
                 for id in self.set_now(&t.ctx, set) {
                     if !self.on_battlefield_now(id) {

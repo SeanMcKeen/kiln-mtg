@@ -119,6 +119,7 @@ pub(crate) fn card_matches(
         && !f.not_subtypes.iter().any(has_sub)
         && (f.supertypes.is_empty() || f.supertypes.iter().any(has_super))
         && !f.not_supertypes.iter().any(has_super)
+        && (!f.historic || crate::targets::historic(t))
         && f.color.as_ref().is_none_or(|letters| {
             letters
                 .chars()

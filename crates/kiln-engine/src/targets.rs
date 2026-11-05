@@ -8,6 +8,13 @@ use crate::card::{CardDef, Keywords};
 use crate::engine::Game;
 use crate::state::{Target, ZoneId};
 
+/// CR 700.6: legendary, an artifact, or a Saga.
+pub(crate) fn historic(t: &kiln_types::TypeLine) -> bool {
+    t.has_type(CardType::Artifact)
+        || t.has_supertype(Supertype::Legendary)
+        || t.subtypes.iter().any(|s| s.0 == "Saga")
+}
+
 impl Game {
     /// Whether player `p` stands in relation `rel` to `you`.
     pub(crate) fn player_rel(&self, rel: PlayerRel, you: PlayerId, p: PlayerId) -> bool {
@@ -105,6 +112,9 @@ impl Game {
             return false;
         }
         if f.not_supertypes.iter().any(has_super) {
+            return false;
+        }
+        if f.historic && !historic(t) {
             return false;
         }
         if let Some(letters) = &f.color

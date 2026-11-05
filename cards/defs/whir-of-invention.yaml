@@ -1,0 +1,9 @@
+card: Whir of Invention
+faces:
+  - abilities:
+      - keyword: improvise
+      - spell:
+          effect:
+            seq:
+              - search: { who: you, filter: { types: [artifact] }, count: 1, to: battlefield, reveal: false, max_mana_value: x }
+              - shuffle: you

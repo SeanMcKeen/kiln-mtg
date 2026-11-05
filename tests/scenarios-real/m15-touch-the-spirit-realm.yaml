@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Touch the Spirit Realm: exile until it leaves; the creature returns once it has"
+cr: ["610.3a", "610.3"]
+verifies: [Touch the Spirit Realm]
+players:
+  - battlefield: [Plains, Plains, Plains, Island, Island]
+    hand: [Touch the Spirit Realm, Boomerang]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Touch the Spirit Realm
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears] } }
+  - choose: Cast Boomerang
+  - choose: Target Touch the Spirit Realm (P1)
+  - choose: Pay with Island, Island
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P1.hand: [Touch the Spirit Realm], exile: [] }

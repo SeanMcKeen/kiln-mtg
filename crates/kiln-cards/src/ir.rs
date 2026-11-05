@@ -136,6 +136,8 @@ pub enum Keyword {
     CantBeBlocked,
     /// "Convoke" (CR 702.51a): creatures you tap help pay for this spell.
     Convoke,
+    /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
+    Improvise,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -892,6 +894,10 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         permanent: bool,
     },
+    /// "Exile [objects] until this leaves the battlefield" (CR 610.3): they
+    /// return under their owners' control once it has left; nothing is
+    /// exiled if it already has (CR 610.3c).
+    ExileUntilSourceLeaves(ObjectSet),
     /// "Transform [permanents]" (CR 701.27a): a double-faced permanent turns
     /// over to its other face, staying the same object (CR 712.18).
     Transform(ObjectSet),
@@ -1409,6 +1415,9 @@ pub struct ObjectFilter {
     /// None of these card types ("noncreature").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub not_types: Vec<String>,
+    /// "historic": legendary, an artifact, or a Saga (CR 700.6).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub historic: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

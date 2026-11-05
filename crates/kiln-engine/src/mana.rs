@@ -500,15 +500,17 @@ impl Game {
         spell: Option<ObjectId>,
     ) -> Vec<Source> {
         let mut out = self.mana_sources(p, except);
-        let convoke = spell.and_then(|s| self.obj(s)).is_some_and(|o| {
-            self.def(o.def).abilities.iter().any(|a| {
-                matches!(
-                    a,
-                    kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::Convoke)
-                )
+        let has = |k: kiln_cards::ir::Keyword| {
+            spell.and_then(|s| self.obj(s)).is_some_and(|o| {
+                self.def(o.def)
+                    .abilities
+                    .contains(&kiln_cards::ir::Ability::Keyword(k))
             })
-        });
-        if !convoke {
+        };
+        let convoke = has(kiln_cards::ir::Keyword::Convoke);
+        // CR 702.126a: each artifact tapped pays for {1}.
+        let improvise = has(kiln_cards::ir::Keyword::Improvise);
+        if !convoke && !improvise {
             return out;
         }
         for &id in &self.battlefield {
@@ -517,7 +519,9 @@ impl Game {
             }
             let Some(o) = self.obj(id) else { continue };
             let Some(c) = self.chars(id) else { continue };
-            if o.controller != p || o.tapped || !c.is(kiln_types::CardType::Creature) {
+            let creature = convoke && c.is(kiln_types::CardType::Creature);
+            let artifact = improvise && c.is(kiln_types::CardType::Artifact);
+            if o.controller != p || o.tapped || !(creature || artifact) {
                 continue;
             }
             let mut bags: Bags = SmallVec::new();
@@ -525,7 +529,7 @@ impl Game {
             generic[ManaType::Colorless.index()] = 1;
             bags.push(generic);
             for (i, color) in kiln_types::Color::ALL.iter().enumerate() {
-                if c.colors().contains(*color) {
+                if creature && c.colors().contains(*color) {
                     let mut b = [0u8; 6];
                     b[i] = 1;
                     bags.push(b);
