@@ -406,6 +406,26 @@ impl Game {
         {
             return false;
         }
+        // Hexproof from activated and triggered abilities: a source that's a
+        // permanent card (not an Aura spell enchanting) is targeting with an
+        // ability; spells are instants, sorceries or Auras.
+        if opponent
+            && src.is_some_and(|s| {
+                s.is_permanent_card() && s.enchant.is_none() && !s.is(CardType::Instant)
+            })
+            && self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(source, _, e)| {
+                *source == id
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::HexproofFromAbilities
+                        )
+                    )
+            })
+        {
+            return false;
+        }
         !(kw.has(Keywords::HEXPROOF) && opponent)
     }
 

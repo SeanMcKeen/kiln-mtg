@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flash Photography: cast as a sorcery, it can copy an opponent's permanent"
+cr: ["307.1", "707.2"]
+verifies: [Flash Photography]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Flash Photography]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flash Photography
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Island, Island, Island, Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Island, Grizzly Bears] }

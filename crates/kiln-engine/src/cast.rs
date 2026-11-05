@@ -706,6 +706,43 @@ impl Game {
     /// flash (CR 702.8a), or an effect letting them cast it as though it had
     /// flash (CR 601.3b).
     pub(crate) fn cast_any_time(&self, p: PlayerId, def: &CardDef, card: ObjectId) -> bool {
+        self.cast_any_time_always(p, def, card) || self.conditional_flash_ok(p, def, card)
+    }
+
+    /// "As though it had flash if it targets [filter]": some legal first
+    /// target matches (CR 601.3).
+    fn conditional_flash_ok(&self, p: PlayerId, def: &CardDef, card: ObjectId) -> bool {
+        let Some(spell) = def.spell() else {
+            return false;
+        };
+        let (Some(f), Some(spec)) = (&spell.flash_if_targets, spell.targets.first()) else {
+            return false;
+        };
+        // Teferi and the like still forbid it (checked with the rest).
+        if !self.cast_any_time_allowed(p) {
+            return false;
+        }
+        self.legal_targets(&spec.what, p, Some(card), Some(def))
+            .iter()
+            .any(|t| matches!(t, Target::Object(id) if self.matches_filter(*id, f, p, None)))
+    }
+
+    /// Whether an effect forbids `p` casting at instant speed (Teferi, Time Raveler).
+    fn cast_any_time_allowed(&self, p: PlayerId) -> bool {
+        !(self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c != p
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::OpponentsSorceryTiming
+                        )
+                    )
+            }))
+    }
+
+    /// [`Game::cast_any_time`] without "as though it had flash if it targets".
+    fn cast_any_time_always(&self, p: PlayerId, def: &CardDef, card: ObjectId) -> bool {
         use kiln_cards::ir::PlayerRuleKind as R;
         // Teferi, Mage of Zhalfir: creature cards its controller owns have
         // flash (it's being cast, so it isn't on the battlefield).
@@ -881,9 +918,22 @@ impl Game {
         let from_library = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)));
+        // Cast at instant speed only through "as though it had flash if it
+        // targets [filter]": its target must match (CR 601.3).
+        let restricted = {
+            let sorcery_timing =
+                self.turn.active == p && self.turn.step.is_main() && self.stack.is_empty();
+            !sorcery_timing
+                && self.obj_def(card).is_some_and(|d| {
+                    !self.cast_any_time_always(p, d, card) && self.conditional_flash_ok(p, d, card)
+                })
+        };
         let Some(spell) = self.move_object(card, ZoneId::Stack, true) else {
             return;
         };
+        if restricted {
+            self.flash_restricted.push(spell);
+        }
         if from_library {
             self.library_casts.push(spell);
         }
@@ -1339,6 +1389,14 @@ impl Game {
                     .into_iter()
                     .filter(|c| !chosen.contains(c))
                     .collect();
+                if slot == 0
+                    && self.flash_restricted.contains(&t.spell)
+                    && let Some(f) = def.spell().and_then(|s| s.flash_if_targets.as_ref())
+                {
+                    candidates.retain(|c| {
+                        matches!(c, Target::Object(id) if self.matches_filter(*id, f, t.caster, None))
+                    });
+                }
                 // Strive: a target beyond the first must leave the cost payable.
                 if item.is_spell()
                     && !item.targets.is_empty()

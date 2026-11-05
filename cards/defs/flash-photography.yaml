@@ -1,0 +1,8 @@
+card: Flash Photography
+faces:
+  - abilities:
+      - keyword: { flashback: [{ mana: "{4}{U}{U}" }] }
+      - spell:
+          targets: [{ what: { object: {} } }]
+          flash_if_targets: { controller: you }
+          effect: { create_token_copy: { of: { one: { target: 0 } } } }

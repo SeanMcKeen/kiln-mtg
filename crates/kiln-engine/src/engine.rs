@@ -254,6 +254,11 @@ pub struct Game {
     /// Which of a spell's "[A] or [B]" additional costs its caster chose
     /// (CR 601.2b): (spell, option).
     pub(crate) cost_choice: Vec<(ObjectId, u8)>,
+    /// Energy counters each player has (CR 122.1), sorted by player.
+    pub(crate) energy: Vec<(PlayerId, u32)>,
+    /// Spells cast at instant speed only because of "as though it had flash
+    /// if it targets [filter]": their targets must match (CR 601.3).
+    pub(crate) flash_restricted: Vec<ObjectId>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
     /// from the objects, so not hashed; tokens are only ever created on the
     /// battlefield, so a token elsewhere is always in this list.
@@ -418,6 +423,8 @@ impl Game {
             entered_x: Vec::new(),
             exiled_until: Vec::new(),
             cost_choice: Vec::new(),
+            energy: Vec::new(),
+            flash_restricted: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -765,6 +772,12 @@ impl Game {
         }
         if !self.cost_choice.is_empty() {
             self.cost_choice.hash(&mut h);
+        }
+        if !self.energy.is_empty() {
+            self.energy.hash(&mut h);
+        }
+        if !self.flash_restricted.is_empty() {
+            self.flash_restricted.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);
@@ -1135,6 +1148,9 @@ impl Game {
         }
         if !self.cost_choice.is_empty() {
             self.cost_choice.retain(|(x, _)| *x != id);
+        }
+        if !self.flash_restricted.is_empty() {
+            self.flash_restricted.retain(|x| *x != id);
         }
         if !self.entered_x.is_empty() {
             self.entered_x.retain(|(x, _)| *x != id);

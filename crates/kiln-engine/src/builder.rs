@@ -311,6 +311,8 @@ impl GameBuilder {
             entered_x: Vec::new(),
             exiled_until: Vec::new(),
             cost_choice: Vec::new(),
+            energy: Vec::new(),
+            flash_restricted: Vec::new(),
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),

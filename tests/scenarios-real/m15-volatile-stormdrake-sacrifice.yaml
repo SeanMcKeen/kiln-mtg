@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Volatile Stormdrake: without paying the energy, the stolen creature is sacrificed"
+cr: ["701.12a", "122.1", "118.12"]
+verifies: [Volatile Stormdrake]
+players:
+  - battlefield: [Island, Island]
+    hand: [Volatile Stormdrake]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Volatile Stormdrake
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - { player: P1, choose: "Don't pay" }
+expect:
+  zones: { P1.battlefield: [Island, Island], P2.battlefield: [Volatile Stormdrake], P2.graveyard: [Grizzly Bears] }

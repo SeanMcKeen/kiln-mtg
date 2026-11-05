@@ -75,6 +75,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     alternative_costs: Vec::new(),
                     additional_costs: Vec::new(),
                     additional_cost_options: Vec::new(),
+                    flash_if_targets: None,
                     per_extra_target: Vec::new(),
                     cost_reduction: None,
                 });

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Volatile Stormdrake: an opponent's activated ability can't target it; spells can"
+cr: ["702.11d", "115.4"]
+verifies: [Volatile Stormdrake]
+players:
+  - battlefield: [Volatile Stormdrake]
+  - battlefield: [Mountain, { card: Walking Ballista, counters: { "+1/+1": 1 } }]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Activate Walking Ballista ability 3" }
+  - check: { decision: { player: P2, kind: choose_target, options_exclude: ["Target Volatile Stormdrake (P1)"] } }

@@ -436,6 +436,10 @@ fn effect(e: &Effect) -> Check {
         // Only triggered abilities of emblems function yet (CR 114.4); the
         // emblem's definition checks the ability itself.
         Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
+        Effect::GainEnergy { who, amount } => {
+            player(who)?;
+            quantity(amount)
+        }
         Effect::PutZoneOnBottom { who, zone } => {
             if !matches!(
                 zone,

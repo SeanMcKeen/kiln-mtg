@@ -1881,6 +1881,12 @@ impl Game {
                     }
                 }
             }
+            Effect::GainEnergy { who, amount } => {
+                let n = self.amount(&t.ctx, amount);
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    self.add_energy(p, i64::from(n));
+                }
+            }
             Effect::PutZoneOnBottom { who, zone } => {
                 if let Some(p) = self.player_ref(&t.ctx, who) {
                     let mut cards: Vec<ObjectId> = match zone {
@@ -3395,6 +3401,25 @@ impl Game {
         }
     }
 
+    /// A player's energy counters (CR 122.1).
+    pub(crate) fn energy_of(&self, p: PlayerId) -> u32 {
+        self.energy
+            .iter()
+            .find(|(q, _)| *q == p)
+            .map_or(0, |(_, n)| *n)
+    }
+
+    /// Gives (or, negative, removes) energy counters (CR 122.1).
+    fn add_energy(&mut self, p: PlayerId, n: i64) {
+        let now = i64::from(self.energy_of(p));
+        let next = u32::try_from((now + n).max(0)).unwrap_or(0);
+        self.energy.retain(|(q, _)| *q != p);
+        if next > 0 {
+            let i = self.energy.partition_point(|(q, _)| *q < p);
+            self.energy.insert(i, (p, next));
+        }
+    }
+
     /// CR 701.6a: a countered spell goes to its owner's graveyard.
     fn counter(&mut self, ctx: &mut EffectCtx, id: ObjectId) {
         self.counter_to(ctx, id, false);
@@ -4704,6 +4729,9 @@ impl Game {
             }
             // CR 118.3: putting counters on itself can always be done.
             CostPart::PutCounters { .. } => true,
+            CostPart::PayEnergy(q) => {
+                i64::from(self.energy_of(who)) >= self.quantity(ctx, q).max(0)
+            }
             CostPart::TapUntapped { what, count } => {
                 self.untapped_for_cost(ctx, who, what, except).len() >= *count as usize
             }
@@ -4941,6 +4969,11 @@ impl Game {
             }
             CostPart::PutCounters { counter, amount } => {
                 self.add_counters(t.ctx.source, counter, amount);
+                Flow::Continue
+            }
+            CostPart::PayEnergy(q) => {
+                let n = self.quantity(&t.ctx, &q).max(0);
+                self.add_energy(who, -n);
                 Flow::Continue
             }
             CostPart::Exile { what, remember } => {

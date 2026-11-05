@@ -156,6 +156,11 @@ pub struct SpellAbility {
     /// Additional costs (CR 601.2b).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub additional_costs: Vec<CostPart>,
+    /// "You may cast this spell as though it had flash if it targets
+    /// [filter]" (Flash Photography): at instant speed, its first target
+    /// must match (CR 601.3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flash_if_targets: Option<ObjectFilter>,
     /// "As an additional cost to cast this spell, [A] or [B]": the caster
     /// chooses one as they cast it (CR 601.2b; Redirect Lightning).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -525,6 +530,10 @@ pub enum RuleMod {
     /// "Each opponent can cast spells only any time they could cast a
     /// sorcery" (Teferi, Time Raveler; CR 307.1).
     OpponentsSorceryTiming,
+    /// "Hexproof from activated and triggered abilities": this permanent
+    /// can't be the target of abilities its controller's opponents control
+    /// (CR 702.11d; Volatile Stormdrake).
+    HexproofFromAbilities,
     /// "Creature cards you own that aren't on the battlefield have flash"
     /// (Teferi, Mage of Zhalfir; CR 702.8a).
     OwnCreatureCardsHaveFlash,
@@ -923,6 +932,11 @@ pub enum Effect {
         /// No "until end of turn": the effect lasts indefinitely (CR 611.2a).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         permanent: bool,
+    },
+    /// "[player] gets {E}{E}…" (energy counters, CR 107.14, 122.1).
+    GainEnergy {
+        who: PlayerRef,
+        amount: Quantity,
     },
     /// "[player] puts all the cards from their [zone] on the bottom of their
     /// library in a random order" (Endurance).
@@ -1700,6 +1714,8 @@ pub enum CostPart {
         counter: CounterKind,
         amount: u32,
     },
+    /// Pay energy: "{E}{E}" (CR 107.14, 122.1).
+    PayEnergy(Quantity),
     /// Exile N other cards from your graveyard (escape).
     ExileFromGraveyard {
         count: u32,

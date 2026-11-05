@@ -2065,6 +2065,7 @@ fn spell(targets: Vec<TargetSpec>, effect: ir::Effect) -> SpellAbility {
         alternative_costs: Vec::new(),
         additional_costs: Vec::new(),
         additional_cost_options: Vec::new(),
+        flash_if_targets: None,
         per_extra_target: Vec::new(),
         cost_reduction: None,
     }
