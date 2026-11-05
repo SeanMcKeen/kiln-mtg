@@ -178,6 +178,11 @@ pub enum Event {
         object: ObjectId,
         defending: PlayerId,
     },
+    /// Combat damage was dealt to `player` by `sources`, all at once (CR 510.2).
+    CombatDamageBatch {
+        player: PlayerId,
+        sources: Vec<ObjectId>,
+    },
     /// It was the only creature declared as an attacker (CR 506.5).
     AttackedAlone {
         object: ObjectId,
@@ -290,6 +295,7 @@ impl Event {
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::AttackerDeclared { .. } => "508.1",
             Event::AttackedAlone { .. } => "506.5",
+            Event::CombatDamageBatch { .. } => "510.2",
             Event::BlockerDeclared { .. } => "509.1",
             Event::Destroyed { .. } => "701.8a",
             Event::Revealed { .. } => "701.20a",

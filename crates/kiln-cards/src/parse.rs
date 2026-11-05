@@ -428,6 +428,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             what: TargetKind::Any,
             up_to,
             when: None,
+            different_from: None,
+            count_x: false,
         }));
     }
     if !(c.lit("target ") || c.lit("another target ")) {
@@ -440,6 +442,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             what: TargetKind::Player(PlayerRel::Any),
             up_to,
             when: None,
+            different_from: None,
+            count_x: false,
         }));
     }
     if c.word("opponent") {
@@ -447,6 +451,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             what: TargetKind::Player(PlayerRel::Opponent),
             up_to,
             when: None,
+            different_from: None,
+            count_x: false,
         }));
     }
     let mut probe = *c;
@@ -458,6 +464,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
                 what: TargetKind::Spell(f),
                 up_to,
                 when: None,
+                different_from: None,
+                count_x: false,
             }));
         }
         *c = probe;
@@ -465,6 +473,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             what: TargetKind::Object(f),
             up_to,
             when: None,
+            different_from: None,
+            count_x: false,
         }));
     }
     if c.lit("spell") {
@@ -472,6 +482,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             what: TargetKind::Spell(ObjectFilter::default()),
             up_to,
             when: None,
+            different_from: None,
+            count_x: false,
         }));
     }
     *c = save;

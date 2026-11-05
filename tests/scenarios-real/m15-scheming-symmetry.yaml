@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Scheming Symmetry: two different target players each put a card from their library on top"
+cr: ["601.2c", "701.23a", "701.24b"]
+verifies: [Scheming Symmetry]
+players:
+  - battlefield: [Swamp]
+    hand: [Scheming Symmetry]
+    library: [Forest, Lightning Bolt, Island]
+  - library: [Mountain, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scheming Symmetry
+  - choose: Target P1
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: [Target P1] } }
+  - choose: Target P2
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: Find Lightning Bolt
+  - { player: P2, choose: Find Grizzly Bears }
+expect:
+  library_top: { P1: [Lightning Bolt], P2: [Grizzly Bears] }

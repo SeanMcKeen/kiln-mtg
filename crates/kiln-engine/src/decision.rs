@@ -399,9 +399,11 @@ impl PendingDecision {
     /// Whether option 0 is a "decline" option (pass, keep, no attack, no block).
     pub fn has_decline(&self) -> bool {
         match &self.kind {
+            DecisionKind::DeclareAttacker { targets, .. } => {
+                targets.first().is_some_and(Option::is_none)
+            }
             DecisionKind::Mulligan { .. }
             | DecisionKind::Priority { .. }
-            | DecisionKind::DeclareAttacker { .. }
             | DecisionKind::Optional { .. }
             | DecisionKind::CommanderZone { .. } => true,
             DecisionKind::ChooseCard { cards, .. } => cards.first().is_some_and(Option::is_none),

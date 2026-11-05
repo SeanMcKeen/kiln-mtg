@@ -359,10 +359,15 @@ fn reduce_keeping_one(symbols: &mut Vec<ManaSymbol>, cut: u32) {
 
 /// Whether non-mana cost parts use X ("pay X life").
 fn cost_uses_x(parts: &[CostPart]) -> bool {
+    use kiln_cards::ir::{DiscardSpec, QuantityExpr};
     parts.iter().any(|p| {
         matches!(
             p,
-            CostPart::PayLife(Quantity::Expr(kiln_cards::ir::QuantityExpr::X))
+            CostPart::PayLife(Quantity::Expr(QuantityExpr::X))
+                | CostPart::Discard(DiscardSpec::Chosen {
+                    count: Quantity::Expr(QuantityExpr::X),
+                    ..
+                })
         )
     })
 }
@@ -501,10 +506,13 @@ impl Game {
         this: Option<ObjectId>,
         src: &CardDef,
     ) -> bool {
-        spec.up_to.is_some()
-            || !self
-                .legal_targets(&spec.what, p, this, Some(src))
-                .is_empty()
+        // A slot that must differ from another needs two candidates; "X
+        // targets" can have X = 0.
+        if spec.count_x {
+            return true;
+        }
+        let need = if spec.different_from.is_some() { 2 } else { 1 };
+        spec.up_to.is_some() || self.legal_targets(&spec.what, p, this, Some(src)).len() >= need
     }
 
     /// The modes of a modal spell (`ability` `None`) or modal triggered
@@ -1292,7 +1300,14 @@ impl Game {
                 {
                     return self.advance(t, CastStage::Symbols);
                 }
-                let max = self.max_x(t.caster, &ctx, &shape, except);
+                let mut max = self.max_x(t.caster, &ctx, &shape, except);
+                // "X targets": no more than there are legal targets (CR 601.2c).
+                for spec in targets_of(def, item.ability).iter().filter(|s| s.count_x) {
+                    let n = self
+                        .legal_targets(&spec.what, t.caster, Some(t.spell), Some(def))
+                        .len();
+                    max = max.min(u32::try_from(n).unwrap_or(u32::MAX));
+                }
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
@@ -1383,13 +1398,31 @@ impl Game {
                     .filter(|(_, s)| usize::from(**s) == slot)
                     .map(|(t, _)| *t)
                     .collect();
-                let max = spec.up_to.unwrap_or(1) as usize;
-                let min = usize::from(spec.up_to.is_none());
+                let (max, min) = if spec.count_x {
+                    (item.x as usize, item.x as usize)
+                } else {
+                    (
+                        spec.up_to.unwrap_or(1) as usize,
+                        usize::from(spec.up_to.is_none()),
+                    )
+                };
                 // CR 115.3: the same target can't be chosen twice for one "target".
+                // "two target players": not slot N's target (CR 601.2c).
+                let other: Vec<Target> = spec
+                    .different_from
+                    .map(|k| {
+                        item.targets
+                            .iter()
+                            .zip(&item.slots)
+                            .filter(|(_, s)| **s == k)
+                            .map(|(t, _)| *t)
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 let mut candidates: Vec<Target> = self
                     .legal_targets(&spec.what, t.caster, Some(t.spell), Some(def))
                     .into_iter()
-                    .filter(|c| !chosen.contains(c))
+                    .filter(|c| !chosen.contains(c) && !other.contains(c))
                     .collect();
                 if slot == 0
                     && self.flash_restricted.contains(&t.spell)

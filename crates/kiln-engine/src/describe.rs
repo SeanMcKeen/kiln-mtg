@@ -162,6 +162,9 @@ impl Game {
                     format!("{} attacks {defending}", name(object))
                 }
                 Event::AttackedAlone { object } => format!("{} attacks alone", name(object)),
+                Event::CombatDamageBatch { player, .. } => {
+                    format!("{player} is dealt combat damage")
+                }
                 Event::EnteredAttacking { object, defending } => {
                     format!("{} enters attacking {defending}", name(object))
                 }
@@ -265,6 +268,7 @@ impl Game {
                     | Event::Resolved { .. }
                     | Event::AttackerDeclared { .. }
                     | Event::AttackedAlone { .. }
+                    | Event::CombatDamageBatch { .. }
                     | Event::BlockerDeclared { .. }
                     | Event::Replaced { .. }
             )

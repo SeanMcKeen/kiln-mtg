@@ -455,6 +455,8 @@ impl CardDef {
                 what: k.clone(),
                 up_to: None,
                 when: None,
+                different_from: None,
+                count_x: false,
             }),
             _ => None,
         });
@@ -1378,6 +1380,8 @@ fn equip(cost: Vec<CostPart>) -> Ability {
             }),
             up_to: None,
             when: None,
+            different_from: None,
+            count_x: false,
         }],
         effect: ir::Effect::Attach {
             to: ir::ObjectRef::Target(0),
@@ -2077,6 +2081,8 @@ fn one_target(what: TargetKind) -> Vec<TargetSpec> {
         what,
         up_to: None,
         when: None,
+        different_from: None,
+        count_x: false,
     }]
 }
 

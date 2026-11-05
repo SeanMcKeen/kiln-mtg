@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Dragon's Rage Channeler: with delirium it's a 3/3 flyer that attacks each combat if able"
+cr: ["205.2a", "508.1d", "613.4c"]
+verifies: ["Dragon's Rage Channeler"]
+players:
+  - battlefield: ["Dragon's Rage Channeler"]
+    graveyard: [Lightning Bolt, Grizzly Bears, Forest, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - check: { pt: { "Dragon's Rage Channeler": [3, 3] } }
+  - check: { decision: { player: P1, kind: declare_attacker, options: ["Dragon's Rage Channeler attacks P2"] } }

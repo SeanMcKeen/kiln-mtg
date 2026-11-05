@@ -377,6 +377,10 @@ pub enum Trigger {
     /// named ("Whenever a creature deals combat damage to you", The Cabbage
     /// Merchant; CR 510.2).
     CombatDamageToPlayer {
+        /// "one or more [creatures]": once for each player dealt combat
+        /// damage by them in a combat damage step (CR 510.2).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        one_or_more: bool,
         what: ObjectFilter,
         to: PlayerRel,
     },
@@ -551,6 +555,8 @@ pub enum RuleMod {
     /// "Each opponent can cast spells only any time they could cast a
     /// sorcery" (Teferi, Time Raveler; CR 307.1).
     OpponentsSorceryTiming,
+    /// "[This creature] attacks each combat if able" (CR 508.1d).
+    AttacksEachCombat,
     /// "Hexproof from activated and triggered abilities": this permanent
     /// can't be the target of abilities its controller's opponents control
     /// (CR 702.11d; Volatile Stormdrake).
@@ -1454,6 +1460,13 @@ pub struct TargetSpec {
     /// promised, instead … target"; CR 601.2c, 702.174m).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub when: Option<Condition>,
+    /// "two target players": a slot whose target must differ from slot N's
+    /// (one "target" instance, CR 601.2c).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub different_from: Option<u8>,
+    /// "X targets": exactly X different targets, X announced first (CR 601.2b-c).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub count_x: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

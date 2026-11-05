@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dragon's Rage Channeler: casting a noncreature spell surveils 1"
+cr: ["701.25a", "603.2"]
+verifies: ["Dragon's Rage Channeler"]
+players:
+  - battlefield: ["Dragon's Rage Channeler", Mountain]
+    hand: [Lightning Bolt]
+    library: [Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Take Forest
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Forest, Lightning Bolt] }
+  library_top: { P1: [Island] }

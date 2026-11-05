@@ -1,0 +1,8 @@
+card: Firestorm
+faces:
+  - abilities:
+      - spell:
+          # "Firestorm deals X damage to each of X targets."
+          targets: [{ what: any, count_x: true }]
+          additional_costs: [{ discard: { chosen: { count: x } } }]
+          effect: { deal_damage: { to: { target: 0 }, amount: x } }

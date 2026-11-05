@@ -580,6 +580,18 @@ impl Game {
                     && self.matches_filter(*object, what, you, Some(source)))
                 .then(|| seen(Some(*object), Some(controller)))
             }
+            (
+                Trigger::CombatDamageToPlayer {
+                    what,
+                    to,
+                    one_or_more: true,
+                },
+                Event::CombatDamageBatch { player, sources },
+            ) => (self.player_rel(*to, you, *player)
+                && sources
+                    .iter()
+                    .any(|s| self.matches_filter(*s, what, you, Some(source))))
+            .then(|| seen(None, Some(*player))),
             (Trigger::AttacksAlone(f), Event::AttackedAlone { object }) => self
                 .matches_filter(*object, f, you, Some(source))
                 .then(|| seen(Some(*object), None)),
@@ -622,7 +634,11 @@ impl Game {
             }
             // CR 510.2: combat damage to a named player.
             (
-                Trigger::CombatDamageToPlayer { what, to },
+                Trigger::CombatDamageToPlayer {
+                    what,
+                    to,
+                    one_or_more: false,
+                },
                 Event::Damage {
                     source: by,
                     target: crate::state::Target::Player(p),

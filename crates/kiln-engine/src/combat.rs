@@ -102,7 +102,19 @@ impl Game {
         let active = self.turn.active;
         if let Some(&creature) = t.candidates.get(t.next) {
             // CR 802.3, 903.2: each attacker chooses which defending player it attacks.
-            let mut targets: Vec<Option<PlayerId>> = vec![None];
+            // CR 508.1d: a creature that attacks each combat if able can't
+            // choose not to (it can always attack a player here).
+            let must = self.pool.has_rule_statics()
+                && self.active_rule_statics().iter().any(|(source, _, e)| {
+                    *source == creature
+                        && matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::AttacksEachCombat
+                            )
+                        )
+                });
+            let mut targets: Vec<Option<PlayerId>> = if must { Vec::new() } else { vec![None] };
             targets.extend(
                 self.turn_order_from(active)
                     .into_iter()
@@ -570,12 +582,25 @@ impl Game {
             Self::add_assignment(&mut t, b, DamageRecipient::Creature(a), power);
         }
         // CR 510.2: all assigned combat damage is dealt simultaneously.
+        let mut by_player: Vec<(PlayerId, Vec<ObjectId>)> = Vec::new();
         for (source, r, n) in std::mem::take(&mut t.assignments) {
             let target = match r {
                 DamageRecipient::Creature(id) => Target::Object(id),
                 DamageRecipient::Player(p) => Target::Player(p),
             };
             self.deal_damage(source, target, n, true);
+            if let DamageRecipient::Player(p) = r
+                && n > 0
+            {
+                match by_player.iter_mut().find(|(q, _)| *q == p) {
+                    Some((_, v)) => v.push(source),
+                    None => by_player.push((p, vec![source])),
+                }
+            }
+        }
+        // "one or more creatures deal combat damage to a player".
+        for (player, sources) in by_player {
+            self.log(Event::CombatDamageBatch { player, sources });
         }
     }
 

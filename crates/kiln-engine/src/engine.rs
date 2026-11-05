@@ -1408,6 +1408,8 @@ impl Game {
         pl.hand.clear();
         pl.graveyard.clear();
         pl.pool.clear();
+        // Statics that count a zone's cards (delirium) see the emptied zones.
+        self.bump_layers();
         self.restricted.retain(|r| r.player != p);
         // CR 800.4a: effects giving them control of a player end.
         self.player_control.retain(|(_, c)| *c != p);
@@ -1471,6 +1473,9 @@ impl Game {
     }
 
     pub(crate) fn end_game(&mut self, result: GameResult) {
+        // Players' statuses changed (a winner isn't "in the game" for
+        // conditions that name them).
+        self.bump_layers();
         self.result = Some(result);
         self.pending = None;
         self.tasks.clear();
