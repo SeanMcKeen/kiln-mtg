@@ -1,0 +1,22 @@
+card: "Flamescroll Celebrant // Revel in Silence"
+faces:
+  # Flamescroll Celebrant.
+  - abilities:
+      - triggered:
+          trigger: { activates: { by: opponent } }
+          effect: { deal_damage: { to: { player: triggering }, amount: 1 } }
+      - activated:
+          cost: [{ mana: "{1}{R}" }]
+          effect: { pump: { what: { one: this }, power: 2, toughness: 0 } }
+  # Revel in Silence (the back face, CR 712.2).
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - for_each_player:
+                  players: opponent
+                  effect:
+                    seq:
+                      - player_rule: { who: each, rule: cant_cast_spells, until_end_of_turn: true }
+                      - player_rule: { who: each, rule: cant_activate_loyalty, until_end_of_turn: true }
+              - exile: { what: { one: this } }

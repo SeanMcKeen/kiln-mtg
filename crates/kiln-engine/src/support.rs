@@ -436,6 +436,7 @@ fn effect(e: &Effect) -> Check {
         // Only triggered abilities of emblems function yet (CR 114.4); the
         // emblem's definition checks the ability itself.
         Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
+        Effect::SourceCantActivateThisTurn(_) => Ok(()),
         Effect::GainEnergy { who, amount } => {
             player(who)?;
             quantity(amount)
@@ -681,6 +682,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BeginningOf { .. }
         | T::Attacks(_)
         | T::AttacksAlone(_)
+        | T::Sacrifices { .. }
         | T::BecomesTapped(_)
         | T::Searches { .. }
         | T::PlaysLand { .. }
@@ -800,6 +802,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::UnusedThisTurn
         | Condition::Kicked
         | Condition::WasCast
+        | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }
         | Condition::RememberedMatches { .. } => Ok(()),

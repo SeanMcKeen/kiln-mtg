@@ -313,6 +313,7 @@ impl GameBuilder {
             cost_choice: Vec::new(),
             energy: Vec::new(),
             flash_restricted: Vec::new(),
+            no_activations_eot: Vec::new(),
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),

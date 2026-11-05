@@ -1,0 +1,13 @@
+card: "Sevinne's Reclamation"
+faces:
+  - abilities:
+      - keyword: { flashback: [{ mana: "{4}{W}" }] }
+      - spell:
+          targets: [{ what: { object: { types: [artifact, creature, enchantment, land, planeswalker, battle], zone: graveyard, controller: you, max_mana_value: 3 } } }]
+          effect:
+            seq:
+              - move: { what: { one: { target: 0 } }, to: battlefield }
+              # A copy isn't cast, so it doesn't copy itself again.
+              - if:
+                  condition: cast_from_graveyard
+                  then: { may: { copy_spell: { what: { one: this }, new_targets: true } } }

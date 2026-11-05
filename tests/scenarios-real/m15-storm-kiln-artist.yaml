@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Storm-Kiln Artist: +1/+0 for each artifact; casting or copying an instant or sorcery makes a Treasure"
+cr: ["613.4c", "707.10", "111.10a"]
+verifies: [Storm-Kiln Artist]
+players:
+  - battlefield: [Storm-Kiln Artist, Sol Ring, Mountain, Island, Island]
+    hand: [Lightning Bolt, Twincast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Storm-Kiln Artist: [3, 2] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: Cast Twincast
+  - choose: Target Lightning Bolt
+  - choose: Pay with Island, Island
+  # Twincast's magecraft Treasure, then Twincast copies the Bolt.
+  - pass_all
+  - pass_all
+  - choose: Keep target P2
+  # The copy's magecraft Treasure: Sol Ring and two Treasures (the Bolt's
+  # trigger is still under Twincast).
+  - pass_all
+  - check: { pt: { Storm-Kiln Artist: [5, 2] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

@@ -470,6 +470,7 @@ impl Game {
                     spell,
                     first_each_turn,
                     second_each_turn,
+                    ..
                 },
                 Event::SpellCast { player, object, .. },
             ) => {
@@ -553,6 +554,31 @@ impl Game {
                     self.matches_filter(*object, f, you, Some(source))
                 };
                 ok.then(|| seen(Some(*object), None))
+            }
+            // Magecraft: a copy of a spell put on the stack (CR 707.10).
+            (
+                Trigger::Cast {
+                    by,
+                    spell,
+                    or_copy: true,
+                    ..
+                },
+                Event::CopyCreated { object, .. },
+            ) => {
+                let controller = self.obj(*object).map(|o| o.controller)?;
+                (self
+                    .stack
+                    .iter()
+                    .any(|s| s.is_spell() && s.object == *object)
+                    && self.player_rel(*by, you, controller)
+                    && self.matches_filter(*object, spell, you, Some(source)))
+                .then(|| seen(Some(*object), Some(controller)))
+            }
+            (Trigger::Sacrifices { by, what }, Event::Sacrificed { object }) => {
+                let controller = self.obj(*object).map(|o| o.controller)?;
+                (self.player_rel(*by, you, controller)
+                    && self.matches_filter(*object, what, you, Some(source)))
+                .then(|| seen(Some(*object), Some(controller)))
             }
             (Trigger::AttacksAlone(f), Event::AttackedAlone { object }) => self
                 .matches_filter(*object, f, you, Some(source))

@@ -259,6 +259,9 @@ pub struct Game {
     /// Spells cast at instant speed only because of "as though it had flash
     /// if it targets [filter]": their targets must match (CR 601.3).
     pub(crate) flash_restricted: Vec<ObjectId>,
+    /// Permanents whose activated abilities can't be activated this turn
+    /// (Trickbind).
+    pub(crate) no_activations_eot: Vec<ObjectId>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
     /// from the objects, so not hashed; tokens are only ever created on the
     /// battlefield, so a token elsewhere is always in this list.
@@ -425,6 +428,7 @@ impl Game {
             cost_choice: Vec::new(),
             energy: Vec::new(),
             flash_restricted: Vec::new(),
+            no_activations_eot: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -778,6 +782,9 @@ impl Game {
         }
         if !self.flash_restricted.is_empty() {
             self.flash_restricted.hash(&mut h);
+        }
+        if !self.no_activations_eot.is_empty() {
+            self.no_activations_eot.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);

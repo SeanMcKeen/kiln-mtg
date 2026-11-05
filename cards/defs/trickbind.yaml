@@ -1,0 +1,10 @@
+card: Trickbind
+faces:
+  - abilities:
+      - keyword: split_second
+      - spell:
+          targets: [{ what: ability }]
+          effect:
+            seq:
+              - counter: { one: { target: 0 } }
+              - source_cant_activate_this_turn: 0

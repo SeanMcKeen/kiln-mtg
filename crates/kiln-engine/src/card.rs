@@ -892,6 +892,7 @@ fn storm() -> Ability {
             },
             first_each_turn: false,
             second_each_turn: false,
+            or_copy: false,
         },
         condition: None,
         resolves_anyway: false,

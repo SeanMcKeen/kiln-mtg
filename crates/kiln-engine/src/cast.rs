@@ -858,7 +858,9 @@ impl Game {
         // CR 606.3: a loyalty ability: sorcery timing, and only one per
         // permanent each turn.
         if is_loyalty(x)
-            && (!sorcery_timing || self.activated_this_turn.contains(&(source, LOYALTY_USED)))
+            && (!sorcery_timing
+                || self.activated_this_turn.contains(&(source, LOYALTY_USED))
+                || self.player_has_rule(p, kiln_cards::ir::PlayerRuleKind::CantActivateLoyalty))
         {
             return false;
         }

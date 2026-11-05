@@ -606,6 +606,10 @@ impl Game {
     /// "[who] can't activate abilities of [sources]": whether `p` may
     /// activate an ability of `object` (mana abilities included, CR 605).
     pub(crate) fn activation_allowed(&self, p: PlayerId, object: ObjectId) -> bool {
+        // Trickbind: its activated abilities can't be activated this turn.
+        if self.no_activations_eot.contains(&object) {
+            return false;
+        }
         self.active_rule_statics()
             .iter()
             .all(|(source, controller, e)| {

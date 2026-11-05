@@ -314,6 +314,10 @@ pub enum Trigger {
         /// "their second spell each turn" (Kraum).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         second_each_turn: bool,
+        /// "cast or copy" (magecraft): a copy of a spell put on the stack
+        /// triggers it too (CR 707.10).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        or_copy: bool,
     },
     /// "Whenever [player] draws a card".
     Draws {
@@ -356,6 +360,11 @@ pub enum Trigger {
     Attacks(ObjectFilter),
     /// "Whenever [a creature] attacks alone" (exalted, CR 702.83a, 506.5).
     AttacksAlone(ObjectFilter),
+    /// "Whenever [player] sacrifices [a permanent]" (CR 701.21a; Mayhem Devil).
+    Sacrifices {
+        by: PlayerRel,
+        what: ObjectFilter,
+    },
     /// "Whenever [object] becomes tapped" (CR 110.5; City of Brass).
     BecomesTapped(ObjectFilter),
     /// "Whenever [player] searches their library" (CR 701.23; Archivist of Oghma).
@@ -462,6 +471,9 @@ pub enum StaticEffect {
     PumpPer {
         affected: ObjectFilter,
         per: ObjectFilter,
+        /// "+1/+0 for each" (Storm-Kiln Artist).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        power_only: bool,
     },
     /// Layer 7b: "[objects] have base power and toughness N/M" (CR 613.4b).
     SetBasePt {
@@ -641,6 +653,9 @@ pub enum PlayerRuleKind {
     HexproofFrom(kiln_types::Colors),
     /// "[player] can't cast spells" (Silence, Orim's Chant).
     CantCastSpells,
+    /// "[player] can't activate planeswalkers' loyalty abilities" (Revel in
+    /// Silence; CR 606.3).
+    CantActivateLoyalty,
     /// "[player] can't cast noncreature spells" (Ranger-Captain of Eos).
     CantCastNoncreatureSpells,
     /// "Damage that would reduce your life total to less than 1 reduces it
@@ -957,6 +972,9 @@ pub enum Effect {
     /// return under their owners' control once it has left; nothing is
     /// exiled if it already has (CR 610.3c).
     ExileUntilSourceLeaves(ObjectSet),
+    /// "Activated abilities of [the permanent] can't be activated this
+    /// turn" (Trickbind): the source of the ability in target slot N.
+    SourceCantActivateThisTurn(u8),
     /// "Transform [permanents]" (CR 701.27a): a double-faced permanent turns
     /// over to its other face, staying the same object (CR 712.18).
     Transform(ObjectSet),
@@ -1650,6 +1668,8 @@ pub enum Condition {
     Bargained,
     /// "If the gift was promised" (CR 702.174k).
     GiftPromised,
+    /// "If this spell was cast from a graveyard" (Sevinne's Reclamation).
+    CastFromGraveyard,
     /// "if its evoke cost was paid" (CR 702.74a).
     Evoked,
     /// "if you cast it": this permanent entered as a resolving spell its

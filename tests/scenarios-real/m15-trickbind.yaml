@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Trickbind: counter an activated ability; that permanent's activated abilities can't be activated this turn"
+cr: ["702.61a", "701.6b"]
+verifies: [Trickbind]
+players:
+  - battlefield: [{ card: Walking Ballista, counters: { "+1/+1": 2 } }]
+  - battlefield: [Island, Island]
+    hand: [Trickbind]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Walking Ballista ability 3"
+  - choose: Target P2
+  - pass: 1
+  - { player: P2, choose: Cast Trickbind }
+  - { player: P2, choose: "Target Walking Ballista ability 3" }
+  - { player: P2, choose: "Pay with Island, Island" }
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Walking Ballista ability 3", "Activate Walking Ballista ability 2"] } }
+expect:
+  life: { P2: 20 }

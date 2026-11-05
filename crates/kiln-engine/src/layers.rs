@@ -1023,7 +1023,10 @@ impl Game {
                 continue;
             }
             // "+1/+1 for each [per]": counted on the board as layer 7c applies.
-            if let Part::Static(StaticEffect::PumpPer { per, .. }) = part {
+            if let Part::Static(StaticEffect::PumpPer {
+                per, power_only, ..
+            }) = part
+            {
                 let this = l.source.map(|(s, _)| s);
                 let n = board
                     .ids
@@ -1037,7 +1040,9 @@ impl Game {
                         board.touched[i] = true;
                         let c = &mut board.chars[i];
                         c.power = c.power.map(|p| p + n);
-                        c.toughness = c.toughness.map(|t| t + n);
+                        if !*power_only {
+                            c.toughness = c.toughness.map(|t| t + n);
+                        }
                     }
                 }
                 continue;
@@ -1213,6 +1218,7 @@ impl Game {
     pub(crate) fn end_turn_effects(&mut self) {
         self.end_effects(|e| e.duration == Duration::EndOfTurn);
         self.player_rules_eot.clear();
+        self.no_activations_eot.clear();
         self.cast_permissions.retain(|x| !x.this_turn);
         self.granted_flashback.clear();
     }

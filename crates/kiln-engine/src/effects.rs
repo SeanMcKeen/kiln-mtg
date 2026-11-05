@@ -1881,6 +1881,23 @@ impl Game {
                     }
                 }
             }
+            Effect::SourceCantActivateThisTurn(n) => {
+                // The countered ability's source, if it's a permanent.
+                for t in t
+                    .ctx
+                    .targets
+                    .get(usize::from(*n))
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    if let Target::StackAbility { source, .. } = t
+                        && self.on_battlefield(source)
+                        && !self.no_activations_eot.contains(&source)
+                    {
+                        self.no_activations_eot.push(source);
+                    }
+                }
+            }
             Effect::GainEnergy { who, amount } => {
                 let n = self.amount(&t.ctx, amount);
                 if let Some(p) = self.player_ref(&t.ctx, who) {
@@ -2817,6 +2834,9 @@ impl Game {
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
+            Condition::CastFromGraveyard => {
+                self.graveyard_casts.iter().any(|(s, _)| *s == ctx.source)
+            }
             Condition::Evoked => self.evoked.contains(&ctx.source),
             Condition::TargetMatches { target, filter } => ctx
                 .targets
