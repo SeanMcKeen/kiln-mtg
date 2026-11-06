@@ -1,0 +1,7 @@
+card: Waterlogged Grove
+faces:
+  - abilities:
+      - activated: { cost: [tap, { pay_life: 1 }], effect: { add_mana: { mana: { one_of: ["{G}", "{U}"] } } } }
+      - activated:
+          cost: [{ mana: "{1}" }, tap, { sacrifice: { one: this } }]
+          effect: { draw: { who: you, amount: 1 } }

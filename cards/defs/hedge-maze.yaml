@@ -1,0 +1,10 @@
+card: Hedge Maze
+faces:
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: enters_tapped
+      # Surveil 1 (CR 701.25a).
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect: { look_at_top: { who: you, count: 1, take: { filter: {}, up_to: 1, to: graveyard }, rest: top_any_order } }

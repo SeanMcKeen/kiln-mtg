@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Gemstone Mine enters with three mining counters"
+cr: ["614.1c"]
+verifies: [Gemstone Mine]
+players:
+  - hand: [Gemstone Mine]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Gemstone Mine
+expect:
+  counters: { Gemstone Mine: { mining: 3 } }

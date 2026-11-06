@@ -1,0 +1,10 @@
+card: Trophy Mage
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            may:
+              seq:
+                - search: { who: you, filter: { types: [artifact] }, count: 1, to: hand, reveal: true, max_mana_value: 3, min_mana_value: 3 }
+                - shuffle: you

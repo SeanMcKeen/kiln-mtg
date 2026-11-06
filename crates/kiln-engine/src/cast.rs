@@ -804,7 +804,18 @@ impl Game {
         {
             return false;
         }
+        // Tidal Barracuda: any player may cast spells as though they had flash.
+        let everyone_flash = self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(_, _, e)| {
+                matches!(
+                    e,
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::AllPlayersCastAsThoughFlash
+                    )
+                )
+            });
         own_flash
+            || everyone_flash
             || def.is(CardType::Instant)
             || def.keywords.has(Keywords::FLASH)
             || self.player_has_rule(p, R::CastAsThoughFlash)

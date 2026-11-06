@@ -360,14 +360,23 @@ impl Game {
 
     /// CR 605.1b: a triggered ability that triggers from a mana ability and
     /// could add mana is a mana ability.
+    /// CR 605.1b: a triggered mana ability has no target, triggers from a
+    /// mana ability and could add mana (Forbidden Orchard's doesn't).
     fn is_mana_trigger(&self, def: DefId, ability: u8) -> bool {
-        matches!(
-            self.def(def).abilities.get(usize::from(ability)),
-            Some(Ability::Triggered(TriggeredAbility {
-                trigger: Trigger::TapsForMana { .. },
-                ..
-            }))
-        )
+        match self.def(def).abilities.get(usize::from(ability)) {
+            Some(Ability::Triggered(
+                t @ TriggeredAbility {
+                    trigger: Trigger::TapsForMana { .. },
+                    ..
+                },
+            )) => {
+                let mut adds = false;
+                t.effect
+                    .walk(&mut |e| adds |= matches!(e, kiln_cards::ir::Effect::AddMana { .. }));
+                t.targets.is_empty() && adds
+            }
+            _ => false,
+        }
     }
 
     /// CR 603.4: an intervening "if" must hold when the ability triggers.

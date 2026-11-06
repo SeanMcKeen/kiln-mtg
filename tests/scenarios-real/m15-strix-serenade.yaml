@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Strix Serenade: counter an artifact, creature or planeswalker spell; its controller gets a 2/2 flying Bird"
+cr: ["701.6a", "111.1"]
+verifies: [Strix Serenade]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: [Island]
+    hand: [Strix Serenade]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass: 1
+  - { player: P2, choose: Cast Strix Serenade }
+  - { player: P2, choose: Target Grizzly Bears }
+  - { player: P2, choose: Pay with Island }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.battlefield: [Forest, Forest, Bird Token] }

@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 540 | 2751 | 28825 | 1.7% | 10.2% |
+| All legal cards | 32116 | 560 | 2748 | 28808 | 1.7% | 10.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 89 | 0 | 6 | 93.7% | 93.7% |
-| EDHREC top 500 | 495 | 268 | 36 | 191 | 54.1% | 61.4% |
-| EDHREC top 1000 | 992 | 355 | 69 | 568 | 35.8% | 42.7% |
-| EDHREC top 5000 | 4989 | 502 | 276 | 4211 | 10.1% | 15.6% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 358 | 43 | 544 | 37.9% | 42.4% |
-| Decklist corpus: appearances | 2941 | 2177 | 51 | 713 | 74.0% | 75.8% |
+| EDHREC top 500 | 495 | 269 | 36 | 190 | 54.3% | 61.6% |
+| EDHREC top 1000 | 992 | 358 | 69 | 565 | 36.1% | 43.0% |
+| EDHREC top 5000 | 4989 | 517 | 274 | 4198 | 10.4% | 15.9% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 378 | 40 | 527 | 40.0% | 44.2% |
+| Decklist corpus: appearances | 2941 | 2204 | 46 | 691 | 74.9% | 76.5% |
 
 ## Decklist corpus: decks
 
@@ -36,43 +36,43 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 07-ishai-rograkh.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 18-kefka.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 20-malcolm-vial-smasher.txt | 100 | 92 | 0 | 8 | 92.0% | Apple of Eden, Isu Relic, Lively Dirge, Locke, Treasure Hunter, Malcolm, Keen-Eyed Navigator, Mistrise Village, Shadow the Hedgehog, Steal Enchantment, Vial Smasher the Fierce |
-| 02-kinnan.txt | 98 | 85 | 1 | 12 | 86.7% | Botanical Sanctum, Colossal Skyturtle, Dizzy Spell, Drift of Phantasms, Emrakul, the Promised End, Enduring Vitality, Flesh Duplicate, Gene Pollinator, +5 more |
-| 14-nick-fury.txt | 100 | 86 | 2 | 12 | 86.0% | Culling Ritual, Desperate Ritual, Forbidden Orchard, Geist of Saint Thalia, Gemstone Mine, Glimmervoid, Hex Magic, Jennifer Walters // The Sensational She-Hulk, +6 more |
-| 30-glarb.txt | 100 | 86 | 0 | 14 | 86.0% | Badgermole Cub, Counterbalance, Culling Ritual, Enduring Vitality, Glarb, Calamity's Augur, Hedge Maze, Lake of the Dead, Massacre, +6 more |
+| 20-malcolm-vial-smasher.txt | 100 | 98 | 0 | 2 | 98.0% | Apple of Eden, Isu Relic, Shadow the Hedgehog |
+| 30-glarb.txt | 100 | 92 | 0 | 8 | 92.0% | Badgermole Cub, Counterbalance, Culling Ritual, Enduring Vitality, Glarb, Calamity's Augur, Retraction Helix, Shifting Woodland, The Reality Chip |
+| 14-nick-fury.txt | 100 | 91 | 0 | 9 | 91.0% | Culling Ritual, Desperate Ritual, Geist of Saint Thalia, Hex Magic, Jennifer Walters // The Sensational She-Hulk, Nick Fury, Agent of S.H.I.E.L.D., Ral, Monsoon Mage // Ral, Leyline Prodigy, Tinder Wall, +1 more |
+| 02-kinnan.txt | 98 | 88 | 0 | 10 | 89.8% | Colossal Skyturtle, Dizzy Spell, Drift of Phantasms, Emrakul, the Promised End, Enduring Vitality, Flesh Duplicate, Gene Pollinator, Hidden Strings, +2 more |
 | 05-sisay.txt | 100 | 81 | 0 | 19 | 81.0% | Agatha's Soul Cauldron, Badgermole Cub, Colossal Skyturtle, Deadpool, Trading Card, Derevi, Empyrial Tactician, Emiel the Blessed, Esika, God of the Tree // The Prismatic Bridge, Ignoble Hierarch, +11 more |
-| 16-crystal.txt | 100 | 80 | 1 | 19 | 80.0% | Artist's Talent, Autumn's Veil, Crystal, Inhuman Princess, Curiosity, Emerald Charm, Hex Magic, Jeskai Ascendancy, Keen Sense, +12 more |
+| 16-crystal.txt | 100 | 81 | 0 | 19 | 81.0% | Artist's Talent, Autumn's Veil, Crystal, Inhuman Princess, Curiosity, Emerald Charm, Hex Magic, Jeskai Ascendancy, Keen Sense, +11 more |
 | 03-rograkh-thrasios.txt | 98 | 77 | 1 | 20 | 78.6% | Badgermole Cub, Candelabra of Tawnos, Chatterstorm, Cloud of Faeries, Deserted Temple, Emerald Charm, Enduring Vitality, Flare of Denial, +13 more |
 | 13-thrasios-yoshimaru.txt | 98 | 77 | 2 | 19 | 78.6% | Badgermole Cub, Candelabra of Tawnos, Captain America, Living Legend, Cloud of Faeries, Derevi, Empyrial Tactician, Deserted Temple, Emiel the Blessed, Enduring Vitality, +13 more |
-| 29-inalla.txt | 100 | 77 | 0 | 23 | 77.0% | Apple of Eden, Isu Relic, Apprentice Necromancer, Bloodline Necromancer, Burnt Offering, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, +15 more |
-| 08-dargo-tymna.txt | 100 | 75 | 4 | 21 | 75.0% | Agatha's Soul Cauldron, Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of Dementia, Altar of the Wretched // Wretched Bonemass, Burnt Offering, Dargo, the Shipwrecker, Deadpool, Trading Card, Goblin Bombardment, +17 more |
+| 29-inalla.txt | 100 | 78 | 0 | 22 | 78.0% | Apple of Eden, Isu Relic, Apprentice Necromancer, Bloodline Necromancer, Burnt Offering, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, +14 more |
+| 08-dargo-tymna.txt | 100 | 76 | 4 | 20 | 76.0% | Agatha's Soul Cauldron, Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of Dementia, Altar of the Wretched // Wretched Bonemass, Burnt Offering, Dargo, the Shipwrecker, Deadpool, Trading Card, Goblin Bombardment, +16 more |
 | 17-ob-nixilis.txt | 98 | 69 | 4 | 25 | 70.4% | Agatha's Soul Cauldron, Black Mage's Rod, Blazemire Verge, Bolt Bend, Coruscation Mage, Desperate Ritual, End the Festivities, Fire Covenant, +21 more |
 | 10-vivi.txt | 98 | 67 | 1 | 30 | 68.4% | Alchemist's Gambit, Blazing Shoal, Boomerang Basics, Cave-In, Crowd's Favor, Curiosity, Dizzy Spell, Drift of Phantasms, +23 more |
-| 11-etali.txt | 98 | 65 | 2 | 31 | 66.3% | Autumn's Veil, Chandra, Flameshaper, Commercial District, Cream of the Crop, Cursed Mirror, Desperate Ritual, Disciple of Freyalise // Garden of Freyalise, Eldrazi Confluence, +25 more |
+| 11-etali.txt | 98 | 66 | 1 | 31 | 67.3% | Autumn's Veil, Chandra, Flameshaper, Commercial District, Cream of the Crop, Cursed Mirror, Desperate Ritual, Disciple of Freyalise // Garden of Freyalise, Eldrazi Confluence, +24 more |
 | 28-zirda.txt | 99 | 66 | 2 | 31 | 66.7% | Agatha's Soul Cauldron, Apple of Eden, Isu Relic, Arena of Glory, Avarice Totem, Candelabra of Tawnos, Chrome Dome, Cogwork Assembler, Damping Sphere, +25 more |
 | 15-tayam.txt | 100 | 64 | 0 | 36 | 64.0% | Abigale, Eloquent First-Year, Agatha's Soul Cauldron, Archon of Emeria, Armored Scrapgorger, Aven Interrupter, Badgermole Cub, Basking Broodscale, Birthing Ritual, +28 more |
+| 24-krrik.txt | 86 | 50 | 6 | 30 | 58.1% | Asmodeus the Archfiend, Balthor the Defiled, Beseech the Queen, Bitter Triumph, Blood Celebrant, Blood Pet, Braids, Arisen Nightmare, Buried Alive, +28 more |
 | 09-ral.txt | 98 | 61 | 0 | 37 | 62.2% | Abandon Attachments, Bonus Round, Command Performance, Demand Answers, Desperate Ritual, Echo of Eons, Electro, Assaulting Battery, Frantic Search, +29 more |
-| 24-krrik.txt | 86 | 48 | 6 | 32 | 55.8% | Asmodeus the Archfiend, Balthor the Defiled, Beseech the Queen, Bitter Triumph, Blood Celebrant, Blood Pet, Braids, Arisen Nightmare, Buried Alive, +30 more |
 | 26-brigid.txt | 98 | 56 | 3 | 39 | 57.1% | Arbor Elf, Archdruid's Charm, Badgermole Cub, Benevolent Bodyguard, Brightglass Gearhulk, Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Disciple of Freyalise // Garden of Freyalise, +34 more |
 | 23-arcum-dagsson.txt | 95 | 50 | 6 | 39 | 52.6% | Agatha's Soul Cauldron, Arcbound Ravager, Arcum Dagsson, Blinkmoth Nexus, Buried Ruin, Cephalid Coliseum, Chromatic Orrery, Citanul Flute, +37 more |
 | 21-winota.txt | 95 | 49 | 3 | 43 | 51.6% | Aether Vial, Angrath's Marauders, Archon of Emeria, Arena of Glory, Auratouched Mage, Aven Interrupter, Black Widow, Agile Avenger, Blade Historian, +38 more |
 | 27-cabbage-merchant.txt | 96 | 46 | 3 | 47 | 47.9% | Academy Manufactor, Archdruid's Charm, Autumn's Veil, Avarice Totem, Bag End Banquet, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, +42 more |
+| 25-rowan-scion-of-war.txt | 100 | 49 | 4 | 47 | 49.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Behold the Beyond, Beseech the Queen, Blood Pet, Boggart Trawler // Boggart Bog, Cabal Pit, Coveted Prize, Dark Petition, +43 more |
 | 22-lumra.txt | 94 | 42 | 4 | 48 | 44.7% | Aftermath Analyst, Amulet of Vigor, Archaeological Dig, Archdruid's Charm, Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, +44 more |
-| 25-rowan-scion-of-war.txt | 100 | 48 | 4 | 48 | 48.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Behold the Beyond, Beseech the Queen, Blood Pet, Boggart Trawler // Boggart Bog, Cabal Pit, Coveted Prize, Dark Petition, +44 more |
 | 12-magda.txt | 92 | 30 | 2 | 60 | 32.6% | Abrade, Adaptive Automaton, Axgard Cavalry, Barbarian Ring, Barkform Harvester, Battered Golem, Bloodfire Dwarf, Bottle-Cap Blast, +54 more |
 
 ## By keyword
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 23 | 422 | 2719 | 0.7% | 14.1% |
-| Enchant | 1241 | 7 | 0 | 1234 | 0.6% | 0.6% |
+| Flying | 3164 | 24 | 422 | 2718 | 0.8% | 14.1% |
+| Enchant | 1241 | 8 | 0 | 1233 | 0.6% | 0.6% |
 | Trample | 994 | 2 | 89 | 903 | 0.2% | 9.2% |
 | Vigilance | 727 | 1 | 91 | 635 | 0.1% | 12.7% |
 | Haste | 640 | 4 | 76 | 560 | 0.6% | 12.5% |
 | Flash | 608 | 22 | 65 | 521 | 3.6% | 14.3% |
 | Equip | 601 | 4 | 0 | 597 | 0.7% | 0.7% |
-| Mill | 581 | 3 | 0 | 578 | 0.5% | 0.5% |
+| Mill | 581 | 4 | 0 | 577 | 0.7% | 0.7% |
 | Scry | 425 | 7 | 99 | 319 | 1.6% | 24.9% |
 | Reach | 424 | 1 | 69 | 354 | 0.2% | 16.5% |
 | Transform | 424 | 2 | 0 | 422 | 0.5% | 0.5% |
@@ -80,11 +80,11 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Menace | 382 | 3 | 29 | 350 | 0.8% | 8.4% |
 | First strike | 375 | 2 | 71 | 302 | 0.5% | 19.5% |
 | Lifelink | 362 | 1 | 50 | 311 | 0.3% | 14.1% |
-| Treasure | 350 | 14 | 27 | 309 | 4.0% | 11.7% |
+| Treasure | 350 | 16 | 27 | 307 | 4.6% | 12.3% |
 | Deathtouch | 329 | 2 | 51 | 276 | 0.6% | 16.1% |
 | Defender | 308 | 0 | 68 | 240 | 0.0% | 22.1% |
 | Regenerate | 271 | 0 | 0 | 271 | 0.0% | 0.0% |
-| Surveil | 252 | 3 | 0 | 249 | 1.2% | 1.2% |
+| Surveil | 252 | 4 | 0 | 248 | 1.6% | 1.6% |
 | Kicker | 226 | 1 | 0 | 225 | 0.4% | 0.4% |
 | Flashback | 215 | 5 | 0 | 210 | 2.3% | 2.3% |
 | Protection | 193 | 0 | 49 | 144 | 0.0% | 25.4% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 43910 | no parser template |
+| 43884 | no parser template |
 | 840 | multi-face layouts |
 | 286 | renderer lint mismatch |
 | 6 | mana abilities with timing restrictions |
@@ -128,7 +128,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Springheart Nantuko | unsupported | 4 |  | 705 | no parser template |
 | Desperate Ritual | unsupported | 4 |  | 950 | no parser template |
 | Shatterskull Smashing // Shatterskull, the Hammer Pass | unsupported | 4 |  | 1418 | multi-face layouts |
-| Lively Dirge | unsupported | 4 |  | 1688 | no parser template |
 | Will of the Jeskai | unsupported | 4 |  | 2131 | no parser template |
 | Treasonous Ogre | unsupported | 4 |  | 2256 | no parser template |
 | Jeweled Amulet | unsupported | 4 |  | 3523 | no parser template |
@@ -167,3 +166,4 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Saw in Half | unsupported | 2 |  | 577 | no parser template |
 | Curiosity | unsupported | 2 |  | 580 | no parser template |
 | Culling Ritual | unsupported | 2 |  | 592 | no parser template |
+| Sea Gate Restoration // Sea Gate, Reborn | unsupported | 2 |  | 661 | multi-face layouts |

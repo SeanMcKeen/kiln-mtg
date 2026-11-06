@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Waterlogged Grove: pay 1 life for {G} or {U}; {1}, sacrifice it to draw"
+cr: ["605.1a", "119.4"]
+verifies: [Waterlogged Grove]
+players:
+  - battlefield: [Waterlogged Grove, Forest]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Waterlogged Grove ability 2"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Waterlogged Grove] }

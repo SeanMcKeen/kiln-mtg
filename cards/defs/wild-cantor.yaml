@@ -1,0 +1,4 @@
+card: Wild Cantor
+faces:
+  - abilities:
+      - activated: { cost: [{ sacrifice: { one: this } }], effect: { add_mana: { mana: { any_color: 1 } } } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Waterlogged Grove taps for {U} at the cost of 1 life"
+cr: ["605.1a"]
+verifies: [Waterlogged Grove]
+players:
+  - battlefield: [Waterlogged Grove]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Waterlogged Grove for mana"
+  - choose: "Add {U}"
+expect:
+  life: { P1: 19 }
+  pool: { P1: "{U}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Glimmervoid: sacrificed at the beginning of the end step if you control no artifacts"
+cr: ["603.4", "513.1a"]
+verifies: [Glimmervoid]
+players:
+  - battlefield: [Glimmervoid]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Glimmervoid] }

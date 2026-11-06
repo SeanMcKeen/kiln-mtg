@@ -566,6 +566,9 @@ pub enum RuleMod {
     AttacksEachCombat,
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
+    /// "Any player may cast spells as though they had flash" (Tidal
+    /// Barracuda; CR 601.3b).
+    AllPlayersCastAsThoughFlash,
     /// "[This] can't be blocked by creatures with greater power" (Locke).
     CantBeBlockedByGreaterPower,
     /// "You control enchanted [permanent]" (an Aura; layer 2, CR 613.1b):
@@ -1386,6 +1389,9 @@ pub enum CounterKind {
     /// The One Ring.
     #[serde(rename = "burden")]
     Burden,
+    /// Gemstone Mine.
+    #[serde(rename = "mining")]
+    Mining,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

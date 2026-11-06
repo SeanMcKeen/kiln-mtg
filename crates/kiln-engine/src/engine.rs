@@ -1076,7 +1076,43 @@ impl Game {
     /// new object enters `to`. `top` puts it on top of an ordered zone,
     /// otherwise on the bottom. Returns the new id.
     pub(crate) fn move_object(&mut self, id: ObjectId, to: ZoneId, top: bool) -> Option<ObjectId> {
-        self.move_object_with(id, to, top, |_, _| {})
+        // CR 614.1c: "this enters with N counters" whatever puts it onto the
+        // battlefield (a resolving spell adds them itself, with its X).
+        let counters = if to == ZoneId::Battlefield && self.pool.has_replacements() {
+            self.obj(id).and_then(|o| {
+                let def = o.def;
+                self.def(def)
+                    .abilities
+                    .iter()
+                    .enumerate()
+                    .find_map(|(i, a)| match a {
+                        ir::Ability::Replacement(r) => match (&r.event, &r.instead) {
+                            (
+                                ir::ReplaceEvent::WouldEnter(f),
+                                ir::Effect::EntersWithCounters { counter, amount },
+                            ) if f.this => Some((def, i, *counter, amount.clone())),
+                            _ => None,
+                        },
+                        _ => None,
+                    })
+            })
+        } else {
+            None
+        };
+        self.move_object_with(id, to, top, |g, new| {
+            if let Some((def, i, kind, amount)) = &counters {
+                let ctx = EffectCtx::new(
+                    AbilityRef {
+                        def: *def,
+                        ability: u8::try_from(*i).unwrap_or(0),
+                    },
+                    new,
+                    g.obj(new).map_or(PlayerId(0), |o| o.controller),
+                );
+                let n = g.amount(&ctx, amount);
+                g.add_counters(new, *kind, n);
+            }
+        })
     }
 
     /// [`Game::move_object`], running `entering` on the new object before the

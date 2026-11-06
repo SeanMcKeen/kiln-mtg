@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gemstone Mine: three mining counters; the last one used sacrifices it"
+cr: ["614.1c", "122.1"]
+verifies: [Gemstone Mine]
+players:
+  - battlefield: [{ card: Gemstone Mine, counters: { mining: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gemstone Mine for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }
+  zones: { P1.graveyard: [Gemstone Mine] }

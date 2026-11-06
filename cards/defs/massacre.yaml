@@ -1,0 +1,13 @@
+card: Massacre
+faces:
+  - abilities:
+      - spell:
+          effect: { pump: { what: { all: { types: [creature] } }, power: -2, toughness: -2 } }
+          alternative_costs:
+            # "If an opponent controls a Plains and you control a Swamp, you may
+            # cast this spell without paying its mana cost."
+            - cost: []
+              condition:
+                all:
+                  - { at_least: [{ count: { subtypes: [Plains], controller: opponent } }, 1] }
+                  - { at_least: [{ count: { subtypes: [Swamp], controller: you } }, 1] }

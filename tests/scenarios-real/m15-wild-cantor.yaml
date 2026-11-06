@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wild Cantor: sacrifice it for one mana of any color"
+cr: ["605.1a", "701.21a"]
+verifies: [Wild Cantor]
+players:
+  - battlefield: [Wild Cantor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wild Cantor for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }
+  zones: { P1.graveyard: [Wild Cantor] }

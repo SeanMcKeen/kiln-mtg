@@ -1,0 +1,8 @@
+card: Manamorphose
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - add_mana: { mana: { any_color: 2 } }
+              - draw: { who: you, amount: 1 }

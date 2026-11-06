@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hedge Maze: enters tapped and surveils 1"
+cr: ["614.1c", "701.25a"]
+verifies: [Hedge Maze]
+players:
+  - hand: [Hedge Maze]
+    library: [Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Hedge Maze
+  - pass_all
+  - choose: Take Forest
+expect:
+  tapped: { Hedge Maze: true }
+  zones: { P1.graveyard: [Forest] }

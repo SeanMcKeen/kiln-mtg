@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Massacre: free when an opponent controls a Plains and you control a Swamp; creatures get -2/-2"
+cr: ["118.9", "611.2a"]
+verifies: [Massacre]
+players:
+  - battlefield: [Swamp]
+    hand: [Massacre]
+  - battlefield: [Plains, Grizzly Bears, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Massacre
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Plains, Seedborn Muse] }
