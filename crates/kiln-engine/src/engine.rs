@@ -350,6 +350,8 @@ pub struct Game {
     /// Pending "you control [player] during their next turn" effects:
     /// (controlled player, controller) (CR 723.1).
     pub(crate) player_control: Vec<(PlayerId, PlayerId)>,
+    /// Players who take an extra turn after their next (controlled) turn.
+    pub(crate) extra_after_control: Vec<PlayerId>,
     /// The player being controlled this turn, and by whom (CR 723.1).
     pub(crate) controlled: Option<(PlayerId, PlayerId)>,
     /// Cards drawn this turn, by player (Faerie Mastermind's "second card",
@@ -475,6 +477,7 @@ impl Game {
             extra_combats: 0,
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
+            extra_after_control: Vec::new(),
             controlled: None,
         };
         // CR 903.6: each commander starts the game in the command zone.
@@ -910,6 +913,9 @@ impl Game {
         }
         if !self.entering_hosts.is_empty() {
             self.entering_hosts.hash(&mut h);
+        }
+        if !self.extra_after_control.is_empty() {
+            self.extra_after_control.hash(&mut h);
         }
         if !self.player_control.is_empty() {
             self.player_control.hash(&mut h);
@@ -1748,7 +1754,8 @@ impl Game {
                 Task::Resolve,
                 kind @ (DecisionKind::ChooseColor { .. }
                 | DecisionKind::ChooseNumber { .. }
-                | DecisionKind::ChooseCreatureType { .. }),
+                | DecisionKind::ChooseCreatureType { .. }
+                | DecisionKind::ChooseName { .. }),
             ) => {
                 self.record_entering_choice(&kind, option);
                 self.tasks.push(Task::Resolve);
@@ -1799,7 +1806,11 @@ impl Game {
                 }
                 DecisionKind::ChooseCreatureType { source: id, types }
             }
-            ir::ChoiceSpec::CardName | ir::ChoiceSpec::Opponent => return None,
+            ir::ChoiceSpec::CardName => DecisionKind::ChooseName {
+                source: id,
+                names: self.nameable(),
+            },
+            ir::ChoiceSpec::Opponent => return None,
         };
         Some((p, kind))
     }
@@ -1820,6 +1831,15 @@ impl Game {
             DecisionKind::ChooseCreatureType { source, .. } => {
                 (*source, i64::try_from(option).unwrap_or(0))
             }
+            // A card name: its definition, or -1 for "a name not in this game".
+            DecisionKind::ChooseName { source, names } => (
+                *source,
+                names
+                    .get(option)
+                    .copied()
+                    .flatten()
+                    .map_or(-1, |d| i64::from(d.0)),
+            ),
             _ => return,
         };
         let Some(store) = self
@@ -2047,6 +2067,14 @@ impl Game {
         self.controlled = None;
         if let Some(i) = self.player_control.iter().position(|(t, _)| *t == next) {
             self.controlled = Some(self.player_control.remove(i));
+        }
+        // "After that turn, that player takes an extra turn" (CR 500.7).
+        if let Some(i) = self.extra_after_control.iter().position(|q| *q == next) {
+            self.extra_after_control.remove(i);
+            self.extra_turns.push(crate::state::ExtraTurn {
+                player: next,
+                at_end: None,
+            });
         }
         self.log(Event::TurnBegan {
             number,
@@ -3000,6 +3028,7 @@ impl Game {
                                     new,
                                     controller,
                                 ),
+                                object: None,
                             });
                         }
                     }
@@ -3064,6 +3093,11 @@ impl Game {
                     dctx.triggering_player = info.player;
                     dctx.triggering_mana = info.mana;
                     dctx.triggering_amount = info.amount;
+                    if let Some(new) = info.became {
+                        dctx.remembered.retain(|(n, _)| n != "became");
+                        dctx.remembered
+                            .push(("became".into(), SmallVec::from_slice(&[new])));
+                    }
                 }
                 self.tasks.push(Task::Effect(Box::new(EffectTask {
                     ctx: dctx,

@@ -841,6 +841,8 @@ impl Game {
             || (!def.is(CardType::Creature)
                 && self.player_has_rule(p, R::CastNoncreatureAsThoughFlash))
             || (def.is(CardType::Sorcery) && self.player_has_rule(p, R::CastSorceriesAsThoughFlash))
+            || ((def.is(CardType::Artifact) || def.colors == kiln_types::Colors::COLORLESS)
+                && self.player_has_rule(p, R::CastColorlessOrArtifactAsThoughFlash))
     }
 
     /// Whether every target slot of a non-modal spell (card `this`) has a
@@ -892,7 +894,7 @@ impl Game {
             return false;
         };
         // CR 602.2: only the controller of the source may activate it.
-        if o.controller != p || !self.activation_allowed(p, source) {
+        if o.controller != p || !self.activation_allowed(p, source, false) {
             return false;
         }
         // `ability` indexes the object's current abilities (CR 613).

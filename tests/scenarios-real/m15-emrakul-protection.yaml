@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Emrakul, the Promised End: protection from instants"
+cr: ["702.16b"]
+verifies: ["Emrakul, the Promised End"]
+players:
+  - battlefield: ["Emrakul, the Promised End"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_exclude: ["Target Emrakul, the Promised End (P1)"], options_include: ["Target P1"] } }
+expect:
+  zones: { P1.battlefield: ["Emrakul, the Promised End"] }

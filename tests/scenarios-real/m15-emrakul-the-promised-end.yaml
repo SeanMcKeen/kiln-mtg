@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Emrakul, the Promised End: {1} less for each card type in your graveyard; casting it targets an opponent"
+cr: ["601.2f", "205.2a", "603.2", "723.1"]
+verifies: ["Emrakul, the Promised End"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Emrakul, the Promised End"]
+    graveyard: [Sol Ring, Grizzly Bears, Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emrakul, the Promised End"
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Emrakul, the Promised End", Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain] }

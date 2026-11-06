@@ -668,6 +668,7 @@ impl Game {
                 DecisionKind::ChooseColor { .. }
                     | DecisionKind::ChooseNumber { .. }
                     | DecisionKind::ChooseCreatureType { .. }
+                    | DecisionKind::ChooseName { .. }
             )
         {
             self.record_entering_choice(&kind, option);
@@ -1254,7 +1255,7 @@ impl Game {
     }
 
     /// CR 201.4: names of cards (never tokens) in this game's pool, then "a name not in this game".
-    fn nameable(&self) -> Vec<Option<DefId>> {
+    pub(crate) fn nameable(&self) -> Vec<Option<DefId>> {
         let mut v: Vec<Option<DefId>> = self
             .pool
             .iter()
@@ -2676,18 +2677,25 @@ impl Game {
                         },
                         path: with(path, 0),
                         ctx: t.ctx.clone(),
+                        object: None,
                     });
                     self.extra_turns
                         .push(crate::state::ExtraTurn { player, at_end });
                 }
             }
-            Effect::Delayed { at, .. } => {
+            Effect::Delayed { at, about, .. } => {
                 // CR 603.7a: created now, with this effect's context.
-                self.delayed.push(crate::triggers::DelayedTrigger {
-                    trigger: at.clone(),
-                    path: with(path, 0),
-                    ctx: t.ctx.clone(),
-                });
+                let object = about
+                    .as_ref()
+                    .and_then(|r| self.object_refs(&t.ctx, r).first().copied());
+                if about.is_none() || object.is_some() {
+                    self.delayed.push(crate::triggers::DelayedTrigger {
+                        trigger: at.clone(),
+                        path: with(path, 0),
+                        ctx: t.ctx.clone(),
+                        object,
+                    });
+                }
             }
             Effect::Amass { subtype, amount } => {
                 return self.amass(t, subtype, amount);
@@ -2756,6 +2764,13 @@ impl Game {
                     // CR 723.1a: the last one created works.
                     self.player_control.retain(|(target, _)| *target != p);
                     self.player_control.push((p, t.ctx.controller));
+                }
+            }
+            Effect::ControlNextTurnThenExtraTurn(who) => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    self.player_control.retain(|(target, _)| *target != p);
+                    self.player_control.push((p, t.ctx.controller));
+                    self.extra_after_control.push(p);
                 }
             }
             Effect::Vote { choices, .. } => {
@@ -3827,6 +3842,7 @@ impl Game {
                 id,
                 o.owner,
             ),
+            object: None,
         });
     }
 
@@ -3886,6 +3902,7 @@ impl Game {
                 },
                 path: SmallVec::new(),
                 ctx,
+                object: None,
             })),
         });
     }

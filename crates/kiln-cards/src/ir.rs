@@ -310,6 +310,9 @@ pub enum Trigger {
     /// "dies" = put into a graveyard from the battlefield (CR 700.4).
     Dies(ObjectFilter),
     LeavesBattlefield(ObjectFilter),
+    /// "When [object] is put into exile from the battlefield" (earthbend,
+    /// CR 701.66a).
+    Exiled(ObjectFilter),
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,
@@ -516,6 +519,9 @@ pub enum StaticEffect {
     CantActivate {
         who: PlayerRel,
         sources: ObjectFilter,
+        /// "... unless they're mana abilities" (Disruptor Flute; CR 605).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        except_mana: bool,
     },
     /// "This doesn't untap during your untap step" (CR 502.3).
     DoesntUntap(ObjectFilter),
@@ -721,6 +727,9 @@ pub enum PlayerRuleKind {
     /// "You may cast sorcery spells as though they had flash" (Teferi, Time
     /// Raveler; CR 601.3b).
     CastSorceriesAsThoughFlash,
+    /// "You may cast colorless spells and artifact spells as though they
+    /// had flash" (Liberator, Urza's Battlethopter; CR 601.3b).
+    CastColorlessOrArtifactAsThoughFlash,
 }
 
 /// A base power or toughness set by a static ability (CR 613.4b).
@@ -972,6 +981,10 @@ pub enum Effect {
     /// "You control [player] during that player's next turn" (Mindslaver;
     /// CR 723.1).
     ControlNextTurn(PlayerRef),
+    /// "You gain control of [player] during that player's next turn. After
+    /// that turn, that player takes an extra turn" (Emrakul, the Promised
+    /// End; CR 723.1, 500.7).
+    ControlNextTurnThenExtraTurn(PlayerRef),
     /// Voting (CR 701.38): starting with the controller, each player in turn
     /// order votes for one choice; then each choice's effect happens once
     /// per vote for it, in the listed order (Council's dilemma).
@@ -1125,6 +1138,10 @@ pub enum Effect {
     Delayed {
         at: Trigger,
         effect: Box<Effect>,
+        /// The object the trigger's `this` refers to ("when that land
+        /// dies", earthbend), if not the source.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        about: Option<ObjectRef>,
     },
     /// "[player] takes an extra turn after this one" (CR 500.7); `at_end`:
     /// "At the beginning of that turn's end step, [effect]" (Final Fortune),
@@ -1673,6 +1690,10 @@ pub struct ObjectFilter {
     /// it entered, stored under this name (Cavern of Souls).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen_subtype: Option<String>,
+    /// "with the chosen name": the card name the filter's source chose as it
+    /// entered, stored under this name (Disruptor Flute; CR 201.4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen_name: Option<String>,
     /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub single_target: bool,

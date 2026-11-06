@@ -445,7 +445,7 @@ impl Game {
                 continue;
             }
             let Some(o) = self.obj(id) else { continue };
-            if o.controller != p || o.tapped || !self.activation_allowed(p, id) {
+            if o.controller != p || o.tapped || !self.activation_allowed(p, id, true) {
                 continue;
             }
             let mana = self.mana_abilities_of(id);
@@ -660,7 +660,7 @@ impl Game {
         let Some(o) = self.obj(source) else {
             return false;
         };
-        if o.controller != p || !self.activation_allowed(p, source) {
+        if o.controller != p || !self.activation_allowed(p, source, true) {
             return false;
         }
         let Some((r, _)) = self.mana_ability_at(source, ability) else {

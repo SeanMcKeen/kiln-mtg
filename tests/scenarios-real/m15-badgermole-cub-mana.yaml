@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Badgermole Cub: whenever you tap a creature for mana, add an additional {G}"
+cr: ["605.1b", "106.12a"]
+verifies: [Badgermole Cub]
+players:
+  - battlefield: [Badgermole Cub, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Elves for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

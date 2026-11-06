@@ -53,6 +53,9 @@ pub(crate) struct DelayedTrigger {
     /// The creating effect's context (its source, controller, targets and
     /// last known information; CR 603.7c, 603.7d).
     pub ctx: EffectCtx,
+    /// The object its trigger's `this` refers to, if not the source.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object: Option<ObjectId>,
 }
 
 /// A triggered ability waiting to be put on the stack (CR 603.3).
@@ -270,7 +273,10 @@ impl Game {
                 for (ability, t) in self.triggered(sdef) {
                     if matches!(
                         t.trigger,
-                        Trigger::Dies(_) | Trigger::LeavesBattlefield(_) | Trigger::AnyOf(_)
+                        Trigger::Dies(_)
+                            | Trigger::LeavesBattlefield(_)
+                            | Trigger::Exiled(_)
+                            | Trigger::AnyOf(_)
                     ) && let Some(info) = self.trigger_hit(&t.trigger, source, scontroller, e)
                         && self.intervening_if(t, source, sdef, ability, scontroller, info)
                     {
@@ -312,7 +318,12 @@ impl Game {
         let mut i = 0;
         while i < self.delayed.len() {
             let d = &self.delayed[i];
-            match self.trigger_hit(&d.trigger, d.ctx.source, d.ctx.controller, e) {
+            match self.trigger_hit(
+                &d.trigger,
+                d.object.unwrap_or(d.ctx.source),
+                d.ctx.controller,
+                e,
+            ) {
                 Some(info) => {
                     let d = self.delayed.remove(i);
                     found.push(PendingTrigger {
@@ -441,7 +452,7 @@ impl Game {
             }
             // CR 700.4: "dies" means put into a graveyard from the battlefield.
             (
-                Trigger::Dies(f) | Trigger::LeavesBattlefield(f),
+                Trigger::Dies(f) | Trigger::LeavesBattlefield(f) | Trigger::Exiled(f),
                 Event::ZoneChange {
                     from: ZoneId::Battlefield,
                     to,
@@ -456,6 +467,9 @@ impl Game {
                 },
             ) => {
                 if matches!(trigger, Trigger::Dies(_)) && !matches!(to, ZoneId::Graveyard(_)) {
+                    return None;
+                }
+                if matches!(trigger, Trigger::Exiled(_)) && *to != ZoneId::Exile {
                     return None;
                 }
                 // It wasn't a creature as it left (CR 700.4).

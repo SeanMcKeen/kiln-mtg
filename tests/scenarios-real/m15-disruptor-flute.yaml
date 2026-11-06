@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Disruptor Flute: spells with the chosen name cost {3} more"
+cr: ["614.12", "201.4", "601.2f"]
+verifies: [Disruptor Flute]
+players:
+  - battlefield: [Island, Island]
+    hand: [Disruptor Flute]
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Disruptor Flute
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: Name Lightning Bolt
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain, Mountain, Mountain, Mountain" }
+  - pass_all
+expect:
+  life: { P1: 17 }

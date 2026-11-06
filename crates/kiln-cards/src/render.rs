@@ -496,6 +496,7 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
         Trigger::LeavesBattlefield(f) if f.this => "when ~ leaves the battlefield".into(),
+        Trigger::Exiled(f) if f.this => "when ~ is put into exile from the battlefield".into(),
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }

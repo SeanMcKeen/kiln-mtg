@@ -416,7 +416,7 @@ impl Game {
         self.active_rule_statics()
             .iter()
             .find(|(source, controller, e)| {
-                matches!(e, StaticEffect::CantActivate { who, sources }
+                matches!(e, StaticEffect::CantActivate { who, sources, .. }
                 if self.player_rel(*who, *controller, p)
                     && self.matches_filter(object, sources, *controller, Some(*source)))
             })
@@ -604,8 +604,9 @@ impl Game {
     }
 
     /// "[who] can't activate abilities of [sources]": whether `p` may
-    /// activate an ability of `object` (mana abilities included, CR 605).
-    pub(crate) fn activation_allowed(&self, p: PlayerId, object: ObjectId) -> bool {
+    /// activate an ability of `object` (mana abilities included, CR 605,
+    /// unless the effect excepts them).
+    pub(crate) fn activation_allowed(&self, p: PlayerId, object: ObjectId, mana: bool) -> bool {
         // Trickbind: its activated abilities can't be activated this turn.
         if self.no_activations_eot.contains(&object) {
             return false;
@@ -613,8 +614,9 @@ impl Game {
         self.active_rule_statics()
             .iter()
             .all(|(source, controller, e)| {
-                !matches!(e, StaticEffect::CantActivate { who, sources }
-                if self.player_rel(*who, *controller, p)
+                !matches!(e, StaticEffect::CantActivate { who, sources, except_mana }
+                if !(mana && *except_mana)
+                    && self.player_rel(*who, *controller, p)
                     && self.matches_filter(object, sources, *controller, Some(*source)))
             })
     }

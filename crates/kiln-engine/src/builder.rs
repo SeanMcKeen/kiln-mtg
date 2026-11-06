@@ -356,6 +356,7 @@ impl GameBuilder {
             extra_combats: 0,
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
+            extra_after_control: Vec::new(),
             controlled: None,
         };
         if self.pregame {

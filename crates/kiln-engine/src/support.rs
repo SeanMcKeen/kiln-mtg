@@ -152,9 +152,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::AsEnters { choose, .. } => match choose {
                 kiln_cards::ir::ChoiceSpec::Color
                 | kiln_cards::ir::ChoiceSpec::Number { .. }
-                | kiln_cards::ir::ChoiceSpec::CreatureType => {}
-                kiln_cards::ir::ChoiceSpec::CardName | kiln_cards::ir::ChoiceSpec::Opponent => {
-                    return Err("choosing a card name or player as a permanent enters".into());
+                | kiln_cards::ir::ChoiceSpec::CreatureType
+                | kiln_cards::ir::ChoiceSpec::CardName => {}
+                kiln_cards::ir::ChoiceSpec::Opponent => {
+                    return Err("choosing a player as a permanent enters".into());
                 }
             },
             // Whole-ability escapes need a hook per ability kind; none is needed yet.
@@ -415,7 +416,7 @@ fn effect(e: &Effect) -> Check {
         Effect::EndTheTurn | Effect::CopyTriggeringAbility { .. } => Ok(()),
         Effect::Flicker(what) => set(what),
         Effect::AdditionalCombatPhase => Ok(()),
-        Effect::ControlNextTurn(who) => player(who),
+        Effect::ControlNextTurn(who) | Effect::ControlNextTurnThenExtraTurn(who) => player(who),
         Effect::Vote { choices, .. } => {
             if choices.is_empty() || choices.len() > 8 {
                 return Err("a vote with no choices or more than 8".into());
@@ -544,8 +545,13 @@ fn effect(e: &Effect) -> Check {
             quantity(amount)
         }
         Effect::Amass { amount, .. } => quantity(amount),
-        Effect::Delayed { at, effect: x } => {
+        Effect::Delayed {
+            at,
+            effect: x,
+            about,
+        } => {
             trigger(at)?;
+            about.as_ref().map_or(Ok(()), object)?;
             effect(x)
         }
         Effect::ExtraTurn { who, at_end } => {
@@ -717,6 +723,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::LosesLife { .. }
         | T::Dies(_)
         | T::LeavesBattlefield(_)
+        | T::Exiled(_)
         | T::Cast { .. }
         | T::Draws { .. }
         | T::Discards { .. }

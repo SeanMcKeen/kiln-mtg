@@ -161,6 +161,21 @@ impl Game {
                 return false;
             }
         }
+        // "with the chosen name": the name `this` chose as it entered (CR 201.4).
+        if let Some(store) = &f.chosen_name {
+            let chosen = this.and_then(|s| {
+                self.object_vars
+                    .iter()
+                    .find(|v| v.0 == s && v.1 == *store)
+                    .map(|v| v.2)
+            });
+            let named = chosen
+                .and_then(|i| u32::try_from(i).ok())
+                .is_some_and(|i| self.def(crate::DefId(i)).name == self.def(c.def_id()).name);
+            if !named {
+                return false;
+            }
+        }
         // "a spell with a single target" (CR 115.10a).
         if f.single_target
             && !self

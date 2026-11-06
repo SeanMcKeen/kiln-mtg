@@ -1,0 +1,12 @@
+card: "Liberator, Urza's Battlethopter"
+faces:
+  - abilities:
+      - keyword: flash
+      - keyword: flying
+      - static: { effect: { player_rule: { who: you, rule: cast_colorless_or_artifact_as_though_flash } } }
+      # "if the amount of mana spent to cast that spell is greater than
+      # Liberator's power" (an intervening if, CR 603.4).
+      - triggered:
+          trigger: { cast: { by: you, spell: {} } }
+          condition: { at_least: [{ mana_spent_to_cast: triggering }, { plus: [{ power_of: this }, 1] }] }
+          effect: { put_counters: { what: { one: this }, counter: +1/+1, amount: 1 } }

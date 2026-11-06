@@ -1,0 +1,9 @@
+card: Disruptor Flute
+faces:
+  - abilities:
+      - keyword: flash
+      # CR 614.12: the name is chosen as it enters.
+      - as_enters: { choose: card_name, store: flute_name }
+      - static: { effect: { cost_increase: { spells: { chosen_name: flute_name }, amount: 3 } } }
+      - static:
+          effect: { cant_activate: { who: any, sources: { chosen_name: flute_name }, except_mana: true } }

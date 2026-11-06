@@ -1,0 +1,16 @@
+card: "Emrakul, the Promised End"
+faces:
+  - abilities:
+      # "This spell costs {1} less to cast for each card type among cards in
+      # your graveyard" (CR 601.2f, 205.2a).
+      - spell:
+          cost_reduction: { card_types_in_graveyard: you }
+          effect: { seq: [] }
+      # "When you cast this spell" works on the stack (CR 603.2).
+      - triggered:
+          trigger: { cast: { by: you, spell: { this: true } } }
+          targets: [{ what: { player: opponent } }]
+          effect: { control_next_turn_then_extra_turn: { target: 0 } }
+      - keyword: flying
+      - keyword: trample
+      - keyword: { protection: { types: [instant] } }

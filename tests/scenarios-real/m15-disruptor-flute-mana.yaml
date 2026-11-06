@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Disruptor Flute: mana abilities of sources with the chosen name still work"
+cr: ["614.12", "605.1a", "602.5"]
+verifies: [Disruptor Flute]
+players:
+  - battlefield: [Island, Island, "Sensei's Divining Top", Sol Ring]
+    hand: [Disruptor Flute]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Disruptor Flute
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: Name Sol Ring
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Sol Ring for {C}{C}", "Activate Sensei's Divining Top ability 1"] } }
+expect:
+  zones: { P1.battlefield: [Island, Island, "Sensei's Divining Top", Sol Ring, Disruptor Flute] }
