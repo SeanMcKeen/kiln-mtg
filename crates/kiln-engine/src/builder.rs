@@ -338,6 +338,8 @@ impl GameBuilder {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            left_blocks: Vec::new(),
+            spliced: Vec::new(),
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
             granted_flashback: Vec::new(),

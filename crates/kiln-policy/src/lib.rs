@@ -312,6 +312,7 @@ pub fn is_pilot_decision(d: &PendingDecision) -> bool {
                     | CardPurpose::Copy
                     | CardPurpose::Enchant
                     | CardPurpose::BeginOnBattlefield
+                    | CardPurpose::Splice
             ),
             DecisionKind::ChooseAttacked { .. }
             | DecisionKind::ChooseMana { .. }

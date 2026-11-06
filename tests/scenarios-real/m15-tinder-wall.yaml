@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tinder Wall: sacrifice it for {R}{R}"
+cr: ["605.1a", "701.21a"]
+verifies: [Tinder Wall]
+players:
+  - battlefield: [Tinder Wall]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Tinder Wall ability 3"] } }
+  - choose: "Activate Tinder Wall for {R}{R}"
+expect:
+  pool: { P1: "{R}{R}" }
+  zones: { P1.graveyard: [Tinder Wall] }

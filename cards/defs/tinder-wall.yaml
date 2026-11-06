@@ -1,0 +1,11 @@
+card: Tinder Wall
+faces:
+  - abilities:
+      - keyword: defender
+      - activated: { cost: [{ sacrifice: { one: this } }], effect: { add_mana: { mana: { fixed: "{R}{R}" } } } }
+      # "target creature it's blocking": last known information once it's
+      # sacrificed (CR 113.7a, 608.2h).
+      - activated:
+          cost: [{ mana: "{R}" }, { sacrifice: { one: this } }]
+          targets: [{ what: { object: { types: [creature], blocked_by_this: true } } }]
+          effect: { deal_damage: { to: { target: 0 }, amount: 2 } }

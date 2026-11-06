@@ -134,6 +134,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Bargain => "bargain".into(),
         Keyword::Gift => "gift".into(),
         Keyword::Kicker(c) => format!("kicker {}", costs(c)),
+        Keyword::Splice { onto, cost } => format!("splice onto {onto} {}", costs(cost)),
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),

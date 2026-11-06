@@ -40,6 +40,8 @@ pub(crate) enum CastStage {
     Done,
     /// CR 702.33a: whether to pay kicker (after the cost is chosen).
     Kicker,
+    /// CR 702.47a: which cards to splice onto it (before kicker).
+    Splice,
     /// CR 702.166a: whether to bargain (after kicker).
     Bargain,
     /// CR 702.174a: whether to promise a gift, and to whom (after bargain).
@@ -159,6 +161,16 @@ fn divided_spec(def: &CardDef) -> Option<(u8, Quantity)> {
         }
     });
     found
+}
+
+/// A card's splice: the subtype it splices onto and its cost (CR 702.47a).
+pub(crate) fn splice_of(def: &CardDef) -> Option<(String, Vec<CostPart>)> {
+    def.abilities.iter().find_map(|a| match a {
+        Ability::Keyword(kiln_cards::ir::Keyword::Splice { onto, cost }) => {
+            Some((onto.clone(), cost.clone()))
+        }
+        _ => None,
+    })
 }
 
 /// A spree spell's additional cost for each mode (CR 702.172a).
@@ -931,7 +943,7 @@ impl Game {
         if taps_source(def, Some(ability)) && self.tap_sick(source) {
             return false;
         }
-        if !x.targets.iter().all(|t| self.slot_ok(t, p, None, def)) {
+        if !x.targets.iter().all(|t| self.slot_ok(t, p, Some(source), def)) {
             return false;
         }
         let ctx = cast_ctx(def_id, def, Some(ability), source, p);
@@ -1245,7 +1257,7 @@ impl Game {
                     return self.advance(t, CastStage::X);
                 }
                 if item.cost == CastCost::WithoutPaying {
-                    return self.advance(t, CastStage::Kicker);
+                    return self.advance(t, CastStage::Splice);
                 }
                 let options = self.cost_options(def, &ctx, t.caster);
                 debug_assert!(!options.is_empty(), "castability guarantees a cost");
@@ -1257,7 +1269,7 @@ impl Game {
                     if matches!(only, CastCost::Flashback | CastCost::Harmonize { .. }) {
                         self.flashback.push(t.spell);
                     }
-                    return self.advance(t, CastStage::Kicker);
+                    return self.advance(t, CastStage::Splice);
                 }
                 self.tasks.push(Task::Cast(t));
                 self.decide(
@@ -1267,6 +1279,26 @@ impl Game {
                         options,
                     },
                     "601.2b",
+                );
+            }
+            // CR 702.47a, 601.2b: splice cards from the caster's hand, each
+            // offered only if the total cost with its splice cost can be paid.
+            CastStage::Splice => {
+                let cards = self.splice_candidates(t, def, &ctx, except);
+                if cards.is_empty() {
+                    return self.advance(t, CastStage::Kicker);
+                }
+                let mut options: Vec<Option<ObjectId>> = cards.into_iter().map(Some).collect();
+                options.push(None);
+                self.tasks.push(Task::Cast(t));
+                self.decide(
+                    t.caster,
+                    DecisionKind::ChooseCard {
+                        source: t.spell,
+                        purpose: crate::decision::CardPurpose::Splice,
+                        cards: options,
+                    },
+                    "702.47a",
                 );
             }
             // CR 702.33a, 601.2b: kicker is announced with the other costs;
@@ -1787,6 +1819,14 @@ impl Game {
                 add_parts(&mut shape, &s.per_extra_target);
             }
         }
+        // CR 702.47a: each splice cost is part of the total cost.
+        if ability.is_none() && !self.spliced.is_empty() {
+            for &(_, _, sd) in self.spliced.iter().filter(|x| x.0 == object) {
+                if let Some(c) = splice_of(self.def(sd)) {
+                    add_parts(&mut shape, &c.1);
+                }
+            }
+        }
         // CR 702.33: a paid kicker is part of the total cost.
         if ability.is_none()
             && self.kicked.contains(&object)
@@ -1933,6 +1973,41 @@ impl Game {
         }
     }
 
+    /// Cards in the caster's hand that may be spliced onto the spell now
+    /// (CR 702.47a): of the subtype, not yet spliced onto it (CR 702.47c),
+    /// and the total cost with its splice cost is payable.
+    fn splice_candidates(
+        &self,
+        t: CastTask,
+        def: &CardDef,
+        ctx: &EffectCtx,
+        except: Option<ObjectId>,
+    ) -> Vec<ObjectId> {
+        let Some(item) = self.stack.iter().find(|s| s.object == t.spell) else {
+            return Vec::new();
+        };
+        if !item.is_spell() {
+            return Vec::new();
+        }
+        let shape = self.spell_shape(def, None, item.cost, item.object, item.controller);
+        self.player(t.caster)
+            .hand
+            .iter()
+            .copied()
+            .filter(|c| !self.spliced.iter().any(|x| x.0 == t.spell && x.1 == *c))
+            .filter(|c| {
+                let Some((onto, cost)) = self.obj_def(*c).and_then(splice_of) else {
+                    return false;
+                };
+                def.type_line.has_subtype(&onto)
+                    && shape.clone().is_some_and(|mut s| {
+                        add_parts(&mut s, &cost);
+                        self.shape_payable(t.caster, ctx, &s, 0, &[], except)
+                    })
+            })
+            .collect()
+    }
+
     /// Records one target's share of a spell's divided damage.
     fn push_division(&mut self, spell: ObjectId, target: Target, n: u32) {
         match self.divisions.iter_mut().find(|(s, _)| *s == spell) {
@@ -1970,8 +2045,25 @@ impl Game {
                 ) {
                     self.flashback.push(t.spell);
                 }
-                self.advance(t, CastStage::Kicker);
+                self.advance(t, CastStage::Splice);
             }
+            DecisionKind::ChooseCard {
+                purpose: crate::decision::CardPurpose::Splice,
+                cards,
+                ..
+            } => match cards[option] {
+                Some(card) => {
+                    if let Some(d) = self.obj(card).map(|o| o.def) {
+                        self.spliced.push((t.spell, card, d));
+                        self.log(crate::events::Event::Revealed {
+                            player: t.caster,
+                            objects: vec![card],
+                        });
+                    }
+                    self.advance(t, CastStage::Splice);
+                }
+                None => self.advance(t, CastStage::Kicker),
+            },
             DecisionKind::Optional {
                 kind: crate::decision::OptionalKind::Kicker,
                 ..
@@ -2386,7 +2478,7 @@ impl Game {
                         ),
                     ));
                 }
-                if !x.targets.iter().all(|t| self.slot_ok(t, p, None, def)) {
+                if !x.targets.iter().all(|t| self.slot_ok(t, p, Some(source), def)) {
                     out.push(explain("601.2c", "it has no legal target"));
                 }
                 let ctx = cast_ctx(r.def, def, Some(r.ability), source, p);

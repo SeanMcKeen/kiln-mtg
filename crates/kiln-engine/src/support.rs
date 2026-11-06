@@ -91,7 +91,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Enchant(_)
                 | kiln_cards::ir::Keyword::Equip(_)
-                | kiln_cards::ir::Keyword::Reconfigure(_),
+                | kiln_cards::ir::Keyword::Reconfigure(_)
+                | kiln_cards::ir::Keyword::Splice { .. },
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}
@@ -176,6 +177,15 @@ pub(crate) fn check(def: &CardDef) -> Check {
         }
         _ => true,
     });
+    // CR 702.47a: spliced effects with targets need their targets chosen
+    // as the spell is cast, which isn't done yet.
+    let splices = def
+        .abilities
+        .iter()
+        .any(|a| matches!(a, Ability::Keyword(kiln_cards::ir::Keyword::Splice { .. })));
+    if splices && def.spell().is_some_and(|s| !s.targets.is_empty()) {
+        return Err("splicing a spell with targets".into());
+    }
     match (instant_or_sorcery, spells) {
         (true, 1) | (false, 0) => Ok(()),
         (false, 1) if casting_only => Ok(()),

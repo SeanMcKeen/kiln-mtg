@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Tinder Wall: {R}, sacrifice it: 2 damage to the creature it's blocking"
+cr: ["509.1a", "113.7a", "608.2h"]
+verifies: [Tinder Wall]
+players:
+  - battlefield: [Grizzly Bears, Seedborn Muse]
+  - battlefield: [Tinder Wall, Mountain]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - choose: Seedborn Muse attacks P2
+  - pass_all
+  - { player: P2, choose: "Tinder Wall blocks Grizzly Bears (P1)" }
+  - pass: 1
+  - { player: P2, choose: "Activate Tinder Wall ability 3" }
+  - check: { decision: { player: P2, options: ["Target Grizzly Bears (P1)"] } }
+  - { player: P2, choose: "Target Grizzly Bears (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P2.graveyard: [Tinder Wall], P1.battlefield: [Seedborn Muse] }

@@ -176,6 +176,17 @@ impl Game {
                 return false;
             }
         }
+        // "creature it's blocking" (CR 509.1, 113.7a).
+        if f.blocked_by_this
+            && !this.is_some_and(|s| {
+                self.combat
+                    .as_ref()
+                    .is_some_and(|c| c.blocks.contains(&(s, id)))
+                    || self.left_blocks.contains(&(s, id))
+            })
+        {
+            return false;
+        }
         // "a spell with a single target" (CR 115.10a).
         if f.single_target
             && !self
@@ -281,12 +292,13 @@ impl Game {
                         .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, None))
                         .map(Target::Object),
                 ),
+            // The source is `this` for "another target ..." and "it's blocking".
             TargetKind::Object(f) => out.extend(
                 self.battlefield
                     .iter()
                     .copied()
                     .filter(|id| {
-                        self.matches_filter(*id, f, you, None) && self.targetable_by(*id, you, src)
+                        self.matches_filter(*id, f, you, this) && self.targetable_by(*id, you, src)
                     })
                     .map(Target::Object),
             ),
@@ -313,7 +325,7 @@ impl Game {
                         .iter()
                         .copied()
                         .filter(|id| {
-                            self.matches_filter(*id, f, you, None)
+                            self.matches_filter(*id, f, you, this)
                                 && self.targetable_by(*id, you, src)
                         })
                         .map(Target::Object),
@@ -477,6 +489,7 @@ impl Game {
         t: Target,
         you: PlayerId,
         src: Option<&CardDef>,
+        this: Option<ObjectId>,
     ) -> bool {
         match (kind, t) {
             (TargetKind::Any, Target::Player(p)) => {
@@ -504,7 +517,7 @@ impl Game {
             }
             (TargetKind::Object(f), Target::Object(id)) => {
                 self.on_battlefield(id)
-                    && self.matches_filter(id, f, you, None)
+                    && self.matches_filter(id, f, you, this)
                     && self.targetable_by(id, you, src)
             }
             (TargetKind::Spell(f) | TargetKind::SpellOrAbility(f), Target::Object(id)) => {
@@ -512,7 +525,7 @@ impl Game {
             }
             (TargetKind::SpellOrPermanent(f), Target::Object(id)) => {
                 if self.on_battlefield(id) {
-                    self.matches_filter(id, f, you, None) && self.targetable_by(id, you, src)
+                    self.matches_filter(id, f, you, this) && self.targetable_by(id, you, src)
                 } else {
                     self.is_spell_matching(id, f, you)
                 }

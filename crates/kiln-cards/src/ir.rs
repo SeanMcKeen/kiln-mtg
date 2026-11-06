@@ -106,6 +106,13 @@ pub enum Keyword {
     SplitSecond,
     /// CR 702.33: an optional additional cost.
     Kicker(Vec<CostPart>),
+    /// "Splice onto [subtype] [cost]" (CR 702.47a): as you cast a spell of
+    /// that subtype, you may reveal this card from your hand and pay `cost`
+    /// to add its effects to that spell.
+    Splice {
+        onto: String,
+        cost: Vec<CostPart>,
+    },
     /// "As an additional cost to cast this spell, you may sacrifice an
     /// artifact, enchantment, or token" (CR 702.166a).
     Bargain,
@@ -1718,6 +1725,10 @@ pub struct ObjectFilter {
     /// "attacking creatures" (CR 506.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attacking: bool,
+    /// "creature it's blocking" (Tinder Wall): blocked by the filter's
+    /// source, or by it as it last existed this combat (CR 113.7a, 608.2h).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub blocked_by_this: bool,
 }
 
 /// Numbers (CR 107.1).

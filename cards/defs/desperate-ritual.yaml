@@ -1,0 +1,6 @@
+card: Desperate Ritual
+faces:
+  - abilities:
+      - spell:
+          effect: { add_mana: { mana: { fixed: "{R}{R}{R}" } } }
+      - keyword: { splice: { onto: Arcane, cost: [{ mana: "{1}{R}" }] } }

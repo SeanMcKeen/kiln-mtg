@@ -313,6 +313,12 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// `(blocker, attacker)` blocks of blockers that left the battlefield
+    /// this combat, for last known information (CR 113.7a).
+    pub(crate) left_blocks: Vec<(ObjectId, ObjectId)>,
+    /// Cards spliced onto each spell, in order: (spell, card, its definition)
+    /// (CR 702.47a).
+    pub(crate) spliced: Vec<(ObjectId, ObjectId, DefId)>,
     /// Player rules until end of turn (Veil of Summer, Angel's Grace).
     pub(crate) player_rules_eot: Vec<(PlayerId, kiln_cards::ir::PlayerRuleKind)>,
     /// "You may cast/play that card": who may, and how (CR 601.3, 305.1).
@@ -459,6 +465,8 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            left_blocks: Vec::new(),
+            spliced: Vec::new(),
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
             granted_flashback: Vec::new(),
@@ -860,6 +868,12 @@ impl Game {
         if !self.object_vars.is_empty() {
             self.object_vars.hash(&mut h);
         }
+        if !self.spliced.is_empty() {
+            self.spliced.hash(&mut h);
+        }
+        if !self.left_blocks.is_empty() {
+            self.left_blocks.hash(&mut h);
+        }
         if !self.kicked.is_empty() {
             self.kicked.hash(&mut h);
         }
@@ -1075,7 +1089,12 @@ impl Game {
             self.zone_vec_mut(zone).retain(|x| *x != id);
         }
         if zone == ZoneId::Battlefield {
+            let track = self.pool.tracks_blocked_by();
             if let Some(c) = &mut self.combat {
+                if track {
+                    self.left_blocks
+                        .extend(c.blocks.iter().copied().filter(|(b, _)| *b == id));
+                }
                 c.remove(id);
             }
             if !self.phased_out.is_empty() {
@@ -1208,6 +1227,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.spliced.is_empty() {
+            self.spliced.retain(|x| x.0 != id);
         }
         if !self.cast_permanents.is_empty() {
             self.cast_permanents.retain(|x| *x != id);
@@ -2251,6 +2273,7 @@ impl Game {
             Step::EndCombat => {
                 // CR 511.3: creatures stop attacking and blocking as combat ends.
                 self.combat = None;
+                self.left_blocks.clear();
                 // CR 500.8: an additional combat phase directly after this one.
                 if self.extra_combats > 0 {
                     self.extra_combats -= 1;
@@ -2295,6 +2318,7 @@ impl Game {
         // straight to cleanup; creatures leave combat. No player gets priority.
         self.tasks.clear();
         self.combat = None;
+        self.left_blocks.clear();
         self.extra_combats = 0;
         for p in &mut self.players {
             p.pool.clear();
@@ -2884,9 +2908,9 @@ impl Game {
                 .map_or_else(|| def.enchant.as_slice(), |s| s.targets.as_slice()),
         };
         let slot_legal = |g: &Game, i: usize, t: Target| {
-            slots
-                .get(i)
-                .is_some_and(|slot| g.target_still_legal(&slot.what, t, item.controller, Some(def)))
+            slots.get(i).is_some_and(|slot| {
+                g.target_still_legal(&slot.what, t, item.controller, Some(def), Some(item.object))
+            })
         };
         // "This ability still resolves if its target becomes illegal."
         let resolves_anyway = item.ability.is_some_and(|i| {
@@ -3038,6 +3062,33 @@ impl Game {
                 self.tasks.push(Task::FinishSpell {
                     object: item.object,
                 });
+                // CR 702.47b: the spliced cards' effects follow, in order.
+                let spliced: Vec<DefId> = self
+                    .spliced
+                    .iter()
+                    .filter(|x| x.0 == item.object)
+                    .map(|x| x.2)
+                    .collect();
+                for sd in spliced.into_iter().rev() {
+                    if let Some(i) = self
+                        .def(sd)
+                        .abilities
+                        .iter()
+                        .position(|a| matches!(a, ir::Ability::Spell(_)))
+                        .and_then(|i| u8::try_from(i).ok())
+                    {
+                        let ctx = EffectCtx::new(
+                            AbilityRef {
+                                def: sd,
+                                ability: i,
+                            },
+                            item.object,
+                            item.controller,
+                        );
+                        self.tasks
+                            .push(Task::Effect(Box::new(EffectTask::new(ctx))));
+                    }
+                }
                 // Overloaded (CR 702.96): its alternative cost's text instead.
                 match item.cost {
                     crate::decision::CastCost::Alternative(i)

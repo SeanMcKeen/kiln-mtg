@@ -1182,6 +1182,10 @@ pub struct CardPool {
     /// `remembered: became`); only then do triggers record it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_became: bool,
+    /// Whether some filter asks for "the creature it's blocking"; only then
+    /// do games remember the blocks of blockers that left.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_blocked_by: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_zone_replacements: bool,
     /// Hidden definitions holding each land type's intrinsic mana ability
@@ -1813,6 +1817,8 @@ impl CardPool {
         });
         self.tracks_became |=
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"became\""));
+        self.tracks_blocked_by |=
+            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"blocked_by_this\""));
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id
@@ -1846,6 +1852,11 @@ impl CardPool {
     /// Whether triggers record the object their object became; see the field.
     pub fn tracks_became(&self) -> bool {
         self.tracks_became
+    }
+
+    /// Whether games remember the blocks of blockers that left; see the field.
+    pub fn tracks_blocked_by(&self) -> bool {
+        self.tracks_blocked_by
     }
 
     /// Whether any definition can trigger (CR 603); see the field.

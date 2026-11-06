@@ -336,6 +336,8 @@ pub enum CardPurpose {
     BeginOnBattlefield,
     /// Tap it to pay a cost ("Tap an untapped creature you control", CR 701.26a).
     Tap,
+    /// Splice it onto the spell being cast (CR 702.47a).
+    Splice,
 }
 
 pub use crate::card::ManaBag;

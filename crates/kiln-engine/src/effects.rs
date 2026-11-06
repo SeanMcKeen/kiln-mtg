@@ -2073,7 +2073,13 @@ impl Game {
                     };
                     let new = Target::Object(to);
                     if item.targets[0] != new
-                        && self.target_still_legal(&spec.what, new, item.controller, Some(def))
+                        && self.target_still_legal(
+                            &spec.what,
+                            new,
+                            item.controller,
+                            Some(def),
+                            Some(item.object),
+                        )
                     {
                         self.stack[i].targets[0] = new;
                     }
