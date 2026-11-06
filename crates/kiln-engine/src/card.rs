@@ -155,6 +155,10 @@ impl Keywords {
         Keywords(self.0 | k.0)
     }
 
+    pub fn without(self, k: Keywords) -> Keywords {
+        Keywords(self.0 & !k.0)
+    }
+
     pub fn from_name(name: &str) -> Option<Keywords> {
         Self::NAMES
             .iter()

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pinnacle Monk: returns an instant or sorcery from your graveyard as it enters"
+cr: ["712.11", "603.2"]
+verifies: ["Pinnacle Monk // Mystic Peak"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Pinnacle Monk // Mystic Peak"]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pinnacle Monk
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - choose: Target Lightning Bolt
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

@@ -43,6 +43,8 @@ pub(crate) enum LayerEffect {
     AddType(CardType),
     /// Layer 6: it has this keyword (CR 613.1f).
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
+    /// Layer 6: it loses this keyword (CR 613.1f).
+    LoseKeyword(Box<kiln_cards::ir::Keyword>),
     /// Layer 6: it has the abilities of this hidden definition (a granted
     /// ability, CR 613.1f).
     GrantAbilities(DefId),
@@ -280,7 +282,9 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
             LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) => Some(4),
-            LayerEffect::GrantKeyword(_) | LayerEffect::GrantAbilities(_) => Some(6),
+            LayerEffect::GrantKeyword(_)
+            | LayerEffect::LoseKeyword(_)
+            | LayerEffect::GrantAbilities(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
             LayerEffect::ModifyPt { .. } => Some(73),
         },
@@ -1084,6 +1088,11 @@ impl Game {
                 LayerEffect::GrantKeyword(k) => {
                     if let Some(bit) = Keywords::of_ir(k) {
                         c.keywords = c.keywords.with(bit);
+                    }
+                }
+                LayerEffect::LoseKeyword(k) => {
+                    if let Some(bit) = Keywords::of_ir(k) {
+                        c.keywords = c.keywords.without(bit);
                     }
                 }
                 &LayerEffect::GrantAbilities(gid) => self.grant_abilities(c, gid),

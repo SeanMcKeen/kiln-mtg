@@ -2296,6 +2296,20 @@ impl Game {
                     );
                 }
             }
+            Effect::LoseKeyword { what, keyword } => {
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if !affected.is_empty() {
+                    self.add_effect(
+                        affected,
+                        crate::layers::LayerEffect::LoseKeyword(Box::new(keyword.clone())),
+                        crate::layers::Duration::EndOfTurn,
+                    );
+                }
+            }
             Effect::UntapUpTo { filter, count } => {
                 let you = t.ctx.controller;
                 let source = t.ctx.source;
@@ -3033,6 +3047,13 @@ impl Game {
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
+            Condition::TriggeringPlayerMostLife => ctx.triggering_player.is_some_and(|p| {
+                let life = self.player(p).life;
+                self.players
+                    .iter()
+                    .filter(|q| q.in_game())
+                    .all(|q| q.life <= life)
+            }),
             Condition::CastFromGraveyard => {
                 self.graveyard_casts.iter().any(|(s, _)| *s == ctx.source)
             }

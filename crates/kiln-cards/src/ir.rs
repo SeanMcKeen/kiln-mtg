@@ -1168,6 +1168,11 @@ pub enum Effect {
         what: ObjectSet,
         keyword: Keyword,
     },
+    /// "[objects] lose [keyword] until end of turn" (layer 6, CR 613.1f).
+    LoseKeyword {
+        what: ObjectSet,
+        keyword: Keyword,
+    },
     /// "[objects] gain \"[ability]\" until end of turn" (layer 6; Rain of Filth).
     GainAbility {
         what: ObjectSet,
@@ -1774,6 +1779,9 @@ pub enum Condition {
     },
     /// "If you do" bookkeeping is in [`Effect::IfDoes`], not here.
     Not(Box<Condition>),
+    /// "the player with the most life or tied for most life" is the
+    /// triggering player (dethrone, CR 702.105a).
+    TriggeringPlayerMostLife,
     /// "if it's [the triggering player]'s turn" (Tataru Taru: "if it
     /// isn't that player's turn").
     TriggeringPlayersTurn,

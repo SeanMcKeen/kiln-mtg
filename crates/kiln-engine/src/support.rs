@@ -494,6 +494,10 @@ fn effect(e: &Effect) -> Check {
                 .map(|_| ())
                 .map_err(|e| e.reason)
         }
+        Effect::LoseKeyword { what, keyword } => match Keywords::of_ir(keyword) {
+            Some(_) => set(what),
+            None => Err(format!("losing {}", keyword_gap(keyword))),
+        },
         Effect::GainKeyword { what, keyword } => match Keywords::of_ir(keyword) {
             Some(bit) if IMPLEMENTED_KEYWORDS.contains(&bit) => set(what),
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => set(what),
@@ -822,6 +826,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::UnusedThisTurn
         | Condition::Kicked
         | Condition::WasCast
+        | Condition::TriggeringPlayerMostLife
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

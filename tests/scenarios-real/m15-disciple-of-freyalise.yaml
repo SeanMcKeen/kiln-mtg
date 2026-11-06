@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Disciple of Freyalise: sacrifice another creature to gain life and draw cards equal to its power"
+cr: ["701.21a", "603.2"]
+verifies: ["Disciple of Freyalise // Garden of Freyalise"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Grizzly Bears]
+    hand: ["Disciple of Freyalise // Garden of Freyalise"]
+    library: [Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Disciple of Freyalise
+  - choose: Pay with Forest, Forest, Forest, Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.hand: [Island, Island], P1.graveyard: [Grizzly Bears] }

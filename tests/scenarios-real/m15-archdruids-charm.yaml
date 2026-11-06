@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Archdruid's Charm: a land found goes onto the battlefield tapped"
+cr: ["700.2a", "701.23a"]
+verifies: ["Archdruid's Charm"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: ["Archdruid's Charm"]
+    library: [Island, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Archdruid's Charm"
+  - choose: Mode 1
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Island] }
+  tapped: { Island: true }
