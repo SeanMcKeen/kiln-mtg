@@ -338,6 +338,8 @@ pub enum CardPurpose {
     Tap,
     /// Splice it onto the spell being cast (CR 702.47a).
     Splice,
+    /// Choose it for an effect ("choose up to two creatures").
+    Choose,
 }
 
 pub use crate::card::ManaBag;

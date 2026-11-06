@@ -353,6 +353,7 @@ impl Game {
                         CardPurpose::Enchant => "Enchant",
                         CardPurpose::BeginOnBattlefield => "Begin the game with",
                         CardPurpose::Splice => "Splice",
+                        CardPurpose::Choose => "Choose",
                     };
                     format!("{verb} {}", who(id))
                 }

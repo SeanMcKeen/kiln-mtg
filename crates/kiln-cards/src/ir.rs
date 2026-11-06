@@ -722,6 +722,9 @@ pub enum PlayerRuleKind {
     /// "Creatures [player] controls can't attack" (Orim's Chant kicked:
     /// "creatures can't attack this turn" applies to every player).
     CreaturesCantAttack,
+    /// "Creatures without flying [player] controls can't block" (Sundering
+    /// Eruption: every player, this turn; CR 509.1a).
+    CreaturesWithoutFlyingCantBlock,
     /// "You have no maximum hand size" (Reliquary Tower; CR 402.2, 514.1).
     NoMaximumHandSize,
     /// "Untap all permanents you control during each other player's untap
@@ -1194,6 +1197,15 @@ pub enum Effect {
     ReturnAttached,
     /// "Unattach this" (CR 701.3d; reconfigure).
     Unattach,
+    /// "[player] chooses up to N [permanents]" on the battlefield, named
+    /// `remember` for the rest of the effect (Mount Doom: "Choose up to two
+    /// creatures, then destroy the rest").
+    ChoosePermanents {
+        who: PlayerRef,
+        filter: ObjectFilter,
+        up_to: u32,
+        remember: String,
+    },
     /// "Flip a coin" (CR 705.1): `won` if the controller wins the flip,
     /// otherwise `lost`.
     FlipCoin {
@@ -1742,6 +1754,9 @@ pub struct ObjectFilter {
     /// "a double-faced card" (CR 712.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
+    /// "the rest": not among the objects remembered under this name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_remembered: Option<String>,
     /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub single_target: bool,

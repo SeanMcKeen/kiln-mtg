@@ -522,6 +522,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::ReturnTransformed(s) => set(s),
         Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
+        Effect::ChoosePermanents { who, .. } => player(who),
         Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;

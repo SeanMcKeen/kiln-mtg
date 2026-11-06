@@ -267,6 +267,8 @@ pub(crate) struct Pick {
 pub(crate) enum AfterPick {
     /// Each pick is placed immediately, so the pick order is the order (ordering decisions).
     Place(Destination),
+    /// The picks are remembered under this name.
+    Remember(String),
     /// Scry: picks go to the bottom immediately; the rest are then ordered on top (CR 701.22a).
     ScryBottom,
     /// All picks are discarded together (CR 701.9a).
@@ -2342,6 +2344,33 @@ impl Game {
                     *amount,
                 ));
             }
+            Effect::ChoosePermanents {
+                who,
+                filter,
+                up_to,
+                remember,
+            } => {
+                let Some(p) = self.player_ref(&t.ctx, who) else {
+                    return Flow::Continue;
+                };
+                let candidates: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .filter(|id| self.matches_card(&t.ctx, *id, filter))
+                    .collect();
+                let max = (*up_to).min(u32::try_from(candidates.len()).unwrap_or(u32::MAX));
+                t.frames.push(Frame::Pick(Pick {
+                    who: p,
+                    purpose: CardPurpose::Choose,
+                    candidates,
+                    picked: Vec::new(),
+                    max,
+                    min: 0,
+                    then: AfterPick::Remember(remember.clone()),
+                }));
+            }
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {
@@ -3497,6 +3526,14 @@ impl Game {
             if chosen.is_none() || def != chosen {
                 return false;
             }
+        }
+        if let Some(name) = &f.not_remembered
+            && ctx
+                .remembered
+                .iter()
+                .any(|(k, v)| k == name && v.contains(&id))
+        {
+            return false;
         }
         let mut f2 = f.clone();
         f2.named = None;
@@ -4823,6 +4860,12 @@ impl Game {
                 }));
             }
             AfterPick::Discard => self.discard_all(&mut t.ctx, who, &picked),
+            AfterPick::Remember(name) => {
+                t.ctx.remembered.retain(|(k, _)| *k != name);
+                t.ctx
+                    .remembered
+                    .push((name, picked.iter().copied().collect()));
+            }
             AfterPick::Doomsday { pool } => {
                 let rest: Vec<ObjectId> =
                     pool.into_iter().filter(|id| !picked.contains(id)).collect();

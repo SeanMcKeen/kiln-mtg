@@ -244,7 +244,15 @@ impl Game {
     fn can_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
         let a = self.keywords(attacker);
         let b = self.keywords(blocker);
-        !a.has(Keywords::CANT_BE_BLOCKED)
+        let grounded = !b.has(Keywords::FLYING)
+            && self.obj(blocker).is_some_and(|o| {
+                self.player_has_rule(
+                    o.controller,
+                    kiln_cards::ir::PlayerRuleKind::CreaturesWithoutFlyingCantBlock,
+                )
+            });
+        !grounded
+            && !a.has(Keywords::CANT_BE_BLOCKED)
             && (!a.has(Keywords::FLYING) || b.has(Keywords::FLYING) || b.has(Keywords::REACH))
             && !self
                 .obj(blocker)
