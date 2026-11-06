@@ -444,6 +444,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::MayCastOneThisTurn(what) => set(what),
         Effect::ReturnWithTotalManaValue { .. } => Ok(()),
+        Effect::DealDividedDamage { amount, .. } => quantity(amount),
         Effect::DamagePlayerOrPlaneswalker { who, amount } => {
             player(who)?;
             quantity(amount)
@@ -774,6 +775,16 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::HalfRoundedDown(q) => quantity(q),
             QuantityExpr::CardTypesAmong(s) => set(s),
             QuantityExpr::Sum(v) => v.iter().try_for_each(quantity),
+            QuantityExpr::IfAtLeast {
+                value,
+                then,
+                otherwise,
+                ..
+            } => {
+                quantity(value)?;
+                quantity(then)?;
+                quantity(otherwise)
+            }
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::X

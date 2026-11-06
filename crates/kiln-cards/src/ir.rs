@@ -998,6 +998,13 @@ pub enum Effect {
     /// return under their owners' control once it has left; nothing is
     /// exiled if it already has (CR 610.3c).
     ExileUntilSourceLeaves(ObjectSet),
+    /// "[this] deals N damage divided as you choose among [the targets in
+    /// slot]": the division is chosen as the spell is cast, at least 1 to
+    /// each target (CR 601.2d).
+    DealDividedDamage {
+        slot: u8,
+        amount: Quantity,
+    },
     /// "[player] mills N cards" (CR 701.13a): the milled cards are added to
     /// `remember` (so "each player mills" collects them all).
     Mill {
@@ -1723,6 +1730,14 @@ pub enum QuantityExpr {
     Neg(Box<Quantity>),
     /// The sum of quantities ("X is the difference": a sum with a `neg`).
     Sum(Vec<Quantity>),
+    /// `then` if `value` is at least `at_least`, otherwise `otherwise`
+    /// ("If X is 6 or more, ... twice X ... instead", Shatterskull Smashing).
+    IfAtLeast {
+        value: Box<Quantity>,
+        at_least: i64,
+        then: Box<Quantity>,
+        otherwise: Box<Quantity>,
+    },
     /// The number of opponents still in the game (bond lands: "two or more
     /// opponents"; CR 102.2).
     Opponents,

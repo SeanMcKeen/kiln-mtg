@@ -148,6 +148,19 @@ fn is_loyalty(x: &ActivatedAbility) -> bool {
     x.cost.iter().any(|c| matches!(c, CostPart::Loyalty(_)))
 }
 
+/// A spell's "N damage divided as you choose" (CR 601.2d): its target slot
+/// and amount.
+fn divided_spec(def: &CardDef) -> Option<(u8, Quantity)> {
+    let spell = def.spell()?;
+    let mut found = None;
+    spell.effect.walk(&mut |e| {
+        if let Effect::DealDividedDamage { slot, amount } = e {
+            found = Some((*slot, amount.clone()));
+        }
+    });
+    found
+}
+
 /// A spree spell's additional cost for each mode (CR 702.172a).
 fn spree_costs(def: &CardDef) -> Option<&[Vec<CostPart>]> {
     match def.spell().map(|s| &s.effect) {
@@ -1456,7 +1469,7 @@ impl Game {
                     .filter(|(_, s)| usize::from(**s) == slot)
                     .map(|(t, _)| *t)
                     .collect();
-                let (max, min) = if spec.count_x {
+                let (mut max, min) = if spec.count_x {
                     (item.x as usize, item.x as usize)
                 } else {
                     (
@@ -1464,6 +1477,17 @@ impl Game {
                         usize::from(spec.up_to.is_none()),
                     )
                 };
+                // Divided damage: each target needs at least 1 (CR 601.2d).
+                if item.is_spell()
+                    && let Some((dslot, amount)) = divided_spec(def)
+                    && usize::from(dslot) == slot
+                {
+                    let xctx = EffectCtx {
+                        x: item.x,
+                        ..ctx.clone()
+                    };
+                    max = max.min(self.amount(&xctx, &amount) as usize);
+                }
                 // CR 115.3: the same target can't be chosen twice for one "target".
                 // "two target players": not slot N's target (CR 601.2c).
                 let other: Vec<Target> = spec
@@ -1515,6 +1539,60 @@ impl Game {
                         targets,
                     },
                     "601.2c",
+                );
+            }
+            CastStage::Pay
+                if item.is_spell() && divided_spec(def).is_some() && {
+                    let (slot, amount) = divided_spec(def).unwrap_or((0, Quantity::Fixed(0)));
+                    let n = item.slots.iter().filter(|s| **s == slot).count();
+                    let done = self
+                        .divisions
+                        .iter()
+                        .find(|(s, _)| *s == t.spell)
+                        .map_or(0, |(_, v)| v.len());
+                    let _ = amount;
+                    done < n
+                } =>
+            {
+                // CR 601.2d: divide the damage, at least 1 to each target.
+                let (slot, amount) = divided_spec(def).unwrap_or((0, Quantity::Fixed(0)));
+                let targets: Vec<Target> = item
+                    .targets
+                    .iter()
+                    .zip(&item.slots)
+                    .filter(|(_, s)| **s == slot)
+                    .map(|(t, _)| *t)
+                    .collect();
+                let xctx = EffectCtx {
+                    x: item.x,
+                    ..ctx.clone()
+                };
+                let total = self.amount(&xctx, &amount);
+                let done: Vec<(Target, u32)> = self
+                    .divisions
+                    .iter()
+                    .find(|(s, _)| *s == t.spell)
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default();
+                let used: u32 = done.iter().map(|(_, n)| *n).sum();
+                let k = done.len();
+                if k + 1 == targets.len() {
+                    // The last target gets the rest.
+                    self.push_division(t.spell, targets[k], total.saturating_sub(used));
+                    self.tasks.push(Task::Cast(t));
+                    return;
+                }
+                let left = u32::try_from(targets.len() - k - 1).unwrap_or(0);
+                let max = total.saturating_sub(used).saturating_sub(left).max(1);
+                self.tasks.push(Task::Cast(t));
+                self.decide(
+                    t.caster,
+                    DecisionKind::ChooseNumber {
+                        source: t.spell,
+                        min: 1,
+                        max: i64::from(max),
+                    },
+                    "601.2d",
                 );
             }
             CastStage::Pay => {
@@ -1847,6 +1925,14 @@ impl Game {
         }
     }
 
+    /// Records one target's share of a spell's divided damage.
+    fn push_division(&mut self, spell: ObjectId, target: Target, n: u32) {
+        match self.divisions.iter_mut().find(|(s, _)| *s == spell) {
+            Some((_, v)) => v.push((target, n)),
+            None => self.divisions.push((spell, vec![(target, n)])),
+        }
+    }
+
     pub(crate) fn cast_answer(&mut self, t: CastTask, kind: DecisionKind, option: usize) {
         match kind {
             DecisionKind::ChooseAdditionalCost { options, .. } => {
@@ -1912,6 +1998,33 @@ impl Game {
                     self.gifts.push((t.spell, p));
                 }
                 self.advance(t, CastStage::X);
+            }
+            // CR 601.2d: one target's share of divided damage.
+            DecisionKind::ChooseNumber { min, .. } if t.stage == CastStage::Pay => {
+                let n = u32::try_from(min + i64::try_from(option).unwrap_or(0)).unwrap_or(1);
+                let target = self
+                    .stack
+                    .iter()
+                    .find(|s| s.object == t.spell)
+                    .and_then(|item| {
+                        let def = self.def(item.source_def);
+                        let (slot, _) = divided_spec(def)?;
+                        let done = self
+                            .divisions
+                            .iter()
+                            .find(|(s, _)| *s == t.spell)
+                            .map_or(0, |(_, v)| v.len());
+                        item.targets
+                            .iter()
+                            .zip(&item.slots)
+                            .filter(|(_, s)| **s == slot)
+                            .map(|(t, _)| *t)
+                            .nth(done)
+                    });
+                if let Some(target) = target {
+                    self.push_division(t.spell, target, n);
+                }
+                self.tasks.push(Task::Cast(t));
             }
             DecisionKind::ChooseNumber { min, .. } => {
                 let x = u32::try_from(min + i64::try_from(option).unwrap_or(0)).unwrap_or(0);

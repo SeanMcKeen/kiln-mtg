@@ -1920,6 +1920,27 @@ impl Game {
                     },
                 }));
             }
+            Effect::DealDividedDamage { slot, .. } => {
+                let source = t.ctx.source;
+                let shares: Vec<(Target, u32)> = self
+                    .divisions
+                    .iter()
+                    .find(|(s, _)| *s == source)
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default();
+                // CR 608.2b: illegal targets aren't dealt their share.
+                let legal: Vec<Target> = t
+                    .ctx
+                    .targets
+                    .get(usize::from(*slot))
+                    .map(|v| v.to_vec())
+                    .unwrap_or_default();
+                for (target, n) in shares {
+                    if legal.contains(&target) {
+                        self.deal_damage(source, target, n, false);
+                    }
+                }
+            }
             Effect::Mill {
                 who,
                 count,
@@ -2905,6 +2926,18 @@ impl Game {
                 }
                 QuantityExpr::HalfRoundedDown(q) => self.quantity(ctx, q) / 2,
                 QuantityExpr::Sum(v) => v.iter().map(|q| self.quantity(ctx, q)).sum(),
+                QuantityExpr::IfAtLeast {
+                    value,
+                    at_least,
+                    then,
+                    otherwise,
+                } => {
+                    if self.quantity(ctx, value) >= *at_least {
+                        self.quantity(ctx, then)
+                    } else {
+                        self.quantity(ctx, otherwise)
+                    }
+                }
                 QuantityExpr::CardTypesAmong(set) => {
                     let mut types: Vec<kiln_types::CardType> = Vec::new();
                     for id in self.set_now(ctx, set) {
@@ -4152,6 +4185,15 @@ impl Game {
             timestamp,
         });
         self.copies.push(copy);
+        // CR 707.10: a copy copies the division of its damage.
+        if let Some(d) = self
+            .divisions
+            .iter()
+            .find(|(s, _)| *s == spell)
+            .map(|(_, v)| v.clone())
+        {
+            self.divisions.push((copy, d));
+        }
         self.stack.push(crate::state::StackItem {
             object: copy,
             controller,

@@ -1,0 +1,22 @@
+card: "Shatterskull Smashing // Shatterskull, the Hammer Pass"
+faces:
+  # Shatterskull Smashing.
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature, planeswalker] } }, up_to: 2 }]
+          effect:
+            deal_divided_damage:
+              slot: 0
+              # "If X is 6 or more, ... twice X damage ... instead."
+              amount: { if_at_least: { value: x, at_least: 6, then: { sum: [x, x] }, otherwise: x } }
+  # Shatterskull, the Hammer Pass (the back face).
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{R}" } } } }

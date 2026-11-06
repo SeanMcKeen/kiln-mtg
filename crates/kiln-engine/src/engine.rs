@@ -264,6 +264,8 @@ pub struct Game {
     pub(crate) no_activations_eot: Vec<ObjectId>,
     /// Players whose next spell this turn can't be countered (Mistrise Village).
     pub(crate) next_uncounterable: Vec<PlayerId>,
+    /// How each spell's divided damage is split among its targets (CR 601.2d).
+    pub(crate) divisions: Vec<(ObjectId, Vec<(Target, u32)>)>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
     /// from the objects, so not hashed; tokens are only ever created on the
     /// battlefield, so a token elsewhere is always in this list.
@@ -432,6 +434,7 @@ impl Game {
             flash_restricted: Vec::new(),
             no_activations_eot: Vec::new(),
             next_uncounterable: Vec::new(),
+            divisions: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -796,6 +799,9 @@ impl Game {
         }
         if !self.next_uncounterable.is_empty() {
             self.next_uncounterable.hash(&mut h);
+        }
+        if !self.divisions.is_empty() {
+            self.divisions.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);
@@ -1202,6 +1208,9 @@ impl Game {
         }
         if !self.cost_choice.is_empty() {
             self.cost_choice.retain(|(x, _)| *x != id);
+        }
+        if !self.divisions.is_empty() {
+            self.divisions.retain(|(x, _)| *x != id);
         }
         if !self.flash_restricted.is_empty() {
             self.flash_restricted.retain(|x| *x != id);
