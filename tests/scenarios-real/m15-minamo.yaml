@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Minamo, School at Water's Edge: {U}, {T}: untap target legendary permanent"
+cr: ["701.26b"]
+verifies: ["Minamo, School at Water's Edge"]
+players:
+  - battlefield: ["Minamo, School at Water's Edge", Island, { card: "Kraum, Ludevic's Opus", tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Minamo, School at Water's Edge ability 2"
+  - choose: "Target Kraum, Ludevic's Opus (P1)"
+  - choose: Pay with Island
+  - pass_all
+expect:
+  tapped: { "Kraum, Ludevic's Opus": false }

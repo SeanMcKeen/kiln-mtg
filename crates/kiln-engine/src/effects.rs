@@ -3080,6 +3080,9 @@ impl Game {
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
+            Condition::TriggeringMatches(f) => ctx
+                .triggering_object
+                .is_some_and(|id| self.matches_card(ctx, id, f)),
             Condition::TriggeringPlayerMostLife => ctx.triggering_player.is_some_and(|p| {
                 let life = self.player(p).life;
                 self.players
@@ -4912,7 +4915,10 @@ impl Game {
                         .count()
                         >= n
                 }
-                DiscardSpec::Hand | DiscardSpec::Random(_) => !self.player(who).hand.is_empty(),
+                // "may discard their hand" can be done with an empty hand
+                // (then "draw five" still follows; Will of the Jeskai).
+                DiscardSpec::Hand => true,
+                DiscardSpec::Random(_) => !self.player(who).hand.is_empty(),
             },
             Effect::Sacrifice { what, .. } => match what {
                 ObjectSet::ChosenFrom { filter, count, .. } => {

@@ -1,0 +1,19 @@
+card: Will of the Jeskai
+faces:
+  - abilities:
+      - spell:
+          effect:
+            modal:
+              min: 1
+              max: 1
+              # "If you control a commander as you cast this spell, you may choose both instead."
+              max_if: { condition: control_commander, max: 2 }
+              modes:
+                - for_each_player:
+                    players: any
+                    effect:
+                      if_does:
+                        who: each
+                        action: { discard: { who: each, what: hand } }
+                        then: { draw: { who: each, amount: 5 } }
+                - gain_flashback: { all: { types: [instant, sorcery], zone: graveyard, controller: you } }

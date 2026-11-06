@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Emiel the Blessed: {3}: flicker another creature you control"
+cr: ["400.7"]
+verifies: [Emiel the Blessed]
+players:
+  - battlefield: [Emiel the Blessed, Mountain, Mountain, Mountain, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Emiel the Blessed ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

@@ -1,0 +1,18 @@
+card: Emiel the Blessed
+faces:
+  - abilities:
+      - activated:
+          cost: [{ mana: "{3}" }]
+          targets: [{ what: { object: { types: [creature], controller: you, other: true } } }]
+          effect: { flicker: { one: { target: 0 } } }
+      - triggered:
+          trigger: { enters: { types: [creature], controller: you, other: true } }
+          effect:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ mana: "{G/W}" }] } }
+              then:
+                if:
+                  condition: { triggering_matches: { subtypes: [Unicorn] } }
+                  then: { put_counters: { what: { one: triggering }, counter: +1/+1, amount: 2 } }
+                  otherwise: { put_counters: { what: { one: triggering }, counter: +1/+1, amount: 1 } }

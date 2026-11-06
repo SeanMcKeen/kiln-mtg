@@ -78,7 +78,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             ) => cast_cost(c)?,
             // CR 702.51a: creatures join the spell's mana sources.
             Ability::Keyword(
-                kiln_cards::ir::Keyword::Convoke | kiln_cards::ir::Keyword::Improvise,
+                kiln_cards::ir::Keyword::Convoke
+                | kiln_cards::ir::Keyword::Improvise
+                | kiln_cards::ir::Keyword::Devoid,
             ) => {}
             // Works in exile (CR 113.6f); checked while offering casts.
             Ability::Static(StaticAbility {
@@ -838,6 +840,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::Kicked
         | Condition::WasCast
         | Condition::TriggeringPlayerMostLife
+        | Condition::TriggeringMatches(_)
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

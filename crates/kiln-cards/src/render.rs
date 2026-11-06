@@ -140,6 +140,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
         Keyword::CantBeBlocked => "can't be blocked".into(),
         Keyword::Convoke => "convoke".into(),
+        Keyword::Devoid => "devoid".into(),
         Keyword::Improvise => "improvise".into(),
         Keyword::Partner => "partner".into(),
         Keyword::PartnerWith(n) => format!("partner with {n}"),

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Sowing Mycospawn: casting it fetches a land onto the battlefield; kicked, it exiles a land"
+cr: ["702.33a", "603.2", "702.114a"]
+verifies: [Sowing Mycospawn]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Sol Ring]
+    hand: [Sowing Mycospawn]
+    library: [Island, Forest]
+  - battlefield: [Mountain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sowing Mycospawn
+  - choose: Kick
+  - choose: Pay with Forest, Forest, Forest, Forest, Sol Ring
+  - choose: Put Sowing Mycospawn ability 4 on the stack
+  - choose: Target Mountain (P2)
+  - pass_all
+  - choose: Find Island
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Sol Ring, Island, Sowing Mycospawn], exile: [Mountain] }

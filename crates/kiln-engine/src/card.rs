@@ -419,7 +419,14 @@ pub(crate) fn target_slots(e: &ir::Effect) -> u32 {
 
 impl CardDef {
     /// Builds a definition and checks that the engine supports all of it (B-D2).
-    pub fn new(ch: Characteristics, mut abilities: Vec<Ability>) -> Result<CardDef, Unsupported> {
+    pub fn new(
+        mut ch: Characteristics,
+        mut abilities: Vec<Ability>,
+    ) -> Result<CardDef, Unsupported> {
+        // CR 702.114a: devoid makes the object colorless everywhere.
+        if abilities.contains(&Ability::Keyword(ir::Keyword::Devoid)) {
+            ch.colors = Colors::COLORLESS;
+        }
         let unsupported = |reason: String| Unsupported {
             name: ch.name.clone(),
             reason,

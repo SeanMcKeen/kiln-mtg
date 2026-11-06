@@ -140,6 +140,8 @@ pub enum Keyword {
     CantBeBlocked,
     /// "Convoke" (CR 702.51a): creatures you tap help pay for this spell.
     Convoke,
+    /// "Devoid" (CR 702.114a): this object is colorless, everywhere.
+    Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
 }
@@ -1794,6 +1796,8 @@ pub enum Condition {
     },
     /// "If you do" bookkeeping is in [`Effect::IfDoes`], not here.
     Not(Box<Condition>),
+    /// "If it's a [filter]": the triggering object (Emiel: "If it's a Unicorn").
+    TriggeringMatches(ObjectFilter),
     /// "the player with the most life or tied for most life" is the
     /// triggering player (dethrone, CR 702.105a).
     TriggeringPlayerMostLife,

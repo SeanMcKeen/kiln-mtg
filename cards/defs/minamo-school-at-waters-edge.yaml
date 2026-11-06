@@ -1,0 +1,8 @@
+card: "Minamo, School at Water's Edge"
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{U}" } } } }
+      - activated:
+          cost: [{ mana: "{U}" }, tap]
+          targets: [{ what: { object: { supertypes: [legendary] } } }]
+          effect: { untap: { one: { target: 0 } } }
