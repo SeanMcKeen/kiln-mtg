@@ -98,6 +98,9 @@ pub(crate) enum Duration {
     EndOfTurn,
     /// For as long as the affected object exists (a copy effect, CR 707.2).
     Permanent,
+    /// While this Aura stays attached to the affected object ("You control
+    /// enchanted enchantment").
+    WhileAttached(ObjectId),
 }
 
 /// A continuous effect from a resolved spell or ability (CR 611.2).
@@ -341,6 +344,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::HexproofFromAbilities
                     | kiln_cards::ir::RuleMod::AttacksEachCombat
                     | kiln_cards::ir::RuleMod::PreventAllDamageToThis
+                    | kiln_cards::ir::RuleMod::ControlEnchanted
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
@@ -1214,6 +1219,35 @@ impl Game {
             duration,
         });
         self.bump_layers();
+    }
+
+    /// Control effects of Auras no longer attached to what they control.
+    pub(crate) fn stale_attached_control(&self) -> bool {
+        self.effects.iter().any(|e| self.attached_control_ended(e))
+    }
+
+    fn attached_control_ended(&self, e: &ContinuousEffect) -> bool {
+        match e.duration {
+            Duration::WhileAttached(aura) => !e.affected.first().is_some_and(|h| {
+                self.on_battlefield(aura)
+                    && self.attached_to(aura) == Some(crate::state::Target::Object(*h))
+            }),
+            _ => false,
+        }
+    }
+
+    /// Ends the control effects of Auras that left or moved (their
+    /// permanents return to their previous controllers).
+    pub(crate) fn end_stale_attached_control(&mut self) {
+        let ended: Vec<u64> = self
+            .effects
+            .iter()
+            .filter(|e| self.attached_control_ended(e))
+            .map(|e| e.timestamp)
+            .collect();
+        if !ended.is_empty() {
+            self.end_effects(|e| ended.contains(&e.timestamp));
+        }
     }
 
     /// CR 514.2: "until end of turn" effects end in the cleanup step.

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Locke can't be blocked by creatures with greater power: only Grizzly Bears is asked to block"
+cr: ["509.1b"]
+verifies: ["Locke, Treasure Hunter"]
+players:
+  - battlefield: ["Locke, Treasure Hunter"]
+    library: [Forest, Island]
+  - battlefield: [Platinum Angel, Grizzly Bears]
+    library: [Island, Island]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Locke, Treasure Hunter attacks P2"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options: ["Grizzly Bears doesn't block", "Grizzly Bears blocks Locke, Treasure Hunter (P1)"] } }

@@ -438,6 +438,11 @@ fn effect(e: &Effect) -> Check {
         Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
         Effect::SourceCantActivateThisTurn(_) | Effect::ChooseRandomOpponent { .. } => Ok(()),
         Effect::NextSpellUncounterable(who) => player(who),
+        Effect::Mill { who, count, .. } => {
+            player(who)?;
+            quantity(count)
+        }
+        Effect::MayCastOneThisTurn(what) => set(what),
         Effect::ReturnWithTotalManaValue { .. } => Ok(()),
         Effect::DamagePlayerOrPlaneswalker { who, amount } => {
             player(who)?;

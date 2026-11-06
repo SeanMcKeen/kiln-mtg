@@ -1920,6 +1920,42 @@ impl Game {
                     },
                 }));
             }
+            Effect::Mill {
+                who,
+                count,
+                remember,
+            } => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    let n = self.amount(&t.ctx, count);
+                    let cards = self.top_cards(p, n);
+                    let mut milled: SmallVec<[ObjectId; 2]> = SmallVec::new();
+                    for id in cards {
+                        if let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Graveyard(p), true)
+                        {
+                            milled.push(new);
+                        }
+                    }
+                    if let Some(name) = remember {
+                        match t.ctx.remembered.iter_mut().find(|(k, _)| k == name) {
+                            Some((_, v)) => v.extend(milled),
+                            None => t.ctx.remembered.push((name.clone(), milled)),
+                        }
+                    }
+                }
+            }
+            Effect::MayCastOneThisTurn(what) => {
+                let group = self.next_timestamp();
+                for id in self.set_now(&t.ctx, what) {
+                    self.cast_permissions.push(crate::state::Permission {
+                        card: id,
+                        player: t.ctx.controller,
+                        lands: false,
+                        any_mana: false,
+                        this_turn: true,
+                        group: Some(group),
+                    });
+                }
+            }
             Effect::NextSpellUncounterable(who) => {
                 if let Some(p) = self.player_ref(&t.ctx, who) {
                     self.next_uncounterable.push(p);
@@ -2428,6 +2464,7 @@ impl Game {
                         lands: false,
                         any_mana: false,
                         this_turn: true,
+                        group: None,
                     });
                 }
             }
@@ -2444,6 +2481,7 @@ impl Game {
                         lands: *lands,
                         any_mana: *any_mana,
                         this_turn: !*while_exiled,
+                        group: None,
                     });
                 }
             }
@@ -3011,8 +3049,7 @@ impl Game {
                 .remembered
                 .iter()
                 .find(|(k, _)| k == name)
-                .and_then(|(_, ids)| ids.first())
-                .is_some_and(|id| self.matches_card(ctx, *id, filter)),
+                .is_some_and(|(_, ids)| ids.iter().any(|id| self.matches_card(ctx, *id, filter))),
             Condition::UnusedThisTurn => !self
                 .activated_this_turn
                 .contains(&(ctx.source, ctx.ability.ability)),

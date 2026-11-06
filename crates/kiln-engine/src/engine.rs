@@ -1180,7 +1180,18 @@ impl Game {
             self.gifts.retain(|(x, _)| *x != id);
         }
         if !self.cast_permissions.is_empty() {
-            self.cast_permissions.retain(|x| x.card != id);
+            // "a spell from among them": casting one ends the others.
+            let groups: SmallVec<[u64; 1]> = if to == ZoneId::Stack {
+                self.cast_permissions
+                    .iter()
+                    .filter(|x| x.card == id)
+                    .filter_map(|x| x.group)
+                    .collect()
+            } else {
+                SmallVec::new()
+            };
+            self.cast_permissions
+                .retain(|x| x.card != id && !x.group.is_some_and(|g| groups.contains(&g)));
         }
         if !self.granted_flashback.is_empty() && to != ZoneId::Stack {
             self.granted_flashback.retain(|x| *x != id);
@@ -2569,6 +2580,20 @@ impl Game {
                 && self.can_cast(p, id, sorcery_timing)
             {
                 actions.push(Action::Cast(id));
+            }
+        }
+        // Cards in other players' graveyards `p` was allowed to cast
+        // ("a spell from among those cards", Locke, Treasure Hunter).
+        if self.cast_permissions.iter().any(|x| x.player == p) {
+            for q in self.players.iter().filter(|q| q.id != p) {
+                for &id in &q.graveyard {
+                    if self.cast_permitted(id, p)
+                        && self.obj_def(id).is_some_and(|d| !d.is(CardType::Land))
+                        && self.can_cast(p, id, sorcery_timing)
+                    {
+                        actions.push(Action::Cast(id));
+                    }
+                }
             }
         }
         // Cards in exile `p` may play (CR 607.2a; Opposition Agent; Ragavan;

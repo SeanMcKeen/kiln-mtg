@@ -228,6 +228,8 @@ pub(crate) struct Permission {
     pub any_mana: bool,
     /// Ends in the cleanup step; otherwise while the card stays in its zone.
     pub this_turn: bool,
+    /// "a spell from among them": casting one ends the others with this group.
+    pub group: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

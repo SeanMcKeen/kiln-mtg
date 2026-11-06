@@ -202,6 +202,9 @@ impl Game {
     }
 
     pub(crate) fn sba_pending(&self) -> bool {
+        if self.stale_attached_control() {
+            return true;
+        }
         (!self.exiled_until.is_empty() && !self.exiled_returns_due().is_empty())
             || self.sba_checks().any()
             || !self.legend_groups().is_empty()
@@ -209,6 +212,8 @@ impl Game {
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
+        // An Aura's control effect ends once it isn't attached (Steal Enchantment).
+        self.end_stale_attached_control();
         // CR 610.3a: cards exiled "until this leaves the battlefield" return
         // under their owners' control once it has (after the event that
         // moved it, before anything else happens). Their as-enters choices

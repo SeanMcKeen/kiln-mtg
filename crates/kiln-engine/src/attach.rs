@@ -42,6 +42,26 @@ impl Game {
             object: what,
             to: host,
         });
+        // "You control enchanted [permanent]" (layer 2, CR 613.1b).
+        if let Target::Object(h) = host
+            && let Some(o) = self.obj(what).copied()
+            && self.def(o.def).abilities.iter().any(|a| {
+                matches!(
+                    a,
+                    kiln_cards::ir::Ability::Static(s)
+                        if s.effect == kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::ControlEnchanted
+                        )
+                )
+            })
+        {
+            self.end_stale_attached_control();
+            self.gain_control(
+                h,
+                o.controller,
+                crate::layers::Duration::WhileAttached(what),
+            );
+        }
     }
 
     pub(crate) fn unattach(&mut self, what: ObjectId) {

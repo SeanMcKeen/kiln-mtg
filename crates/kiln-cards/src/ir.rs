@@ -566,6 +566,11 @@ pub enum RuleMod {
     AttacksEachCombat,
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
+    /// "[This] can't be blocked by creatures with greater power" (Locke).
+    CantBeBlockedByGreaterPower,
+    /// "You control enchanted [permanent]" (an Aura; layer 2, CR 613.1b):
+    /// control lasts while the Aura stays attached to it.
+    ControlEnchanted,
     /// "Hexproof from activated and triggered abilities": this permanent
     /// can't be the target of abilities its controller's opponents control
     /// (CR 702.11d; Volatile Stormdrake).
@@ -990,6 +995,17 @@ pub enum Effect {
     /// return under their owners' control once it has left; nothing is
     /// exiled if it already has (CR 610.3c).
     ExileUntilSourceLeaves(ObjectSet),
+    /// "[player] mills N cards" (CR 701.13a): the milled cards are added to
+    /// `remember` (so "each player mills" collects them all).
+    Mill {
+        who: PlayerRef,
+        count: Quantity,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        remember: Option<String>,
+    },
+    /// "Until end of turn, you may cast a spell from among [cards]": one
+    /// of them (Locke, Treasure Hunter).
+    MayCastOneThisTurn(ObjectSet),
     /// "Return up to [count] [filter] cards with total mana value [max] or
     /// less from your graveyard to the battlefield" (Lively Dirge).
     ReturnWithTotalManaValue {
@@ -1739,8 +1755,8 @@ pub enum Condition {
         target: u8,
         filter: ObjectFilter,
     },
-    /// "If it's a [filter]": an object remembered earlier in the effect
-    /// (Essence Flux: "If it's a Spirit").
+    /// "If it's a [filter]": an object remembered earlier in the effect, or
+    /// any of them ("If a land card was milled this way"; Essence Flux).
     RememberedMatches {
         name: String,
         filter: ObjectFilter,

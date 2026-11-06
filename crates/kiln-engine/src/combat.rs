@@ -249,6 +249,18 @@ impl Game {
             && !self
                 .obj(blocker)
                 .is_some_and(|o| self.protected_from(attacker, self.def(o.def), o.controller))
+            // Locke: not by creatures with greater power.
+            && !(self.pool.has_rule_statics()
+                && self.power(blocker) > self.power(attacker)
+                && self.active_rule_statics().iter().any(|(s, _, e)| {
+                    *s == attacker
+                        && matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
+                            )
+                        )
+                }))
     }
 
     /// Whether, after `chosen`, the remaining candidates can still satisfy

@@ -1,0 +1,16 @@
+card: "Locke, Treasure Hunter"
+faces:
+  - abilities:
+      - static: { effect: { rule: cant_be_blocked_by_greater_power } }
+      # Mug: "Whenever Locke attacks, each player mills a card. If a land card
+      # was milled this way, create a Treasure token. Until end of turn, you
+      # may cast a spell from among those cards."
+      - triggered:
+          trigger: { attacks: { this: true } }
+          effect:
+            seq:
+              - for_each_player: { players: any, effect: { mill: { who: each, count: 1, remember: mugged } } }
+              - if:
+                  condition: { remembered_matches: { name: mugged, filter: { types: [land] } } }
+                  then: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }
+              - may_cast_one_this_turn: { one: { remembered: mugged } }
