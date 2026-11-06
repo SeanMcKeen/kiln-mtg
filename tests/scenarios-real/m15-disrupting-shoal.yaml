@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Disrupting Shoal: exile a blue card instead; X is its mana value, and a spell with that mana value is countered"
+cr: ["118.9", "107.3", "701.6a"]
+verifies: [Disrupting Shoal]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - hand: [Disrupting Shoal, Brainstorm]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Disrupting Shoal }
+  - { player: P2, choose: Target Lightning Bolt }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { exile: [Brainstorm], P1.graveyard: [Lightning Bolt] }

@@ -360,6 +360,9 @@ pub enum Trigger {
     Attacks(ObjectFilter),
     /// "Whenever [a creature] attacks alone" (exalted, CR 702.83a, 506.5).
     AttacksAlone(ObjectFilter),
+    /// "Whenever enchanted player is attacked" (Curse of Opulence): once
+    /// each combat they're attacked; the triggering player is the attacker.
+    EnchantedPlayerAttacked,
     /// "Whenever [player] sacrifices [a permanent]" (CR 701.21a; Mayhem Devil).
     Sacrifices {
         by: PlayerRel,
@@ -1771,6 +1774,9 @@ pub enum CostPart {
         counter: CounterKind,
         amount: u32,
     },
+    /// "Exile a [filter] card with mana value X from your hand": the spell's
+    /// X is the exiled card's mana value (Disrupting Shoal; CR 107.3).
+    ExileFromHandForX(ObjectFilter),
     /// Pay energy: "{E}{E}" (CR 107.14, 122.1).
     PayEnergy(Quantity),
     /// Exile N other cards from your graveyard (escape).

@@ -1495,6 +1495,17 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         keep_until_end_of_turn: false,
                     },
                 ),
+                // CR 111.10c
+                "Gold" => activated(
+                    vec![sacrifice_this()],
+                    ir::Effect::AddMana {
+                        mana: ManaSpec::AnyColor(Quantity::Fixed(1)),
+                        spend_only_on: None,
+                        uncounterable: false,
+                        to: None,
+                        keep_until_end_of_turn: false,
+                    },
+                ),
                 // CR 111.10b
                 "Food" => activated(
                     vec![

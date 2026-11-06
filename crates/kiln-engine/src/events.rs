@@ -183,6 +183,11 @@ pub enum Event {
         player: PlayerId,
         sources: Vec<ObjectId>,
     },
+    /// `attacker` declared one or more creatures attacking `player` (CR 508.1).
+    PlayerAttacked {
+        player: PlayerId,
+        attacker: PlayerId,
+    },
     /// It was the only creature declared as an attacker (CR 506.5).
     AttackedAlone {
         object: ObjectId,
@@ -295,6 +300,7 @@ impl Event {
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::AttackerDeclared { .. } => "508.1",
             Event::AttackedAlone { .. } => "506.5",
+            Event::PlayerAttacked { .. } => "508.1",
             Event::CombatDamageBatch { .. } => "510.2",
             Event::BlockerDeclared { .. } => "509.1",
             Event::Destroyed { .. } => "701.8a",

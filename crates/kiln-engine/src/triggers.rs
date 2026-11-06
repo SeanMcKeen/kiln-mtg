@@ -574,6 +574,10 @@ impl Game {
                     && self.matches_filter(*object, spell, you, Some(source)))
                 .then(|| seen(Some(*object), Some(controller)))
             }
+            (Trigger::EnchantedPlayerAttacked, Event::PlayerAttacked { player, attacker }) => {
+                (self.attached_to(source) == Some(crate::state::Target::Player(*player)))
+                    .then(|| seen(None, Some(*attacker)))
+            }
             (Trigger::Sacrifices { by, what }, Event::Sacrificed { object }) => {
                 let controller = self.obj(*object).map(|o| o.controller)?;
                 (self.player_rel(*by, you, controller)

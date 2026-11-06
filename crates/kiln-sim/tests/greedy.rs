@@ -20,6 +20,7 @@ fn greedy_beats_random() {
         replay_every: None,
         concede_per_mille: 0,
         decision_limit: None,
+        permanent_limit: None,
     };
     // KILN_GREEDY_GAMES overrides the count (the M3 record used 1,000).
     let games: u64 = std::env::var("KILN_GREEDY_GAMES")

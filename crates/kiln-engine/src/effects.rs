@@ -275,6 +275,8 @@ pub(crate) enum AfterPick {
     Sacrifice,
     /// All picks are tapped (a cost, CR 701.26a).
     Tap,
+    /// Exile the pick; its mana value becomes the spell's X (Disrupting Shoal).
+    ExileSetX,
     /// Tap the picks; "done" only once their total power is `need` (crew).
     TapPower { need: i64 },
     /// All picks are untapped (CR 701.26b; Snap).
@@ -4477,6 +4479,20 @@ impl Game {
                 }
             }
             AfterPick::Sacrifice => self.sacrifice_all(&mut t.ctx, &picked),
+            AfterPick::ExileSetX => {
+                if let Some(&card) = picked.first() {
+                    let mv = self.mana_value_of(card);
+                    self.exile_all(&mut t.ctx, &picked, None, false);
+                    let spell = t.ctx.source;
+                    if let Some(item) = self
+                        .stack
+                        .iter_mut()
+                        .find(|s| s.is_spell() && s.object == spell)
+                    {
+                        item.x = mv;
+                    }
+                }
+            }
             AfterPick::Tap | AfterPick::TapPower { .. } => {
                 for id in picked {
                     self.tap(id);
@@ -4803,7 +4819,7 @@ impl Game {
                 }
             },
             // "another card" unless the filter is "this card" (Spirit Guides).
-            CostPart::ExileFromHand(f) => self
+            CostPart::ExileFromHand(f) | CostPart::ExileFromHandForX(f) => self
                 .player(who)
                 .hand
                 .iter()
@@ -4987,6 +5003,23 @@ impl Game {
                     candidates,
                     count,
                     AfterPick::Tap,
+                )));
+                Flow::Continue
+            }
+            CostPart::ExileFromHandForX(f) => {
+                let candidates: Vec<ObjectId> = self
+                    .player(who)
+                    .hand
+                    .iter()
+                    .copied()
+                    .filter(|id| *id != t.ctx.source && self.matches_card(&t.ctx, *id, &f))
+                    .collect();
+                t.frames.push(Frame::Pick(exact_pick(
+                    who,
+                    CardPurpose::Exile,
+                    candidates,
+                    1,
+                    AfterPick::ExileSetX,
                 )));
                 Flow::Continue
             }

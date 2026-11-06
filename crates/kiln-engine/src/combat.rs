@@ -163,6 +163,19 @@ impl Game {
                 blockers: SmallVec::new(),
             });
         }
+        // Each player attacked by one or more creatures (once, CR 508.1).
+        let mut attacked: Vec<PlayerId> = Vec::new();
+        for a in &attackers {
+            if !attacked.contains(&a.defending) {
+                attacked.push(a.defending);
+            }
+        }
+        for player in attacked {
+            self.log(Event::PlayerAttacked {
+                player,
+                attacker: self.turn.active,
+            });
+        }
         // CR 506.5: the only creature declared as an attacker attacks alone.
         if let [only] = attackers.as_slice() {
             let object = only.object;

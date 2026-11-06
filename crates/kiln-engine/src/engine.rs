@@ -610,6 +610,11 @@ impl Game {
     }
 
     /// Objects in a zone, in zone order (libraries and graveyards: bottom first).
+    /// How many permanents are on the battlefield.
+    pub fn permanent_count(&self) -> usize {
+        self.battlefield.len()
+    }
+
     pub fn objects_in(&self, zone: ZoneId) -> Vec<ObjectId> {
         match zone {
             ZoneId::Library(p) => self.player(p).library.clone(),
