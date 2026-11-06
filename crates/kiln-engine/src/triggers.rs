@@ -25,6 +25,11 @@ use crate::state::{StackItem, Step, ZoneId};
 /// What a trigger saw: the object and player from its trigger event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct TriggerInfo {
+    /// The new object the triggering object became in the public zone it
+    /// moved to (CR 400.7e), recorded only when some definition asks for
+    /// it (`remembered: became`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) became: Option<ObjectId>,
     pub object: Option<ObjectId>,
     pub player: Option<PlayerId>,
     /// Last known information about the triggering object, if it left a zone.
@@ -405,6 +410,7 @@ impl Game {
         e: &Event,
     ) -> Option<TriggerInfo> {
         let seen = |object: Option<ObjectId>, player: Option<PlayerId>| TriggerInfo {
+            became: None,
             object,
             player,
             lki: None,
@@ -445,10 +451,15 @@ impl Game {
                     power,
                     toughness,
                     old,
-                    ..
+                    new,
+                    noncreature,
                 },
             ) => {
                 if matches!(trigger, Trigger::Dies(_)) && !matches!(to, ZoneId::Graveyard(_)) {
+                    return None;
+                }
+                // It wasn't a creature as it left (CR 700.4).
+                if *noncreature && f.types.iter().any(|w| w.eq_ignore_ascii_case("creature")) {
                     return None;
                 }
                 let ok = if f.this {
@@ -457,6 +468,10 @@ impl Game {
                     (!f.other || *old != source) && def_matches(self, *def, *controller, f, you)
                 };
                 ok.then_some(TriggerInfo {
+                    // CR 400.7e: it can find the new object in a public zone.
+                    became: (self.pool.tracks_became()
+                        && !matches!(to, ZoneId::Hand(_) | ZoneId::Library(_)))
+                    .then_some(*new),
                     mana: None,
                     stack_ability: None,
                     amount: None,
@@ -497,6 +512,7 @@ impl Game {
                     && (!*first_each_turn || nth() == 1)
                     && (!*second_each_turn || nth() == 2);
                 ok.then(|| TriggerInfo {
+                    became: None,
                     // CR 702.40a: the spells cast before it this turn (storm).
                     amount: self
                         .cast_this_turn
@@ -536,6 +552,7 @@ impl Game {
                     ..
                 },
             ) => self.player_rel(*by, you, *player).then(|| TriggerInfo {
+                became: None,
                 stack_ability: Some(*ability),
                 ..seen(Some(*activated), Some(*player))
             }),
@@ -691,6 +708,7 @@ impl Game {
             ) => (self.player_rel(*by, you, *player)
                 && self.matches_filter(*tapped, what, you, Some(source)))
             .then_some(TriggerInfo {
+                became: None,
                 object: Some(*tapped),
                 player: Some(*player),
                 lki: None,
@@ -707,6 +725,7 @@ impl Game {
                         | (Trigger::LosesLife { .. }, Event::LifeLost { .. })
                 );
                 (kind_ok && self.player_rel(*by, you, *player)).then_some(TriggerInfo {
+                    became: None,
                     object: None,
                     player: Some(*player),
                     lki: None,
@@ -732,6 +751,7 @@ impl Game {
                         self.matches_filter(*target, what, you, Some(source))
                     };
                 ok.then_some(TriggerInfo {
+                    became: None,
                     object: Some(*by_source),
                     player: Some(*controller),
                     lki: None,
@@ -919,6 +939,10 @@ pub(crate) fn trigger_ctx(
     ctx.triggering_amount = info.amount;
     if let Some(l) = info.lki {
         ctx.lki.push(l);
+    }
+    if let Some(new) = info.became {
+        ctx.remembered
+            .push(("became".into(), smallvec::SmallVec::from_slice(&[new])));
     }
     ctx
 }

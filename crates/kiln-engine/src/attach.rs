@@ -200,8 +200,17 @@ impl Game {
         {
             return;
         }
+        // CR 702.151b: an Equipment with reconfigure may attach while a creature.
+        let reconfigures = self.obj_def(source).is_some_and(|d| {
+            d.abilities.iter().any(|a| {
+                matches!(
+                    a,
+                    kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::Reconfigure(_))
+                )
+            })
+        });
         if self.has_subtype(source, "Equipment")
-            && (!self.is_creature(host) || self.is_creature(source))
+            && (!self.is_creature(host) || (self.is_creature(source) && !reconfigures))
         {
             return;
         }

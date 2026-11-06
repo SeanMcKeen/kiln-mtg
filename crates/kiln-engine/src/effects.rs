@@ -1360,10 +1360,14 @@ impl Game {
                 // The destroyed permanents leave simultaneously (CR 603.10a).
                 let ids = self.set_now(&t.ctx, set);
                 self.begin_leaving(&ids);
+                let mut n = 0;
                 for id in ids {
-                    self.destroy(&mut t.ctx, id);
+                    n += i64::from(self.destroy(&mut t.ctx, id));
                 }
                 self.end_leaving();
+                // "for each permanent destroyed this way".
+                t.ctx.vars.retain(|(k, _)| k != "destroyed");
+                t.ctx.vars.push(("destroyed".into(), n));
             }
             Effect::Exile {
                 what,
@@ -1852,6 +1856,7 @@ impl Game {
                 base_pt,
                 add_subtypes,
                 add_types,
+                remove_types,
                 permanent,
             } => {
                 let duration = if *permanent {
@@ -1891,6 +1896,18 @@ impl Game {
                             crate::layers::LayerEffect::AddSubtype(st.clone()),
                             duration,
                         );
+                    }
+                    for w in remove_types {
+                        if let Some(ct) = kiln_types::CardType::ALL
+                            .iter()
+                            .find(|ct| ct.word().eq_ignore_ascii_case(w))
+                        {
+                            self.add_effect(
+                                affected.clone(),
+                                crate::layers::LayerEffect::RemoveType(*ct),
+                                duration,
+                            );
+                        }
                     }
                 }
             }
@@ -1974,6 +1991,7 @@ impl Game {
                         any_mana: false,
                         this_turn: true,
                         group: Some(group),
+                        next_turn_after: None,
                     });
                 }
             }
@@ -2268,6 +2286,11 @@ impl Game {
                 }
             }
             Effect::ReturnAttached => t.frames.push(Frame::ReturnAttached),
+            Effect::Unattach => {
+                if self.attached_to(t.ctx.source).is_some() {
+                    self.unattach(t.ctx.source);
+                }
+            }
             Effect::GainControl {
                 what,
                 until_end_of_turn,
@@ -2500,6 +2523,7 @@ impl Game {
                         any_mana: false,
                         this_turn: true,
                         group: None,
+                        next_turn_after: None,
                     });
                 }
             }
@@ -2508,16 +2532,40 @@ impl Game {
                 lands,
                 any_mana,
                 while_exiled,
+                until_next_turn,
             } => {
+                let turn = self.turn.number;
                 for id in self.set_now(&t.ctx, what) {
                     self.cast_permissions.push(crate::state::Permission {
                         card: id,
                         player: t.ctx.controller,
                         lands: *lands,
                         any_mana: *any_mana,
-                        this_turn: !*while_exiled,
+                        this_turn: !*while_exiled && !*until_next_turn,
                         group: None,
+                        next_turn_after: until_next_turn.then_some(turn),
                     });
+                }
+            }
+            Effect::BecomeCopy { what, of } => {
+                // CR 707.2: the copiable values of the object as it is now.
+                let cv = self
+                    .set_now(&t.ctx, of)
+                    .first()
+                    .and_then(|id| self.copiable_values(*id));
+                if let Some(cv) = cv {
+                    let affected: SmallVec<[ObjectId; 4]> = self
+                        .set_now(&t.ctx, what)
+                        .into_iter()
+                        .filter(|id| self.on_battlefield_now(*id))
+                        .collect();
+                    if !affected.is_empty() {
+                        self.add_effect(
+                            affected,
+                            crate::layers::LayerEffect::Copy(Box::new(cv)),
+                            crate::layers::Duration::EndOfTurn,
+                        );
+                    }
                 }
             }
             Effect::GainFlashback(what) => {
@@ -2899,6 +2947,11 @@ impl Game {
                     .map(|(_, v)| *v)
                     .or_else(|| self.object_var(ctx.source, name))
                     .unwrap_or(0),
+                QuantityExpr::NumberRemembered(name) => ctx
+                    .remembered
+                    .iter()
+                    .find(|(k, _)| k == name)
+                    .map_or(0, |(_, v)| i64::try_from(v.len()).unwrap_or(0)),
                 QuantityExpr::Plus(q, n) => self.quantity(ctx, q) + n,
                 QuantityExpr::CountersOn { what, counter } => self
                     .object_ref(ctx, what)
@@ -3080,6 +3133,7 @@ impl Game {
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
+            Condition::ThisAttached => self.attached_to(ctx.source).is_some(),
             Condition::TriggeringMatches(f) => ctx
                 .triggering_object
                 .is_some_and(|id| self.matches_card(ctx, id, f)),
@@ -3196,6 +3250,22 @@ impl Game {
                 } else {
                     vec![bag]
                 }
+            }
+            ManaSpec::OneOfTimes { options, times } => {
+                let k = usize::from(n(times));
+                let mask = options
+                    .iter()
+                    .filter_map(|o| crate::card::mana_output(&ManaSpec::Fixed(o.clone())).ok())
+                    .filter_map(|alts| alts.into_iter().next())
+                    .flatten()
+                    .fold(0, |m, u| m | u);
+                if k == 0 || mask == 0 {
+                    return Vec::new();
+                }
+                crate::card::expand_bags(&smallvec::smallvec![smallvec::SmallVec::from_elem(
+                    mask, k
+                )])
+                .into_vec()
             }
             ManaSpec::AnyOneColor(q) => {
                 let k = n(q);
@@ -3596,17 +3666,19 @@ impl Game {
     }
 
     /// CR 701.8a; indestructible permanents aren't destroyed (CR 702.12b).
-    fn destroy(&mut self, ctx: &mut EffectCtx, id: ObjectId) {
+    /// Whether it was destroyed (a replacement may still send it elsewhere).
+    fn destroy(&mut self, ctx: &mut EffectCtx, id: ObjectId) -> bool {
         let Some(o) = self.obj(id).copied() else {
-            return;
+            return false;
         };
         if o.zone != ZoneId::Battlefield
             || self.keywords(id).has(crate::card::Keywords::INDESTRUCTIBLE)
         {
-            return;
+            return false;
         }
         self.log(Event::Destroyed { object: id });
         self.fx_move(ctx, id, ZoneId::Graveyard(o.owner), true);
+        true
     }
 
     fn exile_all(
@@ -3799,6 +3871,7 @@ impl Game {
             ability: SUSPEND_CAST,
             controller: o.owner,
             info: crate::triggers::TriggerInfo {
+                became: None,
                 object: None,
                 player: None,
                 lki: None,

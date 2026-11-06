@@ -89,7 +89,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             }) => {}
             // CR 702.5, 702.6: attachment (equip is added as an activated ability).
             Ability::Keyword(
-                kiln_cards::ir::Keyword::Enchant(_) | kiln_cards::ir::Keyword::Equip(_),
+                kiln_cards::ir::Keyword::Enchant(_)
+                | kiln_cards::ir::Keyword::Equip(_)
+                | kiln_cards::ir::Keyword::Reconfigure(_),
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}
@@ -352,6 +354,10 @@ fn effect(e: &Effect) -> Check {
                     crate::card::mana_output(&ManaSpec::Fixed(mana.clone()))?;
                     quantity(times)
                 }
+                ManaSpec::OneOfTimes { times, .. } => {
+                    crate::card::mana_output(mana)?;
+                    quantity(times)
+                }
                 _ => crate::card::mana_output(mana).map(|_| ()),
             }
         }
@@ -421,12 +427,17 @@ fn effect(e: &Effect) -> Check {
             base_pt,
             add_subtypes,
             add_types,
+            remove_types,
             ..
         } => {
-            if base_pt.is_none() && add_subtypes.is_empty() && add_types.is_empty() {
+            if base_pt.is_none()
+                && add_subtypes.is_empty()
+                && add_types.is_empty()
+                && remove_types.is_empty()
+            {
                 return Err("a \"becomes\" effect that changes nothing".into());
             }
-            if add_types.iter().any(|w| {
+            if add_types.iter().chain(remove_types).any(|w| {
                 !kiln_types::CardType::ALL
                     .iter()
                     .any(|ct| ct.word().eq_ignore_ascii_case(w))
@@ -479,6 +490,10 @@ fn effect(e: &Effect) -> Check {
         Effect::MayCastThisTurn(what)
         | Effect::MayPlay { what, .. }
         | Effect::GainFlashback(what) => set(what),
+        Effect::BecomeCopy { what, of } => {
+            set(what)?;
+            set(of)
+        }
         Effect::Repeat(x) | Effect::AnyNumberOfTimes(x) => effect(x),
         Effect::GainControl { what, .. } => set(what),
         Effect::ExchangeControl { a, b, otherwise } => {
@@ -489,7 +504,7 @@ fn effect(e: &Effect) -> Check {
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::PlayerRule { who, .. } => player(who),
-        Effect::ReturnAttached => Ok(()),
+        Effect::ReturnAttached | Effect::Unattach => Ok(()),
         Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;
@@ -797,6 +812,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::MostSpellsCastByAnOpponent
             | QuantityExpr::LifeOf(_)
             | QuantityExpr::Opponents
+            | QuantityExpr::NumberRemembered(_)
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),
         },
@@ -841,6 +857,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::WasCast
         | Condition::TriggeringPlayerMostLife
         | Condition::TriggeringMatches(_)
+        | Condition::ThisAttached
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mirage Mirror: {2}: it becomes a copy of target permanent until end of turn"
+cr: ["707.2", "611.2a"]
+verifies: [Mirage Mirror]
+players:
+  - battlefield: [Mirage Mirror, Mountain, Mountain]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mirage Mirror ability 1"
+  - choose: "Target Sol Ring (P2)"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Sol Ring for {C}{C}"] } }
+  - choose: "Tap Sol Ring for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }
+  zones: { P1.battlefield: [Sol Ring, Mountain, Mountain] }

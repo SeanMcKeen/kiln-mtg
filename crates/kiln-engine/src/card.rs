@@ -461,6 +461,18 @@ impl CardDef {
             })
             .collect();
         abilities.extend(equips.into_iter().map(equip));
+        // CR 702.151a: reconfigure is two activated abilities, as a sorcery;
+        // CR 702.151b: while attached it isn't a creature.
+        let reconfigures: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Reconfigure(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        for cost in reconfigures {
+            abilities.extend(reconfigure(cost));
+        }
         let enchant = abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Enchant(k)) => Some(ir::TargetSpec {
                 what: k.clone(),
@@ -789,7 +801,8 @@ pub(crate) fn is_dynamic_spec(spec: &ManaSpec) -> bool {
         | ManaSpec::EachColorAmong(_)
         | ManaSpec::OpponentLandColors
         | ManaSpec::ChosenColor(_)
-        | ManaSpec::Times { .. } => true,
+        | ManaSpec::Times { .. }
+        | ManaSpec::OneOfTimes { .. } => true,
         ManaSpec::AnyColor(q) | ManaSpec::AnyOneColor(q) | ManaSpec::Colorless(q) => variable(q),
         ManaSpec::Fixed(_) | ManaSpec::OneOf(_) | ManaSpec::TypeProducedByTrigger => false,
     }
@@ -835,6 +848,13 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         if let ManaSpec::Times { mana, .. } = spec {
             parse_mana_units(mana)?;
         }
+        if let ManaSpec::OneOfTimes { options, .. } = spec {
+            for o in options {
+                if parse_mana_units(o)?.len() != 1 {
+                    return Err(format!("{o:?} isn't one mana symbol"));
+                }
+            }
+        }
         out.push(SmallVec::from_elem(ANY_COLOR, 1));
         return Ok(out);
     }
@@ -861,7 +881,8 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         | ManaSpec::EachColorAmong(_)
         | ManaSpec::OpponentLandColors
         | ManaSpec::ChosenColor(_)
-        | ManaSpec::Times { .. } => unreachable!("dynamic specs return above"),
+        | ManaSpec::Times { .. }
+        | ManaSpec::OneOfTimes { .. } => unreachable!("dynamic specs return above"),
         ManaSpec::TypeProducedByTrigger => {
             return Err("mana of the triggering permanent's type outside a trigger".into());
         }
@@ -1157,6 +1178,10 @@ pub struct CardPool {
     /// games record the X a permanent spell was cast with (CR 107.3m).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_entered_x: bool,
+    /// Whether some zone-change trigger finds the new object (CR 400.7e,
+    /// `remembered: became`); only then do triggers record it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_became: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_zone_replacements: bool,
     /// Hidden definitions holding each land type's intrinsic mana ability
@@ -1403,6 +1428,48 @@ fn equip(cost: Vec<CostPart>) -> Ability {
         zone: None,
         cost_reduction: None,
     })
+}
+
+/// CR 702.151a: "[Cost]: Attach this permanent to another target creature
+/// you control. Activate only as a sorcery" and "[Cost]: Unattach this
+/// permanent. Activate only if this permanent is attached to a creature and
+/// only as a sorcery"; CR 702.151b: attached, it isn't a creature.
+fn reconfigure(cost: Vec<CostPart>) -> [Ability; 3] {
+    let Ability::Activated(mut attach) = equip(cost.clone()) else {
+        unreachable!("equip is an activated ability")
+    };
+    if let Some(ir::TargetSpec {
+        what: ir::TargetKind::Object(f),
+        ..
+    }) = attach.targets.first_mut()
+    {
+        f.other = true;
+    }
+    let unattach = ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Unattach,
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        condition: Some(ir::Condition::ThisAttached),
+        zone: None,
+        cost_reduction: None,
+    };
+    let not_creature = ir::StaticAbility {
+        effect: ir::StaticEffect::RemoveTypes {
+            affected: ir::ObjectFilter {
+                this: true,
+                ..ir::ObjectFilter::default()
+            },
+            types: vec!["creature".into()],
+        },
+        condition: Some(ir::Condition::ThisAttached),
+    };
+    [
+        Ability::Activated(attach),
+        Ability::Activated(unattach),
+        Ability::Static(not_creature),
+    ]
 }
 
 /// CR 702.21a: "Whenever this permanent becomes the target of a spell or
@@ -1744,6 +1811,8 @@ impl CardPool {
             }
             _ => false,
         });
+        self.tracks_became |=
+            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"became\""));
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id
@@ -1772,6 +1841,11 @@ impl CardPool {
     /// Whether games record the X permanent spells were cast with; see the field.
     pub fn tracks_entered_x(&self) -> bool {
         self.tracks_entered_x
+    }
+
+    /// Whether triggers record the object their object became; see the field.
+    pub fn tracks_became(&self) -> bool {
+        self.tracks_became
     }
 
     /// Whether any definition can trigger (CR 603); see the field.

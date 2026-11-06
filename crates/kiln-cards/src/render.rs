@@ -149,6 +149,7 @@ fn keyword(k: &Keyword) -> String {
             color_word(f.color.as_deref().unwrap_or(""))
         ),
         Keyword::Equip(c) => format!("equip {}", costs(c)),
+        Keyword::Reconfigure(c) => format!("reconfigure {}", costs(c)),
         // Rendered only for lint comparison; no parser template yet.
         Keyword::Enchant(k) => format!("enchant <{k:?}>"),
     }

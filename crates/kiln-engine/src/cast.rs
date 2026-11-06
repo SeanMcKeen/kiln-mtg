@@ -581,9 +581,15 @@ impl Game {
             .obj(ctx.source)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)))
             || self.library_casts.contains(&ctx.source);
-        if from_library {
+        let (life, normal) = if from_library {
+            self.top_play_modes(p, ctx.source)
+        } else {
+            (false, false)
+        };
+        if life {
             candidates.push(CastCost::LifeInsteadOfMana);
-        } else if !from_graveyard || permitted {
+        }
+        if (!from_library || normal) && (!from_graveyard || permitted) {
             candidates.push(CastCost::Normal);
             candidates.extend(
                 (0..alts)
@@ -2268,7 +2274,8 @@ impl Game {
                 let permitted = self.cast_permitted(id, p)
                     || self.exile_permission(id).is_some_and(|(who, _)| who == p)
                     || self.escape_cost(id, p).is_some()
-                    || self.top_card_visible(p) == Some(id);
+                    || (self.top_card_visible(p) == Some(id)
+                        && self.top_play_modes(p, id) != (false, false));
                 if !from_hand && !from_command && !permitted {
                     out.push(explain(
                         "601.3",

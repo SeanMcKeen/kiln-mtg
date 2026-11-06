@@ -1,0 +1,11 @@
+card: "Glarb, Calamity's Augur"
+faces:
+  - abilities:
+      - keyword: deathtouch
+      - static: { effect: { rule: look_at_top } }
+      # Lands, and spells with mana value 4 or greater (CR 601.3, 305.1).
+      - static: { effect: { rule: { play_from_top: { spells_min_mana_value: 4 } } } }
+      # Surveil 2 (CR 701.25a).
+      - activated:
+          cost: [tap]
+          effect: { look_at_top: { who: you, count: 2, take: { filter: {}, up_to: 2, to: graveyard }, rest: top_any_order } }

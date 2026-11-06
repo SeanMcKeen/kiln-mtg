@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Enduring Vitality: creatures you control tap for one mana of any color"
+cr: ["613.1f", "605.1a"]
+verifies: [Enduring Vitality]
+players:
+  - battlefield: [Enduring Vitality, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Grizzly Bears for mana"
+  - choose: "Add {G}"
+expect:
+  tapped: { Grizzly Bears: true }
+  pool: { P1: "{G}" }

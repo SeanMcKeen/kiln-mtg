@@ -128,6 +128,10 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Reconfigure [cost]" (CR 702.151a): attach to another target creature
+    /// you control, or unattach, as a sorcery; while attached it isn't a
+    /// creature (CR 702.151b).
+    Reconfigure(Vec<CostPart>),
     /// "Flashback [cost]" (CR 702.34a): cast from your graveyard for this
     /// cost rather than its mana cost; then it's exiled when it leaves the stack.
     Flashback(Vec<CostPart>),
@@ -601,6 +605,15 @@ pub enum RuleMod {
     /// spell this way, pay life equal to its mana value rather than pay its
     /// mana cost." (Bolas's Citadel).
     PlayFromTopPayingLife,
+    /// "You may play lands and cast spells [with mana value N or greater]
+    /// from the top of your library" (Glarb, The Reality Chip; CR 601.3,
+    /// 305.1), paying their costs as usual.
+    PlayFromTop {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        spells_min_mana_value: Option<u32>,
+    },
+    /// "You may look at the top card of your library any time" (Glarb).
+    LookAtTop,
     /// "The 'legend rule' doesn't apply" (Mirror Gallery; CR 704.5j).
     NoLegendRule,
     /// "You may activate abilities of creatures you control as though those
@@ -981,6 +994,10 @@ pub enum Effect {
         /// creature"; layer 4, CR 613.1d).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         add_types: Vec<String>,
+        /// Card types it loses ("It's an enchantment (not a creature)",
+        /// Enduring Vitality; layer 4, CR 613.1d).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        remove_types: Vec<String>,
         /// No "until end of turn": the effect lasts indefinitely (CR 611.2a).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         permanent: bool,
@@ -1144,6 +1161,8 @@ pub enum Effect {
     /// "Return enchanted creature card to the battlefield under your control
     /// and attach this to it" (Animate Dead).
     ReturnAttached,
+    /// "Unattach this" (CR 701.3d; reconfigure).
+    Unattach,
     /// "Gain control of [objects]" (layer 2, CR 613.1b), until end of turn or for good.
     GainControl {
         what: ObjectSet,
@@ -1201,6 +1220,13 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         max_mana_value: Option<Quantity>,
     },
+    /// "[objects] become a copy of [object] until end of turn" (Mirage
+    /// Mirror, Shifting Woodland; CR 707.2, 611.2a). The copied object may
+    /// be a card in a graveyard (its copiable values are the card's).
+    BecomeCopy {
+        what: ObjectSet,
+        of: ObjectSet,
+    },
     /// "Create a token that's a copy of [object], except ..." (CR 707.9, 111.10).
     CreateTokenCopy {
         of: ObjectSet,
@@ -1236,6 +1262,9 @@ pub enum Effect {
         any_mana: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         while_exiled: bool,
+        /// "Until the end of your next turn" (Hex Magic).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_next_turn: bool,
     },
     /// "[cards] gain flashback until end of turn. The flashback cost is equal
     /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
@@ -1450,6 +1479,12 @@ pub enum ManaSpec {
     OpponentLandColors,
     /// Fixed symbols added [times] times ("Add {G} for each creature you control").
     Times { mana: String, times: Quantity },
+    /// One of several single symbols, [times] times, each chosen separately
+    /// ("Add {B} or {G} for each permanent destroyed this way").
+    OneOfTimes {
+        options: Vec<String>,
+        times: Quantity,
+    },
     /// One mana of the color chosen as the source entered (Utopia Sprawl).
     ChosenColor(String),
     /// One mana of each color among [objects] (Bloom Tender's vivid).
@@ -1688,8 +1723,11 @@ pub enum QuantityExpr {
     OpponentsDealtCombatDamageThisTurn,
     /// The most cards a player discarded this way (Windfall).
     MostDiscardedThisWay,
-    /// A remembered value.
+    /// A remembered value ("for each permanent destroyed this way": the
+    /// `destroyed` count a destroy effect records).
     Var(String),
+    /// How many objects are remembered under a name ("draw that many").
+    NumberRemembered(String),
     Plus(Box<Quantity>, i64),
     /// The number of counters of a kind on an object.
     CountersOn {
@@ -1765,6 +1803,8 @@ pub enum Condition {
     AtLeast(Quantity, Quantity),
     /// "if you haven't added mana with this ability this turn" (Carpet of Flowers).
     UnusedThisTurn,
+    /// "As long as this is attached to a creature" (The Reality Chip).
+    ThisAttached,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
     /// "If this spell was bargained" (CR 702.166b).

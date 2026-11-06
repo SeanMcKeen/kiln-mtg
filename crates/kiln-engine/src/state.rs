@@ -230,6 +230,9 @@ pub(crate) struct Permission {
     pub this_turn: bool,
     /// "a spell from among them": casting one ends the others with this group.
     pub group: Option<u64>,
+    /// "Until the end of your next turn": made on this turn number, it
+    /// ends in the cleanup step of the player's next turn after it.
+    pub next_turn_after: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

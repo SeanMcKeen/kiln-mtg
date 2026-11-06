@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Enduring Vitality: when it dies, it returns as an enchantment, not a creature"
+cr: ["700.4", "400.7e", "613.1d"]
+verifies: [Enduring Vitality]
+players:
+  - battlefield: [Enduring Vitality, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Enduring Vitality (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt] } }
+  - choose: Cast Lightning Bolt
+  - check: { decision: { player: P1, options_exclude: ["Target Enduring Vitality (P1)"] } }
+expect:
+  zones: { P1.battlefield: [Enduring Vitality, Mountain, Mountain] }

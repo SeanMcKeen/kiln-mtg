@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hex Magic: exile your hand, draw that many; the exiled cards are playable until the end of your next turn"
+cr: ["601.3", "305.1"]
+verifies: [Hex Magic]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Hex Magic, Lightning Bolt, Forest]
+    library: [Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hex Magic
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt, Play Forest] } }
+  - choose: Play Forest
+expect:
+  zones: { P1.hand: [Island, Island], exile: [Lightning Bolt] }

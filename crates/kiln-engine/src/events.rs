@@ -49,6 +49,11 @@ pub enum Event {
         to: ZoneId,
         old: ObjectId,
         new: ObjectId,
+        /// A creature card that wasn't a creature as it left the battlefield
+        /// (Enduring Vitality's enchantment form): it doesn't "die" as a
+        /// creature (CR 700.4, 603.10a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        noncreature: bool,
     },
     LandPlayed {
         player: PlayerId,

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Glarb, Calamity's Augur: no spells under mana value 4 from the top; {T}: surveil 2"
+cr: ["601.3", "701.25a"]
+verifies: ["Glarb, Calamity's Augur"]
+players:
+  - battlefield: ["Glarb, Calamity's Augur", Forest, Forest]
+    library: [Grizzly Bears, Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Grizzly Bears] } }
+  - choose: "Activate Glarb, Calamity's Augur ability 4"
+  - pass_all
+  - choose: Take Grizzly Bears
+  - choose: Stop
+expect:
+  tapped: { "Glarb, Calamity's Augur": true }
+  zones: { P1.graveyard: [Grizzly Bears] }
+  library_top: { P1: [Lightning Bolt, Island] }

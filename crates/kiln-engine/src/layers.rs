@@ -41,6 +41,8 @@ pub(crate) enum LayerEffect {
     AddSubtype(String),
     /// Layer 4: it's this card type in addition (CR 613.1d).
     AddType(CardType),
+    /// Layer 4: it loses this card type (CR 613.1d).
+    RemoveType(CardType),
     /// Layer 6: it has this keyword (CR 613.1f).
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
     /// Layer 6: it loses this keyword (CR 613.1f).
@@ -281,7 +283,9 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
         Part::Stored(e) => match e.effect {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
-            LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) => Some(4),
+            LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) | LayerEffect::RemoveType(_) => {
+                Some(4)
+            }
             LayerEffect::GrantKeyword(_)
             | LayerEffect::LoseKeyword(_)
             | LayerEffect::GrantAbilities(_) => Some(6),
@@ -356,6 +360,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
                     | kiln_cards::ir::RuleMod::OpponentsSearchTopFour
                     | kiln_cards::ir::RuleMod::PlayFromTopPayingLife
+                    | kiln_cards::ir::RuleMod::PlayFromTop { .. }
+                    | kiln_cards::ir::RuleMod::LookAtTop
                     | kiln_cards::ir::RuleMod::NoLegendRule
                     | kiln_cards::ir::RuleMod::AbilitiesAsThoughHaste
             )
@@ -1085,6 +1091,13 @@ impl Game {
                         Arc::make_mut(&mut c.type_line).card_types.push(*ct);
                     }
                 }
+                LayerEffect::RemoveType(ct) => {
+                    if c.type_line.card_types.contains(ct) {
+                        Arc::make_mut(&mut c.type_line)
+                            .card_types
+                            .retain(|x| x != ct);
+                    }
+                }
                 LayerEffect::GrantKeyword(k) => {
                     if let Some(bit) = Keywords::of_ir(k) {
                         c.keywords = c.keywords.with(bit);
@@ -1266,7 +1279,13 @@ impl Game {
         self.player_rules_eot.clear();
         self.no_activations_eot.clear();
         self.next_uncounterable.clear();
-        self.cast_permissions.retain(|x| !x.this_turn);
+        let (turn, active) = (self.turn.number, self.turn.active);
+        self.cast_permissions.retain(|x| {
+            !x.this_turn
+                && !x
+                    .next_turn_after
+                    .is_some_and(|t0| turn > t0 && x.player == active)
+        });
         self.granted_flashback.clear();
     }
 

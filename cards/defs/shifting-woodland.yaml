@@ -1,0 +1,14 @@
+card: Shifting Woodland
+faces:
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          condition: { not: { at_least: [{ count: { subtypes: [Forest], controller: you } }, 1] } }
+          instead: enters_tapped
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{G}" } } } }
+      # Delirium (CR 207.2c): four or more card types in your graveyard.
+      - activated:
+          cost: [{ mana: "{2}{G}{G}" }]
+          condition: { at_least: [{ card_types_in_graveyard: you }, 4] }
+          targets: [{ what: { object: { types: [artifact, battle, creature, enchantment, land, planeswalker], zone: graveyard, controller: you } } }]
+          effect: { become_copy: { what: { one: this }, of: { one: { target: 0 } } } }

@@ -1151,6 +1151,9 @@ impl Game {
         // including what it was copying (CR 707.2).
         let (power, toughness) = (self.power(id), self.toughness(id));
         let lki_def = self.chars(id).map_or(old.def, |c| c.def_id());
+        let noncreature = old.zone == ZoneId::Battlefield
+            && self.def(lki_def).is(CardType::Creature)
+            && !self.is_creature(id);
         self.detach(id, old.zone);
         if old.zone == ZoneId::Exile && !self.face_down.is_empty() {
             self.face_down.retain(|x| *x != id);
@@ -1319,6 +1322,7 @@ impl Game {
             to,
             old: id,
             new,
+            noncreature,
         });
         Some(new)
     }
@@ -2364,16 +2368,47 @@ impl Game {
         if !self.pool.has_rule_statics() {
             return None;
         }
-        let citadel = self.active_rule_statics().iter().any(|(_, controller, e)| {
+        let sees = self.active_rule_statics().iter().any(|(_, controller, e)| {
             *controller == p
                 && matches!(
                     e,
-                    ir::StaticEffect::Rule(ir::RuleMod::PlayFromTopPayingLife)
+                    ir::StaticEffect::Rule(
+                        ir::RuleMod::PlayFromTopPayingLife
+                            | ir::RuleMod::PlayFromTop { .. }
+                            | ir::RuleMod::LookAtTop
+                    )
                 )
         });
-        citadel
-            .then(|| self.player(p).library.last().copied())
+        sees.then(|| self.player(p).library.last().copied())
             .flatten()
+    }
+
+    /// How `p` may play card `id` from the top of their library: paying life
+    /// (Bolas's Citadel) and/or its usual costs (Glarb; CR 601.3, 305.1).
+    pub(crate) fn top_play_modes(&self, p: PlayerId, id: ObjectId) -> (bool, bool) {
+        if !self.pool.has_rule_statics() {
+            return (false, false);
+        }
+        let Some(def) = self.obj_def(id) else {
+            return (false, false);
+        };
+        let land = def.is(CardType::Land);
+        let mv = def.mana_value();
+        let mut life = false;
+        let mut normal = false;
+        for (_, controller, e) in self.active_rule_statics() {
+            if controller != p {
+                continue;
+            }
+            match e {
+                ir::StaticEffect::Rule(ir::RuleMod::PlayFromTopPayingLife) => life = true,
+                ir::StaticEffect::Rule(ir::RuleMod::PlayFromTop {
+                    spells_min_mana_value,
+                }) if land || spells_min_mana_value.is_none_or(|n| mv >= n) => normal = true,
+                _ => {}
+            }
+        }
+        (life, normal)
     }
 
     /// CR 305.1: `p` plays land `id` (its face already chosen).
@@ -2599,6 +2634,7 @@ impl Game {
         // Bolas's Citadel: the top card of `p`'s library, as a land or a spell.
         if let Some(top) = self.top_card_visible(p)
             && let Some(def) = self.obj_def(top)
+            && self.top_play_modes(p, top) != (false, false)
         {
             if def.is(CardType::Land) {
                 if sorcery_timing && self.player(p).lands_played < 1 {
@@ -3042,6 +3078,10 @@ impl Game {
                 ctx.triggering_ability = info.stack_ability;
                 ctx.triggering_amount = info.amount;
                 ctx.lki.extend(info.lki);
+                if let Some(new) = info.became {
+                    ctx.remembered
+                        .push(("became".into(), SmallVec::from_slice(&[new])));
+                }
                 // CR 603.4: an intervening "if" is checked again on resolution.
                 if let Some(ir::Ability::Triggered(t)) = def.abilities.get(usize::from(ability))
                     && let Some(c) = &t.condition
