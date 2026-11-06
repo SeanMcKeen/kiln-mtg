@@ -148,6 +148,16 @@ fn is_loyalty(x: &ActivatedAbility) -> bool {
     x.cost.iter().any(|c| matches!(c, CostPart::Loyalty(_)))
 }
 
+/// A spree spell's additional cost for each mode (CR 702.172a).
+fn spree_costs(def: &CardDef) -> Option<&[Vec<CostPart>]> {
+    match def.spell().map(|s| &s.effect) {
+        Some(Effect::Modal { mode_costs, .. }) if !mode_costs.is_empty() => {
+            Some(mode_costs.as_slice())
+        }
+        _ => None,
+    }
+}
+
 /// A spell's kicker cost (CR 702.33a), if it has one.
 fn kicker_cost(def: &CardDef) -> Option<&[CostPart]> {
     def.abilities.iter().find_map(|a| match a {
@@ -658,6 +668,19 @@ impl Game {
         p: PlayerId,
         shape: &CostShape,
     ) -> bool {
+        // Spree, before modes are chosen: some mode's cost must fit too.
+        if let Some(costs) = spree_costs(def)
+            && !self
+                .stack
+                .iter()
+                .any(|s| s.is_spell() && s.object == ctx.source && !s.modes.is_empty())
+        {
+            return costs.iter().any(|parts| {
+                let mut s = shape.clone();
+                add_parts(&mut s, parts);
+                self.shape_payable(p, ctx, &s, 0, &[], None)
+            });
+        }
         let open = def
             .spell()
             .is_some_and(|s| !s.additional_cost_options.is_empty())
@@ -944,6 +967,11 @@ impl Game {
         if restricted {
             self.flash_restricted.push(spell);
         }
+        // Mistrise Village: the next spell this player casts this turn.
+        if let Some(i) = self.next_uncounterable.iter().position(|q| *q == p) {
+            self.next_uncounterable.remove(i);
+            self.uncounterable.push(spell);
+        }
         if from_library {
             self.library_casts.push(spell);
         }
@@ -1144,10 +1172,24 @@ impl Game {
                     modes.push(None);
                 }
                 if chosen < *max as usize {
+                    // Spree: a mode whose cost can't also be paid isn't offered.
+                    let base = spree_costs(def).and_then(|_| {
+                        self.spell_shape(def, None, item.cost, item.object, item.controller)
+                    });
                     modes.extend(
                         self.ok_modes(def, item.ability, t.caster, Some(t.spell))
                             .into_iter()
                             .filter(|m| !item.modes.contains(m))
+                            .filter(|m| match (&base, spree_costs(def)) {
+                                (Some(b), Some(costs)) => {
+                                    let mut s = b.clone();
+                                    if let Some(parts) = costs.get(usize::from(*m)) {
+                                        add_parts(&mut s, parts);
+                                    }
+                                    self.shape_payable(t.caster, &ctx, &s, 0, &[], except)
+                                }
+                                _ => true,
+                            })
                             .map(Some),
                     );
                 }
@@ -1661,6 +1703,20 @@ impl Game {
             && let Some(b) = bargain_cost(def)
         {
             add_parts(&mut shape, &b);
+        }
+        // CR 702.172a: spree, each chosen mode's additional cost.
+        if ability.is_none()
+            && let Some(costs) = spree_costs(def)
+            && let Some(item) = self
+                .stack
+                .iter()
+                .find(|s| s.is_spell() && s.object == object)
+        {
+            for m in &item.modes {
+                if let Some(parts) = costs.get(usize::from(*m)) {
+                    add_parts(&mut shape, parts);
+                }
+            }
         }
         // CR 601.2b: the chosen "[A] or [B]" additional cost.
         if ability.is_none()

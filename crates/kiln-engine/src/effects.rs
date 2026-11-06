@@ -277,6 +277,10 @@ pub(crate) enum AfterPick {
     Tap,
     /// Exile the pick; its mana value becomes the spell's X (Disrupting Shoal).
     ExileSetX,
+    /// Put the picks `to`; together their mana values stay within `budget`.
+    PlaceWithinBudget { to: Destination, budget: u32 },
+    /// Damage the picked planeswalker, or the player with none picked.
+    DamageOrPlayer { player: PlayerId, amount: u32 },
     /// Tap the picks; "done" only once their total power is `need` (crew).
     TapPower { need: i64 },
     /// All picks are untapped (CR 701.26b; Snap).
@@ -1888,6 +1892,85 @@ impl Game {
                             duration,
                         );
                     }
+                }
+            }
+            Effect::ReturnWithTotalManaValue {
+                filter,
+                count,
+                max_total,
+            } => {
+                let who = t.ctx.controller;
+                let candidates: Vec<ObjectId> = self
+                    .player(who)
+                    .graveyard
+                    .iter()
+                    .copied()
+                    .filter(|id| self.matches_card(&t.ctx, *id, filter))
+                    .collect();
+                t.frames.push(Frame::Pick(Pick {
+                    who,
+                    purpose: CardPurpose::PutOntoBattlefield,
+                    candidates,
+                    picked: Vec::new(),
+                    max: *count,
+                    min: 0,
+                    then: AfterPick::PlaceWithinBudget {
+                        to: Destination::Battlefield,
+                        budget: *max_total,
+                    },
+                }));
+            }
+            Effect::NextSpellUncounterable(who) => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    self.next_uncounterable.push(p);
+                }
+            }
+            Effect::ChooseRandomOpponent { store } => {
+                let me = t.ctx.controller;
+                let opponents: Vec<PlayerId> = self
+                    .players
+                    .iter()
+                    .filter(|q| q.in_game() && q.id != me)
+                    .map(|q| q.id)
+                    .collect();
+                if !opponents.is_empty() {
+                    let p = opponents[self.rng.index(opponents.len())];
+                    set_var(&mut t.ctx, store.clone(), i64::from(p.0));
+                }
+            }
+            Effect::DamagePlayerOrPlaneswalker { who, amount } => {
+                let Some(p) = self.player_ref(&t.ctx, who) else {
+                    return Flow::Continue;
+                };
+                let n = self.amount(&t.ctx, amount);
+                let walkers: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.obj(*id).is_some_and(|o| o.controller == p)
+                            && self
+                                .chars(*id)
+                                .is_some_and(|c| c.is(kiln_types::CardType::Planeswalker))
+                    })
+                    .collect();
+                if walkers.is_empty() {
+                    let source = t.ctx.source;
+                    self.deal_damage(source, Target::Player(p), n, false);
+                } else {
+                    let max = 1;
+                    t.frames.push(Frame::Pick(Pick {
+                        who: t.ctx.controller,
+                        purpose: CardPurpose::Damage,
+                        candidates: walkers,
+                        picked: Vec::new(),
+                        max,
+                        min: 0,
+                        then: AfterPick::DamageOrPlayer {
+                            player: p,
+                            amount: n,
+                        },
+                    }));
                 }
             }
             Effect::ChangeTargetTo { what, to } => {
@@ -4349,6 +4432,12 @@ impl Game {
 
     fn pick_step(&mut self, t: &mut EffectTask, mut p: Pick) -> Flow {
         p.candidates.retain(|id| self.obj(*id).is_some());
+        // "total mana value N or less": only cards that still fit.
+        if let AfterPick::PlaceWithinBudget { budget, .. } = p.then {
+            let used: u32 = p.picked.iter().map(|id| self.mana_value_of(*id)).sum();
+            let left = budget.saturating_sub(used);
+            p.candidates.retain(|id| self.mana_value_of(*id) <= left);
+        }
         // Crew: stopping is allowed once the total power is enough.
         if let AfterPick::TapPower { need } = p.then {
             let total: i64 = p
@@ -4479,6 +4568,19 @@ impl Game {
                 }
             }
             AfterPick::Sacrifice => self.sacrifice_all(&mut t.ctx, &picked),
+            AfterPick::PlaceWithinBudget { to, .. } => {
+                let who = t.ctx.controller;
+                for id in picked {
+                    self.place_or_defer(t, id, to, who);
+                }
+            }
+            AfterPick::DamageOrPlayer { player, amount } => {
+                let target = picked
+                    .first()
+                    .map_or(Target::Player(player), |id| Target::Object(*id));
+                let source = t.ctx.source;
+                self.deal_damage(source, target, amount, false);
+            }
             AfterPick::ExileSetX => {
                 if let Some(&card) = picked.first() {
                     let mv = self.mana_value_of(card);

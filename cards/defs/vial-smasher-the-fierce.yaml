@@ -1,0 +1,10 @@
+card: Vial Smasher the Fierce
+faces:
+  - abilities:
+      - triggered:
+          trigger: { cast: { by: you, spell: {}, first_each_turn: true } }
+          effect:
+            seq:
+              - choose_random_opponent: { store: smashed }
+              - damage_player_or_planeswalker: { who: { chosen: smashed }, amount: { mana_value_of: triggering } }
+      - keyword: partner

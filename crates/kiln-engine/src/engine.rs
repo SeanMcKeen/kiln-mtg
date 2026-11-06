@@ -262,6 +262,8 @@ pub struct Game {
     /// Permanents whose activated abilities can't be activated this turn
     /// (Trickbind).
     pub(crate) no_activations_eot: Vec<ObjectId>,
+    /// Players whose next spell this turn can't be countered (Mistrise Village).
+    pub(crate) next_uncounterable: Vec<PlayerId>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
     /// from the objects, so not hashed; tokens are only ever created on the
     /// battlefield, so a token elsewhere is always in this list.
@@ -429,6 +431,7 @@ impl Game {
             energy: Vec::new(),
             flash_restricted: Vec::new(),
             no_activations_eot: Vec::new(),
+            next_uncounterable: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
@@ -790,6 +793,9 @@ impl Game {
         }
         if !self.no_activations_eot.is_empty() {
             self.no_activations_eot.hash(&mut h);
+        }
+        if !self.next_uncounterable.is_empty() {
+            self.next_uncounterable.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);

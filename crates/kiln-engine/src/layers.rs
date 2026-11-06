@@ -1221,6 +1221,7 @@ impl Game {
         self.end_effects(|e| e.duration == Duration::EndOfTurn);
         self.player_rules_eot.clear();
         self.no_activations_eot.clear();
+        self.next_uncounterable.clear();
         self.cast_permissions.retain(|x| !x.this_turn);
         self.granted_flashback.clear();
     }

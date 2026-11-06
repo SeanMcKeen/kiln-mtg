@@ -349,6 +349,7 @@ impl Game {
                         CardPurpose::PutIntoGraveyard => "Put into graveyard",
                         CardPurpose::PutCounters => "Put counters on",
                         CardPurpose::Copy => "Copy",
+                        CardPurpose::Damage => "Damage",
                         CardPurpose::Enchant => "Enchant",
                         CardPurpose::BeginOnBattlefield => "Begin the game with",
                     };

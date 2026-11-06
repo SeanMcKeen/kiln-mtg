@@ -384,6 +384,10 @@ pub enum Trigger {
         /// damage by them in a combat damage step (CR 510.2).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         one_or_more: bool,
+        /// "deal damage" rather than combat damage: with `one_or_more`, a
+        /// noncombat damage event from a matching source counts as well.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        any_damage: bool,
         what: ObjectFilter,
         to: PlayerRel,
     },
@@ -722,6 +726,9 @@ pub enum Effect {
         /// both instead" (Jeska's Will): a higher maximum under a condition.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         max_if: Option<Box<MaxIf>>,
+        /// Spree (CR 702.172a): each chosen mode's additional cost, by mode.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        mode_costs: Vec<Vec<CostPart>>,
     },
     /// "You may [effect]" (the controller chooses at resolution, CR 608.2d).
     May(Box<Effect>),
@@ -983,6 +990,27 @@ pub enum Effect {
     /// return under their owners' control once it has left; nothing is
     /// exiled if it already has (CR 610.3c).
     ExileUntilSourceLeaves(ObjectSet),
+    /// "Return up to [count] [filter] cards with total mana value [max] or
+    /// less from your graveyard to the battlefield" (Lively Dirge).
+    ReturnWithTotalManaValue {
+        filter: ObjectFilter,
+        count: u32,
+        max_total: u32,
+    },
+    /// "The next spell [player] casts this turn can't be countered"
+    /// (Mistrise Village; CR 101.2).
+    NextSpellUncounterable(PlayerRef),
+    /// "Choose an opponent at random": the game's random choice, stored
+    /// under this name for `PlayerRef::Chosen`.
+    ChooseRandomOpponent {
+        store: String,
+    },
+    /// "[amount] damage to [player] or a planeswalker that player controls":
+    /// the effect's controller chooses which (Vial Smasher).
+    DamagePlayerOrPlaneswalker {
+        who: PlayerRef,
+        amount: Quantity,
+    },
     /// "Change the target of [spell with a single target] to [object]"
     /// (Hydroelectric Specimen; CR 115.7a): only if that's a legal target.
     ChangeTargetTo {

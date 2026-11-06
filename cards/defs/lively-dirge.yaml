@@ -1,0 +1,15 @@
+card: Lively Dirge
+faces:
+  - abilities:
+      - spell:
+          effect:
+            modal:
+              min: 1
+              max: 2
+              # Spree (CR 702.172a): each chosen mode adds its cost.
+              mode_costs: [[{ mana: "{1}" }], [{ mana: "{2}" }]]
+              modes:
+                - seq:
+                    - search: { who: you, filter: {}, count: 1, to: graveyard, reveal: false }
+                    - shuffle: you
+                - return_with_total_mana_value: { filter: { types: [creature] }, count: 2, max_total: 4 }

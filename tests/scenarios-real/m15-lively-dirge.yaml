@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Lively Dirge: spree; both modes cost {1} and {2} more; return creatures with total mana value 4 or less"
+cr: ["702.172a", "700.2a", "601.2f"]
+verifies: [Lively Dirge]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Lively Dirge]
+    graveyard: [Grizzly Bears, Ethersworn Canonist, Seedborn Muse]
+    library: [Ornithopter, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lively Dirge
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Ornithopter
+  - check: { decision: { player: P1, kind: choose_card, options_exclude: [Put onto the battlefield Seedborn Muse] } }
+  - choose: Put onto the battlefield Grizzly Bears
+  - choose: Put onto the battlefield Ethersworn Canonist
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Grizzly Bears, Ethersworn Canonist], P1.graveyard: [Seedborn Muse, Ornithopter, Lively Dirge] }

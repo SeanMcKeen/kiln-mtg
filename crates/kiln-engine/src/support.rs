@@ -436,7 +436,13 @@ fn effect(e: &Effect) -> Check {
         // Only triggered abilities of emblems function yet (CR 114.4); the
         // emblem's definition checks the ability itself.
         Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
-        Effect::SourceCantActivateThisTurn(_) => Ok(()),
+        Effect::SourceCantActivateThisTurn(_) | Effect::ChooseRandomOpponent { .. } => Ok(()),
+        Effect::NextSpellUncounterable(who) => player(who),
+        Effect::ReturnWithTotalManaValue { .. } => Ok(()),
+        Effect::DamagePlayerOrPlaneswalker { who, amount } => {
+            player(who)?;
+            quantity(amount)
+        }
         Effect::ChangeTargetTo { what, to } => {
             object(what)?;
             object(to)

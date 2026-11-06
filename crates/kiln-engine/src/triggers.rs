@@ -574,6 +574,23 @@ impl Game {
                     && self.matches_filter(*object, spell, you, Some(source)))
                 .then(|| seen(Some(*object), Some(controller)))
             }
+            // "deal damage": a noncombat damage event counts on its own.
+            (
+                Trigger::CombatDamageToPlayer {
+                    what,
+                    to,
+                    one_or_more: true,
+                    any_damage: true,
+                },
+                Event::Damage {
+                    source: by,
+                    target: crate::state::Target::Player(p),
+                    combat: false,
+                    ..
+                },
+            ) => (self.player_rel(*to, you, *p)
+                && self.matches_filter(*by, what, you, Some(source)))
+            .then(|| seen(Some(*by), Some(*p))),
             (Trigger::EnchantedPlayerAttacked, Event::PlayerAttacked { player, attacker }) => {
                 (self.attached_to(source) == Some(crate::state::Target::Player(*player)))
                     .then(|| seen(None, Some(*attacker)))
@@ -589,6 +606,7 @@ impl Game {
                     what,
                     to,
                     one_or_more: true,
+                    ..
                 },
                 Event::CombatDamageBatch { player, sources },
             ) => (self.player_rel(*to, you, *player)
@@ -642,6 +660,7 @@ impl Game {
                     what,
                     to,
                     one_or_more: false,
+                    ..
                 },
                 Event::Damage {
                     source: by,

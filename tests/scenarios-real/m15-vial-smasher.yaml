@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vial Smasher: the first spell each turn deals damage equal to its mana value to a random opponent"
+cr: ["603.2", "120.3"]
+verifies: [Vial Smasher the Fierce]
+players:
+  - battlefield: [Vial Smasher the Fierce, Mountain, Mountain, Mountain]
+    hand: [Sol Ring, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - choose: Cast Sol Ring
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 16 }

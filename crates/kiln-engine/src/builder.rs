@@ -314,6 +314,7 @@ impl GameBuilder {
             energy: Vec::new(),
             flash_restricted: Vec::new(),
             no_activations_eot: Vec::new(),
+            next_uncounterable: Vec::new(),
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
