@@ -711,6 +711,26 @@ impl Game {
             ) => (self.player_rel(*to, you, *p)
                 && self.matches_filter(*by, what, you, Some(source)))
             .then(|| seen(Some(*by), Some(*p))),
+            // CR 120.3: a permanent is dealt damage.
+            (
+                Trigger::DealtDamage(f),
+                Event::Damage {
+                    target: crate::state::Target::Object(hit),
+                    amount,
+                    ..
+                },
+            ) if *amount > 0 => {
+                self.matches_filter(*hit, f, you, Some(source))
+                    .then_some(TriggerInfo {
+                        became: None,
+                        object: Some(*hit),
+                        player: None,
+                        lki: None,
+                        mana: None,
+                        stack_ability: None,
+                        amount: Some(*amount),
+                    })
+            }
             // CR 605.1b
             (
                 Trigger::TapsForMana { by, what },

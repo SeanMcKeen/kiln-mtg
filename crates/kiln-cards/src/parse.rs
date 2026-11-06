@@ -430,6 +430,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             count_x: false,
+            at_least: None,
         }));
     }
     if !(c.lit("target ") || c.lit("another target ")) {
@@ -444,6 +445,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             count_x: false,
+            at_least: None,
         }));
     }
     if c.word("opponent") {
@@ -453,6 +455,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             count_x: false,
+            at_least: None,
         }));
     }
     let mut probe = *c;
@@ -466,6 +469,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
                 when: None,
                 different_from: None,
                 count_x: false,
+                at_least: None,
             }));
         }
         *c = probe;
@@ -475,6 +479,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             count_x: false,
+            at_least: None,
         }));
     }
     if c.lit("spell") {
@@ -484,6 +489,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             count_x: false,
+            at_least: None,
         }));
     }
     *c = save;
@@ -988,6 +994,7 @@ fn activated(line: &str) -> Option<Ability> {
         effect,
         timing,
         once_per_turn: once,
+        power_up: false,
         condition: None,
         zone: None,
         cost_reduction: None,

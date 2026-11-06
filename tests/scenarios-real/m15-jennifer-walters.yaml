@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Jennifer Walters: opponents can't cast spells during your turn; transform as a sorcery"
+cr: ["101.2", "712.11", "701.27a"]
+verifies: ["Jennifer Walters // The Sensational She-Hulk"]
+players:
+  - battlefield: ["Jennifer Walters // The Sensational She-Hulk", Forest, Plains, Plains, Mountain, Mountain, Mountain]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jennifer Walters ability 2"
+  - choose: Pay with Forest, Plains, Plains, Mountain, Mountain, Mountain
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+  - { player: P2, choose: Pass }
+expect:
+  pt: { The Sensational She-Hulk: [6, 6] }

@@ -337,6 +337,7 @@ pub(crate) enum AfterPick {
         to: Destination,
         rest: Vec<ObjectId>,
         order: RestOrder,
+        remember: Option<String>,
     },
 }
 
@@ -556,6 +557,11 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
         Effect::ExchangeControl { otherwise, .. } => (i == 0).then_some(otherwise.as_deref()?),
         Effect::ExtraTurn { at_end, .. } => (i == 0).then_some(at_end.as_deref()?),
         Effect::Repeat(x) | Effect::AnyNumberOfTimes(x) => (i == 0).then_some(&**x),
+        Effect::FlipCoin { won, lost } => match i {
+            0 => Some(won),
+            1 => Some(lost),
+            _ => None,
+        },
         _ => None,
     }
 }
@@ -1780,6 +1786,7 @@ impl Game {
                                 to: take.to,
                                 rest: looked,
                                 order: *rest,
+                                remember: take.remember.clone(),
                             },
                         }));
                     }
@@ -1958,6 +1965,8 @@ impl Game {
                         self.deal_damage(source, target, n, false);
                     }
                 }
+                // An ability's division is keyed by its source: done with it.
+                self.divisions.retain(|(s, _)| *s != source);
             }
             Effect::Mill {
                 who,
@@ -1993,6 +2002,7 @@ impl Game {
                         this_turn: true,
                         group: Some(group),
                         next_turn_after: None,
+                        free: false,
                     });
                 }
             }
@@ -2293,6 +2303,51 @@ impl Game {
                 }
             }
             Effect::ReturnAttached => t.frames.push(Frame::ReturnAttached),
+            // CR 705.1: the controller flips; the result is random.
+            Effect::FlipCoin { .. } => {
+                let won = self.rng.index(2) == 0;
+                self.log(Event::CoinFlipped {
+                    player: t.ctx.controller,
+                    won,
+                });
+                t.frames
+                    .push(Frame::Run(with(path, if won { 0 } else { 1 })));
+            }
+            Effect::ReturnTransformed(set) => {
+                for id in self.set_now(&t.ctx, set) {
+                    let Some(o) = self.obj(id).copied() else {
+                        continue;
+                    };
+                    // CR 712.14a: back face up (only a double-faced card).
+                    let Some(back) = self.def(o.def).back else {
+                        continue;
+                    };
+                    if let Some(x) = self.objects.get_mut(id) {
+                        x.def = back;
+                    }
+                    self.place(&mut t.ctx, id, Destination::Battlefield, o.owner);
+                    // It stayed where it was: its front face again (CR 712.8a).
+                    if self.obj(id).is_some_and(|x| x.zone != ZoneId::Battlefield)
+                        && let Some(x) = self.objects.get_mut(id)
+                    {
+                        x.def = o.def;
+                    }
+                }
+            }
+            Effect::CostLessUntilYourNextTurn { spells, amount } => {
+                self.temp_reductions.push((
+                    t.ctx.controller,
+                    t.ctx.source,
+                    spells.clone(),
+                    *amount,
+                ));
+            }
+            Effect::MarkDoneThisTurn => {
+                let key = (t.ctx.source, t.ctx.ability.ability);
+                if !self.done_this_turn.contains(&key) {
+                    self.done_this_turn.push(key);
+                }
+            }
             Effect::Unattach => {
                 if self.attached_to(t.ctx.source).is_some() {
                     self.unattach(t.ctx.source);
@@ -2531,6 +2586,7 @@ impl Game {
                         this_turn: true,
                         group: None,
                         next_turn_after: None,
+                        free: false,
                     });
                 }
             }
@@ -2540,9 +2596,17 @@ impl Game {
                 any_mana,
                 while_exiled,
                 until_next_turn,
+                free,
+                only,
             } => {
                 let turn = self.turn.number;
                 for id in self.set_now(&t.ctx, what) {
+                    if only
+                        .as_ref()
+                        .is_some_and(|f| !self.matches_card(&t.ctx, id, f))
+                    {
+                        continue;
+                    }
                     self.cast_permissions.push(crate::state::Permission {
                         card: id,
                         player: t.ctx.controller,
@@ -2551,6 +2615,7 @@ impl Game {
                         this_turn: !*while_exiled && !*until_next_turn,
                         group: None,
                         next_turn_after: until_next_turn.then_some(turn),
+                        free: *free,
                     });
                 }
             }
@@ -2979,10 +3044,19 @@ impl Game {
                     .map_or(0, |id| i64::from(self.counters_on(id, *counter))),
                 // Rejected by `support::check` until combat history is tracked (M4).
                 QuantityExpr::TriggeringAmount => i64::from(ctx.triggering_amount.unwrap_or(0)),
-                QuantityExpr::SpellsCastThisTurn { by, color } => i64::try_from(
+                QuantityExpr::SpellsCastThisTurn { by, color, types } => i64::try_from(
                     self.cast_this_turn
                         .iter()
                         .filter(|r| self.player_rel(*by, ctx.controller, r.player))
+                        .filter(|r| {
+                            types.is_empty()
+                                || types.iter().any(|w| {
+                                    kiln_types::CardType::ALL
+                                        .iter()
+                                        .find(|ct| ct.word().eq_ignore_ascii_case(w))
+                                        .is_some_and(|ct| self.def(r.def).is(*ct))
+                                })
+                        })
                         .filter(|r| {
                             color.as_ref().is_none_or(|letters| {
                                 letters
@@ -3155,6 +3229,9 @@ impl Game {
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
             Condition::ThisAttached => self.attached_to(ctx.source).is_some(),
+            Condition::NotDoneThisTurn => !self
+                .done_this_turn
+                .contains(&(ctx.source, ctx.ability.ability)),
             Condition::TriggeringMatches(f) => ctx
                 .triggering_object
                 .is_some_and(|id| self.matches_card(ctx, id, f)),
@@ -3668,6 +3745,7 @@ impl Game {
                     ctx.lki.push(k);
                 }
                 let tapped = to == Destination::BattlefieldTapped;
+                let counters = self.entering_counters(id, ZoneId::Battlefield);
                 // CR 110.2: it enters under the control of the player putting
                 // it there; CR 110.5b: tapped if the effect says so.
                 let new = self.move_object_with(id, ZoneId::Battlefield, true, |g, new| {
@@ -3676,6 +3754,7 @@ impl Game {
                         n.tapped |= tapped;
                     }
                     g.bump_layers();
+                    g.add_entering_counters(new, counters.as_ref());
                 });
                 if let (Some(new), Some(h)) = (new, host) {
                     self.attach(new, h, false);
@@ -4937,9 +5016,21 @@ impl Game {
                     }
                 }
             }
-            AfterPick::Take { to, rest, order } => {
+            AfterPick::Take {
+                to,
+                rest,
+                order,
+                remember,
+            } => {
                 let rest: Vec<ObjectId> =
                     rest.into_iter().filter(|id| !picked.contains(id)).collect();
+                // CR 400.7j: the taken cards are found where they go.
+                if let Some(name) = remember {
+                    t.ctx.remembered.retain(|(k, _)| *k != name);
+                    t.ctx
+                        .remembered
+                        .push((name, picked.iter().copied().collect()));
+                }
                 if to == Destination::TopOfLibrary {
                     // The rest are dealt with first (possibly through ordering
                     // decisions), so the taken cards end up on top.

@@ -313,6 +313,18 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// "Until your next turn, [spells] cost {N} less": (player, source,
+    /// spells, amount), ended as that player's next turn begins.
+    pub(crate) temp_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
+    /// Spells being cast through a "without paying" permission (CR 118.9).
+    pub(crate) free_casts: Vec<ObjectId>,
+    /// Power-up abilities activated, for good (CR 702.193a).
+    pub(crate) activated_ever: Vec<(ObjectId, u8)>,
+    /// Permanents that entered this turn, recorded only when a pool
+    /// definition has a power-up ability (CR 702.193a).
+    pub(crate) entered_this_turn: Vec<ObjectId>,
+    /// Abilities that did their "only once each turn" action this turn.
+    pub(crate) done_this_turn: Vec<(ObjectId, u8)>,
     /// `(blocker, attacker)` blocks of blockers that left the battlefield
     /// this combat, for last known information (CR 113.7a).
     pub(crate) left_blocks: Vec<(ObjectId, ObjectId)>,
@@ -465,6 +477,11 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            temp_reductions: Vec::new(),
+            free_casts: Vec::new(),
+            activated_ever: Vec::new(),
+            entered_this_turn: Vec::new(),
+            done_this_turn: Vec::new(),
             left_blocks: Vec::new(),
             spliced: Vec::new(),
             player_rules_eot: Vec::new(),
@@ -871,6 +888,21 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.temp_reductions.is_empty() {
+            self.temp_reductions.hash(&mut h);
+        }
+        if !self.free_casts.is_empty() {
+            self.free_casts.hash(&mut h);
+        }
+        if !self.activated_ever.is_empty() {
+            self.activated_ever.hash(&mut h);
+        }
+        if !self.entered_this_turn.is_empty() {
+            self.entered_this_turn.hash(&mut h);
+        }
+        if !self.done_this_turn.is_empty() {
+            self.done_this_turn.hash(&mut h);
+        }
         if !self.left_blocks.is_empty() {
             self.left_blocks.hash(&mut h);
         }
@@ -1107,9 +1139,20 @@ impl Game {
     /// new object enters `to`. `top` puts it on top of an ordered zone,
     /// otherwise on the bottom. Returns the new id.
     pub(crate) fn move_object(&mut self, id: ObjectId, to: ZoneId, top: bool) -> Option<ObjectId> {
-        // CR 614.1c: "this enters with N counters" whatever puts it onto the
-        // battlefield (a resolving spell adds them itself, with its X).
-        let counters = if to == ZoneId::Battlefield && self.pool.has_replacements() {
+        let counters = self.entering_counters(id, to);
+        self.move_object_with(id, to, top, |g, new| {
+            g.add_entering_counters(new, counters.as_ref());
+        })
+    }
+
+    /// CR 614.1c: "this enters with N counters" whatever puts it onto the
+    /// battlefield (a resolving spell adds them itself, with its X).
+    pub(crate) fn entering_counters(
+        &self,
+        id: ObjectId,
+        to: ZoneId,
+    ) -> Option<(DefId, usize, ir::CounterKind, ir::Quantity)> {
+        if to == ZoneId::Battlefield && self.pool.has_replacements() {
             self.obj(id).and_then(|o| {
                 let def = o.def;
                 self.def(def)
@@ -1129,21 +1172,27 @@ impl Game {
             })
         } else {
             None
-        };
-        self.move_object_with(id, to, top, |g, new| {
-            if let Some((def, i, kind, amount)) = &counters {
-                let ctx = EffectCtx::new(
-                    AbilityRef {
-                        def: *def,
-                        ability: u8::try_from(*i).unwrap_or(0),
-                    },
-                    new,
-                    g.obj(new).map_or(PlayerId(0), |o| o.controller),
-                );
-                let n = g.amount(&ctx, amount);
-                g.add_counters(new, *kind, n);
-            }
-        })
+        }
+    }
+
+    /// Adds the counters [`Game::entering_counters`] found, as `new` enters.
+    pub(crate) fn add_entering_counters(
+        &mut self,
+        new: ObjectId,
+        counters: Option<&(DefId, usize, ir::CounterKind, ir::Quantity)>,
+    ) {
+        if let Some((def, i, kind, amount)) = counters {
+            let ctx = EffectCtx::new(
+                AbilityRef {
+                    def: *def,
+                    ability: u8::try_from(*i).unwrap_or(0),
+                },
+                new,
+                self.obj(new).map_or(PlayerId(0), |o| o.controller),
+            );
+            let n = self.amount(&ctx, amount);
+            self.add_counters(new, *kind, n);
+        }
     }
 
     /// [`Game::move_object`], running `entering` on the new object before the
@@ -1227,6 +1276,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.free_casts.is_empty() {
+            self.free_casts.retain(|x| *x != id);
         }
         if !self.spliced.is_empty() {
             self.spliced.retain(|x| x.0 != id);
@@ -1315,6 +1367,9 @@ impl Game {
         }
         if to != ZoneId::Battlefield && self.def(old.def).token {
             self.tokens_off_field.push(new);
+        }
+        if to == ZoneId::Battlefield && self.pool.tracks_power_up() {
+            self.entered_this_turn.push(new);
         }
         entering(self, new);
         // CR 714.3a: a Saga enters with a lore counter (chapter I triggers).
@@ -2070,12 +2125,18 @@ impl Game {
         self.turn.extra_cleanup = false;
         let number = self.turn.number;
         self.player_mut(next).last_turn = number;
+        // "Until your next turn" effects end as that turn begins (CR 611.2b).
+        if !self.temp_reductions.is_empty() {
+            self.temp_reductions.retain(|x| x.0 != next);
+        }
         self.player_mut(next).turns_taken += 1;
         for p in &mut self.players {
             p.lands_played = 0;
         }
         self.activated_this_turn.clear();
+        self.entered_this_turn.clear();
         self.triggered_this_turn.clear();
+        self.done_this_turn.clear();
         self.mana_spent.clear();
         self.kept_mana.clear();
         self.drew_in_draw_step = false;

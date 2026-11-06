@@ -111,6 +111,9 @@ pub enum PermSpec {
         /// Counter kind (`+1/+1`, `age`, ...) → count.
         #[serde(default)]
         counters: BTreeMap<String, u32>,
+        /// A double-faced card with its back face up (CR 712.14a).
+        #[serde(default)]
+        transformed: bool,
     },
 }
 
@@ -383,6 +386,13 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
             .hand(id, cards(&p.hand)?)
             .graveyard(id, cards(&p.graveyard)?);
         for perm in &p.battlefield {
+            let back = matches!(
+                perm,
+                PermSpec::Full {
+                    transformed: true,
+                    ..
+                }
+            );
             let (name, opts) = match perm {
                 PermSpec::Name(n) => (n.as_str(), PermanentOpts::default()),
                 PermSpec::Full {
@@ -391,6 +401,7 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
                     damage,
                     sick,
                     counters,
+                    ..
                 } => (
                     card.as_str(),
                     PermanentOpts {
@@ -410,7 +421,13 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
                     },
                 ),
             };
-            b = b.permanent(id, card(name)?, opts);
+            let mut d = card(name)?;
+            if back {
+                d = pool.get(d).back.ok_or_else(|| {
+                    ScenarioError::Setup(format!("{name} has no back face to be transformed"))
+                })?;
+            }
+            b = b.permanent(id, d, opts);
         }
         for c in &p.commanders {
             let (name, at) = match c {

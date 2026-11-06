@@ -101,6 +101,12 @@ impl Game {
                     zone(*to)
                 ),
                 Event::LandPlayed { player, object } => format!("{player} plays {}", name(object)),
+                Event::CoinFlipped { player, won } => {
+                    format!(
+                        "{player} {} a coin flip",
+                        if *won { "wins" } else { "loses" }
+                    )
+                }
                 Event::SpellCast { player, def, .. } => {
                     format!("{player} casts {}", self.def(*def).name)
                 }

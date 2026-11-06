@@ -515,7 +515,13 @@ fn effect(e: &Effect) -> Check {
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::PlayerRule { who, .. } => player(who),
-        Effect::ReturnAttached | Effect::Unattach => Ok(()),
+        Effect::ReturnAttached | Effect::Unattach | Effect::MarkDoneThisTurn => Ok(()),
+        Effect::FlipCoin { won, lost } => {
+            effect(won)?;
+            effect(lost)
+        }
+        Effect::ReturnTransformed(s) => set(s),
+        Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
         Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;
@@ -734,6 +740,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Dies(_)
         | T::LeavesBattlefield(_)
         | T::Exiled(_)
+        | T::DealtDamage(_)
         | T::Cast { .. }
         | T::Draws { .. }
         | T::Discards { .. }
@@ -875,6 +882,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::TriggeringPlayerMostLife
         | Condition::TriggeringMatches(_)
         | Condition::ThisAttached
+        | Condition::NotDoneThisTurn
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

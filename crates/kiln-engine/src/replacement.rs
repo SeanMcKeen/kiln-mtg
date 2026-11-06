@@ -536,10 +536,19 @@ impl Game {
     /// CR 601.2f: generic mana taken off the cost of spell `card` by cost
     /// reductions (Grand Arbiter Augustin IV).
     pub(crate) fn cost_reduction(&self, card: ObjectId, caster: PlayerId) -> u32 {
+        let temp: u32 = self
+            .temp_reductions
+            .iter()
+            .filter(|(p, source, spells, _)| {
+                *p == caster && self.spell_matches_for_caster(card, spells, *p, *source, caster)
+            })
+            .map(|x| x.3)
+            .sum();
         if !self.pool.has_rule_statics() {
-            return 0;
+            return temp;
         }
-        self.active_rule_statics()
+        temp + self
+            .active_rule_statics()
             .iter()
             .filter_map(|(source, controller, e)| match e {
                 StaticEffect::CostReduction { spells, amount }
@@ -555,7 +564,7 @@ impl Game {
                 }
                 _ => None,
             })
-            .sum()
+            .sum::<u32>()
     }
 
     /// CR 601.2f: generic mana added to the cost of spell `card` by cost

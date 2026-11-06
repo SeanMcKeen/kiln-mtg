@@ -59,6 +59,11 @@ pub enum Event {
         player: PlayerId,
         object: ObjectId,
     },
+    /// A player flipped a coin (CR 705.1).
+    CoinFlipped {
+        player: PlayerId,
+        won: bool,
+    },
     SpellCast {
         player: PlayerId,
         object: ObjectId,
@@ -290,6 +295,7 @@ impl Event {
             Event::Drew { .. } => "121.1",
             Event::ZoneChange { .. } => "400.7",
             Event::LandPlayed { .. } => "305.1",
+            Event::CoinFlipped { .. } => "705.1",
             Event::SpellCast { .. } => "601.2i",
             Event::LookedAtHand { .. } => "402.3",
             Event::ManaAdded { .. } => "605.1a",

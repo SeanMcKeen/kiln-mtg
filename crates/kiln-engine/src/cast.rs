@@ -152,10 +152,13 @@ fn is_loyalty(x: &ActivatedAbility) -> bool {
 
 /// A spell's "N damage divided as you choose" (CR 601.2d): its target slot
 /// and amount.
-fn divided_spec(def: &CardDef) -> Option<(u8, Quantity)> {
-    let spell = def.spell()?;
+fn divided_spec(def: &CardDef, ability: Option<u8>) -> Option<(u8, Quantity)> {
+    let effect = match ability {
+        None => &def.spell()?.effect,
+        Some(i) => &activated(def, i)?.effect,
+    };
     let mut found = None;
-    spell.effect.walk(&mut |e| {
+    effect.walk(&mut |e| {
         if let Effect::DealDividedDamage { slot, amount } = e {
             found = Some((*slot, amount.clone()));
         }
@@ -547,7 +550,9 @@ impl Game {
             return true;
         }
         let need = if spec.different_from.is_some() { 2 } else { 1 };
-        spec.up_to.is_some() || self.legal_targets(&spec.what, p, this, Some(src)).len() >= need
+        let need = spec.at_least.map_or(need, |n| n as usize);
+        (spec.up_to.is_some() && spec.at_least.is_none())
+            || self.legal_targets(&spec.what, p, this, Some(src)).len() >= need
     }
 
     /// The modes of a modal spell (`ability` `None`) or modal triggered
@@ -588,6 +593,15 @@ impl Game {
         let from_graveyard = in_graveyard || being_cast.is_some();
         let permitted = self.cast_permitted(ctx.source, p) || being_cast.is_some_and(|(_, ok)| *ok);
         let mut candidates: Vec<CastCost> = Vec::new();
+        // CR 118.9: cast through a "without paying" permission.
+        if self.free_casts.contains(&ctx.source)
+            || self
+                .cast_permissions
+                .iter()
+                .any(|x| x.card == ctx.source && x.player == p && x.free)
+        {
+            return vec![CastCost::WithoutPaying];
+        }
         // Bolas's Citadel: from the library, only life instead of mana.
         let from_library = self
             .obj(ctx.source)
@@ -930,6 +944,10 @@ impl Game {
         if x.once_per_turn && self.activated_this_turn.contains(&(source, ability)) {
             return false;
         }
+        // CR 702.193a: a power-up ability only once.
+        if x.power_up && self.activated_ever.contains(&(source, ability)) {
+            return false;
+        }
         // CR 606.3: a loyalty ability: sorcery timing, and only one per
         // permanent each turn.
         if is_loyalty(x)
@@ -943,7 +961,11 @@ impl Game {
         if taps_source(def, Some(ability)) && self.tap_sick(source) {
             return false;
         }
-        if !x.targets.iter().all(|t| self.slot_ok(t, p, Some(source), def)) {
+        if !x
+            .targets
+            .iter()
+            .all(|t| self.slot_ok(t, p, Some(source), def))
+        {
             return false;
         }
         let ctx = cast_ctx(def_id, def, Some(ability), source, p);
@@ -992,6 +1014,10 @@ impl Game {
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)));
         let permitted = self.cast_permitted(card, p);
+        let free = self
+            .cast_permissions
+            .iter()
+            .any(|x| x.card == card && x.player == p && x.free);
         let from_library = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)));
@@ -1018,6 +1044,10 @@ impl Game {
         }
         if from_library {
             self.library_casts.push(spell);
+        }
+        // CR 118.9: a "without paying" permission is the only way.
+        if free {
+            self.free_casts.push(spell);
         }
         if from_graveyard && granted_flashback {
             self.granted_flashback.push(spell);
@@ -1514,12 +1544,12 @@ impl Game {
                 } else {
                     (
                         spec.up_to.unwrap_or(1) as usize,
-                        usize::from(spec.up_to.is_none()),
+                        spec.at_least
+                            .map_or(usize::from(spec.up_to.is_none()), |n| n as usize),
                     )
                 };
                 // Divided damage: each target needs at least 1 (CR 601.2d).
-                if item.is_spell()
-                    && let Some((dslot, amount)) = divided_spec(def)
+                if let Some((dslot, amount)) = divided_spec(def, item.ability)
                     && usize::from(dslot) == slot
                 {
                     let xctx = EffectCtx {
@@ -1582,8 +1612,9 @@ impl Game {
                 );
             }
             CastStage::Pay
-                if item.is_spell() && divided_spec(def).is_some() && {
-                    let (slot, amount) = divided_spec(def).unwrap_or((0, Quantity::Fixed(0)));
+                if divided_spec(def, item.ability).is_some() && {
+                    let (slot, amount) =
+                        divided_spec(def, item.ability).unwrap_or((0, Quantity::Fixed(0)));
                     let n = item.slots.iter().filter(|s| **s == slot).count();
                     let done = self
                         .divisions
@@ -1595,7 +1626,8 @@ impl Game {
                 } =>
             {
                 // CR 601.2d: divide the damage, at least 1 to each target.
-                let (slot, amount) = divided_spec(def).unwrap_or((0, Quantity::Fixed(0)));
+                let (slot, amount) =
+                    divided_spec(def, item.ability).unwrap_or((0, Quantity::Fixed(0)));
                 let targets: Vec<Target> = item
                     .targets
                     .iter()
@@ -1710,6 +1742,9 @@ impl Game {
                     if activated(def, ability).is_some_and(|x| x.once_per_turn) {
                         self.activated_this_turn.push((t.spell, ability));
                     }
+                    if activated(def, ability).is_some_and(|x| x.power_up) {
+                        self.activated_ever.push((t.spell, ability));
+                    }
                     if activated(def, ability).is_some_and(is_loyalty) {
                         self.activated_this_turn.push((t.spell, LOYALTY_USED));
                     }
@@ -1794,6 +1829,38 @@ impl Game {
                     let cut = (*n).min(left);
                     *n -= cut;
                     left -= cut;
+                }
+            }
+            shape.symbols.retain(|s| *s != ManaSymbol::Generic(0));
+        }
+        // CR 702.193a-b: power-up, reduced by the permanent's mana cost if it
+        // entered this turn: colored by the same color, the rest generic.
+        if let Some(i) = ability
+            && activated(def, i).is_some_and(|x| x.power_up)
+            && self.entered_this_turn.contains(&object)
+            && let Some(cost) = self
+                .chars(object)
+                .and_then(|c| self.def(c.def_id()).mana_cost.clone())
+        {
+            let mut generic = 0u32;
+            for sym in cost.symbols() {
+                match sym {
+                    ManaSymbol::Generic(n) => generic += n,
+                    ManaSymbol::Variable(_) => {}
+                    other => {
+                        if let Some(pos) = shape.symbols.iter().position(|s| s == other) {
+                            shape.symbols.remove(pos);
+                        } else {
+                            generic += 1;
+                        }
+                    }
+                }
+            }
+            for s in &mut shape.symbols {
+                if let ManaSymbol::Generic(n) = s {
+                    let cut = (*n).min(generic);
+                    *n -= cut;
+                    generic -= cut;
                 }
             }
             shape.symbols.retain(|s| *s != ManaSymbol::Generic(0));
@@ -2108,7 +2175,7 @@ impl Game {
                     .find(|s| s.object == t.spell)
                     .and_then(|item| {
                         let def = self.def(item.source_def);
-                        let (slot, _) = divided_spec(def)?;
+                        let (slot, _) = divided_spec(def, item.ability)?;
                         let done = self
                             .divisions
                             .iter()
@@ -2453,6 +2520,12 @@ impl Game {
                 if x.timing == Timing::Sorcery && !sorcery_timing {
                     timing(&mut out, "602.5d", "it can be activated");
                 }
+                if x.power_up && self.activated_ever.contains(&(source, r.ability)) {
+                    out.push(explain(
+                        "702.193a",
+                        "a power-up ability can be activated only once, and already was",
+                    ));
+                }
                 if x.once_per_turn && self.activated_this_turn.contains(&(source, r.ability)) {
                     out.push(explain(
                         "602.5b",
@@ -2478,7 +2551,11 @@ impl Game {
                         ),
                     ));
                 }
-                if !x.targets.iter().all(|t| self.slot_ok(t, p, Some(source), def)) {
+                if !x
+                    .targets
+                    .iter()
+                    .all(|t| self.slot_ok(t, p, Some(source), def))
+                {
                     out.push(explain("601.2c", "it has no legal target"));
                 }
                 let ctx = cast_ctx(r.def, def, Some(r.ability), source, p);

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ral, Leyline Prodigy: -8: exile the top eight; cast instants and sorceries among them free this turn"
+cr: ["118.9", "601.3", "606.4"]
+verifies: ["Ral, Monsoon Mage // Ral, Leyline Prodigy"]
+players:
+  - battlefield: [{ card: "Ral, Monsoon Mage // Ral, Leyline Prodigy", transformed: true, counters: { loyalty: 8 } }]
+    library: [Lightning Bolt, Grizzly Bears, Island, Island, Island, Island, Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ral, Leyline Prodigy ability 4"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt], options_exclude: [Cast Grizzly Bears, Play Island] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.library: [Island] }

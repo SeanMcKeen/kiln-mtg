@@ -233,6 +233,8 @@ pub(crate) struct Permission {
     /// "Until the end of your next turn": made on this turn number, it
     /// ends in the cleanup step of the player's next turn after it.
     pub next_turn_after: Option<u32>,
+    /// "without paying their mana costs" (CR 118.9).
+    pub free: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Nick Fury: power-up costs {W} less the turn he entered; two counters, then a Hero from the top seven"
+cr: ["702.193a", "702.193b", "401.4"]
+verifies: ["Nick Fury, Agent of S.H.I.E.L.D."]
+players:
+  - battlefield: [Plains, Island, Swamp, Mountain, Forest]
+    hand: ["Nick Fury, Agent of S.H.I.E.L.D."]
+    library: [Island, "Jennifer Walters // The Sensational She-Hulk", Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nick Fury, Agent of S.H.I.E.L.D."
+  - choose: Pay with Plains
+  - pass_all
+  - choose: "Activate Nick Fury, Agent of S.H.I.E.L.D. ability 1"
+  - choose: Pay with Island, Swamp, Mountain, Forest
+  - pass_all
+  - choose: "Take Jennifer Walters"
+  - choose: "No"
+expect:
+  counters: { "Nick Fury, Agent of S.H.I.E.L.D.": { "+1/+1": 2 } }
+  zones: { P1.battlefield: ["Nick Fury, Agent of S.H.I.E.L.D.", "Jennifer Walters", Plains, Island, Swamp, Mountain, Forest] }

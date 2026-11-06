@@ -480,6 +480,7 @@ impl CardDef {
                 when: None,
                 different_from: None,
                 count_x: false,
+                at_least: None,
             }),
             _ => None,
         });
@@ -955,6 +956,7 @@ pub fn tap_for(t: ManaType) -> Ability {
         },
         timing: ir::Timing::Any,
         once_per_turn: false,
+        power_up: false,
         condition: None,
         zone: None,
         cost_reduction: None,
@@ -1186,6 +1188,10 @@ pub struct CardPool {
     /// do games remember the blocks of blockers that left.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_blocked_by: bool,
+    /// Whether some definition has a power-up ability; only then do games
+    /// record which permanents entered this turn (CR 702.193a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_power_up: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_zone_replacements: bool,
     /// Hidden definitions holding each land type's intrinsic mana ability
@@ -1422,12 +1428,14 @@ fn equip(cost: Vec<CostPart>) -> Ability {
             when: None,
             different_from: None,
             count_x: false,
+            at_least: None,
         }],
         effect: ir::Effect::Attach {
             to: ir::ObjectRef::Target(0),
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        power_up: false,
         condition: None,
         zone: None,
         cost_reduction: None,
@@ -1455,6 +1463,7 @@ fn reconfigure(cost: Vec<CostPart>) -> [Ability; 3] {
         effect: ir::Effect::Unattach,
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        power_up: false,
         condition: Some(ir::Condition::ThisAttached),
         zone: None,
         cost_reduction: None,
@@ -1558,6 +1567,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
             effect,
             timing: ir::Timing::Any,
             once_per_turn: false,
+            power_up: false,
             condition: None,
             zone: None,
             cost_reduction: None,
@@ -1819,6 +1829,10 @@ impl CardPool {
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"became\""));
         self.tracks_blocked_by |=
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"blocked_by_this\""));
+        self.tracks_power_up |= def
+            .abilities
+            .iter()
+            .any(|a| matches!(a, Ability::Activated(x) if x.power_up));
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id
@@ -1857,6 +1871,11 @@ impl CardPool {
     /// Whether games remember the blocks of blockers that left; see the field.
     pub fn tracks_blocked_by(&self) -> bool {
         self.tracks_blocked_by
+    }
+
+    /// Whether games record which permanents entered this turn; see the field.
+    pub fn tracks_power_up(&self) -> bool {
+        self.tracks_power_up
     }
 
     /// Whether any definition can trigger (CR 603); see the field.
@@ -2190,6 +2209,7 @@ fn one_target(what: TargetKind) -> Vec<TargetSpec> {
         when: None,
         different_from: None,
         count_x: false,
+        at_least: None,
     }]
 }
 

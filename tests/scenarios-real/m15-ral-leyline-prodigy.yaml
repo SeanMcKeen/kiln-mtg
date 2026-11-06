@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ral, Leyline Prodigy: -2: 2 damage divided among one or two targets; a card if you control another blue permanent"
+cr: ["601.2d", "606.4", "115.1"]
+verifies: ["Ral, Monsoon Mage // Ral, Leyline Prodigy"]
+players:
+  - battlefield: [{ card: "Ral, Monsoon Mage // Ral, Leyline Prodigy", transformed: true, counters: { loyalty: 3 } }, Delighted Halfling]
+    library: [Island, Island]
+  - battlefield: [Llanowar Elves, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ral, Leyline Prodigy ability 3"
+  - choose: "Target Llanowar Elves (P2)"
+  - choose: "Target P2"
+  - check: { decision: { player: P1, kind: choose_number, options: [Choose 1] } }
+  - choose: Choose 1
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P2.graveyard: [Llanowar Elves], P1.hand: [] }
+  counters: { "Ral, Leyline Prodigy": { loyalty: 1 } }

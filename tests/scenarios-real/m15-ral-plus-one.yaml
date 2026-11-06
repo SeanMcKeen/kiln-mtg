@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ral, Leyline Prodigy: +1: until your next turn, instants and sorceries you cast cost {1} less"
+cr: ["601.2f", "611.2b", "606.4"]
+verifies: ["Ral, Monsoon Mage // Ral, Leyline Prodigy"]
+players:
+  - battlefield: [{ card: "Ral, Monsoon Mage // Ral, Leyline Prodigy", transformed: true, counters: { loyalty: 2 } }, Island, Island]
+    hand: [Intuition]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ral, Leyline Prodigy ability 2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Intuition] } }
+expect:
+  counters: { "Ral, Leyline Prodigy": { loyalty: 3 } }

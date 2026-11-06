@@ -176,6 +176,13 @@ impl Game {
                 return false;
             }
         }
+        // "a double-faced card" (CR 712.1).
+        if f.double_faced && {
+            let d = self.def(o.def);
+            d.back.is_none() && d.front.is_none()
+        } {
+            return false;
+        }
         // "creature it's blocking" (CR 509.1, 113.7a).
         if f.blocked_by_this
             && !this.is_some_and(|s| {

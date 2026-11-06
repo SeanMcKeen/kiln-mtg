@@ -1,0 +1,23 @@
+card: "Nick Fury, Agent of S.H.I.E.L.D."
+faces:
+  - abilities:
+      # Power-up (CR 702.193a).
+      - activated:
+          cost: [{ mana: "{W}{U}{B}{R}{G}" }]
+          power_up: true
+          effect:
+            seq:
+              - put_counters: { what: { one: this }, counter: +1/+1, amount: 2 }
+              - look_at_top:
+                  who: you
+                  count: 7
+                  take:
+                    filter: { any_of: [{ subtypes: [Hero] }, { subtypes: [Equipment] }, { subtypes: [Vehicle] }] }
+                    up_to: 1
+                    to: battlefield
+                    remember: found
+                  rest: bottom_random
+              # "If it's a double-faced card, you may transform it."
+              - if:
+                  condition: { remembered_matches: { name: found, filter: { double_faced: true } } }
+                  then: { may: { transform: { one: { remembered: found } } } }

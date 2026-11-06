@@ -220,6 +220,10 @@ pub struct ActivatedAbility {
     /// "Activate only once each turn" (CR 602.5b).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub once_per_turn: bool,
+    /// "Power-up" (CR 702.193a): activate only once; if the permanent
+    /// entered this turn, the cost is reduced by its mana cost.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub power_up: bool,
     /// "Activate only if [condition]" (CR 602.5b; Mox Opal's metalcraft).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub condition: Option<Condition>,
@@ -320,6 +324,9 @@ pub enum Trigger {
     /// "When [object] is put into exile from the battlefield" (earthbend,
     /// CR 701.66a).
     Exiled(ObjectFilter),
+    /// "Whenever [a permanent] is dealt damage" (CR 120.3): the triggering
+    /// object is the permanent, the amount is how much.
+    DealtDamage(ObjectFilter),
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,
@@ -1187,6 +1194,24 @@ pub enum Effect {
     ReturnAttached,
     /// "Unattach this" (CR 701.3d; reconfigure).
     Unattach,
+    /// "Flip a coin" (CR 705.1): `won` if the controller wins the flip,
+    /// otherwise `lost`.
+    FlipCoin {
+        won: Box<Effect>,
+        lost: Box<Effect>,
+    },
+    /// "Return [objects] to the battlefield transformed under [their
+    /// owners'] control" (CR 712.14a): back face up.
+    ReturnTransformed(ObjectSet),
+    /// "Until your next turn, [spells] you cast cost {N} less to cast"
+    /// (Ral, Leyline Prodigy; CR 601.2f, 611.2b): generic mana only.
+    CostLessUntilYourNextTurn {
+        spells: ObjectFilter,
+        amount: u32,
+    },
+    /// Records that this ability did its once-each-turn action (The
+    /// Sensational She-Hulk: "Do this only once each turn").
+    MarkDoneThisTurn,
     /// "Gain control of [objects]" (layer 2, CR 613.1b), until end of turn or for good.
     GainControl {
         what: ObjectSet,
@@ -1289,6 +1314,12 @@ pub enum Effect {
         /// "Until the end of your next turn" (Hex Magic).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_next_turn: bool,
+        /// "without paying their mana costs" (CR 118.9).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        free: bool,
+        /// Only the cards matching ("instant and sorcery spells from among them").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        only: Option<ObjectFilter>,
     },
     /// "[cards] gain flashback until end of turn. The flashback cost is equal
     /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
@@ -1359,6 +1390,10 @@ pub struct TakeSpec {
     pub filter: ObjectFilter,
     pub up_to: u32,
     pub to: Destination,
+    /// The taken cards, named for the rest of the effect ("If it's a
+    /// double-faced card, you may transform it").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remember: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1608,6 +1643,9 @@ pub struct TargetSpec {
     /// "X targets": exactly X different targets, X announced first (CR 601.2b-c).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub count_x: bool,
+    /// With `up_to`, at least this many ("one or two targets").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at_least: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1701,6 +1739,9 @@ pub struct ObjectFilter {
     /// entered, stored under this name (Disruptor Flute; CR 201.4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen_name: Option<String>,
+    /// "a double-faced card" (CR 712.1).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub double_faced: bool,
     /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub single_target: bool,
@@ -1773,6 +1814,9 @@ pub enum QuantityExpr {
         by: PlayerRel,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         color: Option<String>,
+        /// Only spells of these card types ("instant and sorcery spells").
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        types: Vec<String>,
     },
     /// The most spells any one opponent cast this turn (Mindbreak Trap).
     MostSpellsCastByAnOpponent,
@@ -1837,6 +1881,9 @@ pub enum Condition {
     UnusedThisTurn,
     /// "As long as this is attached to a creature" (The Reality Chip).
     ThisAttached,
+    /// "Do this only once each turn": this ability hasn't done it this turn
+    /// (see [`Effect::MarkDoneThisTurn`]).
+    NotDoneThisTurn,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
     /// "If this spell was bargained" (CR 702.166b).
@@ -2019,6 +2066,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => vec![x],
+        Effect::FlipCoin { won, lost } => vec![won, lost],
         Effect::IfDoes {
             action,
             then,
