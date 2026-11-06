@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dizzy Spell: transmute from hand for a card with mana value 1"
+cr: ["702.53a", "701.23a"]
+verifies: [Dizzy Spell]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Dizzy Spell]
+    library: [Sol Ring, Grim Monolith]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dizzy Spell ability 2"
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Dizzy Spell] }

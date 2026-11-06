@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Geist of Saint Thalia: your noncreature spells cost {1} less"
+cr: ["601.2f"]
+verifies: [Geist of Saint Thalia]
+players:
+  - battlefield: [Geist of Saint Thalia, Island]
+    hand: [Grim Monolith]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grim Monolith
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Geist of Saint Thalia, Island, Grim Monolith] }

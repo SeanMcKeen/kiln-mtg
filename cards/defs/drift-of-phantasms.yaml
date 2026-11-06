@@ -1,0 +1,14 @@
+card: Drift of Phantasms
+faces:
+  - abilities:
+      - keyword: defender
+      - keyword: flying
+      # Transmute {1}{U}{U} (CR 702.53a).
+      - activated:
+          zone: hand
+          timing: sorcery
+          cost: [{ mana: "{1}{U}{U}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          effect:
+            seq:
+              - search: { who: you, filter: {}, count: 1, to: hand, reveal: true, max_mana_value: 3, min_mana_value: 3 }
+              - shuffle: you

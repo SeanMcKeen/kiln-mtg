@@ -1,0 +1,13 @@
+card: Retraction Helix
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect:
+            gain_ability:
+              what: { one: { target: 0 } }
+              ability:
+                activated:
+                  cost: [tap]
+                  targets: [{ what: { object: { not_types: [land] } } }]
+                  effect: { move: { what: { one: { target: 0 } }, to: hand } }

@@ -1,0 +1,5 @@
+card: Geist of Saint Thalia
+faces:
+  - abilities:
+      - keyword: flying
+      - static: { effect: { cost_reduction: { spells: { not_types: [creature], controller: you }, amount: 1 } } }
