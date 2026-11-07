@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flesh Duplicate: enters as a copy of any creature with vanishing 3 (three time counters)"
+cr: ["707.9a", "702.63a", "614.1c"]
+verifies: [Flesh Duplicate]
+players:
+  - battlefield: [Island, Island]
+    hand: [Flesh Duplicate]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flesh Duplicate
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Copy Seedborn Muse (P2)"
+expect:
+  zones: { P1.battlefield: [Island, Island, Seedborn Muse] }
+  counters: { "Seedborn Muse#2": { time: 3 } }
+  pt: { "Seedborn Muse#2": [2, 4] }

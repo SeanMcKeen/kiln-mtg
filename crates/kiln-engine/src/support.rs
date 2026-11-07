@@ -92,7 +92,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 kiln_cards::ir::Keyword::Enchant(_)
                 | kiln_cards::ir::Keyword::Equip(_)
                 | kiln_cards::ir::Keyword::Reconfigure(_)
-                | kiln_cards::ir::Keyword::Splice { .. },
+                | kiln_cards::ir::Keyword::Splice { .. }
+                | kiln_cards::ir::Keyword::Cipher,
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}
@@ -742,6 +743,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::LeavesBattlefield(_)
         | T::Exiled(_)
         | T::DealtDamage(_)
+        | T::LastCounterRemoved(_)
         | T::Cast { .. }
         | T::Draws { .. }
         | T::Discards { .. }

@@ -381,6 +381,22 @@ static DASH_RETURN_EFFECT: Effect = Effect::Move {
 /// pseudo abilities of the suspended card.
 pub(crate) const SUSPEND_UPKEEP: u8 = 254;
 pub(crate) const SUSPEND_CAST: u8 = 253;
+/// Cipher's granted trigger (CR 702.99a), as a pseudo ability of the
+/// encoded card: "you may copy the encoded card and you may cast the copy
+/// without paying its mana cost".
+pub(crate) const CIPHER_CAST: u8 = 252;
+static CIPHER_CAST_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::new(|| {
+    Effect::May(Box::new(Effect::Seq(vec![
+        Effect::CopyCard {
+            what: ObjectSet::One(ObjectRef::This),
+            remember: "cipher_copy".into(),
+        },
+        Effect::Cast {
+            what: ObjectSet::One(ObjectRef::Remembered("cipher_copy".into())),
+            without_paying: true,
+        },
+    ])))
+});
 static SUSPEND_UPKEEP_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::new(|| {
     Effect::Escape(kiln_cards::ir::Escape {
         function: "suspend_upkeep".into(),
@@ -411,6 +427,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == SUSPEND_CAST {
         return Some(&SUSPEND_CAST_EFFECT);
+    }
+    if a.ability == CIPHER_CAST {
+        return Some(&CIPHER_CAST_EFFECT);
     }
     if a.ability >= ALT_EFFECT_BASE {
         return alt_effect(pool.get(a.def), a.ability - ALT_EFFECT_BASE);
@@ -3643,7 +3662,7 @@ impl Game {
             .collect()
     }
 
-    fn on_battlefield_now(&self, id: ObjectId) -> bool {
+    pub(crate) fn on_battlefield_now(&self, id: ObjectId) -> bool {
         // A phased-out permanent is treated as though it doesn't exist (CR 702.26b).
         self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
             && self.battlefield.contains(&id)
@@ -4287,6 +4306,16 @@ impl Game {
     /// The copiable values of `id` plus a copy effect's exceptions (CR 707.9);
     /// granted abilities come from the granting definition.
     /// Whether copiable values `cv` include the card type named `word`.
+    /// Whether a definition has vanishing (CR 702.63).
+    fn has_vanishing(&self, d: DefId) -> bool {
+        self.def(d).abilities.iter().any(|a| {
+            matches!(
+                a,
+                kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::Vanishing(_))
+            )
+        })
+    }
+
     fn copy_has_type(&self, cv: &crate::layers::CopyValues, word: &str) -> bool {
         kiln_types::CardType::ALL
             .iter()
@@ -4317,7 +4346,8 @@ impl Game {
             }
         }
         let def = self.def(granter);
-        for a in &except.abilities {
+        let skip = except.unless_vanishing && self.has_vanishing(cv.def);
+        for a in except.abilities.iter().filter(|_| !skip) {
             if let Some(ability) = def.granted_index(a) {
                 cv.abilities.push(AbilityRef {
                     def: granter,
@@ -4947,14 +4977,15 @@ impl Game {
                     .first()
                     .and_then(|id| self.copy_values_with(*id, &except, granter));
                 // Spark Double: counters by the copy's card type (CR 707.9, 614.1c).
-                let extra: Vec<kiln_cards::ir::CounterKind> = cv
+                let extra: Vec<(kiln_cards::ir::CounterKind, u32)> = cv
                     .as_ref()
+                    .filter(|cv| !(except.unless_vanishing && self.has_vanishing(cv.def)))
                     .map(|cv| {
                         except
                             .counters
                             .iter()
                             .filter(|c| self.copy_has_type(cv, &c.if_type))
-                            .map(|c| c.counter)
+                            .map(|c| (c.counter, c.amount))
                             .collect()
                     })
                     .unwrap_or_default();
@@ -4967,8 +4998,8 @@ impl Game {
                     if let Some(cv) = cv {
                         g.add_copy_effect(new, cv);
                     }
-                    for k in extra {
-                        g.add_counters(new, k, 1);
+                    for (k, n) in extra {
+                        g.add_counters(new, k, n);
                     }
                 });
             }

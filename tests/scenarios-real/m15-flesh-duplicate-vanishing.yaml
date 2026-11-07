@@ -1,0 +1,73 @@
+scenario: kiln-scenario/1
+name: "Flesh Duplicate: each upkeep a time counter comes off; when the last is removed, it's sacrificed"
+cr: ["702.63a", "503.1a", "701.21a"]
+verifies: [Flesh Duplicate]
+players:
+  - battlefield: [Island, Island]
+    hand: [Flesh Duplicate]
+  - battlefield: [Tinder Wall]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flesh Duplicate
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Copy Tinder Wall (P2)"
+  - check: { counters: { "Tinder Wall#2": { time: 3 } } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+  - check: { counters: { "Tinder Wall#2": { time: 2 } } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+  - check: { counters: { "Tinder Wall#2": { time: 1 } } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+  # The last time counter is removed: the sacrifice trigger resolves.
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Flesh Duplicate], P1.battlefield: [Island, Island] }

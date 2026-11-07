@@ -314,6 +314,53 @@ impl Game {
                 }
             }
         }
+        // CR 702.99a: an encoded card's creature dealt combat damage to a player.
+        if let Event::Damage {
+            source,
+            target: crate::state::Target::Player(_),
+            combat: true,
+            ..
+        } = *e
+            && !self.encoded.is_empty()
+        {
+            for &(card, creature) in &self.encoded {
+                let (Some(c), Some(k)) = (self.obj(card), self.obj(creature)) else {
+                    continue;
+                };
+                if creature != source || c.zone != ZoneId::Exile {
+                    continue;
+                }
+                let ctx = EffectCtx::new(
+                    AbilityRef {
+                        def: c.def,
+                        ability: crate::effects::CIPHER_CAST,
+                    },
+                    card,
+                    k.controller,
+                );
+                found.push(PendingTrigger {
+                    source: card,
+                    source_def: c.def,
+                    ability: crate::effects::CIPHER_CAST,
+                    controller: k.controller,
+                    info: TriggerInfo {
+                        became: None,
+                        object: Some(source),
+                        player: None,
+                        lki: None,
+                        mana: None,
+                        stack_ability: None,
+                        amount: None,
+                    },
+                    delayed: Some(Box::new(DelayedTrigger {
+                        trigger: Trigger::AnyOf(Vec::new()),
+                        path: SmallVec::new(),
+                        ctx,
+                        object: None,
+                    })),
+                });
+            }
+        }
         // CR 603.7c: a delayed trigger triggers only once.
         let mut i = 0;
         while i < self.delayed.len() {
@@ -711,6 +758,15 @@ impl Game {
             ) => (self.player_rel(*to, you, *p)
                 && self.matches_filter(*by, what, you, Some(source)))
             .then(|| seen(Some(*by), Some(*p))),
+            // CR 702.63a: the last counter of a kind came off this.
+            (
+                Trigger::LastCounterRemoved(k),
+                Event::CountersRemoved {
+                    object, counter, ..
+                },
+            ) if *object == source && counter == k && self.counters_on(source, *k) == 0 => {
+                Some(seen(Some(source), None))
+            }
             // CR 120.3: a permanent is dealt damage.
             (
                 Trigger::DealtDamage(f),

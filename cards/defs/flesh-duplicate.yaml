@@ -1,0 +1,23 @@
+card: Flesh Duplicate
+faces:
+  - abilities:
+      # "... except it has vanishing 3 if that creature doesn't have
+      # vanishing" (CR 707.9a). Vanishing 3 (CR 702.63a): it enters with
+      # three time counters, and these two triggered abilities.
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            enter_as_copy:
+              of: { types: [creature] }
+              except:
+                unless_vanishing: true
+                counters:
+                  - { if_type: creature, counter: time, amount: 3 }
+                abilities:
+                  - triggered:
+                      trigger: { beginning_of: { step: upkeep, whose: you } }
+                      condition: { at_least: [{ counters_on: { what: this, counter: time } }, 1] }
+                      effect: { remove_counters: { what: { one: this }, counter: time, amount: 1 } }
+                  - triggered:
+                      trigger: { last_counter_removed: time }
+                      effect: { sacrifice: { who: you, what: { one: this } } }

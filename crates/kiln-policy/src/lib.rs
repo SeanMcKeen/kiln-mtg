@@ -314,6 +314,7 @@ pub fn is_pilot_decision(d: &PendingDecision) -> bool {
                     | CardPurpose::BeginOnBattlefield
                     | CardPurpose::Splice
                     | CardPurpose::Choose
+                    | CardPurpose::Encode
             ),
             DecisionKind::ChooseAttacked { .. }
             | DecisionKind::ChooseMana { .. }

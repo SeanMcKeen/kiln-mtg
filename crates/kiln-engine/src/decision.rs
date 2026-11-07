@@ -340,6 +340,8 @@ pub enum CardPurpose {
     Splice,
     /// Choose it for an effect ("choose up to two creatures").
     Choose,
+    /// Encode the spell card on it (cipher, CR 702.99a).
+    Encode,
 }
 
 pub use crate::card::ManaBag;

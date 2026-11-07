@@ -164,6 +164,10 @@ pub(crate) enum Task {
     FinishSpell {
         object: ObjectId,
     },
+    /// Cipher (CR 702.99a-b): whether to encode the card on a creature.
+    Cipher {
+        object: ObjectId,
+    },
     /// The last step of a payment plan: spend mana from the pool (CR 601.2h).
     SpendMana {
         player: PlayerId,
@@ -313,6 +317,8 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Cards encoded on creatures: (card in exile, creature) (CR 702.99c).
+    pub(crate) encoded: Vec<(ObjectId, ObjectId)>,
     /// "Until your next turn, [spells] cost {N} less": (player, source,
     /// spells, amount), ended as that player's next turn begins.
     pub(crate) temp_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
@@ -477,6 +483,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            encoded: Vec::new(),
             temp_reductions: Vec::new(),
             free_casts: Vec::new(),
             activated_ever: Vec::new(),
@@ -888,6 +895,9 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.encoded.is_empty() {
+            self.encoded.hash(&mut h);
+        }
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.hash(&mut h);
         }
@@ -1276,6 +1286,11 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        // CR 702.99c: encoded while the card stays exiled and the creature
+        // stays on the battlefield.
+        if !self.encoded.is_empty() {
+            self.encoded.retain(|(c, k)| *c != id && *k != id);
         }
         if !self.free_casts.is_empty() {
             self.free_casts.retain(|x| *x != id);
@@ -1717,9 +1732,46 @@ impl Game {
                 if let Some(o) = self.obj(object).copied()
                     && o.zone == ZoneId::Stack
                 {
-                    self.move_object(object, ZoneId::Graveyard(o.owner), true);
+                    // CR 702.99a-b: a cipher card may be encoded instead.
+                    let creatures: Vec<Option<ObjectId>> = if self
+                        .def(o.def)
+                        .abilities
+                        .contains(&ir::Ability::Keyword(ir::Keyword::Cipher))
+                        && !self.copies.contains(&object)
+                    {
+                        self.battlefield
+                            .iter()
+                            .copied()
+                            .filter(|c| {
+                                self.on_battlefield_now(*c)
+                                    && self.is_creature(*c)
+                                    && self.obj(*c).is_some_and(|x| x.controller == o.controller)
+                            })
+                            .map(Some)
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    if creatures.is_empty() {
+                        self.move_object(object, ZoneId::Graveyard(o.owner), true);
+                    } else {
+                        let mut cards = creatures;
+                        cards.push(None);
+                        self.tasks.push(Task::Cipher { object });
+                        self.decide(
+                            o.controller,
+                            DecisionKind::ChooseCard {
+                                source: object,
+                                purpose: crate::decision::CardPurpose::Encode,
+                                cards,
+                            },
+                            "702.99a",
+                        );
+                    }
                 }
             }
+            // Answered in `answer`.
+            Task::Cipher { .. } => {}
         }
     }
 
@@ -1836,6 +1888,21 @@ impl Game {
             ) => {
                 self.record_entering_choice(&kind, option);
                 self.tasks.push(Task::Resolve);
+            }
+            (Task::Cipher { object }, DecisionKind::ChooseCard { cards, .. }) => {
+                let Some(o) = self.obj(object).copied() else {
+                    return;
+                };
+                match cards[option] {
+                    Some(creature) => {
+                        if let Some(new) = self.move_object(object, ZoneId::Exile, true) {
+                            self.encoded.push((new, creature));
+                        }
+                    }
+                    None => {
+                        self.move_object(object, ZoneId::Graveyard(o.owner), true);
+                    }
+                }
             }
             (Task::Pregame { order, next }, DecisionKind::ChooseCard { cards, .. }) => {
                 self.pregame_answer(order, next, cards[option]);

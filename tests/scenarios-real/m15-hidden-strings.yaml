@@ -1,0 +1,40 @@
+scenario: kiln-scenario/1
+name: "Hidden Strings: tap or untap two permanents, then cipher: encoded on a creature, its combat damage casts a free copy"
+cr: ["701.26a", "702.99a", "702.99b", "707.12"]
+verifies: [Hidden Strings]
+players:
+  - battlefield: [Island, Island, { card: Sol Ring, tapped: true }, Grizzly Bears]
+    hand: [Hidden Strings]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hidden Strings
+  - choose: "Target Sol Ring (P1)"
+  - choose: "Target Forest (P2)"
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Yes"
+  - choose: Untap
+  - choose: "Yes"
+  - choose: Tap
+  - check: { decision: { player: P1, options: ["Encode on Grizzly Bears (P1)", Stop] } }
+  - choose: "Encode on Grizzly Bears (P1)"
+  - check: { zones: { exile: [Hidden Strings], P1.graveyard: [] }, tapped: { Sol Ring: false, Forest: true } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Target Island (P1)"
+  - choose: "Target Island (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: Untap
+  - choose: "Yes"
+  - choose: Untap
+expect:
+  life: { P2: 18 }
+  tapped: { Island: false }
+  zones: { exile: [Hidden Strings] }

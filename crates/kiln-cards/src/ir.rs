@@ -135,6 +135,14 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Cipher" (CR 702.99a): as it finishes resolving, the card may be
+    /// exiled encoded on a creature its controller controls; whenever that
+    /// creature deals combat damage to a player, its controller may cast a
+    /// copy of it without paying its mana cost.
+    Cipher,
+    /// "Vanishing [N]" (CR 702.63a). Not run yet: copy exceptions spell its
+    /// abilities out (Flesh Duplicate) and only check for the keyword.
+    Vanishing(Option<u32>),
     /// "Reconfigure [cost]" (CR 702.151a): attach to another target creature
     /// you control, or unattach, as a sorcery; while attached it isn't a
     /// creature (CR 702.151b).
@@ -327,6 +335,9 @@ pub enum Trigger {
     /// "Whenever [a permanent] is dealt damage" (CR 120.3): the triggering
     /// object is the permanent, the amount is how much.
     DealtDamage(ObjectFilter),
+    /// "When the last [kind] counter is removed from this" (vanishing,
+    /// CR 702.63a; suspend, CR 702.62a).
+    LastCounterRemoved(CounterKind),
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,
@@ -658,6 +669,10 @@ pub struct CopyExcept {
     /// "except it isn't legendary".
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub not_legendary: bool,
+    /// "... if that creature doesn't have vanishing" (Flesh Duplicate): the
+    /// abilities and counters apply only to a copy of something without it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unless_vanishing: bool,
     /// "and it loses all other card types": its card types are exactly
     /// `types` (CR 205.1a), and it keeps only subtypes of those types.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -691,6 +706,14 @@ pub struct VoteChoice {
 pub struct TypedCounter {
     pub if_type: String,
     pub counter: CounterKind,
+    /// How many (one if omitted).
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub amount: u32,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_one(n: &u32) -> bool {
+    *n == 1
 }
 
 /// Player-affecting rules an effect can create (CR 613.10).
