@@ -338,6 +338,7 @@ impl GameBuilder {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            protectors: Vec::new(),
             encoded: Vec::new(),
             temp_reductions: Vec::new(),
             free_casts: Vec::new(),

@@ -317,6 +317,8 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Each battle's protector (CR 310.8).
+    pub(crate) protectors: Vec<(ObjectId, PlayerId)>,
     /// Cards encoded on creatures: (card in exile, creature) (CR 702.99c).
     pub(crate) encoded: Vec<(ObjectId, ObjectId)>,
     /// "Until your next turn, [spells] cost {N} less": (player, source,
@@ -483,6 +485,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            protectors: Vec::new(),
             encoded: Vec::new(),
             temp_reductions: Vec::new(),
             free_casts: Vec::new(),
@@ -895,6 +898,9 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.protectors.is_empty() {
+            self.protectors.hash(&mut h);
+        }
         if !self.encoded.is_empty() {
             self.encoded.hash(&mut h);
         }
@@ -1287,6 +1293,18 @@ impl Game {
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
         }
+        // CR 310.11a: chosen as it enters, the protector stays with it there.
+        if !self.protectors.is_empty() {
+            if to == ZoneId::Battlefield {
+                for x in &mut self.protectors {
+                    if x.0 == id {
+                        x.0 = new;
+                    }
+                }
+            } else {
+                self.protectors.retain(|x| x.0 != id);
+            }
+        }
         // CR 702.99c: encoded while the card stays exiled and the creature
         // stays on the battlefield.
         if !self.encoded.is_empty() {
@@ -1406,6 +1424,19 @@ impl Game {
                 self.add_counters(
                     new,
                     ir::CounterKind::Loyalty,
+                    u32::try_from(n.max(0)).unwrap_or(0),
+                );
+            }
+        }
+        // CR 310.4b: a battle enters with its printed defense.
+        if to == ZoneId::Battlefield {
+            let def = self.chars(new).map_or(old.def, |c| c.def_id());
+            if let Some(n) = self.def(def).defense
+                && self.def(def).is(CardType::Battle)
+            {
+                self.add_counters(
+                    new,
+                    ir::CounterKind::Defense,
                     u32::try_from(n.max(0)).unwrap_or(0),
                 );
             }
@@ -1844,13 +1875,24 @@ impl Game {
                 Some(&target) => self.attack_answer(t, target.map(|p| (p, None))),
                 None => {
                     let pw = planeswalkers[option - targets.len()];
-                    let controller = self.obj(pw).map_or(self.turn.active, |o| o.controller);
+                    // CR 310.8d: a battle's defending player is its protector.
+                    let controller = self
+                        .protector(pw)
+                        .or_else(|| self.obj(pw).map(|o| o.controller))
+                        .unwrap_or(self.turn.active);
                     self.attack_answer(t, Some((controller, Some(pw))));
                 }
             },
             (Task::DeclareBlockers(t), DecisionKind::DeclareBlocker { attackers, .. }) => {
                 self.block_answer(t, attackers[option]);
             }
+            (
+                Task::CombatDamage(t),
+                DecisionKind::Optional {
+                    source,
+                    kind: crate::decision::OptionalKind::AssignAsUnblocked,
+                },
+            ) => self.unblocked_answer(t, source, option == 1),
             (Task::CombatDamage(t), DecisionKind::AssignDamage { recipients, .. }) => {
                 self.damage_answer(t, recipients[option]);
             }
@@ -1858,6 +1900,12 @@ impl Game {
                 let p = decision.player;
                 self.move_object(cards[option], ZoneId::Graveyard(p), true);
                 self.tasks.push(Task::Cleanup { discarded: false });
+            }
+            // CR 704.5w-x: a battle's new protector.
+            (Task::Sba(t), DecisionKind::ChoosePlayer { source, players }) => {
+                self.protectors.retain(|x| x.0 != source);
+                self.protectors.push((source, players[option]));
+                self.tasks.push(Task::Sba(t));
             }
             (Task::Sba(t), DecisionKind::LegendRule { candidates }) => {
                 self.sba_answer(t, candidates[option]);
@@ -1884,7 +1932,8 @@ impl Game {
                 kind @ (DecisionKind::ChooseColor { .. }
                 | DecisionKind::ChooseNumber { .. }
                 | DecisionKind::ChooseCreatureType { .. }
-                | DecisionKind::ChooseName { .. }),
+                | DecisionKind::ChooseName { .. }
+                | DecisionKind::ChoosePlayer { .. }),
             ) => {
                 self.record_entering_choice(&kind, option);
                 self.tasks.push(Task::Resolve);
@@ -1924,6 +1973,23 @@ impl Game {
         p: PlayerId,
     ) -> Option<(PlayerId, DecisionKind)> {
         let o = self.obj(id)?;
+        // CR 310.11a: a Siege's controller chooses an opponent to protect it.
+        if self.def(o.def).is(CardType::Battle)
+            && !self.protectors.iter().any(|x| x.0 == id)
+            && self.def(o.def).as_enters().is_none()
+        {
+            let players = self.siege_protector_options(p);
+            if players.is_empty() {
+                return None;
+            }
+            return Some((
+                p,
+                DecisionKind::ChoosePlayer {
+                    source: id,
+                    players,
+                },
+            ));
+        }
         let (spec, store) = self.def(o.def).as_enters()?;
         if self.object_vars.iter().any(|v| v.0 == id && v.1 == store) {
             return None;
@@ -1959,8 +2025,35 @@ impl Game {
         Some((p, kind))
     }
 
+    /// Opponents of `p` still in the game: who may protect `p`'s Siege
+    /// (CR 310.11a).
+    pub(crate) fn siege_protector_options(&self, p: PlayerId) -> Vec<PlayerId> {
+        self.players
+            .iter()
+            .filter(|q| q.in_game() && q.id != p)
+            .map(|q| q.id)
+            .collect()
+    }
+
+    /// A battle's protector (CR 310.8).
+    pub(crate) fn protector(&self, battle: ObjectId) -> Option<PlayerId> {
+        self.protectors.iter().find(|x| x.0 == battle).map(|x| x.1)
+    }
+
     /// Records the answer to an [`Game::entering_question`].
     pub(crate) fn record_entering_choice(&mut self, kind: &DecisionKind, option: usize) {
+        // CR 310.11a: a battle's protector.
+        if let DecisionKind::ChoosePlayer { source, players } = kind {
+            if let Some(&q) = players.get(option) {
+                self.protectors.retain(|x| x.0 != *source);
+                self.protectors.push((*source, q));
+                self.log(Event::Chose {
+                    player: self.obj(*source).map_or(PlayerId(0), |o| o.controller),
+                    choice: format!("protector = {q}"),
+                });
+            }
+            return;
+        }
         let (id, value) = match kind {
             DecisionKind::ChooseColor { source, colors } => (
                 *source,
@@ -3406,6 +3499,20 @@ impl Game {
                         target,
                         amount,
                     });
+                    return;
+                }
+                // CR 120.3h, 310.6: damage to a battle removes defense counters.
+                if self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
+                    && !self.is_creature(id)
+                    && self.chars(id).is_some_and(|c| c.is(CardType::Battle))
+                {
+                    self.log(Event::Damage {
+                        source,
+                        target,
+                        amount,
+                        combat,
+                    });
+                    self.remove_counters(id, ir::CounterKind::Defense, amount);
                     return;
                 }
                 // CR 120.3c: damage to a planeswalker removes loyalty counters.

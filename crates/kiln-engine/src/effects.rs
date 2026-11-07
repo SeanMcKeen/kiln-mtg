@@ -696,6 +696,7 @@ impl Game {
                     | DecisionKind::ChooseNumber { .. }
                     | DecisionKind::ChooseCreatureType { .. }
                     | DecisionKind::ChooseName { .. }
+                    | DecisionKind::ChoosePlayer { .. }
             )
         {
             self.record_entering_choice(&kind, option);
@@ -2389,6 +2390,27 @@ impl Game {
                     min: 0,
                     then: AfterPick::Remember(remember.clone()),
                 }));
+            }
+            Effect::CastTransformed(set) => {
+                let p = t.ctx.controller;
+                if let Some(&id) = self.set_now(&t.ctx, set).first()
+                    && let Some(o) = self.obj(id).copied()
+                    && let Some(back) = self.def(o.def).back
+                {
+                    // CR 712.11a: back face up on the stack.
+                    if let Some(x) = self.objects.get_mut(id) {
+                        x.def = back;
+                    }
+                    self.bump_layers();
+                    if let Some(task) = self.cast_during_resolution(p, id) {
+                        return Flow::Yield(Box::new(task));
+                    }
+                    // Not cast: its front face again (CR 712.8a).
+                    if let Some(x) = self.objects.get_mut(id) {
+                        x.def = o.def;
+                    }
+                    self.bump_layers();
+                }
             }
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);

@@ -328,6 +328,8 @@ impl Game {
                 (OptionalKind::Gift, _) => "Promise a gift".into(),
                 (OptionalKind::Repeat, 0) => "Stop".into(),
                 (OptionalKind::Repeat, _) => "Repeat".into(),
+                (OptionalKind::AssignAsUnblocked, 0) => "Assign to blockers".into(),
+                (OptionalKind::AssignAsUnblocked, _) => "Assign as though unblocked".into(),
                 (OptionalKind::TapOrUntap, 0) => "Tap".into(),
                 (OptionalKind::TapOrUntap, _) => "Untap".into(),
             },

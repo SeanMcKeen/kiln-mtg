@@ -79,7 +79,7 @@ impl Game {
             .retain(|(a, _, _)| objects.get(*a).is_some());
     }
 
-    fn has_subtype(&self, id: ObjectId, sub: &str) -> bool {
+    pub(crate) fn has_subtype(&self, id: ObjectId, sub: &str) -> bool {
         self.chars(id)
             .is_some_and(|c| c.type_line().has_subtype(sub))
     }

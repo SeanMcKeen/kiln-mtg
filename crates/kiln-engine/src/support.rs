@@ -524,6 +524,7 @@ fn effect(e: &Effect) -> Check {
         Effect::ReturnTransformed(s) => set(s),
         Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
         Effect::ChoosePermanents { who, .. } => player(who),
+        Effect::CastTransformed(s) => set(s),
         Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;
@@ -592,8 +593,8 @@ fn permanent_kind(def: &CardDef) -> Check {
     if def.is(CardType::Planeswalker) && def.loyalty.is_none() {
         return Err("a planeswalker without a printed loyalty (CR 306.5b)".into());
     }
-    if def.is(CardType::Battle) {
-        return Err("battles: defense and protectors (CR 310.4b, 704.5v-x)".into());
+    if def.is(CardType::Battle) && def.defense.is_none() {
+        return Err("a battle without a printed defense (CR 310.4a)".into());
     }
     if t.has_supertype(kiln_types::Supertype::World) {
         return Err("the world rule (CR 704.5k)".into());

@@ -40,6 +40,12 @@ pub(crate) struct DamageTask {
     /// Points left for the current attacker, once started.
     remaining: Option<u32>,
     assignments: Vec<(ObjectId, DamageRecipient, u32)>,
+    /// Blocked attackers whose controller was asked whether to assign as
+    /// though they weren't blocked, and those that do (CR 510.1c).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    asked_unblocked: Vec<ObjectId>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    as_unblocked: Vec<ObjectId>,
 }
 
 impl Game {
@@ -121,16 +127,23 @@ impl Game {
                     .filter(|p| *p != active)
                     .map(Some),
             );
-            // CR 508.1b: or a planeswalker an opponent controls.
+            // CR 508.1b: or a planeswalker an opponent controls, or a battle
+            // whose protector is a defending player (CR 310.8b).
             let planeswalkers: Vec<ObjectId> = self
                 .battlefield
                 .iter()
                 .copied()
                 .filter(|id| {
+                    let Some(c) = self.chars(*id) else {
+                        return false;
+                    };
+                    if c.is(kiln_types::CardType::Battle) {
+                        return self
+                            .protector(*id)
+                            .is_some_and(|q| q != active && self.in_game(q));
+                    }
                     self.obj(*id).is_some_and(|o| o.controller != active)
-                        && self
-                            .chars(*id)
-                            .is_some_and(|c| c.is(kiln_types::CardType::Planeswalker))
+                        && c.is(kiln_types::CardType::Planeswalker)
                 })
                 .collect();
             self.tasks.push(Task::DeclareAttackers(t));
@@ -465,6 +478,8 @@ impl Game {
             idx: 0,
             remaining: None,
             assignments: Vec::new(),
+            asked_unblocked: Vec::new(),
+            as_unblocked: Vec::new(),
         }
     }
 
@@ -546,7 +561,28 @@ impl Game {
                 .copied()
                 .filter(|b| self.obj(*b).is_some_and(|o| o.zone == ZoneId::Battlefield))
                 .collect();
-            if !att.blocked || (blockers.is_empty() && trample) {
+            // Zilortha: "as though it weren't blocked" is the controller's
+            // choice, asked once per blocked attacker (CR 510.1c).
+            if att.blocked
+                && t.remaining.is_none()
+                && !t.asked_unblocked.contains(&a)
+                && player_ok
+                && self.may_assign_as_unblocked(a)
+            {
+                t.asked_unblocked.push(a);
+                let controller = self.obj(a).map_or(self.turn.active, |o| o.controller);
+                self.tasks.push(Task::CombatDamage(t));
+                self.decide(
+                    controller,
+                    DecisionKind::Optional {
+                        source: a,
+                        kind: crate::decision::OptionalKind::AssignAsUnblocked,
+                    },
+                    "510.1c",
+                );
+                return;
+            }
+            if !att.blocked || (blockers.is_empty() && trample) || t.as_unblocked.contains(&a) {
                 // CR 510.1b; CR 702.19d: a blocked trampler with no blockers left assigns to the player.
                 if player_ok {
                     Self::add_assignment(&mut t, a, player, remaining);
@@ -635,6 +671,34 @@ impl Game {
         for (player, sources) in by_player {
             self.log(Event::CombatDamageBatch { player, sources });
         }
+    }
+
+    /// Zilortha: whether `a` may assign its combat damage as though it
+    /// weren't blocked (a non-Human creature its controller controls).
+    fn may_assign_as_unblocked(&self, a: ObjectId) -> bool {
+        if !self.pool.has_rule_statics() || self.has_subtype(a, "Human") {
+            return false;
+        }
+        let Some(controller) = self.obj(a).map(|o| o.controller) else {
+            return false;
+        };
+        self.active_rule_statics().iter().any(|(_, c, e)| {
+            *c == controller
+                && matches!(
+                    e,
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked
+                    )
+                )
+        })
+    }
+
+    /// The answer to "assign as though it weren't blocked?".
+    pub(crate) fn unblocked_answer(&mut self, mut t: DamageTask, source: ObjectId, yes: bool) {
+        if yes {
+            t.as_unblocked.push(source);
+        }
+        self.tasks.push(Task::CombatDamage(t));
     }
 
     pub(crate) fn damage_answer(&mut self, mut t: DamageTask, r: DamageRecipient) {

@@ -322,6 +322,9 @@ pub struct Characteristics {
     /// A planeswalker's printed loyalty (CR 209.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loyalty: Option<i32>,
+    /// A battle's printed defense (CR 310.4a).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub defense: Option<i32>,
 }
 
 /// A card definition: characteristics plus IR abilities, with derived indexes.
@@ -341,6 +344,9 @@ pub struct CardDef {
     /// A planeswalker's printed loyalty (CR 209.1, 306.5b).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loyalty: Option<i32>,
+    /// A battle's printed defense (CR 310.4a-b).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub defense: Option<i32>,
     /// Abilities in printed order, then intrinsic ones (CR 305.6).
     pub abilities: Vec<Ability>,
     /// Derived: the keyword bitset, for fast combat checks.
@@ -451,6 +457,14 @@ impl CardDef {
             .collect();
         for cost in upkeeps {
             abilities.push(cumulative_upkeep(&cost).map_err(unsupported)?);
+        }
+        // CR 310.11b: "When the last defense counter is removed from this
+        // permanent, exile it, then you may cast it transformed without
+        // paying its mana cost."
+        if ch.type_line.card_types.contains(&CardType::Battle)
+            && ch.type_line.subtypes.iter().any(|s| s.0 == "Siege")
+        {
+            abilities.push(siege());
         }
         // CR 702.6a: equip is an activated ability, as a sorcery.
         let equips: Vec<Vec<CostPart>> = abilities
@@ -577,6 +591,7 @@ impl CardDef {
             toughness: ch.toughness,
             color_identity,
             loyalty: ch.loyalty,
+            defense: ch.defense,
             abilities,
             keywords,
             mana_abilities,
@@ -1015,6 +1030,10 @@ impl Characteristics {
                 Some(PrintedStat::Fixed(n)) => Some(*n),
                 _ => None,
             },
+            defense: match &f.defense {
+                Some(PrintedStat::Fixed(n)) => Some(*n),
+                _ => None,
+            },
         })
     }
 
@@ -1057,6 +1076,10 @@ impl Characteristics {
             toughness,
             color_identity: rec.color_identity,
             loyalty: match &f.loyalty {
+                Some(PrintedStat::Fixed(n)) => Some(*n),
+                _ => None,
+            },
+            defense: match &f.defense {
                 Some(PrintedStat::Fixed(n)) => Some(*n),
                 _ => None,
             },
@@ -1483,6 +1506,26 @@ fn reconfigure(cost: Vec<CostPart>) -> [Ability; 3] {
         Ability::Activated(unattach),
         Ability::Static(not_creature),
     ]
+}
+
+/// CR 310.11b: a Siege's intrinsic "defeated" trigger.
+fn siege() -> Ability {
+    let this = || ir::ObjectSet::One(ir::ObjectRef::This);
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::LastCounterRemoved(ir::CounterKind::Defense),
+        condition: None,
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::Exile {
+                what: this(),
+                remember: None,
+                face_down: false,
+            },
+            ir::Effect::May(Box::new(ir::Effect::CastTransformed(this()))),
+        ]),
+        resolves_anyway: false,
+        once_each_turn: false,
+    })
 }
 
 /// CR 702.21a: "Whenever this permanent becomes the target of a spell or
@@ -2186,6 +2229,7 @@ pub fn synthetic(
         toughness: pt.map(|(_, t)| t),
         color_identity: Colors::COLORLESS,
         loyalty: None,
+        defense: None,
     }
 }
 
@@ -2351,7 +2395,8 @@ mod tests {
         for (types, why) in [
             // Planeswalkers need a printed loyalty (made-up ones have none).
             ("Legendary Planeswalker — Test", "306.5b"),
-            ("Battle — Siege", "704.5v"),
+            // A battle needs a printed defense (made-up ones have none).
+            ("Battle — Siege", "310.4a"),
             // A Saga needs a chapter ability (CR 714.2d); with one it runs.
             ("Enchantment — Saga", "714.2d"),
             ("World Enchantment", "704.5k"),

@@ -645,6 +645,10 @@ pub enum RuleMod {
     },
     /// "You may look at the top card of your library any time" (Glarb).
     LookAtTop,
+    /// "For each non-Human creature you control, you may have that creature
+    /// assign its combat damage as though it weren't blocked" (Zilortha;
+    /// CR 510.1c).
+    NonHumansAssignAsThoughUnblocked,
     /// "The 'legend rule' doesn't apply" (Mirror Gallery; CR 704.5j).
     NoLegendRule,
     /// "You may activate abilities of creatures you control as though those
@@ -1220,6 +1224,9 @@ pub enum Effect {
     ReturnAttached,
     /// "Unattach this" (CR 701.3d; reconfigure).
     Unattach,
+    /// "Cast it transformed without paying its mana cost" (CR 712.11a,
+    /// 310.11b): its back face goes on the stack. Usually inside a `May`.
+    CastTransformed(ObjectSet),
     /// "[player] chooses up to N [permanents]" on the battlefield, named
     /// `remember` for the rest of the effect (Mount Doom: "Choose up to two
     /// creatures, then destroy the rest").
@@ -1509,6 +1516,9 @@ pub enum CounterKind {
     Charge,
     #[serde(rename = "loyalty")]
     Loyalty,
+    /// A battle's defense (CR 310.4).
+    #[serde(rename = "defense")]
+    Defense,
     #[serde(rename = "age")]
     Age,
     #[serde(rename = "luck")]

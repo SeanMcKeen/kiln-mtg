@@ -297,6 +297,9 @@ pub enum OptionalKind {
     Repeat,
     /// "Tap or untap": option 0 taps, option 1 untaps (Pestermite).
     TapOrUntap,
+    /// Whether a blocked creature assigns its combat damage as though it
+    /// weren't blocked (CR 510.1c; Zilortha).
+    AssignAsUnblocked,
 }
 
 /// Why a card is being chosen.

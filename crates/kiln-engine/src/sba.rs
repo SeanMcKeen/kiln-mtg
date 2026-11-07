@@ -144,6 +144,26 @@ impl Game {
                 dying.push((id, false));
             }
         }
+        // CR 704.5v: a battle with defense 0 that isn't the source of a
+        // triggered ability waiting to resolve; CR 704.5w-x: one with no
+        // possible protector.
+        for &id in &self.battlefield {
+            let Some(c) = self.chars(id) else { continue };
+            if !c.is(kiln_types::CardType::Battle) {
+                continue;
+            }
+            let waiting = self.pending_triggers.iter().any(|t| t.source == id)
+                || self
+                    .stack
+                    .iter()
+                    .any(|s| s.object == id && s.trigger.is_some());
+            let defeated = self.counters_on(id, CounterKind::Defense) == 0 && !waiting;
+            let unprotected = self.battle_needs_protector(id)
+                && self.siege_protector_options(c.controller()).is_empty();
+            if defeated || unprotected {
+                dying.push((id, false));
+            }
+        }
         let (auras, unattach) = if self.attachments.is_empty() && !self.pool.has_auras() {
             (Vec::new(), Vec::new())
         } else {
@@ -186,6 +206,40 @@ impl Game {
             .collect()
     }
 
+    /// CR 704.5w-x: a battle whose protector isn't in the game or is its
+    /// controller (and nothing is attacking it).
+    pub(crate) fn battle_needs_protector(&self, id: ObjectId) -> bool {
+        let Some(controller) = self.obj(id).map(|o| o.controller) else {
+            return false;
+        };
+        let attacked = self
+            .combat
+            .as_ref()
+            .is_some_and(|c| c.attackers.iter().any(|a| a.planeswalker == Some(id)));
+        !attacked
+            && self
+                .protector(id)
+                .is_none_or(|q| q == controller || !self.in_game(q))
+    }
+
+    /// Battles needing a new protector with a choice among opponents.
+    fn protector_choices(&self) -> Vec<(ObjectId, PlayerId, Vec<PlayerId>)> {
+        self.battlefield
+            .iter()
+            .copied()
+            .filter(|id| {
+                self.chars(*id)
+                    .is_some_and(|c| c.is(kiln_types::CardType::Battle))
+                    && self.battle_needs_protector(*id)
+            })
+            .filter_map(|id| {
+                let c = self.obj(id)?.controller;
+                let opts = self.siege_protector_options(c);
+                (!opts.is_empty()).then_some((id, c, opts))
+            })
+            .collect()
+    }
+
     /// Whether any SBA would be performed now (used by cleanup, CR 514.3a).
     /// Cards exiled until a permanent that has since left the battlefield
     /// leaves it (CR 610.3a), with their owners.
@@ -208,6 +262,7 @@ impl Game {
         (!self.exiled_until.is_empty() && !self.exiled_returns_due().is_empty())
             || self.sba_checks().any()
             || !self.legend_groups().is_empty()
+            || !self.protector_choices().is_empty()
             || self.commander_offer_pending()
     }
 
@@ -259,6 +314,12 @@ impl Game {
         if let Some((p, candidates)) = t.groups.first().cloned() {
             self.tasks.push(Task::Sba(t));
             self.decide(p, DecisionKind::LegendRule { candidates }, "704.5j");
+            return;
+        }
+        // CR 704.5w-x: the controller chooses a battle's new protector.
+        if let Some((source, p, players)) = self.protector_choices().into_iter().next() {
+            self.tasks.push(Task::Sba(t));
+            self.decide(p, DecisionKind::ChoosePlayer { source, players }, "704.5w");
             return;
         }
         // CR 903.9a: the owner may put the commander into the command zone.

@@ -1052,6 +1052,8 @@ impl Policy for GreedyPolicy {
                 OptionalKind::Repeat => self.repeat(view, d),
                 // Pestermite: untap one's own, tap an opponent's.
                 OptionalKind::TapOrUntap => Self::tap_or_untap(view),
+                // Zilortha: damage to the player rather than the blockers.
+                OptionalKind::AssignAsUnblocked => 1,
             },
             // Keep the commander available (CR 903.9).
             DecisionKind::CommanderZone { .. } => 1,
