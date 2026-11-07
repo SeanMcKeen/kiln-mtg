@@ -1,0 +1,7 @@
+card: "Yoshimaru, Ever Faithful"
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { supertypes: [legendary], controller: you, other: true } }
+          effect: { put_counters: { what: { one: this }, counter: +1/+1, amount: 1 } }
+      - keyword: partner

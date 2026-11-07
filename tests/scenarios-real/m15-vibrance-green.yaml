@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vibrance: cast with {G}{G}: find a land, gain 2 life"
+cr: ["400.7d", "603.4", "701.23a"]
+verifies: [Vibrance]
+players:
+  - battlefield: [Forest, Forest, Island, Island, Island]
+    hand: [Vibrance]
+    library: [Mountain, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vibrance
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Forest, Forest, Island, Island, Island"
+  - pass_all
+  - pass_all
+  - choose: Find Mountain
+expect:
+  life: { P1: 22, P2: 20 }
+  zones: { P1.hand: [Mountain], P1.battlefield: [Forest, Forest, Island, Island, Island, Vibrance] }

@@ -735,6 +735,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return mana_spec(c).map(|mana| Effect::AddMana {
             mana,
             spend_only_on: None,
+            for_abilities: false,
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,

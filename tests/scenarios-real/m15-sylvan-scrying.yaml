@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sylvan Scrying: search for a land card, reveal it, put it into your hand"
+cr: ["701.23a", "701.24a"]
+verifies: [Sylvan Scrying]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Sylvan Scrying]
+    library: [Grizzly Bears, Deserted Temple]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sylvan Scrying
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - choose: Find Deserted Temple
+expect:
+  zones: { P1.hand: [Deserted Temple] }

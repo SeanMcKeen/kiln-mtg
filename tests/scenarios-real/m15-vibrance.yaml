@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Vibrance: evoked with {R}{R}: 3 damage to any target, then it's sacrificed; no land without {G}{G}"
+cr: ["702.74a", "400.7d", "603.4"]
+verifies: [Vibrance]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Vibrance]
+    library: [Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vibrance
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - choose: "Put Vibrance ability 2 on the stack"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17, P1: 20 }
+  zones: { P1.graveyard: [Vibrance], P1.hand: [] }

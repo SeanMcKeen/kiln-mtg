@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Deserted Temple: {T}: {C}; {1}, {T}: untap target land"
+cr: ["605.1a", "701.26b"]
+verifies: [Deserted Temple]
+players:
+  - battlefield: [Deserted Temple, Sol Ring, { card: Forest, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Deserted Temple ability 2"
+  - choose: "Target Forest (P1)"
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  tapped: { Forest: false, Deserted Temple: true }

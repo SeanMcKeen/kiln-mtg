@@ -1,0 +1,6 @@
+card: Chatterstorm
+faces:
+  - abilities:
+      - keyword: storm
+      - spell:
+          effect: { create_token: { token: { creature: { power: 1, toughness: 1, colors: G, subtypes: [Squirrel] } }, count: 1, controller: you } }

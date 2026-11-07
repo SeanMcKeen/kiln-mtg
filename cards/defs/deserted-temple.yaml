@@ -1,0 +1,8 @@
+card: Deserted Temple
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated:
+          cost: [{ mana: "{1}" }, tap]
+          targets: [{ what: { object: { types: [land] } } }]
+          effect: { untap: { one: { target: 0 } } }

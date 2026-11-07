@@ -965,6 +965,7 @@ pub fn tap_for(t: ManaType) -> Ability {
         effect: ir::Effect::AddMana {
             mana: ManaSpec::Fixed(t.symbol().to_owned()),
             spend_only_on: None,
+            for_abilities: false,
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,
@@ -1625,6 +1626,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                     ir::Effect::AddMana {
                         mana: ManaSpec::AnyColor(Quantity::Fixed(1)),
                         spend_only_on: None,
+                        for_abilities: false,
                         uncounterable: false,
                         to: None,
                         keep_until_end_of_turn: false,
@@ -1636,6 +1638,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                     ir::Effect::AddMana {
                         mana: ManaSpec::AnyColor(Quantity::Fixed(1)),
                         spend_only_on: None,
+                        for_abilities: false,
                         uncounterable: false,
                         to: None,
                         keep_until_end_of_turn: false,
@@ -1858,7 +1861,7 @@ impl CardPool {
                     || j.contains("\"second_each_turn\"")
             });
         self.tracks_mana_spent |= serde_json::to_string(&def.abilities)
-            .is_ok_and(|j| j.contains("\"mana_spent_to_cast\""));
+            .is_ok_and(|j| j.contains("\"mana_spent_to_cast\"") || j.contains("\"mana_spent_of\""));
         self.tracks_cast |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"was_cast\"") || j.contains("\"evoked\""));
         self.tracks_entered_x |= def.abilities.iter().any(|a| match a {

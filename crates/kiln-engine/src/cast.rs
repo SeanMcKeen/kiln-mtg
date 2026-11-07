@@ -475,7 +475,9 @@ impl Game {
             .skip(pays.len())
             .map(symbol_options)
             .collect();
-        let pool = self.usable_pool(p, shape.spell.then_some(ctx.source));
+        // A permanent's ability may spend mana restricted to its source (Shang-Chi).
+        let pays_for = (shape.spell || self.on_battlefield(ctx.source)).then_some(ctx.source);
+        let pool = self.usable_pool(p, pays_for);
         let except = except.or(shape.tap);
         let sources = self.mana_sources_for(p, except, shape.spell.then_some(ctx.source));
         let life = self.player(p).life;
@@ -514,9 +516,8 @@ impl Game {
         shape: &CostShape,
         except: Option<ObjectId>,
     ) -> u32 {
-        let pool = self
-            .usable_pool(p, shape.spell.then_some(ctx.source))
-            .total();
+        let pays_for = (shape.spell || self.on_battlefield(ctx.source)).then_some(ctx.source);
+        let pool = self.usable_pool(p, pays_for).total();
         let sources = u32::try_from(
             self.mana_sources_for(p, except, shape.spell.then_some(ctx.source))
                 .len(),
@@ -1674,6 +1675,7 @@ impl Game {
                     return self.advance(t, CastStage::PayOther);
                 }
                 let spell = item.ability.is_none().then_some(t.spell);
+                let pays_for = (spell.is_some() || self.on_battlefield(t.spell)).then_some(t.spell);
                 // Harmonize's creature is tapped for the cost, not for mana.
                 let except = match item.cost {
                     CastCost::Harmonize { tap: Some(c) } => Some(c),
@@ -1681,7 +1683,7 @@ impl Game {
                 };
                 let plans = enumerate_plans(
                     &req,
-                    &self.usable_pool(t.caster, spell),
+                    &self.usable_pool(t.caster, pays_for),
                     &self.mana_sources_for(t.caster, except, spell),
                 );
                 self.tasks.push(Task::Cast(t));
@@ -2226,7 +2228,9 @@ impl Game {
                         .item(t.spell)
                         .is_some_and(|i| i.ability.is_none())
                         .then_some(t.spell);
-                    self.execute_plan(t.caster, plan, spell);
+                    let pays_for =
+                        (spell.is_some() || self.on_battlefield(t.spell)).then_some(t.spell);
+                    self.execute_plan(t.caster, plan, pays_for);
                 } else if let Some(item) = self.item(t.spell) {
                     let def = self.def(item.source_def);
                     let remaining = self.cast_requirement(def, item).0;
@@ -2246,7 +2250,8 @@ impl Game {
     /// Manual payment steps that keep the payment completable.
     pub(crate) fn manual_steps(&self, t: &ManualPayTask) -> Vec<ManaStep> {
         let spell = self.spell_being_cast(t.spell).then_some(t.spell);
-        let pool = self.usable_pool(t.payer, spell);
+        let pays_for = (spell.is_some() || self.on_battlefield(t.spell)).then_some(t.spell);
+        let pool = self.usable_pool(t.payer, pays_for);
         let sources = self.mana_sources_for(t.payer, t.except, spell);
         let mut steps = Vec::new();
         for m in ManaType::ALL {
@@ -2323,8 +2328,10 @@ impl Game {
                 if t.remaining.pay_one(m) {
                     self.player_mut(t.payer).pool.0[m.index()] -= 1;
                     let spell = self.spell_being_cast(t.spell).then_some(t.spell);
-                    self.note_mana_spent(spell, 1);
-                    self.consume_restricted(t.payer, m, 1, spell);
+                    self.note_mana_spent(spell, m, 1);
+                    let pays_for =
+                        (spell.is_some() || self.on_battlefield(t.spell)).then_some(t.spell);
+                    self.consume_restricted(t.payer, m, 1, pays_for);
                 }
                 self.tasks.push(Task::ManualPay(t));
             }

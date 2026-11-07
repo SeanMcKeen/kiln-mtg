@@ -231,6 +231,9 @@ pub struct Game {
     /// Mana spent to cast each spell on the stack (CR 601.2h), recorded only
     /// when the pool asks for it ([`CardPool::tracks_mana_spent`]).
     pub(crate) mana_spent: Vec<(ObjectId, u32)>,
+    /// The same, by mana type (WUBRG, C), when a definition asks
+    /// (`mana_spent_of`).
+    pub(crate) mana_spent_types: Vec<(ObjectId, [u32; 6])>,
     /// Permanents that entered as resolving spells ("if you cast it"),
     /// recorded only when the pool asks ([`CardPool::tracks_cast`]).
     pub(crate) cast_permanents: Vec<ObjectId>,
@@ -453,6 +456,7 @@ impl Game {
             activated_this_turn: Vec::new(),
             triggered_this_turn: Vec::new(),
             mana_spent: Vec::new(),
+            mana_spent_types: Vec::new(),
             cast_permanents: Vec::new(),
             evoked: Vec::new(),
             entered_x: Vec::new(),
@@ -840,6 +844,9 @@ impl Game {
         }
         if !self.divisions.is_empty() {
             self.divisions.hash(&mut h);
+        }
+        if !self.mana_spent_types.is_empty() {
+            self.mana_spent_types.hash(&mut h);
         }
         if !self.mana_spent.is_empty() {
             self.mana_spent.hash(&mut h);
@@ -1292,6 +1299,19 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        // CR 400.7d: a permanent knows the mana spent on the spell it was.
+        if to == ZoneId::Battlefield && old.zone == ZoneId::Stack {
+            for x in &mut self.mana_spent {
+                if x.0 == id {
+                    x.0 = new;
+                }
+            }
+            for x in &mut self.mana_spent_types {
+                if x.0 == id {
+                    x.0 = new;
+                }
+            }
         }
         // CR 310.11a: chosen as it enters, the protector stays with it there.
         if !self.protectors.is_empty() {
@@ -2298,6 +2318,7 @@ impl Game {
         self.triggered_this_turn.clear();
         self.done_this_turn.clear();
         self.mana_spent.clear();
+        self.mana_spent_types.clear();
         self.kept_mana.clear();
         self.drew_in_draw_step = false;
         self.cast_this_turn.clear();

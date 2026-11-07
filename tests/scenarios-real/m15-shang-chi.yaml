@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Shang-Chi: two mana of one color, spendable only on creature abilities; creatures' abilities as though they had haste"
+cr: ["106.6", "302.6", "605.1a"]
+verifies: ["Shang-Chi, Master of Kung Fu"]
+players:
+  - battlefield: ["Shang-Chi, Master of Kung Fu", { card: Magus of the Candelabra, sick: true }, { card: Forest, tapped: true }, { card: Island, tapped: true }]
+    hand: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shang-Chi, Master of Kung Fu for mana"
+  - choose: "Add {U}{U}"
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Opt], options_include: ["Activate Magus of the Candelabra ability 1"] } }
+  - choose: "Activate Magus of the Candelabra ability 1"
+  - choose: Choose 2
+  - choose: "Target Forest (P1)"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with 2 from pool"
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: false }
+  pool: { P1: "" }

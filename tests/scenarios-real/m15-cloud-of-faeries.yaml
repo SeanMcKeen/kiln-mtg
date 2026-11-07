@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cloud of Faeries: untap up to two lands as it enters"
+cr: ["603.2", "701.26b"]
+verifies: [Cloud of Faeries]
+players:
+  - battlefield: [Island, Island, Forest]
+    hand: [Cloud of Faeries]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cloud of Faeries
+  - choose: Pay with Island, Island
+  - pass_all
+  - pass_all
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+expect:
+  tapped: { "Island#1": false, "Island#2": false }

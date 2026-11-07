@@ -1,0 +1,7 @@
+card: Magus of the Candelabra
+faces:
+  - abilities:
+      - activated:
+          cost: [{ mana: "{X}" }, tap]
+          targets: [{ what: { object: { types: [land] } }, count_x: true }]
+          effect: { untap: { one: { target: 0 } } }

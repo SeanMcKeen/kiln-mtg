@@ -1,0 +1,8 @@
+card: Oboro Breezecaller
+faces:
+  - abilities:
+      - keyword: flying
+      - activated:
+          cost: [{ mana: "{2}" }, { return_to_hand: { what: { types: [land], controller: you }, count: 1 } }]
+          targets: [{ what: { object: { types: [land] } } }]
+          effect: { untap: { one: { target: 0 } } }

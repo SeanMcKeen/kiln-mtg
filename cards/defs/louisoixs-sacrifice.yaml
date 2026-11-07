@@ -1,0 +1,10 @@
+card: "Louisoix's Sacrifice"
+faces:
+  - abilities:
+      - spell:
+          # "sacrifice a legendary creature or pay {2}" (CR 601.2b).
+          additional_cost_options:
+            - [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature], supertypes: [legendary] }, count: 1 } } }]
+            - [{ mana: "{2}" }]
+          targets: [{ what: { spell_or_ability: { not_types: [creature] } } }]
+          effect: { counter: { one: { target: 0 } } }

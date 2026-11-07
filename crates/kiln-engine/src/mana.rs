@@ -762,14 +762,14 @@ impl Game {
             let pool = &mut self.player_mut(p).pool;
             debug_assert!(pool.get(t) >= n, "plan spends more {t} than the pool holds");
             pool.0[t.index()] = pool.get(t).saturating_sub(n);
-            self.note_mana_spent(spell, n);
+            self.note_mana_spent(spell, t, n);
             self.consume_restricted(p, t, n, spell);
         }
     }
 
     /// CR 601.2h: counts mana spent on `spell` (a spell being cast), when the
     /// pool needs it.
-    pub(crate) fn note_mana_spent(&mut self, spell: Option<ObjectId>, n: u32) {
+    pub(crate) fn note_mana_spent(&mut self, spell: Option<ObjectId>, t: ManaType, n: u32) {
         let Some(s) = spell else { return };
         if n == 0 || !self.pool.tracks_mana_spent() || !self.spell_being_cast(s) {
             return;
@@ -778,35 +778,51 @@ impl Game {
             Some((_, k)) => *k += n,
             None => self.mana_spent.push((s, n)),
         }
+        match self.mana_spent_types.iter_mut().find(|(o, _)| *o == s) {
+            Some((_, v)) => v[t.index()] += n,
+            None => {
+                let mut v = [0; 6];
+                v[t.index()] = n;
+                self.mana_spent_types.push((s, v));
+            }
+        }
     }
 
     // ---- restricted mana (CR 106.6) ---------------------------------------
 
-    /// The spending restriction of mana made by `ability`, if any.
-    fn restriction_of(&self, ability: AbilityRef) -> Option<kiln_cards::ir::ObjectFilter> {
+    /// The spending restriction of mana made by `ability`, if any, and
+    /// whether it names ability sources rather than spells.
+    fn restriction_of(&self, ability: AbilityRef) -> Option<(kiln_cards::ir::ObjectFilter, bool)> {
         let mut found = None;
         if let Some(e) = crate::effects::root(&self.pool, ability) {
             e.walk(&mut |x| {
                 if let kiln_cards::ir::Effect::AddMana {
                     spend_only_on: Some(f),
+                    for_abilities,
                     ..
                 } = x
                 {
-                    found = Some(f.clone());
+                    found = Some((f.clone(), *for_abilities));
                 }
             });
         }
         found
     }
 
-    /// Whether restricted mana `r` may pay for `spell` (a spell being cast).
+    /// Whether restricted mana `r` may pay for `spell`: a spell being cast,
+    /// or a permanent whose ability is being activated (CR 106.6).
     fn restriction_allows(
         &self,
         r: &crate::state::RestrictedMana,
         spell: Option<ObjectId>,
     ) -> bool {
         match (spell, self.restriction_of(r.ability)) {
-            (Some(s), Some(f)) => self.matches_filter(s, &f, r.player, r.source),
+            (Some(s), Some((f, for_abilities))) => {
+                let ability = self
+                    .obj(s)
+                    .is_some_and(|o| o.zone == crate::state::ZoneId::Battlefield);
+                ability == for_abilities && self.matches_filter(s, &f, r.player, r.source)
+            }
             _ => false,
         }
     }
@@ -851,7 +867,7 @@ impl Game {
                     i += 1;
                 }
                 if rider
-                    && let Some(s) = spell
+                    && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
                     && !self.uncounterable.contains(&s)
                 {
                     self.uncounterable.push(s);

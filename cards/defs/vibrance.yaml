@@ -1,0 +1,28 @@
+card: Vibrance
+faces:
+  - abilities:
+      # The card's casting: evoke is an alternative cost (CR 702.74a, 118.9).
+      - spell:
+          effect: { seq: [] }
+          alternative_costs:
+            - cost: [{ mana: "{R/G}{R/G}" }]
+              evoke: true
+      # "if {R}{R} was spent to cast it" (CR 400.7d, 603.4).
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: { at_least: [{ mana_spent_of: { what: this, mana: "{R}" } }, 2] }
+          targets: [{ what: any }]
+          effect: { deal_damage: { to: { target: 0 }, amount: 3 } }
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: { at_least: [{ mana_spent_of: { what: this, mana: "{G}" } }, 2] }
+          effect:
+            seq:
+              - search: { who: you, filter: { types: [land] }, count: 1, to: hand, reveal: true }
+              - shuffle: you
+              - gain_life: { who: you, amount: 2 }
+      # "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: evoked
+          effect: { sacrifice: { who: you, what: { one: this } } }

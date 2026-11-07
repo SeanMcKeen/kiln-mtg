@@ -925,6 +925,11 @@ pub enum Effect {
         /// "Spend this mana only to cast [spells]" (CR 106.6).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         spend_only_on: Option<ObjectFilter>,
+        /// `spend_only_on` names the sources of activated abilities this mana
+        /// may pay for, not spells ("Spend this mana only to activate
+        /// abilities of creature sources", Shang-Chi; CR 106.6).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        for_abilities: bool,
         /// "... and that spell can't be countered" (Delighted Halfling).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         uncounterable: bool,
@@ -1908,6 +1913,12 @@ pub enum QuantityExpr {
     /// The total mana spent to cast a spell (CR 601.2h; Vexing Bauble: "if
     /// no mana was spent to cast it").
     ManaSpentToCast(ObjectRef),
+    /// How much mana of one type was spent to cast it ("if {R}{R} was spent
+    /// to cast it", Vibrance; CR 601.2h, 400.7d): `mana` is one symbol.
+    ManaSpentOf {
+        what: ObjectRef,
+        mana: String,
+    },
 }
 
 /// Conditions (intervening ifs, "if you control …").

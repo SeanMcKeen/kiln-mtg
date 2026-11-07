@@ -3188,6 +3188,25 @@ impl Game {
                 QuantityExpr::LifeOf(p) => {
                     self.player_ref(ctx, p).map_or(0, |p| self.player(p).life)
                 }
+                QuantityExpr::ManaSpentOf { what, mana } => {
+                    let unit = crate::card::mana_output(&ManaSpec::Fixed(mana.clone()))
+                        .ok()
+                        .and_then(|alts| alts.into_iter().next())
+                        .and_then(|u| u.first().copied());
+                    let spent = self
+                        .object_refs(ctx, what)
+                        .first()
+                        .and_then(|o| self.mana_spent_types.iter().find(|(s, _)| s == o))
+                        .map(|(_, v)| *v)
+                        .unwrap_or_default();
+                    unit.map_or(0, |u| {
+                        crate::card::ManaType::ALL
+                            .iter()
+                            .filter(|t| t.bit() == u)
+                            .map(|t| i64::from(spent[t.index()]))
+                            .sum()
+                    })
+                }
                 QuantityExpr::ManaSpentToCast(r) => self
                     .object_refs(ctx, r)
                     .first()

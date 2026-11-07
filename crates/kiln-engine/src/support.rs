@@ -841,6 +841,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::LifeOf(_)
             | QuantityExpr::Opponents
             | QuantityExpr::NumberRemembered(_)
+            | QuantityExpr::ManaSpentOf { .. }
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),
         },
