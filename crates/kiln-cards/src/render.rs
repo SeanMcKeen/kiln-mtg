@@ -24,6 +24,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         // CR 700.4.
         ("is put into a graveyard from the battlefield", "dies"),
         ("as long as it's your turn", "during your turn"),
+        ("shuffle your library", "shuffle"),
         (
             "the beginning of the end step",
             "the beginning of each end step",
@@ -43,7 +44,8 @@ pub fn canonical(text: &str) -> Vec<String> {
         .collect();
     cleaned
         .split_whitespace()
-        .filter(|w| !matches!(*w, "and" | "then" | "you"))
+        // "all creatures get …" and "creatures get …" read alike.
+        .filter(|w| !matches!(*w, "and" | "then" | "you" | "all"))
         .map(|w| match w {
             "a" | "an" | "one" => "1".to_owned(),
             "two" => "2".to_owned(),
@@ -52,12 +54,17 @@ pub fn canonical(text: &str) -> Vec<String> {
             "five" => "5".to_owned(),
             "six" => "6".to_owned(),
             "seven" => "7".to_owned(),
+            "eight" => "8".to_owned(),
+            "nine" => "9".to_owned(),
+            "ten" => "10".to_owned(),
             "whenever" => "when".to_owned(),
             // "Enchanted/equipped creature gets/has": one meaning (attached).
             "equipped" => "enchanted".to_owned(),
             "gets" => "get".to_owned(),
             "has" => "have".to_owned(),
             "gains" => "gain".to_owned(),
+            // "-2/-0" is "-2/+0".
+            w if w.contains("-0") => w.replace("/-0", "/+0").replace("-0/", "+0/"),
             // "it" for the source itself; a target renders as "target …".
             "it" => "~".to_owned(),
             other => other.to_owned(),
@@ -260,8 +267,13 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Untap => "{q}".into(),
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This)) => "sacrifice ~".into(),
-            CostPart::Sacrifice(ObjectSet::ChosenFrom { filter, .. }) => {
-                format!("sacrifice a {}", filter_phrase(filter, false))
+            CostPart::Sacrifice(ObjectSet::ChosenFrom {
+                filter,
+                count: Quantity::Fixed(1),
+                ..
+            }) => format!("sacrifice a {}", filter_phrase(filter, false)),
+            CostPart::Sacrifice(ObjectSet::ChosenFrom { filter, count, .. }) => {
+                format!("sacrifice {} {}", qty(count), filter_phrase(filter, true))
             }
             CostPart::Discard(DiscardSpec::Hand) => "discard your hand".into(),
             CostPart::Discard(DiscardSpec::Chosen { count, .. }) => {
@@ -300,7 +312,7 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     let mut words: Vec<String> = Vec::new();
     if f.other {
-        words.push("another".into());
+        words.push(if plural { "other" } else { "another" }.into());
     }
     for s in &f.supertypes {
         words.push(s.clone());
@@ -323,6 +335,7 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     };
     let noun = match f.types.as_slice() {
         [] => s("permanent"),
+        t if t == crate::parse::PERMANENT_TYPES => s("permanent"),
         [one] => s(one),
         [a, b] => format!("{} or {}", s(a), s(b)),
         many => {
@@ -337,6 +350,7 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     words.push(noun);
     match f.controller {
         PlayerRel::You => words.push("you control".into()),
+        PlayerRel::Opponent if plural => words.push("your opponents control".into()),
         PlayerRel::Opponent => words.push("an opponent controls".into()),
         PlayerRel::Any => {}
     }
@@ -344,6 +358,37 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         words.push("of the chosen type".into());
     }
     words.join(" ")
+}
+
+/// The words before "spell": "noncreature", "black permanent", "".
+fn spell_adjectives(f: &ObjectFilter) -> String {
+    let a = filter_phrase(f, false);
+    if f.types.is_empty() {
+        a.strip_suffix("permanent").unwrap_or(&a).trim().to_owned()
+    } else {
+        a
+    }
+}
+
+/// "green card", "artifact card", "card of the chosen type": a card noun phrase.
+fn card_phrase(f: &ObjectFilter) -> String {
+    let a = filter_phrase(f, false);
+    if f.types.is_empty() {
+        match a.strip_suffix("permanent") {
+            Some(rest) => format!("{rest}card"),
+            None => a.replacen("permanent", "card", 1),
+        }
+    } else {
+        format!("{a} card")
+    }
+}
+
+/// "each other creature you control".
+fn each_phrase(f: &ObjectFilter) -> String {
+    let mut g = f.clone();
+    let other = if g.other { "other " } else { "" };
+    g.other = false;
+    format!("each {other}{}", filter_phrase(&g, false))
 }
 
 fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
@@ -357,17 +402,15 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             let mut g = f.clone();
             g.zone = None;
             g.owner = PlayerRel::Any;
-            let noun = if g.types.is_empty() {
-                "card".to_owned()
-            } else {
-                format!("{} card", filter_phrase(&g, false))
-            };
+            let another = if g.other { "another " } else { "" };
+            g.other = false;
+            let noun = card_phrase(&g);
             let whose = if f.owner == PlayerRel::You {
                 "your"
             } else {
                 "a"
             };
-            format!("target {noun} from {whose} graveyard")
+            format!("{another}target {noun} from {whose} graveyard")
         }
         TargetKind::Player(PlayerRel::Opponent) => "target opponent".to_owned(),
         TargetKind::Player(_) => "target player".to_owned(),
@@ -381,12 +424,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         TargetKind::SpellOrAbility(_) => "target spell or ability".to_owned(),
         TargetKind::SpellOrPermanent(f) => format!("target spell or {}", filter_phrase(f, false)),
         TargetKind::Spell(f) => {
-            let adj = filter_phrase(f, false);
-            let adj = adj
-                .strip_suffix("permanent")
-                .unwrap_or(&adj)
-                .trim()
-                .to_owned();
+            let adj = spell_adjectives(f);
             if adj.is_empty() {
                 "target spell".into()
             } else {
@@ -450,11 +488,25 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
-        Effect::Seq(v) => v
-            .iter()
-            .map(|x| effect(x, t))
-            .collect::<Vec<_>>()
-            .join(". "),
+        // A target already named is "it" afterwards ("… untap it").
+        Effect::Seq(v) => {
+            let mut seen: Vec<u8> = Vec::new();
+            let mut parts = Vec::new();
+            for x in v {
+                let mut s = effect(x, t);
+                let refs = target_refs(x);
+                for i in refs.iter().filter(|i| seen.contains(i)) {
+                    s = replace_phrase(&s, &target_phrase(t, *i), "it");
+                }
+                for i in refs {
+                    if !seen.contains(&i) {
+                        seen.push(i);
+                    }
+                }
+                parts.push(s);
+            }
+            parts.join(". ")
+        }
         Effect::May(x) => format!("you may {}", effect(x, t)),
         Effect::DealDamage { to, amount } => {
             let to = match to {
@@ -503,6 +555,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             format!("return {} to your hand", objects(what, t))
         }
         Effect::Move {
+            what: what @ ObjectSet::All(_),
+            to: Destination::Hand,
+            ..
+        } => format!("return {} to their owners' hands", objects(what, t)),
+        Effect::Move {
             what,
             to: Destination::Hand,
             ..
@@ -524,7 +581,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             qty(amount),
             counter_word(counter),
             plural_word("counter", amount),
-            objects(what, t)
+            match what {
+                // "on each creature you control".
+                ObjectSet::All(f) => each_phrase(f),
+                other => objects(other, t),
+            }
         ),
         Effect::GainKeyword { what, keyword: k } => {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
@@ -575,11 +636,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Search {
             filter, to, reveal, ..
         } => {
-            let what = if filter.types.is_empty() && filter.supertypes.is_empty() {
-                "card".to_owned()
-            } else {
-                format!("{} card", filter_phrase(filter, false))
-            };
+            let what = card_phrase(filter);
             let dest = match to {
                 Destination::Battlefield => "put it onto the battlefield",
                 Destination::BattlefieldTapped => "put it onto the battlefield tapped",
@@ -614,6 +671,47 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         },
         other => format!("<{other:?}>"),
     }
+}
+
+/// The target slots an effect refers to.
+fn target_refs(e: &Effect) -> Vec<u8> {
+    let json = serde_json::to_string(e).unwrap_or_default();
+    let mut out = Vec::new();
+    let mut rest = json.as_str();
+    while let Some(pos) = rest.find("\"target\":") {
+        rest = &rest[pos + 9..];
+        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+        if let Ok(n) = rest[..digits].parse::<u8>()
+            && !out.contains(&n)
+        {
+            out.push(n);
+        }
+    }
+    out
+}
+
+/// Replaces whole-phrase occurrences of `p`: not inside a longer phrase
+/// ("another target creature", "target creature card", "target creature you
+/// control").
+fn replace_phrase(s: &str, p: &str, with: &str) -> String {
+    const LONGER: [&str; 7] = ["card", "cards", "spell", "you", "an", "your", "from"];
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(pos) = rest.find(p) {
+        let before = &rest[..pos];
+        let after = &rest[pos + p.len()..];
+        let prev_word = before.split_whitespace().next_back().unwrap_or("");
+        let next_word = after.split_whitespace().next().unwrap_or("");
+        let whole = before.chars().next_back().is_none_or(|c| c == ' ')
+            && !matches!(prev_word, "another" | "one" | "other")
+            && after.chars().next().is_none_or(|c| c == ' ' || c == '.')
+            && !LONGER.contains(&next_word);
+        out.push_str(before);
+        out.push_str(if whole { with } else { p });
+        rest = after;
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The subject of "gets"/"gains": every object of a set is named without "all".
@@ -673,19 +771,16 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }
+        Trigger::Enters(f) if f.other => format!("whenever {} enters", filter_phrase(f, false)),
         Trigger::Enters(f) => format!("whenever a {} enters", filter_phrase(f, false)),
         Trigger::GainsLife { by } => {
             let s = rel_subject(*by);
             format!("whenever {s} {} life", verb(s, "gain"))
         }
+        Trigger::Dies(f) if f.other => format!("whenever {} dies", filter_phrase(f, false)),
         Trigger::Dies(f) => format!("whenever a {} dies", filter_phrase(f, false)),
         Trigger::Cast { by, spell, .. } => {
-            let adj = filter_phrase(spell, false);
-            let adj = adj
-                .strip_suffix("permanent")
-                .unwrap_or(&adj)
-                .trim()
-                .to_owned();
+            let adj = spell_adjectives(spell);
             let s = rel_subject(*by);
             let v = if s == "you" { "cast" } else { "casts" };
             if adj.is_empty() {
@@ -780,8 +875,7 @@ fn static_effect(s: &StaticEffect) -> String {
             let adj = if g.types.len() == 2 && g.color.is_none() && g.not_types.is_empty() {
                 format!("{} and {}", g.types[0], g.types[1])
             } else {
-                let a = filter_phrase(&g, false);
-                a.strip_suffix("permanent").unwrap_or(&a).trim().to_owned()
+                spell_adjectives(&g)
             };
             format!("{adj} spells you cast cost {{{amount}}} less to cast")
         }

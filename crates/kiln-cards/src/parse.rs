@@ -538,6 +538,15 @@ const TYPES: [&str; 8] = [
     "planeswalker",
     "sorcery",
 ];
+/// The permanent types (CR 110.4a), in [`TYPES`] order.
+pub const PERMANENT_TYPES: [&str; 6] = [
+    "artifact",
+    "battle",
+    "creature",
+    "enchantment",
+    "land",
+    "planeswalker",
+];
 const COLORS: [(&str, &str); 5] = [
     ("white", "W"),
     ("blue", "U"),
@@ -589,6 +598,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     }
     let mut plural = false;
     let mut types = Vec::new();
+    // "permanent"/"card" nouns read ("nonland permanent"), and whether the
+    // last was "permanent" ("permanent card": a card of a permanent type).
+    let mut saw_noun = false;
+    let mut saw_permanent = false;
     loop {
         let found = TYPES.iter().find_map(|t| {
             if c.word(&format!("{t}s")) {
@@ -602,9 +615,18 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         if let Some((t, p)) = found {
             types.push(t.to_owned());
             plural |= p;
-        } else if c.word("permanents") || c.word("cards") {
+        } else if c.word("permanents") {
             plural = true;
-        } else if c.word("permanent") || c.word("card") {
+            saw_noun = true;
+            saw_permanent = true;
+        } else if c.word("cards") {
+            plural = true;
+            saw_noun = true;
+        } else if c.word("permanent") {
+            saw_noun = true;
+            saw_permanent = true;
+        } else if c.word("card") {
+            saw_noun = true;
         } else {
             break;
         }
@@ -622,6 +644,7 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     }
     if types.is_empty()
         && !plural
+        && !saw_noun
         && !save.s.starts_with("permanent")
         && !save.s.starts_with("card")
     {
@@ -633,6 +656,11 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
                 return None;
             }
         }
+    }
+    // "permanent card": a card of a permanent type (CR 110.4a).
+    if saw_permanent && types.is_empty() && (c.s.starts_with(" card") || c.s.starts_with(" spell"))
+    {
+        types = PERMANENT_TYPES.iter().map(|t| (*t).to_owned()).collect();
     }
     f.types = types;
     // A trailing "card" after types ("creature card").
@@ -796,14 +824,18 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
         } else if c.lit("sacrifice ~") {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
         } else if c.lit("sacrifice ") {
-            c.number()?;
+            let n = c.number()?;
             c.lit(" ");
-            let (f, _) = filter(&mut c)?;
+            let (f, plural) = filter(&mut c)?;
+            // "a creature" / "three creatures".
+            if plural != (n != 1) {
+                return None;
+            }
             CostPart::Sacrifice(ObjectSet::ChosenFrom {
                 who: PlayerRef::You,
                 zone: ZoneName::Battlefield,
                 filter: f,
-                count: Quantity::Fixed(1),
+                count: Quantity::Fixed(n),
             })
         } else if c.lit("pay ") {
             let n = c.number()?;
@@ -1527,9 +1559,13 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         }
     } else {
         // "a/an/another <filter> enters [under your control]" / "… dies"
-        c.number().or_else(|| c.lit("another ").then_some(1))?;
-        c.lit(" ");
+        let another = c.lit("another ");
+        if !another {
+            c.number()?;
+            c.lit(" ");
+        }
         let (mut f, _) = filter(&mut c)?;
+        f.other |= another;
         if c.lit(" enters") {
             if c.lit(" under your control") {
                 f.controller = PlayerRel::You;
@@ -1966,6 +2002,45 @@ Cycling {2}",
             "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.",
             "X",
             false,
+        );
+    }
+
+    #[test]
+    fn lint_caught_misparses_are_fixed() {
+        // "another" in a trigger is kept (it doesn't trigger on itself).
+        let p = checked(
+            "Whenever another creature enters, you gain 1 life.",
+            "X",
+            false,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Triggered(t)
+            if matches!(&t.trigger, Trigger::Enters(f) if f.other)));
+        // "sacrifice three creatures" sacrifices three.
+        let p = checked("{2}, Sacrifice three creatures: Draw a card.", "X", false);
+        assert!(matches!(&p.abilities[0], Ability::Activated(a)
+            if matches!(a.cost.last(), Some(CostPart::Sacrifice(ObjectSet::ChosenFrom { count: Quantity::Fixed(3), .. })))));
+        assert!(
+            !parse_face_checked("{2}, Sacrifice three creature: Draw a card.", "X", false)
+                .complete()
+        );
+        // "permanent card" excludes instants and sorceries.
+        let p = checked(
+            "Return target permanent card from your graveyard to your hand.",
+            "X",
+            true,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Spell(s)
+            if matches!(&s.targets[0].what, TargetKind::Object(f) if f.types.len() == 6)));
+        // A target named again is "it".
+        checked(
+            "Target creature gets +2/+2 until end of turn. Untap it.",
+            "X",
+            true,
+        );
+        checked(
+            "Target creature gets +1/+1 until end of turn. Another target creature gets -1/-1 until end of turn.",
+            "X",
+            true,
         );
     }
 

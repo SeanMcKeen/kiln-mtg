@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Soul Warden: whenever another creature enters, gain 1 life (not for itself)"
+cr: ["603.2", "603.6a", "109.5"]
+verifies: [Soul Warden]
+players:
+  - battlefield: [Plains, Forest, Forest]
+    hand: [Soul Warden, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Soul Warden
+  - choose: Pay with Plains
+  - pass_all
+  - check: { life: { P1: 20 } }
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }
