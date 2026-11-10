@@ -1,0 +1,28 @@
+card: "Artist's Talent"
+faces:
+  - abilities:
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect:
+            if_does:
+              who: you
+              action: { discard: { who: you, what: { chosen: { count: 1 } } } }
+              then: { draw: { who: you, amount: 1 } }
+      # Class level bars (CR 716.2a): "Activate only if this Class is level
+      # N-1 and only as a sorcery."
+      - activated:
+          cost: [{ mana: "{2}{R}" }]
+          timing: sorcery
+          condition: { not: { class_level_at_least: 2 } }
+          effect: { set_class_level: 2 }
+      - static:
+          condition: { class_level_at_least: 2 }
+          effect: { cost_reduction: { spells: { not_types: [creature], controller: you }, amount: 1 } }
+      - activated:
+          cost: [{ mana: "{2}{R}" }]
+          timing: sorcery
+          condition: { all: [{ class_level_at_least: 2 }, { not: { class_level_at_least: 3 } }] }
+          effect: { set_class_level: 3 }
+      - static:
+          condition: { class_level_at_least: 3 }
+          effect: { rule: { noncombat_damage_to_opponents_plus: 2 } }

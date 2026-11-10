@@ -653,6 +653,10 @@ pub enum RuleMod {
     },
     /// "You may look at the top card of your library any time" (Glarb).
     LookAtTop,
+    /// "If a source you control would deal noncombat damage to an opponent or
+    /// a permanent an opponent controls, it deals that much damage plus N
+    /// instead" (Artist's Talent; CR 614.1a).
+    NoncombatDamageToOpponentsPlus(u32),
     /// "For each non-Human creature you control, you may have that creature
     /// assign its combat damage as though it weren't blocked" (Zilortha;
     /// CR 510.1c).
@@ -744,6 +748,12 @@ pub enum PlayerRuleKind {
     SpellsCantBeCountered,
     /// "You have hexproof from [colors]" (CR 702.11d).
     HexproofFrom(kiln_types::Colors),
+    /// "Spells you control can't be countered by [colors] spells" (Autumn's
+    /// Veil; CR 101.2).
+    SpellsCantBeCounteredBy(kiln_types::Colors),
+    /// "Creatures you control can't be the targets of [colors] spells"
+    /// (Autumn's Veil; CR 115.4).
+    CreaturesUntargetableBySpells(kiln_types::Colors),
     /// "[player] can't cast spells" (Silence, Orim's Chant).
     CantCastSpells,
     /// "[player] can't activate planeswalkers' loyalty abilities" (Revel in
@@ -1237,6 +1247,8 @@ pub enum Effect {
     ReturnAttached,
     /// "Unattach this" (CR 701.3d; reconfigure).
     Unattach,
+    /// "This Class's level becomes N" (CR 716.2a).
+    SetClassLevel(u32),
     /// "Cast it transformed without paying its mana cost" (CR 712.11a,
     /// 310.11b): its back face goes on the stack. Usually inside a `May`.
     CastTransformed(ObjectSet),
@@ -1951,6 +1963,9 @@ pub enum Condition {
     UnusedThisTurn,
     /// "As long as this is attached to a creature" (The Reality Chip).
     ThisAttached,
+    /// "As long as this Class is level N or greater" (CR 716.2a; a
+    /// permanent without a level is level 1, CR 716.2d).
+    ClassLevelAtLeast(u32),
     /// "if this permanent is attached to a creature you control" (Springheart
     /// Nantuko): what it's attached to matches.
     AttachedToMatches(ObjectFilter),
@@ -2051,6 +2066,9 @@ pub enum CostPart {
     ExileFromHandForX(ObjectFilter),
     /// Pay energy: "{E}{E}" (CR 107.14, 122.1).
     PayEnergy(Quantity),
+    /// "have each other player gain N life" (Reverent Silence's
+    /// alternative cost, CR 118.9): always payable.
+    OthersGainLife(Quantity),
     /// Exile N other cards from your graveyard (escape).
     ExileFromGraveyard {
         count: u32,

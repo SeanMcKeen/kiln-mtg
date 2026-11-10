@@ -517,7 +517,10 @@ fn effect(e: &Effect) -> Check {
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::PlayerRule { who, .. } => player(who),
-        Effect::ReturnAttached | Effect::Unattach | Effect::MarkDoneThisTurn => Ok(()),
+        Effect::ReturnAttached
+        | Effect::Unattach
+        | Effect::MarkDoneThisTurn
+        | Effect::SetClassLevel(_) => Ok(()),
         Effect::FlipCoin { won, lost } => {
             effect(won)?;
             effect(lost)
@@ -892,6 +895,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::NotDoneThisTurn
         | Condition::TriggeringFirstTappedThisTurn
         | Condition::AttachedToMatches(_)
+        | Condition::ClassLevelAtLeast(_)
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

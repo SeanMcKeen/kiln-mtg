@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Autumn's Veil: your spells can't be countered by blue or black spells this turn"
+cr: ["101.2", "701.6a"]
+verifies: ["Autumn's Veil"]
+players:
+  - battlefield: [Forest, Mountain]
+    hand: ["Autumn's Veil", Lightning Bolt]
+  - battlefield: [Island, Island, Island]
+    hand: [Flare of Denial]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Autumn's Veil"
+  - choose: Pay with Forest
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Flare of Denial }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: "Pay with Island, Island, Island" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P2.graveyard: [Flare of Denial], P1.graveyard: ["Autumn's Veil", Lightning Bolt] }

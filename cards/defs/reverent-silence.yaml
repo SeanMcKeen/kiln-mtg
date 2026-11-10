@@ -1,0 +1,8 @@
+card: Reverent Silence
+faces:
+  - abilities:
+      - spell:
+          effect: { destroy: { all: { types: [enchantment] } } }
+          alternative_costs:
+            - condition: { at_least: [{ count: { subtypes: [Forest], controller: you } }, 1] }
+              cost: [{ others_gain_life: 6 }]

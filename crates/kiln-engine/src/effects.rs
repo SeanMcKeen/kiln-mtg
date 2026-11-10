@@ -2412,6 +2412,14 @@ impl Game {
                     self.bump_layers();
                 }
             }
+            Effect::SetClassLevel(n) => {
+                let id = t.ctx.source;
+                if self.on_battlefield_now(id) {
+                    self.class_levels.retain(|x| x.0 != id);
+                    self.class_levels.push((id, *n));
+                    self.bump_layers();
+                }
+            }
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {
@@ -3337,6 +3345,13 @@ impl Game {
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
             Condition::ThisAttached => self.attached_to(ctx.source).is_some(),
+            Condition::ClassLevelAtLeast(n) => {
+                self.class_levels
+                    .iter()
+                    .find(|x| x.0 == ctx.source)
+                    .map_or(1, |x| x.1)
+                    >= *n
+            }
             Condition::AttachedToMatches(f) => matches!(
                 self.attached_to(ctx.source),
                 Some(Target::Object(h)) if self.matches_filter(h, f, ctx.controller, Some(ctx.source))
@@ -4006,6 +4021,28 @@ impl Game {
         self.counter_to(ctx, id, false);
     }
 
+    /// Autumn's Veil: `p`'s spells can't be countered by spells of the
+    /// rule's colors (the countering source is a spell on the stack).
+    fn veiled_from_counter(&self, ctx: &EffectCtx, p: PlayerId) -> bool {
+        if self.player_rules_eot.is_empty()
+            || !self
+                .stack
+                .iter()
+                .any(|s| s.object == ctx.source && s.is_spell())
+        {
+            return false;
+        }
+        let colors = self
+            .obj(ctx.source)
+            .map(|o| self.def(o.def).colors)
+            .unwrap_or_default();
+        self.player_rules_eot.iter().any(|(q, r)| {
+            *q == p
+                && matches!(r, kiln_cards::ir::PlayerRuleKind::SpellsCantBeCounteredBy(cs)
+                    if Color::ALL.iter().any(|c| cs.contains(*c) && colors.contains(*c)))
+        })
+    }
+
     /// Counters spell `id`, into exile if `exile` (Force of Negation).
     fn counter_to(&mut self, ctx: &mut EffectCtx, id: ObjectId, exile: bool) -> Option<ObjectId> {
         let o = self.obj(id).copied()?;
@@ -4018,6 +4055,7 @@ impl Game {
                 o.controller,
                 kiln_cards::ir::PlayerRuleKind::SpellsCantBeCountered,
             )
+            || self.veiled_from_counter(ctx, o.controller)
         {
             return None;
         }
@@ -5391,6 +5429,7 @@ impl Game {
             CostPart::PayEnergy(q) => {
                 i64::from(self.energy_of(who)) >= self.quantity(ctx, q).max(0)
             }
+            CostPart::OthersGainLife(_) => true,
             CostPart::TapUntapped { what, count } => {
                 self.untapped_for_cost(ctx, who, what, except).len() >= *count as usize
             }
@@ -5650,6 +5689,15 @@ impl Game {
             CostPart::PayEnergy(q) => {
                 let n = self.quantity(&t.ctx, &q).max(0);
                 self.add_energy(who, -n);
+                Flow::Continue
+            }
+            CostPart::OthersGainLife(q) => {
+                let n = u32::try_from(self.quantity(&t.ctx, &q).max(0)).unwrap_or(0);
+                for p in self.turn_order_from(who).to_vec() {
+                    if p != who && self.in_game(p) {
+                        self.gain_life(p, n);
+                    }
+                }
                 Flow::Continue
             }
             CostPart::Exile { what, remember } => {

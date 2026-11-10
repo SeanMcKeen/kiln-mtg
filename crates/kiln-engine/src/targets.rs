@@ -460,6 +460,21 @@ impl Game {
         {
             return false;
         }
+        // Autumn's Veil: its controller's creatures can't be the targets of
+        // spells of those colors, whoever controls them.
+        if let Some(s) = src
+            && (s.is(CardType::Instant) || s.is(CardType::Sorcery) || s.enchant.is_some())
+            && !self.player_rules_eot.is_empty()
+            && self.is_creature(id)
+            && let Some(controller) = self.obj(id).map(|o| o.controller)
+            && self.player_rules_eot.iter().any(|(q, r)| {
+                *q == controller
+                    && matches!(r, kiln_cards::ir::PlayerRuleKind::CreaturesUntargetableBySpells(cs)
+                        if Color::ALL.iter().any(|c| cs.contains(*c) && s.colors.contains(*c)))
+            })
+        {
+            return false;
+        }
         !(kw.has(Keywords::HEXPROOF) && opponent)
     }
 

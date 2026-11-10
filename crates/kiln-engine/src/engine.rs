@@ -320,6 +320,8 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Class levels above 1 (CR 716.2b).
+    pub(crate) class_levels: Vec<(ObjectId, u32)>,
     /// How many times each permanent became tapped this turn, recorded only
     /// when a definition asks (`triggering_first_tapped_this_turn`).
     pub(crate) tapped_this_turn: Vec<(ObjectId, u32)>,
@@ -492,6 +494,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
@@ -909,6 +912,9 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.class_levels.is_empty() {
+            self.class_levels.hash(&mut h);
+        }
         if !self.tapped_this_turn.is_empty() {
             self.tapped_this_turn.hash(&mut h);
         }
@@ -1308,6 +1314,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.class_levels.is_empty() {
+            self.class_levels.retain(|x| x.0 != id);
         }
         // CR 400.7d: a permanent knows the mana spent on the spell it was.
         if to == ZoneId::Battlefield && old.zone == ZoneId::Stack {
@@ -3513,6 +3522,36 @@ impl Game {
     }
 
     /// Deals damage (CR 120.3). Lifelink and deathtouch come from the source's keywords.
+    /// Artist's Talent: extra noncombat damage a source's controller adds when
+    /// it would deal damage to an opponent or an opponent's permanent.
+    fn noncombat_damage_bonus(&self, source: ObjectId, target: Target) -> u32 {
+        if !self.pool.has_rule_statics() {
+            return 0;
+        }
+        let Some(you) = self.obj(source).map(|o| o.controller) else {
+            return 0;
+        };
+        let victim = match target {
+            Target::Player(p) => Some(p),
+            Target::Object(id) => self.obj(id).map(|o| o.controller),
+            Target::StackAbility { .. } => None,
+        };
+        if !victim.is_some_and(|q| q != you) {
+            return 0;
+        }
+        self.active_rule_statics()
+            .iter()
+            .filter_map(|(_, c, e)| match e {
+                ir::StaticEffect::Rule(ir::RuleMod::NoncombatDamageToOpponentsPlus(n))
+                    if *c == you =>
+                {
+                    Some(*n)
+                }
+                _ => None,
+            })
+            .sum()
+    }
+
     pub(crate) fn deal_damage(
         &mut self,
         source: ObjectId,
@@ -3523,6 +3562,11 @@ impl Game {
         if amount == 0 {
             return;
         }
+        let amount = if combat {
+            amount
+        } else {
+            amount + self.noncombat_damage_bonus(source, target)
+        };
         let kw = self.keywords(source);
         match target {
             Target::StackAbility { .. } => {}

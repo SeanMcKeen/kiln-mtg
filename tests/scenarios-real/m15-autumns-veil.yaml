@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Autumn's Veil: your creatures can't be targeted by blue or black spells this turn; red ones still can"
+cr: ["115.4", "601.2c"]
+verifies: ["Autumn's Veil"]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: ["Autumn's Veil"]
+  - battlefield: [Island, Mountain]
+    hand: [Tidal Bore, Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Autumn's Veil"
+  - choose: Pay with Forest
+  - pass_all
+  - pass: 1
+  # Tidal Bore's only possible target is the Bears.
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Tidal Bore], options_include: [Cast Lightning Bolt] } }
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_include: ["Target Grizzly Bears (P1)"] } }

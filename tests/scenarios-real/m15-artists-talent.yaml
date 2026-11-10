@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Artist's Talent: level 2 makes noncreature spells cost {1} less; level 3 adds 2 to noncombat damage to opponents"
+cr: ["716.2a", "716.2d", "601.2f", "614.1a"]
+verifies: ["Artist's Talent"]
+players:
+  - battlefield: ["Artist's Talent", Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Artist's Talent ability 4"] } }
+  - choose: "Activate Artist's Talent ability 2"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Artist's Talent ability 2"], options_include: ["Activate Artist's Talent ability 4"] } }
+  - choose: "Activate Artist's Talent ability 4"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

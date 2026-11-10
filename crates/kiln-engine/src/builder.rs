@@ -339,6 +339,7 @@ impl GameBuilder {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
