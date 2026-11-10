@@ -3216,6 +3216,17 @@ impl Game {
                 QuantityExpr::LifeOf(p) => {
                     self.player_ref(ctx, p).map_or(0, |p| self.player(p).life)
                 }
+                QuantityExpr::GreatestPower { filter, except } => {
+                    let skip = except.as_ref().and_then(|r| self.object_ref(ctx, r));
+                    self.battlefield
+                        .iter()
+                        .copied()
+                        .filter(|id| Some(*id) != skip && self.is_creature(*id))
+                        .filter(|id| self.matches_card(ctx, *id, filter))
+                        .map(|id| i64::from(self.power(id)))
+                        .max()
+                        .unwrap_or(0)
+                }
                 QuantityExpr::ColorsOf(r) => self.object_refs(ctx, r).first().map_or(0, |id| {
                     let colors = self
                         .chars(*id)

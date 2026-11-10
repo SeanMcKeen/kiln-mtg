@@ -1,0 +1,17 @@
+card: "Tyvar, Jubilant Brawler"
+faces:
+  - abilities:
+      - static: { effect: { rule: abilities_as_though_haste } }
+      - activated:
+          cost: [{ loyalty: 1 }]
+          targets: [{ what: { object: { types: [creature] } }, up_to: 1 }]
+          effect: { untap: { one: { target: 0 } } }
+      - activated:
+          cost: [{ loyalty: -2 }]
+          effect:
+            seq:
+              - mill: { who: you, count: 3 }
+              - may:
+                  move:
+                    what: { chosen_from: { who: you, zone: graveyard, filter: { types: [creature], max_mana_value: 2 }, count: 1 } }
+                    to: battlefield

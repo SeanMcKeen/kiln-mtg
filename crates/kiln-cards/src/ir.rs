@@ -1949,6 +1949,13 @@ pub enum QuantityExpr {
     /// The total mana spent to cast a spell (CR 601.2h; Vexing Bauble: "if
     /// no mana was spent to cast it").
     ManaSpentToCast(ObjectRef),
+    /// The greatest power among creatures matching, leaving one object out
+    /// ("greater than each other creature's power", Selvala; CR 208.1).
+    GreatestPower {
+        filter: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        except: Option<ObjectRef>,
+    },
     /// The number of colors of an object (CR 105.2; Crystal: "the number of
     /// colors that spell is").
     ColorsOf(ObjectRef),

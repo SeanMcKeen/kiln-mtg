@@ -848,6 +848,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::NumberRemembered(_)
             | QuantityExpr::ManaSpentOf { .. }
             | QuantityExpr::ColorsOf(_)
+            | QuantityExpr::GreatestPower { .. }
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),
         },

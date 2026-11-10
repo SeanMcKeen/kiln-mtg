@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Selvala, Heart of the Wilds: a creature entering with the greatest power lets its controller draw; {G}, {T}: X mana"
+cr: ["603.2", "208.1", "605.1a"]
+verifies: ["Selvala, Heart of the Wilds"]
+players:
+  - battlefield: ["Selvala, Heart of the Wilds", Island, Mountain, Forest, Forest, Forest, Forest]
+    hand: ["Kraum, Ludevic's Opus"]
+    library: [Island]
+  - library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kraum, Ludevic's Opus"
+  - choose: Pay with Island, Mountain, Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Activate Selvala, Heart of the Wilds for mana"
+  - choose: Pay with Forest
+  - check: { decision: { player: P1, options_include: ["Add {G}{G}{G}{G}"] } }
+  - choose: "Add {G}{G}{G}{G}"
+expect:
+  zones: { P1.hand: [Island] }
+  pool: { P1: "{G}{G}{G}{G}" }

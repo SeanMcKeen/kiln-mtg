@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Loki's Scepter: gain control of target creature until end of turn, untap it; it's a Villain with haste"
+cr: ["613.1b", "611.2a", "205.3m"]
+verifies: ["Loki's Scepter"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: ["Loki's Scepter"]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Loki's Scepter"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, "Loki's Scepter", Grizzly Bears] }

@@ -1,0 +1,18 @@
+card: "Selvala, Heart of the Wilds"
+faces:
+  - abilities:
+      # "its controller may draw a card if its power is greater than each
+      # other creature's power".
+      - triggered:
+          trigger: { enters: { types: [creature], other: true } }
+          effect:
+            if:
+              condition: { at_least: [{ power_of: triggering }, { plus: [{ greatest_power: { filter: {}, except: triggering } }, 1] }] }
+              then:
+                if_does:
+                  who: { controller_of: triggering }
+                  action: { draw: { who: { controller_of: triggering }, amount: 1 } }
+                  then: { seq: [] }
+      - activated:
+          cost: [{ mana: "{G}" }, tap]
+          effect: { add_mana: { mana: { any_color: { greatest_power: { filter: { controller: you } } } } } }

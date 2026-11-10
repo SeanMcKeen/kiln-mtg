@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ioreth of the Healing House: untap another target permanent, or two other target legendary creatures"
+cr: ["701.26b", "601.2c"]
+verifies: [Ioreth of the Healing House]
+players:
+  - battlefield: [Ioreth of the Healing House, { card: "Shang-Chi, Master of Kung Fu", tapped: true }, { card: "Yoshimaru, Ever Faithful", tapped: true }, { card: Sol Ring, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ioreth of the Healing House ability 2"
+  - choose: "Target Shang-Chi, Master of Kung Fu (P1)"
+  - check: { decision: { player: P1, options: ["Target Yoshimaru, Ever Faithful (P1)"] } }
+  - choose: "Target Yoshimaru, Ever Faithful (P1)"
+  - pass_all
+expect:
+  tapped: { "Shang-Chi, Master of Kung Fu": false, "Yoshimaru, Ever Faithful": false, Sol Ring: true, Ioreth of the Healing House: true }

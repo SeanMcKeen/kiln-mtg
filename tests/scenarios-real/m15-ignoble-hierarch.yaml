@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ignoble Hierarch: exalted; {T}: {B}, {R}, or {G}"
+cr: ["702.83a", "605.1a"]
+verifies: [Ignoble Hierarch]
+players:
+  - battlefield: [Ignoble Hierarch, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Ignoble Hierarch doesn't attack
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - choose: "Tap Ignoble Hierarch for mana"
+  - check: { decision: { player: P1, options: ["Add {B}", "Add {R}", "Add {G}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

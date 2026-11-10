@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Esika, God of the Tree: other legendary creatures you control have vigilance and tap for any color"
+cr: ["613.1f", "605.1a"]
+verifies: ["Esika, God of the Tree // The Prismatic Bridge"]
+players:
+  - battlefield: ["Esika, God of the Tree // The Prismatic Bridge", "Yoshimaru, Ever Faithful", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Yoshimaru, Ever Faithful for mana", "Tap Esika, God of the Tree for mana"], options_exclude: ["Tap Grizzly Bears for mana"] } }
+  - choose: "Tap Yoshimaru, Ever Faithful for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }
