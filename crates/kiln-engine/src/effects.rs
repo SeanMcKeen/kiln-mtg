@@ -271,6 +271,8 @@ pub(crate) enum AfterPick {
     Remember(String),
     /// Scry: picks go to the bottom immediately; the rest are then ordered on top (CR 701.22a).
     ScryBottom,
+    /// Surveil: picked cards go to the graveyard, the rest on top (CR 701.25a).
+    SurveilGraveyard,
     /// All picks are discarded together (CR 701.9a).
     Discard,
     /// All picks are sacrificed together (CR 701.21a).
@@ -832,6 +834,9 @@ impl Game {
                         }
                         AfterPick::ScryBottom => {
                             self.place(&mut t.ctx, id, Destination::BottomOfLibrary, p.who);
+                        }
+                        AfterPick::SurveilGraveyard => {
+                            self.place(&mut t.ctx, id, Destination::Graveyard, p.who);
                         }
                         _ => p.picked.push(id),
                     }
@@ -1785,6 +1790,31 @@ impl Game {
                     min: 0,
                     then: AfterPick::ScryBottom,
                 }));
+            }
+            Effect::Surveil { who, amount } => {
+                let Some(p) = self.player_ref(&t.ctx, who) else {
+                    return Flow::Continue;
+                };
+                let n = self.amount(&t.ctx, amount);
+                let looked = self.top_cards(p, n);
+                let len = u32::try_from(looked.len()).unwrap_or(0);
+                t.frames.push(Frame::Pick(Pick {
+                    who: p,
+                    purpose: CardPurpose::PutIntoGraveyard,
+                    candidates: looked,
+                    picked: Vec::new(),
+                    max: len,
+                    min: 0,
+                    then: AfterPick::SurveilGraveyard,
+                }));
+            }
+            Effect::Regenerate(what) => {
+                let ids = self.set_now(&t.ctx, what);
+                for id in ids {
+                    if self.on_battlefield_now(id) {
+                        self.regen_shields.push(id);
+                    }
+                }
             }
             Effect::LookAtTop {
                 who,
@@ -3973,6 +4003,7 @@ impl Game {
         };
         if o.zone != ZoneId::Battlefield
             || self.keywords(id).has(crate::card::Keywords::INDESTRUCTIBLE)
+            || self.try_regenerate(id)
         {
             return false;
         }
@@ -5060,8 +5091,8 @@ impl Game {
                     self.place_or_defer(t, id, dest, owner);
                 }
             }
-            AfterPick::ScryBottom => {
-                // The rest go on top in any order (CR 701.22a).
+            AfterPick::ScryBottom | AfterPick::SurveilGraveyard => {
+                // The rest go on top in any order (CR 701.22a, 701.25a).
                 let n = u32::try_from(candidates.len()).unwrap_or(0);
                 t.frames.push(Frame::Pick(Pick {
                     who,

@@ -338,7 +338,7 @@ impl Game {
         let performed = checks.any() || !legend_out.is_empty() || !to_command.is_empty();
         let SbaChecks {
             losers,
-            dying,
+            mut dying,
             tokens,
             pairs,
             auras,
@@ -382,6 +382,17 @@ impl Game {
                 self.log(Event::Sacrificed { object: id });
                 self.move_object(id, ZoneId::Graveyard(owner), true);
             }
+        }
+        // CR 701.19a: a regeneration shield replaces destruction by lethal damage.
+        if !self.regen_shields.is_empty() {
+            let mut kept = Vec::with_capacity(dying.len());
+            for (id, destroyed) in dying {
+                if destroyed && self.try_regenerate(id) {
+                    continue;
+                }
+                kept.push((id, destroyed));
+            }
+            dying = kept;
         }
         // Everything this check puts into graveyards leaves at once (CR 704.3, 603.10a).
         let mut leaving: Vec<ObjectId> = dying.iter().map(|(id, _)| *id).collect();

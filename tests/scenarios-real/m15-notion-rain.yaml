@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Notion Rain: surveil 2, then draw two; 2 damage to you"
+cr: ["701.25a", "120.3"]
+verifies: [Notion Rain]
+players:
+  - battlefield: [Island, Swamp, Swamp]
+    hand: [Notion Rain]
+    library: [Island, Opt, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Notion Rain
+  - choose: Pay with Island, Swamp, Swamp
+  - pass_all
+  - choose: Put into graveyard Island
+  - choose: Put into graveyard Opt
+expect:
+  life: { P1: 18 }
+  zones: { P1.graveyard: [Island, Opt, Notion Rain], P1.hand: [Forest, Forest] }

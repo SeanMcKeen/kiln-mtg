@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Dimir Informant: enters, surveil 2: any number to the graveyard, the rest on top in any order"
+cr: ["701.25a", "603.2"]
+verifies: [Dimir Informant]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Dimir Informant]
+    library: [Island, Opt, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dimir Informant
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_card, options_include: [Put into graveyard Island, Put into graveyard Opt] } }
+  - choose: Put into graveyard Island
+  - choose: Stop
+expect:
+  zones: { P1.graveyard: [Island] }
+  library_top: { P1: [Opt, Forest] }

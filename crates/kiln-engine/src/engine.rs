@@ -338,6 +338,9 @@ pub struct Game {
     pub(crate) protectors: Vec<(ObjectId, PlayerId)>,
     /// Cards encoded on creatures: (card in exile, creature) (CR 702.99c).
     pub(crate) encoded: Vec<(ObjectId, ObjectId)>,
+    /// Regeneration shields, one entry each, until used or the turn ends
+    /// (CR 701.19a).
+    pub(crate) regen_shields: Vec<ObjectId>,
     /// "Until your next turn, [spells] cost {N} less": (player, source,
     /// spells, amount), ended as that player's next turn begins.
     pub(crate) temp_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
@@ -511,6 +514,7 @@ impl Game {
             tapped_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
+            regen_shields: Vec::new(),
             temp_reductions: Vec::new(),
             free_casts: Vec::new(),
             activated_ever: Vec::new(),
@@ -949,6 +953,9 @@ impl Game {
         if !self.encoded.is_empty() {
             self.encoded.hash(&mut h);
         }
+        if !self.regen_shields.is_empty() {
+            self.regen_shields.hash(&mut h);
+        }
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.hash(&mut h);
         }
@@ -1380,6 +1387,9 @@ impl Game {
         if !self.encoded.is_empty() {
             self.encoded.retain(|(c, k)| *c != id && *k != id);
         }
+        if !self.regen_shields.is_empty() {
+            self.regen_shields.retain(|x| *x != id);
+        }
         if !self.free_casts.is_empty() {
             self.free_casts.retain(|x| *x != id);
         }
@@ -1614,6 +1624,24 @@ impl Game {
         }
         self.player_mut(p).life += i64::from(amount);
         self.log(Event::LifeGained { player: p, amount });
+    }
+
+    /// CR 701.19a: uses a regeneration shield on `id` instead of destroying
+    /// it: tap it, remove all damage from it, remove it from combat.
+    pub(crate) fn try_regenerate(&mut self, id: ObjectId) -> bool {
+        let Some(i) = self.regen_shields.iter().position(|x| *x == id) else {
+            return false;
+        };
+        self.regen_shields.remove(i);
+        if let Some(o) = self.objects.get_mut(id) {
+            o.damage = 0;
+            o.deathtouch_damage = false;
+        }
+        self.tap(id);
+        if let Some(c) = &mut self.combat {
+            c.remove(id);
+        }
+        true
     }
 
     pub(crate) fn tap(&mut self, id: ObjectId) {
@@ -2758,6 +2786,8 @@ impl Game {
             }
         }
         self.end_turn_effects();
+        // CR 701.19a: unused regeneration shields end with the turn.
+        self.regen_shields.clear();
         self.prune_attachments();
         self.prune_links();
         // CR 514.3a: if SBAs would be performed, they are, then players get priority and another cleanup follows.

@@ -45,7 +45,7 @@ pub fn canonical(text: &str) -> Vec<String> {
     cleaned
         .split_whitespace()
         // "all creatures get …" and "creatures get …" read alike.
-        .filter(|w| !matches!(*w, "and" | "then" | "you" | "all"))
+        .filter(|w| !matches!(*w, "and" | "then" | "you" | "all" | "each"))
         .map(|w| match w {
             "a" | "an" | "one" => "1".to_owned(),
             "two" => "2".to_owned(),
@@ -67,6 +67,11 @@ pub fn canonical(text: &str) -> Vec<String> {
             w if w.contains("-0") => w.replace("/-0", "/+0").replace("-0/", "+0/"),
             // "it" for the source itself; a target renders as "target …".
             "it" => "~".to_owned(),
+            // "each creature" / "creatures": number is carried by the
+            // number words, so a plural "s" is folded away.
+            w if w.len() > 3 && w.ends_with('s') && !w.ends_with("ss") => {
+                w[..w.len() - 1].to_owned()
+            }
             other => other.to_owned(),
         })
         .collect()
@@ -233,6 +238,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::CantAttack => "~ can't attack".into(),
         Keyword::CanBlockOnlyFlying => "~ can block only creatures with flying".into(),
         Keyword::Fear => "fear".into(),
+        Keyword::Exalted => "exalted".into(),
         Keyword::Intimidate => "intimidate".into(),
         Keyword::Shadow => "shadow".into(),
         Keyword::Horsemanship => "horsemanship".into(),
@@ -464,7 +470,9 @@ fn player(p: &PlayerRef, targets: &[TargetSpec]) -> String {
     match p {
         PlayerRef::You => "you".into(),
         PlayerRef::Target(i) => target_phrase(targets, *i),
-        PlayerRef::ControllerOf(ObjectRef::Target(_)) => "its controller".into(),
+        PlayerRef::ControllerOf(ObjectRef::Target(_) | ObjectRef::Triggering) => {
+            "its controller".into()
+        }
         PlayerRef::Triggering => "that player".into(),
         PlayerRef::Each => "each player".into(),
         other => format!("<{other:?}>"),
@@ -654,6 +662,28 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
+        Effect::Surveil {
+            who: PlayerRef::You,
+            amount,
+        } => format!("surveil {}", qty(amount)),
+        Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::Delayed {
+            at:
+                Trigger::BeginningOf {
+                    step,
+                    whose: PlayerRel::Any,
+                },
+            effect: inner,
+            about: None,
+        } if matches!(step, StepName::Upkeep | StepName::End) => format!(
+            "{} at the beginning of the next {}",
+            effect(inner, t),
+            if *step == StepName::Upkeep {
+                "turn's upkeep"
+            } else {
+                "end step"
+            }
+        ),
         Effect::Shuffle(_) => "shuffle".into(),
         Effect::Search {
             filter, to, reveal, ..

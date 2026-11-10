@@ -109,6 +109,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Cipher
                 | kiln_cards::ir::Keyword::Soulbond
                 | kiln_cards::ir::Keyword::Prowess
+                | kiln_cards::ir::Keyword::Exalted
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),
             ) => {}
@@ -318,6 +319,7 @@ fn effect(e: &Effect) -> Check {
             }
             quantity(amount)
         }
+        Effect::Regenerate(s) => set(s),
         Effect::Destroy(s) => {
             if matches!(s, ObjectSet::ChosenFrom { .. }) {
                 return Err("destroying chosen objects".into());
@@ -352,7 +354,8 @@ fn effect(e: &Effect) -> Check {
         Effect::Draw { who, amount }
         | Effect::GainLife { who, amount }
         | Effect::LoseLife { who, amount }
-        | Effect::Scry { who, amount } => {
+        | Effect::Scry { who, amount }
+        | Effect::Surveil { who, amount } => {
             player(who)?;
             quantity(amount)
         }

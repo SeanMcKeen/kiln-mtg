@@ -556,6 +556,14 @@ impl CardDef {
         for n in vanishings {
             abilities.extend(vanishing(n));
         }
+        // CR 702.83a, 702.83b: each instance of exalted triggers separately.
+        let exalted = abilities
+            .iter()
+            .filter(|a| **a == Ability::Keyword(ir::Keyword::Exalted))
+            .count();
+        for _ in 0..exalted {
+            abilities.push(exalted_trigger());
+        }
         // CR 702.108a: prowess is a triggered ability.
         if abilities.contains(&Ability::Keyword(ir::Keyword::Prowess)) {
             abilities.push(prowess());
@@ -1774,6 +1782,27 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
         },
     }));
     out
+}
+
+/// CR 702.83a: "Whenever a creature you control attacks alone, that
+/// creature gets +1/+1 until end of turn."
+fn exalted_trigger() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::AttacksAlone(ir::ObjectFilter {
+            types: vec!["creature".into()],
+            controller: ir::PlayerRel::You,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::Triggering),
+            power: Quantity::Fixed(1),
+            toughness: Quantity::Fixed(1),
+        },
+    })
 }
 
 /// CR 702.29a: "[Cost], Discard this card: Draw a card", from the hand.

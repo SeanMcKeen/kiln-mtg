@@ -926,6 +926,27 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 }
 
 fn clause_with_and(clause: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "draw a card at the beginning of the next turn's upkeep": a delayed
+    // triggered ability (CR 603.7a).
+    for (suffix, step) in [
+        (
+            " at the beginning of the next turn's upkeep",
+            StepName::Upkeep,
+        ),
+        (" at the beginning of the next end step", StepName::End),
+    ] {
+        if let Some(head) = clause.strip_suffix(suffix) {
+            let e = clause_with_and(head, ctx)?;
+            return Some(Effect::Delayed {
+                at: Trigger::BeginningOf {
+                    step,
+                    whose: PlayerRel::Any,
+                },
+                effect: Box::new(e),
+                about: None,
+            });
+        }
+    }
     let mut c = Cur::new(clause);
     if let Some(e) = clause_full(&mut c, ctx) {
         return Some(e);
@@ -1090,6 +1111,15 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             who: PlayerRef::You,
             amount: Quantity::Fixed(n),
         });
+    }
+    if c.lit("surveil ") {
+        return c.number().map(|n| Effect::Surveil {
+            who: PlayerRef::You,
+            amount: Quantity::Fixed(n),
+        });
+    }
+    if c.lit("regenerate ") {
+        return objects(c, ctx).map(Effect::Regenerate);
     }
     if c.lit("draw ") {
         return draw_amount(c).map(|n| Effect::Draw {
@@ -1335,7 +1365,8 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 14] = [
+    const PLAIN: [(&str, Keyword); 15] = [
+        ("exalted", Keyword::Exalted),
         ("fear", Keyword::Fear),
         ("intimidate", Keyword::Intimidate),
         ("shadow", Keyword::Shadow),
@@ -1633,7 +1664,19 @@ fn triggered(line: &str) -> Option<Ability> {
         let split = start + off;
         if let Some(trigger) = trigger_phrase(&body[..split]) {
             let mut ctx = Ctx::default();
-            let effect = effect_text(&body[split + 2..], &mut ctx)?;
+            let mut effect = effect_text(&body[split + 2..], &mut ctx)?;
+            // "whenever a creature an opponent controls dies, its controller
+            // …": "its" is the triggering object's.
+            if matches!(&trigger, Trigger::Enters(f) | Trigger::Dies(f) if !f.this) {
+                let json = serde_json::to_string(&effect).unwrap_or_default();
+                if json.contains(r#"{"controller_of":"this"}"#) {
+                    let fixed = json.replace(
+                        r#"{"controller_of":"this"}"#,
+                        r#"{"controller_of":"triggering"}"#,
+                    );
+                    effect = serde_json::from_str(&fixed).unwrap_or(effect);
+                }
+            }
             return Some(Ability::Triggered(TriggeredAbility {
                 trigger,
                 condition: None,
@@ -2129,6 +2172,29 @@ Cycling {2}",
         );
         checked("Target creature can't block this turn.", "X", true);
         checked("Target creature can't be blocked this turn.", "X", true);
+    }
+
+    #[test]
+    fn surveil_regenerate_exalted_delayed() {
+        checked("When this creature enters, surveil 2.", "Test Card", false);
+        checked("{B}: Regenerate this creature.", "Test Card", false);
+        checked("Exalted", "Test Card", false);
+        let p = checked(
+            "Draw a card at the beginning of the next turn's upkeep.",
+            "Test Card",
+            true,
+        );
+        assert!(
+            matches!(&p.abilities[0], Ability::Spell(s) if matches!(s.effect, Effect::Delayed { .. }))
+        );
+        // "its controller" in a trigger about another object is that object's.
+        let p = checked(
+            "Whenever a creature an opponent controls dies, its controller loses 2 life.",
+            "Test Card",
+            false,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Triggered(t)
+            if matches!(&t.effect, Effect::LoseLife { who: PlayerRef::ControllerOf(ObjectRef::Triggering), .. })));
     }
 
     #[test]

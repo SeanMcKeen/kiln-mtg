@@ -171,6 +171,9 @@ pub enum Keyword {
     Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
+    /// Exalted (CR 702.83a): "Whenever a creature you control attacks
+    /// alone, that creature gets +1/+1 until end of turn."
+    Exalted,
     /// Fear (CR 702.36b): blocked only by artifact and/or black creatures.
     Fear,
     /// Intimidate (CR 702.13b): blocked only by artifact creatures and/or
@@ -1049,6 +1052,16 @@ pub enum Effect {
         who: PlayerRef,
         amount: Quantity,
     },
+    /// "Surveil N" (CR 701.25a): look at the top N, put any number into
+    /// the graveyard and the rest back on top in any order.
+    Surveil {
+        who: PlayerRef,
+        amount: Quantity,
+    },
+    /// "Regenerate [objects]" (CR 701.19a): the next time this turn each
+    /// would be destroyed, instead tap it, remove all damage from it and
+    /// remove it from combat.
+    Regenerate(ObjectSet),
     /// Look at the top N cards and redistribute them (Ponder, Thassa's Oracle, Kinnan).
     LookAtTop {
         who: PlayerRef,

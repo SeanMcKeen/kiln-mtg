@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Drudge Skeletons: {B}: regenerate; lethal damage taps it and heals it instead (shield used once)"
+cr: ["701.19a", "704.5g", "614.8"]
+verifies: [Drudge Skeletons]
+players:
+  - battlefield: [Drudge Skeletons, Swamp]
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Drudge Skeletons ability 1
+  - choose: Pay with Swamp
+  - pass_all
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Drudge Skeletons (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - check: { tapped: { Drudge Skeletons: true }, zones: { P1.graveyard: [] } }
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Drudge Skeletons (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Drudge Skeletons] }

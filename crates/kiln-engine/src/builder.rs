@@ -347,6 +347,7 @@ impl GameBuilder {
             tapped_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
+            regen_shields: Vec::new(),
             temp_reductions: Vec::new(),
             free_casts: Vec::new(),
             activated_ever: Vec::new(),
