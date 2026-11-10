@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Raucous Theater: enters tapped; when it enters, surveil 1"
+cr: ["305.6", "614.1c", "701.25a"]
+verifies: ["Raucous Theater"]
+players:
+  - hand: ["Raucous Theater"]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Raucous Theater"
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_card, options: [Stop, Put into graveyard Opt] } }
+  - choose: Put into graveyard Opt
+expect:
+  tapped: { "Raucous Theater": true }
+  zones: { P1.graveyard: [Opt] }
+  library_top: { P1: [Island] }

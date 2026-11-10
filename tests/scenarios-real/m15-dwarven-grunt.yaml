@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dwarven Grunt: mountainwalk"
+cr: ["702.14c"]
+verifies: [Dwarven Grunt]
+players:
+  - battlefield: [Dwarven Grunt]
+  - battlefield: [Mountain, Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Dwarven Grunt attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, kind: priority } }
+expect:
+  zones: { P2.battlefield: [Mountain, Grizzly Bears] }

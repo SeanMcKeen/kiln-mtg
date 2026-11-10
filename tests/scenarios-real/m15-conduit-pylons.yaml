@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Conduit Pylons: when it enters, surveil 1; {1}, {T}: any color"
+cr: ["701.25a", "605.1a"]
+verifies: [Conduit Pylons]
+players:
+  - battlefield: [Sol Ring]
+    hand: [Conduit Pylons]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Conduit Pylons
+  - pass_all
+  - choose: Stop
+  - choose: Tap Sol Ring for {C}{C}
+  - choose: Activate Conduit Pylons for mana
+  - choose: Pay with 1 from pool
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}{C}" }
+  library_top: { P1: [Opt, Island] }
