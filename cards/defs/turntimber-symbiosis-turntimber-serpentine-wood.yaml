@@ -1,0 +1,28 @@
+card: "Turntimber Symbiosis // Turntimber, Serpentine Wood"
+faces:
+  # Turntimber Symbiosis.
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - look_at_top:
+                  who: you
+                  count: 7
+                  take: { filter: { types: [creature] }, up_to: 1, to: battlefield, remember: grown }
+                  rest: bottom_random
+              # "If that card has mana value 3 or less, it enters with three
+              # additional +1/+1 counters on it."
+              - if:
+                  condition: { remembered_matches: { name: grown, filter: { max_mana_value: 3 } } }
+                  then: { put_counters: { what: { one: { remembered: grown } }, counter: +1/+1, amount: 3 } }
+  # Turntimber, Serpentine Wood (the back face).
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{G}" } } } }

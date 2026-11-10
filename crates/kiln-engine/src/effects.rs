@@ -2308,9 +2308,12 @@ impl Game {
                 who,
                 rule,
                 until_end_of_turn,
+                for_rest_of_game,
             } => {
                 if let Some(p) = self.player_ref(&t.ctx, who) {
-                    if *until_end_of_turn {
+                    if *for_rest_of_game {
+                        self.player_rules_forever.push((p, *rule));
+                    } else if *until_end_of_turn {
                         self.player_rules_eot.push((p, *rule));
                     } else {
                         // "Until your next turn": ends as the controller's next turn begins.
@@ -3754,7 +3757,17 @@ impl Game {
                 .copied()
                 .filter(|id| self.obj(*id).is_some_and(|o| o.controller == who))
                 .collect(),
-            ZoneName::Exile | ZoneName::Stack | ZoneName::Command => Vec::new(),
+            // CR 903.3: the commanders `who` owns in the command zone.
+            ZoneName::Command => self
+                .cmd
+                .zone
+                .iter()
+                .copied()
+                .filter(|id| {
+                    self.obj(*id).is_some_and(|o| o.owner == who) && self.is_commander(*id)
+                })
+                .collect(),
+            ZoneName::Exile | ZoneName::Stack => Vec::new(),
         }
         .into_iter()
         .filter(|id| self.matches_card(&t.ctx, *id, filter))

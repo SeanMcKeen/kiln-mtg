@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Growing Rites of Itlimoc: find a creature among the top four; with four creatures at your end step it transforms"
+cr: ["701.27a", "513.1a", "712.18"]
+verifies: ["Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun"]
+players:
+  - battlefield: [Forest, Forest, Forest, Grizzly Bears, Llanowar Elves, Seedborn Muse, Tinder Wall]
+    hand: ["Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun"]
+    library: [Island, Island, Grizzly Bears, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Growing Rites of Itlimoc"
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: Take Grizzly Bears
+  - choose: Put on bottom Island
+  - choose: Put on bottom Island
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Itlimoc, Cradle of the Sun for {G}"] } }

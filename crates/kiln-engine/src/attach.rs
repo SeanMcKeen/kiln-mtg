@@ -321,5 +321,10 @@ impl Game {
                 .player_rules_eot
                 .iter()
                 .any(|(q, r)| *q == p && *r == rule)
+            || (!self.player_rules_forever.is_empty()
+                && self
+                    .player_rules_forever
+                    .iter()
+                    .any(|(q, r)| *q == p && *r == rule))
     }
 }

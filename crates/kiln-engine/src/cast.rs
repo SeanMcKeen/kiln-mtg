@@ -915,6 +915,8 @@ impl Game {
             || (def.is(CardType::Sorcery) && self.player_has_rule(p, R::CastSorceriesAsThoughFlash))
             || ((def.is(CardType::Artifact) || def.colors == kiln_types::Colors::COLORLESS)
                 && self.player_has_rule(p, R::CastColorlessOrArtifactAsThoughFlash))
+            || (def.is(CardType::Artifact)
+                && self.player_has_rule(p, R::CastArtifactsAsThoughFlash))
     }
 
     /// Whether every target slot of a non-modal spell (card `this`) has a
@@ -1181,9 +1183,10 @@ impl Game {
             return false;
         }
         let ctx = cast_ctx(def_id, def, None, id, p);
-        // Cost increases and additional costs still apply (CR 601.2f).
+        // Cost increases and additional costs still apply (CR 601.2f, 118.9),
+        // "[A] or [B]" additional costs too (Louisoix's Sacrifice).
         self.spell_shape(def, None, CastCost::WithoutPaying, id, p)
-            .is_some_and(|shape| self.shape_payable(p, &ctx, &shape, 0, &[], None))
+            .is_some_and(|shape| self.payable_with_some_option(def, &ctx, p, &shape))
     }
 
     /// The stack item being cast or activated: the topmost one for this
@@ -2010,9 +2013,21 @@ impl Game {
                         ability: i,
                     },
                     object,
-                    o.controller,
+                    // "you" is the caster, even for a card owned by another
+                    // player (Ragavan's exiled card).
+                    caster,
                 );
-                left += self.amount(&ctx, q);
+                // CR 601.2f: the total cost is locked in with the spell on the
+                // stack, so the card doesn't count itself where it was
+                // (Emrakul cast from a graveyard).
+                left += if o.zone == ZoneId::Stack {
+                    self.amount(&ctx, q)
+                } else {
+                    let mut g = self.clone();
+                    g.zone_vec_mut(o.zone).retain(|x| *x != object);
+                    g.bump_layers();
+                    g.amount(&ctx, q)
+                };
             }
             for s in &mut shape.symbols {
                 if let ManaSymbol::Generic(n) = s {

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Witch-Blessed Meadow: pay 3 life or it enters tapped"
+cr: ["712.11b", "614.12"]
+verifies: ["Witch Enchanter // Witch-Blessed Meadow"]
+players:
+  - hand: ["Witch Enchanter // Witch-Blessed Meadow"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Witch Enchanter
+  - choose: "No"
+expect:
+  tapped: { Witch-Blessed Meadow: true }
+  life: { P1: 20 }

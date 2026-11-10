@@ -1,0 +1,7 @@
+card: Command Beacon
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated:
+          cost: [tap, { sacrifice: { one: this } }]
+          effect: { move: { what: { chosen_from: { who: you, zone: command, filter: {}, count: 1 } }, to: hand } }

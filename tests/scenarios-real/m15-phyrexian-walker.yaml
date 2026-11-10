@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Walker: a 0/3 for {0}"
+cr: ["202.1", "302.1"]
+verifies: [Phyrexian Walker]
+players:
+  - hand: [Phyrexian Walker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Phyrexian Walker
+  - pass_all
+expect:
+  pt: { Phyrexian Walker: [0, 3] }

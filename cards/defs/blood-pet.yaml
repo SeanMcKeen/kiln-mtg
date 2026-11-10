@@ -1,0 +1,4 @@
+card: Blood Pet
+faces:
+  - abilities:
+      - activated: { cost: [{ sacrifice: { one: this } }], effect: { add_mana: { mana: { fixed: "{B}" } } } }

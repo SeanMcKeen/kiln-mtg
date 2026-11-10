@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Voltaic Key: {1}, {T}: untap target artifact"
+cr: ["701.26b"]
+verifies: [Voltaic Key]
+players:
+  - battlefield: [Voltaic Key, Mind Stone, { card: Sol Ring, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Voltaic Key ability 1"
+  - choose: "Target Sol Ring (P1)"
+  - choose: Pay with Mind Stone
+  - pass_all
+expect:
+  tapped: { Sol Ring: false, Voltaic Key: true }

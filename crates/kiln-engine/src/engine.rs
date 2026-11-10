@@ -284,6 +284,8 @@ pub struct Game {
     /// Player rules until a player's next turn: (affected, rule, ends as this
     /// player's next turn begins).
     pub(crate) player_rules: Vec<(PlayerId, kiln_cards::ir::PlayerRuleKind, PlayerId)>,
+    /// Player rules for the rest of the game (Sea Gate Restoration).
+    pub(crate) player_rules_forever: Vec<(PlayerId, kiln_cards::ir::PlayerRuleKind)>,
     /// Attachments (CR 303.4, 301.5): (attached object, host, bound to the
     /// object its own effect put onto the battlefield).
     pub(crate) attachments: Vec<(ObjectId, Target, bool)>,
@@ -496,6 +498,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            player_rules_forever: Vec::new(),
             pairs: Vec::new(),
             class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
@@ -914,6 +917,9 @@ impl Game {
         }
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
+        }
+        if !self.player_rules_forever.is_empty() {
+            self.player_rules_forever.hash(&mut h);
         }
         if !self.pairs.is_empty() {
             self.pairs.hash(&mut h);

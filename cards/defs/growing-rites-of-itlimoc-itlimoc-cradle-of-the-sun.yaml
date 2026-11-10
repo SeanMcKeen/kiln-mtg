@@ -1,0 +1,15 @@
+card: "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun"
+faces:
+  # Growing Rites of Itlimoc.
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect: { look_at_top: { who: you, count: 4, take: { filter: { types: [creature] }, up_to: 1, to: hand }, rest: bottom_any_order } }
+      - triggered:
+          trigger: { beginning_of: { step: end, whose: you } }
+          condition: { at_least: [{ count: { types: [creature], controller: you } }, 4] }
+          effect: { transform: { one: this } }
+  # Itlimoc, Cradle of the Sun (the back face).
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{G}" } } } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { times: { mana: "{G}", times: { count: { types: [creature], controller: you } } } } } } }

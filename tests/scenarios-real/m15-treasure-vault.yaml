@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Treasure Vault: {X}{X}, {T}, sacrifice it: create X Treasure tokens"
+cr: ["107.3a", "111.10a"]
+verifies: [Treasure Vault]
+players:
+  - battlefield: [Treasure Vault, Sol Ring, Mind Stone, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Treasure Vault ability 2"
+  - choose: Choose 2
+  - choose: Pay with Sol Ring, Mind Stone, Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Sol Ring, Mind Stone, Island, Treasure, Treasure] }

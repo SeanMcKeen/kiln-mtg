@@ -1,0 +1,23 @@
+card: Solitude
+faces:
+  - abilities:
+      - keyword: flash
+      - keyword: lifelink
+      # The card's casting: evoke is an alternative cost (CR 702.74a, 118.9).
+      - spell:
+          effect: { seq: [] }
+          alternative_costs:
+            - cost: [{ exile_from_hand: { color: W } }]
+              evoke: true
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [creature], other: true } }, up_to: 1 }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } } }
+              # Last known information (CR 608.2h).
+              - gain_life: { who: { controller_of: { target: 0 } }, amount: { power_of: { target: 0 } } }
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: evoked
+          effect: { sacrifice: { who: you, what: { one: this } } }

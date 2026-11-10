@@ -1,0 +1,12 @@
+card: Fomori Vault
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated:
+          cost: [{ mana: "{3}" }, tap, { discard: { chosen: { count: 1 } } }]
+          effect:
+            look_at_top:
+              who: you
+              count: { count: { types: [artifact], controller: you } }
+              take: { filter: {}, up_to: 1, to: hand }
+              rest: bottom_random

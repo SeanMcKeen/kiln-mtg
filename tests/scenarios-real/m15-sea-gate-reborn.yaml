@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sea Gate, Reborn: pay 3 life and it enters untapped"
+cr: ["712.11b", "614.12"]
+verifies: ["Sea Gate Restoration // Sea Gate, Reborn"]
+players:
+  - hand: ["Sea Gate Restoration // Sea Gate, Reborn"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Sea Gate Restoration
+  - choose: "Yes"
+  - choose: "Tap Sea Gate, Reborn for {U}"
+expect:
+  life: { P1: 17 }
+  pool: { P1: "{U}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Blood Pet: sacrifice it: add {B}"
+cr: ["605.1a", "701.21a"]
+verifies: [Blood Pet]
+players:
+  - battlefield: [Blood Pet]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blood Pet for {B}"
+expect:
+  pool: { P1: "{B}" }
+  zones: { P1.graveyard: [Blood Pet] }

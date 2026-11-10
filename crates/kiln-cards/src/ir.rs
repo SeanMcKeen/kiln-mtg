@@ -795,6 +795,9 @@ pub enum PlayerRuleKind {
     /// "You may cast colorless spells and artifact spells as though they
     /// had flash" (Liberator, Urza's Battlethopter; CR 601.3b).
     CastColorlessOrArtifactAsThoughFlash,
+    /// "You may cast artifact spells as though they had flash" (Shimmer
+    /// Myr; CR 601.3b).
+    CastArtifactsAsThoughFlash,
 }
 
 /// A base power or toughness set by a static ability (CR 613.4b).
@@ -1232,6 +1235,9 @@ pub enum Effect {
         /// "this turn" / "until end of turn" instead of "until your next turn".
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_end_of_turn: bool,
+        /// "for the rest of the game" (Sea Gate Restoration).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        for_rest_of_game: bool,
     },
     /// "Exchange control of [a] and [b]" (CR 701.12a-b); `otherwise` runs if
     /// no exchange happens ("If you don't or can't make an exchange, ...").

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Witch Enchanter: destroy target artifact or enchantment an opponent controls as it enters"
+cr: ["603.2", "701.8a"]
+verifies: ["Witch Enchanter // Witch-Blessed Meadow"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Sol Ring]
+    hand: ["Witch Enchanter // Witch-Blessed Meadow"]
+  - battlefield: [Mind Stone, Rhystic Study]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Witch Enchanter
+  - choose: Pay with Plains, Plains, Plains, Plains
+  - pass_all
+  - { player: P1, choose: "Don't pay" }
+  - { player: P2, choose: "No" }
+  - pass_all
+  - check: { decision: { player: P1, options: ["Target Mind Stone (P2)", "Target Rhystic Study (P2)"] } }
+  - choose: "Target Rhystic Study (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Rhystic Study] }
