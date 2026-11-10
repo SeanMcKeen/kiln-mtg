@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aven Riftwatcher: vanishing 3; you gain 2 life as it enters and as it leaves"
+cr: ["702.63a", "603.6a", "603.6c"]
+verifies: ["Aven Riftwatcher"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Aven Riftwatcher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Aven Riftwatcher
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  counters: { Aven Riftwatcher: { time: 3 } }

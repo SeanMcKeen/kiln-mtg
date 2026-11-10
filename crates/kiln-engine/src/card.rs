@@ -477,6 +477,17 @@ impl CardDef {
         {
             abilities.push(siege());
         }
+        // CR 702.63a: vanishing's replacement and two triggered abilities.
+        let vanishings: Vec<Option<u32>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Vanishing(n)) => Some(*n),
+                _ => None,
+            })
+            .collect();
+        for n in vanishings {
+            abilities.extend(vanishing(n));
+        }
         // CR 702.108a: prowess is a triggered ability.
         if abilities.contains(&Ability::Keyword(ir::Keyword::Prowess)) {
             abilities.push(prowess());
@@ -1639,6 +1650,62 @@ fn prowess() -> Ability {
             toughness: Quantity::Fixed(1),
         },
     })
+}
+
+/// CR 702.63a: "Vanishing N" means "This permanent enters with N time
+/// counters on it", "At the beginning of your upkeep, if there is a time
+/// counter on this permanent, remove a time counter from it" and "When the
+/// last time counter is removed from this permanent, sacrifice it"; vanishing
+/// without a number is just the two triggered abilities (CR 702.63b).
+fn vanishing(n: Option<u32>) -> Vec<Ability> {
+    let this = || ir::ObjectSet::One(ir::ObjectRef::This);
+    let mut out = Vec::new();
+    if let Some(n) = n {
+        out.push(Ability::Replacement(ir::ReplacementAbility {
+            event: ir::ReplaceEvent::WouldEnter(ir::ObjectFilter {
+                this: true,
+                ..ir::ObjectFilter::default()
+            }),
+            instead: ir::Effect::EntersWithCounters {
+                counter: ir::CounterKind::Time,
+                amount: Quantity::Fixed(i64::from(n)),
+            },
+            condition: None,
+        }));
+    }
+    out.push(Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::BeginningOf {
+            step: ir::StepName::Upkeep,
+            whose: ir::PlayerRel::You,
+        },
+        condition: Some(ir::Condition::AtLeast(
+            Quantity::Expr(ir::QuantityExpr::CountersOn {
+                what: ir::ObjectRef::This,
+                counter: ir::CounterKind::Time,
+            }),
+            Quantity::Fixed(1),
+        )),
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::RemoveCounters {
+            what: this(),
+            counter: ir::CounterKind::Time,
+            amount: Quantity::Fixed(1),
+        },
+    }));
+    out.push(Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::LastCounterRemoved(ir::CounterKind::Time),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Sacrifice {
+            who: ir::PlayerRef::You,
+            what: this(),
+        },
+    }));
+    out
 }
 
 /// CR 702.29a: "[Cost], Discard this card: Draw a card", from the hand.

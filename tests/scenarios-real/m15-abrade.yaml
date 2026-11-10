@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Abrade: choose one — 3 damage to target creature, or destroy target artifact"
+cr: ["700.2a", "120.3"]
+verifies: ["Abrade"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Abrade]
+  - battlefield: [Sol Ring, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Abrade
+  - choose: Mode 2
+  - check:
+      decision: { player: P1, kind: choose_target, options: ["Target Sol Ring (P2)"] }
+  - choose: "Target Sol Ring (P2)"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

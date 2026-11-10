@@ -898,6 +898,14 @@ impl Game {
             return false;
         }
         let has_sub = |w: &String| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w));
+        // "of the chosen type" (CR 614.12).
+        if let Some(store) = &f.chosen_subtype
+            && !self
+                .chosen_creature_type(this, store)
+                .is_some_and(|w| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w)))
+        {
+            return false;
+        }
         let def = self.def(c.def);
         (f.subtypes.is_empty() || f.subtypes.iter().any(has_sub))
             && !f.not_subtypes.iter().any(has_sub)

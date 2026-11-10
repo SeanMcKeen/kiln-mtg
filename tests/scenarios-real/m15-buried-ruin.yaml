@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Buried Ruin: {2}, {T}, sacrifice it: return target artifact card from your graveyard"
+cr: ["115.1", "701.21a"]
+verifies: ["Buried Ruin"]
+players:
+  - battlefield: [Buried Ruin, Plains, Plains]
+    graveyard: [Sol Ring, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Buried Ruin ability 2
+  - check:
+      decision: { player: P1, kind: choose_target, options: ["Target Sol Ring"] }
+  - choose: "Target Sol Ring"
+  - choose: Pay with Plains, Plains
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Grizzly Bears, Buried Ruin] }

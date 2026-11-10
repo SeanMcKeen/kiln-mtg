@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Enslaved Dwarf: {R}, sacrifice it: target black creature gets +1/+0 and gains first strike"
+cr: ["611.2a", "702.7a"]
+verifies: ["Enslaved Dwarf"]
+players:
+  - battlefield: [Enslaved Dwarf, Mountain, Shambling Ghast, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Enslaved Dwarf ability 1"
+  - check:
+      decision: { player: P1, kind: choose_target, options: ["Target Shambling Ghast (P1)"] }
+  - choose: "Target Shambling Ghast (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  pt: { Shambling Ghast: [2, 1] }
+  zones: { P1.graveyard: [Enslaved Dwarf] }

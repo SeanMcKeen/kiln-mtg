@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Endless One: enters with X +1/+1 counters"
+cr: ["107.3a", "614.1c", "122.6"]
+verifies: ["Endless One"]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Endless One]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Endless One
+  - choose: Choose 2
+  - choose: Pay with Forest, Forest
+  - pass_all
+expect:
+  counters: { Endless One: { +1/+1: 2 } }
+  pt: { Endless One: [2, 2] }

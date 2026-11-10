@@ -7,9 +7,10 @@
 //! ("and" vs a new sentence) don't count.
 
 use crate::ir::{
-    Ability, CostPart, Destination, DiscardSpec, Effect, Keyword, ManaSpec, ObjectFilter,
-    ObjectRef, ObjectSet, PlayerRef, PlayerRel, Quantity, QuantityExpr, Recipient, ReplaceEvent,
-    StaticEffect, StepName, TargetKind, TargetSpec, Timing, TokenSpec, Trigger,
+    Ability, ChoiceSpec, Condition, CostPart, CounterKind, Destination, DiscardSpec, Effect,
+    Keyword, ManaSpec, ObjectFilter, ObjectRef, ObjectSet, PlayerRef, PlayerRel, PlayerRuleKind,
+    Quantity, QuantityExpr, Recipient, ReplaceEvent, RuleMod, StaticEffect, StepName, TargetKind,
+    TargetSpec, Timing, TokenSpec, Trigger, ZoneName,
 };
 use crate::parse::LineIr;
 
@@ -17,8 +18,20 @@ use crate::parse::LineIr;
 /// words as digits, and the connectives "and", "then", "you" dropped;
 /// "whenever" is folded into "when".
 pub fn canonical(text: &str) -> Vec<String> {
-    let cleaned: String = text
-        .to_lowercase()
+    let mut lower = text.to_lowercase();
+    // Phrasings with one meaning.
+    for (from, to) in [
+        // CR 700.4.
+        ("is put into a graveyard from the battlefield", "dies"),
+        ("as long as it's your turn", "during your turn"),
+        (
+            "the beginning of the end step",
+            "the beginning of each end step",
+        ),
+    ] {
+        lower = lower.replace(from, to);
+    }
+    let cleaned: String = lower
         .chars()
         .map(|c| {
             if matches!(c, '.' | ',' | ':' | ';' | '—') {
@@ -44,6 +57,9 @@ pub fn canonical(text: &str) -> Vec<String> {
             "equipped" => "enchanted".to_owned(),
             "gets" => "get".to_owned(),
             "has" => "have".to_owned(),
+            "gains" => "gain".to_owned(),
+            // "it" for the source itself; a target renders as "target …".
+            "it" => "~".to_owned(),
             other => other.to_owned(),
         })
         .collect()
@@ -57,6 +73,16 @@ pub fn matches(rendered: &str, oracle_line: &str) -> bool {
 /// One effect with its target slots (a modal spell's mode).
 pub fn render_effect(e: &Effect, targets: &[TargetSpec]) -> String {
     effect(e, targets)
+}
+
+/// A trigger condition: "when ~ enters".
+pub fn render_trigger(t: &Trigger) -> String {
+    trigger(t)
+}
+
+/// A cost list: "{1}, sacrifice a creature".
+pub fn render_costs(c: &[CostPart]) -> String {
+    costs(c)
 }
 
 pub fn render_line(l: &LineIr) -> String {
@@ -91,6 +117,17 @@ fn ability(a: &Ability) -> String {
     match a {
         Ability::Keyword(k) => keyword(k),
         Ability::Spell(s) => effect(&s.effect, &s.targets),
+        // Crew N (CR 702.122a).
+        Ability::Activated(x)
+            if matches!(x.cost.as_slice(), [CostPart::TapPower(_)])
+                && matches!(&x.effect, Effect::Become { what: ObjectSet::One(ObjectRef::This), add_types, base_pt: None, permanent: false, .. }
+                    if add_types == &["artifact", "creature"]) =>
+        {
+            match x.cost.as_slice() {
+                [CostPart::TapPower(n)] => format!("crew {n}"),
+                _ => String::new(),
+            }
+        }
         Ability::Activated(x) => {
             let mut s = format!("{}: {}", costs(&x.cost), effect(&x.effect, &x.targets));
             match x.timing {
@@ -106,16 +143,47 @@ fn ability(a: &Ability) -> String {
         Ability::Triggered(t) => {
             format!("{}, {}", trigger(&t.trigger), effect(&t.effect, &t.targets))
         }
-        Ability::Static(s) => static_effect(&s.effect),
+        Ability::Static(s) => match &s.condition {
+            None => static_effect(&s.effect),
+            Some(Condition::YourTurn) => format!("during your turn, {}", static_effect(&s.effect)),
+            Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
+        },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
             (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) if f.this => {
                 "~ enters tapped".into()
+            }
+            (ReplaceEvent::WouldEnter(f), Effect::EntersWithCounters { counter, amount })
+                if f.this =>
+            {
+                format!(
+                    "~ enters with {} {} {} on it",
+                    qty(amount),
+                    counter_word(counter),
+                    plural_word("counter", amount)
+                )
             }
             _ => "<replacement>".into(),
         },
         Ability::Escape(e) => format!("<escape {}>", e.function),
         Ability::OpeningHand(_) => "<opening hand>".into(),
-        Ability::AsEnters { .. } => "<as enters, choose>".into(),
+        Ability::AsEnters { choose, .. } => format!(
+            "as ~ enters, choose {}",
+            match choose {
+                ChoiceSpec::CreatureType => "a creature type",
+                ChoiceSpec::Color => "a color",
+                ChoiceSpec::Opponent => "an opponent",
+                ChoiceSpec::CardName => "a card name",
+                ChoiceSpec::Number { .. } => "<number>",
+            }
+        ),
+    }
+}
+
+fn counter_word(k: &CounterKind) -> String {
+    match k {
+        CounterKind::PlusOne => "+1/+1".into(),
+        CounterKind::MinusOne => "-1/-1".into(),
+        other => format!("{other:?}").to_lowercase(),
     }
 }
 
@@ -148,7 +216,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Dash(c) => format!("dash {}", costs(c)),
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
-        Keyword::CantBeBlocked => "can't be blocked".into(),
+        Keyword::CantBeBlocked => "~ can't be blocked".into(),
         Keyword::Convoke => "convoke".into(),
         Keyword::Devoid => "devoid".into(),
         Keyword::Improvise => "improvise".into(),
@@ -223,6 +291,9 @@ fn plural_word(w: &str, q: &Quantity) -> String {
 
 /// "another nonland creature you control", "artifact or enchantment", "creatures".
 fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
+    if f.this {
+        return "~".into();
+    }
     // "enchanted creature" / "equipped creature" (the lint reads them alike).
     if f.attached && f.types == ["creature"] {
         return "enchanted creature".into();
@@ -269,6 +340,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         PlayerRel::Opponent => words.push("an opponent controls".into()),
         PlayerRel::Any => {}
     }
+    if f.chosen_subtype.is_some() {
+        words.push("of the chosen type".into());
+    }
     words.join(" ")
 }
 
@@ -279,6 +353,22 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
     let up_to = if t.up_to == Some(1) { "up to one " } else { "" };
     let body = match &t.what {
         TargetKind::Any => return format!("{up_to}any target"),
+        TargetKind::Object(f) if f.zone == Some(ZoneName::Graveyard) => {
+            let mut g = f.clone();
+            g.zone = None;
+            g.owner = PlayerRel::Any;
+            let noun = if g.types.is_empty() {
+                "card".to_owned()
+            } else {
+                format!("{} card", filter_phrase(&g, false))
+            };
+            let whose = if f.owner == PlayerRel::You {
+                "your"
+            } else {
+                "a"
+            };
+            format!("target {noun} from {whose} graveyard")
+        }
         TargetKind::Player(PlayerRel::Opponent) => "target opponent".to_owned(),
         TargetKind::Player(_) => "target player".to_owned(),
         TargetKind::Object(f) if f.other => {
@@ -312,6 +402,7 @@ fn objects(o: &ObjectSet, targets: &[TargetSpec]) -> String {
         ObjectSet::One(ObjectRef::This) => "~".into(),
         ObjectSet::One(ObjectRef::Target(i)) => target_phrase(targets, *i),
         ObjectSet::One(ObjectRef::Triggering) => "that card".into(),
+        ObjectSet::One(ObjectRef::AttachedTo) => "enchanted creature".into(),
         ObjectSet::All(f) => format!("all {}", filter_phrase(f, true)),
         other => format!("<{other:?}>"),
     }
@@ -339,6 +430,26 @@ fn verb(subject: &str, base: &str) -> String {
 
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     match e {
+        // "target creature gets +2/+2 and gains trample until end of turn".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Pump { what: a, power: Quantity::Fixed(_), toughness: Quantity::Fixed(_) }, Effect::GainKeyword { what: b, .. }] if a == b) =>
+        {
+            match v.as_slice() {
+                [
+                    Effect::Pump {
+                        what,
+                        power: Quantity::Fixed(p),
+                        toughness: Quantity::Fixed(tough),
+                    },
+                    Effect::GainKeyword { keyword: k, .. },
+                ] => format!(
+                    "{} get {p:+}/{tough:+} and gain {} until end of turn",
+                    subject(what, t),
+                    keyword(k)
+                ),
+                _ => String::new(),
+            }
+        }
         Effect::Seq(v) => v
             .iter()
             .map(|x| effect(x, t))
@@ -382,10 +493,42 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {
+            what: what @ ObjectSet::One(ObjectRef::Target(i)),
+            to: Destination::Hand,
+            ..
+        } if t.get(usize::from(*i)).is_some_and(|s| {
+            matches!(&s.what, TargetKind::Object(f) if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You)
+        }) =>
+        {
+            format!("return {} to your hand", objects(what, t))
+        }
+        Effect::Move {
             what,
             to: Destination::Hand,
             ..
         } => format!("return {} to its owner's hand", objects(what, t)),
+        Effect::Sacrifice {
+            who: PlayerRef::You,
+            what,
+        } => format!("sacrifice {}", objects(what, t)),
+        Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Chosen { count, .. },
+        } => format!("discard {} {}", qty(count), plural_word("card", count)),
+        Effect::PutCounters {
+            what,
+            counter,
+            amount,
+        } => format!(
+            "put {} {} {} on {}",
+            qty(amount),
+            counter_word(counter),
+            plural_word("counter", amount),
+            objects(what, t)
+        ),
+        Effect::GainKeyword { what, keyword: k } => {
+            format!("{} gain {} until end of turn", subject(what, t), keyword(k))
+        }
         Effect::Counter(o) | Effect::CounterAndExile(o) => format!("counter {}", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
             "counter {}; exile it with {counters} time counters, and it gains suspend",
@@ -395,12 +538,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             payer,
             cost,
             effect: inner,
-        } => format!(
-            "{} unless {} pays {}",
-            effect(inner, t),
-            player(payer, t),
-            costs(cost)
-        ),
+        } => {
+            let who = player(payer, t);
+            format!(
+                "{} unless {who} {} {}",
+                effect(inner, t),
+                verb(&who, "pay"),
+                costs(cost)
+            )
+        }
         Effect::Draw { who, amount } => {
             let s = player(who, t);
             format!(
@@ -460,25 +606,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what,
             power,
             toughness,
-        } => {
-            let v = if matches!(what, ObjectSet::All(_)) {
-                "get"
-            } else {
-                "gets"
-            };
-            match (power, toughness) {
-                (Quantity::Fixed(p), Quantity::Fixed(tough)) => {
-                    format!("{} {v} {p:+}/{tough:+} until end of turn", objects(what, t))
-                }
-                _ => format!("<{e:?}>"),
+        } => match (power, toughness) {
+            (Quantity::Fixed(p), Quantity::Fixed(tough)) => {
+                format!("{} get {p:+}/{tough:+} until end of turn", subject(what, t))
             }
-        }
+            _ => format!("<{e:?}>"),
+        },
         other => format!("<{other:?}>"),
+    }
+}
+
+/// The subject of "gets"/"gains": every object of a set is named without "all".
+fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
+    match o {
+        ObjectSet::All(f) => filter_phrase(f, true),
+        other => objects(other, targets),
     }
 }
 
 fn mana_phrase(m: &ManaSpec) -> String {
     match m {
+        ManaSpec::ChosenColor(_) => "one mana of the chosen color".into(),
         ManaSpec::Fixed(s) => s.to_lowercase(),
         ManaSpec::OneOf(v) if v.len() == 2 => {
             format!("{} or {}", v[0].to_lowercase(), v[1].to_lowercase())
@@ -515,6 +663,9 @@ fn rel_subject(r: PlayerRel) -> &'static str {
 fn trigger(tr: &Trigger) -> String {
     match tr {
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::LeavesBattlefield(b)] if a.this && b.this) => {
+            "when ~ enters or leaves the battlefield".into()
+        }
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
         Trigger::LeavesBattlefield(f) if f.this => "when ~ leaves the battlefield".into(),
@@ -522,15 +673,10 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }
-        Trigger::Enters(f) => {
-            let mut g = f.clone();
-            let yours = g.controller == PlayerRel::You;
-            g.controller = PlayerRel::Any;
-            format!(
-                "whenever a {} enters{}",
-                filter_phrase(&g, false),
-                if yours { " under your control" } else { "" }
-            )
+        Trigger::Enters(f) => format!("whenever a {} enters", filter_phrase(f, false)),
+        Trigger::GainsLife { by } => {
+            let s = rel_subject(*by);
+            format!("whenever {s} {} life", verb(s, "gain"))
         }
         Trigger::Dies(f) => format!("whenever a {} dies", filter_phrase(f, false)),
         Trigger::Cast { by, spell, .. } => {
@@ -589,10 +735,56 @@ fn static_effect(s: &StaticEffect) -> String {
         ),
         StaticEffect::Grant {
             affected,
+            keyword: Keyword::CantBeBlocked,
+        } => format!("{} can't be blocked", filter_phrase(affected, true)),
+        StaticEffect::Grant {
+            affected,
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
+        StaticEffect::Multi(v) => match v.as_slice() {
+            [
+                StaticEffect::Pump {
+                    affected,
+                    power,
+                    toughness,
+                },
+                StaticEffect::Grant {
+                    affected: b,
+                    keyword: k,
+                },
+            ] if affected == b => format!(
+                "{} get {power:+}/{toughness:+} and have {}",
+                filter_phrase(affected, true),
+                keyword(k)
+            ),
+            _ => format!("<{s:?}>"),
+        },
         StaticEffect::DoesntUntap(f) if f.this => "~ doesn't untap during your untap step".into(),
-        StaticEffect::Rule(crate::ir::RuleMod::CantBeCountered) => "~ can't be countered".into(),
+        StaticEffect::DoesntUntap(f) => format!(
+            "{} doesn't untap during its controller's untap step",
+            filter_phrase(f, false)
+        ),
+        StaticEffect::Rule(RuleMod::CantBeCountered) => "~ can't be countered".into(),
+        StaticEffect::Rule(RuleMod::AttacksEachCombat) => "~ attacks each combat if able".into(),
+        StaticEffect::Rule(RuleMod::LookAtTop) => {
+            "you may look at the top card of your library any time".into()
+        }
+        StaticEffect::Rule(RuleMod::ControlEnchanted) => "you control enchanted creature".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::NoMaximumHandSize,
+        } => "you have no maximum hand size".into(),
+        StaticEffect::CostReduction { spells, amount } => {
+            let mut g = spells.clone();
+            g.controller = PlayerRel::Any;
+            let adj = if g.types.len() == 2 && g.color.is_none() && g.not_types.is_empty() {
+                format!("{} and {}", g.types[0], g.types[1])
+            } else {
+                let a = filter_phrase(&g, false);
+                a.strip_suffix("permanent").unwrap_or(&a).trim().to_owned()
+            };
+            format!("{adj} spells you cast cost {{{amount}}} less to cast")
+        }
         StaticEffect::SkipStep {
             step: StepName::Draw,
             ..

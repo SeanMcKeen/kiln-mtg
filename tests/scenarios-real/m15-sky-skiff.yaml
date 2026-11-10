@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sky Skiff: crew 1 makes it an artifact creature that can attack"
+cr: ["702.122a", "301.7"]
+verifies: ["Sky Skiff"]
+players:
+  - battlefield: [Sky Skiff, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Sky Skiff ability 2
+  - check: { decision: { player: P1, kind: choose_card, options_include: ["Tap Memnite (P1)", "Tap Grizzly Bears (P1)"] } }
+  - choose: "Tap Memnite (P1)"
+  - choose: Stop
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: declare_attacker, options_include: [Sky Skiff attacks P2] }
+expect:
+  tapped: { Memnite: true, Grizzly Bears: false }
+  pt: { Sky Skiff: [2, 3] }

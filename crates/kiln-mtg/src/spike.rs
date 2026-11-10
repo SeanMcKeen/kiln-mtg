@@ -279,7 +279,7 @@ pub fn run(
     }
     let mut top: Vec<(String, usize)> = shapes.into_iter().collect();
     top.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    top.truncate(25);
+    top.truncate(200);
     report.top_unparsed = top;
 
     // A4: injected mis-parses on round-tripping sample lines.

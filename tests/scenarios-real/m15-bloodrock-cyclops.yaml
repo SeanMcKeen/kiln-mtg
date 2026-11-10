@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bloodrock Cyclops: attacks each combat if able"
+cr: ["508.1d"]
+verifies: ["Bloodrock Cyclops"]
+players:
+  - battlefield: [Bloodrock Cyclops, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: declare_attacker, options: [Bloodrock Cyclops attacks P2] }
+expect:
+  step: declare_attackers

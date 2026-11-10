@@ -11,11 +11,75 @@
 //! text is lowercased before parsing.
 
 use crate::ir::{
-    Ability, ActivatedAbility, CostPart, Destination, DiscardSpec, Effect, Keyword, ManaSpec,
-    ObjectFilter, ObjectRef, ObjectSet, PlayerRef, PlayerRel, Quantity, Recipient, ReplaceEvent,
-    ReplacementAbility, SpellAbility, StaticAbility, StaticEffect, StepName, TargetKind,
-    TargetSpec, Timing, TokenSpec, Trigger, TriggeredAbility, ZoneName,
+    Ability, ActivatedAbility, ChoiceSpec, Condition, CostPart, CounterKind, Destination,
+    DiscardSpec, Effect, Keyword, ManaSpec, ObjectFilter, ObjectRef, ObjectSet, PlayerRef,
+    PlayerRel, PlayerRuleKind, Quantity, QuantityExpr, Recipient, ReplaceEvent, ReplacementAbility,
+    RuleMod, SpellAbility, StaticAbility, StaticEffect, StepName, TargetKind, TargetSpec, Timing,
+    TokenSpec, Trigger, TriggeredAbility, ZoneName,
 };
+
+/// Ability words (CR 207.2c): no rules meaning, so the parser drops them.
+const ABILITY_WORDS: [&str; 59] = [
+    "adamant",
+    "addendum",
+    "alliance",
+    "battalion",
+    "bloodrush",
+    "celebration",
+    "channel",
+    "chroma",
+    "cohort",
+    "constellation",
+    "converge",
+    "council's dilemma",
+    "coven",
+    "delirium",
+    "descend 4",
+    "descend 8",
+    "disappear",
+    "domain",
+    "eerie",
+    "eminence",
+    "enrage",
+    "fateful hour",
+    "fathomless descent",
+    "ferocious",
+    "flurry",
+    "formidable",
+    "grandeur",
+    "hellbent",
+    "heroic",
+    "imprint",
+    "infusion",
+    "inspired",
+    "join forces",
+    "kinship",
+    "landfall",
+    "lieutenant",
+    "magecraft",
+    "metalcraft",
+    "morbid",
+    "opus",
+    "pack tactics",
+    "paradox",
+    "parley",
+    "radiance",
+    "raid",
+    "rally",
+    "renew",
+    "repartee",
+    "revolt",
+    "secret council",
+    "spell mastery",
+    "strive",
+    "survival",
+    "sweep",
+    "tempting offer",
+    "threshold",
+    "undergrowth",
+    "valiant",
+    "will of the council",
+];
 
 /// The parse of one face.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -62,17 +126,29 @@ fn modal_header(line: &str) -> Option<(u32, Option<u32>)> {
 /// mode doesn't parse (or, with `lint`, doesn't render back).
 fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)> {
     let (min, max) = modal_header(&lines[i])?;
+    let (targets, effect, used) = modal_modes(lines, i, min, max, lint)?;
+    Some((LineIr::Spell(targets, effect), used))
+}
+
+/// The "• " mode lines after the header at `lines[i]`, as one modal effect
+/// with shared target slots (CR 700.2). Returns the lines used, header
+/// included.
+fn modal_modes(
+    lines: &[String],
+    i: usize,
+    min: u32,
+    max: Option<u32>,
+    lint: bool,
+) -> Option<(Vec<TargetSpec>, Effect, usize)> {
     let mut ctx = Ctx::default();
     let mut modes = Vec::new();
     let mut j = i + 1;
     while let Some(body) = lines.get(j).and_then(|l| l.strip_prefix("• ")) {
         let text = body.trim_end_matches('.');
-        let first = ctx.targets.len();
         let e = effect_text(text, &mut ctx)?;
         if lint && !crate::render::matches(&crate::render::render_effect(&e, &ctx.targets), text) {
             return None;
         }
-        let _ = first;
         modes.push(e);
         j += 1;
     }
@@ -81,23 +157,54 @@ fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)
     }
     let max = max.unwrap_or(u32::try_from(modes.len()).unwrap_or(1));
     Some((
-        LineIr::Spell(
-            ctx.targets,
-            Effect::Modal {
-                min,
-                max,
-                modes,
-                max_if: None,
-                mode_costs: Vec::new(),
-            },
-        ),
+        ctx.targets,
+        Effect::Modal {
+            min,
+            max,
+            modes,
+            max_if: None,
+            mode_costs: Vec::new(),
+        },
         j - i,
     ))
+}
+
+/// "When ~ enters, choose one —" and its "• " modes: a modal triggered
+/// ability (CR 700.2b, 603.3c).
+fn modal_trigger(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)> {
+    let line = &lines[i];
+    let (head, header) = line.rsplit_once(", ")?;
+    let (min, max) = modal_header(header)?;
+    let mut c = Cur::new(head);
+    if !(c.lit("when ") || c.lit("whenever ") || c.lit("at ")) {
+        return None;
+    }
+    let trigger = trigger_phrase(c.s)?;
+    let (targets, effect, used) = modal_modes(lines, i, min, max, lint)?;
+    let a = Ability::Triggered(TriggeredAbility {
+        trigger,
+        condition: None,
+        targets,
+        effect,
+        resolves_anyway: false,
+        once_each_turn: false,
+    });
+    if lint
+        && let Ability::Triggered(t) = &a
+        && !crate::render::matches(
+            &format!("{}, {header}", crate::render::render_trigger(&t.trigger)),
+            line,
+        )
+    {
+        return None;
+    }
+    Some((LineIr::Abilities(vec![a]), used))
 }
 
 fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> ParsedFace {
     let mut out = ParsedFace::default();
     let mut spell: Option<SpellAbility> = None;
+    let mut extra_costs: Vec<CostPart> = Vec::new();
     let all: Vec<String> = text
         .lines()
         .map(|raw| normalize_line(raw, name))
@@ -107,10 +214,27 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "As an additional cost to cast this spell, …" (CR 601.2b, 118.8).
+        if is_spell
+            && let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
+            && let Some(cost) = cost_list(rest.trim_end_matches('.'))
+            && (!lint
+                || crate::render::matches(
+                    &format!(
+                        "as an additional cost to cast ~, {}",
+                        crate::render::render_costs(&cost)
+                    ),
+                    &line,
+                ))
+        {
+            extra_costs.extend(cost);
+            out.lines.push((line, true));
+            continue;
+        }
         let modal = if is_spell {
             modal_spell(&all, i - 1, lint)
         } else {
-            None
+            modal_trigger(&all, i - 1, lint)
         };
         let parsed = match modal {
             Some((ir, used)) => {
@@ -122,7 +246,9 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             }
             None => parse_line(&line, is_spell),
         };
-        let modal_parsed = matches!(&parsed, Some(LineIr::Spell(_, Effect::Modal { .. })));
+        let modal_parsed = matches!(&parsed, Some(LineIr::Spell(_, Effect::Modal { .. })))
+            || matches!(&parsed, Some(LineIr::Abilities(a))
+                if matches!(a.as_slice(), [Ability::Triggered(t)] if matches!(t.effect, Effect::Modal { .. })));
         if lint
             && !modal_parsed
             && let Some(ir) = &parsed
@@ -168,8 +294,14 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             None => out.lines.push((line, false)),
         }
     }
-    if let Some(s) = spell {
-        out.abilities.push(Ability::Spell(s));
+    match spell {
+        Some(mut s) => {
+            s.additional_costs = extra_costs;
+            out.abilities.push(Ability::Spell(s));
+        }
+        // An additional cost with no spell ability to carry it.
+        None if !extra_costs.is_empty() => out.lines.push(("<additional cost>".into(), false)),
+        None => {}
     }
     out
 }
@@ -204,6 +336,12 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     ] {
         l = l.replace(this, "~");
     }
+    for w in ABILITY_WORDS {
+        if let Some(rest) = l.strip_prefix(w).and_then(|r| r.strip_prefix(" — ")) {
+            l = rest.to_owned();
+            break;
+        }
+    }
     l
 }
 
@@ -234,6 +372,9 @@ pub enum LineIr {
 
 /// Parses one normalized line (see [`normalize_line`]).
 pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
+    if let Some(a) = crew(line) {
+        return Some(LineIr::Abilities(vec![a]));
+    }
     if let Some(k) = keyword_line(line) {
         return Some(LineIr::Abilities(k));
     }
@@ -245,6 +386,15 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     }
     if let Some(a) = static_line(line) {
         return Some(LineIr::Abilities(vec![a]));
+    }
+    // "This land enters tapped. As it enters, choose a color.": a static
+    // ability followed by another ability on the same line.
+    if !is_spell && let Some((first, rest)) = line.split_once(". ") {
+        let a = static_line(first)?;
+        if let Some(LineIr::Abilities(mut more)) = parse_line(rest, false) {
+            more.insert(0, a);
+            return Some(LineIr::Abilities(more));
+        }
     }
     if is_spell {
         let mut ctx = Ctx::default();
@@ -495,6 +645,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         f.controller = PlayerRel::Opponent;
         *c = probe;
     }
+    // "of the chosen type": the creature type this chose as it entered.
+    if c.lit(" of the chosen type") {
+        f.chosen_subtype = Some("chosen_type".into());
+    }
     Some((f, plural))
 }
 
@@ -542,6 +696,10 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     let mut probe = *c;
     if let Some((mut f, false)) = filter(&mut probe) {
         f.other |= other;
+        if probe.lit(" from your graveyard") {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+        }
         if probe.lit(" spell") {
             *c = probe;
             return Some(ctx.add(TargetSpec {
@@ -582,6 +740,10 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     if c.lit("~") {
         return Some(ObjectSet::One(ObjectRef::This));
     }
+    // What this Aura or Equipment is attached to (CR 303.4, 301.5).
+    if c.lit("enchanted creature") || c.lit("equipped creature") {
+        return Some(ObjectSet::One(ObjectRef::AttachedTo));
+    }
     if c.word("it") {
         return ctx
             .last()
@@ -590,6 +752,12 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     }
     if c.lit("all ") || c.lit("each ") {
         let (f, _) = filter(c)?;
+        return Some(ObjectSet::All(f));
+    }
+    // "creatures you control get …": a plural noun is every such object.
+    let mut probe = *c;
+    if let Some((f, true)) = filter(&mut probe) {
+        *c = probe;
         return Some(ObjectSet::All(f));
     }
     target(c, ctx).map(|t| ObjectSet::One(ObjectRef::Target(t)))
@@ -666,6 +834,9 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
 }
 
 fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
+    if c.lit("one mana of the chosen color") {
+        return Some(ManaSpec::ChosenColor("chosen_color".into()));
+    }
     if c.lit("one mana of any color in your commander's color identity") {
         return Some(ManaSpec::CommanderIdentity);
     }
@@ -730,13 +901,18 @@ fn clause_with_and(clause: &str, ctx: &mut Ctx) -> Option<Effect> {
 }
 
 fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    let mark = ctx.targets.len();
     let mut probe = *c;
-    let e = clause(&mut probe, ctx)?;
-    if probe.done() {
-        *c = probe;
-        Some(e)
-    } else {
-        None
+    match clause(&mut probe, ctx) {
+        Some(e) if probe.done() => {
+            *c = probe;
+            Some(e)
+        }
+        // A failed parse leaves no target slots behind.
+        _ => {
+            ctx.targets.truncate(mark);
+            None
+        }
     }
 }
 
@@ -744,7 +920,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("you may ") {
         return clause(c, ctx).map(|e| Effect::May(Box::new(e)));
     }
-    if c.lit("~ deals ") {
+    if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
         let n = c.number()?;
         if !c.lit(" damage to ") {
             return None;
@@ -773,6 +949,49 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("destroy ") {
         return objects(c, ctx).map(Effect::Destroy);
     }
+    if c.lit("sacrifice ~") {
+        let e = Effect::Sacrifice {
+            who: PlayerRef::You,
+            what: ObjectSet::One(ObjectRef::This),
+        };
+        // "… unless you pay {2}" (CR 118.12).
+        let mut probe = *c;
+        if probe.lit(" unless you pay ")
+            && let Some(m) = probe.mana()
+        {
+            *c = probe;
+            return Some(Effect::Unless {
+                payer: PlayerRef::You,
+                cost: vec![CostPart::Mana(m)],
+                effect: Box::new(e),
+            });
+        }
+        return Some(e);
+    }
+    if c.lit("discard ") {
+        let n = draw_amount(c)?;
+        return Some(Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Chosen {
+                count: Quantity::Fixed(n),
+                filter: ObjectFilter::default(),
+            },
+        });
+    }
+    if c.lit("put ") {
+        let amount = c.number()?;
+        c.lit(" ");
+        let counter = counter_kind(c)?;
+        if !(c.lit(" counters on ") || c.lit(" counter on ")) {
+            return None;
+        }
+        let what = objects(c, ctx)?;
+        return Some(Effect::PutCounters {
+            what,
+            counter,
+            amount: Quantity::Fixed(amount),
+        });
+    }
     if c.lit("exile ") {
         return objects(c, ctx).map(|what| Effect::Exile {
             what,
@@ -788,7 +1007,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("return ") {
         let what = objects(c, ctx)?;
-        if !(c.lit(" to its owner's hand") || c.lit(" to their owners' hands")) {
+        if !(c.lit(" to its owner's hand")
+            || c.lit(" to their owners' hands")
+            || c.lit(" to your hand"))
+        {
             return None;
         }
         return Some(Effect::Move {
@@ -882,20 +1104,45 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             remember: None,
         });
     }
-    // "<objects> get(s) +N/+M until end of turn"
+    // "<objects> get(s) +N/+M [and gain(s) <keyword>] until end of turn"
+    let mark = ctx.targets.len();
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
         && (probe.lit(" gets ") || probe.lit(" get "))
         && let Some((p, t)) = pt_mod(&mut probe)
+    {
+        let pump = Effect::Pump {
+            what: what.clone(),
+            power: Quantity::Fixed(i64::from(p)),
+            toughness: Quantity::Fixed(i64::from(t)),
+        };
+        if probe.lit(" until end of turn") {
+            *c = probe;
+            return Some(pump);
+        }
+        if (probe.lit(" and gains ") || probe.lit(" and gain "))
+            && let Some(keyword) = keyword(&mut probe)
+            && probe.lit(" until end of turn")
+        {
+            *c = probe;
+            return Some(Effect::Seq(vec![
+                pump,
+                Effect::GainKeyword { what, keyword },
+            ]));
+        }
+    }
+    ctx.targets.truncate(mark);
+    // "<objects> gain(s) <keyword> until end of turn"
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" gains ") || probe.lit(" gain "))
+        && let Some(keyword) = keyword(&mut probe)
         && probe.lit(" until end of turn")
     {
         *c = probe;
-        return Some(Effect::Pump {
-            what,
-            power: Quantity::Fixed(i64::from(p)),
-            toughness: Quantity::Fixed(i64::from(t)),
-        });
+        return Some(Effect::GainKeyword { what, keyword });
     }
+    ctx.targets.truncate(mark);
     // "<player> draws/gains/loses …"
     let mut probe = *c;
     if let Some(who) = player(&mut probe, ctx) {
@@ -930,7 +1177,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             return Some(e);
         }
     }
+    ctx.targets.truncate(mark);
     None
+}
+
+/// "+1/+1", "-1/-1", "charge", … (the counter's name).
+fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
+    const KINDS: [(&str, CounterKind); 8] = [
+        ("+1/+1", CounterKind::PlusOne),
+        ("-1/-1", CounterKind::MinusOne),
+        ("charge", CounterKind::Charge),
+        ("loyalty", CounterKind::Loyalty),
+        ("time", CounterKind::Time),
+        ("lore", CounterKind::Lore),
+        ("age", CounterKind::Age),
+        ("luck", CounterKind::Luck),
+    ];
+    KINDS.iter().find(|(w, _)| c.lit(w)).map(|(_, k)| *k)
 }
 
 fn draw_amount(c: &mut Cur) -> Option<i64> {
@@ -1064,8 +1327,20 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         };
         return Some(Keyword::Enchant(TargetKind::Object(f)));
     }
+    if c.lit("ward—pay ") {
+        let n = c.number()?;
+        return c
+            .lit(" life")
+            .then(|| Keyword::Ward(vec![CostPart::PayLife(Quantity::Fixed(n))]));
+    }
     if c.lit("ward ") {
         return c.mana().map(|m| Keyword::Ward(vec![CostPart::Mana(m)]));
+    }
+    if c.lit("vanishing ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(|n| Keyword::Vanishing(Some(n)));
     }
     if c.lit("cumulative upkeep ") {
         return c
@@ -1088,6 +1363,37 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         return Some(Keyword::Partner);
     }
     None
+}
+
+/// "Crew N": "Tap any number of untapped creatures you control with total
+/// power N or greater: This permanent becomes an artifact creature until end
+/// of turn" (CR 702.122a).
+fn crew(line: &str) -> Option<Ability> {
+    let mut c = Cur::new(line.trim_end_matches('.'));
+    if !c.lit("crew ") {
+        return None;
+    }
+    let n = u32::try_from(c.number()?).ok()?;
+    c.done().then(|| {
+        Ability::Activated(ActivatedAbility {
+            cost: vec![CostPart::TapPower(n)],
+            targets: Vec::new(),
+            effect: Effect::Become {
+                what: ObjectSet::One(ObjectRef::This),
+                base_pt: None,
+                add_subtypes: Vec::new(),
+                add_types: vec!["artifact".into(), "creature".into()],
+                remove_types: Vec::new(),
+                permanent: false,
+            },
+            timing: Timing::Any,
+            once_per_turn: false,
+            power_up: false,
+            condition: None,
+            zone: None,
+            cost_reduction: None,
+        })
+    })
 }
 
 fn keyword_line(line: &str) -> Option<Vec<Ability>> {
@@ -1148,9 +1454,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         this: true,
         ..ObjectFilter::default()
     };
-    let t = if c.lit("~ enters") {
+    let t = if c.lit("~ enters or leaves the battlefield") {
+        Trigger::AnyOf(vec![
+            Trigger::Enters(this.clone()),
+            Trigger::LeavesBattlefield(this),
+        ])
+    } else if c.lit("~ enters") {
         Trigger::Enters(this)
-    } else if c.lit("~ dies") {
+    } else if c.lit("~ dies") || c.lit("~ is put into a graveyard from the battlefield") {
+        // CR 700.4: "dies" means "is put into a graveyard from the battlefield".
         Trigger::Dies(this)
     } else if c.lit("~ attacks") {
         Trigger::Attacks(this)
@@ -1161,7 +1473,7 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("the beginning of ") {
         let whose = if c.lit("your ") {
             PlayerRel::You
-        } else if c.lit("each ") {
+        } else if c.lit("each ") || c.lit("the ") {
             PlayerRel::Any
         } else {
             return None;
@@ -1208,6 +1520,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             }
         } else if c.lit("discards a card") || c.lit("discard a card") {
             Trigger::Discards { by }
+        } else if c.lit("gains life") || c.lit("gain life") {
+            Trigger::GainsLife { by }
         } else {
             return None;
         }
@@ -1291,19 +1605,145 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    let fixed = |effect: StaticEffect| {
+        Some(Ability::Static(StaticAbility {
+            effect,
+            condition: None,
+        }))
+    };
+    let as_enters = |choose: ChoiceSpec, store: &str| {
+        Some(Ability::AsEnters {
+            choose,
+            store: store.into(),
+        })
+    };
+    let l_owned = l.replace("as it enters", "as ~ enters");
+    match l_owned.as_str() {
+        // CR 509.1b: an evasion ability.
+        "~ can't be blocked" => return Some(Ability::Keyword(Keyword::CantBeBlocked)),
+        "~ attacks each combat if able" => {
+            return fixed(StaticEffect::Rule(RuleMod::AttacksEachCombat));
+        }
+        "you may look at the top card of your library any time" => {
+            return fixed(StaticEffect::Rule(RuleMod::LookAtTop));
+        }
+        "you have no maximum hand size" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::NoMaximumHandSize,
+            });
+        }
+        "you control enchanted creature" => {
+            return fixed(StaticEffect::Rule(RuleMod::ControlEnchanted));
+        }
+        // CR 614.12: choices made as the permanent enters.
+        "as ~ enters, choose a creature type" => {
+            return as_enters(ChoiceSpec::CreatureType, "chosen_type");
+        }
+        "as ~ enters, choose a color" => return as_enters(ChoiceSpec::Color, "chosen_color"),
+        "as ~ enters, choose an opponent" => {
+            return as_enters(ChoiceSpec::Opponent, "chosen_opponent");
+        }
+        "as ~ enters, choose a card name" => return as_enters(ChoiceSpec::CardName, "chosen_name"),
+        _ => {}
+    }
+    // "during your turn, ~ has first strike" (a conditional static, CR 604.1).
+    for prefix in ["during your turn, ", "as long as it's your turn, "] {
+        if let Some(rest) = l.strip_prefix(prefix)
+            && let Some(Ability::Static(mut s)) = static_line(rest)
+            && s.condition.is_none()
+        {
+            s.condition = Some(Condition::YourTurn);
+            return Some(Ability::Static(s));
+        }
+    }
+    // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6).
+    if let Some(rest) = l.strip_prefix("~ enters with ") {
+        let mut c = Cur::new(rest);
+        let amount = if c.word("x") {
+            Quantity::Expr(QuantityExpr::X)
+        } else {
+            Quantity::Fixed(c.number()?)
+        };
+        c.lit(" ");
+        let counter = counter_kind(&mut c)?;
+        if (c.lit(" counters on it") || c.lit(" counter on it")) && c.done() {
+            return Some(Ability::Replacement(ReplacementAbility {
+                event: ReplaceEvent::WouldEnter(this),
+                instead: Effect::EntersWithCounters { counter, amount },
+                condition: None,
+            }));
+        }
+        return None;
+    }
+    // "[instant and sorcery] spells you cast cost {N} less to cast" (CR 601.2f).
+    if let Some((spells, rest)) = l.split_once(" spells you cast cost {")
+        && let Some(n) = rest.strip_suffix("} less to cast")
+        && let Ok(amount) = n.parse::<u32>()
+    {
+        let mut f = match spells {
+            "instant and sorcery" => ObjectFilter {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..ObjectFilter::default()
+            },
+            _ => {
+                // Read "<adjectives/types> spell" so adjective-only phrases
+                // ("blue", "noncreature") parse.
+                let text = format!("{spells} spell");
+                let mut c = Cur::new(&text);
+                let (f, false) = filter(&mut c)? else {
+                    return None;
+                };
+                if c.s != " spell" || f.controller != PlayerRel::Any {
+                    return None;
+                }
+                f
+            }
+        };
+        f.controller = PlayerRel::You;
+        return fixed(StaticEffect::CostReduction { spells: f, amount });
+    }
     let mut c = Cur::new(l);
-    let (affected, plural) = filter(&mut c)?;
+    let (affected, plural) = if c.lit("~") {
+        (this, true)
+    } else {
+        filter(&mut c)?
+    };
     if !plural && !affected.attached {
         return None;
     }
     if c.lit(" get ") || c.lit(" gets ") {
         let (power, toughness) = pt_mod(&mut c)?;
+        let pump = StaticEffect::Pump {
+            affected: affected.clone(),
+            power,
+            toughness,
+        };
+        if c.lit(" and have ") || c.lit(" and has ") {
+            let keyword = keyword(&mut c)?;
+            return c.done().then_some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Multi(vec![pump, StaticEffect::Grant { affected, keyword }]),
+                condition: None,
+            }));
+        }
         return c.done().then_some(Ability::Static(StaticAbility {
-            effect: StaticEffect::Pump {
+            effect: pump,
+            condition: None,
+        }));
+    }
+    if c.lit(" can't be blocked") {
+        return c.done().then_some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Grant {
                 affected,
-                power,
-                toughness,
+                keyword: Keyword::CantBeBlocked,
             },
+            condition: None,
+        }));
+    }
+    // CR 502.3.
+    if c.lit(" doesn't untap during its controller's untap step") {
+        return c.done().then_some(Ability::Static(StaticAbility {
+            effect: StaticEffect::DoesntUntap(affected),
             condition: None,
         }));
     }
@@ -1433,6 +1873,110 @@ Cycling {2}",
             true,
         );
         assert!(p.complete(), "{:?} {:?}", p.lines, p.lint_failures);
+    }
+
+    fn checked(text: &str, name: &str, spell: bool) -> ParsedFace {
+        let p = parse_face_checked(text, name, spell);
+        assert!(
+            p.complete(),
+            "{text:?} → {:?} {:?}",
+            p.lines,
+            p.lint_failures
+        );
+        p
+    }
+
+    #[test]
+    fn statics_triggers_and_costs_templates() {
+        checked("Crew 3", "X", false);
+        checked("This creature can't be blocked.", "X", false);
+        checked("This creature attacks each combat if able.", "X", false);
+        checked(
+            "Equipped creature gets +1/+0 and has haste.\nEquip {1}",
+            "X",
+            false,
+        );
+        checked(
+            "As this creature enters, choose a creature type.\nCreatures you control of the chosen type get +1/+1.",
+            "X",
+            false,
+        );
+        checked(
+            "As this artifact enters, choose a color.\n{T}: Add one mana of the chosen color.",
+            "X",
+            false,
+        );
+        checked(
+            "This creature enters with two +1/+1 counters on it.",
+            "X",
+            false,
+        );
+        checked(
+            "Instant and sorcery spells you cast cost {1} less to cast.",
+            "X",
+            false,
+        );
+        checked(
+            "During your turn, this creature has first strike.",
+            "X",
+            false,
+        );
+        checked(
+            "Landfall — Whenever a land you control enters, add one mana of any color.",
+            "X",
+            false,
+        );
+        checked(
+            "At the beginning of your upkeep, sacrifice this creature unless you pay {1}.",
+            "X",
+            false,
+        );
+        checked(
+            "When this creature enters, draw a card, then discard a card.",
+            "X",
+            false,
+        );
+        checked(
+            "When this creature dies, choose one —\n• Create a Treasure token.\n• You gain 2 life.",
+            "X",
+            false,
+        );
+        checked(
+            "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+            "X",
+            true,
+        );
+        checked(
+            "Return target creature card from your graveyard to your hand.",
+            "X",
+            true,
+        );
+        checked(
+            "Flying\nVanishing 3\nWhen this creature enters or leaves the battlefield, you gain 2 life.",
+            "X",
+            false,
+        );
+        checked(
+            "This land enters tapped. As it enters, choose a color.\n{T}: Add one mana of the chosen color.",
+            "X",
+            false,
+        );
+        checked("Blue spells you cast cost {1} less to cast.", "X", false);
+        checked(
+            "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.",
+            "X",
+            false,
+        );
+    }
+
+    #[test]
+    fn a_failed_lookahead_leaves_no_target_slot() {
+        // "target creature" is read while probing "… gets +N/+N"; the probe
+        // fails and the gains-keyword template must not see a second slot.
+        let p = checked("Target creature gains haste until end of turn.", "X", true);
+        assert!(matches!(&p.abilities[0], Ability::Spell(s) if s.targets.len() == 1));
+        let p = checked("Target player draws two cards.", "X", true);
+        assert!(matches!(&p.abilities[0], Ability::Spell(s) if s.targets.len() == 1));
     }
 
     #[test]

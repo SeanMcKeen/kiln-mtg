@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Patchwork Banner: choose a creature type; creatures you control of that type get +1/+1"
+cr: ["614.12", "613.4c", "205.3m"]
+verifies: ["Patchwork Banner"]
+players:
+  - battlefield: [Plains, Plains, Plains, Grizzly Bears, Memnite]
+    hand: [Patchwork Banner]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Patchwork Banner
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_creature_type } }
+  - choose: Choose Bear
+expect:
+  pt: { "Grizzly Bears": [3, 3], "Grizzly Bears#2": [2, 2], Memnite: [1, 1] }

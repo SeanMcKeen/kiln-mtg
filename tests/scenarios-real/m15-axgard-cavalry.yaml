@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Axgard Cavalry: {T}: target creature gains haste"
+cr: ["702.10a", "302.6"]
+verifies: ["Axgard Cavalry"]
+players:
+  - battlefield: [Axgard Cavalry, { card: Grizzly Bears, sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Axgard Cavalry ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: declare_attacker, options_include: [Grizzly Bears attacks P2] }
+expect:
+  tapped: { Axgard Cavalry: true }
