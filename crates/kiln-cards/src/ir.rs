@@ -194,6 +194,10 @@ pub struct SpellAbility {
     /// Act; CR 601.2f): generic mana only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost_reduction: Option<Quantity>,
+    /// "Cast this spell only [condition]" (Seedtime: during your turn;
+    /// CR 601.3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast_condition: Option<Condition>,
 }
 
 /// An alternative cost (CR 118.9), optionally conditional.
@@ -1917,6 +1921,9 @@ pub enum QuantityExpr {
     /// The total mana spent to cast a spell (CR 601.2h; Vexing Bauble: "if
     /// no mana was spent to cast it").
     ManaSpentToCast(ObjectRef),
+    /// The number of colors of an object (CR 105.2; Crystal: "the number of
+    /// colors that spell is").
+    ColorsOf(ObjectRef),
     /// How much mana of one type was spent to cast it ("if {R}{R} was spent
     /// to cast it", Vibrance; CR 601.2h, 400.7d): `mana` is one symbol.
     ManaSpentOf {

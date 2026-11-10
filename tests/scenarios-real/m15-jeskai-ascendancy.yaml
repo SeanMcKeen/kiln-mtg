@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Jeskai Ascendancy: a noncreature spell pumps and untaps your creatures; you may loot"
+cr: ["603.2", "611.2a", "701.26b"]
+verifies: [Jeskai Ascendancy]
+players:
+  - battlefield: [Jeskai Ascendancy, Mountain, { card: Llanowar Elves, tapped: true }]
+    hand: [Lightning Bolt, Forest]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: "Put Jeskai Ascendancy ability 1 on the stack"
+  - pass_all
+  - choose: "Yes"
+  - choose: Discard Forest
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: false }
+  pt: { Llanowar Elves: [2, 2] }
+  life: { P2: 17 }
+  zones: { P1.hand: [Island], P1.graveyard: [Forest, Lightning Bolt] }

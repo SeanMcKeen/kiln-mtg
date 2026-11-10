@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tidal Bore: return an Island instead of paying; you may tap or untap target creature"
+cr: ["118.9", "701.26a"]
+verifies: [Tidal Bore]
+players:
+  - battlefield: [Island]
+    hand: [Tidal Bore]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tidal Bore
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: Tap
+expect:
+  tapped: { Grizzly Bears: true }
+  zones: { P1.hand: [Island], P1.graveyard: [Tidal Bore] }

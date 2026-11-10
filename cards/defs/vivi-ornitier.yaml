@@ -1,0 +1,14 @@
+card: Vivi Ornitier
+faces:
+  - abilities:
+      - activated:
+          cost: [{ mana: "{0}" }]
+          once_per_turn: true
+          condition: your_turn
+          effect: { add_mana: { mana: { one_of_times: { options: ["{U}", "{R}"], times: { power_of: this } } } } }
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect:
+            seq:
+              - put_counters: { what: { one: this }, counter: +1/+1, amount: 1 }
+              - for_each_player: { players: opponent, effect: { deal_damage: { to: { player: each }, amount: 1 } } }

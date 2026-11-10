@@ -815,6 +815,12 @@ impl Game {
             return false;
         }
         let ctx = cast_ctx(def_id, def, None, id, p);
+        // CR 601.3: "Cast this spell only ...".
+        if let Some(c) = def.spell().and_then(|s| s.cast_condition.as_ref())
+            && !self.condition(&ctx, c)
+        {
+            return false;
+        }
         !self.cost_options(def, &ctx, p).is_empty()
     }
 

@@ -682,6 +682,10 @@ impl Game {
         if taps && self.tap_sick(source) {
             return false;
         }
+        // CR 602.5b: "Activate only once each turn" (Vivi Ornitier).
+        if x.once_per_turn && self.activated_this_turn.contains(&(source, r.ability)) {
+            return false;
+        }
         let ctx = EffectCtx::new(r, source, p);
         // CR 602.5b: "Activate only if ..." (Mox Opal's metalcraft).
         if x.condition
@@ -723,6 +727,9 @@ impl Game {
         else {
             return;
         };
+        if x.once_per_turn {
+            self.activated_this_turn.push((source, r.ability));
+        }
         let mut ctx = EffectCtx::new(r, source, o.controller);
         ctx.forced_mana = forced;
         ctx.tapped_for_mana = x

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Open the Armory: search for an Aura or Equipment card, reveal it, put it into your hand"
+cr: ["701.23a", "701.24a"]
+verifies: [Open the Armory]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Open the Armory]
+    library: [Grizzly Bears, Curiosity, Lightning Greaves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Open the Armory
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Curiosity, Find Lightning Greaves], options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Lightning Greaves
+expect:
+  zones: { P1.hand: [Lightning Greaves] }

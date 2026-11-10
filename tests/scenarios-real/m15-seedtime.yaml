@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Seedtime: only during your turn; an extra turn if an opponent cast a blue spell this turn"
+cr: ["601.3", "500.7"]
+verifies: [Seedtime]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Seedtime]
+  - battlefield: [Island]
+    hand: [Opt]
+    library: [Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 1
+  - { player: P2, choose: Cast Opt }
+  - { player: P2, choose: Pay with Island }
+  - pass_all
+  - { player: P2, choose: Stop }
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Seedtime] } }
+  - choose: Cast Seedtime
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, kind: priority } }

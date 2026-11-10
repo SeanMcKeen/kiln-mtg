@@ -1,0 +1,8 @@
+card: Tidal Bore
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect: { may: { tap_or_untap: { one: { target: 0 } } } }
+          alternative_costs:
+            - cost: [{ return_to_hand: { what: { subtypes: [Island], controller: you }, count: 1 } }]

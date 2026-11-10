@@ -78,6 +78,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     flash_if_targets: None,
                     per_extra_target: Vec::new(),
                     cost_reduction: None,
+                    cast_condition: None,
                 });
                 let offset = u8::try_from(s.targets.len()).unwrap_or(0);
                 s.targets.extend(targets);

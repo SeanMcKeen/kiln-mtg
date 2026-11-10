@@ -111,7 +111,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 // when the definition was built.
                 // "Activate only as an instant" is met by offering it only
                 // with priority (never mid-payment; LED).
-                if x.timing == Timing::Sorcery || x.once_per_turn {
+                // "Activate only once each turn" is checked as it's offered.
+                if x.timing == Timing::Sorcery {
                     return Err("mana abilities with timing restrictions".into());
                 }
                 activated_extras(x)?;
@@ -842,6 +843,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::Opponents
             | QuantityExpr::NumberRemembered(_)
             | QuantityExpr::ManaSpentOf { .. }
+            | QuantityExpr::ColorsOf(_)
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),
         },

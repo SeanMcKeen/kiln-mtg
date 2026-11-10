@@ -1,0 +1,9 @@
+card: Seedtime
+faces:
+  - abilities:
+      - spell:
+          cast_condition: your_turn
+          effect:
+            if:
+              condition: { at_least: [{ spells_cast_this_turn: { by: opponent, color: U } }, 1] }
+              then: { extra_turn: { who: you } }

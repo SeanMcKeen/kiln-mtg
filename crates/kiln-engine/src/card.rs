@@ -2311,6 +2311,7 @@ fn spell(targets: Vec<TargetSpec>, effect: ir::Effect) -> SpellAbility {
         flash_if_targets: None,
         per_extra_target: Vec::new(),
         cost_reduction: None,
+        cast_condition: None,
     }
 }
 

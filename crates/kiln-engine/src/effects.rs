@@ -3188,6 +3188,25 @@ impl Game {
                 QuantityExpr::LifeOf(p) => {
                     self.player_ref(ctx, p).map_or(0, |p| self.player(p).life)
                 }
+                QuantityExpr::ColorsOf(r) => self.object_refs(ctx, r).first().map_or(0, |id| {
+                    let colors = self
+                        .chars(*id)
+                        .map(|c| c.colors())
+                        .or_else(|| {
+                            ctx.lki
+                                .iter()
+                                .find(|l| l.id == *id)
+                                .map(|l| self.def(l.def).colors)
+                        })
+                        .unwrap_or_default();
+                    i64::try_from(
+                        kiln_types::Color::ALL
+                            .iter()
+                            .filter(|c| colors.contains(**c))
+                            .count(),
+                    )
+                    .unwrap_or(0)
+                }),
                 QuantityExpr::ManaSpentOf { what, mana } => {
                     let unit = crate::card::mana_output(&ManaSpec::Fixed(mana.clone()))
                         .ok()
