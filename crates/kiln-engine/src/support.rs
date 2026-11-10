@@ -495,6 +495,10 @@ fn effect(e: &Effect) -> Check {
             player(who)?;
             quantity(amount)
         }
+        Effect::ChangeATargetTo { what, to } => {
+            object(what)?;
+            object(to)
+        }
         Effect::ChangeTargetTo { what, to } => {
             object(what)?;
             object(to)

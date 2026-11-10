@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Lavinia: opponents can't cast noncreature spells with mana value greater than their land count"
+cr: ["601.3", "202.3"]
+verifies: ["Lavinia, Azorius Renegade"]
+players:
+  - battlefield: ["Lavinia, Azorius Renegade"]
+  - battlefield: [Island, Sol Ring]
+    hand: [Rhystic Study, Opt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  # One land: Opt (mana value 1) can be cast, Rhystic Study (3) can't, though Sol Ring could pay for it.
+  - check: { decision: { player: P2, kind: priority, options_include: [Cast Opt], options_exclude: [Cast Rhystic Study] } }
+expect:
+  zones: { P2.hand: [Rhystic Study, Opt] }

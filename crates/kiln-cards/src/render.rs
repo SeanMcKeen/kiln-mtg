@@ -25,6 +25,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("is put into a graveyard from the battlefield", "dies"),
         ("as long as it's your turn", "during your turn"),
         ("shuffle your library", "shuffle"),
+        ("that card", "it"),
+        ("that spell", "it"),
+        ("that creature", "it"),
+        ("that permanent", "it"),
         (
             "the beginning of the end step",
             "the beginning of each end step",
@@ -158,7 +162,26 @@ fn ability(a: &Ability) -> String {
             s
         }
         Ability::Triggered(t) => {
-            format!("{}, {}", trigger(&t.trigger), effect(&t.effect, &t.targets))
+            let cond = match &t.condition {
+                None => String::new(),
+                Some(Condition::Not(c))
+                    if matches!(
+                        &**c,
+                        Condition::AtLeast(
+                            Quantity::Expr(QuantityExpr::ManaSpentToCast(ObjectRef::Triggering)),
+                            Quantity::Fixed(1)
+                        )
+                    ) =>
+                {
+                    "if no mana was spent to cast it, ".into()
+                }
+                Some(c) => format!("<{c:?}> "),
+            };
+            format!(
+                "{}, {cond}{}",
+                trigger(&t.trigger),
+                effect(&t.effect, &t.targets)
+            )
         }
         Ability::Static(s) => match &s.condition {
             None => static_effect(&s.effect),
@@ -667,6 +690,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::ChangeATargetTo {
+            what: ObjectRef::Target(i),
+            to: ObjectRef::This,
+        } => format!("change a target of {} to ~", target_phrase(t, *i)),
         Effect::Delayed {
             at:
                 Trigger::BeginningOf {
@@ -686,9 +713,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         ),
         Effect::Shuffle(_) => "shuffle".into(),
         Effect::Search {
-            filter, to, reveal, ..
+            filter,
+            to,
+            reveal,
+            max_mana_value,
+            ..
         } => {
-            let what = card_phrase(filter);
+            let mut what = card_phrase(filter);
+            match max_mana_value {
+                None => {}
+                Some(Quantity::Fixed(n)) => what.push_str(&format!(" with mana value {n} or less")),
+                Some(Quantity::Expr(QuantityExpr::Plus(q, -1)))
+                    if matches!(**q, Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::This))) =>
+                {
+                    what.push_str(" with mana value less than ~'s power");
+                }
+                Some(other) => what.push_str(&format!(" <{other:?}>")),
+            }
             let dest = match to {
                 Destination::Battlefield => "put it onto the battlefield",
                 Destination::BattlefieldTapped => "put it onto the battlefield tapped",
@@ -922,6 +963,18 @@ fn static_effect(s: &StaticEffect) -> String {
             }
             _ => format!("<{s:?}>"),
         },
+        StaticEffect::PumpPer {
+            affected,
+            per,
+            power_only,
+            colors,
+        } => format!(
+            "{} get +1/+{} for each {}{}",
+            filter_phrase(affected, true),
+            if *power_only { 0 } else { 1 },
+            if *colors { "color among " } else { "" },
+            filter_phrase(per, *colors)
+        ),
         StaticEffect::DoesntUntap(f) if f.this => "~ doesn't untap during your untap step".into(),
         StaticEffect::DoesntUntap(f) => format!(
             "{} doesn't untap during its controller's untap step",
@@ -933,6 +986,7 @@ fn static_effect(s: &StaticEffect) -> String {
             "you may look at the top card of your library any time".into()
         }
         StaticEffect::Rule(RuleMod::ControlEnchanted) => "you control enchanted creature".into(),
+        StaticEffect::Rule(RuleMod::OpponentsNoncreatureManaValueAtMostLands) => "each opponent can't cast noncreature spells with mana value greater than the number of lands that player controls".into(),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,
             rule: PlayerRuleKind::NoMaximumHandSize,

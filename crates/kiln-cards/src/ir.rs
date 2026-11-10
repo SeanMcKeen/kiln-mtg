@@ -557,6 +557,10 @@ pub enum StaticEffect {
         /// "+1/+0 for each" (Storm-Kiln Artist).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         power_only: bool,
+        /// "for each color among [per]" (Sisay, Weatherlight Captain): the
+        /// number of colors among those objects, not the number of objects.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        colors: bool,
     },
     /// Layer 7b: "[objects] have base power and toughness N/M" (CR 613.4b).
     SetBasePt {
@@ -662,6 +666,11 @@ pub enum RuleMod {
     /// "Your opponents can't cast spells from anywhere other than their
     /// hands" (Drannith Magistrate).
     OpponentsCastOnlyFromHand,
+    /// "Each opponent can't cast noncreature spells with mana value greater
+    /// than the number of lands that player controls" (Lavinia, Azorius
+    /// Renegade). X counts at its chosen value (CR 202.3e), so the engine
+    /// caps the X an affected player may choose.
+    OpponentsNoncreatureManaValueAtMostLands,
     /// "Creature cards in graveyards and libraries can't enter the
     /// battlefield. Players can't cast spells from graveyards or libraries."
     /// (Grafdigger's Cage).
@@ -1185,6 +1194,13 @@ pub enum Effect {
     /// "Change the target of [spell with a single target] to [object]"
     /// (Hydroelectric Specimen; CR 115.7a): only if that's a legal target.
     ChangeTargetTo {
+        what: ObjectRef,
+        to: ObjectRef,
+    },
+    /// "Change a target of [spell or ability] to [object]" (Spellskite;
+    /// CR 115.7d): one target the object is a legal choice for; the
+    /// effect's controller picks which when there are several.
+    ChangeATargetTo {
         what: ObjectRef,
         to: ObjectRef,
     },

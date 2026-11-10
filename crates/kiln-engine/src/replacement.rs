@@ -382,6 +382,11 @@ impl Game {
                     StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                         p != *controller && zone != Some(crate::state::ZoneId::Hand(p))
                     }
+                    StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands) => {
+                        p != *controller
+                            && !self.is_creature_card(card)
+                            && self.mana_value_of(card) > self.lands_of(p)
+                    }
                     StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => matches!(
                         zone,
                         Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_))
@@ -400,6 +405,9 @@ impl Game {
                     }
                     StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                         "its controller's opponents can cast spells only from their hands"
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands) => {
+                        "this player can't cast noncreature spells with mana value greater than the number of lands they control"
                     }
                     StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => {
                         "players can't cast spells from graveyards or libraries"
@@ -442,6 +450,44 @@ impl Game {
     }
 
     /// "[who] can't cast [spells]" (Grand Abolisher): whether `p` may cast `card`.
+    /// Lands `p` controls.
+    pub(crate) fn lands_of(&self, p: PlayerId) -> u32 {
+        let n = self
+            .battlefield
+            .iter()
+            .filter(|id| {
+                self.obj(**id).is_some_and(|o| o.controller == p)
+                    && self
+                        .chars(**id)
+                        .is_some_and(|c| c.is(kiln_types::CardType::Land))
+            })
+            .count();
+        u32::try_from(n).unwrap_or(u32::MAX)
+    }
+
+    fn is_creature_card(&self, card: ObjectId) -> bool {
+        self.chars(card)
+            .is_some_and(|c| c.is(kiln_types::CardType::Creature))
+    }
+
+    /// The greatest mana value `p` may cast `card` with (Lavinia: X can't
+    /// push a noncreature spell past the number of lands its caster controls).
+    pub(crate) fn mana_value_cap(&self, p: PlayerId, card: ObjectId) -> Option<u32> {
+        if !self.pool.has_rule_statics() || self.is_creature_card(card) {
+            return None;
+        }
+        self.active_rule_statics()
+            .iter()
+            .any(|(_, controller, e)| {
+                *controller != p
+                    && matches!(
+                        e,
+                        StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands)
+                    )
+            })
+            .then(|| self.lands_of(p))
+    }
+
     pub(crate) fn cast_allowed(&self, p: PlayerId, card: ObjectId) -> bool {
         // "[player] can't cast spells this turn" (Silence, Orim's Chant).
         if self.has_player_rule(p, ir::PlayerRuleKind::CantCastSpells)
@@ -465,6 +511,11 @@ impl Game {
                 }
                 StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
                     !self.another_of_kind(p, card, kiln_types::CardType::Artifact)
+                }
+                StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands) => {
+                    p == *controller
+                        || self.is_creature_card(card)
+                        || self.mana_value_of(card) <= self.lands_of(p)
                 }
                 StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                     p == *controller || zone == Some(crate::state::ZoneId::Hand(p))

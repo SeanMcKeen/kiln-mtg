@@ -1492,6 +1492,19 @@ impl Game {
                     return self.advance(t, CastStage::Symbols);
                 }
                 let mut max = self.max_x(t.caster, &ctx, &shape, except);
+                // Lavinia: the mana value with X can't exceed the caster's lands.
+                if item.ability.is_none()
+                    && let Some(cap) = self.mana_value_cap(t.caster, t.spell)
+                {
+                    let xs = shape
+                        .symbols
+                        .iter()
+                        .filter(|s| matches!(s, ManaSymbol::Variable(_)))
+                        .count();
+                    let xs = u32::try_from(xs).unwrap_or(1).max(1);
+                    let base = self.mana_value_of(t.spell);
+                    max = max.min(cap.saturating_sub(base) / xs);
+                }
                 // "X targets": no more than there are legal targets (CR 601.2c).
                 for spec in targets_of(def, item.ability).iter().filter(|s| s.count_x) {
                     let n = self

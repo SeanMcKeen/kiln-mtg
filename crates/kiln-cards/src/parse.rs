@@ -495,6 +495,8 @@ impl<'a> Cur<'a> {
 #[derive(Default)]
 struct Ctx {
     targets: Vec<TargetSpec>,
+    /// Parsing a triggered ability's effect: "that spell" is the triggering object.
+    trigger: bool,
 }
 
 impl Ctx {
@@ -755,6 +757,16 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             at_least: None,
         }));
     }
+    if c.lit("spell or ability") {
+        return Some(ctx.add(TargetSpec {
+            what: TargetKind::SpellOrAbility(ObjectFilter::default()),
+            up_to,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }));
+    }
     if c.lit("spell") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Spell(ObjectFilter::default()),
@@ -777,6 +789,12 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     // What this Aura or Equipment is attached to (CR 303.4, 301.5).
     if c.lit("enchanted creature") || c.lit("equipped creature") {
         return Some(ObjectSet::One(ObjectRef::AttachedTo));
+    }
+    if ctx.trigger
+        && ctx.targets.is_empty()
+        && (c.lit("that spell") || c.lit("that creature") || c.lit("that permanent"))
+    {
+        return Some(ObjectSet::One(ObjectRef::Triggering));
     }
     if c.word("it") {
         return ctx
@@ -1007,6 +1025,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("destroy ") {
         return objects(c, ctx).map(Effect::Destroy);
+    }
+    // "change a target of target spell or ability to ~" (Spellskite).
+    if c.lit("change a target of ") {
+        let t = target(c, ctx)?;
+        return c.lit(" to ~").then_some(Effect::ChangeATargetTo {
+            what: ObjectRef::Target(t),
+            to: ObjectRef::This,
+        });
     }
     if c.lit("sacrifice ~") {
         let e = Effect::Sacrifice {
@@ -1313,10 +1339,30 @@ fn search(c: &mut Cur) -> Option<Effect> {
     c.number()?;
     c.lit(" ");
     let (f, _) = filter(c)?;
+    // "with mana value N or less" / "less than ~'s power".
+    let mut max_mana_value = None;
+    if c.lit(" with mana value less than ~'s power") {
+        max_mana_value = Some(Quantity::Expr(QuantityExpr::Plus(
+            Box::new(Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::This))),
+            -1,
+        )));
+    } else if c.lit(" with mana value ") {
+        let n = c.number()?;
+        if !c.lit(" or less") {
+            return None;
+        }
+        max_mana_value = Some(Quantity::Fixed(n));
+    }
     let reveal = c.lit(", reveal it");
-    let to = if c.lit(", put it into your hand") {
+    let to = if c.lit(", put it into your hand") || c.lit(", put that card into your hand") {
         Destination::Hand
-    } else if c.lit(", put it onto the battlefield") {
+    } else if c.lit(", put it onto the battlefield tapped")
+        || c.lit(", put that card onto the battlefield tapped")
+    {
+        Destination::BattlefieldTapped
+    } else if c.lit(", put it onto the battlefield")
+        || c.lit(", put that card onto the battlefield")
+    {
         Destination::Battlefield
     } else {
         return None;
@@ -1327,7 +1373,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         count: Quantity::Fixed(1),
         to,
         reveal,
-        max_mana_value: None,
+        max_mana_value,
         graveyard: false,
         rest_to: None,
         remember: None,
@@ -1663,8 +1709,21 @@ fn triggered(line: &str) -> Option<Ability> {
     while let Some(off) = body[start..].find(", ") {
         let split = start + off;
         if let Some(trigger) = trigger_phrase(&body[..split]) {
-            let mut ctx = Ctx::default();
-            let mut effect = effect_text(&body[split + 2..], &mut ctx)?;
+            let mut ctx = Ctx {
+                trigger: true,
+                ..Ctx::default()
+            };
+            let mut rest = &body[split + 2..];
+            // An intervening "if" clause (CR 603.4).
+            let mut condition = None;
+            if let Some(r) = rest.strip_prefix("if no mana was spent to cast it, ") {
+                condition = Some(Condition::Not(Box::new(Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::ManaSpentToCast(ObjectRef::Triggering)),
+                    Quantity::Fixed(1),
+                ))));
+                rest = r;
+            }
+            let mut effect = effect_text(rest, &mut ctx)?;
             // "whenever a creature an opponent controls dies, its controller
             // …": "its" is the triggering object's.
             if matches!(&trigger, Trigger::Enters(f) | Trigger::Dies(f) if !f.this) {
@@ -1679,7 +1738,7 @@ fn triggered(line: &str) -> Option<Ability> {
             }
             return Some(Ability::Triggered(TriggeredAbility {
                 trigger,
-                condition: None,
+                condition,
                 targets: ctx.targets,
                 effect,
                 resolves_anyway: false,
@@ -1758,6 +1817,12 @@ fn static_line(line: &str) -> Option<Ability> {
                 who: PlayerRel::You,
                 rule: PlayerRuleKind::NoMaximumHandSize,
             });
+        }
+        "each opponent can't cast noncreature spells with mana value greater than the number of lands that player controls" =>
+        {
+            return fixed(StaticEffect::Rule(
+                RuleMod::OpponentsNoncreatureManaValueAtMostLands,
+            ));
         }
         "you control enchanted creature" => {
             return fixed(StaticEffect::Rule(RuleMod::ControlEnchanted));
@@ -1840,6 +1905,23 @@ fn static_line(line: &str) -> Option<Ability> {
     }
     if c.lit(" get ") || c.lit(" gets ") {
         let (power, toughness) = pt_mod(&mut c)?;
+        // "+1/+1 for each artifact you control", "for each color among …" (CR 613.4c).
+        if c.lit(" for each ") {
+            let colors = c.lit("color among ");
+            let (per, plural) = filter(&mut c)?;
+            if plural != colors || !c.done() || power != 1 || !(toughness == 1 || toughness == 0) {
+                return None;
+            }
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::PumpPer {
+                    affected,
+                    per,
+                    power_only: toughness == 0,
+                    colors,
+                },
+                condition: None,
+            }));
+        }
         let pump = StaticEffect::Pump {
             affected: affected.clone(),
             power,

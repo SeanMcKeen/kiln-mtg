@@ -357,6 +357,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::AllPlayersCastAsThoughFlash
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
+                    | kiln_cards::ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
                     | kiln_cards::ir::RuleMod::OpponentsSearchTopFour
                     | kiln_cards::ir::RuleMod::PlayFromTopPayingLife
@@ -1053,16 +1054,30 @@ impl Game {
             }
             // "+1/+1 for each [per]": counted on the board as layer 7c applies.
             if let Part::Static(StaticEffect::PumpPer {
-                per, power_only, ..
+                per,
+                power_only,
+                colors,
+                ..
             }) = part
             {
                 let this = l.source.map(|(s, _)| s);
-                let n = board
+                let matching = board
                     .ids
                     .iter()
                     .zip(&board.chars)
-                    .filter(|(id, c)| self.chars_match(c, **id, per, l.controller, this))
-                    .count();
+                    .filter(|(id, c)| self.chars_match(c, **id, per, l.controller, this));
+                let n = if *colors {
+                    // CR 105.2: the distinct colors among them.
+                    let all = matching.fold(kiln_types::Colors::COLORLESS, |acc, (_, c)| {
+                        acc.union(c.colors)
+                    });
+                    kiln_types::Color::ALL
+                        .iter()
+                        .filter(|x| all.contains(**x))
+                        .count()
+                } else {
+                    matching.count()
+                };
                 let n = i32::try_from(n).unwrap_or(i32::MAX);
                 for id in set {
                     if let Some(i) = board.pos(*id) {

@@ -226,6 +226,16 @@ pub(crate) enum Frame {
         index: u8,
         chooser: PlayerId,
     },
+    /// "Change a target of [item] to [object]" (CR 115.7d): offer target
+    /// `index`; `rest` are the other eligible targets. The last one left
+    /// changes without a choice, so exactly one target changes.
+    ChangeATarget {
+        item: Target,
+        index: u8,
+        rest: Vec<u8>,
+        to: ObjectId,
+        chooser: PlayerId,
+    },
     /// Choose which mana to add (`options` has at least two outcomes).
     Mana {
         who: PlayerId,
@@ -858,6 +868,29 @@ impl Game {
                     *t = options[option];
                 }
             }
+            // CR 115.7d: change this target, or keep it and offer the next.
+            (
+                Frame::ChangeATarget {
+                    item,
+                    index,
+                    rest,
+                    to,
+                    chooser,
+                },
+                DecisionKind::ChangeTarget { .. },
+            ) => {
+                if option > 0 {
+                    self.set_item_target(item, index, Target::Object(to));
+                } else if let Some((&next, more)) = rest.split_first() {
+                    t.frames.push(Frame::ChangeATarget {
+                        item,
+                        index: next,
+                        rest: more.to_vec(),
+                        to,
+                        chooser,
+                    });
+                }
+            }
             // CR 707.10c: option 0 keeps the target.
             (
                 Frame::ChangeTargets { item, index, .. },
@@ -1019,6 +1052,43 @@ impl Game {
                 index,
                 chooser,
             } => self.change_targets_step(t, item, index, chooser, true),
+            Frame::ChangeATarget {
+                item,
+                index,
+                rest,
+                to,
+                chooser,
+            } => {
+                if rest.is_empty() {
+                    self.set_item_target(item, index, Target::Object(to));
+                    return Flow::Continue;
+                }
+                let Some(pos) = self.stack_position(item) else {
+                    return Flow::Continue;
+                };
+                let Some(&current) = self.stack[pos].targets.get(usize::from(index)) else {
+                    return Flow::Continue;
+                };
+                let spell = self.stack[pos].object;
+                t.frames.push(Frame::ChangeATarget {
+                    item,
+                    index,
+                    rest,
+                    to,
+                    chooser,
+                });
+                Flow::Decide(
+                    chooser,
+                    DecisionKind::ChangeTarget {
+                        spell,
+                        index,
+                        current,
+                        options: vec![Target::Object(to)],
+                        must: false,
+                    },
+                    "115.7d",
+                )
+            }
             Frame::TaintedPact { names, last } => self.tainted_pact_step(t, names, last),
             Frame::EnterAttacking { creature } => {
                 let Some(o) = self.obj(creature).copied() else {
@@ -2120,6 +2190,36 @@ impl Game {
                             amount: n,
                         },
                     }));
+                }
+            }
+            Effect::ChangeATargetTo { what, to } => {
+                let Some(to) = self.object_ref(&t.ctx, to) else {
+                    return Flow::Continue;
+                };
+                let items: Vec<Target> = match what {
+                    ObjectRef::Target(n) => t
+                        .ctx
+                        .targets
+                        .get(usize::from(*n))
+                        .map(|slot| slot.to_vec())
+                        .unwrap_or_default(),
+                    other => self
+                        .object_refs(&t.ctx, other)
+                        .into_iter()
+                        .map(Target::Object)
+                        .collect(),
+                };
+                for item in items.into_iter().rev() {
+                    let eligible = self.retarget_slots(item, to);
+                    if let Some((&index, rest)) = eligible.split_first() {
+                        t.frames.push(Frame::ChangeATarget {
+                            item,
+                            index,
+                            rest: rest.to_vec(),
+                            to,
+                            chooser: t.ctx.controller,
+                        });
+                    }
                 }
             }
             Effect::ChangeTargetTo { what, to } => {
@@ -4691,6 +4791,53 @@ impl Game {
 
     /// CR 707.10c: for each target of a copied spell, keep it or choose a
     /// new legal one.
+    /// The target positions of stack item `item` that `to` could legally
+    /// replace (CR 115.7d), judged from the item's controller's view.
+    fn retarget_slots(&self, item: Target, to: ObjectId) -> Vec<u8> {
+        let Some(pos) = self.stack_position(item) else {
+            return Vec::new();
+        };
+        let it = &self.stack[pos];
+        let def = self.def(it.source_def);
+        let new = Target::Object(to);
+        (0..it.targets.len())
+            .filter(|&i| {
+                it.targets[i] != new
+                    && it.object != to
+                    && self.item_slot_kind(it, i).is_some_and(|k| {
+                        self.legal_targets(&k, it.controller, Some(it.object), Some(def))
+                            .contains(&new)
+                    })
+            })
+            .filter_map(|i| u8::try_from(i).ok())
+            .collect()
+    }
+
+    /// The target requirement of target position `index` of a stack item.
+    fn item_slot_kind(
+        &self,
+        item: &crate::state::StackItem,
+        index: usize,
+    ) -> Option<kiln_cards::ir::TargetKind> {
+        let def = self.def(item.source_def);
+        let slot = usize::from(*item.slots.get(index)?);
+        match item.ability.map(|i| def.abilities.get(usize::from(i))) {
+            None => def.spell().and_then(|s| s.targets.get(slot)),
+            Some(Some(Ability::Activated(x))) => x.targets.get(slot),
+            Some(Some(Ability::Triggered(tr))) => tr.targets.get(slot),
+            Some(_) => None,
+        }
+        .map(|s| s.what.clone())
+    }
+
+    fn set_item_target(&mut self, item: Target, index: u8, new: Target) {
+        if let Some(pos) = self.stack_position(item)
+            && let Some(t) = self.stack[pos].targets.get_mut(usize::from(index))
+        {
+            *t = new;
+        }
+    }
+
     fn change_targets_step(
         &mut self,
         t: &mut EffectTask,

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Lavinia: an opponent's spell cast with no mana spent is countered"
+cr: ["603.4", "601.2h", "701.6a"]
+verifies: ["Lavinia, Azorius Renegade"]
+players:
+  - battlefield: ["Lavinia, Azorius Renegade"]
+  - battlefield: [Forest, Forest]
+    hand: [Ornithopter, Grizzly Bears]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Ornithopter }
+  - pass_all
+  - check: { zones: { P2.graveyard: [Ornithopter] } }
+  # Mana was spent on Grizzly Bears: it resolves.
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P2.battlefield: [Forest, Forest, Grizzly Bears] }
