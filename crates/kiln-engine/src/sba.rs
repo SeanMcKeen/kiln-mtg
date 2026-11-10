@@ -348,6 +348,21 @@ impl Game {
         for id in unattach {
             self.unattach(id);
         }
+        // CR 702.103f: a bestowed Aura that's unattached or attached
+        // illegally becomes the enchantment creature it is, not put into a
+        // graveyard.
+        let mut auras = auras;
+        auras.retain(|&id| {
+            let Some(card) = self.obj(id).and_then(|o| self.def(o.def).bestow_of) else {
+                return true;
+            };
+            self.unattach(id);
+            if let Some(o) = self.objects.get_mut(id) {
+                o.def = card;
+            }
+            self.bump_layers();
+            false
+        });
         for id in to_command {
             self.move_object(id, ZoneId::Command, true);
         }

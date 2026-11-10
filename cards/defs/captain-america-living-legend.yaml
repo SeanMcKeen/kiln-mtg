@@ -1,0 +1,8 @@
+card: "Captain America, Living Legend"
+faces:
+  - abilities:
+      - keyword: vigilance
+      - triggered:
+          trigger: { becomes_tapped: { types: [creature], controller: you } }
+          condition: { all: [your_turn, triggering_first_tapped_this_turn] }
+          effect: { untap: { one: triggering } }

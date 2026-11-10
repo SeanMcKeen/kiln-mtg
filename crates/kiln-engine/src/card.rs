@@ -384,6 +384,13 @@ pub struct CardDef {
     /// and battlefield (CR 712.8a, 712.14).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub front: Option<DefId>,
+    /// A card with bestow: its definition as a bestowed Aura (CR 702.103b),
+    /// set by the pool.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bestowed: Option<DefId>,
+    /// On a bestowed definition: the card it is (CR 702.103e-f).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bestow_of: Option<DefId>,
     /// The card's full name when it has two faces ("A // B"); the pool
     /// finds the front face by it too.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -604,6 +611,8 @@ impl CardDef {
             enchant,
             back: None,
             front: None,
+            bestowed: None,
+            bestow_of: None,
             card_name: None,
             back_face: None,
         };
@@ -688,6 +697,13 @@ impl CardDef {
         self.abilities
             .iter()
             .any(|a| matches!(a, Ability::Activated(x) if x.zone == Some(ir::ZoneName::Hand)))
+    }
+
+    /// Activated abilities that work from the command zone (Derevi; CR 113.6c).
+    pub fn has_command_abilities(&self) -> bool {
+        self.abilities
+            .iter()
+            .any(|a| matches!(a, Ability::Activated(x) if x.zone == Some(ir::ZoneName::Command)))
     }
 
     pub fn is_legendary(&self) -> bool {
@@ -1216,6 +1232,10 @@ pub struct CardPool {
     /// record which permanents entered this turn (CR 702.193a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_power_up: bool,
+    /// Whether some definition asks whether a permanent became tapped for
+    /// the first time this turn; only then do games count tappings.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_tapped: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_zone_replacements: bool,
     /// Hidden definitions holding each land type's intrinsic mana ability
@@ -1756,6 +1776,44 @@ impl CardPool {
                 self.emblems.insert(key, eid);
             }
         }
+        // CR 702.103a-b: cast for its bestow cost, it's an Aura spell with
+        // enchant creature (not a creature spell), and an Aura once it's
+        // attached; a definition of its own, linked both ways.
+        if self.defs[id.0 as usize]
+            .spell()
+            .is_some_and(|s| s.alternative_costs.iter().any(|a| a.bestow))
+        {
+            let spec = ir::TargetSpec {
+                what: ir::TargetKind::Object(ir::ObjectFilter {
+                    types: vec!["creature".into()],
+                    ..ir::ObjectFilter::default()
+                }),
+                up_to: None,
+                when: None,
+                different_from: None,
+                count_x: false,
+                at_least: None,
+            };
+            let mut b = self.defs[id.0 as usize].clone();
+            b.type_line.card_types.clear();
+            b.type_line.card_types.push(CardType::Enchantment);
+            b.type_line.subtypes.clear();
+            b.type_line
+                .subtypes
+                .push(kiln_types::Subtype("Aura".into()));
+            b.power = None;
+            b.toughness = None;
+            b.enchant = Some(spec.clone());
+            for a in &mut b.abilities {
+                if let Ability::Spell(s) = a {
+                    s.targets = vec![spec.clone()];
+                }
+            }
+            b.bestow_of = Some(id);
+            let bid = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
+            self.defs.push(b);
+            self.defs[id.0 as usize].bestowed = Some(bid);
+        }
         // CR 712.2: the back face is its own definition, linked both ways.
         if let Some(mut back) = back_face.map(|b| *b) {
             back.front = Some(id);
@@ -1875,6 +1933,8 @@ impl CardPool {
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"became\""));
         self.tracks_blocked_by |=
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"blocked_by_this\""));
+        self.tracks_tapped |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"triggering_first_tapped_this_turn\""));
         self.tracks_power_up |= def
             .abilities
             .iter()
@@ -1922,6 +1982,11 @@ impl CardPool {
     /// Whether games record which permanents entered this turn; see the field.
     pub fn tracks_power_up(&self) -> bool {
         self.tracks_power_up
+    }
+
+    /// Whether games count how often permanents became tapped; see the field.
+    pub fn tracks_tapped(&self) -> bool {
+        self.tracks_tapped
     }
 
     /// Whether any definition can trigger (CR 603); see the field.

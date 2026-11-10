@@ -1074,10 +1074,25 @@ impl Policy for GreedyPolicy {
                 let bad = sense::aimed(view, *spell) != sense::Aim::Help;
                 // A mandatory change (CR 115.7a) has no "keep" option.
                 let keep = (!*must).then_some(Some(*current));
+                // A copy of a spell copier aimed at another copier copies it
+                // again and again with nothing changing (Twincast copying
+                // Twincast; Q37): never.
+                let copier = |id: ObjectId| {
+                    view.card(id).and_then(|d| d.spell()).is_some_and(|s| {
+                        let mut found = false;
+                        s.effect.walk(&mut |e| {
+                            found |= matches!(e, Effect::CopySpell { .. });
+                        });
+                        found
+                    })
+                };
+                let loops = |t: Option<Target>| {
+                    copier(*spell) && matches!(t, Some(Target::Object(id)) if copier(id))
+                };
                 argmax(
                     keep.into_iter()
                         .chain(options.iter().map(|t| Some(*t)))
-                        .map(|t| Self::target_score(view, t, bad)),
+                        .map(|t| Self::target_score(view, t, bad) - if loops(t) { 1000 } else { 0 }),
                 )
             }
             // The mana that unlocks the best spell (piloting); else the first.

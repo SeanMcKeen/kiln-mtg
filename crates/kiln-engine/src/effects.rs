@@ -3318,6 +3318,16 @@ impl Game {
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
             Condition::ThisAttached => self.attached_to(ctx.source).is_some(),
+            Condition::AttachedToMatches(f) => matches!(
+                self.attached_to(ctx.source),
+                Some(Target::Object(h)) if self.matches_filter(h, f, ctx.controller, Some(ctx.source))
+            ),
+            Condition::TriggeringFirstTappedThisTurn => ctx.triggering_object.is_some_and(|id| {
+                self.tapped_this_turn
+                    .iter()
+                    .find(|x| x.0 == id)
+                    .is_some_and(|x| x.1 == 1)
+            }),
             Condition::NotDoneThisTurn => !self
                 .done_this_turn
                 .contains(&(ctx.source, ctx.ability.ability)),

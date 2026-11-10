@@ -320,6 +320,9 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// How many times each permanent became tapped this turn, recorded only
+    /// when a definition asks (`triggering_first_tapped_this_turn`).
+    pub(crate) tapped_this_turn: Vec<(ObjectId, u32)>,
     /// Each battle's protector (CR 310.8).
     pub(crate) protectors: Vec<(ObjectId, PlayerId)>,
     /// Cards encoded on creatures: (card in exile, creature) (CR 702.99c).
@@ -489,6 +492,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            tapped_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
             temp_reductions: Vec::new(),
@@ -905,6 +909,9 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.tapped_this_turn.is_empty() {
+            self.tapped_this_turn.hash(&mut h);
+        }
         if !self.protectors.is_empty() {
             self.protectors.hash(&mut h);
         }
@@ -1273,10 +1280,12 @@ impl Game {
         self.bump_layers();
         // CR 712.8a, 712.14: a double-faced card is its front face outside
         // the stack and the battlefield.
+        // CR 702.103: a bestowed Aura is its card again off the battlefield.
         let def = if matches!(to, ZoneId::Stack | ZoneId::Battlefield) {
             old.def
         } else {
-            self.def(old.def).front.unwrap_or(old.def)
+            let d = self.def(old.def);
+            d.front.or(d.bestow_of).unwrap_or(old.def)
         };
         let new = self.objects.alloc(GameObject {
             def,
@@ -1530,6 +1539,12 @@ impl Game {
             && !o.tapped
         {
             o.tapped = true;
+            if self.pool.tracks_tapped() {
+                match self.tapped_this_turn.iter_mut().find(|x| x.0 == id) {
+                    Some(x) => x.1 += 1,
+                    None => self.tapped_this_turn.push((id, 1)),
+                }
+            }
             self.log(Event::Tapped { object: id });
         }
     }
@@ -2315,6 +2330,7 @@ impl Game {
         }
         self.activated_this_turn.clear();
         self.entered_this_turn.clear();
+        self.tapped_this_turn.clear();
         self.triggered_this_turn.clear();
         self.done_this_turn.clear();
         self.mana_spent.clear();
@@ -2914,6 +2930,27 @@ impl Game {
                 }
             }
         }
+        // Abilities that work from the command zone (Derevi; CR 113.6c).
+        if !self.cmd.is_empty() {
+            for &id in &self.cmd.zone {
+                let Some(o) = self.obj(id) else { continue };
+                if o.owner != p || !self.def(o.def).has_command_abilities() {
+                    continue;
+                }
+                for (i, (_, a)) in self.abilities_of(id).into_iter().enumerate() {
+                    let ability = u8::try_from(i).unwrap_or(0);
+                    if let ir::Ability::Activated(x) = a
+                        && !crate::card::is_mana_ability(x)
+                        && self.can_activate(p, id, ability, sorcery_timing)
+                    {
+                        actions.push(Action::Activate {
+                            source: id,
+                            ability,
+                        });
+                    }
+                }
+            }
+        }
         // CR 903.8: a player may cast a commander they own from the command zone.
         if !self.cmd.is_empty() {
             for &id in &self.cmd.zone {
@@ -3161,6 +3198,29 @@ impl Game {
                 Some(ir::Ability::Triggered(t)) if t.resolves_anyway
             )
         });
+        // CR 702.103e: a bestowed Aura spell whose target is illegal becomes
+        // a creature spell and resolves.
+        if item.ability.is_none()
+            && let Some(card) = def.bestow_of
+            && !item.targets.is_empty()
+            && item
+                .targets
+                .iter()
+                .zip(&item.slots)
+                .all(|(t, s)| !slot_legal(self, usize::from(*s), *t))
+        {
+            if let Some(o) = self.objects.get_mut(item.object) {
+                o.def = card;
+            }
+            if let Some(top) = self.stack.last_mut() {
+                top.source_def = card;
+                top.targets.clear();
+                top.slots.clear();
+            }
+            self.bump_layers();
+            self.tasks.push(Task::Resolve);
+            return;
+        }
         // CR 608.2b: targets are rechecked; if all are illegal, it doesn't resolve.
         if !resolves_anyway
             && !item.targets.is_empty()

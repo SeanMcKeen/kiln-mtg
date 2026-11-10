@@ -213,6 +213,10 @@ pub struct AltCost {
     /// "if its evoke cost was paid" trigger checks [`Condition::Evoked`].
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub evoke: bool,
+    /// Bestow (CR 702.103a): cast this way, it's an Aura spell with
+    /// enchant creature, targeting the creature it will enchant.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bestow: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1940,9 +1944,15 @@ pub enum Condition {
     UnusedThisTurn,
     /// "As long as this is attached to a creature" (The Reality Chip).
     ThisAttached,
+    /// "if this permanent is attached to a creature you control" (Springheart
+    /// Nantuko): what it's attached to matches.
+    AttachedToMatches(ObjectFilter),
     /// "Do this only once each turn": this ability hasn't done it this turn
     /// (see [`Effect::MarkDoneThisTurn`]).
     NotDoneThisTurn,
+    /// "if it's the first time that creature has become tapped this turn"
+    /// (Captain America): the triggering object became tapped once this turn.
+    TriggeringFirstTappedThisTurn,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
     /// "If this spell was bargained" (CR 702.166b).

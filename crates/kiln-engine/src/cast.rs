@@ -245,6 +245,7 @@ pub(crate) fn ability_works_in(x: &ActivatedAbility, zone: ZoneId) -> bool {
     match x.zone {
         None => zone == ZoneId::Battlefield,
         Some(kiln_cards::ir::ZoneName::Hand) => matches!(zone, ZoneId::Hand(_)),
+        Some(kiln_cards::ir::ZoneName::Command) => zone == ZoneId::Command,
         Some(_) => false,
     }
 }
@@ -618,9 +619,25 @@ impl Game {
         }
         if (!from_library || normal) && (!from_graveyard || permitted) {
             candidates.push(CastCost::Normal);
+            // CR 702.103a: bestow only with a creature to enchant.
+            let bestow_ok = def.bestowed.is_none_or(|b| {
+                let bd = self.def(b);
+                bd.enchant.as_ref().is_some_and(|spec| {
+                    !self
+                        .legal_targets(&spec.what, p, Some(ctx.source), Some(bd))
+                        .is_empty()
+                })
+            });
             candidates.extend(
                 (0..alts)
                     .filter_map(|i| u8::try_from(i).ok())
+                    .filter(|i| {
+                        bestow_ok
+                            || !def
+                                .spell()
+                                .and_then(|s| s.alternative_costs.get(usize::from(*i)))
+                                .is_some_and(|a| a.bestow)
+                    })
                     .map(CastCost::Alternative),
             );
             if def.dash_cost().is_some() {
@@ -671,6 +688,28 @@ impl Game {
             let overload = matches!(c, CastCost::Alternative(i)
                 if crate::effects::alt_effect(def, i).is_some());
             if !targets_ok && !overload {
+                continue;
+            }
+            // CR 702.103b: cast for its bestow cost, it's an Aura spell; its
+            // cost is judged as that (Food Chain's mana can't pay for it).
+            if let CastCost::Alternative(i) = c
+                && let Some(b) = def.bestowed
+                && def
+                    .spell()
+                    .and_then(|s| s.alternative_costs.get(usize::from(i)))
+                    .is_some_and(|a| a.bestow)
+            {
+                let mut g = self.clone();
+                if let Some(o) = g.objects.get_mut(ctx.source) {
+                    o.def = b;
+                }
+                g.bump_layers();
+                let bd = g.def(b);
+                if let Some(shape) = g.spell_shape(bd, None, c, ctx.source, p)
+                    && g.payable_with_some_option(bd, ctx, p, &shape)
+                {
+                    out.push(c);
+                }
                 continue;
             }
             if let Some(shape) = self.spell_shape(def, None, c, ctx.source, p)
@@ -1300,6 +1339,7 @@ impl Game {
                     if matches!(only, CastCost::Flashback | CastCost::Harmonize { .. }) {
                         self.flashback.push(t.spell);
                     }
+                    self.apply_bestow(t.spell);
                     return self.advance(t, CastStage::Splice);
                 }
                 self.tasks.push(Task::Cast(t));
@@ -2077,6 +2117,36 @@ impl Game {
             .collect()
     }
 
+    /// CR 702.103b: a spell cast for its bestow cost becomes its bestowed
+    /// Aura definition (an Aura spell targeting a creature).
+    fn apply_bestow(&mut self, spell: ObjectId) {
+        let Some(item) = self
+            .stack
+            .iter()
+            .find(|s| s.object == spell && s.is_spell())
+        else {
+            return;
+        };
+        let CastCost::Alternative(i) = item.cost else {
+            return;
+        };
+        let def = self.def(item.source_def);
+        let bestow = def
+            .spell()
+            .and_then(|s| s.alternative_costs.get(usize::from(i)))
+            .is_some_and(|a| a.bestow);
+        let Some(b) = def.bestowed.filter(|_| bestow) else {
+            return;
+        };
+        if let Some(o) = self.objects.get_mut(spell) {
+            o.def = b;
+        }
+        if let Some(x) = self.item_mut(spell) {
+            x.source_def = b;
+        }
+        self.bump_layers();
+    }
+
     /// Records one target's share of a spell's divided damage.
     fn push_division(&mut self, spell: ObjectId, target: Target, n: u32) {
         match self.divisions.iter_mut().find(|(s, _)| *s == spell) {
@@ -2114,6 +2184,7 @@ impl Game {
                 ) {
                     self.flashback.push(t.spell);
                 }
+                self.apply_bestow(t.spell);
                 self.advance(t, CastStage::Splice);
             }
             DecisionKind::ChooseCard {

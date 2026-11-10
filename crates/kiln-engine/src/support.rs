@@ -854,7 +854,7 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
         condition(c)?;
     }
     match x.zone {
-        None | Some(kiln_cards::ir::ZoneName::Hand) => {}
+        None | Some(kiln_cards::ir::ZoneName::Hand | kiln_cards::ir::ZoneName::Command) => {}
         Some(z) => return Err(format!("abilities that work from the {z:?} zone")),
     }
     if let Some(q) = &x.cost_reduction {
@@ -888,6 +888,8 @@ fn condition(c: &Condition) -> Check {
         | Condition::TriggeringMatches(_)
         | Condition::ThisAttached
         | Condition::NotDoneThisTurn
+        | Condition::TriggeringFirstTappedThisTurn
+        | Condition::AttachedToMatches(_)
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

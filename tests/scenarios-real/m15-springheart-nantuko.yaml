@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Springheart Nantuko: bestowed on a creature you control; landfall: pay {1}{G} for a token copy of it"
+cr: ["702.103a", "702.103b", "303.4f", "707.2"]
+verifies: [Springheart Nantuko]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Seedborn Muse]
+    hand: [Springheart Nantuko, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Springheart Nantuko
+  - choose: "Pay alternative cost 1"
+  - choose: "Target Seedborn Muse (P1)"
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - check: { pt: { Seedborn Muse: [3, 5] } }
+  - choose: Play Mountain
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Forest, Forest
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Mountain, Seedborn Muse, Springheart Nantuko, Seedborn Muse] }
