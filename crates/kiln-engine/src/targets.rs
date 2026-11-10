@@ -179,6 +179,16 @@ impl Game {
         if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
             return false;
         }
+        if !f.with_keyword.is_empty() {
+            let kw = self.keywords(id);
+            if !f
+                .with_keyword
+                .iter()
+                .any(|k| Keywords::of_ir(k).is_some_and(|b| kw.has(b)))
+            {
+                return false;
+            }
+        }
         // Soulbond (CR 702.95b).
         if f.unpaired && self.partner(id).is_some() {
             return false;

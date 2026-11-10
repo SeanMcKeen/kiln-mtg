@@ -1,0 +1,17 @@
+card: "Apple of Eden, Isu Relic"
+faces:
+  - abilities:
+      - activated:
+          cost: [tap, { pay_life: 4 }, { sacrifice: { one: this } }]
+          timing: sorcery
+          targets: [{ what: { player: opponent } }]
+          effect:
+            seq:
+              # "Look at target opponent's hand and exile those cards face down."
+              - exile: { what: { zone: { owner: { target: 0 }, zone: hand } }, remember: apple, face_down: true }
+              - may_play: { what: { one: { remembered: apple } }, lands: true, any_mana: true, owner_draws: true }
+              # "At the beginning of the next end step, return the exiled
+              # cards to their owner's hand" (CR 603.7).
+              - delayed:
+                  at: { beginning_of: { step: end, whose: any } }
+                  effect: { move: { what: { one: { remembered: apple } }, to: hand } }

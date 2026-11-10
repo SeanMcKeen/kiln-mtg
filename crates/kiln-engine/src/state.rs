@@ -235,6 +235,8 @@ pub(crate) struct Permission {
     pub next_turn_after: Option<u32>,
     /// "without paying their mana costs" (CR 118.9).
     pub free: bool,
+    /// Its owner draws a card when it's played or cast this way (Apple of Eden).
+    pub owner_draws: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

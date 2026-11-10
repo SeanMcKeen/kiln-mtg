@@ -2421,6 +2421,7 @@ impl Game {
                     self.player_mut(t.payer).pool.0[m.index()] -= 1;
                     let spell = self.spell_being_cast(t.spell).then_some(t.spell);
                     self.note_mana_spent(spell, m, 1);
+                    self.spend_artifact_mana(t.payer, m, 1, spell);
                     let pays_for =
                         (spell.is_some() || self.on_battlefield(t.spell)).then_some(t.spell);
                     self.consume_restricted(t.payer, m, 1, pays_for);

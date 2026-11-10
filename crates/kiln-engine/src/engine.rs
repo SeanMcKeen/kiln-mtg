@@ -322,6 +322,11 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Mana in each pool that came from artifacts, by type, recorded only
+    /// when a definition asks (Shadow the Hedgehog).
+    pub(crate) artifact_mana: Vec<(PlayerId, [u32; 6])>,
+    /// Spells some of whose mana came from an artifact.
+    pub(crate) artifact_spells: Vec<ObjectId>,
     /// Paired creatures (soulbond, CR 702.95).
     pub(crate) pairs: Vec<(ObjectId, ObjectId)>,
     /// Class levels above 1 (CR 716.2b).
@@ -498,6 +503,8 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            artifact_mana: Vec::new(),
+            artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),
             pairs: Vec::new(),
             class_levels: Vec::new(),
@@ -918,6 +925,12 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.artifact_mana.is_empty() {
+            self.artifact_mana.hash(&mut h);
+        }
+        if !self.artifact_spells.is_empty() {
+            self.artifact_spells.hash(&mut h);
+        }
         if !self.player_rules_forever.is_empty() {
             self.player_rules_forever.hash(&mut h);
         }
@@ -1327,6 +1340,9 @@ impl Game {
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
         }
+        if !self.artifact_spells.is_empty() {
+            self.artifact_spells.retain(|x| *x != id);
+        }
         // CR 702.95e: leaving the battlefield unpairs.
         if !self.pairs.is_empty() {
             self.pairs.retain(|x| x.0 != id && x.1 != id);
@@ -1394,6 +1410,12 @@ impl Game {
         if !self.gifts.is_empty() {
             self.gifts.retain(|(x, _)| *x != id);
         }
+        // Apple of Eden: playing or casting it this way, its owner draws.
+        let owner_draws = matches!(to, ZoneId::Stack | ZoneId::Battlefield)
+            && self
+                .cast_permissions
+                .iter()
+                .any(|x| x.card == id && x.owner_draws);
         if !self.cast_permissions.is_empty() {
             // "a spell from among them": casting one ends the others.
             let groups: SmallVec<[u64; 1]> = if to == ZoneId::Stack {
@@ -1410,6 +1432,41 @@ impl Game {
         }
         if !self.granted_flashback.is_empty() && to != ZoneId::Stack {
             self.granted_flashback.retain(|x| *x != id);
+        }
+        // A triggered ability (it uses the stack): the owner is the
+        // triggering player.
+        if owner_draws {
+            let def = self.obj(new).map_or(old.def, |o| o.def);
+            let mut ctx = EffectCtx::new(
+                AbilityRef {
+                    def,
+                    ability: crate::effects::OWNER_DRAWS,
+                },
+                new,
+                old.controller,
+            );
+            ctx.triggering_player = Some(old.owner);
+            self.pending_triggers.push(crate::triggers::PendingTrigger {
+                source: new,
+                source_def: def,
+                ability: crate::effects::OWNER_DRAWS,
+                controller: self.obj(new).map_or(old.controller, |o| o.controller),
+                info: crate::triggers::TriggerInfo {
+                    became: None,
+                    object: Some(new),
+                    player: Some(old.owner),
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: None,
+                },
+                delayed: Some(Box::new(crate::triggers::DelayedTrigger {
+                    trigger: ir::Trigger::AnyOf(Vec::new()),
+                    path: SmallVec::new(),
+                    ctx,
+                    object: None,
+                })),
+            });
         }
         if !self.escaping.is_empty() {
             self.escaping.retain(|(x, _)| *x != id);
@@ -1668,6 +1725,7 @@ impl Game {
         pl.hand.clear();
         pl.graveyard.clear();
         pl.pool.clear();
+        self.artifact_mana.retain(|x| x.0 != p);
         // Statics that count a zone's cards (delirium) see the emptied zones.
         self.bump_layers();
         self.restricted.retain(|r| r.player != p);
@@ -1858,6 +1916,7 @@ impl Game {
                                 group: None,
                                 next_turn_after: None,
                                 free: false,
+                                owner_draws: false,
                             });
                         }
                     } else if creatures.is_empty() {
@@ -2563,6 +2622,19 @@ impl Game {
                 None => p.pool.clear(),
             }
         }
+        // Artifact mana kept (Birgi) is at most what stays in the pool.
+        if !self.artifact_mana.is_empty() {
+            let pools: Vec<(PlayerId, [u32; 6])> =
+                self.players.iter().map(|p| (p.id, p.pool.0)).collect();
+            for (q, art) in &mut self.artifact_mana {
+                if let Some((_, pool)) = pools.iter().find(|(x, _)| x == q) {
+                    for i in 0..6 {
+                        art[i] = art[i].min(pool[i]);
+                    }
+                }
+            }
+            self.artifact_mana.retain(|(_, a)| a.iter().any(|n| *n > 0));
+        }
         self.restricted.clear();
         let next = match self.turn.step {
             Step::Untap => Step::Upkeep,
@@ -2647,6 +2719,7 @@ impl Game {
         for p in &mut self.players {
             p.pool.clear();
         }
+        self.artifact_mana.clear();
         self.restricted.clear();
         self.turn.step = Step::Cleanup;
         self.tasks.push(Task::BeginStep);
@@ -2925,14 +2998,31 @@ impl Game {
         } else {
             SmallVec::new()
         };
+        // Shadow the Hedgehog: its controller's spells paid with artifact mana.
+        let chaos: SmallVec<[PlayerId; 2]> =
+            if self.pool.has_rule_statics() && !self.artifact_spells.is_empty() {
+                self.active_rule_statics()
+                    .iter()
+                    .filter(|(_, _, e)| {
+                        matches!(
+                            e,
+                            ir::StaticEffect::Rule(ir::RuleMod::SplitSecondIfArtifactMana)
+                        )
+                    })
+                    .map(|(_, controller, _)| *controller)
+                    .collect()
+            } else {
+                SmallVec::new()
+            };
         self.stack.iter().any(|s| {
             s.is_spell()
-                && self.obj_def(s.object).is_some_and(|d| {
+                && (self.obj_def(s.object).is_some_and(|d| {
                     d.abilities
                         .contains(&ir::Ability::Keyword(ir::Keyword::SplitSecond))
                         || (granted.contains(&s.controller)
                             && (d.is(CardType::Instant) || d.is(CardType::Sorcery)))
-                })
+                }) || (chaos.contains(&s.controller)
+                    && self.artifact_spells.contains(&s.object)))
         })
     }
 

@@ -656,6 +656,9 @@ pub enum RuleMod {
     },
     /// "You may look at the top card of your library any time" (Glarb).
     LookAtTop,
+    /// "Each spell you cast has split second if mana from an artifact was
+    /// spent to cast it" (Shadow the Hedgehog; CR 702.61a, 106.3).
+    SplitSecondIfArtifactMana,
     /// "If a source you control would deal noncombat damage to an opponent or
     /// a permanent an opponent controls, it deals that much damage plus N
     /// instead" (Artist's Talent; CR 614.1a).
@@ -1398,6 +1401,10 @@ pub enum Effect {
         /// Only the cards matching ("instant and sorcery spells from among them").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         only: Option<ObjectFilter>,
+        /// "whenever you play a land or cast a spell this way, its owner draws
+        /// a card" (Apple of Eden).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        owner_draws: bool,
     },
     /// "[cards] gain flashback until end of turn. The flashback cost is equal
     /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
@@ -1827,6 +1834,11 @@ pub struct ObjectFilter {
     /// it; CR 301.5, 303.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attached_to_this: bool,
+    /// "with [one of these keywords]" ("with flash or haste", Shadow the
+    /// Hedgehog). In a leaves-the-battlefield trigger, the card's printed
+    /// keywords.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub with_keyword: Vec<Keyword>,
     /// "unpaired" (CR 702.95b).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unpaired: bool,

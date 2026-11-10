@@ -385,6 +385,13 @@ pub(crate) const SUSPEND_CAST: u8 = 253;
 /// encoded card: "you may copy the encoded card and you may cast the copy
 /// without paying its mana cost".
 pub(crate) const CIPHER_CAST: u8 = 252;
+/// Apple of Eden's "its owner draws a card" when a card is played or cast
+/// through its permission, as a pseudo ability of that card.
+pub(crate) const OWNER_DRAWS: u8 = 251;
+static OWNER_DRAWS_EFFECT: Effect = Effect::Draw {
+    who: PlayerRef::Triggering,
+    amount: Quantity::Fixed(1),
+};
 static CIPHER_CAST_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::new(|| {
     Effect::May(Box::new(Effect::Seq(vec![
         Effect::CopyCard {
@@ -430,6 +437,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == CIPHER_CAST {
         return Some(&CIPHER_CAST_EFFECT);
+    }
+    if a.ability == OWNER_DRAWS {
+        return Some(&OWNER_DRAWS_EFFECT);
     }
     if a.ability >= ALT_EFFECT_BASE {
         return alt_effect(pool.get(a.def), a.ability - ALT_EFFECT_BASE);
@@ -2025,6 +2035,7 @@ impl Game {
                         group: Some(group),
                         next_turn_after: None,
                         free: false,
+                        owner_draws: false,
                     });
                 }
             }
@@ -2688,6 +2699,7 @@ impl Game {
                         group: None,
                         next_turn_after: None,
                         free: false,
+                        owner_draws: false,
                     });
                 }
             }
@@ -2699,6 +2711,7 @@ impl Game {
                 until_next_turn,
                 free,
                 only,
+                owner_draws,
             } => {
                 let turn = self.turn.number;
                 for id in self.set_now(&t.ctx, what) {
@@ -2717,6 +2730,7 @@ impl Game {
                         group: None,
                         next_turn_after: until_next_turn.then_some(turn),
                         free: *free,
+                        owner_draws: *owner_draws,
                     });
                 }
             }
@@ -4864,6 +4878,23 @@ impl Game {
     }
 
     pub(crate) fn add_mana_bag(&mut self, p: PlayerId, bag: &ManaBag, source: ObjectId) {
+        // Shadow the Hedgehog: remember which mana came from an artifact.
+        if self.pool.tracks_artifact_mana()
+            && self
+                .chars(source)
+                .is_some_and(|c| c.is(kiln_types::CardType::Artifact))
+        {
+            let i = match self.artifact_mana.iter().position(|x| x.0 == p) {
+                Some(i) => i,
+                None => {
+                    self.artifact_mana.push((p, [0; 6]));
+                    self.artifact_mana.len() - 1
+                }
+            };
+            for t in ManaType::ALL {
+                self.artifact_mana[i].1[t.index()] += u32::from(bag[t.index()]);
+            }
+        }
         for t in ManaType::ALL {
             for _ in 0..bag[t.index()] {
                 self.player_mut(p).pool.add(t, 1);

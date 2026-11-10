@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Apple of Eden: exile an opponent's hand face down; play those cards this turn with any mana, the owner drawing for each; the rest return at the end step"
+cr: ["601.3", "305.1", "603.7", "609.4b"]
+verifies: ["Apple of Eden, Isu Relic"]
+players:
+  - battlefield: ["Apple of Eden, Isu Relic", Island]
+    library: [Island, Island]
+  - hand: [Lightning Bolt, Forest, Opt]
+    library: [Mountain, Mountain, Mountain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Apple of Eden, Isu Relic ability 1"
+  - choose: Target P2
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt, Play Forest, Cast Opt] } }
+  - choose: Play Forest
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Island
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 16, P2: 17 }
+  zones: { P1.battlefield: [Island, Forest], P2.hand: [Mountain, Mountain, Opt] }

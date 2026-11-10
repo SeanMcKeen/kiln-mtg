@@ -770,6 +770,7 @@ impl Game {
             debug_assert!(pool.get(t) >= n, "plan spends more {t} than the pool holds");
             pool.0[t.index()] = pool.get(t).saturating_sub(n);
             self.note_mana_spent(spell, t, n);
+            self.spend_artifact_mana(p, t, n, spell);
             self.consume_restricted(p, t, n, spell);
         }
     }
@@ -792,6 +793,31 @@ impl Game {
                 v[t.index()] = n;
                 self.mana_spent_types.push((s, v));
             }
+        }
+    }
+
+    /// Spending `n` mana of type `t`: artifact mana goes first (Shadow the
+    /// Hedgehog), and a spell paid with some is recorded.
+    pub(crate) fn spend_artifact_mana(
+        &mut self,
+        p: PlayerId,
+        t: ManaType,
+        n: u32,
+        spell: Option<ObjectId>,
+    ) {
+        if n == 0 || self.artifact_mana.is_empty() {
+            return;
+        }
+        let Some(i) = self.artifact_mana.iter().position(|x| x.0 == p) else {
+            return;
+        };
+        let take = self.artifact_mana[i].1[t.index()].min(n);
+        self.artifact_mana[i].1[t.index()] -= take;
+        if take > 0
+            && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
+            && !self.artifact_spells.contains(&s)
+        {
+            self.artifact_spells.push(s);
         }
     }
 

@@ -145,6 +145,10 @@ pub(crate) fn card_matches(
                 .iter()
                 .any(|h| card_matches(g, d, controller, h, you)))
         && f.max_power.is_none_or(|m| d.power.unwrap_or(0) <= m)
+        && (f.with_keyword.is_empty()
+            || f.with_keyword
+                .iter()
+                .any(|k| crate::card::Keywords::of_ir(k).is_some_and(|b| d.keywords.has(b))))
         && f.max_toughness
             .is_none_or(|m| d.toughness.unwrap_or(0) <= m)
 }

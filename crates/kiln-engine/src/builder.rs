@@ -339,6 +339,8 @@ impl GameBuilder {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            artifact_mana: Vec::new(),
+            artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),
             pairs: Vec::new(),
             class_levels: Vec::new(),
