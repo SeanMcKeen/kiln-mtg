@@ -2420,6 +2420,26 @@ impl Game {
                     self.bump_layers();
                 }
             }
+            // CR 702.95c: both still creatures you control on the battlefield,
+            // both unpaired.
+            Effect::Pair(set) => {
+                let me = t.ctx.source;
+                let you = t.ctx.controller;
+                if let Some(&other) = self.set_now(&t.ctx, set).first() {
+                    let ok = |g: &Self, x: ObjectId| {
+                        g.on_battlefield_now(x)
+                            && g.is_creature(x)
+                            && g.obj(x).is_some_and(|o| o.controller == you)
+                            && g.partner(x).is_none()
+                    };
+                    if other != me && ok(self, me) && ok(self, other) {
+                        self.pairs
+                            .retain(|x| x.0 != me && x.1 != me && x.0 != other && x.1 != other);
+                        self.pairs.push((me, other));
+                        self.bump_layers();
+                    }
+                }
+            }
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {
@@ -3345,6 +3365,7 @@ impl Game {
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
             Condition::ThisAttached => self.attached_to(ctx.source).is_some(),
+            Condition::ThisUnpaired => self.partner(ctx.source).is_none(),
             Condition::ClassLevelAtLeast(n) => {
                 self.class_levels
                     .iter()

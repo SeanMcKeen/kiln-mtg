@@ -364,6 +364,10 @@ pub struct CardDef {
     /// back face is never cast or played (CR 712.2, 712.11).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub nonmodal: bool,
+    /// An adventurer card's normal characteristics (CR 715): its `back` is
+    /// the Adventure, cast from the hand and exiled as it resolves.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub adventure: bool,
     /// An emblem's definition (CR 114): no characteristics but its ability,
     /// neither a card nor a permanent (CR 114.3, 114.5).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -472,6 +476,10 @@ impl CardDef {
             && ch.type_line.subtypes.iter().any(|s| s.0 == "Siege")
         {
             abilities.push(siege());
+        }
+        // CR 702.95a: soulbond's two triggered abilities.
+        if abilities.contains(&Ability::Keyword(ir::Keyword::Soulbond)) {
+            abilities.extend(soulbond());
         }
         // CR 702.6a: equip is an activated ability, as a sorcery.
         let equips: Vec<Vec<CostPart>> = abilities
@@ -606,6 +614,7 @@ impl CardDef {
             trigger_mode_slots,
             token: false,
             nonmodal: false,
+            adventure: false,
             emblem: false,
             hidden_from,
             enchant,
@@ -1152,7 +1161,10 @@ impl CardDef {
         if rec.faces.len() == 1 {
             return CardDef::from_record_ir(rec, faces.first().unwrap_or(&FaceIr::default()));
         }
-        let modal = rec.layout == kiln_data::Layout::ModalDfc;
+        // CR 715.3: an adventurer card is cast normally or as its Adventure,
+        // the way a modal double-faced card is cast by either face.
+        let adventure = rec.layout == kiln_data::Layout::Adventure;
+        let modal = rec.layout == kiln_data::Layout::ModalDfc || adventure;
         if !(modal || rec.layout == kiln_data::Layout::Transform)
             || rec.faces.len() != 2
             || faces.len() != 2
@@ -1172,6 +1184,7 @@ impl CardDef {
         )?;
         front.card_name = Some(rec.name.clone());
         front.nonmodal = !modal;
+        front.adventure = adventure;
         front.back_face = Some(Box::new(back));
         Ok(front)
     }
@@ -1527,6 +1540,60 @@ fn reconfigure(cost: Vec<CostPart>) -> [Ability; 3] {
         Ability::Activated(unattach),
         Ability::Static(not_creature),
     ]
+}
+
+/// CR 702.95a: "When this creature enters, if ... both are unpaired, you may
+/// pair this creature with another unpaired creature you control" and
+/// "Whenever another creature you control enters, if ... both are unpaired,
+/// you may pair that creature with this creature."
+fn soulbond() -> [Ability; 2] {
+    let creature_you = |other: bool| ir::ObjectFilter {
+        types: vec!["creature".into()],
+        controller: ir::PlayerRel::You,
+        other,
+        unpaired: true,
+        ..ir::ObjectFilter::default()
+    };
+    let mate = ir::Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: Some(ir::Condition::ThisUnpaired),
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::ChoosePermanents {
+                who: ir::PlayerRef::You,
+                filter: creature_you(true),
+                up_to: 1,
+                remember: "soulbond".into(),
+            },
+            ir::Effect::Pair(ir::ObjectSet::One(ir::ObjectRef::Remembered(
+                "soulbond".into(),
+            ))),
+        ]),
+        resolves_anyway: false,
+        once_each_turn: false,
+    });
+    let joined = ir::Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(ir::ObjectFilter {
+            types: vec!["creature".into()],
+            controller: ir::PlayerRel::You,
+            other: true,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: Some(ir::Condition::All(vec![
+            ir::Condition::ThisUnpaired,
+            ir::Condition::TriggeringMatches(creature_you(false)),
+        ])),
+        targets: Vec::new(),
+        effect: ir::Effect::May(Box::new(ir::Effect::Pair(ir::ObjectSet::One(
+            ir::ObjectRef::Triggering,
+        )))),
+        resolves_anyway: false,
+        once_each_turn: false,
+    });
+    [mate, joined]
 }
 
 /// CR 310.11b: a Siege's intrinsic "defeated" trigger.

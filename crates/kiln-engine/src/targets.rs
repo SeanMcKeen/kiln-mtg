@@ -176,6 +176,18 @@ impl Game {
                 return false;
             }
         }
+        if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
+            return false;
+        }
+        // Soulbond (CR 702.95b).
+        if f.unpaired && self.partner(id).is_some() {
+            return false;
+        }
+        if f.paired_with_this
+            && !this.is_some_and(|s| self.partner(s).is_some_and(|p| id == s || id == p))
+        {
+            return false;
+        }
         // "a double-faced card" (CR 712.1).
         if f.double_faced && {
             let d = self.def(o.def);

@@ -93,7 +93,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Equip(_)
                 | kiln_cards::ir::Keyword::Reconfigure(_)
                 | kiln_cards::ir::Keyword::Splice { .. }
-                | kiln_cards::ir::Keyword::Cipher,
+                | kiln_cards::ir::Keyword::Cipher
+                | kiln_cards::ir::Keyword::Soulbond,
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}
@@ -528,7 +529,7 @@ fn effect(e: &Effect) -> Check {
         Effect::ReturnTransformed(s) => set(s),
         Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
         Effect::ChoosePermanents { who, .. } => player(who),
-        Effect::CastTransformed(s) => set(s),
+        Effect::CastTransformed(s) | Effect::Pair(s) => set(s),
         Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;
@@ -896,6 +897,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::TriggeringFirstTappedThisTurn
         | Condition::AttachedToMatches(_)
         | Condition::ClassLevelAtLeast(_)
+        | Condition::ThisUnpaired
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }

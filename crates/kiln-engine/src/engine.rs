@@ -320,6 +320,8 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Paired creatures (soulbond, CR 702.95).
+    pub(crate) pairs: Vec<(ObjectId, ObjectId)>,
     /// Class levels above 1 (CR 716.2b).
     pub(crate) class_levels: Vec<(ObjectId, u32)>,
     /// How many times each permanent became tapped this turn, recorded only
@@ -494,6 +496,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            pairs: Vec::new(),
             class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
             protectors: Vec::new(),
@@ -912,6 +915,9 @@ impl Game {
         if !self.spliced.is_empty() {
             self.spliced.hash(&mut h);
         }
+        if !self.pairs.is_empty() {
+            self.pairs.hash(&mut h);
+        }
         if !self.class_levels.is_empty() {
             self.class_levels.hash(&mut h);
         }
@@ -1314,6 +1320,10 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        // CR 702.95e: leaving the battlefield unpairs.
+        if !self.pairs.is_empty() {
+            self.pairs.retain(|x| x.0 != id && x.1 != id);
         }
         if !self.class_levels.is_empty() {
             self.class_levels.retain(|x| x.0 != id);
@@ -1827,7 +1837,24 @@ impl Game {
                     } else {
                         Vec::new()
                     };
-                    if creatures.is_empty() {
+                    // CR 715.3d: an Adventure is exiled instead, and may then
+                    // be cast (as the creature) while it stays exiled.
+                    let adventure = !self.copies.contains(&object)
+                        && self.def(o.def).front.is_some_and(|f| self.def(f).adventure);
+                    if adventure {
+                        if let Some(new) = self.move_object(object, ZoneId::Exile, true) {
+                            self.cast_permissions.push(crate::state::Permission {
+                                card: new,
+                                player: o.controller,
+                                lands: false,
+                                any_mana: false,
+                                this_turn: false,
+                                group: None,
+                                next_turn_after: None,
+                                free: false,
+                            });
+                        }
+                    } else if creatures.is_empty() {
                         self.move_object(object, ZoneId::Graveyard(o.owner), true);
                     } else {
                         let mut cards = creatures;
@@ -2077,6 +2104,30 @@ impl Game {
             .filter(|q| q.in_game() && q.id != p)
             .map(|q| q.id)
             .collect()
+    }
+
+    /// The creature `id` is paired with (CR 702.95b): both still creatures on
+    /// the battlefield under one controller (CR 702.95e).
+    pub(crate) fn partner(&self, id: ObjectId) -> Option<ObjectId> {
+        if self.pairs.is_empty() {
+            return None;
+        }
+        let other = self.pairs.iter().find_map(|&(a, b)| {
+            if a == id {
+                Some(b)
+            } else if b == id {
+                Some(a)
+            } else {
+                None
+            }
+        })?;
+        // Printed types: this is read while the layers apply (a granted
+        // ability's affected set), so it can't ask them.
+        let ok = |x: ObjectId| {
+            self.on_battlefield(x) && self.obj_def(x).is_some_and(|d| d.is(CardType::Creature))
+        };
+        let same = self.obj(id).map(|o| o.controller) == self.obj(other).map(|o| o.controller);
+        (ok(id) && ok(other) && same).then_some(other)
     }
 
     /// A battle's protector (CR 310.8).
@@ -2784,8 +2835,12 @@ impl Game {
         // The back face is judged as that face throughout (cost increases,
         // cast restrictions, layers): on a copy of the game where the card is it.
         // A nonmodal card is cast front face up (CR 712.11).
+        // CR 715.3d: an adventurer exiled by its Adventure is cast normally.
+        let exiled_adventurer =
+            self.def(front).adventure && self.obj(id).is_some_and(|o| o.zone == ZoneId::Exile);
         if let Some(back) = self.def(front).back
             && !self.def(front).nonmodal
+            && !exiled_adventurer
             && !self.def(back).is(CardType::Land)
         {
             let mut g = self.clone();

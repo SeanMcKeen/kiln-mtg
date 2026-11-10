@@ -153,6 +153,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Vanishing(Some(n)) => format!("vanishing {n}"),
         Keyword::Vanishing(None) => "vanishing".into(),
         Keyword::Cipher => "cipher".into(),
+        Keyword::Soulbond => "soulbond".into(),
         Keyword::Reconfigure(c) => format!("reconfigure {}", costs(c)),
         // Rendered only for lint comparison; no parser template yet.
         Keyword::Enchant(k) => format!("enchant <{k:?}>"),

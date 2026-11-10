@@ -135,6 +135,9 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Soulbond" (CR 702.95a): two triggered abilities that may pair this
+    /// creature with another unpaired creature its controller controls.
+    Soulbond,
     /// "Cipher" (CR 702.99a): as it finishes resolving, the card may be
     /// exiled encoded on a creature its controller controls; whenever that
     /// creature deals combat damage to a player, its controller may cast a
@@ -1247,6 +1250,8 @@ pub enum Effect {
     ReturnAttached,
     /// "Unattach this" (CR 701.3d; reconfigure).
     Unattach,
+    /// "Pair this creature with [object]" (soulbond, CR 702.95a, 702.95c).
+    Pair(ObjectSet),
     /// "This Class's level becomes N" (CR 716.2a).
     SetClassLevel(u32),
     /// "Cast it transformed without paying its mana cost" (CR 712.11a,
@@ -1812,6 +1817,17 @@ pub struct ObjectFilter {
     /// "a double-faced card" (CR 712.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
+    /// "attached to [this]" (Kellan: "each Aura and Equipment attached to"
+    /// it; CR 301.5, 303.4).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub attached_to_this: bool,
+    /// "unpaired" (CR 702.95b).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unpaired: bool,
+    /// "this creature and the creature it's paired with", while it is paired
+    /// (CR 702.95b; Tandem Lookout).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub paired_with_this: bool,
     /// "the rest": not among the objects remembered under this name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub not_remembered: Option<String>,
@@ -1963,6 +1979,8 @@ pub enum Condition {
     UnusedThisTurn,
     /// "As long as this is attached to a creature" (The Reality Chip).
     ThisAttached,
+    /// "if ... this one [is] unpaired" (soulbond, CR 702.95a).
+    ThisUnpaired,
     /// "As long as this Class is level N or greater" (CR 716.2a; a
     /// permanent without a level is level 1, CR 716.2d).
     ClassLevelAtLeast(u32),
