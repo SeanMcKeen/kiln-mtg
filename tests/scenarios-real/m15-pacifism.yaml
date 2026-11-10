@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pacifism: enchanted creature can't attack or block"
+cr: ["303.4", "508.1a", "509.1a"]
+verifies: [Pacifism]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears, Memnite]
+    hand: [Pacifism]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pacifism
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_attacker, options_exclude: [Grizzly Bears attacks P2] } }
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Grizzly Bears, Memnite, Pacifism] }

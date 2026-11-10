@@ -171,6 +171,25 @@ pub enum Keyword {
     Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
+    /// Fear (CR 702.36b): blocked only by artifact and/or black creatures.
+    Fear,
+    /// Intimidate (CR 702.13b): blocked only by artifact creatures and/or
+    /// creatures that share a color with it.
+    Intimidate,
+    /// Shadow (CR 702.28b): blocks and is blocked only by creatures with shadow.
+    Shadow,
+    /// Horsemanship (CR 702.31b): blocked only by creatures with horsemanship.
+    Horsemanship,
+    /// Skulk (CR 702.118b): not blocked by creatures with greater power.
+    Skulk,
+    /// Landwalk of a basic land type ("swampwalk", CR 702.14c).
+    Landwalk(String),
+    /// "This creature can't block" (a blocking restriction, CR 509.1a).
+    CantBlock,
+    /// "This creature can't attack" (an attacking restriction, CR 508.1a).
+    CantAttack,
+    /// "This creature can block only creatures with flying" (CR 509.1a).
+    CanBlockOnlyFlying,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

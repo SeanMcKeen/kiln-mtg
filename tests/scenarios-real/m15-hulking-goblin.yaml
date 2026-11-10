@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Hulking Goblin: can't block"
+cr: ["509.1a"]
+verifies: ["Hulking Goblin"]
+players:
+  - battlefield: [Grizzly Bears]
+  - battlefield: [Hulking Goblin, Memnite]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options: ["Memnite doesn't block", "Memnite blocks Grizzly Bears (P1)"] } }

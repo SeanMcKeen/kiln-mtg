@@ -375,6 +375,12 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    if line.trim_end_matches('.') == "~ can't attack or block" {
+        return Some(LineIr::Abilities(vec![
+            Ability::Keyword(Keyword::CantAttack),
+            Ability::Keyword(Keyword::CantBlock),
+        ]));
+    }
     if let Some(k) = keyword_line(line) {
         return Some(LineIr::Abilities(k));
     }
@@ -1164,6 +1170,24 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     ctx.targets.truncate(mark);
+    // "<objects> can't block this turn" / "can't be blocked this turn".
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx) {
+        for (phrase, keyword) in [
+            (" can't block this turn", Keyword::CantBlock),
+            (" can't be blocked this turn", Keyword::CantBeBlocked),
+        ] {
+            let mut p2 = probe;
+            if p2.lit(phrase) {
+                *c = p2;
+                return Some(Effect::GainKeyword {
+                    what: what.clone(),
+                    keyword,
+                });
+            }
+        }
+    }
+    ctx.targets.truncate(mark);
     // "<objects> gain(s) <keyword> until end of turn"
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
@@ -1311,7 +1335,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 9] = [
+    const PLAIN: [(&str, Keyword); 14] = [
+        ("fear", Keyword::Fear),
+        ("intimidate", Keyword::Intimidate),
+        ("shadow", Keyword::Shadow),
+        ("horsemanship", Keyword::Horsemanship),
+        ("skulk", Keyword::Skulk),
         ("split second", Keyword::SplitSecond),
         ("storm", Keyword::Storm),
         ("bargain", Keyword::Bargain),
@@ -1325,6 +1354,18 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     for (w, k) in PLAIN {
         if c.word(w) {
             return Some(k);
+        }
+    }
+    // CR 702.14: "swampwalk" and the other basic landwalks.
+    for (w, t) in [
+        ("plainswalk", "Plains"),
+        ("islandwalk", "Island"),
+        ("swampwalk", "Swamp"),
+        ("mountainwalk", "Mountain"),
+        ("forestwalk", "Forest"),
+    ] {
+        if c.word(w) {
+            return Some(Keyword::Landwalk(t.into()));
         }
     }
     // "[keyword] [mana cost]".
@@ -1657,6 +1698,12 @@ fn static_line(line: &str) -> Option<Ability> {
     match l_owned.as_str() {
         // CR 509.1b: an evasion ability.
         "~ can't be blocked" => return Some(Ability::Keyword(Keyword::CantBeBlocked)),
+        // CR 509.1a, 508.1a: blocking and attacking restrictions.
+        "~ can't block" => return Some(Ability::Keyword(Keyword::CantBlock)),
+        "~ can't attack" => return Some(Ability::Keyword(Keyword::CantAttack)),
+        "~ can block only creatures with flying" => {
+            return Some(Ability::Keyword(Keyword::CanBlockOnlyFlying));
+        }
         "~ attacks each combat if able" => {
             return fixed(StaticEffect::Rule(RuleMod::AttacksEachCombat));
         }
@@ -1767,14 +1814,34 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
-    if c.lit(" can't be blocked") {
-        return c.done().then_some(Ability::Static(StaticAbility {
-            effect: StaticEffect::Grant {
-                affected,
-                keyword: Keyword::CantBeBlocked,
-            },
-            condition: None,
-        }));
+    for (phrase, keywords) in [
+        (" can't be blocked", vec![Keyword::CantBeBlocked]),
+        (" can't block", vec![Keyword::CantBlock]),
+        (" can't attack", vec![Keyword::CantAttack]),
+        (
+            " can't attack or block",
+            vec![Keyword::CantAttack, Keyword::CantBlock],
+        ),
+    ] {
+        let mut probe = c;
+        if probe.lit(phrase) && probe.done() {
+            let mut grants: Vec<StaticEffect> = keywords
+                .into_iter()
+                .map(|keyword| StaticEffect::Grant {
+                    affected: affected.clone(),
+                    keyword,
+                })
+                .collect();
+            let effect = if grants.len() == 1 {
+                grants.remove(0)
+            } else {
+                StaticEffect::Multi(grants)
+            };
+            return Some(Ability::Static(StaticAbility {
+                effect,
+                condition: None,
+            }));
+        }
     }
     // CR 502.3.
     if c.lit(" doesn't untap during its controller's untap step") {
@@ -2042,6 +2109,26 @@ Cycling {2}",
             "X",
             true,
         );
+    }
+
+    #[test]
+    fn evasion_and_restriction_templates() {
+        checked("Swampwalk", "X", false);
+        checked("Fear\nShadow\nHorsemanship\nIntimidate\nSkulk", "X", false);
+        checked("This creature can't block.", "X", false);
+        checked("This creature can't attack or block.", "X", false);
+        checked(
+            "This creature can block only creatures with flying.",
+            "X",
+            false,
+        );
+        checked(
+            "Enchant creature\nEnchanted creature can't attack or block.",
+            "X",
+            false,
+        );
+        checked("Target creature can't block this turn.", "X", true);
+        checked("Target creature can't be blocked this turn.", "X", true);
     }
 
     #[test]

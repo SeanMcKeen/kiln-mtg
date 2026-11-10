@@ -16,7 +16,7 @@ use crate::card::{CardDef, Keywords, is_mana_ability};
 use crate::effects::simple_mana;
 
 /// Keywords whose rules the engine implements.
-const IMPLEMENTED_KEYWORDS: [Keywords; 16] = [
+const IMPLEMENTED_KEYWORDS: [Keywords; 29] = [
     Keywords::FLASH,
     Keywords::HEXPROOF,
     Keywords::SHROUD,
@@ -33,6 +33,19 @@ const IMPLEMENTED_KEYWORDS: [Keywords; 16] = [
     Keywords::VIGILANCE,
     Keywords::MENACE,
     Keywords::CANT_BE_BLOCKED,
+    Keywords::FEAR,
+    Keywords::INTIMIDATE,
+    Keywords::SHADOW,
+    Keywords::HORSEMANSHIP,
+    Keywords::SKULK,
+    Keywords::CANT_BLOCK,
+    Keywords::CANT_ATTACK,
+    Keywords::CAN_BLOCK_ONLY_FLYING,
+    Keywords::LANDWALK[0],
+    Keywords::LANDWALK[1],
+    Keywords::LANDWALK[2],
+    Keywords::LANDWALK[3],
+    Keywords::LANDWALK[4],
 ];
 
 type Check = Result<(), String>;

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Shu Cavalry: horsemanship: blocked only by creatures with horsemanship"
+cr: ["702.31b"]
+verifies: ["Shu Cavalry"]
+players:
+  - battlefield: [Shu Cavalry]
+  - battlefield: [Grizzly Bears, Shu Cavalry]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Shu Cavalry attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options_exclude: ["Grizzly Bears blocks Shu Cavalry (P1)"], options_include: ["Shu Cavalry blocks Shu Cavalry (P1)"] } }

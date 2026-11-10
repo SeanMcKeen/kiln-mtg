@@ -82,9 +82,12 @@ pub type ManaUnit = u8;
 /// Any of the five colors (CR 105.1).
 pub const ANY_COLOR: ManaUnit = 0b1_1111;
 
+/// The basic land types landwalk names (CR 702.14c), in WUBRG order.
+pub const LANDWALK_TYPES: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+
 /// Keyword abilities the engine implements, as a bitset derived from the IR.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
-pub struct Keywords(u32);
+pub struct Keywords(u64);
 
 impl Keywords {
     /// CR 702.2
@@ -127,8 +130,32 @@ impl Keywords {
     ];
     /// CR 509.1b: "can't be blocked" (an evasion restriction, not a keyword).
     pub const CANT_BE_BLOCKED: Keywords = Keywords(1 << 20);
+    /// CR 702.36
+    pub const FEAR: Keywords = Keywords(1 << 21);
+    /// CR 702.13
+    pub const INTIMIDATE: Keywords = Keywords(1 << 22);
+    /// CR 702.28
+    pub const SHADOW: Keywords = Keywords(1 << 23);
+    /// CR 702.31
+    pub const HORSEMANSHIP: Keywords = Keywords(1 << 24);
+    /// CR 702.118
+    pub const SKULK: Keywords = Keywords(1 << 25);
+    /// CR 509.1a: "can't block".
+    pub const CANT_BLOCK: Keywords = Keywords(1 << 26);
+    /// CR 508.1a: "can't attack".
+    pub const CANT_ATTACK: Keywords = Keywords(1 << 27);
+    /// CR 509.1a: "can block only creatures with flying".
+    pub const CAN_BLOCK_ONLY_FLYING: Keywords = Keywords(1 << 28);
+    /// CR 702.14c: landwalk for each basic land type, in [`LANDWALK_TYPES`] order.
+    pub const LANDWALK: [Keywords; 5] = [
+        Keywords(1 << 29),
+        Keywords(1 << 30),
+        Keywords(1 << 31),
+        Keywords(1 << 32),
+        Keywords(1 << 33),
+    ];
 
-    const NAMES: [(&'static str, Keywords); 16] = [
+    const NAMES: [(&'static str, Keywords); 29] = [
         ("deathtouch", Self::DEATHTOUCH),
         ("defender", Self::DEFENDER),
         ("double strike", Self::DOUBLE_STRIKE),
@@ -145,6 +172,22 @@ impl Keywords {
         ("shroud", Self::SHROUD),
         ("indestructible", Self::INDESTRUCTIBLE),
         ("can't be blocked", Self::CANT_BE_BLOCKED),
+        ("fear", Self::FEAR),
+        ("intimidate", Self::INTIMIDATE),
+        ("shadow", Self::SHADOW),
+        ("horsemanship", Self::HORSEMANSHIP),
+        ("skulk", Self::SKULK),
+        ("can't block", Self::CANT_BLOCK),
+        ("can't attack", Self::CANT_ATTACK),
+        (
+            "can block only creatures with flying",
+            Self::CAN_BLOCK_ONLY_FLYING,
+        ),
+        ("plainswalk", Self::LANDWALK[0]),
+        ("islandwalk", Self::LANDWALK[1]),
+        ("swampwalk", Self::LANDWALK[2]),
+        ("mountainwalk", Self::LANDWALK[3]),
+        ("forestwalk", Self::LANDWALK[4]),
     ];
 
     pub fn has(self, k: Keywords) -> bool {
@@ -193,6 +236,20 @@ impl Keywords {
             K::Shroud => Self::SHROUD,
             K::Indestructible => Self::INDESTRUCTIBLE,
             K::CantBeBlocked => Self::CANT_BE_BLOCKED,
+            K::Fear => Self::FEAR,
+            K::Intimidate => Self::INTIMIDATE,
+            K::Shadow => Self::SHADOW,
+            K::Horsemanship => Self::HORSEMANSHIP,
+            K::Skulk => Self::SKULK,
+            K::CantBlock => Self::CANT_BLOCK,
+            K::CantAttack => Self::CANT_ATTACK,
+            K::CanBlockOnlyFlying => Self::CAN_BLOCK_ONLY_FLYING,
+            K::Landwalk(t) => {
+                let i = LANDWALK_TYPES
+                    .iter()
+                    .position(|x| x.eq_ignore_ascii_case(t))?;
+                Self::LANDWALK[i]
+            }
             K::HexproofFrom(colors) => Color::ALL
                 .iter()
                 .enumerate()
@@ -224,7 +281,18 @@ impl Keywords {
             (Self::SHROUD, K::Shroud),
             (Self::INDESTRUCTIBLE, K::Indestructible),
             (Self::CANT_BE_BLOCKED, K::CantBeBlocked),
+            (Self::FEAR, K::Fear),
+            (Self::INTIMIDATE, K::Intimidate),
+            (Self::SHADOW, K::Shadow),
+            (Self::HORSEMANSHIP, K::Horsemanship),
+            (Self::SKULK, K::Skulk),
+            (Self::CANT_BLOCK, K::CantBlock),
+            (Self::CANT_ATTACK, K::CantAttack),
+            (Self::CAN_BLOCK_ONLY_FLYING, K::CanBlockOnlyFlying),
         ];
+        if let Some(i) = Self::LANDWALK.iter().position(|b| *b == self) {
+            return Some(K::Landwalk(LANDWALK_TYPES[i].into()));
+        }
         all.into_iter().find(|(b, _)| *b == self).map(|(_, k)| k)
     }
 }

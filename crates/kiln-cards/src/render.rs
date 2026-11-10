@@ -117,6 +117,11 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
     if !keywords.is_empty() {
         lines.push(keywords.join(", "));
     }
+    for l in &mut lines {
+        if l == "~ can't attack, ~ can't block" {
+            *l = "~ can't attack or block".into();
+        }
+    }
     lines.join("\n")
 }
 
@@ -224,6 +229,15 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
         Keyword::CantBeBlocked => "~ can't be blocked".into(),
+        Keyword::CantBlock => "~ can't block".into(),
+        Keyword::CantAttack => "~ can't attack".into(),
+        Keyword::CanBlockOnlyFlying => "~ can block only creatures with flying".into(),
+        Keyword::Fear => "fear".into(),
+        Keyword::Intimidate => "intimidate".into(),
+        Keyword::Shadow => "shadow".into(),
+        Keyword::Horsemanship => "horsemanship".into(),
+        Keyword::Skulk => "skulk".into(),
+        Keyword::Landwalk(t) => format!("{}walk", t.to_lowercase()),
         Keyword::Convoke => "convoke".into(),
         Keyword::Devoid => "devoid".into(),
         Keyword::Improvise => "improvise".into(),
@@ -587,6 +601,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 other => objects(other, t),
             }
         ),
+        Effect::GainKeyword {
+            what,
+            keyword: k @ (Keyword::CantBlock | Keyword::CantBeBlocked),
+        } => format!(
+            "{} {} this turn",
+            subject(what, t),
+            keyword(k).trim_start_matches("~ ")
+        ),
         Effect::GainKeyword { what, keyword: k } => {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
         }
@@ -830,8 +852,12 @@ fn static_effect(s: &StaticEffect) -> String {
         ),
         StaticEffect::Grant {
             affected,
-            keyword: Keyword::CantBeBlocked,
-        } => format!("{} can't be blocked", filter_phrase(affected, true)),
+            keyword: k @ (Keyword::CantBeBlocked | Keyword::CantBlock | Keyword::CantAttack),
+        } => format!(
+            "{} {}",
+            filter_phrase(affected, true),
+            keyword(k).trim_start_matches("~ ")
+        ),
         StaticEffect::Grant {
             affected,
             keyword: k,
@@ -852,6 +878,18 @@ fn static_effect(s: &StaticEffect) -> String {
                 filter_phrase(affected, true),
                 keyword(k)
             ),
+            [
+                StaticEffect::Grant {
+                    affected,
+                    keyword: Keyword::CantAttack,
+                },
+                StaticEffect::Grant {
+                    affected: b,
+                    keyword: Keyword::CantBlock,
+                },
+            ] if affected == b => {
+                format!("{} can't attack or block", filter_phrase(affected, true))
+            }
             _ => format!("<{s:?}>"),
         },
         StaticEffect::DoesntUntap(f) if f.this => "~ doesn't untap during your untap step".into(),

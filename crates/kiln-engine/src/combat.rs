@@ -92,6 +92,7 @@ impl Game {
                         && !o.tapped
                         && (kw.has(Keywords::HASTE) || !self.is_summoning_sick(id))
                         && !kw.has(Keywords::DEFENDER)
+                        && !kw.has(Keywords::CANT_ATTACK)
                 })
                 .collect()
         } else {
@@ -265,6 +266,7 @@ impl Game {
                 )
             });
         !grounded
+            && self.evasion_allows(blocker, attacker, a, b)
             && !a.has(Keywords::CANT_BE_BLOCKED)
             && (!a.has(Keywords::FLYING) || b.has(Keywords::FLYING) || b.has(Keywords::REACH))
             && !self
@@ -282,6 +284,58 @@ impl Game {
                             )
                         )
                 }))
+    }
+
+    /// Blocking restrictions from evasion keywords (CR 509.1a-b): "can't
+    /// block", fear, intimidate, shadow, horsemanship, skulk and landwalk.
+    fn evasion_allows(
+        &self,
+        blocker: ObjectId,
+        attacker: ObjectId,
+        a: Keywords,
+        b: Keywords,
+    ) -> bool {
+        use kiln_types::{CardType, Color, Colors};
+        if b.has(Keywords::CANT_BLOCK)
+            || (b.has(Keywords::CAN_BLOCK_ONLY_FLYING) && !a.has(Keywords::FLYING))
+            || a.has(Keywords::SHADOW) != b.has(Keywords::SHADOW)
+            || (a.has(Keywords::HORSEMANSHIP) && !b.has(Keywords::HORSEMANSHIP))
+            || (a.has(Keywords::SKULK) && self.power(blocker) > self.power(attacker))
+        {
+            return false;
+        }
+        if a.has(Keywords::FEAR) || a.has(Keywords::INTIMIDATE) {
+            let colors = |id| self.chars(id).map_or(Colors::COLORLESS, |c| c.colors());
+            let (bc, ac) = (colors(blocker), colors(attacker));
+            let artifact = self
+                .chars(blocker)
+                .is_some_and(|c| c.is(CardType::Artifact));
+            if a.has(Keywords::FEAR) && !(artifact || bc.contains(Color::Black)) {
+                return false;
+            }
+            if a.has(Keywords::INTIMIDATE)
+                && !(artifact
+                    || Color::ALL
+                        .iter()
+                        .any(|c| ac.contains(*c) && bc.contains(*c)))
+            {
+                return false;
+            }
+        }
+        // CR 702.14c: the defending player is the blocker's controller.
+        let Some(defender) = self.obj(blocker).map(|o| o.controller) else {
+            return true;
+        };
+        !Keywords::LANDWALK
+            .iter()
+            .zip(crate::card::LANDWALK_TYPES)
+            .any(|(bit, land)| {
+                a.has(*bit)
+                    && self.battlefield.iter().any(|id| {
+                        self.obj(*id).is_some_and(|o| o.controller == defender)
+                            && self.has_subtype(*id, land)
+                    })
+            })
     }
 
     /// Whether, after `chosen`, the remaining candidates can still satisfy
