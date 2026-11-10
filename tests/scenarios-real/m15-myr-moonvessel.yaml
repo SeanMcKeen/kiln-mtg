@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Myr Moonvessel: when it dies, add {C}"
+cr: ["700.4", "605.1b"]
+verifies: ["Myr Moonvessel"]
+players:
+  - battlefield: [Myr Moonvessel, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Myr Moonvessel (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  pool: { P1: "{C}" }

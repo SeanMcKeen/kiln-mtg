@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Insolent Neonate: discard a card, sacrifice it: draw a card"
+cr: ["701.9a", "701.21a"]
+verifies: ["Insolent Neonate"]
+players:
+  - battlefield: [Insolent Neonate]
+    hand: [Forest]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Insolent Neonate ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Forest, Insolent Neonate] }

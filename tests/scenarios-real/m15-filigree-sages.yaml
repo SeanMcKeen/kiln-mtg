@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Filigree Sages: {2}{U}: untap target artifact"
+cr: ["701.26b"]
+verifies: ["Filigree Sages"]
+players:
+  - battlefield: [Filigree Sages, Island, Island, { card: Sol Ring, tapped: true }, Mind Stone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Filigree Sages ability 1"
+  - choose: "Target Sol Ring (P1)"
+  - choose: Pay with Island, Island, Mind Stone
+  - pass_all
+expect:
+  tapped: { Sol Ring: false }

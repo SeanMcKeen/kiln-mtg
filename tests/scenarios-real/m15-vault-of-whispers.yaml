@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Vault of Whispers: an artifact land that taps for {B}"
+cr: ["305.1", "605.1a"]
+verifies: ["Vault of Whispers"]
+players:
+  - battlefield: [Vault of Whispers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Vault of Whispers for {B}"
+expect:
+  pool: { P1: "{B}" }

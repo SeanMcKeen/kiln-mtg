@@ -972,14 +972,14 @@ impl Game {
         };
         let satisfiable = match modal {
             Some(min) => {
-                self.ok_modes(src, Some(pt.ability), pt.controller, None)
+                self.ok_modes(src, Some(pt.ability), pt.controller, Some(pt.source))
                     .len()
                     >= min
             }
             None => ta.targets.iter().all(|s| {
                 s.up_to.is_some()
                     || !self
-                        .legal_targets(&s.what, pt.controller, None, Some(src))
+                        .legal_targets(&s.what, pt.controller, Some(pt.source), Some(src))
                         .is_empty()
             }),
         };

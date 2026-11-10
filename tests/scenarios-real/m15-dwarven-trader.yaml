@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dwarven Trader: a vanilla 1/1"
+cr: ["302.1"]
+verifies: ["Dwarven Trader"]
+players:
+  - battlefield: [Mountain]
+    hand: [Dwarven Trader]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dwarven Trader
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  pt: { Dwarven Trader: [1, 1] }

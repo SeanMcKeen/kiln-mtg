@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Havenwood Battleground: enters tapped; {T}, sacrifice it: {G}{G}"
+cr: ["614.1c", "605.1a"]
+verifies: ["Havenwood Battleground"]
+players:
+  - battlefield: [Havenwood Battleground]
+    hand: [Havenwood Battleground]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Havenwood Battleground
+  - choose: "Activate Havenwood Battleground for {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }
+  tapped: { Havenwood Battleground: true }

@@ -477,6 +477,21 @@ impl CardDef {
         {
             abilities.push(siege());
         }
+        // CR 702.108a: prowess is a triggered ability.
+        if abilities.contains(&Ability::Keyword(ir::Keyword::Prowess)) {
+            abilities.push(prowess());
+        }
+        // CR 702.29a: cycling is an activated ability that works from the hand.
+        let cyclings: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Cycling(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        for cost in cyclings {
+            abilities.push(cycling(cost));
+        }
         // CR 702.95a: soulbond's two triggered abilities.
         if abilities.contains(&Ability::Keyword(ir::Keyword::Soulbond)) {
             abilities.extend(soulbond());
@@ -1598,6 +1613,57 @@ fn soulbond() -> [Ability; 2] {
         once_each_turn: false,
     });
     [mate, joined]
+}
+
+/// CR 702.108a: "Whenever you cast a noncreature spell, this creature gets
+/// +1/+1 until end of turn."
+fn prowess() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Cast {
+            by: ir::PlayerRel::You,
+            spell: ir::ObjectFilter {
+                not_types: vec!["creature".into()],
+                ..ir::ObjectFilter::default()
+            },
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        },
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            power: Quantity::Fixed(1),
+            toughness: Quantity::Fixed(1),
+        },
+    })
+}
+
+/// CR 702.29a: "[Cost], Discard this card: Draw a card", from the hand.
+fn cycling(mut cost: Vec<CostPart>) -> Ability {
+    cost.push(CostPart::Discard(ir::DiscardSpec::Chosen {
+        count: Quantity::Fixed(1),
+        filter: ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        },
+    }));
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Draw {
+            who: ir::PlayerRef::You,
+            amount: Quantity::Fixed(1),
+        },
+        timing: ir::Timing::Any,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+    })
 }
 
 /// CR 310.11b: a Siege's intrinsic "defeated" trigger.

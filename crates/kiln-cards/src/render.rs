@@ -40,6 +40,10 @@ pub fn canonical(text: &str) -> Vec<String> {
             "six" => "6".to_owned(),
             "seven" => "7".to_owned(),
             "whenever" => "when".to_owned(),
+            // "Enchanted/equipped creature gets/has": one meaning (attached).
+            "equipped" => "enchanted".to_owned(),
+            "gets" => "get".to_owned(),
+            "has" => "have".to_owned(),
             other => other.to_owned(),
         })
         .collect()
@@ -48,6 +52,11 @@ pub fn canonical(text: &str) -> Vec<String> {
 /// Whether a rendering matches an Oracle line.
 pub fn matches(rendered: &str, oracle_line: &str) -> bool {
     canonical(rendered) == canonical(oracle_line)
+}
+
+/// One effect with its target slots (a modal spell's mode).
+pub fn render_effect(e: &Effect, targets: &[TargetSpec]) -> String {
+    effect(e, targets)
 }
 
 pub fn render_line(l: &LineIr) -> String {
@@ -154,8 +163,12 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Vanishing(None) => "vanishing".into(),
         Keyword::Cipher => "cipher".into(),
         Keyword::Soulbond => "soulbond".into(),
+        Keyword::Prowess => "prowess".into(),
+        Keyword::Cycling(c) => format!("cycling {}", costs(c)),
         Keyword::Reconfigure(c) => format!("reconfigure {}", costs(c)),
-        // Rendered only for lint comparison; no parser template yet.
+        Keyword::Enchant(TargetKind::Player(PlayerRel::Opponent)) => "enchant opponent".into(),
+        Keyword::Enchant(TargetKind::Player(_)) => "enchant player".into(),
+        Keyword::Enchant(TargetKind::Object(f)) => format!("enchant {}", filter_phrase(f, false)),
         Keyword::Enchant(k) => format!("enchant <{k:?}>"),
     }
 }
@@ -210,6 +223,10 @@ fn plural_word(w: &str, q: &Quantity) -> String {
 
 /// "another nonland creature you control", "artifact or enchantment", "creatures".
 fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
+    // "enchanted creature" / "equipped creature" (the lint reads them alike).
+    if f.attached && f.types == ["creature"] {
+        return "enchanted creature".into();
+    }
     let mut words: Vec<String> = Vec::new();
     if f.other {
         words.push("another".into());
@@ -575,6 +592,7 @@ fn static_effect(s: &StaticEffect) -> String {
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
         StaticEffect::DoesntUntap(f) if f.this => "~ doesn't untap during your untap step".into(),
+        StaticEffect::Rule(crate::ir::RuleMod::CantBeCountered) => "~ can't be countered".into(),
         StaticEffect::SkipStep {
             step: StepName::Draw,
             ..

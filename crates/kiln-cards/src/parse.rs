@@ -46,16 +46,85 @@ pub fn parse_face_checked(text: &str, name: &str, is_spell: bool) -> ParsedFace 
     parse_face_with(text, name, is_spell, true)
 }
 
+/// "choose one —" and its kin: the number of modes to choose.
+fn modal_header(line: &str) -> Option<(u32, Option<u32>)> {
+    match line.trim_end_matches(' ') {
+        "choose one —" => Some((1, Some(1))),
+        "choose one or both —" => Some((1, Some(2))),
+        "choose two —" => Some((2, Some(2))),
+        "choose one or more —" => Some((1, None)),
+        _ => None,
+    }
+}
+
+/// A modal spell: the header at `lines[i]` and its "• " mode lines (CR
+/// 700.2). Returns the spell line and how many lines it used; `None` if any
+/// mode doesn't parse (or, with `lint`, doesn't render back).
+fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)> {
+    let (min, max) = modal_header(&lines[i])?;
+    let mut ctx = Ctx::default();
+    let mut modes = Vec::new();
+    let mut j = i + 1;
+    while let Some(body) = lines.get(j).and_then(|l| l.strip_prefix("• ")) {
+        let text = body.trim_end_matches('.');
+        let first = ctx.targets.len();
+        let e = effect_text(text, &mut ctx)?;
+        if lint && !crate::render::matches(&crate::render::render_effect(&e, &ctx.targets), text) {
+            return None;
+        }
+        let _ = first;
+        modes.push(e);
+        j += 1;
+    }
+    if modes.len() < 2 {
+        return None;
+    }
+    let max = max.unwrap_or(u32::try_from(modes.len()).unwrap_or(1));
+    Some((
+        LineIr::Spell(
+            ctx.targets,
+            Effect::Modal {
+                min,
+                max,
+                modes,
+                max_if: None,
+                mode_costs: Vec::new(),
+            },
+        ),
+        j - i,
+    ))
+}
+
 fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> ParsedFace {
     let mut out = ParsedFace::default();
     let mut spell: Option<SpellAbility> = None;
-    for raw in text.lines() {
-        let line = normalize_line(raw, name);
-        if line.is_empty() {
-            continue;
-        }
-        let parsed = parse_line(&line, is_spell);
+    let all: Vec<String> = text
+        .lines()
+        .map(|raw| normalize_line(raw, name))
+        .filter(|l| !l.is_empty())
+        .collect();
+    let mut i = 0;
+    while i < all.len() {
+        let line = all[i].clone();
+        i += 1;
+        let modal = if is_spell {
+            modal_spell(&all, i - 1, lint)
+        } else {
+            None
+        };
+        let parsed = match modal {
+            Some((ir, used)) => {
+                for l in &all[i..i - 1 + used] {
+                    out.lines.push((l.clone(), true));
+                }
+                i += used - 1;
+                Some(ir)
+            }
+            None => parse_line(&line, is_spell),
+        };
+        let modal_parsed = matches!(&parsed, Some(LineIr::Spell(_, Effect::Modal { .. })));
         if lint
+            && !modal_parsed
             && let Some(ir) = &parsed
             && !crate::render::matches(&crate::render::render_line(ir), &line)
         {
@@ -330,6 +399,17 @@ const COLORS: [(&str, &str); 5] = [
 /// A noun phrase describing objects: "another nonland permanent you control",
 /// "artifact or enchantment", "creatures". Returns the filter and whether it was plural.
 fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
+    // "enchanted creature", "equipped creature": what this is attached to.
+    if c.lit("enchanted creature") || c.lit("equipped creature") {
+        return Some((
+            ObjectFilter {
+                attached: true,
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            },
+            false,
+        ));
+    }
     let mut f = ObjectFilter::default();
     let save = *c;
     // Position just after the last adjective, before its trailing space, so a
@@ -936,6 +1016,54 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
+    const PLAIN: [(&str, Keyword); 9] = [
+        ("split second", Keyword::SplitSecond),
+        ("storm", Keyword::Storm),
+        ("bargain", Keyword::Bargain),
+        ("convoke", Keyword::Convoke),
+        ("devoid", Keyword::Devoid),
+        ("improvise", Keyword::Improvise),
+        ("cipher", Keyword::Cipher),
+        ("soulbond", Keyword::Soulbond),
+        ("prowess", Keyword::Prowess),
+    ];
+    for (w, k) in PLAIN {
+        if c.word(w) {
+            return Some(k);
+        }
+    }
+    // "[keyword] [mana cost]".
+    type CostKw = fn(Vec<CostPart>) -> Keyword;
+    const COSTED: [(&str, CostKw); 7] = [
+        ("kicker ", Keyword::Kicker),
+        ("dash ", Keyword::Dash),
+        ("flashback ", Keyword::Flashback),
+        ("harmonize ", Keyword::Harmonize),
+        ("equip ", Keyword::Equip),
+        ("reconfigure ", Keyword::Reconfigure),
+        ("cycling ", Keyword::Cycling),
+    ];
+    for (w, k) in COSTED {
+        let mut probe = *c;
+        if probe.lit(w)
+            && let Some(m) = probe.mana()
+        {
+            *c = probe;
+            return Some(k(vec![CostPart::Mana(m)]));
+        }
+    }
+    if c.lit("enchant ") {
+        if c.word("player") {
+            return Some(Keyword::Enchant(TargetKind::Player(PlayerRel::Any)));
+        }
+        if c.word("opponent") {
+            return Some(Keyword::Enchant(TargetKind::Player(PlayerRel::Opponent)));
+        }
+        let (f, false) = filter(c)? else {
+            return None;
+        };
+        return Some(Keyword::Enchant(TargetKind::Object(f)));
+    }
     if c.lit("ward ") {
         return c.mana().map(|m| Keyword::Ward(vec![CostPart::Mana(m)]));
     }
@@ -1157,11 +1285,18 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    if l == "~ can't be countered" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(crate::ir::RuleMod::CantBeCountered),
+            condition: None,
+        }));
+    }
     let mut c = Cur::new(l);
-    let (affected, true) = filter(&mut c)? else {
+    let (affected, plural) = filter(&mut c)?;
+    if !plural && !affected.attached {
         return None;
-    };
-    if c.lit(" get ") {
+    }
+    if c.lit(" get ") || c.lit(" gets ") {
         let (power, toughness) = pt_mod(&mut c)?;
         return c.done().then_some(Ability::Static(StaticAbility {
             effect: StaticEffect::Pump {
@@ -1172,7 +1307,7 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
-    if c.lit(" have ") {
+    if c.lit(" have ") || c.lit(" has ") {
         let k = keyword(&mut c)?;
         return c.done().then_some(Ability::Static(StaticAbility {
             effect: StaticEffect::Grant {
@@ -1266,6 +1401,38 @@ mod tests {
             "X",
             false,
         );
+    }
+
+    #[test]
+    fn keyword_and_modal_templates() {
+        one(
+            "Enchant creature
+Enchanted creature gets +2/+2.",
+            "X",
+            false,
+        );
+        one(
+            "Equipped creature gets +1/+0.
+Equip {2}",
+            "X",
+            false,
+        );
+        one(
+            "Flying
+Cycling {2}",
+            "X",
+            false,
+        );
+        one("Prowess", "X", false);
+        one("Kicker {1}{R}", "X", false);
+        let p = parse_face_checked(
+            "Choose one —
+• Destroy target artifact.
+• Target player draws a card.",
+            "X",
+            true,
+        );
+        assert!(p.complete(), "{:?} {:?}", p.lines, p.lint_failures);
     }
 
     #[test]

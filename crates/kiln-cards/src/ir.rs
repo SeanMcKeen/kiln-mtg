@@ -135,6 +135,11 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Prowess" (CR 702.108a): whenever you cast a noncreature spell, this
+    /// creature gets +1/+1 until end of turn.
+    Prowess,
+    /// "Cycling [cost]" (CR 702.29a): [cost], discard this card: draw a card.
+    Cycling(Vec<CostPart>),
     /// "Soulbond" (CR 702.95a): two triggered abilities that may pair this
     /// creature with another unpaired creature its controller controls.
     Soulbond,

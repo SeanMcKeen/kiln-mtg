@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Zuran Orb: sacrifice a land: gain 2 life"
+cr: ["701.21a", "119.3"]
+verifies: ["Zuran Orb"]
+players:
+  - battlefield: [Zuran Orb, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Zuran Orb ability 1"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.graveyard: [Forest] }

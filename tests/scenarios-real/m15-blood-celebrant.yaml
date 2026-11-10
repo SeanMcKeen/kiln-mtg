@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blood Celebrant: {B}, pay 1 life: one mana of any color"
+cr: ["605.1a", "119.4"]
+verifies: ["Blood Celebrant"]
+players:
+  - battlefield: [Blood Celebrant, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blood Celebrant for mana"
+  - choose: Pay with Swamp
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }
+  life: { P1: 19 }

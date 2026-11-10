@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Overeager Apprentice: discard a card, sacrifice it: {B}{B}{B}"
+cr: ["605.1a"]
+verifies: ["Overeager Apprentice"]
+players:
+  - battlefield: [Overeager Apprentice]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Overeager Apprentice for {B}{B}{B}"
+expect:
+  pool: { P1: "{B}{B}{B}" }
+  zones: { P1.graveyard: [Forest, Overeager Apprentice] }

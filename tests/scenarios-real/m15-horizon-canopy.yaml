@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Horizon Canopy: {T}, pay 1 life: two colors; {1}, {T}, sacrifice it: draw a card"
+cr: ["605.1a", "119.4"]
+verifies: ["Horizon Canopy"]
+players:
+  - battlefield: [Horizon Canopy, Sol Ring]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Horizon Canopy ability 2"
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Horizon Canopy] }

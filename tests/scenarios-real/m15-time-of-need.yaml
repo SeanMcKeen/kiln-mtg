@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Time of Need: search for a legendary creature card"
+cr: ["701.23a"]
+verifies: ["Time of Need"]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Time of Need]
+    library: [Grizzly Bears, "Yoshimaru, Ever Faithful"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Time of Need
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Find Yoshimaru, Ever Faithful"], options_exclude: [Find Grizzly Bears] } }
+  - choose: "Find Yoshimaru, Ever Faithful"
+expect:
+  zones: { P1.hand: ["Yoshimaru, Ever Faithful"] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hyrax Tower Scout: as it enters, untap target creature"
+cr: ["701.26b"]
+verifies: ["Hyrax Tower Scout"]
+players:
+  - battlefield: [Forest, Forest, Forest, { card: Grizzly Bears, tapped: true }]
+    hand: [Hyrax Tower Scout]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hyrax Tower Scout
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

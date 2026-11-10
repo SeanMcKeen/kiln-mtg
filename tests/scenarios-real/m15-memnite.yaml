@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Memnite: a 1/1 for {0}"
+cr: ["202.1"]
+verifies: ["Memnite"]
+players:
+  - hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+expect:
+  pt: { Memnite: [1, 1] }

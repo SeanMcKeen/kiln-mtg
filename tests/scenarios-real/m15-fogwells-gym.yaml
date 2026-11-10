@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fogwell's Gym: {T}: {R}, 1 damage to you; {2}{R}, {T}, discard: draw"
+cr: ["605.1a", "120.3"]
+verifies: ["Fogwell's Gym"]
+players:
+  - battlefield: ["Fogwell's Gym"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Fogwell's Gym for {R}"
+expect:
+  pool: { P1: "{R}" }
+  life: { P1: 19 }

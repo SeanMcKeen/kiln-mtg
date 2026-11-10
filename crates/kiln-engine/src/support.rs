@@ -94,7 +94,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Reconfigure(_)
                 | kiln_cards::ir::Keyword::Splice { .. }
                 | kiln_cards::ir::Keyword::Cipher
-                | kiln_cards::ir::Keyword::Soulbond,
+                | kiln_cards::ir::Keyword::Soulbond
+                | kiln_cards::ir::Keyword::Prowess
+                | kiln_cards::ir::Keyword::Cycling(_),
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}

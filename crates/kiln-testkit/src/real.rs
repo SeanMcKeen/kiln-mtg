@@ -131,19 +131,40 @@ pub struct Report {
     pub unverified: Vec<String>,
     /// Scenario files that failed, with the error.
     pub failures: Vec<(String, String)>,
+    /// Cards without a definition file that scenarios verify as the parser
+    /// defines them (ADR-0007).
+    pub parsed: Vec<String>,
+}
+
+/// The parser's definition of a single-faced card, if it parses completely
+/// and passes the renderer lint (the library's rule, ADR-0007).
+fn parsed_def(db: &CardDb, name: &str) -> Option<CardDef> {
+    let rec = match db.resolve(name, "commander") {
+        NameMatch::Exact(i) => &db.cards()[i],
+        _ => return None,
+    };
+    if rec.faces.len() != 1 {
+        return None;
+    }
+    let front = rec.front();
+    let is_spell = front.type_line.has_type(kiln_types::CardType::Instant)
+        || front.type_line.has_type(kiln_types::CardType::Sorcery);
+    let parsed =
+        kiln_cards::parse::parse_face_checked(&front.reminder_stripped, &rec.name, is_spell);
+    if !parsed.complete() {
+        return None;
+    }
+    let face = kiln_cards::ir::FaceIr {
+        abilities: parsed.abilities,
+    };
+    CardDef::from_record_ir(rec, &face).ok()
 }
 
 /// Loads `cards/defs/`, builds the real pool and runs every real-card scenario.
 pub fn verify(db: &CardDb) -> Result<Report, String> {
     let root = repo_root();
     let defs = load_dir(&root.join("cards/defs")).map_err(|e| e.to_string())?;
-    let (pool, unsupported) = real_pool(db, &defs);
-    let pool = Arc::new(pool);
-    let mut report = Report {
-        definitions: defs.len(),
-        unsupported,
-        ..Report::default()
-    };
+    let (mut pool, unsupported) = real_pool(db, &defs);
     let dir = root.join("tests/scenarios-real");
     let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
         .map_err(|e| format!("{}: {e}", dir.display()))?
@@ -151,12 +172,40 @@ pub fn verify(db: &CardDb) -> Result<Report, String> {
         .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
         .collect();
     files.sort();
-    for f in &files {
+    let loaded: Vec<(PathBuf, Result<scenario::Scenario, scenario::ScenarioError>)> = files
+        .iter()
+        .map(|f| (f.clone(), scenario::load(f)))
+        .collect();
+    // ADR-0007: a card the parser handles needs no definition file; the
+    // cards scenarios verify join the pool as the parser defines them.
+    let defined: std::collections::BTreeSet<&str> = defs.iter().map(|d| d.card.as_str()).collect();
+    let wanted: std::collections::BTreeSet<String> = loaded
+        .iter()
+        .filter_map(|(_, s)| s.as_ref().ok())
+        .flat_map(|s| s.verifies.iter().cloned())
+        .filter(|c| !defined.contains(c.as_str()))
+        .collect();
+    let mut parsed = Vec::new();
+    for name in &wanted {
+        if let Some(def) = parsed_def(db, name)
+            && pool.try_add(def).is_ok()
+        {
+            parsed.push(name.clone());
+        }
+    }
+    let pool = Arc::new(pool);
+    let mut report = Report {
+        definitions: defs.len(),
+        unsupported,
+        parsed,
+        ..Report::default()
+    };
+    for (f, loaded) in loaded {
         let label = f
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let result = scenario::load(f).and_then(|s| {
+        let result = loaded.and_then(|s| {
             if s.cr.is_empty() {
                 return Err(scenario::ScenarioError::Setup("cites no CR rule".into()));
             }

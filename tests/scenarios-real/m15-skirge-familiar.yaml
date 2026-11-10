@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Skirge Familiar: discard a card: add {B}"
+cr: ["605.1a", "701.9a"]
+verifies: ["Skirge Familiar"]
+players:
+  - battlefield: [Skirge Familiar]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skirge Familiar for {B}"
+expect:
+  pool: { P1: "{B}" }
+  zones: { P1.graveyard: [Forest] }

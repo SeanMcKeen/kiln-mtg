@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Snow-Covered Island: a basic snow land: {T}: {U}"
+cr: ["305.6", "205.4g"]
+verifies: ["Snow-Covered Island"]
+players:
+  - battlefield: [Snow-Covered Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Snow-Covered Island for {U}"
+expect:
+  pool: { P1: "{U}" }

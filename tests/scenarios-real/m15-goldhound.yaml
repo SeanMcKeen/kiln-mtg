@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Goldhound: {T}, sacrifice it: one mana of any color"
+cr: ["605.1a", "702.110a"]
+verifies: ["Goldhound"]
+players:
+  - battlefield: [Goldhound]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goldhound for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crumbling Vestige: enters tapped and adds one mana of any color"
+cr: ["614.1c", "605.1b"]
+verifies: ["Crumbling Vestige"]
+players:
+  - hand: [Crumbling Vestige]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Crumbling Vestige
+  - pass_all
+  - choose: "Add {R}"
+expect:
+  tapped: { Crumbling Vestige: true }
+  pool: { P1: "{R}" }

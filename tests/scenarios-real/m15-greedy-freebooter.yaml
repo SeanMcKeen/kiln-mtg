@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Greedy Freebooter: when it dies, scry 1 and create a Treasure"
+cr: ["700.4", "701.22a", "111.10a"]
+verifies: ["Greedy Freebooter"]
+players:
+  - battlefield: [Greedy Freebooter, Mountain]
+    hand: [Lightning Bolt]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Greedy Freebooter (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.battlefield: [Mountain, Treasure] }
