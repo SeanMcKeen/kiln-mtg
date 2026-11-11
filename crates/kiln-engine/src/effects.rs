@@ -4272,7 +4272,7 @@ impl Game {
     }
 
     /// A player's energy counters (CR 122.1).
-    pub(crate) fn energy_of(&self, p: PlayerId) -> u32 {
+    pub fn energy_of(&self, p: PlayerId) -> u32 {
         self.energy
             .iter()
             .find(|(q, _)| *q == p)

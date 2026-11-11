@@ -137,6 +137,25 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
 fn ability(a: &Ability) -> String {
     match a {
         Ability::Keyword(k) => keyword(k),
+        // Evoke (CR 702.74a): the alternative cost and its sacrifice trigger.
+        Ability::Spell(s)
+            if matches!(&s.effect, Effect::Seq(v) if v.is_empty())
+                && matches!(s.alternative_costs.as_slice(), [a] if a.evoke) =>
+        {
+            format!("evoke {}", costs(&s.alternative_costs[0].cost))
+        }
+        Ability::Triggered(t)
+            if t.condition == Some(Condition::Evoked)
+                && matches!(
+                    t.effect,
+                    Effect::Sacrifice {
+                        what: ObjectSet::One(ObjectRef::This),
+                        ..
+                    }
+                ) =>
+        {
+            String::new()
+        }
         Ability::Spell(s) => effect(&s.effect, &s.targets),
         // Crew N (CR 702.122a).
         Ability::Activated(x)
@@ -202,6 +221,22 @@ fn ability(a: &Ability) -> String {
             (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) => {
                 format!("{} enter tapped", group_phrase(f))
             }
+            (
+                ReplaceEvent::WouldEnter(f),
+                Effect::IfDoes {
+                    action,
+                    otherwise: Some(_),
+                    ..
+                },
+            ) if f.this => match &**action {
+                Effect::Pay { cost, .. } => match cost.as_slice() {
+                    [CostPart::PayLife(Quantity::Fixed(n))] => {
+                        format!("as ~ enters, you may pay {n} life. if you don't, ~ enters tapped")
+                    }
+                    _ => "<replacement>".into(),
+                },
+                _ => "<replacement>".into(),
+            },
             (ReplaceEvent::WouldEnter(f), Effect::EntersWithCounters { counter, amount })
                 if f.this =>
             {
@@ -759,6 +794,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::GainEnergy {
+            who: PlayerRef::You,
+            amount: Quantity::Fixed(n),
+        } => format!("you get {}", "{e}".repeat(usize::try_from(*n).unwrap_or(0))),
+        Effect::Attach {
+            to: ObjectRef::Target(i),
+        } => format!("attach ~ to {}", target_phrase(t, *i)),
         Effect::ChangeATargetTo {
             what: ObjectRef::Target(i),
             to: ObjectRef::This,

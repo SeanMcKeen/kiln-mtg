@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tune the Narrative: draw a card; you get two energy"
+cr: ["107.14", "121.1"]
+verifies: [Tune the Narrative]
+players:
+  - battlefield: [Island]
+    hand: [Tune the Narrative]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tune the Narrative
+  - choose: Pay with Island
+  - pass_all
+expect:
+  energy: { P1: 2 }
+  zones: { P1.hand: [Opt] }

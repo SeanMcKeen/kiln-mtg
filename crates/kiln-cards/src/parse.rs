@@ -376,6 +376,9 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    if let Some(a) = evoke(line) {
+        return Some(LineIr::Abilities(a));
+    }
     if line.trim_end_matches('.') == "~ can't attack or block" {
         return Some(LineIr::Abilities(vec![
             Ability::Keyword(Keyword::CantAttack),
@@ -1115,6 +1118,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             to: ObjectRef::This,
         });
     }
+    // "you get {E}{E}" (CR 107.14).
+    if c.lit("you get ") {
+        let mut n = 0;
+        while c.lit("{e}") {
+            n += 1;
+        }
+        c.s = c.s.trim_end();
+        return (n > 0).then_some(Effect::GainEnergy {
+            who: PlayerRef::You,
+            amount: Quantity::Fixed(n),
+        });
+    }
+    // "attach it to target creature you control" (CR 701.3a).
+    if c.lit("attach ~ to ") || c.lit("attach it to ") {
+        let t = target(c, ctx)?;
+        return Some(Effect::Attach {
+            to: ObjectRef::Target(t),
+        });
+    }
     if c.lit("sacrifice ~") {
         let e = Effect::Sacrifice {
             who: PlayerRef::You,
@@ -1633,6 +1655,55 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     None
 }
 
+/// "Evoke [cost]" (CR 702.74a): an alternative cost, and "When this
+/// permanent enters, if its evoke cost was paid, its controller sacrifices it".
+fn evoke(line: &str) -> Option<Vec<Ability>> {
+    let rest = line.trim_end_matches('.').strip_prefix("evoke ")?;
+    let cost = if let Some(r) = rest.strip_prefix('—') {
+        cost_list(r)?
+    } else {
+        let mut c = Cur::new(rest);
+        let m = c.mana()?;
+        if !c.done() {
+            return None;
+        }
+        vec![CostPart::Mana(m)]
+    };
+    Some(vec![
+        Ability::Spell(SpellAbility {
+            targets: Vec::new(),
+            effect: Effect::Seq(Vec::new()),
+            alternative_costs: vec![crate::ir::AltCost {
+                cost,
+                condition: None,
+                effect: None,
+                evoke: true,
+                bestow: false,
+            }],
+            additional_costs: Vec::new(),
+            additional_cost_options: Vec::new(),
+            flash_if_targets: None,
+            per_extra_target: Vec::new(),
+            cost_reduction: None,
+            cast_condition: None,
+        }),
+        Ability::Triggered(TriggeredAbility {
+            trigger: Trigger::Enters(ObjectFilter {
+                this: true,
+                ..ObjectFilter::default()
+            }),
+            condition: Some(Condition::Evoked),
+            targets: Vec::new(),
+            effect: Effect::Sacrifice {
+                who: PlayerRef::You,
+                what: ObjectSet::One(ObjectRef::This),
+            },
+            resolves_anyway: false,
+            once_each_turn: false,
+        }),
+    ])
+}
+
 /// "Crew N": "Tap any number of untapped creatures you control with total
 /// power N or greater: This permanent becomes an artifact creature until end
 /// of turn" (CR 702.122a).
@@ -1987,6 +2058,35 @@ fn static_line(line: &str) -> Option<Ability> {
             return Some(Ability::Static(s));
         }
         return None;
+    }
+    // "As this land enters, you may pay 2 life. If you don't, it enters
+    // tapped" (CR 614.12).
+    for prefix in ["as ~ enters, you may pay ", "as it enters, you may pay "] {
+        if let Some(rest) = l.strip_prefix(prefix) {
+            let mut c = Cur::new(rest);
+            let n = c.number()?;
+            if !c.lit(" life. if you don't, it enters tapped") || !c.done() {
+                return None;
+            }
+            let into = |to| Effect::Move {
+                what: ObjectSet::One(ObjectRef::This),
+                to,
+                under_owners: false,
+            };
+            return Some(Ability::Replacement(ReplacementAbility {
+                event: ReplaceEvent::WouldEnter(this),
+                instead: Effect::IfDoes {
+                    who: PlayerRef::You,
+                    action: Box::new(Effect::Pay {
+                        who: PlayerRef::You,
+                        cost: vec![CostPart::PayLife(Quantity::Fixed(n))],
+                    }),
+                    then: Box::new(into(Destination::Battlefield)),
+                    otherwise: Some(Box::new(into(Destination::BattlefieldTapped))),
+                },
+                condition: None,
+            }));
+        }
     }
     // "nonbasic lands are Mountains" (Blood Moon; layer 4, CR 305.7).
     for (word, land) in [
@@ -2577,6 +2677,23 @@ Cycling {2}",
             "Discard your hand. Search your library for three cards, put them into your hand, then shuffle.",
             n,
             true,
+        );
+    }
+
+    #[test]
+    fn evoke_energy_attach_shockland() {
+        let n = "Test Card";
+        checked("Evoke {1}{W}", n, false);
+        checked("When this creature enters, you get {E}{E} .", n, false);
+        checked(
+            "When this Equipment enters, attach it to target creature you control.",
+            n,
+            false,
+        );
+        checked(
+            "As this land enters, you may pay 2 life. If you don't, it enters tapped.",
+            n,
+            false,
         );
     }
 

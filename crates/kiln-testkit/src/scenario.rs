@@ -183,6 +183,9 @@ pub struct Expect {
     /// `P1` → that player's mana pool as symbols in WUBRGC order, e.g. `"{B}{B}{B}"` (`""` = empty).
     #[serde(default)]
     pub pool: BTreeMap<String, String>,
+    /// `P1` → that player's energy counters (CR 107.14).
+    #[serde(default)]
+    pub energy: BTreeMap<String, u32>,
     /// Card name → counter kind (`+1/+1`, `-1/-1`, `charge`, `loyalty`) →
     /// count, for the first permanent with that name. Unlisted kinds aren't checked.
     #[serde(default)]
@@ -674,6 +677,13 @@ fn check_expect(game: &Game, e: &Expect, at: &str) -> Result<(), ScenarioError> 
             return Err(fail(format!(
                 "{p}'s mana pool is {actual:?}, expected {want:?}"
             )));
+        }
+    }
+    for (p, want) in &e.energy {
+        let id = player_id(p, n).map_err(fail)?;
+        let have = game.energy_of(id);
+        if have != *want {
+            return Err(fail(format!("{p} has {have} energy, expected {want}")));
         }
     }
     for (name, want) in &e.pt {
