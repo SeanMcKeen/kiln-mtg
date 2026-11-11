@@ -1401,10 +1401,11 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
             Ability::Replacement(r) => &r.instead,
             _ => continue,
         };
-        root.walk(&mut |e| {
-            if let ir::Effect::GainAbility { ability, .. } = e {
+        root.walk(&mut |e| match e {
+            ir::Effect::GainAbility { ability, .. } | ir::Effect::Reflexive(ability) => {
                 out.push((**ability).clone());
             }
+            _ => {}
         });
     }
     out

@@ -2056,13 +2056,14 @@ impl Game {
             shape.tap = Some(c);
             shape.discount = u32::try_from(self.power(c).max(0)).unwrap_or(0);
         }
-        let any_color = ability.is_none()
+        let any_color = (ability.is_none()
             && (self.any_color_spells.contains(&object)
                 || self.exile_permission(object).is_some_and(|(_, any)| any)
                 || self
                     .cast_permissions
                     .iter()
-                    .any(|x| x.card == object && x.any_mana));
+                    .any(|x| x.card == object && x.any_mana)))
+            || (ability.is_some() && self.any_color_for_creature_ability(object, caster));
         if any_color {
             for s in &mut shape.symbols {
                 if matches!(

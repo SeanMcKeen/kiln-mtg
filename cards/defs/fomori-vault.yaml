@@ -8,5 +8,5 @@ faces:
             look_at_top:
               who: you
               count: { count: { types: [artifact], controller: you } }
-              take: { filter: {}, up_to: 1, to: hand }
+              take: { filter: {}, up_to: 1, to: hand, exactly: true }
               rest: bottom_random

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Marvin, Murderous Mimic: has the activated abilities of your other creatures (not an opponent's)"
+cr: ["613.1f", "602.1"]
+verifies: ["Marvin, Murderous Mimic"]
+players:
+  - battlefield: ["Marvin, Murderous Mimic", Drudge Skeletons, Swamp]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Drudge Skeletons' "{B}: Regenerate this creature" (ability 1 on Marvin);
+  # Llanowar Elves is an opponent's, so its mana ability isn't Marvin's.
+  - check: { decision: { player: P1, kind: priority, options_include: ["Activate Marvin, Murderous Mimic ability 2"], options_exclude: ["Tap Marvin, Murderous Mimic for {G}"] } }
+  - choose: "Activate Marvin, Murderous Mimic ability 2"
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  tapped: { Swamp: true }

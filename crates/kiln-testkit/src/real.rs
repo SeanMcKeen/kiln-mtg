@@ -116,7 +116,35 @@ fn add_real_cards(mut pool: CardPool, db: &CardDb, defs: &[CardFile]) -> (CardPo
             });
         }
     }
+    // ADR-0007: verified cards without a definition file are defined by the
+    // parser, as `verify` defines them.
+    let defined: std::collections::BTreeSet<&str> = defs.iter().map(|d| d.card.as_str()).collect();
+    for name in scenario_verified_names() {
+        if !defined.contains(name.as_str())
+            && let Some(def) = parsed_def(db, &name)
+        {
+            let _ = pool.try_add(def);
+        }
+    }
     (pool, rejected)
+}
+
+/// Every card a real-card scenario names in `verifies:`.
+fn scenario_verified_names() -> std::collections::BTreeSet<String> {
+    let dir = repo_root().join("tests/scenarios-real");
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return std::collections::BTreeSet::new();
+    };
+    let mut files: Vec<PathBuf> = entries
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
+        .collect();
+    files.sort();
+    files
+        .iter()
+        .filter_map(|f| scenario::load(f).ok())
+        .flat_map(|s| s.verifies)
+        .collect()
 }
 
 /// The verification report.

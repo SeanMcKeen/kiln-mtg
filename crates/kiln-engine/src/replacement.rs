@@ -450,6 +450,21 @@ impl Game {
     }
 
     /// "[who] can't cast [spells]" (Grand Abolisher): whether `p` may cast `card`.
+    /// Agatha's Soul Cauldron: `p` may spend mana as though it were any color
+    /// on abilities of creature `source` they control.
+    pub(crate) fn any_color_for_creature_ability(&self, source: ObjectId, p: PlayerId) -> bool {
+        self.pool.has_rule_statics()
+            && self.obj(source).is_some_and(|o| o.controller == p)
+            && self.is_creature(source)
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c == p
+                    && matches!(
+                        e,
+                        StaticEffect::Rule(ir::RuleMod::AnyColorForCreatureAbilities)
+                    )
+            })
+    }
+
     /// Lands `p` controls.
     pub(crate) fn lands_of(&self, p: PlayerId) -> u32 {
         let n = self

@@ -2577,6 +2577,26 @@ impl Game {
                     && self.turn.number == 1
                     && active == self.starting_player;
                 self.tasks.push(Task::Priority { checked: false });
+                // Teferi's emblem: each such opponent draws after the active
+                // player (tasks run last-in first-out).
+                let extra: SmallVec<[PlayerId; 4]> = self
+                    .turn_order_from(active)
+                    .into_iter()
+                    .filter(|p| {
+                        *p != active
+                            && self.in_game(*p)
+                            && self.player_has_rule(
+                                *p,
+                                kiln_cards::ir::PlayerRuleKind::DrawDuringOpponentsDrawSteps,
+                            )
+                    })
+                    .collect();
+                for p in extra.into_iter().rev() {
+                    self.tasks.push(Task::Draw(crate::replacement::DrawTask {
+                        player: p,
+                        applied: SmallVec::new(),
+                    }));
+                }
                 if self.active_in_game() && !skip {
                     if self.pool.has_replacements() || self.draw_question(active).is_some() {
                         self.tasks.push(Task::Draw(crate::replacement::DrawTask {

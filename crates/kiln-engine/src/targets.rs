@@ -77,6 +77,9 @@ impl Game {
         {
             return false;
         }
+        if f.different_name && this.is_some_and(|s| self.object_name(s) == self.object_name(id)) {
+            return false;
+        }
         // CR 201.2: "named [this card]".
         if f.same_name
             && this.is_none_or(|s| {
@@ -139,6 +142,12 @@ impl Game {
             {
                 return false;
             }
+        }
+        // "with a +1/+1 counter on it".
+        if let Some(k) = f.with_counter
+            && self.counters_on(id, k) == 0
+        {
+            return false;
         }
         // "of the chosen type": the creature type `this` chose as it entered.
         if let Some(store) = &f.chosen_subtype {

@@ -211,6 +211,29 @@ impl Game {
     }
 
     /// CR 603.2: queues every triggered ability that `e` triggers.
+    /// [`Game::match_triggers`] for one permanent's abilities only.
+    pub(crate) fn match_triggers_of(&mut self, source: ObjectId, e: &Event) {
+        let Some(o) = self.obj(source).copied() else {
+            return;
+        };
+        let mut found: Vec<PendingTrigger> = Vec::new();
+        for (r, t) in self.triggered_of(source) {
+            if let Some(info) = self.trigger_hit(&t.trigger, source, o.controller, e)
+                && self.intervening_if(t, source, r.def, r.ability, o.controller, info)
+            {
+                found.push(PendingTrigger {
+                    source,
+                    source_def: r.def,
+                    ability: r.ability,
+                    controller: o.controller,
+                    info,
+                    delayed: None,
+                });
+            }
+        }
+        self.pending_triggers.extend(found);
+    }
+
     pub(crate) fn match_triggers(&mut self, e: &Event) {
         let mut found: Vec<PendingTrigger> = Vec::new();
         // Permanents on the battlefield now.

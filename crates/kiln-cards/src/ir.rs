@@ -549,6 +549,13 @@ pub enum StaticEffect {
         /// Which exiled cards' abilities ("creature cards").
         cards: ObjectFilter,
     },
+    /// Layer 6: "[objects] have all activated abilities of [from]" (Marvin,
+    /// Murderous Mimic: "of creatures you control that don't have the same
+    /// name as this creature"; CR 613.1f).
+    GrantActivatedAbilitiesOf {
+        affected: ObjectFilter,
+        from: ObjectFilter,
+    },
     /// Layer 7c: "[objects] get +1/+1 for each [per]" (Urza's Saga's
     /// Construct: "for each artifact you control"; CR 613.4c).
     PumpPer {
@@ -666,6 +673,9 @@ pub enum RuleMod {
     /// "Your opponents can't cast spells from anywhere other than their
     /// hands" (Drannith Magistrate).
     OpponentsCastOnlyFromHand,
+    /// "You may spend mana as though it were mana of any color to activate
+    /// abilities of creatures you control" (Agatha's Soul Cauldron).
+    AnyColorForCreatureAbilities,
     /// "Each opponent can't cast noncreature spells with mana value greater
     /// than the number of lands that player controls" (Lavinia, Azorius
     /// Renegade). X counts at its chosen value (CR 202.3e), so the engine
@@ -817,6 +827,9 @@ pub enum PlayerRuleKind {
     /// "Untap all permanents you control during each other player's untap
     /// step" (Seedborn Muse; CR 502.3).
     UntapDuringOthersUntapSteps,
+    /// "You draw a card during each opponent's draw step" (Teferi, Who
+    /// Slows the Sunset's emblem): right after that player's draw (CR 504.1).
+    DrawDuringOpponentsDrawSteps,
     /// "You may play lands and cast spells from your graveyard" (Yawgmoth's Will).
     PlayFromGraveyard,
     /// "If a card would be put into your graveyard from anywhere, exile that
@@ -1197,6 +1210,20 @@ pub enum Effect {
         what: ObjectRef,
         to: ObjectRef,
     },
+    /// "Exchange [a]'s text box and [b]'s" (Deadpool, Trading Card): a
+    /// text-changing effect (layer 3, CR 612.1, 613.1c) on both. With
+    /// `entering`, [a] is entering (an "as enters" exchange, CR 614.12): its
+    /// new "enters" abilities trigger (CR 603.6d).
+    ExchangeTextBoxes {
+        a: ObjectRef,
+        b: ObjectRef,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        entering: bool,
+    },
+    /// "When [something happens] this way, [triggered ability]": a reflexive
+    /// triggered ability (CR 603.12), put on the stack the next time a player
+    /// would receive priority, with its targets chosen then.
+    Reflexive(Box<Ability>),
     /// "Change a target of [spell or ability] to [object]" (Spellskite;
     /// CR 115.7d): one target the object is a legal choice for; the
     /// effect's controller picks which when there are several.
@@ -1532,6 +1559,10 @@ pub struct TakeSpec {
     /// double-faced card, you may transform it").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remember: Option<String>,
+    /// "Put one of them into your hand": exactly `up_to` (or every matching
+    /// card, if fewer), not "up to".
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exactly: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1930,6 +1961,12 @@ pub struct ObjectFilter {
     /// source, or by it as it last existed this combat (CR 113.7a, 608.2h).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub blocked_by_this: bool,
+    /// "that don't have the same name as this" (Marvin, Murderous Mimic).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub different_name: bool,
+    /// "with a +1/+1 counter on it" (Agatha's Soul Cauldron).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub with_counter: Option<CounterKind>,
 }
 
 /// Numbers (CR 107.1).

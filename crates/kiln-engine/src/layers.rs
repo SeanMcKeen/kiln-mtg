@@ -50,6 +50,9 @@ pub(crate) enum LayerEffect {
     /// Layer 6: it has the abilities of this hidden definition (a granted
     /// ability, CR 613.1f).
     GrantAbilities(DefId),
+    /// Layer 3: the object's text box is this definition's (its abilities and
+    /// keywords; CR 612.1, 613.1c).
+    TextBox(DefId),
     /// Layer 7b: base power and toughness become these (CR 613.4b).
     SetBasePt { power: i32, toughness: i32 },
     /// Layer 7c: "+N/+M" (CR 613.4c).
@@ -283,6 +286,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
         Part::Stored(e) => match e.effect {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
+            LayerEffect::TextBox(_) => Some(3),
             LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) | LayerEffect::RemoveType(_) => {
                 Some(4)
             }
@@ -299,7 +303,8 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             StaticEffect::LoseAllAbilities { .. }
             | StaticEffect::Grant { .. }
             | StaticEffect::GrantAbility { .. }
-            | StaticEffect::GrantLinkedAbilities { .. } => Some(6),
+            | StaticEffect::GrantLinkedAbilities { .. }
+            | StaticEffect::GrantActivatedAbilitiesOf { .. } => Some(6),
             StaticEffect::SetBasePt { .. } => Some(72),
             StaticEffect::Pump { .. } | StaticEffect::PumpPer { .. } => Some(73),
             _ => None,
@@ -316,6 +321,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
             | StaticEffect::RemoveTypes { affected, .. }
             | StaticEffect::LoseAllAbilities { affected }
             | StaticEffect::GrantLinkedAbilities { affected, .. }
+            | StaticEffect::GrantActivatedAbilitiesOf { affected, .. }
             | StaticEffect::Grant { affected, .. }
             | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
@@ -358,6 +364,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
                     | kiln_cards::ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands
+                    | kiln_cards::ir::RuleMod::AnyColorForCreatureAbilities
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
                     | kiln_cards::ir::RuleMod::OpponentsSearchTopFour
                     | kiln_cards::ir::RuleMod::PlayFromTopPayingLife
@@ -668,9 +675,34 @@ impl Game {
                 }
             }
         }
-        // Static abilities come from what the objects are after layer 1.
+        // Layer 3: text-changing effects (CR 613.1c), in timestamp order;
+        // static abilities then come from the changed text.
+        let mut texts: SmallVec<[&ContinuousEffect; 2]> = self
+            .effects
+            .iter()
+            .filter(|e| matches!(e.effect, LayerEffect::TextBox(_)))
+            .collect();
+        texts.sort_by_key(|e| e.timestamp);
+        for e in &texts {
+            let LayerEffect::TextBox(d) = e.effect else {
+                continue;
+            };
+            let def = self.def(d);
+            for id in &e.affected {
+                if let Some(i) = board.pos(*id) {
+                    let c = &mut board.chars[i];
+                    c.keywords = def.keywords;
+                    c.abilities = (0..def.printed_abilities().len())
+                        .filter_map(|a| u8::try_from(a).ok())
+                        .map(|ability| AbilityRef { def: d, ability })
+                        .collect();
+                    board.touched[i] = true;
+                }
+            }
+        }
+        // Static abilities come from what the objects are after layers 1-3.
         let mut live = self.live_effects(&board);
-        if live.is_empty() && copies.is_empty() {
+        if live.is_empty() && copies.is_empty() && texts.is_empty() {
             return empty();
         }
         // Layers in order; 7c also holds counters (CR 613.4c).
@@ -762,6 +794,29 @@ impl Game {
                 }
             }
         }
+        // CR 114.4: an emblem's abilities function in the command zone.
+        for &id in &self.cmd.zone {
+            let Some(o) = self.obj(id) else { continue };
+            if !self.def(o.def).emblem {
+                continue;
+            }
+            for (i, a) in self.def(o.def).printed_abilities().iter().enumerate() {
+                if let Ability::Static(s) = a
+                    && is_rule_static(&s.effect)
+                    && s.condition.is_none()
+                    && let Ok(ability) = u8::try_from(i)
+                {
+                    out.push((
+                        id,
+                        o.controller,
+                        AbilityRef {
+                            def: o.def,
+                            ability,
+                        },
+                    ));
+                }
+            }
+        }
         out
     }
 
@@ -779,7 +834,10 @@ impl Game {
         let mut out: Vec<Live<'_>> = Vec::new();
         for e in &self.effects {
             // Copy effects apply first (above); control is on the objects.
-            if matches!(e.effect, LayerEffect::Copy(_) | LayerEffect::Control { .. }) {
+            if matches!(
+                e.effect,
+                LayerEffect::Copy(_) | LayerEffect::Control { .. } | LayerEffect::TextBox(_)
+            ) {
                 continue;
             }
             out.push(Live {
@@ -899,6 +957,20 @@ impl Game {
             return false;
         }
         let has_sub = |w: &String| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w));
+        if let Some(k) = f.with_counter
+            && self.counters_on(id, k) == 0
+        {
+            return false;
+        }
+        // Names from the working characteristics (no layer recursion).
+        if f.different_name
+            && this.is_some_and(|s| {
+                self.obj(s)
+                    .is_some_and(|o| self.def(o.def).name == self.def(c.def).name)
+            })
+        {
+            return false;
+        }
         // "of the chosen type" (CR 614.12).
         if let Some(store) = &f.chosen_subtype
             && !self
@@ -1052,6 +1124,34 @@ impl Game {
                 }
                 continue;
             }
+            // The activated abilities [from] has now, as references (CR 613.1f).
+            if let Part::Static(StaticEffect::GrantActivatedAbilitiesOf { from, .. }) = part {
+                let this = l.source.map(|(s, _)| s);
+                let mut refs: SmallVec<[AbilityRef; 4]> = SmallVec::new();
+                for (id, c) in board.ids.iter().zip(&board.chars) {
+                    if !self.chars_match(c, *id, from, l.controller, this) {
+                        continue;
+                    }
+                    for r in &c.abilities {
+                        if matches!(self.ability_at(*r), Some(Ability::Activated(_)))
+                            && !refs.contains(r)
+                        {
+                            refs.push(*r);
+                        }
+                    }
+                }
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        for r in &refs {
+                            if !board.chars[i].abilities.contains(r) {
+                                board.chars[i].abilities.push(*r);
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
             // "+1/+1 for each [per]": counted on the board as layer 7c applies.
             if let Part::Static(StaticEffect::PumpPer {
                 per,
@@ -1104,7 +1204,7 @@ impl Game {
     fn apply_part(&self, c: &mut Characteristics, part: Part<'_>) {
         match part {
             Part::Stored(e) => match &e.effect {
-                LayerEffect::Copy(_) | LayerEffect::Control { .. } => {}
+                LayerEffect::Copy(_) | LayerEffect::Control { .. } | LayerEffect::TextBox(_) => {}
                 LayerEffect::AddSubtype(st) => {
                     if !c.type_line.subtypes.iter().any(|x| x.0 == *st) {
                         Arc::make_mut(&mut c.type_line)

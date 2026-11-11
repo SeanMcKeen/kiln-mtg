@@ -495,6 +495,14 @@ fn effect(e: &Effect) -> Check {
             player(who)?;
             quantity(amount)
         }
+        Effect::ExchangeTextBoxes { a, b, .. } => {
+            object(a)?;
+            object(b)
+        }
+        Effect::Reflexive(a) => match &**a {
+            kiln_cards::ir::Ability::Triggered(_) => Ok(()),
+            _ => Err("a reflexive ability that isn't triggered".into()),
+        },
         Effect::ChangeATargetTo { what, to } => {
             object(what)?;
             object(to)
@@ -522,7 +530,13 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::CreateEmblem(a) => match &**a {
             kiln_cards::ir::Ability::Triggered(_) => Ok(()),
-            _ => Err("emblems with abilities other than triggered ones".into()),
+            // CR 114.4: rule statics function from the command zone.
+            kiln_cards::ir::Ability::Static(s)
+                if s.condition.is_none() && crate::layers::is_rule_static(&s.effect) =>
+            {
+                Ok(())
+            }
+            _ => Err("emblems with abilities other than triggered ones or rule statics".into()),
         },
         Effect::MayCastThisTurn(what)
         | Effect::MayPlay { what, .. }
@@ -700,7 +714,8 @@ fn layer_static(e: &StaticEffect) -> Check {
         | StaticEffect::SetBasePt { .. }
         | StaticEffect::Pump { .. }
         | StaticEffect::PumpPer { .. }
-        | StaticEffect::GrantLinkedAbilities { .. } => Ok(()),
+        | StaticEffect::GrantLinkedAbilities { .. }
+        | StaticEffect::GrantActivatedAbilitiesOf { .. } => Ok(()),
         _ => Err("static abilities (M5)".into()),
     }
 }

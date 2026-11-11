@@ -1913,7 +1913,7 @@ impl Game {
                             candidates,
                             picked: Vec::new(),
                             max,
-                            min: 0,
+                            min: if take.exactly { max } else { 0 },
                             then: AfterPick::Take {
                                 to: take.to,
                                 rest: looked,
@@ -2190,6 +2190,77 @@ impl Game {
                             amount: n,
                         },
                     }));
+                }
+            }
+            Effect::ExchangeTextBoxes { a, b, entering } => {
+                let (Some(a), Some(b)) = (
+                    self.object_ref(&t.ctx, a),
+                    self.object_refs(&t.ctx, b).first().copied(),
+                ) else {
+                    return Flow::Continue;
+                };
+                if a == b || !self.on_battlefield_now(a) || !self.on_battlefield_now(b) {
+                    return Flow::Continue;
+                }
+                // The text each has now (after copy effects, CR 707.2).
+                let (Some(da), Some(db)) = (
+                    self.chars(a).map(|c| c.def_id()),
+                    self.chars(b).map(|c| c.def_id()),
+                ) else {
+                    return Flow::Continue;
+                };
+                self.add_effect(
+                    SmallVec::from_elem(a, 1),
+                    crate::layers::LayerEffect::TextBox(db),
+                    crate::layers::Duration::Permanent,
+                );
+                self.add_effect(
+                    SmallVec::from_elem(b, 1),
+                    crate::layers::LayerEffect::TextBox(da),
+                    crate::layers::Duration::Permanent,
+                );
+                // CR 603.6d: it entered with this text, so its "enters"
+                // abilities see the event.
+                if *entering && self.pool.has_triggers() {
+                    let (owner, controller) = self
+                        .obj(a)
+                        .map(|o| (o.owner, o.controller))
+                        .unwrap_or((t.ctx.controller, t.ctx.controller));
+                    let e = Event::ZoneChange {
+                        def: db,
+                        owner,
+                        controller,
+                        power: self.power(a),
+                        toughness: self.toughness(a),
+                        from: ZoneId::Stack,
+                        to: ZoneId::Battlefield,
+                        old: a,
+                        new: a,
+                        noncreature: false,
+                    };
+                    self.match_triggers_of(a, &e);
+                }
+            }
+            Effect::Reflexive(ability) => {
+                // CR 603.12: it triggers now; it's put on the stack the next
+                // time a player would receive priority.
+                if let Some(def) = self.pool.granted(ability) {
+                    self.pending_triggers.push(crate::triggers::PendingTrigger {
+                        source: t.ctx.source,
+                        source_def: def,
+                        ability: 0,
+                        controller: t.ctx.controller,
+                        info: crate::triggers::TriggerInfo {
+                            became: None,
+                            object: None,
+                            player: None,
+                            lki: None,
+                            mana: None,
+                            stack_ability: None,
+                            amount: None,
+                        },
+                        delayed: None,
+                    });
                 }
             }
             Effect::ChangeATargetTo { what, to } => {

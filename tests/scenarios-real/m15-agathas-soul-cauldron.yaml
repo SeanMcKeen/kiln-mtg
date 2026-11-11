@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Agatha's Soul Cauldron: exile a creature card; reflexively a +1/+1 counter; creatures with counters gain its activated abilities, paid with mana of any color"
+cr: ["603.12", "607.2a", "613.1f"]
+verifies: ["Agatha's Soul Cauldron"]
+players:
+  - battlefield: ["Agatha's Soul Cauldron", Grizzly Bears, Forest]
+    graveyard: [Drudge Skeletons]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Agatha's Soul Cauldron ability 3"
+  - choose: Target Drudge Skeletons
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - check: { counters: { Grizzly Bears: { +1/+1: 1 } }, zones: { exile: [Drudge Skeletons] } }
+  # Grizzly Bears now has "{B}: Regenerate this creature", payable with a Forest.
+  - choose: Activate Grizzly Bears ability 1
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  tapped: { Forest: true }
