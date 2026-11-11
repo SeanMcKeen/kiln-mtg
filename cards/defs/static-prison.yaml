@@ -1,0 +1,19 @@
+card: Static Prison
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { not_types: [land], controller: opponent } } }]
+          effect:
+            seq:
+              - exile_until_source_leaves: { one: { target: 0 } }
+              - gain_energy: { who: you, amount: 2 }
+      # "At the beginning of your first main phase, sacrifice this enchantment
+      # unless you pay {E}" (the precombat main phase, CR 505.1a).
+      - triggered:
+          trigger: { beginning_of: { step: precombat_main, whose: you } }
+          effect:
+            unless:
+              payer: you
+              cost: [{ pay_energy: 1 }]
+              effect: { sacrifice: { who: you, what: { one: this } } }

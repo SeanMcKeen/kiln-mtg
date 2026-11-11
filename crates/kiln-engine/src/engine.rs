@@ -3656,6 +3656,15 @@ impl Game {
                     ctx.lki.push(*k);
                 }
             }
+            for (name, k) in &item.paid.0 {
+                match ctx.remembered.iter_mut().find(|(n, _)| n == name) {
+                    Some((_, ids)) => ids.push(k.id),
+                    None => ctx
+                        .remembered
+                        .push((name.clone(), SmallVec::from_elem(k.id, 1))),
+                }
+                ctx.lki.push(*k);
+            }
             if let Some(d) = &item.delayed {
                 // CR 603.7: a delayed trigger runs its effect in its creator's context.
                 let mut dctx = d.ctx.clone();

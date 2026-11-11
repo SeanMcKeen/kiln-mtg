@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Altar of Dementia: sacrifice a creature: target player mills cards equal to its power"
+cr: ["701.13a", "400.7j"]
+verifies: [Altar of Dementia]
+players:
+  - battlefield: [Altar of Dementia, Grizzly Bears]
+  - library: [Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Altar of Dementia ability 1
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Island], P1.graveyard: [Grizzly Bears] }

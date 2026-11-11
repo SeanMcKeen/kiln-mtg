@@ -1,0 +1,8 @@
+card: Prized Statue
+faces:
+  - abilities:
+      # "When this artifact enters or is put into a graveyard from the
+      # battlefield, create a Treasure token" (CR 700.4: "dies" covers it).
+      - triggered:
+          trigger: { any_of: [{ enters: { this: true } }, { dies: { this: true } }] }
+          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }

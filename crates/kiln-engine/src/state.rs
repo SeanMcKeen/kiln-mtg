@@ -341,6 +341,29 @@ pub struct StackItem {
     pub trigger: Option<crate::triggers::TriggerInfo>,
     /// For a delayed triggered ability: what to do and its creator's context (CR 603.7).
     pub(crate) delayed: Option<Box<crate::triggers::DelayedTrigger>>,
+    /// For an activated ability: what its costs sacrificed, as last known
+    /// information (CR 400.7j: "the sacrificed creature's power").
+    #[serde(default, skip_serializing_if = "PaidCosts::is_empty")]
+    pub(crate) paid: PaidCosts,
+}
+
+/// Objects an activated ability's costs moved, by name ("sacrificed").
+/// Hashes nothing when empty, so states without it keep their hashes.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(crate) struct PaidCosts(pub(crate) Vec<(String, crate::effects::Lki)>);
+
+impl PaidCosts {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+impl std::hash::Hash for PaidCosts {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        if !self.0.is_empty() {
+            self.0.hash(state);
+        }
+    }
 }
 
 impl StackItem {
@@ -363,6 +386,7 @@ impl StackItem {
             pays: SmallVec::new(),
             trigger: None,
             delayed: None,
+            paid: PaidCosts::default(),
         }
     }
 

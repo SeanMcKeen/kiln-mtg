@@ -1,0 +1,8 @@
+card: Altar of Dementia
+faces:
+  - abilities:
+      - activated:
+          cost: [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature] }, count: 1 } } }]
+          targets: [{ what: { player: any } }]
+          # "the sacrificed creature's power" (CR 400.7j: last known information).
+          effect: { mill: { who: { target: 0 }, count: { power_of: { remembered: sacrificed } } } }

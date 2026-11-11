@@ -4232,6 +4232,13 @@ impl Game {
                 .stack
                 .iter()
                 .any(|i| i.is_spell() && i.object == ctx.source);
+        // An activated ability being paid for is the topmost item (CR 602.2).
+        let for_ability = ctx.paying
+            && !for_spell
+            && self
+                .stack
+                .last()
+                .is_some_and(|i| !i.is_spell() && i.object == ctx.source && i.trigger.is_none());
         self.begin_leaving(ids);
         let mut sacrificed: SmallVec<[ObjectId; 2]> = SmallVec::new();
         for &id in ids {
@@ -4244,6 +4251,12 @@ impl Game {
             if for_spell && let Some(k) = self.known(ctx, id) {
                 self.cost_paid
                     .push((ctx.source, "sacrificed".to_owned(), k));
+            }
+            if for_ability
+                && let Some(k) = self.known(ctx, id)
+                && let Some(item) = self.stack.last_mut()
+            {
+                item.paid.0.push(("sacrificed".to_owned(), k));
             }
             self.log(Event::Sacrificed { object: id });
             if let Some(new) = self.fx_move(ctx, id, ZoneId::Graveyard(o.owner), true) {

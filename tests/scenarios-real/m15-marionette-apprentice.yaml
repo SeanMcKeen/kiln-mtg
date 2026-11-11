@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Marionette Apprentice: fabricate 1 (a Servo); another creature or artifact you control dying drains each opponent"
+cr: ["702.123a", "700.4"]
+verifies: [Marionette Apprentice]
+players:
+  - battlefield: [Swamp, Swamp, Goblin Bombardment]
+    hand: [Marionette Apprentice]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Marionette Apprentice
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - choose: Mode 2
+  - pass_all
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  - choose: "Sacrifice Servo Token (P1)"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

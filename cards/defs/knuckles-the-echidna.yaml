@@ -1,0 +1,14 @@
+card: Knuckles the Echidna
+faces:
+  - abilities:
+      - keyword: double_strike
+      - keyword: trample
+      - keyword: haste
+      - triggered:
+          trigger: { combat_damage_to_player: { one_or_more: true, what: { types: [creature], controller: you }, to: any } }
+          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }
+      # Treasure Hunter: an intervening "if" (CR 603.4).
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: you } }
+          condition: { at_least: [{ count: { types: [artifact], controller: you } }, 30] }
+          effect: { win_game: you }
