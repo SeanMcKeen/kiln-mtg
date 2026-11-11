@@ -4738,6 +4738,16 @@ impl Game {
             }
         }
         cv.not_legendary |= except.not_legendary;
+        if let Some([p, t]) = except.base_pt {
+            cv.extra.base_pt = Some((p, t));
+        }
+        if let Some(letters) = &except.add_colors {
+            let mut add = kiln_types::Colors::COLORLESS;
+            for c in letters.chars().filter_map(Color::from_letter) {
+                add.insert(c);
+            }
+            cv.extra.add_colors = Some(add);
+        }
         if except.only_types {
             cv.only_types = true;
             cv.types = except

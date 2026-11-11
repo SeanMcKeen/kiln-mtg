@@ -1351,6 +1351,10 @@ pub struct CardPool {
     /// the first time this turn; only then do games count tappings.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_tapped: bool,
+    /// Whether some definition targets a player a source dealt combat
+    /// damage to this turn; only then do games record which sources did.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_combat_damage_by: bool,
     /// Whether some definition cares whether mana came from an artifact;
     /// only then do games track it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -2239,6 +2243,8 @@ impl CardPool {
             .is_ok_and(|j| j.contains("\"split_second_if_artifact_mana\""));
         self.tracks_tapped |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"triggering_first_tapped_this_turn\""));
+        self.tracks_combat_damage_by |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"player_dealt_combat_damage_by_this\""));
         self.tracks_power_up |= def
             .abilities
             .iter()
@@ -2291,6 +2297,12 @@ impl CardPool {
     /// Whether games count how often permanents became tapped; see the field.
     pub fn tracks_tapped(&self) -> bool {
         self.tracks_tapped
+    }
+
+    /// Whether games record which sources dealt combat damage to which
+    /// players this turn; see the field.
+    pub fn tracks_combat_damage_by(&self) -> bool {
+        self.tracks_combat_damage_by
     }
 
     /// Whether games track mana from artifacts; see the field.

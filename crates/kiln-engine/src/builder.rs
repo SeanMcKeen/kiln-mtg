@@ -332,6 +332,7 @@ impl GameBuilder {
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
+            combat_damage_by: Vec::new(),
             drew_in_draw_step: false,
             cmd,
             restricted: Vec::new(),

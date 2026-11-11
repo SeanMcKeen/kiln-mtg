@@ -72,6 +72,32 @@ pub(crate) struct CopyValues {
     /// Its card types are exactly `types` (CR 205.1a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub only_types: bool,
+    /// Power, toughness and color exceptions (CR 707.9b).
+    #[serde(default, skip_serializing_if = "CopyExtra::is_none")]
+    pub extra: CopyExtra,
+}
+
+/// "except it's a 1/1 red …": hashes nothing when unused, so copy effects
+/// without it keep their state hashes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(crate) struct CopyExtra {
+    pub base_pt: Option<(i32, i32)>,
+    pub add_colors: Option<Colors>,
+}
+
+impl CopyExtra {
+    pub(crate) fn is_none(&self) -> bool {
+        *self == CopyExtra::default()
+    }
+}
+
+impl std::hash::Hash for CopyExtra {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        if !self.is_none() {
+            self.base_pt.hash(state);
+            self.add_colors.map(|c| format!("{c:?}")).hash(state);
+        }
+    }
 }
 
 /// Artifact types (CR 205.3g): the subtypes an object that is only an
@@ -589,6 +615,13 @@ impl Game {
         }
         c.power = def.power;
         c.toughness = def.toughness;
+        if let Some(add) = cv.extra.add_colors {
+            c.colors = c.colors.union(add);
+        }
+        if let Some((p, t)) = cv.extra.base_pt {
+            c.power = Some(p);
+            c.toughness = Some(t);
+        }
     }
 
     /// The copiable values of `id` (CR 707.2): its definition, or what its
@@ -613,6 +646,7 @@ impl Game {
                 abilities: SmallVec::new(),
                 not_legendary: false,
                 only_types: false,
+                extra: CopyExtra::default(),
             },
         })
     }

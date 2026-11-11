@@ -749,6 +749,12 @@ pub struct CopyExcept {
     /// (Spark Double). Not a copiable value (CR 707.9).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub counters: Vec<TypedCounter>,
+    /// "except it's 1/1" (The Jolly Balloon Man; CR 707.9b).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_pt: Option<[i32; 2]>,
+    /// "… red … in addition to its other colors" (color letters).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub add_colors: Option<String>,
 }
 
 /// A player choosing among the cards a search found (Intuition).
@@ -1838,6 +1844,9 @@ pub enum TargetKind {
     /// "target spell or [filter] permanent": the filter applies to both
     /// (Sink into Stupor: "spell or nonland permanent an opponent controls").
     SpellOrPermanent(ObjectFilter),
+    /// "target player who was dealt combat damage by [this] this turn"
+    /// (Hope of Ghirapur).
+    PlayerDealtCombatDamageByThis,
 }
 
 /// Object characteristics a filter can test. All present fields must match.

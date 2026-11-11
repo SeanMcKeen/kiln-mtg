@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "The Jolly Balloon Man: a token copy that's a 1/1 red Balloon with flying and haste, sacrificed at the next end step"
+cr: ["707.9b", "111.10", "603.7"]
+verifies: ["The Jolly Balloon Man"]
+players:
+  - battlefield: ["The Jolly Balloon Man", Seedborn Muse, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Jolly Balloon Man ability 2"
+  - choose: "Target Seedborn Muse (P1)"
+  - choose: Pay with Island
+  - pass_all
+  - check: { pt: { "Seedborn Muse#2": [1, 1], Seedborn Muse: [2, 4] } }
+  - pass_all
+  - pass_all
+  - choose: Seedborn Muse doesn't attack
+  - choose: Seedborn Muse doesn't attack
+  - pass: 6
+  - check: { step: end }
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["The Jolly Balloon Man", Seedborn Muse, Island] }

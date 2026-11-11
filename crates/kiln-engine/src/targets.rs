@@ -312,6 +312,17 @@ impl Game {
             );
         };
         match kind {
+            TargetKind::PlayerDealtCombatDamageByThis => out.extend(
+                self.players
+                    .iter()
+                    .filter(|p| {
+                        p.in_game()
+                            && this.is_some_and(|s| self.combat_damage_by.contains(&(s, p.id)))
+                            && !self.player_protected(p.id)
+                            && !self.player_hexproof_against(p.id, you, src)
+                    })
+                    .map(|p| Target::Player(p.id)),
+            ),
             TargetKind::Any => {
                 // CR 115.4: a creature, player, planeswalker or battle.
                 players(PlayerRel::Any, &mut out);
@@ -553,6 +564,14 @@ impl Game {
         match (kind, t) {
             (TargetKind::Any, Target::Player(p)) => {
                 self.in_game(p)
+                    && !self.player_protected(p)
+                    && !self.player_hexproof_against(p, you, src)
+            }
+            // The record outlives the source: its object id still names it
+            // after it was sacrificed (CR 400.7, 608.2b).
+            (TargetKind::PlayerDealtCombatDamageByThis, Target::Player(p)) => {
+                self.in_game(p)
+                    && this.is_some_and(|s| self.combat_damage_by.contains(&(s, p)))
                     && !self.player_protected(p)
                     && !self.player_hexproof_against(p, you, src)
             }

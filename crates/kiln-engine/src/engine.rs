@@ -305,6 +305,9 @@ pub struct Game {
     /// Bitmask of players dealt combat damage this turn (tracked only when
     /// the pool has triggers).
     pub(crate) combat_damaged: u8,
+    /// (source, player) pairs: combat damage dealt this turn, recorded only
+    /// when a definition asks (Hope of Ghirapur).
+    pub(crate) combat_damage_by: Vec<(ObjectId, PlayerId)>,
     /// The active player has drawn in this turn's draw step (tracked only
     /// when the pool has triggers; see `draw`).
     pub(crate) drew_in_draw_step: bool,
@@ -499,6 +502,7 @@ impl Game {
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
+            combat_damage_by: Vec::new(),
             drew_in_draw_step: false,
             cmd: crate::commander::CommanderState::default(),
             restricted: Vec::new(),
@@ -910,6 +914,9 @@ impl Game {
         }
         if !self.cast_this_turn.is_empty() {
             self.cast_this_turn.hash(&mut h);
+        }
+        if !self.combat_damage_by.is_empty() {
+            self.combat_damage_by.hash(&mut h);
         }
         if self.combat_damaged != 0 {
             self.combat_damaged.hash(&mut h);
@@ -2501,6 +2508,7 @@ impl Game {
         self.cast_this_turn.clear();
         self.drawn_this_turn.clear();
         self.combat_damaged = 0;
+        self.combat_damage_by.clear();
         self.extra_combats = 0;
         // CR 723.1: control of a player lasts their whole turn and ends as
         // the next turn begins; a pending effect applies to the next turn
@@ -3804,6 +3812,12 @@ impl Game {
                 }
                 if combat && self.pool.has_triggers() {
                     self.combat_damaged |= 1 << p.0;
+                }
+                if combat
+                    && self.pool.tracks_combat_damage_by()
+                    && !self.combat_damage_by.contains(&(source, p))
+                {
+                    self.combat_damage_by.push((source, p));
                 }
                 // Angel's Grace: damage can't take this player below 1 life.
                 let amount = if self
