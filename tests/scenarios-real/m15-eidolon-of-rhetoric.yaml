@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eidolon of Rhetoric: each player can't cast more than one spell each turn"
+cr: ["101.2", "601.3"]
+verifies: ["Eidolon of Rhetoric"]
+players:
+  - battlefield: [Eidolon of Rhetoric, Island, Island]
+    hand: [Opt, Opt]
+    library: [Forest, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: Stop
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Opt] } }
+expect:
+  zones: { P1.graveyard: [Opt] }

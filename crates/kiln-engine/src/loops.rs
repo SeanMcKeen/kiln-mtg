@@ -461,6 +461,10 @@ impl Game {
             let poison = i64::from(p.poison).saturating_add(d.poison[i].saturating_mul(n));
             p.poison = u32::try_from(poison.max(0)).unwrap_or(u32::MAX);
         }
+        // Life-conditioned statics may change (see `lose_life`).
+        if d.life.iter().any(|x| *x != 0) && self.pool.has_layer_statics() {
+            self.bump_layers();
+        }
         for &(id, kind, per) in &d.counters {
             let amount = u32::try_from(per.unsigned_abs().saturating_mul(n.unsigned_abs()))
                 .unwrap_or(u32::MAX);

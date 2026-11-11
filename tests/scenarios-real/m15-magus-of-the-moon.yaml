@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Magus of the Moon: nonbasic lands are Mountains"
+cr: ["305.7", "613.1d"]
+verifies: ["Magus of the Moon"]
+players:
+  - battlefield: [Magus of the Moon, Volcanic Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Volcanic Island for {R}"], options_exclude: ["Tap Volcanic Island for {U}"] } }
+  - choose: "Tap Volcanic Island for {R}"
+expect:
+  pool: { P1: "{R}" }

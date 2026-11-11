@@ -1611,6 +1611,11 @@ impl Game {
             return 0;
         }
         self.player_mut(p).life -= i64::from(amount);
+        // Statics conditioned on life totals ("as long as you have 30 or
+        // more life") may change.
+        if self.pool.has_layer_statics() {
+            self.bump_layers();
+        }
         self.log(Event::LifeLost { player: p, amount });
         amount
     }
@@ -1623,6 +1628,9 @@ impl Game {
             return;
         }
         self.player_mut(p).life += i64::from(amount);
+        if self.pool.has_layer_statics() {
+            self.bump_layers();
+        }
         self.log(Event::LifeGained { player: p, amount });
     }
 

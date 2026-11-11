@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blade Historian: attacking creatures you control have double strike"
+cr: ["702.4b", "510.4"]
+verifies: ["Blade Historian"]
+players:
+  - battlefield: [Blade Historian, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Blade Historian doesn't attack
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Street Wraith: swampwalk; cycling—pay 2 life"
+cr: ["702.29a", "702.14c"]
+verifies: ["Street Wraith"]
+players:
+  - hand: [Street Wraith]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Street Wraith ability 3
+  - pass_all
+expect:
+  life: { P1: 18 }
+  zones: { P1.hand: [Opt], P1.graveyard: [Street Wraith] }

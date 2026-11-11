@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Urza's Cave: {3}, {T}, sacrifice it: search for a land, onto the battlefield tapped"
+cr: ["701.23a"]
+verifies: ["Urza's Cave"]
+players:
+  - battlefield: [Urza's Cave, Sol Ring, Island]
+    library: [Opt, Volcanic Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Urza's Cave ability 2"
+  - choose: "Pay with Sol Ring, Island"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Opt] } }
+  - choose: Find Volcanic Island
+expect:
+  tapped: { Volcanic Island: true }
+  zones: { P1.graveyard: [Urza's Cave] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arbor Elf: {T}: untap target Forest"
+cr: ["701.26b", "205.3i"]
+verifies: [Arbor Elf]
+players:
+  - battlefield: [Arbor Elf, { card: Forest, tapped: true }, { card: Island, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Arbor Elf ability 1
+  - check: { decision: { player: P1, kind: choose_target, options: ["Target Forest (P1)"] } }
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: true, Arbor Elf: true }

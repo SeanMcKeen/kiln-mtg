@@ -186,11 +186,21 @@ fn ability(a: &Ability) -> String {
         Ability::Static(s) => match &s.condition {
             None => static_effect(&s.effect),
             Some(Condition::YourTurn) => format!("during your turn, {}", static_effect(&s.effect)),
+            Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
+                Quantity::Fixed(n),
+            )) => format!(
+                "as long as you have {n} or more life, {}",
+                static_effect(&s.effect)
+            ),
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
             (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) if f.this => {
                 "~ enters tapped".into()
+            }
+            (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) => {
+                format!("{} enter tapped", group_phrase(f))
             }
             (ReplaceEvent::WouldEnter(f), Effect::EntersWithCounters { counter, amount })
                 if f.this =>
@@ -314,7 +324,22 @@ fn costs(c: &[CostPart]) -> String {
                 filter,
                 count: Quantity::Fixed(1),
                 ..
+            }) if filter.other => format!("sacrifice {}", filter_phrase(filter, false)),
+            CostPart::Sacrifice(ObjectSet::ChosenFrom {
+                filter,
+                count: Quantity::Fixed(1),
+                ..
             }) => format!("sacrifice a {}", filter_phrase(filter, false)),
+            CostPart::ReturnToHand { what, count: 1 } => {
+                format!(
+                    "return a {} to its owner's hand",
+                    filter_phrase(what, false)
+                )
+            }
+            CostPart::ReturnToHand { what, count } => format!(
+                "return {count} {} to their owner's hand",
+                filter_phrase(what, true)
+            ),
             CostPart::Sacrifice(ObjectSet::ChosenFrom { filter, count, .. }) => {
                 format!("sacrifice {} {}", qty(count), filter_phrase(filter, true))
             }
@@ -357,6 +382,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.other {
         words.push(if plural { "other" } else { "another" }.into());
     }
+    if f.attacking {
+        words.push("attacking".into());
+    }
     for s in &f.supertypes {
         words.push(s.clone());
     }
@@ -377,6 +405,11 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         }
     };
     let noun = match f.types.as_slice() {
+        // "a Forest you control", "Mountains".
+        [] if f.subtypes.len() == 1 => match f.subtypes[0].as_str() {
+            "Plains" => "plains".into(),
+            other => s(&other.to_lowercase()),
+        },
         [] => s("permanent"),
         t if t == crate::parse::PERMANENT_TYPES => s("permanent"),
         [one] => s(one),
@@ -587,6 +620,39 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Destroy(o) => format!("destroy {}", objects(o, t)),
         Effect::Exile { what, .. } => format!("exile {}", objects(what, t)),
         Effect::Tap(o) => format!("tap {}", objects(o, t)),
+        Effect::UntapUpTo { filter, count } => format!(
+            "untap up to {count} {}",
+            filter_phrase(filter, *count != 1)
+        ),
+        Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Hand,
+        } => "discard your hand".into(),
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
+                    up_to,
+                    to: Destination::Hand,
+                    exactly: true,
+                    remember: None,
+                    filter,
+                }),
+            rest,
+        } if *filter == ObjectFilter::default()
+            && matches!(rest, crate::ir::RestOrder::BottomAnyOrder | crate::ir::RestOrder::BottomRandom) =>
+        {
+            format!(
+                "look at the top {} cards of your library. put {up_to} of them into your hand and the rest on the bottom of your library in {}",
+                qty(count),
+                if matches!(rest, crate::ir::RestOrder::BottomAnyOrder) {
+                    "any order"
+                } else {
+                    "a random order"
+                }
+            )
+        }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {
@@ -717,9 +783,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to,
             reveal,
             max_mana_value,
+            count,
             ..
         } => {
             let mut what = card_phrase(filter);
+            if let Quantity::Fixed(n) = count
+                && *n != 1
+            {
+                what = format!("{n} {}", card_phrase(filter).replacen("card", "cards", 1));
+            }
             match max_mana_value {
                 None => {}
                 Some(Quantity::Fixed(n)) => what.push_str(&format!(" with mana value {n} or less")),
@@ -735,8 +807,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 Destination::BattlefieldTapped => "put it onto the battlefield tapped",
                 _ => "put it into your hand",
             };
+            let many = !matches!(count, Quantity::Fixed(1));
+            let article = if many { "" } else { "a " };
+            let dest = if many {
+                dest.replace(" it ", " them ")
+            } else {
+                dest.to_owned()
+            };
             format!(
-                "search your library for a {what}{}, {dest}",
+                "search your library for {article}{what}{}, {dest}",
                 if *reveal { ", reveal it" } else { "" }
             )
         }
@@ -911,6 +990,37 @@ fn trigger(tr: &Trigger) -> String {
     }
 }
 
+/// "artifacts and lands", "creatures and nonbasic lands your opponents control".
+fn group_phrase(f: &ObjectFilter) -> String {
+    if f.any_of.is_empty() {
+        return filter_phrase(f, true);
+    }
+    let mut out = f
+        .any_of
+        .iter()
+        .map(|g| filter_phrase(g, true))
+        .collect::<Vec<_>>()
+        .join(" and ");
+    match f.controller {
+        PlayerRel::You => out.push_str(" you control"),
+        PlayerRel::Opponent => out.push_str(" your opponents control"),
+        PlayerRel::Any => {}
+    }
+    out
+}
+
+/// "flying and vigilance": the keywords of a run of grants.
+fn grant_keywords(grants: &[StaticEffect]) -> String {
+    grants
+        .iter()
+        .filter_map(|g| match g {
+            StaticEffect::Grant { keyword: k, .. } => Some(keyword(k)),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join(" and ")
+}
+
 fn static_effect(s: &StaticEffect) -> String {
     match s {
         StaticEffect::Pump {
@@ -940,15 +1050,16 @@ fn static_effect(s: &StaticEffect) -> String {
                     power,
                     toughness,
                 },
-                StaticEffect::Grant {
-                    affected: b,
-                    keyword: k,
-                },
-            ] if affected == b => format!(
-                "{} get {power:+}/{toughness:+} and have {}",
-                filter_phrase(affected, true),
-                keyword(k)
-            ),
+                grants @ ..,
+            ] if !grants.is_empty()
+                && grants.iter().all(|g| matches!(g, StaticEffect::Grant { affected: b, .. } if b == affected)) =>
+            {
+                format!(
+                    "{} get {power:+}/{toughness:+} and have {}",
+                    filter_phrase(affected, true),
+                    grant_keywords(grants)
+                )
+            }
             [
                 StaticEffect::Grant {
                     affected,
@@ -960,6 +1071,11 @@ fn static_effect(s: &StaticEffect) -> String {
                 },
             ] if affected == b => {
                 format!("{} can't attack or block", filter_phrase(affected, true))
+            }
+            [StaticEffect::Grant { affected, .. }, ..]
+                if v.iter().all(|g| matches!(g, StaticEffect::Grant { affected: b, .. } if b == affected)) =>
+            {
+                format!("{} have {}", filter_phrase(affected, true), grant_keywords(v))
             }
             _ => format!("<{s:?}>"),
         },
@@ -986,6 +1102,19 @@ fn static_effect(s: &StaticEffect) -> String {
             "you may look at the top card of your library any time".into()
         }
         StaticEffect::Rule(RuleMod::ControlEnchanted) => "you control enchanted creature".into(),
+        StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
+            "each player can't cast more than one spell each turn".into()
+        }
+        StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn) => {
+            "each player can't cast more than one noncreature spell each turn".into()
+        }
+        StaticEffect::LandType {
+            affected,
+            land_type,
+            replace: true,
+        } if affected.types == ["land"] && affected.not_supertypes == ["basic"] => {
+            format!("nonbasic lands are {}s", land_type.to_lowercase())
+        }
         StaticEffect::Rule(RuleMod::OpponentsNoncreatureManaValueAtMostLands) => "each opponent can't cast noncreature spells with mana value greater than the number of lands that player controls".into(),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Frantic Search: draw two, discard two, untap up to three lands"
+cr: ["701.9a", "701.26b"]
+verifies: ["Frantic Search"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Frantic Search, Forest, Mountain]
+    library: [Opt, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Frantic Search
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Discard Forest
+  - choose: Discard Mountain
+  - choose: Untap Island (P1)
+  - choose: Untap Island (P1)
+  - choose: Untap Island (P1)
+expect:
+  zones: { P1.hand: [Opt, Plains], P1.graveyard: [Forest, Mountain, Frantic Search] }
+  tapped: { Island: false }

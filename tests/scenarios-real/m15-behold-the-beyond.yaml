@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Behold the Beyond: discard your hand, then search for three cards"
+cr: ["701.9a", "701.23a"]
+verifies: [Behold the Beyond]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Behold the Beyond, Forest]
+    library: [Opt, Sol Ring, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Behold the Beyond
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Opt
+  - choose: Find Sol Ring
+  - choose: Find Island
+expect:
+  zones: { P1.hand: [Opt, Sol Ring, Island], P1.graveyard: [Forest, Behold the Beyond] }

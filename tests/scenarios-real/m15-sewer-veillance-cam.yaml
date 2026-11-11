@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sewer-veillance Cam: flash; enters: you may tap or untap target creature"
+cr: ["702.8a", "603.2"]
+verifies: ["Sewer-veillance Cam"]
+players:
+  - battlefield: [Island]
+    hand: [Sewer-veillance Cam]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sewer-veillance Cam
+  - choose: Pay with Island
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: Yes
+  - choose: Tap
+expect:
+  tapped: { Grizzly Bears: true }

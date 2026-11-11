@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Quirion Ranger: return a Forest you control to its owner's hand: untap target creature, once each turn"
+cr: ["602.5b", "118.3"]
+verifies: [Quirion Ranger]
+players:
+  - battlefield: [Quirion Ranger, Forest, Forest, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Quirion Ranger ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Return to hand Forest (P1)"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Quirion Ranger ability 1] } }
+expect:
+  tapped: { Grizzly Bears: false }
+  zones: { P1.hand: [Forest] }

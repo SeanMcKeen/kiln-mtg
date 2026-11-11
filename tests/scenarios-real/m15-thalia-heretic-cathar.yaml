@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thalia, Heretic Cathar: creatures and nonbasic lands your opponents control enter tapped"
+cr: ["614.1c", "614.12"]
+verifies: ["Thalia, Heretic Cathar"]
+players:
+  - battlefield: ["Thalia, Heretic Cathar"]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears, Volcanic Island]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - pass_all
+  - { player: P2, choose: Play Volcanic Island }
+expect:
+  tapped: { Grizzly Bears: true, Volcanic Island: true }

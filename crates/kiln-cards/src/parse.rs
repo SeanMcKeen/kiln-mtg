@@ -17,6 +17,7 @@ use crate::ir::{
     RuleMod, SpellAbility, StaticAbility, StaticEffect, StepName, TargetKind, TargetSpec, Timing,
     TokenSpec, Trigger, TriggeredAbility, ZoneName,
 };
+use crate::ir::{RestOrder, TakeSpec};
 
 /// Ability words (CR 207.2c): no rules meaning, so the parser drops them.
 const ABILITY_WORDS: [&str; 59] = [
@@ -546,6 +547,15 @@ const TYPES: [&str; 8] = [
     "planeswalker",
     "sorcery",
 ];
+/// The basic land types as nouns: (singular, plural, subtype).
+const BASIC_LAND_TYPES: [(&str, &str, &str); 5] = [
+    ("plains", "plains", "Plains"),
+    ("island", "islands", "Island"),
+    ("swamp", "swamps", "Swamp"),
+    ("mountain", "mountains", "Mountain"),
+    ("forest", "forests", "Forest"),
+];
+
 /// The permanent types (CR 110.4a), in [`TYPES`] order.
 pub const PERMANENT_TYPES: [&str; 6] = [
     "artifact",
@@ -589,6 +599,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.supertypes.push("basic".into());
         } else if c.word("nonbasic") {
             f.not_supertypes.push("basic".into());
+        } else if c.word("attacking") {
+            f.attacking = true;
         } else if c.word("legendary") {
             f.supertypes.push("legendary".into());
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(w)) {
@@ -634,6 +646,19 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             saw_noun = true;
             saw_permanent = true;
         } else if c.word("card") {
+            saw_noun = true;
+        } else if let Some((sub, p)) = BASIC_LAND_TYPES.iter().find_map(|(one, many, sub)| {
+            if c.word(many) {
+                Some((*sub, true))
+            } else if c.word(one) {
+                Some((*sub, false))
+            } else {
+                None
+            }
+        }) {
+            // "a Forest you control", "Mountains" (CR 205.3i).
+            f.subtypes.push(sub.into());
+            plural |= p;
             saw_noun = true;
         } else {
             break;
@@ -847,10 +872,27 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Mana(m)
         } else if c.lit("sacrifice ~") {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
-        } else if c.lit("sacrifice ") {
+        } else if c.lit("return ") {
+            // "return a forest you control to its owner's hand" (CR 118.3).
             let n = c.number()?;
             c.lit(" ");
             let (f, plural) = filter(&mut c)?;
+            if plural != (n != 1)
+                || f.controller != PlayerRel::You
+                || !(c.lit(" to its owner's hand") || c.lit(" to their owner's hand"))
+            {
+                return None;
+            }
+            CostPart::ReturnToHand {
+                what: f,
+                count: u32::try_from(n).ok()?,
+            }
+        } else if c.lit("sacrifice ") {
+            let another = c.lit("another ");
+            let n = if another { 1 } else { c.number()? };
+            c.lit(" ");
+            let (mut f, plural) = filter(&mut c)?;
+            f.other |= another;
             // "a creature" / "three creatures".
             if plural != (n != 1) {
                 return None;
@@ -930,6 +972,9 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
 /// One or more sentences of effect text.
 fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     let text = text.trim().trim_end_matches('.');
+    if let Some(e) = look_put_rest(text) {
+        return Some(e);
+    }
     let mut effects = Vec::new();
     for sentence in text.split(". ") {
         for clause in sentence.split(", then ") {
@@ -940,6 +985,42 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         effects.remove(0)
     } else {
         Effect::Seq(effects)
+    })
+}
+
+/// "Look at the top N cards of your library. Put M of them into your hand
+/// and the rest on the bottom of your library in any order" (Stock Up).
+fn look_put_rest(text: &str) -> Option<Effect> {
+    let mut c = Cur::new(text);
+    if !c.lit("look at the top ") {
+        return None;
+    }
+    let n = c.number()?;
+    if !c.lit(" cards of your library. put ") {
+        return None;
+    }
+    let m = u32::try_from(c.number()?).ok()?;
+    if !c.lit(" of them into your hand and the rest on the bottom of your library in ") {
+        return None;
+    }
+    let rest = if c.lit("any order") {
+        RestOrder::BottomAnyOrder
+    } else if c.lit("a random order") {
+        RestOrder::BottomRandom
+    } else {
+        return None;
+    };
+    c.done().then_some(Effect::LookAtTop {
+        who: PlayerRef::You,
+        count: Quantity::Fixed(n),
+        take: Some(TakeSpec {
+            filter: ObjectFilter::default(),
+            up_to: m,
+            to: Destination::Hand,
+            remember: None,
+            exactly: true,
+        }),
+        rest,
     })
 }
 
@@ -1053,6 +1134,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
         return Some(e);
     }
+    if c.lit("discard your hand") {
+        return Some(Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Hand,
+        });
+    }
     if c.lit("discard ") {
         let n = draw_amount(c)?;
         return Some(Effect::Discard {
@@ -1084,8 +1171,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             remember: None,
         });
     }
+    if c.lit("tap or untap ") {
+        return objects(c, ctx).map(Effect::TapOrUntap);
+    }
     if c.lit("tap ") {
         return objects(c, ctx).map(Effect::Tap);
+    }
+    if c.lit("untap up to ") {
+        let n = u32::try_from(c.number()?).ok()?;
+        c.lit(" ");
+        let (filter, plural) = filter(c)?;
+        return (plural == (n != 1)).then_some(Effect::UntapUpTo { filter, count: n });
+    }
+    if c.lit("discard your hand") {
+        return Some(Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Hand,
+        });
     }
     if c.lit("untap ") {
         return objects(c, ctx).map(Effect::Untap);
@@ -1336,9 +1438,12 @@ fn pt_mod(c: &mut Cur) -> Option<(i32, i32)> {
 /// "a [basic land] card, [reveal it,] put it into your hand, then shuffle" (the
 /// ", then shuffle" was split off by the caller as a separate clause).
 fn search(c: &mut Cur) -> Option<Effect> {
-    c.number()?;
+    let n = c.number()?;
     c.lit(" ");
-    let (f, _) = filter(c)?;
+    let (f, plural) = filter(c)?;
+    if plural != (n != 1) {
+        return None;
+    }
     // "with mana value N or less" / "less than ~'s power".
     let mut max_mana_value = None;
     if c.lit(" with mana value less than ~'s power") {
@@ -1354,7 +1459,10 @@ fn search(c: &mut Cur) -> Option<Effect> {
         max_mana_value = Some(Quantity::Fixed(n));
     }
     let reveal = c.lit(", reveal it");
-    let to = if c.lit(", put it into your hand") || c.lit(", put that card into your hand") {
+    let to = if c.lit(", put it into your hand")
+        || c.lit(", put that card into your hand")
+        || (n > 1 && c.lit(", put them into your hand"))
+    {
         Destination::Hand
     } else if c.lit(", put it onto the battlefield tapped")
         || c.lit(", put that card onto the battlefield tapped")
@@ -1370,7 +1478,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
     Some(Effect::Search {
         who: PlayerRef::You,
         filter: f,
-        count: Quantity::Fixed(1),
+        count: Quantity::Fixed(n),
         to,
         reveal,
         max_mana_value,
@@ -1463,6 +1571,16 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         {
             *c = probe;
             return Some(k(vec![CostPart::Mana(m)]));
+        }
+        // "cycling—pay 2 life": a keyword with a non-mana cost (to the end
+        // of the line).
+        let mut probe = *c;
+        if probe.lit(w.trim_end())
+            && probe.lit("—")
+            && let Some(cost) = cost_list(probe.s.trim_end_matches('.'))
+        {
+            c.s = "";
+            return Some(k(cost));
         }
     }
     if c.lit("enchant ") {
@@ -1824,6 +1942,12 @@ fn static_line(line: &str) -> Option<Ability> {
                 RuleMod::OpponentsNoncreatureManaValueAtMostLands,
             ));
         }
+        "each player can't cast more than one spell each turn" => {
+            return fixed(StaticEffect::Rule(RuleMod::OneSpellEachTurn));
+        }
+        "each player can't cast more than one noncreature spell each turn" => {
+            return fixed(StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn));
+        }
         "you control enchanted creature" => {
             return fixed(StaticEffect::Rule(RuleMod::ControlEnchanted));
         }
@@ -1847,6 +1971,53 @@ fn static_line(line: &str) -> Option<Ability> {
             s.condition = Some(Condition::YourTurn);
             return Some(Ability::Static(s));
         }
+    }
+    // "as long as you have 30 or more life, ~ gets +5/+5" (CR 604.1).
+    if let Some(rest) = l.strip_prefix("as long as you have ") {
+        let mut c = Cur::new(rest);
+        let n = c.number()?;
+        if c.lit(" or more life, ")
+            && let Some(Ability::Static(mut s)) = static_line(c.s)
+            && s.condition.is_none()
+        {
+            s.condition = Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
+                Quantity::Fixed(n),
+            ));
+            return Some(Ability::Static(s));
+        }
+        return None;
+    }
+    // "nonbasic lands are Mountains" (Blood Moon; layer 4, CR 305.7).
+    for (word, land) in [
+        ("plains", "Plains"),
+        ("islands", "Island"),
+        ("swamps", "Swamp"),
+        ("mountains", "Mountain"),
+        ("forests", "Forest"),
+    ] {
+        if l == format!("nonbasic lands are {word}") {
+            return fixed(StaticEffect::LandType {
+                affected: ObjectFilter {
+                    types: vec!["land".into()],
+                    not_supertypes: vec!["basic".into()],
+                    ..ObjectFilter::default()
+                },
+                land_type: land.into(),
+                replace: true,
+            });
+        }
+    }
+    // "artifacts and lands enter tapped", "creatures your opponents control
+    // enter tapped" (CR 614.1c).
+    if let Some(group) = l.strip_suffix(" enter tapped")
+        && let Some(f) = plural_group(group)
+    {
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldEnter(f),
+            instead: Effect::EntersTapped,
+            condition: None,
+        }));
     }
     // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6).
     if let Some(rest) = l.strip_prefix("~ enters with ") {
@@ -1928,9 +2099,17 @@ fn static_line(line: &str) -> Option<Ability> {
             toughness,
         };
         if c.lit(" and have ") || c.lit(" and has ") {
-            let keyword = keyword(&mut c)?;
+            let mut all = vec![pump];
+            all.extend(
+                keyword_list(&mut c)?
+                    .into_iter()
+                    .map(|keyword| StaticEffect::Grant {
+                        affected: affected.clone(),
+                        keyword,
+                    }),
+            );
             return c.done().then_some(Ability::Static(StaticAbility {
-                effect: StaticEffect::Multi(vec![pump, StaticEffect::Grant { affected, keyword }]),
+                effect: StaticEffect::Multi(all),
                 condition: None,
             }));
         }
@@ -1976,16 +2155,76 @@ fn static_line(line: &str) -> Option<Ability> {
         }));
     }
     if c.lit(" have ") || c.lit(" has ") {
-        let k = keyword(&mut c)?;
+        let mut grants: Vec<StaticEffect> = keyword_list(&mut c)?
+            .into_iter()
+            .map(|keyword| StaticEffect::Grant {
+                affected: affected.clone(),
+                keyword,
+            })
+            .collect();
+        let effect = if grants.len() == 1 {
+            grants.remove(0)
+        } else {
+            StaticEffect::Multi(grants)
+        };
         return c.done().then_some(Ability::Static(StaticAbility {
-            effect: StaticEffect::Grant {
-                affected,
-                keyword: k,
-            },
+            effect,
             condition: None,
         }));
     }
     None
+}
+
+/// "flying", "flying and vigilance", "flying, first strike, and lifelink".
+fn keyword_list(c: &mut Cur) -> Option<Vec<Keyword>> {
+    let mut out = vec![keyword(c)?];
+    loop {
+        let mut probe = *c;
+        if (probe.lit(", and ") || probe.lit(" and ") || probe.lit(", "))
+            && let Some(k) = keyword(&mut probe)
+        {
+            out.push(k);
+            *c = probe;
+        } else {
+            break;
+        }
+    }
+    Some(out)
+}
+
+/// "artifacts and lands", "creatures and nonbasic lands your opponents
+/// control": plural filters joined by "and", one controller for all.
+fn plural_group(text: &str) -> Option<ObjectFilter> {
+    let parts: Vec<&str> = text.split(" and ").collect();
+    let mut filters = Vec::new();
+    for p in &parts {
+        let mut c = Cur::new(p);
+        let (f, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() {
+            return None;
+        }
+        filters.push(f);
+    }
+    let controller = filters.last()?.controller;
+    if filters[..filters.len() - 1]
+        .iter()
+        .any(|f| f.controller != PlayerRel::Any)
+    {
+        return None;
+    }
+    if filters.len() == 1 {
+        return filters.pop();
+    }
+    for f in &mut filters {
+        f.controller = PlayerRel::Any;
+    }
+    Some(ObjectFilter {
+        any_of: filters,
+        controller,
+        ..ObjectFilter::default()
+    })
 }
 
 #[cfg(test)]
@@ -2277,6 +2516,68 @@ Cycling {2}",
         );
         assert!(matches!(&p.abilities[0], Ability::Triggered(t)
             if matches!(&t.effect, Effect::LoseLife { who: PlayerRef::ControllerOf(ObjectRef::Triggering), .. })));
+    }
+
+    #[test]
+    fn corpus_one_line_templates() {
+        let n = "Test Card";
+        checked(
+            "Pay 1 life, Sacrifice another creature: Create a Treasure token.",
+            n,
+            false,
+        );
+        checked(
+            "Return a Forest you control to its owner's hand: Untap target creature.",
+            n,
+            false,
+        );
+        checked("Cycling—Pay 2 life.", n, false);
+        checked(
+            "Discard a card: You may tap or untap target artifact, creature, or land.",
+            n,
+            false,
+        );
+        checked(
+            "Draw two cards, then discard two cards. Untap up to three lands.",
+            n,
+            true,
+        );
+        checked(
+            "Equipped creature gets +1/+0 and has haste and ward {1}.",
+            n,
+            false,
+        );
+        checked(
+            "Each player can't cast more than one spell each turn.",
+            n,
+            false,
+        );
+        checked("Nonbasic lands are Mountains.", n, false);
+        checked(
+            "Creatures and nonbasic lands your opponents control enter tapped.",
+            n,
+            false,
+        );
+        checked(
+            "Attacking creatures you control have double strike.",
+            n,
+            false,
+        );
+        checked(
+            "As long as you have 30 or more life, this creature gets +5/+5 and has flying.",
+            n,
+            false,
+        );
+        checked(
+            "Look at the top five cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.",
+            n,
+            true,
+        );
+        checked(
+            "Discard your hand. Search your library for three cards, put them into your hand, then shuffle.",
+            n,
+            true,
+        );
     }
 
     #[test]

@@ -54,6 +54,9 @@ pub struct SpikeReport {
     /// phase.rs "supported" on the same sets, when its coverage file was given.
     pub phase_rs: Option<BTreeMap<String, (usize, usize)>>,
     pub curated_unparsed_cards: Vec<String>,
+    /// The pool's unparsed lines (normalized, unshaped), with their card:
+    /// the work list for a decklist corpus.
+    pub curated_unparsed_lines: Vec<(String, String)>,
 }
 
 fn is_spell(rec: &CardRecord, face: usize) -> bool {
@@ -258,11 +261,20 @@ pub fn run(
         top_lint_mismatch: Vec::new(),
         phase_rs: None,
         curated_unparsed_cards: Vec::new(),
+        curated_unparsed_lines: Vec::new(),
     };
     for rec in &pool {
         add(&mut report.curated_pool, rec);
         if !parse_card(rec).0 {
             report.curated_unparsed_cards.push(rec.name.clone());
+            for (i, face) in rec.faces.iter().enumerate() {
+                for raw in face.reminder_stripped.lines() {
+                    let line = normalize_line(raw, &rec.name);
+                    if !line.is_empty() && parse_line(&line, is_spell(rec, i)).is_none() {
+                        report.curated_unparsed_lines.push((rec.name.clone(), line));
+                    }
+                }
+            }
         }
     }
     let mut lint_lines = Vec::new();
