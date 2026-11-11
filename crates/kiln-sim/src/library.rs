@@ -115,8 +115,42 @@ impl Library {
                 Err(e) => fail(vec![UnsupportedSpan::whole_card(e.reason)]),
             };
         }
+        // Multi-face cards: every face parses, then the layout's own rules
+        // (CR 709-712, 715) come from `from_record_faces`.
         if rec.faces.len() != 1 {
-            return fail(vec![UnsupportedSpan::whole_card("multi-face layouts")]);
+            let mut faces = Vec::new();
+            let mut reasons = Vec::new();
+            for (i, face) in rec.faces.iter().enumerate() {
+                let is_spell = face.type_line.has_type(CardType::Instant)
+                    || face.type_line.has_type(CardType::Sorcery);
+                let parsed = parse_face_checked(&face.reminder_stripped, &rec.name, is_spell);
+                for (line, _) in parsed.lines.iter().filter(|(_, ok)| !ok) {
+                    reasons.push(UnsupportedSpan {
+                        face: u8::try_from(i).ok(),
+                        text: Some(line.clone()),
+                        reason: if parsed.lint_failures.contains(line) {
+                            "renderer lint mismatch".into()
+                        } else {
+                            "no parser template".into()
+                        },
+                    });
+                }
+                faces.push(FaceIr {
+                    abilities: parsed.abilities,
+                });
+            }
+            if !reasons.is_empty() {
+                return fail(reasons);
+            }
+            return match CardDef::from_record_faces(rec, &faces) {
+                Ok(def) => done(
+                    Provenance::Parser {
+                        grammar_version: GRAMMAR_VERSION.into(),
+                    },
+                    def,
+                ),
+                Err(e) => fail(vec![UnsupportedSpan::whole_card(e.reason)]),
+            };
         }
         let front = rec.front();
         let is_spell = front.type_line.has_type(CardType::Instant)

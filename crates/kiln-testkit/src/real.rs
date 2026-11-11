@@ -172,7 +172,20 @@ fn parsed_def(db: &CardDb, name: &str) -> Option<CardDef> {
         _ => return None,
     };
     if rec.faces.len() != 1 {
-        return None;
+        let mut faces = Vec::new();
+        for face in &rec.faces {
+            let is_spell = face.type_line.has_type(kiln_types::CardType::Instant)
+                || face.type_line.has_type(kiln_types::CardType::Sorcery);
+            let parsed =
+                kiln_cards::parse::parse_face_checked(&face.reminder_stripped, &rec.name, is_spell);
+            if !parsed.complete() {
+                return None;
+            }
+            faces.push(kiln_cards::ir::FaceIr {
+                abilities: parsed.abilities,
+            });
+        }
+        return CardDef::from_record_faces(rec, &faces).ok();
     }
     let front = rec.front();
     let is_spell = front.type_line.has_type(kiln_types::CardType::Instant)
