@@ -307,6 +307,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::CanBlockOnlyFlying => "~ can block only creatures with flying".into(),
         Keyword::Fear => "fear".into(),
         Keyword::Exalted => "exalted".into(),
+        Keyword::Changeling => "changeling".into(),
         Keyword::Intimidate => "intimidate".into(),
         Keyword::Shadow => "shadow".into(),
         Keyword::Horsemanship => "horsemanship".into(),

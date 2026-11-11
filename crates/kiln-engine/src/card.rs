@@ -1381,6 +1381,10 @@ pub struct CardPool {
     /// the definitions, so it stays out of the serialized pool and its hash.
     #[serde(skip)]
     creature_types: Vec<String>,
+    /// Definitions with changeling: they have every creature type the pool
+    /// knows, kept up to date as definitions are added (CR 702.73a, 604.3).
+    #[serde(skip)]
+    changelings: Vec<DefId>,
 }
 
 /// The abilities these abilities grant to other objects (layer 6).
@@ -2182,13 +2186,32 @@ impl CardPool {
         &self.creature_types
     }
 
-    fn push(&mut self, def: CardDef) -> DefId {
+    fn push(&mut self, mut def: CardDef) -> DefId {
+        let changeling = def
+            .abilities
+            .contains(&Ability::Keyword(ir::Keyword::Changeling));
         if def.is(CardType::Creature) {
             for s in &def.type_line.subtypes {
                 if let Err(i) = self.creature_types.binary_search(&s.0) {
                     self.creature_types.insert(i, s.0.clone());
+                    for d in &self.changelings {
+                        let tl = &mut self.defs[d.0 as usize].type_line;
+                        if !tl.subtypes.contains(s) {
+                            tl.subtypes.push(s.clone());
+                        }
+                    }
                 }
             }
+        }
+        if changeling {
+            for t in &self.creature_types {
+                let st = kiln_types::Subtype(t.clone());
+                if !def.type_line.subtypes.contains(&st) {
+                    def.type_line.subtypes.push(st);
+                }
+            }
+            self.changelings
+                .push(DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX)));
         }
         self.has_triggers |= def.abilities.iter().any(|a| {
             matches!(

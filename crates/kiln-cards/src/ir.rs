@@ -171,6 +171,9 @@ pub enum Keyword {
     Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
+    /// Changeling (CR 702.73a): "This object is every creature type", a
+    /// characteristic-defining ability that works everywhere.
+    Changeling,
     /// Exalted (CR 702.83a): "Whenever a creature you control attacks
     /// alone, that creature gets +1/+1 until end of turn."
     Exalted,

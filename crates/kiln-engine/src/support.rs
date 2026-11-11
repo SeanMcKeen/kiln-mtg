@@ -110,6 +110,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Soulbond
                 | kiln_cards::ir::Keyword::Prowess
                 | kiln_cards::ir::Keyword::Exalted
+                | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),
             ) => {}
