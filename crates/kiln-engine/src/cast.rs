@@ -256,6 +256,7 @@ pub(crate) fn ability_works_in(x: &ActivatedAbility, zone: ZoneId) -> bool {
         None => zone == ZoneId::Battlefield,
         Some(kiln_cards::ir::ZoneName::Hand) => matches!(zone, ZoneId::Hand(_)),
         Some(kiln_cards::ir::ZoneName::Command) => zone == ZoneId::Command,
+        Some(kiln_cards::ir::ZoneName::Graveyard) => matches!(zone, ZoneId::Graveyard(_)),
         Some(_) => false,
     }
 }

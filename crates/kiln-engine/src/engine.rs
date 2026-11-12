@@ -330,6 +330,8 @@ pub struct Game {
     pub(crate) kicked: Vec<ObjectId>,
     /// Spells on the stack whose buyback was paid (CR 702.27a).
     pub(crate) bought_back: Vec<ObjectId>,
+    /// Unearthed permanents: exiled if they would leave (CR 702.84a).
+    pub(crate) unearthed: Vec<ObjectId>,
     /// Mana in each pool that came from artifacts, by type, recorded only
     /// when a definition asks (Shadow the Hedgehog).
     pub(crate) artifact_mana: Vec<(PlayerId, [u32; 6])>,
@@ -517,6 +519,7 @@ impl Game {
             unasked_entering: 0,
             kicked: Vec::new(),
             bought_back: Vec::new(),
+            unearthed: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),
@@ -997,6 +1000,9 @@ impl Game {
         if !self.bought_back.is_empty() {
             self.bought_back.hash(&mut h);
         }
+        if !self.unearthed.is_empty() {
+            self.unearthed.hash(&mut h);
+        }
         if !self.player_rules_eot.is_empty() {
             self.player_rules_eot.hash(&mut h);
         }
@@ -1309,6 +1315,13 @@ impl Game {
         } else {
             to
         };
+        // CR 702.84a: an unearthed permanent is exiled instead of leaving
+        // the battlefield any other way.
+        let to = if old.zone == ZoneId::Battlefield && self.unearthed.contains(&id) {
+            ZoneId::Exile
+        } else {
+            to
+        };
         // Last known information (CR 603.10, 608.2h) before the object leaves,
         // including what it was copying (CR 707.2).
         let (power, toughness) = (self.power(id), self.toughness(id));
@@ -1369,6 +1382,9 @@ impl Game {
         }
         if !self.bought_back.is_empty() {
             self.bought_back.retain(|x| *x != id);
+        }
+        if !self.unearthed.is_empty() {
+            self.unearthed.retain(|x| *x != id);
         }
         if !self.artifact_spells.is_empty() {
             self.artifact_spells.retain(|x| *x != id);
@@ -3183,6 +3199,25 @@ impl Game {
                             ability,
                         });
                     }
+                }
+            }
+        }
+        // Abilities of cards in your graveyard (CR 113.6b: unearth).
+        for &id in &self.player(p).graveyard {
+            let Some(o) = self.obj(id) else { continue };
+            if !self.def(o.def).has_graveyard_abilities() {
+                continue;
+            }
+            for (i, (_, a)) in self.abilities_of(id).into_iter().enumerate() {
+                let ability = u8::try_from(i).unwrap_or(0);
+                if let ir::Ability::Activated(x) = a
+                    && !crate::card::is_mana_ability(x)
+                    && self.can_activate(p, id, ability, sorcery_timing)
+                {
+                    actions.push(Action::Activate {
+                        source: id,
+                        ability,
+                    });
                 }
             }
         }

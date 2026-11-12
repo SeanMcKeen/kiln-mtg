@@ -185,6 +185,14 @@ pub enum Keyword {
     },
     /// Bushido N (CR 702.45a).
     Bushido(u32),
+    /// Unearth [cost] (CR 702.84a): from the graveyard, as a sorcery.
+    Unearth(Vec<CostPart>),
+    /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.
+    Afterlife(u32),
+    /// Fabricate N (CR 702.123a): N +1/+1 counters, or N 1/1 Servos.
+    Fabricate(u32),
+    /// Living weapon (CR 702.92a): a 0/0 Germ to carry this Equipment.
+    LivingWeapon,
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -1444,6 +1452,10 @@ pub enum Effect {
     /// CR 701.34a: choose any number of permanents and/or players with
     /// counters; each gets one more counter of each kind it has.
     Proliferate,
+    /// The rest of unearth after the return (CR 702.84a): the source gains
+    /// haste, is exiled at the beginning of the next end step, and is exiled
+    /// instead if it would leave the battlefield.
+    Unearthed,
     GainControl {
         what: ObjectSet,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]

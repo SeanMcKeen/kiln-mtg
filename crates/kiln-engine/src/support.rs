@@ -119,6 +119,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Cascade
                 | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
+                | kiln_cards::ir::Keyword::Unearth(_)
+                | kiln_cards::ir::Keyword::Afterlife(_)
+                | kiln_cards::ir::Keyword::Fabricate(_)
+                | kiln_cards::ir::Keyword::LivingWeapon
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -573,6 +577,7 @@ fn effect(e: &Effect) -> Check {
         | Effect::Unattach
         | Effect::MarkDoneThisTurn
         | Effect::Proliferate
+        | Effect::Unearthed
         | Effect::SetClassLevel(_) => Ok(()),
         Effect::FlipCoin { won, lost } => {
             effect(won)?;
@@ -917,7 +922,12 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
         condition(c)?;
     }
     match x.zone {
-        None | Some(kiln_cards::ir::ZoneName::Hand | kiln_cards::ir::ZoneName::Command) => {}
+        None
+        | Some(
+            kiln_cards::ir::ZoneName::Hand
+            | kiln_cards::ir::ZoneName::Command
+            | kiln_cards::ir::ZoneName::Graveyard,
+        ) => {}
         Some(z) => return Err(format!("abilities that work from the {z:?} zone")),
     }
     if let Some(q) = &x.cost_reduction {

@@ -402,6 +402,13 @@ pub(crate) const CIPHER_CAST: u8 = 252;
 /// Apple of Eden's "its owner draws a card" when a card is played or cast
 /// through its permission, as a pseudo ability of that card.
 pub(crate) const OWNER_DRAWS: u8 = 251;
+/// Unearth's delayed "exile it at the beginning of the next end step" (CR 702.84a).
+pub(crate) const UNEARTH_EXILE: u8 = 250;
+static UNEARTH_EXILE_EFFECT: Effect = Effect::Exile {
+    what: ObjectSet::One(ObjectRef::This),
+    face_down: false,
+    remember: None,
+};
 static OWNER_DRAWS_EFFECT: Effect = Effect::Draw {
     who: PlayerRef::Triggering,
     amount: Quantity::Fixed(1),
@@ -454,6 +461,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == OWNER_DRAWS {
         return Some(&OWNER_DRAWS_EFFECT);
+    }
+    if a.ability == UNEARTH_EXILE {
+        return Some(&UNEARTH_EXILE_EFFECT);
     }
     if a.ability >= ALT_EFFECT_BASE {
         return alt_effect(pool.get(a.def), a.ability - ALT_EFFECT_BASE);
@@ -2759,6 +2769,41 @@ impl Game {
                     }
                 }
             }
+            // CR 702.84a: the returned card gains haste and is exiled at the
+            // beginning of the next end step (or instead of leaving).
+            Effect::Unearthed => {
+                let id = t.ctx.source;
+                if self.on_battlefield_now(id)
+                    && let Some(def) = self.obj(id).map(|o| o.def)
+                {
+                    if !self.unearthed.contains(&id) {
+                        self.unearthed.push(id);
+                    }
+                    self.add_effect(
+                        SmallVec::from_elem(id, 1),
+                        crate::layers::LayerEffect::GrantKeyword(Box::new(
+                            kiln_cards::ir::Keyword::Haste,
+                        )),
+                        crate::layers::Duration::Permanent,
+                    );
+                    self.delayed.push(crate::triggers::DelayedTrigger {
+                        trigger: kiln_cards::ir::Trigger::BeginningOf {
+                            step: kiln_cards::ir::StepName::End,
+                            whose: kiln_cards::ir::PlayerRel::Any,
+                        },
+                        path: SmallVec::new(),
+                        ctx: EffectCtx::new(
+                            AbilityRef {
+                                def,
+                                ability: UNEARTH_EXILE,
+                            },
+                            id,
+                            t.ctx.controller,
+                        ),
+                        object: None,
+                    });
+                }
+            }
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {
@@ -3246,6 +3291,11 @@ impl Game {
                             }
                             t.frames.push(Frame::EnterAttacking { creature: id });
                         }
+                    }
+                    // "Other tapped creatures you control have …" (Saryth)
+                    // now applies to them.
+                    if *tapped || *attacking {
+                        self.bump_state_statics();
                     }
                 }
             }

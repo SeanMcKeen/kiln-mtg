@@ -342,6 +342,7 @@ impl GameBuilder {
             unasked_entering: 0,
             kicked: Vec::new(),
             bought_back: Vec::new(),
+            unearthed: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),

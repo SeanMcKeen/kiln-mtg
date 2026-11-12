@@ -2367,8 +2367,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 8] = [
+    const COSTED: [(&str, CostKw); 9] = [
         ("kicker ", Keyword::Kicker),
+        ("unearth ", Keyword::Unearth),
         ("buyback ", Keyword::Buyback),
         ("dash ", Keyword::Dash),
         ("flashback ", Keyword::Flashback),
@@ -2416,6 +2417,21 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.lit("ward ") {
         return c.mana().map(|m| Keyword::Ward(vec![CostPart::Mana(m)]));
+    }
+    for (w, k) in [
+        ("afterlife ", Keyword::Afterlife as fn(u32) -> Keyword),
+        ("fabricate ", Keyword::Fabricate),
+    ] {
+        let mut probe = *c;
+        if probe.lit(w)
+            && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+        {
+            *c = probe;
+            return Some(k(n));
+        }
+    }
+    if c.lit("living weapon") {
+        return Some(Keyword::LivingWeapon);
     }
     if c.lit("bushido ") {
         return c

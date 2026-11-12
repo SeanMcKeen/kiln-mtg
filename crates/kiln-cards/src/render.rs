@@ -422,6 +422,10 @@ fn keyword(k: &Keyword) -> String {
             format!("{kind}cycling {}", costs(cost))
         }
         Keyword::Bushido(n) => format!("bushido {n}"),
+        Keyword::Unearth(c) => format!("unearth {}", costs(c)),
+        Keyword::Afterlife(n) => format!("afterlife {n}"),
+        Keyword::Fabricate(n) => format!("fabricate {n}"),
+        Keyword::LivingWeapon => "living weapon".into(),
         Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
@@ -1131,6 +1135,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::Unearthed => "<unearthed>".into(),
         Effect::CopySpell {
             what,
             new_targets: true,

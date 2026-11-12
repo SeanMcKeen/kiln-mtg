@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Visionary Augmenter: fabricate 2: if you don't put counters, two 1/1 Servo artifact tokens"
+cr: ["702.123a", "111.1"]
+verifies: ["Visionary Augmenter"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Visionary Augmenter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Visionary Augmenter
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "No"
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Visionary Augmenter, Servo Token, Servo Token] }
+  pt: { Visionary Augmenter: [2, 1] }

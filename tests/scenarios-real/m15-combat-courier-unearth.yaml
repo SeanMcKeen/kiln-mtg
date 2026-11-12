@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Combat Courier: unearth: back from the graveyard; if it would leave the battlefield it's exiled instead"
+cr: ["702.84a", "113.6b"]
+verifies: ["Combat Courier"]
+players:
+  - battlefield: [Island, Island, Island]
+    graveyard: [Combat Courier]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Combat Courier ability 3
+  - choose: Pay with Island
+  - pass_all
+  - choose: Activate Combat Courier ability 1
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { exile: [Combat Courier], P1.graveyard: [], P1.hand: [Opt] }

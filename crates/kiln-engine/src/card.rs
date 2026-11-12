@@ -605,6 +605,18 @@ impl CardDef {
         for _ in 0..exalted {
             abilities.push(exalted_trigger());
         }
+        // CR 702.84a, 702.135a, 702.123a, 702.92a.
+        let expansions: Vec<Ability> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Unearth(cost)) => Some(unearth(cost.clone())),
+                Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
+                Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
+                Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
+                _ => None,
+            })
+            .collect();
+        abilities.extend(expansions);
         // CR 702.108a: prowess is a triggered ability.
         if abilities.contains(&Ability::Keyword(ir::Keyword::Prowess)) {
             abilities.push(prowess());
@@ -862,6 +874,14 @@ impl CardDef {
         self.abilities
             .iter()
             .any(|a| matches!(a, Ability::Activated(x) if x.zone == Some(ir::ZoneName::Hand)))
+    }
+
+    /// Whether some activated ability works from the graveyard (unearth,
+    /// "return this card from your graveyard"; CR 113.6b).
+    pub fn has_graveyard_abilities(&self) -> bool {
+        self.abilities
+            .iter()
+            .any(|a| matches!(a, Ability::Activated(x) if x.zone == Some(ir::ZoneName::Graveyard)))
     }
 
     /// Activated abilities that work from the command zone (Derevi; CR 113.6c).
@@ -1987,6 +2007,133 @@ fn exalted_trigger() -> Ability {
             toughness: Quantity::Fixed(1),
         },
     })
+}
+
+fn this_filter() -> ir::ObjectFilter {
+    ir::ObjectFilter {
+        this: true,
+        ..ir::ObjectFilter::default()
+    }
+}
+
+fn token_creature(
+    p: i32,
+    t: i32,
+    colors: &str,
+    subtypes: &[&str],
+    types: &[&str],
+    keywords: Vec<ir::Keyword>,
+) -> ir::TokenSpec {
+    ir::TokenSpec::Creature {
+        power: p,
+        toughness: t,
+        colors: colors.into(),
+        subtypes: subtypes.iter().map(|s| (*s).to_owned()).collect(),
+        keywords,
+        name: None,
+        types: types.iter().map(|s| (*s).to_owned()).collect(),
+        abilities: Vec::new(),
+    }
+}
+
+fn create(token: ir::TokenSpec, n: u32, remember: Option<String>) -> ir::Effect {
+    ir::Effect::CreateToken {
+        token,
+        count: Quantity::Fixed(i64::from(n)),
+        controller: ir::PlayerRef::You,
+        attacking: false,
+        tapped: false,
+        remember,
+    }
+}
+
+fn triggered(trigger: ir::Trigger, effect: ir::Effect) -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger,
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect,
+    })
+}
+
+/// CR 702.84a: "[Cost]: Return this card from your graveyard to the
+/// battlefield. It gains haste. Exile it at the beginning of the next end
+/// step. If it would leave the battlefield, exile it instead of putting it
+/// anywhere else. Activate only as a sorcery."
+fn unearth(cost: Vec<CostPart>) -> Ability {
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::Move {
+                what: ir::ObjectSet::One(ir::ObjectRef::This),
+                to: ir::Destination::Battlefield,
+                under_owners: false,
+            },
+            ir::Effect::Unearthed,
+        ]),
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Graveyard),
+        cost_reduction: None,
+    })
+}
+
+/// CR 702.135a: "When this permanent is put into a graveyard from the
+/// battlefield, create N 1/1 white and black Spirit creature tokens with flying."
+fn afterlife(n: u32) -> Ability {
+    triggered(
+        ir::Trigger::Dies(this_filter()),
+        create(
+            token_creature(1, 1, "WB", &["Spirit"], &[], vec![ir::Keyword::Flying]),
+            n,
+            None,
+        ),
+    )
+}
+
+/// CR 702.123a: "When this permanent enters, you may put N +1/+1 counters on
+/// it. If you don't, create N 1/1 colorless Servo artifact creature tokens."
+fn fabricate(n: u32) -> Ability {
+    triggered(
+        ir::Trigger::Enters(this_filter()),
+        ir::Effect::IfDoes {
+            who: ir::PlayerRef::You,
+            action: Box::new(ir::Effect::PutCounters {
+                what: ir::ObjectSet::One(ir::ObjectRef::This),
+                counter: ir::CounterKind::PlusOne,
+                amount: Quantity::Fixed(i64::from(n)),
+            }),
+            then: Box::new(ir::Effect::Seq(Vec::new())),
+            otherwise: Some(Box::new(create(
+                token_creature(1, 1, "", &["Servo"], &["artifact"], Vec::new()),
+                n,
+                None,
+            ))),
+        },
+    )
+}
+
+/// CR 702.92a: "When this Equipment enters, create a 0/0 black Phyrexian Germ
+/// creature token, then attach this Equipment to it."
+fn living_weapon() -> Ability {
+    triggered(
+        ir::Trigger::Enters(this_filter()),
+        ir::Effect::Seq(vec![
+            create(
+                token_creature(0, 0, "B", &["Phyrexian", "Germ"], &[], Vec::new()),
+                1,
+                Some("germ".into()),
+            ),
+            ir::Effect::Attach {
+                to: ir::ObjectRef::Remembered("germ".into()),
+            },
+        ]),
+    )
 }
 
 /// CR 702.29e: "[Cost], Discard this card: Search your library for a [type]
