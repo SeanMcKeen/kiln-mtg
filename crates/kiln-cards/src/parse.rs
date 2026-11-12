@@ -206,6 +206,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut out = ParsedFace::default();
     let mut spell: Option<SpellAbility> = None;
     let mut extra_costs: Vec<CostPart> = Vec::new();
+    let mut reduction: Option<Quantity> = None;
     let all: Vec<String> = text
         .lines()
         .map(|raw| normalize_line(raw, name))
@@ -215,6 +216,17 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "Affinity for artifacts" (CR 702.41a): this spell costs {1} less for
+        // each artifact you control.
+        if line == "affinity for artifacts" {
+            reduction = Some(Quantity::Expr(QuantityExpr::Count(ObjectFilter {
+                types: vec!["artifact".into()],
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            })));
+            out.lines.push((line, true));
+            continue;
+        }
         // "As an additional cost to cast this spell, …" (CR 601.2b, 118.8).
         if is_spell
             && let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
@@ -295,9 +307,24 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             None => out.lines.push((line, false)),
         }
     }
+    // A permanent card's cost reduction lives on a spell ability of its own.
+    if spell.is_none() && reduction.is_some() {
+        spell = Some(SpellAbility {
+            targets: Vec::new(),
+            effect: Effect::Seq(Vec::new()),
+            alternative_costs: Vec::new(),
+            additional_costs: Vec::new(),
+            additional_cost_options: Vec::new(),
+            flash_if_targets: None,
+            per_extra_target: Vec::new(),
+            cost_reduction: None,
+            cast_condition: None,
+        });
+    }
     match spell {
         Some(mut s) => {
             s.additional_costs = extra_costs;
+            s.cost_reduction = reduction;
             out.abilities.push(Ability::Spell(s));
         }
         // An additional cost with no spell ability to carry it.
@@ -2544,6 +2571,44 @@ fn static_line(line: &str) -> Option<Ability> {
             power: crate::ir::BasePt::Count(f.clone()),
             toughness: crate::ir::BasePt::Count(f),
         });
+    }
+    // Threshold: "as long as there are seven or more cards in your graveyard,
+    // ~ gets +1/+1" (prefix) or "… ~ gets +1/+1 as long as …" (suffix, kept
+    // as a one-element `All` so it renders in its own order).
+    let graveyard_at_least = |n: i64| {
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Count(ObjectFilter {
+                zone: Some(ZoneName::Graveyard),
+                owner: PlayerRel::You,
+                ..ObjectFilter::default()
+            })),
+            Quantity::Fixed(n),
+        )
+    };
+    if let Some(rest) = l.strip_prefix("as long as there are ") {
+        let mut c = Cur::new(rest);
+        let n = c.number()?;
+        if c.lit(" or more cards in your graveyard, ")
+            && let Some(Ability::Static(mut s)) = static_line(c.s)
+            && s.condition.is_none()
+        {
+            s.condition = Some(graveyard_at_least(n));
+            return Some(Ability::Static(s));
+        }
+        return None;
+    }
+    if let Some(pos) = l.find(" as long as there are ") {
+        let mut c = Cur::new(&l[pos + " as long as there are ".len()..]);
+        let n = c.number()?;
+        if c.lit(" or more cards in your graveyard")
+            && c.done()
+            && let Some(Ability::Static(mut s)) = static_line(&l[..pos])
+            && s.condition.is_none()
+        {
+            s.condition = Some(Condition::All(vec![graveyard_at_least(n)]));
+            return Some(Ability::Static(s));
+        }
+        return None;
     }
     // "as long as you have 30 or more life, ~ gets +5/+5" (CR 604.1).
     if let Some(rest) = l.strip_prefix("as long as you have ") {

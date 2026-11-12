@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Werebear: {T}: {G}; threshold: +3/+3 with seven or more cards in your graveyard"
+cr: ["207.2c", "604.1", "605.1a"]
+verifies: [Werebear]
+players:
+  - battlefield: [Werebear]
+    graveyard: [Opt, Opt, Opt, Forest, Forest, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Werebear: [4, 4] } }
+  - choose: "Tap Werebear for {G}"
+expect:
+  pool: { P1: "{G}" }

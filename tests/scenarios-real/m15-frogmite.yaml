@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Frogmite: affinity for artifacts: free with four artifacts"
+cr: ["702.41a", "601.2f"]
+verifies: [Frogmite]
+players:
+  - battlefield: [Memnite, Memnite, Memnite, Ornithopter]
+    hand: [Frogmite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Frogmite
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Memnite, Memnite, Memnite, Ornithopter, Frogmite] }

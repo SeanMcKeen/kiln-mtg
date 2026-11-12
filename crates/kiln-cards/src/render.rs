@@ -238,6 +238,27 @@ fn ability(a: &Ability) -> String {
             }
             Some(Condition::YourTurn) => format!("during your turn, {}", static_effect(&s.effect)),
             Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(n),
+            )) if f.zone == Some(crate::ir::ZoneName::Graveyard) => {
+                format!(
+                    "as long as there are {n} or more cards in your graveyard, {}",
+                    static_effect(&s.effect)
+                )
+            }
+            Some(Condition::All(v))
+                if matches!(v.as_slice(), [Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(_))]
+                    if f.zone == Some(crate::ir::ZoneName::Graveyard)) =>
+            {
+                match v.as_slice() {
+                    [Condition::AtLeast(_, Quantity::Fixed(n))] => format!(
+                        "{} as long as there are {n} or more cards in your graveyard",
+                        static_effect(&s.effect)
+                    ),
+                    _ => String::new(),
+                }
+            }
+            Some(Condition::AtLeast(
                 Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
                 Quantity::Fixed(n),
             )) => format!(
