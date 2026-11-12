@@ -1057,6 +1057,8 @@ impl Policy for GreedyPolicy {
                 OptionalKind::AssignAsUnblocked => 1,
                 // More counters for opponents (poison), not oneself.
                 OptionalKind::Proliferate(p) => usize::from(*p != view.me()),
+                // A revealed nonland card stays as the next draw.
+                OptionalKind::ExploreToGraveyard(_) => 0,
             },
             // Keep the commander available (CR 903.9).
             DecisionKind::CommanderZone { .. } => 1,

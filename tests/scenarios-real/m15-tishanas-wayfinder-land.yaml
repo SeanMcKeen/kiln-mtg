@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tishana's Wayfinder: explore: a revealed land goes to the hand"
+cr: ["701.44a"]
+verifies: ["Tishana's Wayfinder"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Tishana's Wayfinder]
+    library: [Forest, Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tishana's Wayfinder
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest] }
+  pt: { Tishana's Wayfinder: [2, 2] }

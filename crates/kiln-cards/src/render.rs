@@ -27,6 +27,8 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        // "it explores, then it explores again" (Jadelight Ranger).
+        ("explores again", "explores"),
         // CR 701.16a.
         ("investigate twice", "create two clue tokens"),
         ("investigate", "create a clue token"),
@@ -428,6 +430,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::LivingWeapon => "living weapon".into(),
         Keyword::Rebound => "rebound".into(),
         Keyword::Delve => "delve".into(),
+        Keyword::Soulshift(n) => format!("soulshift {n}"),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
         Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
@@ -1138,6 +1141,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::Explore(what) => {
+            let s = objects(what, t);
+            format!("{s} explores")
+        }
         Effect::Flicker(what @ ObjectSet::One(_)) => format!(
             "exile {}, then return it to the battlefield under its owner's control",
             objects(what, t)
@@ -1508,6 +1515,9 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Dies(b)] if a.this && b.this) => {
             "when ~ enters or dies".into()
         }
+        Trigger::Explores(f) if !f.this => {
+            format!("whenever a {} explores", filter_phrase(f, false))
+        }
         Trigger::BecomesTapped(f) if !f.this => {
             format!("whenever a {} becomes tapped", filter_phrase(f, false))
         }
@@ -1764,6 +1774,9 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(f, false)
         ),
         StaticEffect::Rule(RuleMod::CantBeCountered) => "~ can't be countered".into(),
+        StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
+            format!("~ can't be blocked by creatures with power {n} or less")
+        }
         StaticEffect::Rule(RuleMod::AttacksEachCombat) => "~ attacks each combat if able".into(),
         StaticEffect::Rule(RuleMod::LookAtTop) => {
             "you may look at the top card of your library any time".into()

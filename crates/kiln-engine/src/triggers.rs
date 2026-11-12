@@ -661,6 +661,14 @@ impl Game {
             (Trigger::Searches { by }, Event::Searched { player, .. }) => self
                 .player_rel(*by, you, *player)
                 .then(|| seen(None, Some(*player))),
+            (Trigger::Explores(f), Event::Explored { object }) => {
+                let ok = if f.this {
+                    *object == source
+                } else {
+                    self.matches_filter(*object, f, you, Some(source))
+                };
+                ok.then(|| seen(Some(*object), None))
+            }
             (Trigger::BecomesTapped(f), Event::Tapped { object }) => {
                 let ok = if f.this {
                     *object == source

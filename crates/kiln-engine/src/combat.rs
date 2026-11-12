@@ -275,6 +275,17 @@ impl Game {
             && !self
                 .obj(blocker)
                 .is_some_and(|o| self.protected_from(attacker, self.def(o.def), o.controller))
+            // "Can't be blocked by creatures with power N or less" (CR 509.1b).
+            && !(self.pool.has_rule_statics()
+                && self.active_rule_statics().iter().any(|(s, _, e)| {
+                    *s == attacker
+                        && matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(n)
+                            ) if self.power(blocker) <= *n
+                        )
+                }))
             // Locke: not by creatures with greater power.
             && !(self.pool.has_rule_statics()
                 && self.power(blocker) > self.power(attacker)

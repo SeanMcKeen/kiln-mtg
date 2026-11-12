@@ -614,6 +614,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
+                Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 _ => None,
             })
             .collect();
@@ -2120,6 +2121,37 @@ fn fabricate(n: u32) -> Ability {
             ))),
         },
     )
+}
+
+/// CR 702.46a: "When this permanent is put into a graveyard from the
+/// battlefield, you may return target Spirit card with mana value N or less
+/// from your graveyard to your hand."
+fn soulshift(n: u32) -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Dies(this_filter()),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: vec![ir::TargetSpec {
+            what: ir::TargetKind::Object(ir::ObjectFilter {
+                subtypes: vec!["Spirit".into()],
+                zone: Some(ir::ZoneName::Graveyard),
+                owner: ir::PlayerRel::You,
+                max_mana_value: Some(n),
+                ..ir::ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }],
+        effect: ir::Effect::May(Box::new(ir::Effect::Move {
+            what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+            to: ir::Destination::Hand,
+            under_owners: false,
+        })),
+    })
 }
 
 /// CR 702.30a: "At the beginning of your upkeep, if this permanent came under

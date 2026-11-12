@@ -181,6 +181,10 @@ pub enum Event {
     Tapped {
         object: ObjectId,
     },
+    /// A permanent explored (CR 701.44b), even if some actions were impossible.
+    Explored {
+        object: ObjectId,
+    },
     Untapped {
         object: ObjectId,
     },
@@ -309,6 +313,7 @@ impl Event {
             Event::Damage { .. } => "120.1",
             Event::LifeGained { .. } | Event::LifeLost { .. } => "119.3",
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
+            Event::Explored { .. } => "701.44b",
             Event::AttackerDeclared { .. } => "508.1",
             Event::AttackedAlone { .. } => "506.5",
             Event::PlayerAttacked { .. } => "508.1",

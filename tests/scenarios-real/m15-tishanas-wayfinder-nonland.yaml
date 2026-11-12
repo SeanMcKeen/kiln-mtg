@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Tishana's Wayfinder: explore: a nonland card gives a +1/+1 counter and may go to the graveyard"
+cr: ["701.44a"]
+verifies: ["Tishana's Wayfinder"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Tishana's Wayfinder]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tishana's Wayfinder
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: Put Opt into the graveyard
+expect:
+  zones: { P1.graveyard: [Opt], P1.hand: [] }
+  pt: { Tishana's Wayfinder: [3, 3] }
+  library_top: { P1: [Island] }

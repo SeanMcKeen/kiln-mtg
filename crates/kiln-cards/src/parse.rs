@@ -2034,6 +2034,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.word("proliferate") {
         return Some(Effect::Proliferate);
     }
+    // "it explores", "target creature you control explores" (CR 701.44a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" explores")
+        && (probe.done() || (probe.lit(" again") && probe.done()))
+    {
+        *c = probe;
+        return Some(Effect::Explore(what));
+    }
+    ctx.targets.truncate(mark);
     // "investigate" (CR 701.16a): create a Clue token.
     if c.word("investigate") {
         let n = if c.lit(" twice") { 2 } else { 1 };
@@ -2461,6 +2472,13 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.word("delve") {
         return Some(Keyword::Delve);
     }
+    let mut probe = *c;
+    if probe.lit("soulshift ")
+        && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+    {
+        *c = probe;
+        return Some(Keyword::Soulshift(n));
+    }
     if c.lit("bushido ") {
         return c
             .number()
@@ -2787,6 +2805,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Dies(f)
         } else if c.lit(" becomes tapped") {
             Trigger::BecomesTapped(f)
+        } else if c.lit(" explores") {
+            Trigger::Explores(f)
         } else if c.lit(" leaves the battlefield") {
             Trigger::LeavesBattlefield(f)
         } else {
@@ -2898,6 +2918,17 @@ fn static_line(line: &str) -> Option<Ability> {
                 who: PlayerRel::You,
                 step: StepName::Draw,
             },
+            condition: None,
+        }));
+    }
+    // "~ can't be blocked by creatures with power 2 or less" (CR 509.1b).
+    if let Some(rest) = l.strip_prefix("~ can't be blocked by creatures with power ")
+        && let Some(n) = rest
+            .strip_suffix(" or less")
+            .and_then(|n| n.parse::<i32>().ok())
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)),
             condition: None,
         }));
     }

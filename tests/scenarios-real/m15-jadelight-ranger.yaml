@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Jadelight Ranger: explores twice: a land to the hand, then a counter for a nonland kept on top"
+cr: ["701.44a", "701.44b"]
+verifies: ["Jadelight Ranger"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Jadelight Ranger]
+    library: [Forest, Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Jadelight Ranger
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: Keep Opt on top
+expect:
+  zones: { P1.hand: [Forest] }
+  pt: { Jadelight Ranger: [3, 2] }
+  library_top: { P1: [Opt] }

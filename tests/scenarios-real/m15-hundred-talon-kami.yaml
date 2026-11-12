@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hundred-Talon Kami: soulshift 4: dying, return a Spirit card with mana value 4 or less"
+cr: ["702.46a", "603.10a"]
+verifies: ["Hundred-Talon Kami"]
+players:
+  - battlefield: [Hundred-Talon Kami, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Simian Spirit Guide]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Hundred-Talon Kami (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Target Simian Spirit Guide
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Simian Spirit Guide], P1.graveyard: [Hundred-Talon Kami, Lightning Bolt] }

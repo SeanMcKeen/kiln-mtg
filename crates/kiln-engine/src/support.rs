@@ -127,6 +127,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::LivingWeapon
                 | kiln_cards::ir::Keyword::Rebound
                 | kiln_cards::ir::Keyword::Delve
+                | kiln_cards::ir::Keyword::Soulshift(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -576,6 +577,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
+        Effect::Explore(what) => set(what),
         Effect::PlayerRule { who, .. } => player(who),
         Effect::ReturnAttached
         | Effect::Unattach
@@ -824,6 +826,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Sacrifices { .. }
         | T::EnchantedPlayerAttacked
         | T::BecomesTapped(_)
+        | T::Explores(_)
         | T::Searches { .. }
         | T::PlaysLand { .. }
         | T::CombatDamageToPlayer { .. }

@@ -163,6 +163,7 @@ impl Game {
                 Event::LifeGained { player, amount } => format!("{player} gains {amount} life"),
                 Event::LifeLost { player, amount } => format!("{player} loses {amount} life"),
                 Event::Tapped { object } => format!("{} taps", name(object)),
+                Event::Explored { object } => format!("{} explores", name(object)),
                 Event::Untapped { object } => format!("{} untaps", name(object)),
                 Event::AttackerDeclared { object, defending } => {
                     format!("{} attacks {defending}", name(object))

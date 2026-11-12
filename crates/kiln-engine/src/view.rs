@@ -329,6 +329,10 @@ impl Game {
                 (OptionalKind::Kicker, _) => "Kick".into(),
                 (OptionalKind::Buyback, 0) => "Don't pay buyback".into(),
                 (OptionalKind::Buyback, _) => "Pay buyback".into(),
+                (OptionalKind::ExploreToGraveyard(c), 0) => format!("Keep {} on top", name(*c)),
+                (OptionalKind::ExploreToGraveyard(c), _) => {
+                    format!("Put {} into the graveyard", name(*c))
+                }
                 (OptionalKind::Proliferate(p), 0) => format!("Don't proliferate {p}"),
                 (OptionalKind::Proliferate(p), _) => format!("Proliferate {p}"),
                 (OptionalKind::Bargain, 0) => "Don't bargain".into(),

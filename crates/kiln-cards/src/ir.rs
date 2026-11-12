@@ -200,6 +200,9 @@ pub enum Keyword {
     Echo(Vec<CostPart>),
     /// Delve (CR 702.66a): exiling a card from your graveyard pays {1}.
     Delve,
+    /// Soulshift N (CR 702.46a): dying, it may return a Spirit card with
+    /// mana value N or less from your graveyard to your hand.
+    Soulshift(u32),
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -496,6 +499,8 @@ pub enum Trigger {
     },
     /// "Whenever [object] becomes tapped" (CR 110.5; City of Brass).
     BecomesTapped(ObjectFilter),
+    /// "Whenever a creature you control explores" (CR 701.44b).
+    Explores(ObjectFilter),
     /// "Whenever [player] searches their library" (CR 701.23; Archivist of Oghma).
     Searches {
         by: PlayerRel,
@@ -711,6 +716,8 @@ pub enum RuleMod {
     AllPlayersCastAsThoughFlash,
     /// "[This] can't be blocked by creatures with greater power" (Locke).
     CantBeBlockedByGreaterPower,
+    /// "[This] can't be blocked by creatures with power N or less" (CR 509.1b).
+    CantBeBlockedByPowerAtMost(i32),
     /// "You control enchanted [permanent]" (an Aura; layer 2, CR 613.1b):
     /// control lasts while the Aura stays attached to it.
     ControlEnchanted,
@@ -1459,6 +1466,8 @@ pub enum Effect {
     /// CR 701.34a: choose any number of permanents and/or players with
     /// counters; each gets one more counter of each kind it has.
     Proliferate,
+    /// "[objects] explores" (CR 701.44a).
+    Explore(ObjectSet),
     /// The rest of unearth after the return (CR 702.84a): the source gains
     /// haste, is exiled at the beginning of the next end step, and is exiled
     /// instead if it would leave the battlefield.

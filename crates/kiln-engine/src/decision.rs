@@ -293,6 +293,9 @@ pub enum OptionalKind {
     Buyback,
     /// Proliferate: whether to give this player more counters (CR 701.34a).
     Proliferate(PlayerId),
+    /// Explore: whether to put the revealed nonland card into the graveyard
+    /// (CR 701.44a).
+    ExploreToGraveyard(ObjectId),
     /// Whether to bargain (CR 702.166a).
     Bargain,
     /// Whether to promise a gift (CR 702.174a).

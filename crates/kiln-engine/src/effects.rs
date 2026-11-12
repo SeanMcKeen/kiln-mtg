@@ -797,6 +797,15 @@ impl Game {
                             t.frames.push(Frame::Run(with(&node, 0)));
                         }
                     }
+                    (OptionalKind::ExploreToGraveyard(card), _) => {
+                        let owner = self.obj(card).map(|o| o.owner);
+                        if yes
+                            && let Some(owner) = owner
+                            && self.player(owner).library.last() == Some(&card)
+                        {
+                            self.fx_move(&mut t.ctx, card, ZoneId::Graveyard(owner), true);
+                        }
+                    }
                     (OptionalKind::Proliferate(p), _) => {
                         if yes && self.in_game(p) {
                             if self.player(p).poison > 0 {
@@ -2668,6 +2677,43 @@ impl Game {
                     spells.clone(),
                     *amount,
                 ));
+            }
+            // CR 701.44a: the explorer's controller reveals their top card: a
+            // land goes to their hand; otherwise a +1/+1 counter on the
+            // explorer, and they may put the card into their graveyard.
+            Effect::Explore(set) => {
+                for id in self.set_now(&t.ctx, set) {
+                    let who = self.obj(id).map_or(t.ctx.controller, |o| o.controller);
+                    self.log(Event::Explored { object: id });
+                    let Some(&top) = self.player(who).library.last() else {
+                        // Nothing revealed: not a land (CR 701.44a, 701.44b).
+                        if self.on_battlefield_now(id) {
+                            self.add_counters(id, kiln_cards::ir::CounterKind::PlusOne, 1);
+                        }
+                        continue;
+                    };
+                    self.log(Event::Revealed {
+                        player: who,
+                        objects: vec![top],
+                    });
+                    let land = self
+                        .obj(top)
+                        .is_some_and(|o| self.def(o.def).is(kiln_types::CardType::Land));
+                    if land {
+                        self.fx_move(&mut t.ctx, top, ZoneId::Hand(who), true);
+                    } else {
+                        if self.on_battlefield_now(id) {
+                            self.add_counters(id, kiln_cards::ir::CounterKind::PlusOne, 1);
+                        }
+                        t.frames.push(Frame::Ask {
+                            who,
+                            kind: OptionalKind::ExploreToGraveyard(top),
+                            node: path.clone(),
+                        });
+                        // One explorer at a time (CR 701.44d).
+                        break;
+                    }
+                }
             }
             // CR 701.34a: the permanents with counters first, then each player
             // with counters (poison, energy), asked in turn order.
