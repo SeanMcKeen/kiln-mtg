@@ -81,7 +81,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 kiln_cards::ir::Keyword::Storm | kiln_cards::ir::Keyword::SplitSecond,
             ) => {}
             // CR 702.33: an optional additional cost.
-            Ability::Keyword(kiln_cards::ir::Keyword::Kicker(c)) => cast_cost(c)?,
+            Ability::Keyword(
+                kiln_cards::ir::Keyword::Kicker(c) | kiln_cards::ir::Keyword::Buyback(c),
+            ) => cast_cost(c)?,
             // CR 702.166a, 702.174a: optional choices as it's cast (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Bargain | kiln_cards::ir::Keyword::Gift) => {}
             // CR 702.11d: checked while choosing targets.
@@ -570,6 +572,7 @@ fn effect(e: &Effect) -> Check {
         Effect::ReturnAttached
         | Effect::Unattach
         | Effect::MarkDoneThisTurn
+        | Effect::Proliferate
         | Effect::SetClassLevel(_) => Ok(()),
         Effect::FlipCoin { won, lost } => {
             effect(won)?;

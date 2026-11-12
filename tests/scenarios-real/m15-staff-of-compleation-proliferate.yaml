@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Staff of Compleation: {T}, pay 3 life: proliferate"
+cr: ["701.34a", "119.4"]
+verifies: ["Staff of Compleation"]
+players:
+  - battlefield: [Staff of Compleation, { card: Walking Ballista, counters: { +1/+1: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Staff of Compleation ability 3
+  - pass_all
+  - choose: "Choose Walking Ballista (P1)"
+expect:
+  life: { P1: 17 }
+  counters: { Walking Ballista: { +1/+1: 2 } }

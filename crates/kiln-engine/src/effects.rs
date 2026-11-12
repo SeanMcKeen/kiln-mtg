@@ -336,6 +336,8 @@ pub(crate) enum AfterPick {
     },
     /// Put this many +1/+1 counters on the pick (amass, CR 701.47a).
     PutCounters(u32),
+    /// Proliferate the picks (CR 701.34a).
+    Proliferate,
     /// Amass onto the pick: counters, and it becomes the subtype (CR 701.47a).
     Amass { n: u32, subtype: String },
     /// The ability's source enters the battlefield as a copy of the pick, or
@@ -771,6 +773,16 @@ impl Game {
                             t.frames.push(pay_frame(who, cost));
                         } else {
                             t.frames.push(Frame::Run(with(&node, 0)));
+                        }
+                    }
+                    (OptionalKind::Proliferate(p), _) => {
+                        if yes && self.in_game(p) {
+                            if self.player(p).poison > 0 {
+                                self.player_mut(p).poison += 1;
+                            }
+                            if self.energy_of(p) > 0 {
+                                self.add_energy(p, 1);
+                            }
                         }
                     }
                     (k, e) => unreachable!("optional {k:?} on {e:?}"),
@@ -2634,6 +2646,42 @@ impl Game {
                     spells.clone(),
                     *amount,
                 ));
+            }
+            // CR 701.34a: the permanents with counters first, then each player
+            // with counters (poison, energy), asked in turn order.
+            Effect::Proliferate => {
+                let you = t.ctx.controller;
+                let players: Vec<PlayerId> = self
+                    .players
+                    .iter()
+                    .filter(|p| p.in_game() && (p.poison > 0 || self.energy_of(p.id) > 0))
+                    .map(|p| p.id)
+                    .collect();
+                for p in players.into_iter().rev() {
+                    t.frames.push(Frame::Ask {
+                        who: you,
+                        kind: OptionalKind::Proliferate(p),
+                        node: path.clone(),
+                    });
+                }
+                let candidates: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| self.on_battlefield_now(*id) && !self.counters_of(*id).is_empty())
+                    .collect();
+                if !candidates.is_empty() {
+                    let max = u32::try_from(candidates.len()).unwrap_or(u32::MAX);
+                    t.frames.push(Frame::Pick(Pick {
+                        who: you,
+                        purpose: CardPurpose::Choose,
+                        candidates,
+                        picked: Vec::new(),
+                        max,
+                        min: 0,
+                        then: AfterPick::Proliferate,
+                    }));
+                }
             }
             Effect::ChoosePermanents {
                 who,
@@ -5473,6 +5521,14 @@ impl Game {
             AfterPick::Amass { n, subtype } => {
                 for id in picked {
                     self.amass_onto(id, n, &subtype);
+                }
+            }
+            // CR 701.34a: one more counter of each kind already there.
+            AfterPick::Proliferate => {
+                for id in picked {
+                    for (k, _) in self.counters_of(id) {
+                        self.add_counters(id, k, 1);
+                    }
                 }
             }
             AfterPick::PutCounters(n) => {

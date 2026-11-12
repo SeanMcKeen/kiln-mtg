@@ -1045,7 +1045,8 @@ impl Policy for GreedyPolicy {
             // "You may", "if you do", and paying to stop an "unless" effect.
             DecisionKind::Optional { kind, .. } => match kind {
                 OptionalKind::May => Self::may(view),
-                OptionalKind::Kicker | OptionalKind::Bargain => 1,
+                // Buyback keeps the spell: pay when the mana allows.
+                OptionalKind::Kicker | OptionalKind::Bargain | OptionalKind::Buyback => 1,
                 // A gift helps an opponent: promise only when the spell needs it.
                 OptionalKind::Gift => 0,
                 OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),
@@ -1054,6 +1055,8 @@ impl Policy for GreedyPolicy {
                 OptionalKind::TapOrUntap => Self::tap_or_untap(view),
                 // Zilortha: damage to the player rather than the blockers.
                 OptionalKind::AssignAsUnblocked => 1,
+                // More counters for opponents (poison), not oneself.
+                OptionalKind::Proliferate(p) => usize::from(*p != view.me()),
             },
             // Keep the commander available (CR 903.9).
             DecisionKind::CommanderZone { .. } => 1,

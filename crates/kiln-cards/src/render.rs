@@ -27,6 +27,9 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        // CR 701.16a.
+        ("investigate twice", "create two clue tokens"),
+        ("investigate", "create a clue token"),
         // One meaning: "return two target creatures to their owners' hands".
         ("their owners' hands", "its owner's hand"),
         // A land that becomes a creature keeps its types (CR 305.7 reminder).
@@ -390,6 +393,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Bargain => "bargain".into(),
         Keyword::Gift => "gift".into(),
         Keyword::Kicker(c) => format!("kicker {}", costs(c)),
+        Keyword::Buyback(c) => format!("buyback {}", costs(c)),
         Keyword::Splice { onto, cost } => format!("splice onto {onto} {}", costs(cost)),
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
@@ -628,6 +632,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         PlayerRel::Opponent if plural => words.push("your opponents control".into()),
         PlayerRel::Opponent => words.push("an opponent controls".into()),
         PlayerRel::Any => {}
+    }
+    if f.owner == PlayerRel::You && f.zone.is_none() && f.controller == PlayerRel::Any {
+        words.push("you own".into());
     }
     if f.chosen_subtype.is_some() {
         words.push("of the chosen type".into());
@@ -1123,6 +1130,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::Proliferate => "proliferate".into(),
+        Effect::CopySpell {
+            what,
+            new_targets: true,
+            count: None,
+            controller: None,
+        } => format!("copy {}. you may choose new targets for the copy", objects(what, t)),
+        Effect::GainControl {
+            what,
+            until_end_of_turn,
+            to: None,
+        } => format!(
+            "gain control of {}{}",
+            objects(what, t),
+            if *until_end_of_turn { " until end of turn" } else { "" }
+        ),
         Effect::Become {
             what,
             base_pt: None,

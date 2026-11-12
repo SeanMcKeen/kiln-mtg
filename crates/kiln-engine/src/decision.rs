@@ -289,6 +289,10 @@ pub enum OptionalKind {
     PayUnless,
     /// Whether to pay a spell's kicker (CR 702.33a).
     Kicker,
+    /// Whether to pay a spell's buyback (CR 702.27a).
+    Buyback,
+    /// Proliferate: whether to give this player more counters (CR 701.34a).
+    Proliferate(PlayerId),
     /// Whether to bargain (CR 702.166a).
     Bargain,
     /// Whether to promise a gift (CR 702.174a).

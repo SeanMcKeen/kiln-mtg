@@ -328,6 +328,8 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Spells on the stack whose buyback was paid (CR 702.27a).
+    pub(crate) bought_back: Vec<ObjectId>,
     /// Mana in each pool that came from artifacts, by type, recorded only
     /// when a definition asks (Shadow the Hedgehog).
     pub(crate) artifact_mana: Vec<(PlayerId, [u32; 6])>,
@@ -514,6 +516,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            bought_back: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),
@@ -991,6 +994,9 @@ impl Game {
         if !self.kicked.is_empty() {
             self.kicked.hash(&mut h);
         }
+        if !self.bought_back.is_empty() {
+            self.bought_back.hash(&mut h);
+        }
         if !self.player_rules_eot.is_empty() {
             self.player_rules_eot.hash(&mut h);
         }
@@ -1360,6 +1366,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.bought_back.is_empty() {
+            self.bought_back.retain(|x| *x != id);
         }
         if !self.artifact_spells.is_empty() {
             self.artifact_spells.retain(|x| *x != id);
@@ -1971,6 +1980,10 @@ impl Game {
                                 owner_draws: false,
                             });
                         }
+                    } else if self.bought_back.contains(&object) && !self.copies.contains(&object) {
+                        // CR 702.27a: bought back, it goes to its owner's hand
+                        // (flashback's exile still applies, CR 702.34a).
+                        self.move_object(object, ZoneId::Hand(o.owner), true);
                     } else if creatures.is_empty() {
                         self.move_object(object, ZoneId::Graveyard(o.owner), true);
                     } else {

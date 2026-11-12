@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Searing Touch: with buyback paid it returns to its owner's hand as it resolves"
+cr: ["702.27a", "608.2n"]
+verifies: ["Searing Touch"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Searing Touch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Searing Touch
+  - choose: Pay buyback
+  - choose: Target P2
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Searing Touch], P1.graveyard: [] }

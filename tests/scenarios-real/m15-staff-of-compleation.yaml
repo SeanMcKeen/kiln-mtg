@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Staff of Compleation: {T}, pay 1 life: destroy target permanent you own"
+cr: ["108.3", "701.8a"]
+verifies: ["Staff of Compleation"]
+players:
+  - battlefield: [Staff of Compleation, Sol Ring]
+  - battlefield: [Mind Stone]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Staff of Compleation ability 1
+  - check: { decision: { player: P1, options_include: ["Target Sol Ring (P1)"], options_exclude: ["Target Mind Stone (P2)"] } }
+  - choose: "Target Sol Ring (P1)"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.graveyard: [Sol Ring] }

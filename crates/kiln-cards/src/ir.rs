@@ -106,6 +106,9 @@ pub enum Keyword {
     SplitSecond,
     /// CR 702.33: an optional additional cost.
     Kicker(Vec<CostPart>),
+    /// CR 702.27a: an optional additional cost; if paid, the spell returns
+    /// to its owner's hand as it resolves.
+    Buyback(Vec<CostPart>),
     /// "Splice onto [subtype] [cost]" (CR 702.47a): as you cast a spell of
     /// that subtype, you may reveal this card from your hand and pay `cost`
     /// to add its effects to that spell.
@@ -1438,6 +1441,9 @@ pub enum Effect {
     /// Sensational She-Hulk: "Do this only once each turn").
     MarkDoneThisTurn,
     /// "Gain control of [objects]" (layer 2, CR 613.1b), until end of turn or for good.
+    /// CR 701.34a: choose any number of permanents and/or players with
+    /// counters; each gets one more counter of each kind it has.
+    Proliferate,
     GainControl {
         what: ObjectSet,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]

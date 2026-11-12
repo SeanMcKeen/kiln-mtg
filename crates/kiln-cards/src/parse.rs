@@ -882,6 +882,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     } else if probe.lit(" an opponent controls") || probe.lit(" your opponents control") {
         f.controller = PlayerRel::Opponent;
         *c = probe;
+    } else if probe.lit(" you own") {
+        // "target permanent you own" (CR 108.3).
+        f.owner = PlayerRel::You;
+        *c = probe;
     }
     // "of the chosen type": the creature type this chose as it entered.
     if c.lit(" of the chosen type") {
@@ -1272,6 +1276,22 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     let text = text.trim().trim_end_matches('.');
     if let Some(e) = look_put_rest(text) {
         return Some(e);
+    }
+    // "copy target instant or sorcery spell. you may choose new targets for
+    // the copy" (CR 707.10c).
+    if let Some(head) = text.strip_suffix(". you may choose new targets for the copy")
+        && let Some(rest) = head.strip_prefix("copy ")
+    {
+        let mut c = Cur::new(rest);
+        let what = objects(&mut c, ctx)?;
+        let spell = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
+            if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what), Some(TargetKind::Spell(_))));
+        return (c.done() && spell).then_some(Effect::CopySpell {
+            what,
+            new_targets: true,
+            count: None,
+            controller: None,
+        });
     }
     // A manland's "… until end of turn. It's still a land" is one clause.
     if text.ends_with(". it's still a land") {
@@ -1990,6 +2010,36 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             remember: None,
         });
     }
+    if c.word("proliferate") {
+        return Some(Effect::Proliferate);
+    }
+    // "investigate" (CR 701.16a): create a Clue token.
+    if c.word("investigate") {
+        let n = if c.lit(" twice") { 2 } else { 1 };
+        return Some(Effect::CreateToken {
+            token: TokenSpec::Predefined("Clue".into()),
+            count: Quantity::Fixed(n),
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: false,
+            remember: None,
+        });
+    }
+    // "gain control of target creature [until end of turn]" (CR 613.1b).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("gain control of ")
+        && let Some(what) = objects(&mut probe, ctx)
+    {
+        let until_end_of_turn = probe.lit(" until end of turn");
+        *c = probe;
+        return Some(Effect::GainControl {
+            what,
+            until_end_of_turn,
+            to: None,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "<objects> get(s) +N/+M [and gain(s) <keyword>] until end of turn"
     let mark = ctx.targets.len();
     let mut probe = *c;
@@ -2317,8 +2367,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 7] = [
+    const COSTED: [(&str, CostKw); 8] = [
         ("kicker ", Keyword::Kicker),
+        ("buyback ", Keyword::Buyback),
         ("dash ", Keyword::Dash),
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),

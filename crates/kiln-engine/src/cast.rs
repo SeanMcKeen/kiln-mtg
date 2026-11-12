@@ -40,6 +40,8 @@ pub(crate) enum CastStage {
     Done,
     /// CR 702.33a: whether to pay kicker (after the cost is chosen).
     Kicker,
+    /// CR 702.27a: whether to pay buyback (after kicker).
+    Buyback,
     /// CR 702.47a: which cards to splice onto it (before kicker).
     Splice,
     /// CR 702.166a: whether to bargain (after kicker).
@@ -190,6 +192,14 @@ fn spree_costs(def: &CardDef) -> Option<&[Vec<CostPart>]> {
 fn kicker_cost(def: &CardDef) -> Option<&[CostPart]> {
     def.abilities.iter().find_map(|a| match a {
         Ability::Keyword(kiln_cards::ir::Keyword::Kicker(c)) => Some(c.as_slice()),
+        _ => None,
+    })
+}
+
+/// A spell's buyback cost (CR 702.27a), if it has one.
+fn buyback_cost(def: &CardDef) -> Option<&[CostPart]> {
+    def.abilities.iter().find_map(|a| match a {
+        Ability::Keyword(kiln_cards::ir::Keyword::Buyback(c)) => Some(c.as_slice()),
         _ => None,
     })
 }
@@ -1393,7 +1403,7 @@ impl Game {
                         })
                         .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except));
                 if !kickable {
-                    return self.advance(t, CastStage::Bargain);
+                    return self.advance(t, CastStage::Buyback);
                 }
                 self.tasks.push(Task::Cast(t));
                 self.decide(
@@ -1403,6 +1413,30 @@ impl Game {
                         kind: crate::decision::OptionalKind::Kicker,
                     },
                     "702.33a",
+                );
+            }
+            // CR 702.27a, 601.2b: offered only if the total cost with it
+            // (and a kicker already chosen) can be paid.
+            CastStage::Buyback => {
+                let payable = buyback_cost(def).is_some_and(|b| {
+                    self.spell_shape(def, None, item.cost, item.object, item.controller)
+                        .map(|mut s| {
+                            add_parts(&mut s, b);
+                            s
+                        })
+                        .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except))
+                });
+                if !payable {
+                    return self.advance(t, CastStage::Bargain);
+                }
+                self.tasks.push(Task::Cast(t));
+                self.decide(
+                    t.caster,
+                    DecisionKind::Optional {
+                        source: t.spell,
+                        kind: crate::decision::OptionalKind::Buyback,
+                    },
+                    "702.27a",
                 );
             }
             // CR 702.166a: offered only if the total cost with it can be paid.
@@ -1965,6 +1999,13 @@ impl Game {
         {
             add_parts(&mut shape, k);
         }
+        // CR 702.27a: a paid buyback is part of the total cost.
+        if ability.is_none()
+            && self.bought_back.contains(&object)
+            && let Some(b) = buyback_cost(def)
+        {
+            add_parts(&mut shape, b);
+        }
         // CR 702.166a: a paid bargain is part of the total cost.
         if ability.is_none()
             && self.bargained.contains(&object)
@@ -2245,6 +2286,15 @@ impl Game {
             } => {
                 if option == 1 && !self.kicked.contains(&t.spell) {
                     self.kicked.push(t.spell);
+                }
+                self.advance(t, CastStage::Buyback);
+            }
+            DecisionKind::Optional {
+                kind: crate::decision::OptionalKind::Buyback,
+                ..
+            } => {
+                if option == 1 && !self.bought_back.contains(&t.spell) {
+                    self.bought_back.push(t.spell);
                 }
                 self.advance(t, CastStage::Bargain);
             }
