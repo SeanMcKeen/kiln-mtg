@@ -1737,10 +1737,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 18] = [
+    const PLAIN: [(&str, Keyword); 20] = [
         ("exalted", Keyword::Exalted),
         ("changeling", Keyword::Changeling),
         ("undying", Keyword::Undying),
+        ("infect", Keyword::Infect),
+        ("wither", Keyword::Wither),
         ("persist", Keyword::Persist),
         ("fear", Keyword::Fear),
         ("intimidate", Keyword::Intimidate),
@@ -1824,6 +1826,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.lit("ward ") {
         return c.mana().map(|m| Keyword::Ward(vec![CostPart::Mana(m)]));
+    }
+    if c.lit("toxic ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Toxic);
     }
     if c.lit("vanishing ") {
         return c

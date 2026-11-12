@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Glistener Elf: infect: combat damage to a player is poison counters, not life loss"
+cr: ["702.90b", "120.3b"]
+verifies: [Glistener Elf]
+players:
+  - battlefield: [Glistener Elf]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Glistener Elf attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 1 }

@@ -186,6 +186,9 @@ pub struct Expect {
     /// `P1` → that player's energy counters (CR 107.14).
     #[serde(default)]
     pub energy: BTreeMap<String, u32>,
+    /// `P1` → that player's poison counters (CR 122.1f).
+    #[serde(default)]
+    pub poison: BTreeMap<String, u32>,
     /// Card name → counter kind (`+1/+1`, `-1/-1`, `charge`, `loyalty`) →
     /// count, for the first permanent with that name. Unlisted kinds aren't checked.
     #[serde(default)]
@@ -676,6 +679,15 @@ fn check_expect(game: &Game, e: &Expect, at: &str) -> Result<(), ScenarioError> 
         if &actual != want {
             return Err(fail(format!(
                 "{p}'s mana pool is {actual:?}, expected {want:?}"
+            )));
+        }
+    }
+    for (p, want) in &e.poison {
+        let id = player_id(p, n).map_err(fail)?;
+        let have = game.player_state(id).poison;
+        if have != *want {
+            return Err(fail(format!(
+                "{p} has {have} poison counters, expected {want}"
             )));
         }
     }

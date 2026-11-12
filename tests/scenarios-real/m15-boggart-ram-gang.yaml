@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boggart Ram-Gang: haste; wither: damage to creatures is -1/-1 counters"
+cr: ["702.80a", "120.3d"]
+verifies: [Boggart Ram-Gang]
+players:
+  - battlefield: [{ card: Boggart Ram-Gang, sick: true }]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Boggart Ram-Gang attacks P2
+  - pass_all
+  - { player: P2, choose: "Seedborn Muse blocks Boggart Ram-Gang (P1)" }
+  - pass_all
+  - pass_all
+expect:
+  counters: { Seedborn Muse: { -1/-1: 3 } }
+  zones: { P1.battlefield: [Boggart Ram-Gang] }

@@ -16,7 +16,9 @@ use crate::card::{CardDef, Keywords, is_mana_ability};
 use crate::effects::simple_mana;
 
 /// Keywords whose rules the engine implements.
-const IMPLEMENTED_KEYWORDS: [Keywords; 29] = [
+const IMPLEMENTED_KEYWORDS: [Keywords; 31] = [
+    Keywords::INFECT,
+    Keywords::WITHER,
     Keywords::FLASH,
     Keywords::HEXPROOF,
     Keywords::SHROUD,
@@ -112,6 +114,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Exalted
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying
+                | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),

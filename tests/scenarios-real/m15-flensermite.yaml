@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flensermite: infect and lifelink: poison counters, and its controller gains that much life"
+cr: ["702.90b", "702.15b"]
+verifies: [Flensermite]
+players:
+  - battlefield: [Flensermite]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Flensermite attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 20 }
+  poison: { P2: 1 }

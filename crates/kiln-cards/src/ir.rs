@@ -171,6 +171,12 @@ pub enum Keyword {
     Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
+    /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
+    Infect,
+    /// Wither (CR 702.80): damage to creatures is -1/-1 counters.
+    Wither,
+    /// Toxic N (CR 702.164): combat damage to a player also gives N poison counters.
+    Toxic(u32),
     /// Undying (CR 702.93a): "When this permanent is put into a graveyard from
     /// the battlefield, if it had no +1/+1 counters on it, return it to the
     /// battlefield under its owner's control with a +1/+1 counter on it."

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glistener Elf: infect damage to a creature is -1/-1 counters"
+cr: ["702.90c", "120.3d"]
+verifies: [Glistener Elf]
+players:
+  - battlefield: [Glistener Elf]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Glistener Elf attacks P2
+  - pass_all
+  - { player: P2, choose: "Seedborn Muse blocks Glistener Elf (P1)" }
+  - pass_all
+  - pass_all
+expect:
+  counters: { Seedborn Muse: { -1/-1: 1 } }
+  pt: { Seedborn Muse: [1, 3] }

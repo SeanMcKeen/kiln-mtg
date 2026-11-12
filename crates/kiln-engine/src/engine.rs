@@ -3786,6 +3786,21 @@ impl Game {
             .sum()
     }
 
+    /// CR 702.164b: a creature's total toxic value.
+    fn toxic_value(&self, source: ObjectId) -> u32 {
+        let Some(c) = self.chars(source) else {
+            return 0;
+        };
+        self.def(c.def_id())
+            .abilities
+            .iter()
+            .map(|a| match a {
+                ir::Ability::Keyword(ir::Keyword::Toxic(n)) => *n,
+                _ => 0,
+            })
+            .sum()
+    }
+
     pub(crate) fn deal_damage(
         &mut self,
         source: ObjectId,
@@ -3846,7 +3861,19 @@ impl Game {
                     amount,
                     combat,
                 });
-                self.lose_life(p, amount);
+                // CR 702.90b: infect damage gives poison counters instead.
+                if kw.has(Keywords::INFECT) {
+                    self.player_mut(p).poison += amount;
+                } else {
+                    self.lose_life(p, amount);
+                }
+                // CR 702.164c: toxic adds its total toxic value on combat damage.
+                if combat {
+                    let toxic = self.toxic_value(source);
+                    if toxic > 0 {
+                        self.player_mut(p).poison += toxic;
+                    }
+                }
             }
             Target::Object(id) => {
                 // CR 615.1a: "prevent all damage that would be dealt to it".
@@ -3903,6 +3930,29 @@ impl Game {
                         target,
                         amount,
                     });
+                    return;
+                }
+                // CR 702.90c, 702.80a: infect and wither damage is -1/-1 counters.
+                if (kw.has(Keywords::INFECT) || kw.has(Keywords::WITHER))
+                    && self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
+                {
+                    self.add_counters(id, ir::CounterKind::MinusOne, amount);
+                    if kw.has(Keywords::DEATHTOUCH)
+                        && let Some(o) = self.objects.get_mut(id)
+                    {
+                        o.deathtouch_damage = true;
+                    }
+                    self.log(Event::Damage {
+                        source,
+                        target,
+                        amount,
+                        combat,
+                    });
+                    if kw.has(Keywords::LIFELINK)
+                        && let Some(c) = self.obj(source).map(|o| o.controller)
+                    {
+                        self.gain_life(c, amount);
+                    }
                     return;
                 }
                 let Some(o) = self.objects.get_mut(id) else {

@@ -146,6 +146,10 @@ impl Keywords {
     pub const CANT_ATTACK: Keywords = Keywords(1 << 27);
     /// CR 509.1a: "can block only creatures with flying".
     pub const CAN_BLOCK_ONLY_FLYING: Keywords = Keywords(1 << 28);
+    /// CR 702.90
+    pub const INFECT: Keywords = Keywords(1 << 34);
+    /// CR 702.80
+    pub const WITHER: Keywords = Keywords(1 << 35);
     /// CR 702.14c: landwalk for each basic land type, in [`LANDWALK_TYPES`] order.
     pub const LANDWALK: [Keywords; 5] = [
         Keywords(1 << 29),
@@ -155,7 +159,9 @@ impl Keywords {
         Keywords(1 << 33),
     ];
 
-    const NAMES: [(&'static str, Keywords); 29] = [
+    const NAMES: [(&'static str, Keywords); 31] = [
+        ("infect", Self::INFECT),
+        ("wither", Self::WITHER),
         ("deathtouch", Self::DEATHTOUCH),
         ("defender", Self::DEFENDER),
         ("double strike", Self::DOUBLE_STRIKE),
@@ -237,6 +243,8 @@ impl Keywords {
             K::Indestructible => Self::INDESTRUCTIBLE,
             K::CantBeBlocked => Self::CANT_BE_BLOCKED,
             K::Fear => Self::FEAR,
+            K::Infect => Self::INFECT,
+            K::Wither => Self::WITHER,
             K::Intimidate => Self::INTIMIDATE,
             K::Shadow => Self::SHADOW,
             K::Horsemanship => Self::HORSEMANSHIP,
@@ -282,6 +290,8 @@ impl Keywords {
             (Self::INDESTRUCTIBLE, K::Indestructible),
             (Self::CANT_BE_BLOCKED, K::CantBeBlocked),
             (Self::FEAR, K::Fear),
+            (Self::INFECT, K::Infect),
+            (Self::WITHER, K::Wither),
             (Self::INTIMIDATE, K::Intimidate),
             (Self::SHADOW, K::Shadow),
             (Self::HORSEMANSHIP, K::Horsemanship),
