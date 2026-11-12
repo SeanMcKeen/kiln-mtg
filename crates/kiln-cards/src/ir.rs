@@ -832,6 +832,8 @@ fn is_one(n: &u32) -> bool {
 pub enum PlayerRuleKind {
     /// "your life total can't change".
     LifeCantChange,
+    /// "You may play [N] additional land[s] on each of your turns" (CR 305.2).
+    AdditionalLands(u32),
     /// "you gain protection from everything" (CR 702.16j).
     ProtectionFromEverything,
     /// "You can't lose the game" (CR 104.3a: conceding still works).
@@ -901,6 +903,9 @@ pub enum BasePt {
     Fixed(i32),
     /// The affected object's mana value (Opalescence).
     ManaValue,
+    /// "equal to the number of [permanents]" (a characteristic-defining
+    /// ability, CR 604.3, 613.4a).
+    Count(ObjectFilter),
 }
 
 // ---- effects -----------------------------------------------------------------
@@ -2016,6 +2021,15 @@ pub struct ObjectFilter {
     /// "with power N or less" (CR 208.1; Imperial Recruiter).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_power: Option<i32>,
+    /// "with power N or greater" (CR 208.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_power: Option<i32>,
+    /// "tapped" / "untapped" (CR 110.5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tapped: Option<bool>,
+    /// "attacking or blocking" (CR 506.4).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub attacking_or_blocking: bool,
     /// "with toughness N or less" (CR 208.1; Recruiter of the Guard).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_toughness: Option<i32>,

@@ -221,6 +221,21 @@ fn ability(a: &Ability) -> String {
         }
         Ability::Static(s) => match &s.condition {
             None => static_effect(&s.effect),
+            Some(Condition::ThisAttacking) => {
+                format!("{} as long as it's attacking", static_effect(&s.effect))
+            }
+            Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(n),
+            )) if f.controller == PlayerRel::You => {
+                let mut g = f.clone();
+                g.controller = PlayerRel::Any;
+                format!(
+                    "{} as long as you control {n} or more {}",
+                    static_effect(&s.effect),
+                    filter_phrase(&g, true)
+                )
+            }
             Some(Condition::YourTurn) => format!("during your turn, {}", static_effect(&s.effect)),
             Some(Condition::AtLeast(
                 Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
@@ -467,6 +482,14 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.attacking {
         words.push("attacking".into());
     }
+    if f.attacking_or_blocking {
+        words.push("attacking or blocking".into());
+    }
+    match f.tapped {
+        Some(true) => words.push("tapped".into()),
+        Some(false) => words.push("untapped".into()),
+        None => {}
+    }
     for s in &f.supertypes {
         words.push(s.clone());
     }
@@ -538,6 +561,14 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     if let Some(m) = mana_value_suffix(f) {
         words.push(m);
+    }
+    match (f.min_power, f.max_power) {
+        (Some(n), None) => words.push(format!("with power {n} or greater")),
+        (None, Some(n)) => words.push(format!("with power {n} or less")),
+        _ => {}
+    }
+    if f.without_keyword.len() == 1 {
+        words.push(format!("without {}", keyword(&f.without_keyword[0])));
     }
     words.join(" ")
 }
@@ -851,10 +882,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             ..
         } => format!("return {} to their owners' hands", objects(what, t)),
         Effect::Move {
-            what: what @ ObjectSet::One(ObjectRef::Target(_)),
+            what: what @ ObjectSet::One(ObjectRef::Target(i)),
             to: Destination::Battlefield,
             under_owners: false,
-        } => format!("return {} to the battlefield", objects(what, t)),
+        } if t.get(usize::from(*i)).is_some_and(|s| {
+            matches!(&s.what, TargetKind::Object(f) if f.owner == PlayerRel::You)
+        }) =>
+        {
+            format!("return {} to the battlefield", objects(what, t))
+        }
         Effect::Move {
             what,
             to: Destination::Hand,
@@ -961,6 +997,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::TopOfLibrary,
             under_owners: false,
         } => format!("put {} on top of its owner's library", objects(what, t)),
+        Effect::Move {
+            what: what @ ObjectSet::One(ObjectRef::Target(i)),
+            to: Destination::Battlefield,
+            under_owners: false,
+        } if t.get(usize::from(*i)).is_some_and(|s| {
+            matches!(&s.what, TargetKind::Object(f) if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::Any)
+        }) =>
+        {
+            format!("put {} onto the battlefield under your control", objects(what, t))
+        }
         Effect::ExileUntilSourceLeaves(o) => {
             format!("exile {} until ~ leaves the battlefield", objects(o, t))
         }
@@ -1435,6 +1481,24 @@ fn static_effect(s: &StaticEffect) -> String {
             "you may look at the top card of your library any time".into()
         }
         StaticEffect::Rule(RuleMod::ControlEnchanted) => "you control enchanted creature".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::AdditionalLands(n),
+        } => {
+            if *n == 1 {
+                "you may play an additional land on each of your turns".into()
+            } else {
+                format!("you may play {n} additional lands on each of your turns")
+            }
+        }
+        StaticEffect::SetBasePt {
+            affected,
+            power: crate::ir::BasePt::Count(f),
+            toughness: crate::ir::BasePt::Count(g),
+        } if affected.this && f == g => format!(
+            "~'s power and toughness are each equal to the number of {}",
+            filter_phrase(f, true)
+        ),
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
             "each player can't cast more than one spell each turn".into()
         }

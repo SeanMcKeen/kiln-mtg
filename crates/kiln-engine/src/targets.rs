@@ -250,6 +250,17 @@ impl Game {
             }
         }
         // CR 208.1: in any zone, a card's power and toughness are its printed values.
+        if f.min_power.is_some_and(|m| self.power(id) < m)
+            || f.tapped
+                .is_some_and(|t| self.obj(id).is_none_or(|o| o.tapped != t))
+            || (f.attacking_or_blocking
+                && !self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|c| c.attacker(id).is_some() || c.is_blocking(id)))
+        {
+            return false;
+        }
         if f.max_power.is_some_and(|m| self.power(id) > m)
             || f.max_toughness.is_some_and(|m| self.toughness(id) > m)
         {

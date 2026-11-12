@@ -198,6 +198,7 @@ impl Game {
         if let Some(c) = &mut self.combat {
             c.attackers = attackers;
             c.declared_attackers = true;
+            self.bump_state_statics();
         }
     }
 

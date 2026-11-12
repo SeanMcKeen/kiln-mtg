@@ -443,6 +443,14 @@ impl Game {
         self.layer_epoch += 1;
     }
 
+    /// Combat or tapped status changed: recompute the layers if a static
+    /// depends on it.
+    pub(crate) fn bump_state_statics(&mut self) {
+        if self.pool.state_sensitive_statics() {
+            self.bump_layers();
+        }
+    }
+
     /// Whether the layers can change anything in this game.
     #[inline]
     pub(crate) fn layers_live(&self) -> bool {
@@ -1040,6 +1048,8 @@ impl Game {
             && (f.any_of.is_empty()
                 || f.any_of.iter().any(|h| self.chars_match(c, id, h, you, this)))
             && f.max_power.is_none_or(|m| c.power.unwrap_or(0) <= m)
+            && f.min_power.is_none_or(|m| c.power.unwrap_or(0) >= m)
+            && f.tapped.is_none_or(|t| self.obj(id).is_some_and(|o| o.tapped == t))
             && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
     }
 
@@ -1182,6 +1192,33 @@ impl Game {
                                 board.chars[i].abilities.push(*r);
                             }
                         }
+                    }
+                }
+                continue;
+            }
+            // "power and toughness are each equal to the number of …" (CR 604.3).
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::Count(f),
+                toughness: BasePt::Count(g),
+                ..
+            }) = part
+            {
+                let this = l.source.map(|(s, _)| s);
+                let count = |f: &ObjectFilter| {
+                    let n = board
+                        .ids
+                        .iter()
+                        .zip(&board.chars)
+                        .filter(|(id, c)| self.chars_match(c, **id, f, l.controller, this))
+                        .count();
+                    i32::try_from(n).unwrap_or(i32::MAX)
+                };
+                let (p, t) = (count(f), count(g));
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(p);
+                        board.chars[i].toughness = Some(t);
                     }
                 }
                 continue;
@@ -1373,6 +1410,8 @@ impl Game {
                 let v = |b: &BasePt| match b {
                     BasePt::Fixed(n) => *n,
                     BasePt::ManaValue => i32::try_from(mana_value).unwrap_or(i32::MAX),
+                    // Counted in `apply_parts`.
+                    BasePt::Count(_) => 0,
                 };
                 c.power = Some(v(power));
                 c.toughness = Some(v(toughness));

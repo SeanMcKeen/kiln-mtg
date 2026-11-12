@@ -4689,6 +4689,7 @@ impl Game {
             && o.tapped
         {
             o.tapped = false;
+            self.bump_state_statics();
             self.log(Event::Untapped { object: id });
         }
     }

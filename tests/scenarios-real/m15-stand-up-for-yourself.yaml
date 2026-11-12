@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stand Up for Yourself: destroy target creature with power 3 or greater"
+cr: ["208.1", "115.1"]
+verifies: ["Stand Up for Yourself"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Stand Up for Yourself]
+  - battlefield: [Grizzly Bears, Ball Lightning]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stand Up for Yourself
+  - check: { decision: { player: P1, kind: choose_target, options: ["Target Ball Lightning (P2)"] } }
+  - choose: "Target Ball Lightning (P2)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ball Lightning] }

@@ -1663,6 +1663,7 @@ impl Game {
         if let Some(c) = &mut self.combat {
             c.remove(id);
         }
+        self.bump_state_statics();
         true
     }
 
@@ -1671,6 +1672,7 @@ impl Game {
             && !o.tapped
         {
             o.tapped = true;
+            self.bump_state_statics();
             if self.pool.tracks_tapped() {
                 match self.tapped_this_turn.iter_mut().find(|x| x.0 == id) {
                     Some(x) => x.1 += 1,
@@ -2592,6 +2594,7 @@ impl Game {
                         }
                         self.log(Event::Untapped { object: id });
                     }
+                    self.bump_state_statics();
                 }
                 self.tasks.push(Task::EndStep);
             }
@@ -2741,6 +2744,8 @@ impl Game {
             Step::EndCombat => {
                 // CR 511.3: creatures stop attacking and blocking as combat ends.
                 self.combat = None;
+                self.bump_state_statics();
+                self.bump_state_statics();
                 self.left_blocks.clear();
                 // CR 500.8: an additional combat phase directly after this one.
                 if self.extra_combats > 0 {
@@ -2786,6 +2791,7 @@ impl Game {
         // straight to cleanup; creatures leave combat. No player gets priority.
         self.tasks.clear();
         self.combat = None;
+        self.bump_state_statics();
         self.left_blocks.clear();
         self.extra_combats = 0;
         for p in &mut self.players {
@@ -3131,7 +3137,10 @@ impl Game {
             };
             // CR 305.1, 305.2: once per turn, main phase, empty stack; a
             // double-faced card may be played by a land face (CR 712.12).
-            if self.has_land_face(id) && sorcery_timing && self.player(p).lands_played < 1 {
+            if self.has_land_face(id)
+                && sorcery_timing
+                && self.player(p).lands_played < self.land_plays(p)
+            {
                 actions.push(Action::PlayLand(id));
             }
             if !def.is(CardType::Land) && self.can_cast(p, id, sorcery_timing)
@@ -3202,7 +3211,7 @@ impl Game {
             && self.top_play_modes(p, top) != (false, false)
         {
             if def.is(CardType::Land) {
-                if sorcery_timing && self.player(p).lands_played < 1 {
+                if sorcery_timing && self.player(p).lands_played < self.land_plays(p) {
                     actions.push(Action::PlayLand(top));
                 }
             } else if self.can_cast(p, top, sorcery_timing) {
@@ -3213,7 +3222,10 @@ impl Game {
         // a permission ("you may cast that card this turn").
         for &id in &self.player(p).graveyard {
             if self.obj_def(id).is_none_or(|d| d.is(CardType::Land)) {
-                if sorcery_timing && self.player(p).lands_played < 1 && self.play_permitted(id, p) {
+                if sorcery_timing
+                    && self.player(p).lands_played < self.land_plays(p)
+                    && self.play_permitted(id, p)
+                {
                     actions.push(Action::PlayLand(id));
                 }
                 continue;
@@ -3264,7 +3276,10 @@ impl Game {
                     let may_play = self.play_permitted(id, p)
                         || self.exile_permission(id).is_some_and(|(q, _)| q == p)
                         || own_permission;
-                    if may_play && sorcery_timing && self.player(p).lands_played < 1 {
+                    if may_play
+                        && sorcery_timing
+                        && self.player(p).lands_played < self.land_plays(p)
+                    {
                         actions.push(Action::PlayLand(id));
                     }
                 } else if self.can_cast(p, id, sorcery_timing) {
@@ -3784,6 +3799,24 @@ impl Game {
                 _ => None,
             })
             .sum()
+    }
+
+    /// Lands `p` may play this turn (CR 305.2): one, plus additional ones.
+    pub(crate) fn land_plays(&self, p: PlayerId) -> u32 {
+        let mut n = 1;
+        if self.pool.has_rule_statics() {
+            for (_, controller, e) in self.active_rule_statics() {
+                if let ir::StaticEffect::PlayerRule {
+                    who,
+                    rule: ir::PlayerRuleKind::AdditionalLands(k),
+                } = e
+                    && self.player_rel(*who, controller, p)
+                {
+                    n += *k;
+                }
+            }
+        }
+        n
     }
 
     /// CR 702.164b: a creature's total toxic value.

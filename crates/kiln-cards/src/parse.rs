@@ -676,8 +676,14 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.supertypes.push("basic".into());
         } else if c.word("nonbasic") {
             f.not_supertypes.push("basic".into());
+        } else if c.lit("attacking or blocking") {
+            f.attacking_or_blocking = true;
         } else if c.word("attacking") {
             f.attacking = true;
+        } else if c.word("tapped") {
+            f.tapped = Some(true);
+        } else if c.word("untapped") {
+            f.tapped = Some(false);
         } else if c.word("nonlegendary") {
             f.not_supertypes.push("legendary".into());
         } else if c.word("legendary") {
@@ -803,6 +809,19 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if c.lit(" of the chosen type") {
         f.chosen_subtype = Some("chosen_type".into());
     }
+    // "with power 4 or greater" (CR 208.1).
+    let mut probe = *c;
+    if probe.lit(" with power ")
+        && let Some(n) = probe.number().and_then(|n| i32::try_from(n).ok())
+    {
+        if probe.lit(" or greater") {
+            f.min_power = Some(n);
+            *c = probe;
+        } else if probe.lit(" or less") {
+            f.max_power = Some(n);
+            *c = probe;
+        }
+    }
     // "with mana value 3 or less" / "or greater" (CR 202.3).
     let mut probe = *c;
     if probe.lit(" with mana value ")
@@ -880,6 +899,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
             f.owner = PlayerRel::You;
+        } else if probe.lit(" from a graveyard") {
+            f.zone = Some(ZoneName::Graveyard);
         }
         if probe.lit(" spell") {
             *c = probe;
@@ -1245,6 +1266,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         if !c.lit(" damage to ") {
             return None;
         }
+        // "put target creature card from a graveyard onto the battlefield under
+        // your control" (CR 110.2a).
+        let mut probe = *c;
+        if probe.lit("put ")
+            && let Some(what) = objects(&mut probe, ctx)
+            && probe.lit(" onto the battlefield under your control")
+        {
+            let from_graveyard = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
+            if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what),
+                Some(TargetKind::Object(f)) if f.zone == Some(ZoneName::Graveyard)));
+            if from_graveyard {
+                *c = probe;
+                return Some(Effect::Move {
+                    what,
+                    to: Destination::Battlefield,
+                    under_owners: false,
+                });
+            }
+        }
         // "put target creature on top of its owner's library" (CR 401.4).
         let mut probe = *c;
         if probe.lit("put ")
@@ -1256,6 +1296,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 what,
                 to: Destination::TopOfLibrary,
                 under_owners: false,
+            });
+        }
+        if c.lit("each creature without flying") {
+            return Some(Effect::DealDamage {
+                to: Recipient::Each(ObjectFilter {
+                    types: vec!["creature".into()],
+                    without_keyword: vec![Keyword::Flying],
+                    ..ObjectFilter::default()
+                }),
+                amount: Quantity::Fixed(n),
             });
         }
         // "~ deals 1 damage to each creature and each player".
@@ -2400,6 +2450,18 @@ fn static_line(line: &str) -> Option<Ability> {
                 RuleMod::OpponentsNoncreatureManaValueAtMostLands,
             ));
         }
+        "you may play an additional land on each of your turns" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::AdditionalLands(1),
+            });
+        }
+        "you may play two additional lands on each of your turns" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::AdditionalLands(2),
+            });
+        }
         "each player can't cast more than one spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneSpellEachTurn));
         }
@@ -2429,6 +2491,59 @@ fn static_line(line: &str) -> Option<Ability> {
             s.condition = Some(Condition::YourTurn);
             return Some(Ability::Static(s));
         }
+    }
+    // "~ gets +1/+1 as long as you control three or more artifacts", "~ has
+    // first strike as long as it's attacking" (CR 604.1).
+    for (suffix, kind) in [
+        (" as long as it's attacking", 0),
+        (" as long as you control ", 1),
+    ] {
+        if let Some(pos) = l.find(suffix) {
+            let (head, tail) = (&l[..pos], &l[pos + suffix.len()..]);
+            let condition = if kind == 0 {
+                if !tail.is_empty() {
+                    continue;
+                }
+                Condition::ThisAttacking
+            } else {
+                let mut c = Cur::new(tail);
+                let n = c.number()?;
+                if !c.lit(" or more ") {
+                    return None;
+                }
+                let (mut f, true) = filter(&mut c)? else {
+                    return None;
+                };
+                if !c.done() || f.controller != PlayerRel::Any {
+                    return None;
+                }
+                f.controller = PlayerRel::You;
+                Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
+            };
+            if let Some(Ability::Static(mut s)) = static_line(head)
+                && s.condition.is_none()
+            {
+                s.condition = Some(condition);
+                return Some(Ability::Static(s));
+            }
+            return None;
+        }
+    }
+    // "~'s power and toughness are each equal to the number of lands you
+    // control" (CR 604.3).
+    if let Some(rest) = l.strip_prefix("~'s power and toughness are each equal to the number of ") {
+        let mut c = Cur::new(rest);
+        let (f, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() {
+            return None;
+        }
+        return fixed(StaticEffect::SetBasePt {
+            affected: this,
+            power: crate::ir::BasePt::Count(f.clone()),
+            toughness: crate::ir::BasePt::Count(f),
+        });
     }
     // "as long as you have 30 or more life, ~ gets +5/+5" (CR 604.1).
     if let Some(rest) = l.strip_prefix("as long as you have ") {

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hamato Ninpō: 4 damage to target attacking or blocking creature"
+cr: ["506.4", "120.3"]
+verifies: ["Hamato Ninpō"]
+players:
+  - battlefield: [Plains, Plains, Seedborn Muse]
+    hand: [Hamato Ninpō]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P2, step: beginning_of_combat }
+script:
+  - pass_all
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Memnite doesn't attack }
+  - { player: P2, choose: Pass }
+  - choose: Cast Hamato Ninpō
+  - check: { decision: { player: P1, kind: choose_target, options: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

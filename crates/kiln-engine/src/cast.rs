@@ -2523,7 +2523,7 @@ impl Game {
                 if !sorcery_timing {
                     timing(&mut out, "305.1", "a land can be played");
                 }
-                if self.player(p).lands_played >= 1 {
+                if self.player(p).lands_played >= self.land_plays(p) {
                     out.push(explain(
                         "305.2",
                         format!("{p} has already played a land this turn"),

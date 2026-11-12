@@ -1413,6 +1413,12 @@ pub struct CardPool {
     /// left (undying, persist); only then do games keep them.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_left_counters: bool,
+    /// Whether some characteristic-changing static depends on combat or
+    /// tapped status ("as long as it's attacking", "attacking creatures you
+    /// control have …"); then attacking, leaving combat and tapping
+    /// recompute the layers.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    state_sensitive_statics: bool,
     /// Whether some definition cares whether mana came from an artifact;
     /// only then do games track it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -2439,6 +2445,15 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| matches!(a, Ability::Static(s) if crate::layers::is_layer_static(&s.effect)));
+        self.state_sensitive_statics |= def.abilities.iter().any(|a| {
+            matches!(a, Ability::Static(s) if crate::layers::is_layer_static(&s.effect))
+                && serde_json::to_string(a).is_ok_and(|j| {
+                    j.contains("\"this_attacking\"")
+                        || j.contains("\"attacking\":true")
+                        || j.contains("\"attacking_or_blocking\":true")
+                        || j.contains("\"tapped\":")
+                })
+        });
         self.has_rule_statics |= def
             .abilities
             .iter()
@@ -2551,6 +2566,11 @@ impl CardPool {
     /// players this turn; see the field.
     pub fn tracks_combat_damage_by(&self) -> bool {
         self.tracks_combat_damage_by
+    }
+
+    /// Whether some layer static depends on combat or tapped status; see the field.
+    pub fn state_sensitive_statics(&self) -> bool {
+        self.state_sensitive_statics
     }
 
     /// Whether games keep the counters permanents had as they left; see the field.
