@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sunscorched Desert: enters: 1 damage to target player or planeswalker"
+cr: ["115.1", "120.3"]
+verifies: ["Sunscorched Desert"]
+players:
+  - hand: [Sunscorched Desert]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Sunscorched Desert
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

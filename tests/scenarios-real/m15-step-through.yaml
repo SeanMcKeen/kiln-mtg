@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Step Through: return exactly two target creatures to their owners' hands"
+cr: ["601.2c", "400.7"]
+verifies: ["Step Through"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Step Through]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Step Through
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears, Memnite], P1.graveyard: [Step Through] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ghost Quarter: {T}, sacrifice it: destroy target land; its controller may fetch a basic untapped"
+cr: ["701.8a", "701.23a"]
+verifies: ["Ghost Quarter"]
+players:
+  - battlefield: [Ghost Quarter]
+  - battlefield: [Ancient Tomb]
+    library: [Forest, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ghost Quarter ability 2
+  - choose: "Target Ancient Tomb (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Island
+expect:
+  zones: { P1.graveyard: [Ghost Quarter], P2.graveyard: [Ancient Tomb], P2.battlefield: [Island] }
+  tapped: { Island: false }

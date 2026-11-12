@@ -27,6 +27,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        // One meaning: "return two target creatures to their owners' hands".
+        ("their owners' hands", "its owner's hand"),
+        // A land that becomes a creature keeps its types (CR 305.7 reminder).
+        (". it's still a land", ""),
         ("that spell", "it"),
         ("that creature", "it"),
         ("that permanent", "it"),
@@ -702,6 +706,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
     };
     let up_to = match t.up_to {
         Some(1) => "up to one ".to_owned(),
+        Some(n) if t.at_least == Some(n) => format!("{n} "),
         Some(n) => format!("up to {n} "),
         None => String::new(),
     };
@@ -734,6 +739,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         TargetKind::PlayerDealtCombatDamageByThis => {
             "target player who was dealt combat damage by ~ this turn".to_owned()
         }
+        TargetKind::PlayerOrPlaneswalker => "target player or planeswalker".to_owned(),
         TargetKind::SpellOrAbility(_) => "target spell or ability".to_owned(),
         TargetKind::SpellOrPermanent(f) => format!("target spell or {}", filter_phrase(f, false)),
         TargetKind::Spell(f) => {
@@ -802,6 +808,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 ),
                 _ => String::new(),
             }
+        }
+        // "each player shuffles their hand and graveyard into their library,
+        // then draws seven cards" (Timetwister).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::ForEachPlayer { players: PlayerRel::Any, effect: a },
+                Effect::ForEachPlayer { players: PlayerRel::Any, effect: b },
+            ] if matches!(&**a, Effect::Seq(w) if matches!(w.as_slice(), [
+                    Effect::Move { what: ObjectSet::Zone { owner: PlayerRef::Each, zone: ZoneName::Hand }, to: Destination::TopOfLibrary, under_owners: false },
+                    Effect::Move { what: ObjectSet::Zone { owner: PlayerRef::Each, zone: ZoneName::Graveyard }, to: Destination::TopOfLibrary, under_owners: false },
+                    Effect::Shuffle(PlayerRef::Each),
+                ])) && matches!(&**b, Effect::Draw { who: PlayerRef::Each, amount: Quantity::Fixed(_) })) =>
+        {
+            let n = match &v[1] {
+                Effect::ForEachPlayer { effect, .. } => match &**effect {
+                    Effect::Draw { amount: Quantity::Fixed(n), .. } => *n,
+                    _ => 0,
+                },
+                _ => 0,
+            };
+            format!("each player shuffles their hand and graveyard into their library, then draws {n} cards")
         }
         Effect::Seq(v)
             if matches!(v.as_slice(), [Effect::DealDamage { to: Recipient::Each(f), .. }, Effect::ForEachPlayer { players: PlayerRel::Any, effect: inner }]
@@ -1097,6 +1124,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Become {
+            what,
+            base_pt: None,
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: false,
+        } if add_subtypes.is_empty() && remove_types.is_empty() && add_types.len() == 1 && !matches!(what, ObjectSet::One(ObjectRef::This)) => {
+            let ty = &add_types[0];
+            let article = if ty.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+            format!(
+                "{} becomes {article} {ty} in addition to its other types until end of turn",
+                objects(what, t)
+            )
+        }
+        Effect::Become {
             what: ObjectSet::One(ObjectRef::This),
             base_pt: Some([p, tough]),
             add_subtypes,
@@ -1138,6 +1180,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             then,
             otherwise: None,
         } => format!("you may {}. if you do, {}", effect(action, t), effect(then, t)),
+        // "its controller may search their library for a basic land card, put
+        // it onto the battlefield [tapped], then shuffle" (Path to Exile).
+        Effect::IfDoes {
+            who: who @ PlayerRef::ControllerOf(ObjectRef::Target(_)),
+            action,
+            then,
+            otherwise: None,
+        } if matches!(&**then, Effect::Shuffle(w) if w == who)
+            && matches!(&**action, Effect::Search { who: w, count: Quantity::Fixed(1), to: Destination::Battlefield | Destination::BattlefieldTapped, reveal: false, filter, .. }
+                if w == who && filter.types == ["land"] && filter.supertypes == ["basic"]) =>
+        {
+            let tapped = matches!(&**action, Effect::Search { to: Destination::BattlefieldTapped, .. });
+            format!(
+                "its controller may search their library for a basic land card, put it onto the battlefield{}, then shuffle",
+                if tapped { " tapped" } else { "" }
+            )
+        }
         Effect::ExtraTurn {
             who: PlayerRef::You,
             at_end: None,
@@ -1429,6 +1488,11 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }
+        Trigger::Enters(f) if f.tapped == Some(true) && !f.this => {
+            let mut g = f.clone();
+            g.tapped = None;
+            format!("whenever a {} enters tapped", filter_phrase(&g, false))
+        }
         Trigger::Enters(f) if f.other => format!("whenever {} enters", filter_phrase(f, false)),
         Trigger::Enters(f) => format!("whenever a {} enters", filter_phrase(f, false)),
         Trigger::GainsLife { by } => {
@@ -1479,6 +1543,21 @@ fn trigger(tr: &Trigger) -> String {
 /// The text of "activate only if [condition]".
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
+            if f.this =>
+        {
+            format!("~ is a {}", f.types.join(" "))
+        }
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
+            if !f.any_of.is_empty() && f.types.is_empty() && f.subtypes.is_empty() =>
+        {
+            let parts: Vec<String> = f
+                .any_of
+                .iter()
+                .map(|g| format!("a {}", filter_phrase(g, false)))
+                .collect();
+            format!("you control {}", parts.join(" or "))
+        }
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
             if f.zone == Some(crate::ir::ZoneName::Graveyard) && f.types.is_empty() =>
         {

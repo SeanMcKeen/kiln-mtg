@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Elvish Reclaimer: nonland cards don't count toward its condition"
+cr: ["604.1"]
+verifies: ["Elvish Reclaimer"]
+players:
+  - battlefield: [Elvish Reclaimer]
+    graveyard: [Forest, Island, Opt]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+expect:
+  pt: { Elvish Reclaimer: [1, 2] }

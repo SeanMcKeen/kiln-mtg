@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Barkform Harvester: {2}: put target card from your graveyard on the bottom of your library"
+cr: ["401.4", "115.1"]
+verifies: ["Barkform Harvester"]
+players:
+  - battlefield: [Barkform Harvester, Island, Island]
+    graveyard: [Opt]
+    library: [Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Barkform Harvester ability 3
+  - choose: Target Opt
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.library: [Plains, Opt], P1.graveyard: [] }
+  library_top: { P1: [Plains] }

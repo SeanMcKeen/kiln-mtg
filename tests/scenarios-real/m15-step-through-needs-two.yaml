@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Step Through: with only one creature there aren't two targets, so it can't be cast"
+cr: ["601.2c"]
+verifies: ["Step Through"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Step Through]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Step Through] } }
+expect:
+  zones: { P1.hand: [Step Through] }

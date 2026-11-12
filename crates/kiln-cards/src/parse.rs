@@ -546,12 +546,20 @@ impl<'a> Cur<'a> {
 #[derive(Default)]
 struct Ctx {
     targets: Vec<TargetSpec>,
+    /// "two target creatures": the next slot needs exactly this many.
+    exact: Option<u32>,
+    /// A trigger about another object ("whenever a permanent you control
+    /// enters tapped, untap it"): "it" is the triggering object.
+    about_other: bool,
     /// Parsing a triggered ability's effect: "that spell" is the triggering object.
     trigger: bool,
 }
 
 impl Ctx {
-    fn add(&mut self, t: TargetSpec) -> u8 {
+    fn add(&mut self, mut t: TargetSpec) -> u8 {
+        if let Some(n) = self.exact.take() {
+            t.at_least = Some(n);
+        }
         self.targets.push(t);
         u8::try_from(self.targets.len() - 1).unwrap_or(0)
     }
@@ -923,7 +931,16 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         }
         Some(n)
     } else {
-        None
+        // "two target creatures": exactly N (CR 601.2c).
+        let mut p = *c;
+        match p.number() {
+            Some(n) if (2..=10).contains(&n) && p.lit(" ") && p.s.starts_with("target ") => {
+                *c = p;
+                ctx.exact = u32::try_from(n).ok();
+                ctx.exact
+            }
+            _ => None,
+        }
     };
     let many = up_to.is_some_and(|n| n > 1);
     if c.lit("any target") {
@@ -938,9 +955,20 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     }
     if !(c.lit("target ") || c.lit("another target ")) {
         *c = save;
+        ctx.exact = None;
         return None;
     }
     let other = save.s.starts_with("another");
+    if c.lit("player or planeswalker") {
+        return Some(ctx.add(TargetSpec {
+            what: TargetKind::PlayerOrPlaneswalker,
+            up_to,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }));
+    }
     if c.word("player") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Player(PlayerRel::Any),
@@ -965,6 +993,24 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     if let Some((mut f, plural)) = filter(&mut probe)
         && plural == many
     {
+        // "noncreature artifact or noncreature enchantment": alternatives
+        // that each carry their own adjectives.
+        let mut alt = probe;
+        if alt.lit(" or ")
+            && let Some((g, p2)) = filter(&mut alt)
+            && p2 == plural
+            && f.controller == PlayerRel::Any
+            && g.controller == PlayerRel::Any
+            && f.any_of.is_empty()
+            && g.any_of.is_empty()
+            && (alt.done() || alt.s.starts_with(' ') || alt.s.starts_with(','))
+        {
+            f = ObjectFilter {
+                any_of: vec![f, g],
+                ..ObjectFilter::default()
+            };
+            probe = alt;
+        }
         f.other |= other;
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
@@ -1014,6 +1060,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         }));
     }
     *c = save;
+    ctx.exact = None;
     None
 }
 
@@ -1039,6 +1086,9 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
         return ctx.last().map(|t| ObjectSet::One(ObjectRef::Target(t)));
     }
     if c.word("it") {
+        if ctx.about_other && ctx.targets.is_empty() {
+            return Some(ObjectSet::One(ObjectRef::Triggering));
+        }
         return ctx
             .last()
             .map(|t| ObjectSet::One(ObjectRef::Target(t)))
@@ -1260,6 +1310,10 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     let mut effects = Vec::new();
     for sentence in text.split(". ") {
+        if let Some(e) = sentence_effect(sentence, ctx) {
+            effects.push(e);
+            continue;
+        }
         for clause in sentence.split(", then ") {
             effects.push(clause_with_and(clause.trim_start_matches("then "), ctx)?);
         }
@@ -1269,6 +1323,84 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     } else {
         Effect::Seq(effects)
     })
+}
+
+/// Sentences read whole: "its controller may search their library for a
+/// basic land card, put it onto the battlefield, then shuffle" (Path to
+/// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
+/// into their library, then draws seven cards" (Timetwister).
+fn sentence_effect(s: &str, ctx: &Ctx) -> Option<Effect> {
+    if let Some(rest) = s.strip_prefix(
+        "its controller may search their library for a basic land card, put it onto the battlefield",
+    ) {
+        let to = match rest {
+            ", then shuffle" => Destination::Battlefield,
+            " tapped, then shuffle" => Destination::BattlefieldTapped,
+            _ => return None,
+        };
+        let who = PlayerRef::ControllerOf(ObjectRef::Target(ctx.last()?));
+        return Some(Effect::IfDoes {
+            who: who.clone(),
+            action: Box::new(Effect::Search {
+                who: who.clone(),
+                filter: ObjectFilter {
+                    types: vec!["land".into()],
+                    supertypes: vec!["basic".into()],
+                    ..ObjectFilter::default()
+                },
+                count: Quantity::Fixed(1),
+                to,
+                reveal: false,
+                max_mana_value: None,
+                graveyard: false,
+                rest_to: None,
+                remember: None,
+                up_to: false,
+                different_names: false,
+                split: None,
+                library: None,
+                hold: false,
+                min_mana_value: None,
+            }),
+            then: Box::new(Effect::Shuffle(who)),
+            otherwise: None,
+        });
+    }
+    if let Some(rest) = s.strip_prefix(
+        "each player shuffles their hand and graveyard into their library, then draws ",
+    ) {
+        let mut c = Cur::new(rest);
+        let n = c.number()?;
+        if !(c.lit(" cards") && c.done()) {
+            return None;
+        }
+        let zone = |zone| Effect::Move {
+            what: ObjectSet::Zone {
+                owner: PlayerRef::Each,
+                zone,
+            },
+            to: Destination::TopOfLibrary,
+            under_owners: false,
+        };
+        return Some(Effect::Seq(vec![
+            Effect::ForEachPlayer {
+                players: PlayerRel::Any,
+                effect: Box::new(Effect::Seq(vec![
+                    zone(ZoneName::Hand),
+                    zone(ZoneName::Graveyard),
+                    Effect::Shuffle(PlayerRef::Each),
+                ])),
+            },
+            Effect::ForEachPlayer {
+                players: PlayerRel::Any,
+                effect: Box::new(Effect::Draw {
+                    who: PlayerRef::Each,
+                    amount: Quantity::Fixed(n),
+                }),
+            },
+        ]));
+    }
+    None
 }
 
 /// "Look at the top N cards of your library. Put M of them into your hand
@@ -1361,55 +1493,61 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("you may ") {
         return clause(c, ctx).map(|e| Effect::May(Box::new(e)));
     }
+    // "put target creature card from a graveyard onto the battlefield under
+    // your control" (CR 110.2a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("put ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" onto the battlefield under your control")
+    {
+        let from_graveyard = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
+        if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what),
+            Some(TargetKind::Object(f)) if f.zone == Some(ZoneName::Graveyard)));
+        if from_graveyard {
+            *c = probe;
+            return Some(Effect::Move {
+                what,
+                to: Destination::Battlefield,
+                under_owners: false,
+            });
+        }
+    }
+    ctx.targets.truncate(mark);
+    // "put target card from your graveyard on the bottom of your library".
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("put ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" on the bottom of your library")
+    {
+        *c = probe;
+        return Some(Effect::Move {
+            what,
+            to: Destination::BottomOfLibrary,
+            under_owners: false,
+        });
+    }
+    ctx.targets.truncate(mark);
+    // "put target creature on top of its owner's library" (CR 401.4).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("put ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" on top of its owner's library")
+    {
+        *c = probe;
+        return Some(Effect::Move {
+            what,
+            to: Destination::TopOfLibrary,
+            under_owners: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
         let n = c.number()?;
         if !c.lit(" damage to ") {
             return None;
-        }
-        // "put target creature card from a graveyard onto the battlefield under
-        // your control" (CR 110.2a).
-        let mut probe = *c;
-        if probe.lit("put ")
-            && let Some(what) = objects(&mut probe, ctx)
-            && probe.lit(" onto the battlefield under your control")
-        {
-            let from_graveyard = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
-            if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what),
-                Some(TargetKind::Object(f)) if f.zone == Some(ZoneName::Graveyard)));
-            if from_graveyard {
-                *c = probe;
-                return Some(Effect::Move {
-                    what,
-                    to: Destination::Battlefield,
-                    under_owners: false,
-                });
-            }
-        }
-        // "put target card from your graveyard on the bottom of your library".
-        let mut probe = *c;
-        if probe.lit("put ")
-            && let Some(what) = objects(&mut probe, ctx)
-            && probe.lit(" on the bottom of your library")
-        {
-            *c = probe;
-            return Some(Effect::Move {
-                what,
-                to: Destination::BottomOfLibrary,
-                under_owners: false,
-            });
-        }
-        // "put target creature on top of its owner's library" (CR 401.4).
-        let mut probe = *c;
-        if probe.lit("put ")
-            && let Some(what) = objects(&mut probe, ctx)
-            && probe.lit(" on top of its owner's library")
-        {
-            *c = probe;
-            return Some(Effect::Move {
-                what,
-                to: Destination::TopOfLibrary,
-                under_owners: false,
-            });
         }
         if c.lit("each creature without flying") {
             return Some(Effect::DealDamage {
@@ -1512,6 +1650,26 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             to: ObjectRef::This,
         });
     }
+    // "target nonland permanent becomes an artifact in addition to its other
+    // types until end of turn" (CR 205.1b).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" becomes an ") || probe.lit(" becomes a "))
+        && let Some(t) = TYPES.iter().find(|t| probe.word(t))
+        && probe.lit(" in addition to its other types until end of turn")
+    {
+        *c = probe;
+        return Some(Effect::Become {
+            what,
+            base_pt: None,
+            add_subtypes: Vec::new(),
+            add_types: vec![(*t).into()],
+            remove_types: Vec::new(),
+            permanent: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "~ becomes a 2/2 Assembly-Worker artifact creature until end of turn.
     // It's still a land." (CR 305.7, 613.1d).
     let mut probe = *c;
@@ -1526,8 +1684,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             ..
         }) = creature_token_body(&mut probe)
         && colors.is_empty()
-        && probe.lit(" until end of turn. it's still a land")
+        && probe.lit(" until end of turn")
     {
+        probe.lit(". it's still a land");
         *c = probe;
         let mut add_types = types;
         add_types.push("creature".into());
@@ -2522,6 +2681,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             if c.lit(" under your control") {
                 f.controller = PlayerRel::You;
             }
+            // "whenever a permanent you control enters tapped".
+            if c.lit(" tapped") {
+                f.tapped = Some(true);
+            }
             Trigger::Enters(f)
         } else if c.lit(" dies") {
             Trigger::Dies(f)
@@ -2534,6 +2697,19 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         }
     };
     c.done().then_some(t)
+}
+
+/// Whether a trigger's subject is an object other than this one.
+fn trigger_about_other(t: &Trigger) -> bool {
+    match t {
+        Trigger::Enters(f)
+        | Trigger::Dies(f)
+        | Trigger::LeavesBattlefield(f)
+        | Trigger::Attacks(f)
+        | Trigger::Blocks(f)
+        | Trigger::BecomesTapped(f) => !f.this,
+        _ => false,
+    }
 }
 
 fn triggered(line: &str) -> Option<Ability> {
@@ -2549,6 +2725,7 @@ fn triggered(line: &str) -> Option<Ability> {
         if let Some(trigger) = trigger_phrase(&body[..split]) {
             let mut ctx = Ctx {
                 trigger: true,
+                about_other: trigger_about_other(&trigger),
                 ..Ctx::default()
             };
             let mut rest = &body[split + 2..];
@@ -2798,7 +2975,7 @@ fn static_line(line: &str) -> Option<Ability> {
         let n = c.number()?;
         // "three or more land cards in your graveyard".
         let mut probe = c;
-        if probe.lit(" ")
+        if probe.lit(" or more ")
             && let Some((mut f, true)) = filter(&mut probe)
             && !f.types.is_empty()
             && probe.lit(" in your graveyard")
@@ -3146,7 +3323,7 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
             _ => break,
         }
     }
-    if subtypes.is_empty() {
+    if subtypes.is_empty() && token.is_some() {
         return None;
     }
     let mut types = Vec::new();
@@ -3251,6 +3428,59 @@ fn alt_cost_text(text: &str) -> Option<CostPart> {
 
 /// The condition of "activate only if [text]".
 fn activation_condition(text: &str) -> Option<Condition> {
+    // "~ is a creature" (Flywheel Racer).
+    if let Some(t) = text.strip_prefix("~ is a ")
+        && TYPES.contains(&t)
+    {
+        return Some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Count(ObjectFilter {
+                this: true,
+                types: vec![t.into()],
+                ..ObjectFilter::default()
+            })),
+            Quantity::Fixed(1),
+        ));
+    }
+    // "you control a Swamp or a Mountain" (the Verges), "you control an
+    // artifact" (CR 602.5b).
+    if let Some(rest) = text
+        .strip_prefix("you control a ")
+        .or_else(|| text.strip_prefix("you control an "))
+    {
+        let mut filters = Vec::new();
+        for (i, part) in rest.split(" or ").enumerate() {
+            let part = if i == 0 {
+                part
+            } else {
+                part.strip_prefix("a ")
+                    .or_else(|| part.strip_prefix("an "))?
+            };
+            let mut c = Cur::new(part);
+            let (f, false) = filter(&mut c)? else {
+                return None;
+            };
+            if !c.done() || f.controller != PlayerRel::Any {
+                return None;
+            }
+            filters.push(f);
+        }
+        let f = if filters.len() == 1 {
+            ObjectFilter {
+                controller: PlayerRel::You,
+                ..filters.remove(0)
+            }
+        } else {
+            ObjectFilter {
+                any_of: filters,
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            }
+        };
+        return Some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Count(f)),
+            Quantity::Fixed(1),
+        ));
+    }
     let mut c = Cur::new(text);
     if c.lit("there are ") {
         let n = c.number()?;

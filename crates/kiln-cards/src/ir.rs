@@ -1905,6 +1905,8 @@ pub enum TargetKind {
     /// "target player who was dealt combat damage by [this] this turn"
     /// (Hope of Ghirapur).
     PlayerDealtCombatDamageByThis,
+    /// "target player or planeswalker" (Lava Spike, Sunscorched Desert).
+    PlayerOrPlaneswalker,
 }
 
 /// Object characteristics a filter can test. All present fields must match.

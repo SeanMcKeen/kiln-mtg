@@ -366,6 +366,21 @@ impl Game {
                 );
             }
             TargetKind::Player(rel) => players(*rel, &mut out),
+            // "target player or planeswalker" (CR 115.1).
+            TargetKind::PlayerOrPlaneswalker => {
+                players(PlayerRel::Any, &mut out);
+                out.extend(
+                    self.battlefield
+                        .iter()
+                        .copied()
+                        .filter(|id| {
+                            self.chars(*id)
+                                .is_some_and(|c| c.is(CardType::Planeswalker))
+                                && self.targetable_by(*id, you, src)
+                        })
+                        .map(Target::Object),
+                );
+            }
             // Cards in graveyards (an Aura's "enchant creature card in a graveyard").
             TargetKind::Object(f) if f.zone == Some(kiln_cards::ir::ZoneName::Graveyard) => out
                 .extend(
@@ -591,7 +606,7 @@ impl Game {
         this: Option<ObjectId>,
     ) -> bool {
         match (kind, t) {
-            (TargetKind::Any, Target::Player(p)) => {
+            (TargetKind::Any | TargetKind::PlayerOrPlaneswalker, Target::Player(p)) => {
                 self.in_game(p)
                     && !self.player_protected(p)
                     && !self.player_hexproof_against(p, you, src)
@@ -613,6 +628,11 @@ impl Game {
             (TargetKind::Any, Target::Object(id)) => {
                 self.on_battlefield(id)
                     && self.is_any_target_permanent(id)
+                    && self.targetable_by(id, you, src)
+            }
+            (TargetKind::PlayerOrPlaneswalker, Target::Object(id)) => {
+                self.on_battlefield(id)
+                    && self.chars(id).is_some_and(|c| c.is(CardType::Planeswalker))
                     && self.targetable_by(id, you, src)
             }
             (TargetKind::Object(f), Target::Object(id))

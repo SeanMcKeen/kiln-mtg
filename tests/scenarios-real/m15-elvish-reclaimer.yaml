@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Elvish Reclaimer: +2/+2 as long as there are three or more land cards in your graveyard"
+cr: ["604.1", "613.4c"]
+verifies: ["Elvish Reclaimer"]
+players:
+  - battlefield: [Elvish Reclaimer]
+    graveyard: [Forest, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+expect:
+  pt: { Elvish Reclaimer: [3, 4] }

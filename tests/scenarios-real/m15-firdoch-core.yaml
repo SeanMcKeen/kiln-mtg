@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Firdoch Core: {4}: it becomes a 4/4 artifact creature until end of turn"
+cr: ["613.1d", "613.4b"]
+verifies: ["Firdoch Core"]
+players:
+  - battlefield: [Firdoch Core, Sol Ring, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Firdoch Core ability 3
+  - choose: "Pay with Sol Ring, Sol Ring"
+  - pass_all
+expect:
+  pt: { Firdoch Core: [4, 4] }
