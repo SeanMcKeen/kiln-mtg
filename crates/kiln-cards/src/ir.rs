@@ -171,6 +171,12 @@ pub enum Keyword {
     Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
+    /// Undying (CR 702.93a): "When this permanent is put into a graveyard from
+    /// the battlefield, if it had no +1/+1 counters on it, return it to the
+    /// battlefield under its owner's control with a +1/+1 counter on it."
+    Undying,
+    /// Persist (CR 702.79a): the same with -1/-1 counters.
+    Persist,
     /// Changeling (CR 702.73a): "This object is every creature type", a
     /// characteristic-defining ability that works everywhere.
     Changeling,
@@ -1229,6 +1235,13 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         entering: bool,
     },
+    /// "Return it to the battlefield under its owner's control with a
+    /// [counter] on it" (undying, persist; the counter is on it as it
+    /// enters, CR 122.6).
+    ReturnWithCounter {
+        what: ObjectSet,
+        counter: CounterKind,
+    },
     /// "When [something happens] this way, [triggered ability]": a reflexive
     /// triggered ability (CR 603.12), put on the stack the next time a player
     /// would receive priority, with its targets chosen then.
@@ -2165,6 +2178,9 @@ pub enum Condition {
     /// "it's your first, second, or third turn of the game": it's your turn
     /// and you've begun at most N turns (Starting Town; CR 500.1).
     YourTurnNumberAtMost(u32),
+    /// "if it had no [counters] on it": this object, as it last existed
+    /// (CR 603.10a, 702.79a, 702.93a).
+    HadNoCounters(CounterKind),
 }
 
 /// Parts of a cost (CR 118).

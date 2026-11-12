@@ -309,6 +309,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Fear => "fear".into(),
         Keyword::Exalted => "exalted".into(),
         Keyword::Changeling => "changeling".into(),
+        Keyword::Undying => "undying".into(),
+        Keyword::Persist => "persist".into(),
         Keyword::Intimidate => "intimidate".into(),
         Keyword::Shadow => "shadow".into(),
         Keyword::Horsemanship => "horsemanship".into(),

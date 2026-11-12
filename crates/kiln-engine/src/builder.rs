@@ -333,6 +333,7 @@ impl GameBuilder {
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
             combat_damage_by: Vec::new(),
+            left_counters: Vec::new(),
             drew_in_draw_step: false,
             cmd,
             restricted: Vec::new(),

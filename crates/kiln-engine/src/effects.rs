@@ -2241,6 +2241,26 @@ impl Game {
                     self.match_triggers_of(a, &e);
                 }
             }
+            Effect::ReturnWithCounter { what, counter } => {
+                let counter = *counter;
+                for id in self.set_now(&t.ctx, what) {
+                    if !self
+                        .obj(id)
+                        .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)))
+                    {
+                        continue;
+                    }
+                    // CR 122.6: it enters with the counter.
+                    if let Some(new) =
+                        self.move_object_with(id, ZoneId::Battlefield, true, |g, new| {
+                            g.add_counters(new, counter, 1);
+                        })
+                        && let Some(owner) = self.obj(new).map(|o| o.owner)
+                    {
+                        self.set_controller(new, owner);
+                    }
+                }
+            }
             Effect::Reflexive(ability) => {
                 // CR 603.12: it triggers now; it's put on the stack the next
                 // time a player would receive priority.
@@ -3567,6 +3587,7 @@ impl Game {
     pub(crate) fn condition(&self, ctx: &EffectCtx, c: &Condition) -> bool {
         match c {
             Condition::YourTurn => self.turn.active == ctx.controller,
+            Condition::HadNoCounters(k) => self.had_no_counters(ctx.source, *k),
             Condition::YourTurnNumberAtMost(n) => {
                 self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n
             }

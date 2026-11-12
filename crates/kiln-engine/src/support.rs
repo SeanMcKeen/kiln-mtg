@@ -111,6 +111,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Prowess
                 | kiln_cards::ir::Keyword::Exalted
                 | kiln_cards::ir::Keyword::Changeling
+                | kiln_cards::ir::Keyword::Undying
+                | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),
             ) => {}
@@ -500,6 +502,7 @@ fn effect(e: &Effect) -> Check {
             object(a)?;
             object(b)
         }
+        Effect::ReturnWithCounter { what, .. } => set(what),
         Effect::Reflexive(a) => match &**a {
             kiln_cards::ir::Ability::Triggered(_) => Ok(()),
             _ => Err("a reflexive ability that isn't triggered".into()),
@@ -921,6 +924,7 @@ fn condition(c: &Condition) -> Check {
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
         | Condition::YourTurnNumberAtMost(_)
+        | Condition::HadNoCounters(_)
         | Condition::Bargained
         | Condition::GiftPromised
         | Condition::TriggeringPlayersTurn

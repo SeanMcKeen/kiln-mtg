@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Strangleroot Geist: haste; undying"
+cr: ["702.93a", "702.10a"]
+verifies: [Strangleroot Geist]
+players:
+  - battlefield: [Strangleroot Geist, Goblin Bombardment]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  counters: { Strangleroot Geist: { +1/+1: 1 } }
+  pt: { Strangleroot Geist: [3, 2] }

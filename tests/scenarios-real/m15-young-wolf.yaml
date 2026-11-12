@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Young Wolf: undying: it returns with a +1/+1 counter, but not a second time"
+cr: ["702.93a", "603.10a", "122.6"]
+verifies: [Young Wolf]
+players:
+  - battlefield: [Young Wolf, Goblin Bombardment]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  - pass_all
+  - pass_all
+  - check: { counters: { Young Wolf: { +1/+1: 1 } }, pt: { Young Wolf: [2, 2] } }
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Young Wolf] }

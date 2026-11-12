@@ -1737,9 +1737,11 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 16] = [
+    const PLAIN: [(&str, Keyword); 18] = [
         ("exalted", Keyword::Exalted),
         ("changeling", Keyword::Changeling),
+        ("undying", Keyword::Undying),
+        ("persist", Keyword::Persist),
         ("fear", Keyword::Fear),
         ("intimidate", Keyword::Intimidate),
         ("shadow", Keyword::Shadow),

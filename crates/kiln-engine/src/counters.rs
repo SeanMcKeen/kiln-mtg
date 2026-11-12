@@ -89,8 +89,27 @@ impl Game {
     /// CR 122.2: counters cease to exist when their object leaves its zone.
     pub(crate) fn drop_counters(&mut self, id: ObjectId) {
         if !self.counters.is_empty() {
+            // Last known information for "if it had no counters" (CR 603.10a).
+            if self.pool.tracks_left_counters() {
+                let had: Vec<(ObjectId, CounterKind, u32)> = self
+                    .counters
+                    .iter()
+                    .filter(|(o, _, n)| *o == id && *n > 0)
+                    .copied()
+                    .collect();
+                self.left_counters.extend(had);
+            }
             self.counters.retain(|(o, _, _)| *o != id);
         }
+    }
+
+    /// Whether `id` has (or had, as it left) no counters of `kind`.
+    pub(crate) fn had_no_counters(&self, id: ObjectId, kind: CounterKind) -> bool {
+        self.counters_on(id, kind) == 0
+            && !self
+                .left_counters
+                .iter()
+                .any(|(o, k, n)| *o == id && *k == kind && *n > 0)
     }
 
     /// Net power/toughness change from +1/+1 and -1/-1 counters (layer 7c, CR 613.4c).

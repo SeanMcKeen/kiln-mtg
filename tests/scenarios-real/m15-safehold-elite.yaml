@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Safehold Elite: persist: it returns with a -1/-1 counter"
+cr: ["702.79a", "603.10a", "122.6"]
+verifies: [Safehold Elite]
+players:
+  - battlefield: [Safehold Elite, Goblin Bombardment]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  counters: { Safehold Elite: { -1/-1: 1 } }
+  pt: { Safehold Elite: [1, 1] }

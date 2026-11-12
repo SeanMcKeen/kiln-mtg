@@ -556,6 +556,19 @@ impl CardDef {
         for n in vanishings {
             abilities.extend(vanishing(n));
         }
+        // CR 702.93a, 702.79a: undying and persist.
+        for (k, counter) in [
+            (ir::Keyword::Undying, ir::CounterKind::PlusOne),
+            (ir::Keyword::Persist, ir::CounterKind::MinusOne),
+        ] {
+            let n = abilities
+                .iter()
+                .filter(|a| **a == Ability::Keyword(k.clone()))
+                .count();
+            for _ in 0..n {
+                abilities.push(return_with_counter(counter));
+            }
+        }
         // CR 702.83a, 702.83b: each instance of exalted triggers separately.
         let exalted = abilities
             .iter()
@@ -1355,6 +1368,10 @@ pub struct CardPool {
     /// damage to this turn; only then do games record which sources did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_combat_damage_by: bool,
+    /// Whether some definition asks what counters a permanent had as it
+    /// left (undying, persist); only then do games keep them.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_left_counters: bool,
     /// Whether some definition cares whether mana came from an artifact;
     /// only then do games track it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1791,6 +1808,27 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
         },
     }));
     out
+}
+
+/// CR 702.93a, 702.79a: "When this permanent is put into a graveyard from
+/// the battlefield, if it had no [counter] counters on it, return it to the
+/// battlefield under its owner's control with a [counter] counter on it."
+fn return_with_counter(counter: ir::CounterKind) -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Dies(ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: Some(ir::Condition::HadNoCounters(counter)),
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::ReturnWithCounter {
+            // CR 400.7e: the card it became in the graveyard.
+            what: ir::ObjectSet::One(ir::ObjectRef::Remembered("became".into())),
+            counter,
+        },
+    })
 }
 
 /// CR 702.83a: "Whenever a creature you control attacks alone, that
@@ -2258,6 +2296,18 @@ impl CardPool {
             }
             _ => false,
         });
+        self.tracks_became |= def.abilities.iter().any(|a| {
+            matches!(
+                a,
+                Ability::Keyword(ir::Keyword::Undying | ir::Keyword::Persist)
+            )
+        });
+        self.tracks_left_counters |= def.abilities.iter().any(|a| {
+            matches!(
+                a,
+                Ability::Keyword(ir::Keyword::Undying | ir::Keyword::Persist)
+            )
+        });
         self.tracks_became |=
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"became\""));
         self.tracks_blocked_by |=
@@ -2268,6 +2318,8 @@ impl CardPool {
             .is_ok_and(|j| j.contains("\"triggering_first_tapped_this_turn\""));
         self.tracks_combat_damage_by |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"player_dealt_combat_damage_by_this\""));
+        self.tracks_left_counters |=
+            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"had_no_counters\""));
         self.tracks_power_up |= def
             .abilities
             .iter()
@@ -2326,6 +2378,11 @@ impl CardPool {
     /// players this turn; see the field.
     pub fn tracks_combat_damage_by(&self) -> bool {
         self.tracks_combat_damage_by
+    }
+
+    /// Whether games keep the counters permanents had as they left; see the field.
+    pub fn tracks_left_counters(&self) -> bool {
+        self.tracks_left_counters
     }
 
     /// Whether games track mana from artifacts; see the field.

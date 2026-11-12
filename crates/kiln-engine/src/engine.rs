@@ -308,6 +308,9 @@ pub struct Game {
     /// (source, player) pairs: combat damage dealt this turn, recorded only
     /// when a definition asks (Hope of Ghirapur).
     pub(crate) combat_damage_by: Vec<(ObjectId, PlayerId)>,
+    /// Counters permanents had as they left, by the old object id (kept
+    /// only when a definition asks; cleared each turn).
+    pub(crate) left_counters: Vec<(ObjectId, kiln_cards::ir::CounterKind, u32)>,
     /// The active player has drawn in this turn's draw step (tracked only
     /// when the pool has triggers; see `draw`).
     pub(crate) drew_in_draw_step: bool,
@@ -503,6 +506,7 @@ impl Game {
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
             combat_damage_by: Vec::new(),
+            left_counters: Vec::new(),
             drew_in_draw_step: false,
             cmd: crate::commander::CommanderState::default(),
             restricted: Vec::new(),
@@ -917,6 +921,9 @@ impl Game {
         }
         if !self.combat_damage_by.is_empty() {
             self.combat_damage_by.hash(&mut h);
+        }
+        if !self.left_counters.is_empty() {
+            self.left_counters.hash(&mut h);
         }
         if self.combat_damaged != 0 {
             self.combat_damaged.hash(&mut h);
@@ -2509,6 +2516,7 @@ impl Game {
         self.drawn_this_turn.clear();
         self.combat_damaged = 0;
         self.combat_damage_by.clear();
+        self.left_counters.clear();
         self.extra_combats = 0;
         // CR 723.1: control of a player lasts their whole turn and ends as
         // the next turn begins; a pending effect applies to the next turn
