@@ -678,6 +678,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.not_supertypes.push("basic".into());
         } else if c.word("attacking") {
             f.attacking = true;
+        } else if c.word("nonlegendary") {
+            f.not_supertypes.push("legendary".into());
         } else if c.word("legendary") {
             f.supertypes.push("legendary".into());
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(w)) {
@@ -749,7 +751,11 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         }
         // Continue a type list ("artifact, creature, or enchantment") only if a type noun follows.
         let mut probe = *c;
-        if (probe.lit(", or ") || probe.lit(" or ") || probe.lit(", "))
+        if (probe.lit(", and/or ")
+            || probe.lit(" and/or ")
+            || probe.lit(", or ")
+            || probe.lit(" or ")
+            || probe.lit(", "))
             && (TYPES.iter().any(|t| probe.s.starts_with(t))
                 || probe.s.starts_with("permanent")
                 || probe.s.starts_with("card")
@@ -795,6 +801,19 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if c.lit(" of the chosen type") {
         f.chosen_subtype = Some("chosen_type".into());
     }
+    // "with mana value 3 or less" / "or greater" (CR 202.3).
+    let mut probe = *c;
+    if probe.lit(" with mana value ")
+        && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+    {
+        if probe.lit(" or less") {
+            f.max_mana_value = Some(n);
+            *c = probe;
+        } else if probe.lit(" or greater") {
+            f.min_mana_value = Some(n);
+            *c = probe;
+        }
+    }
     Some((f, plural))
 }
 
@@ -803,7 +822,19 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
 /// "any target", "target creature you control", "target player", "up to one target …".
 fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     let save = *c;
-    let up_to = if c.lit("up to one ") { Some(1) } else { None };
+    let up_to = if c.lit("up to one ") {
+        Some(1)
+    } else if c.lit("up to ") {
+        let n = u32::try_from(c.number()?).ok()?;
+        if !c.lit(" ") || n < 2 {
+            *c = save;
+            return None;
+        }
+        Some(n)
+    } else {
+        None
+    };
+    let many = up_to.is_some_and(|n| n > 1);
     if c.lit("any target") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Any,
@@ -840,7 +871,9 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         }));
     }
     let mut probe = *c;
-    if let Some((mut f, false)) = filter(&mut probe) {
+    if let Some((mut f, plural)) = filter(&mut probe)
+        && plural == many
+    {
         f.other |= other;
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
@@ -957,6 +990,17 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Mana(m)
         } else if c.lit("sacrifice ~") {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
+        } else if c.lit("tap ") {
+            // "tap an untapped Dwarf you control" (CR 118.3).
+            let n = u32::try_from(c.number()?).ok()?;
+            if !c.lit(" untapped ") {
+                return None;
+            }
+            let (f, plural) = filter(&mut c)?;
+            if plural != (n != 1) || f.controller != PlayerRel::You {
+                return None;
+            }
+            CostPart::TapUntapped { what: f, count: n }
         } else if c.lit("return ") {
             // "return a forest you control to its owner's hand" (CR 118.3).
             let n = c.number()?;
@@ -1189,6 +1233,46 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             amount: Quantity::Fixed(n),
         });
     }
+    // "exile target player's graveyard" (CR 406.3).
+    if c.lit("exile target player's graveyard") {
+        let t = ctx.add(TargetSpec {
+            what: TargetKind::Player(PlayerRel::Any),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::Exile {
+            what: ObjectSet::Zone {
+                owner: PlayerRef::Target(t),
+                zone: ZoneName::Graveyard,
+            },
+            face_down: false,
+            remember: None,
+        });
+    }
+    // "sacrifice two lands" (CR 701.21a).
+    let mut probe = *c;
+    if probe.lit("sacrifice ")
+        && let Some(n) = probe.number()
+    {
+        probe.lit(" ");
+        if let Some((f, plural)) = filter(&mut probe)
+            && plural == (n != 1)
+        {
+            *c = probe;
+            return Some(Effect::Sacrifice {
+                who: PlayerRef::You,
+                what: ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Battlefield,
+                    filter: f,
+                    count: Quantity::Fixed(n),
+                },
+            });
+        }
+    }
     if c.lit("destroy ") {
         return objects(c, ctx).map(Effect::Destroy);
     }
@@ -1286,12 +1370,6 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         c.lit(" ");
         let (filter, plural) = filter(c)?;
         return (plural == (n != 1)).then_some(Effect::UntapUpTo { filter, count: n });
-    }
-    if c.lit("discard your hand") {
-        return Some(Effect::Discard {
-            who: PlayerRef::You,
-            what: DiscardSpec::Hand,
-        });
     }
     if c.lit("untap ") {
         return objects(c, ctx).map(Effect::Untap);
@@ -1554,6 +1632,7 @@ fn pt_mod(c: &mut Cur) -> Option<(i32, i32)> {
 /// "a [basic land] card, [reveal it,] put it into your hand, then shuffle" (the
 /// ", then shuffle" was split off by the caller as a separate clause).
 fn search(c: &mut Cur) -> Option<Effect> {
+    let up_to = c.lit("up to ");
     let n = c.number()?;
     c.lit(" ");
     let (f, plural) = filter(c)?;
@@ -1574,7 +1653,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         }
         max_mana_value = Some(Quantity::Fixed(n));
     }
-    let reveal = c.lit(", reveal it");
+    let reveal = c.lit(", reveal it") || (n > 1 && c.lit(", reveal them"));
     let to = if c.lit(", put it into your hand")
         || c.lit(", put that card into your hand")
         || (n > 1 && c.lit(", put them into your hand"))
@@ -1588,6 +1667,11 @@ fn search(c: &mut Cur) -> Option<Effect> {
         || c.lit(", put that card onto the battlefield")
     {
         Destination::Battlefield
+    } else if c.lit(", put it into your graveyard")
+        || c.lit(", put that card into your graveyard")
+        || (n > 1 && c.lit(", put them into your graveyard"))
+    {
+        Destination::Graveyard
     } else {
         return None;
     };
@@ -1601,7 +1685,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         graveyard: false,
         rest_to: None,
         remember: None,
-        up_to: false,
+        up_to,
         different_names: false,
         split: None,
         library: None,
@@ -2232,6 +2316,35 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
         return None;
+    }
+    // "spells your opponents cast cost {2} more to cast", "noncreature
+    // spells cost {1} more to cast" (CR 601.2f).
+    for (mid, rel) in [
+        (" spells your opponents cast cost {", PlayerRel::Opponent),
+        (" spells cost {", PlayerRel::Any),
+    ] {
+        let text = format!(" {l}");
+        if let Some((spells, rest)) = text.split_once(mid)
+            && let Some(n) = rest.strip_suffix("} more to cast")
+            && let Ok(amount) = n.parse::<u32>()
+        {
+            let spells = spells.trim();
+            let mut f = if spells.is_empty() {
+                ObjectFilter::default()
+            } else {
+                let probe_text = format!("{spells} spell");
+                let mut c = Cur::new(&probe_text);
+                let (f, false) = filter(&mut c)? else {
+                    return None;
+                };
+                if c.s != " spell" || f.controller != PlayerRel::Any {
+                    return None;
+                }
+                f
+            };
+            f.controller = rel;
+            return fixed(StaticEffect::CostIncrease { spells: f, amount });
+        }
     }
     // "[instant and sorcery] spells you cast cost {N} less to cast" (CR 601.2f).
     if let Some((spells, rest)) = l.split_once(" spells you cast cost {")

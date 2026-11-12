@@ -26,6 +26,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("as long as it's your turn", "during your turn"),
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
+        ("and/or", "or"),
         ("that spell", "it"),
         ("that creature", "it"),
         ("that permanent", "it"),
@@ -366,6 +367,12 @@ fn costs(c: &[CostPart]) -> String {
                 count: Quantity::Fixed(1),
                 ..
             }) => format!("sacrifice a {}", filter_phrase(filter, false)),
+            CostPart::TapUntapped { what, count: 1 } => {
+                format!("tap an untapped {}", filter_phrase(what, false))
+            }
+            CostPart::TapUntapped { what, count } => {
+                format!("tap {count} untapped {}", filter_phrase(what, true))
+            }
             CostPart::ReturnToHand { what, count: 1 } => {
                 format!(
                     "return a {} to its owner's hand",
@@ -490,7 +497,19 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.chosen_subtype.is_some() {
         words.push("of the chosen type".into());
     }
+    if let Some(m) = mana_value_suffix(f) {
+        words.push(m);
+    }
     words.join(" ")
+}
+
+/// "with mana value 3 or less".
+fn mana_value_suffix(f: &ObjectFilter) -> Option<String> {
+    match (f.min_mana_value, f.max_mana_value) {
+        (None, Some(n)) => Some(format!("with mana value {n} or less")),
+        (Some(n), None) => Some(format!("with mana value {n} or greater")),
+        _ => None,
+    }
 }
 
 /// The words before "spell": "noncreature", "black permanent", "".
@@ -505,15 +524,29 @@ fn spell_adjectives(f: &ObjectFilter) -> String {
 
 /// "green card", "artifact card", "card of the chosen type": a card noun phrase.
 fn card_phrase(f: &ObjectFilter) -> String {
-    let a = filter_phrase(f, false);
-    if f.types.is_empty() {
+    card_phrase_n(f, false)
+}
+
+/// [`card_phrase`], singular or plural: "creature cards with mana value 1 or less".
+fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
+    let mut g = f.clone();
+    g.min_mana_value = None;
+    g.max_mana_value = None;
+    let a = filter_phrase(&g, false);
+    let card = if plural { "cards" } else { "card" };
+    let mut out = if g.types.is_empty() {
         match a.strip_suffix("permanent") {
-            Some(rest) => format!("{rest}card"),
-            None => a.replacen("permanent", "card", 1),
+            Some(rest) => format!("{rest}{card}"),
+            None => a.replacen("permanent", card, 1),
         }
     } else {
-        format!("{a} card")
+        format!("{a} {card}")
+    };
+    if let Some(m) = mana_value_suffix(f) {
+        out.push(' ');
+        out.push_str(&m);
     }
+    out
 }
 
 /// "each other creature you control".
@@ -528,7 +561,12 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
     let Some(t) = targets.get(usize::from(i)) else {
         return format!("<target {i}>");
     };
-    let up_to = if t.up_to == Some(1) { "up to one " } else { "" };
+    let up_to = match t.up_to {
+        Some(1) => "up to one ".to_owned(),
+        Some(n) => format!("up to {n} "),
+        None => String::new(),
+    };
+    let many = t.up_to.is_some_and(|n| n > 1);
     let body = match &t.what {
         TargetKind::Any => return format!("{up_to}any target"),
         TargetKind::Object(f) if f.zone == Some(ZoneName::Graveyard) => {
@@ -537,7 +575,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             g.owner = PlayerRel::Any;
             let another = if g.other { "another " } else { "" };
             g.other = false;
-            let noun = card_phrase(&g);
+            let noun = card_phrase_n(&g, many);
             let whose = if f.owner == PlayerRel::You {
                 "your"
             } else {
@@ -552,7 +590,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             g.other = false;
             format!("another target {}", filter_phrase(&g, false))
         }
-        TargetKind::Object(f) => format!("target {}", filter_phrase(f, false)),
+        TargetKind::Object(f) => format!("target {}", filter_phrase(f, many)),
         TargetKind::Ability => "target activated or triggered ability".to_owned(),
         TargetKind::PlayerDealtCombatDamageByThis => {
             "target player who was dealt combat damage by ~ this turn".to_owned()
@@ -678,6 +716,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         }
         Effect::Destroy(o) => format!("destroy {}", objects(o, t)),
+        Effect::Exile {
+            what:
+                ObjectSet::Zone {
+                    owner: PlayerRef::Target(i),
+                    zone: crate::ir::ZoneName::Graveyard,
+                },
+            ..
+        } => format!("exile {}'s graveyard", target_phrase(t, *i)),
         Effect::Exile { what, .. } => format!("exile {}", objects(what, t)),
         Effect::Tap(o) => format!("tap {}", objects(o, t)),
         Effect::UntapUpTo { filter, count } => format!(
@@ -740,6 +786,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::Hand,
             ..
         } => format!("return {} to its owner's hand", objects(what, t)),
+        Effect::Sacrifice {
+            who: PlayerRef::You,
+            what:
+                ObjectSet::ChosenFrom {
+                    filter,
+                    count: Quantity::Fixed(n),
+                    ..
+                },
+        } => {
+            if *n == 1 {
+                format!("sacrifice a {}", filter_phrase(filter, false))
+            } else {
+                format!("sacrifice {n} {}", filter_phrase(filter, true))
+            }
+        }
         Effect::Sacrifice {
             who: PlayerRef::You,
             what,
@@ -856,13 +917,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             reveal,
             max_mana_value,
             count,
+            up_to,
             ..
         } => {
             let mut what = card_phrase(filter);
             if let Quantity::Fixed(n) = count
                 && *n != 1
             {
-                what = format!("{n} {}", card_phrase(filter).replacen("card", "cards", 1));
+                what = format!("{n} {}", card_phrase_n(filter, true));
+            }
+            if *up_to {
+                what = format!("up to {what}");
             }
             match max_mana_value {
                 None => {}
@@ -881,15 +946,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             let many = !matches!(count, Quantity::Fixed(1));
             let article = if many { "" } else { "a " };
+            let dest = if *to == Destination::Graveyard {
+                "put it into your graveyard"
+            } else {
+                dest
+            };
             let dest = if many {
                 dest.replace(" it ", " them ")
             } else {
                 dest.to_owned()
             };
-            format!(
-                "search your library for {article}{what}{}, {dest}",
-                if *reveal { ", reveal it" } else { "" }
-            )
+            let reveal = match (*reveal, many) {
+                (false, _) => "",
+                (true, false) => ", reveal it",
+                (true, true) => ", reveal them",
+            };
+            format!("search your library for {article}{what}{reveal}, {dest}")
         }
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),
@@ -1192,6 +1264,19 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::You,
             rule: PlayerRuleKind::NoMaximumHandSize,
         } => "you have no maximum hand size".into(),
+        StaticEffect::CostIncrease { spells, amount } => {
+            let mut g = spells.clone();
+            let rel = g.controller;
+            g.controller = PlayerRel::Any;
+            let adj = spell_adjectives(&g);
+            let sep = if adj.is_empty() { "" } else { " " };
+            match rel {
+                PlayerRel::Opponent => {
+                    format!("{adj}{sep}spells your opponents cast cost {{{amount}}} more to cast")
+                }
+                _ => format!("{adj}{sep}spells cost {{{amount}}} more to cast"),
+            }
+        }
         StaticEffect::CostReduction { spells, amount } => {
             let mut g = spells.clone();
             g.controller = PlayerRel::Any;

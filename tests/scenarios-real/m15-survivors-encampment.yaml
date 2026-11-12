@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Survivors' Encampment: {T}, tap an untapped creature you control: one mana of any color"
+cr: ["605.1a", "302.6"]
+verifies: ["Survivors' Encampment"]
+players:
+  - battlefield: ["Survivors' Encampment", { card: Grizzly Bears, sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Survivors' Encampment for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }
+  tapped: { Grizzly Bears: true }

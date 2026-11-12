@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Woodland Bellower: enters: you may search for a nonlegendary green creature card with mana value 3 or less onto the battlefield"
+cr: ["701.23a", "202.3"]
+verifies: ["Woodland Bellower"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Woodland Bellower]
+    library: [Grizzly Bears, "Yoshimaru, Ever Faithful", Llanowar Elves, Seedborn Muse]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Woodland Bellower
+  - choose: Pay with Forest, Forest, Forest, Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: [Find Grizzly Bears, Find Llanowar Elves], options_exclude: ["Find Yoshimaru, Ever Faithful", Find Seedborn Muse] } }
+  - choose: Find Llanowar Elves
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Woodland Bellower, Llanowar Elves] }

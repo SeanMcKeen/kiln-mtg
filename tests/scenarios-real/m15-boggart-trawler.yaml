@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boggart Trawler // Boggart Bog: enters: exile target player's graveyard"
+cr: ["406.3", "603.2"]
+verifies: ["Boggart Trawler // Boggart Bog"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Boggart Trawler // Boggart Bog"]
+  - graveyard: [Opt, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Boggart Trawler
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], exile: [Opt, Grizzly Bears] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "God-Pharaoh's Statue: opponents' spells cost {2} more; each opponent loses 1 at your end step"
+cr: ["601.2f", "513.1a"]
+verifies: ["God-Pharaoh's Statue"]
+players:
+  - battlefield: ["God-Pharaoh's Statue"]
+  - battlefield: [Island, Island]
+    hand: [Opt]
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
