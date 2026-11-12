@@ -956,6 +956,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::Move {
+            what,
+            to: Destination::TopOfLibrary,
+            under_owners: false,
+        } => format!("put {} on top of its owner's library", objects(what, t)),
         Effect::ExileUntilSourceLeaves(o) => {
             format!("exile {} until ~ leaves the battlefield", objects(o, t))
         }
@@ -1055,6 +1060,53 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 (true, true) => ", reveal them",
             };
             format!("search your library for {article}{what}{reveal}, {dest}")
+        }
+        Effect::CreateToken {
+            token:
+                TokenSpec::Creature {
+                    power,
+                    toughness,
+                    colors,
+                    subtypes,
+                    keywords,
+                    name: None,
+                    types,
+                    abilities,
+                },
+            count,
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: false,
+            ..
+        } if abilities.is_empty() => {
+            let color = if colors.is_empty() {
+                "colorless".to_owned()
+            } else {
+                colors
+                    .chars()
+                    .map(|c| color_word(&c.to_string()))
+                    .collect::<Vec<_>>()
+                    .join(" and ")
+            };
+            let mut words = vec![
+                format!("create {}", qty(count)),
+                format!("{power}/{toughness}"),
+                color,
+                subtypes
+                    .iter()
+                    .map(|s| s.to_lowercase())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            ];
+            words.extend(types.iter().cloned());
+            words.push(format!("creature {}", plural_word("token", count)));
+            if !keywords.is_empty() {
+                words.push(format!(
+                    "with {}",
+                    keywords.iter().map(keyword).collect::<Vec<_>>().join(" and ")
+                ));
+            }
+            words.join(" ")
         }
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),

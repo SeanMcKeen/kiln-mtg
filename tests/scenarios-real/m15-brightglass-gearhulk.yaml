@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Brightglass Gearhulk: first strike, trample; enters: search for up to two artifact, creature and/or enchantment cards with mana value 1 or less"
+cr: ["701.23a", "202.3"]
+verifies: ["Brightglass Gearhulk"]
+players:
+  - battlefield: [Forest, Forest, Plains, Plains]
+    hand: [Brightglass Gearhulk]
+    library: [Memnite, Sol Ring, Opt, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Brightglass Gearhulk
+  - choose: "Pay with Forest, Forest, Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_exclude: [Find Opt] } }
+  - choose: Find Memnite
+  - choose: Find Llanowar Elves
+expect:
+  zones: { P1.hand: [Memnite, Llanowar Elves] }

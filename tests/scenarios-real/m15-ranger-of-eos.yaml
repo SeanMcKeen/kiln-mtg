@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Ranger of Eos: enters: search for up to two creature cards with mana value 1 or less"
+cr: ["701.23a", "202.3"]
+verifies: ["Ranger of Eos"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Ranger of Eos]
+    library: [Memnite, Grizzly Bears, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ranger of Eos
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Memnite
+  - choose: Find Llanowar Elves
+expect:
+  zones: { P1.hand: [Memnite, Llanowar Elves] }

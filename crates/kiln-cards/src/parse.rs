@@ -788,7 +788,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     }
     f.types = types;
     // A trailing "card" after types ("creature card").
-    let _ = c.word(" card") || c.word(" cards");
+    if !c.word(" card") && c.word(" cards") {
+        plural = true;
+    }
     let mut probe = *c;
     if probe.lit(" you control") {
         f.controller = PlayerRel::You;
@@ -1243,6 +1245,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         if !c.lit(" damage to ") {
             return None;
         }
+        // "put target creature on top of its owner's library" (CR 401.4).
+        let mut probe = *c;
+        if probe.lit("put ")
+            && let Some(what) = objects(&mut probe, ctx)
+            && probe.lit(" on top of its owner's library")
+        {
+            *c = probe;
+            return Some(Effect::Move {
+                what,
+                to: Destination::TopOfLibrary,
+                under_owners: false,
+            });
+        }
         // "~ deals 1 damage to each creature and each player".
         if c.lit("each creature and each player") {
             return Some(Effect::Seq(vec![
@@ -1569,6 +1584,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let n = c.number()?;
         if !c.lit(" ") {
             return None;
+        }
+        // "a 1/1 white Soldier creature token [with flying]" (CR 111.4).
+        let mut probe = *c;
+        if let Some(token) = creature_token(&mut probe, n != 1) {
+            *c = probe;
+            return Some(Effect::CreateToken {
+                token,
+                count: Quantity::Fixed(n),
+                controller: PlayerRef::You,
+                attacking: false,
+                tapped: false,
+                remember: None,
+            });
         }
         let name = ["treasure", "clue", "food", "blood", "gold"]
             .iter()
@@ -2663,6 +2691,77 @@ fn static_line(line: &str) -> Option<Ability> {
     None
 }
 
+/// "1/1 white Soldier creature token[s] [with flying]", "2/2 colorless
+/// Construct artifact creature token" (CR 111.4).
+fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
+    let sign_free = |c: &mut Cur| u32::try_from(c.number()?).ok();
+    let power = i32::try_from(sign_free(c)?).ok()?;
+    if !c.lit("/") {
+        return None;
+    }
+    let toughness = i32::try_from(sign_free(c)?).ok()?;
+    c.lit(" ");
+    let mut colors = String::new();
+    if !c.word("colorless") {
+        loop {
+            let i = COLORS.iter().position(|(w, _)| c.word(w))?;
+            colors.push_str(COLORS[i].1);
+            if !c.lit(" and ") {
+                break;
+            }
+        }
+    }
+    let mut subtypes = Vec::new();
+    loop {
+        if !c.lit(" ") {
+            return None;
+        }
+        let mut probe = *c;
+        match creature_type(&mut probe) {
+            Some((t, false)) => {
+                subtypes.push(t);
+                *c = probe;
+            }
+            _ => break,
+        }
+    }
+    if subtypes.is_empty() {
+        return None;
+    }
+    let mut types = Vec::new();
+    for t in ["artifact", "enchantment"] {
+        if c.word(t) {
+            types.push(t.to_owned());
+            c.lit(" ");
+        }
+    }
+    if !c.lit("creature ") {
+        return None;
+    }
+    if !(if plural {
+        c.word("tokens")
+    } else {
+        c.word("token")
+    }) {
+        return None;
+    }
+    let keywords = if c.lit(" with ") {
+        keyword_list(c)?
+    } else {
+        Vec::new()
+    };
+    Some(TokenSpec::Creature {
+        power,
+        toughness,
+        colors,
+        subtypes,
+        keywords,
+        name: None,
+        types,
+        abilities: Vec::new(),
+    })
+}
+
 fn sub_filter(sub: &str) -> ObjectFilter {
     ObjectFilter {
         subtypes: vec![sub.into()],
@@ -3140,6 +3239,25 @@ Cycling {2}",
             false,
         );
         let _ = p;
+    }
+
+    #[test]
+    fn plural_card_nouns() {
+        let n = "Test Card";
+        let p = parse_face_checked(
+            "Return up to two target creature cards from your graveyard to your hand.",
+            n,
+            true,
+        );
+        assert!(
+            p.complete(),
+            "{:?} {:?} {:?}",
+            p.lines,
+            p.lint_failures,
+            p.abilities
+                .first()
+                .map(|a| crate::render::render_abilities(std::slice::from_ref(a)))
+        );
     }
 
     #[test]

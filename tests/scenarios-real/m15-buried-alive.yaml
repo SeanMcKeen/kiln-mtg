@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Buried Alive: search for up to three creature cards, put them into your graveyard"
+cr: ["701.23a"]
+verifies: ["Buried Alive"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Buried Alive]
+    library: [Grizzly Bears, Memnite, Opt, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Buried Alive
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: Find Grizzly Bears
+  - choose: Find Memnite
+  - choose: Find Llanowar Elves
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Memnite, Llanowar Elves, Buried Alive] }
