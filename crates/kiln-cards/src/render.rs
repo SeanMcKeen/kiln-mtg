@@ -195,6 +195,10 @@ fn ability(a: &Ability) -> String {
             if x.once_per_turn {
                 s.push_str(". activate only once each turn");
             }
+            if let Some(c) = &x.condition {
+                s.push_str(". activate only if ");
+                s.push_str(&activation_phrase(c));
+            }
             s
         }
         Ability::Triggered(t) => {
@@ -251,10 +255,25 @@ fn ability(a: &Ability) -> String {
                     if f.zone == Some(crate::ir::ZoneName::Graveyard)) =>
             {
                 match v.as_slice() {
-                    [Condition::AtLeast(_, Quantity::Fixed(n))] => format!(
-                        "{} as long as there are {n} or more cards in your graveyard",
-                        static_effect(&s.effect)
-                    ),
+                    [
+                        Condition::AtLeast(
+                            Quantity::Expr(QuantityExpr::Count(f)),
+                            Quantity::Fixed(n),
+                        ),
+                    ] => {
+                        let mut g = f.clone();
+                        g.zone = None;
+                        g.owner = PlayerRel::Any;
+                        let what = if g.types.is_empty() {
+                            "cards".to_owned()
+                        } else {
+                            card_phrase_n(&g, true)
+                        };
+                        format!(
+                            "{} as long as there are {n} or more {what} in your graveyard",
+                            static_effect(&s.effect)
+                        )
+                    }
                     _ => String::new(),
                 }
             }
@@ -367,6 +386,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Typecycling { cost, filter } => {
             let kind = if filter.supertypes == ["basic"] {
                 "basic land".to_owned()
+            } else if filter.subtypes.len() == 1 && filter.types.is_empty() {
+                filter.subtypes[0].to_lowercase()
             } else {
                 filter
                     .subtypes
@@ -462,6 +483,9 @@ fn costs(c: &[CostPart]) -> String {
                 format!("sacrifice {} {}", qty(count), filter_phrase(filter, true))
             }
             CostPart::Discard(DiscardSpec::Hand) => "discard your hand".into(),
+            CostPart::Discard(DiscardSpec::Chosen { filter, .. }) if filter.this => {
+                "discard ~".into()
+            }
             CostPart::Discard(DiscardSpec::Chosen { count, .. }) => {
                 format!("discard {} {}", qty(count), plural_word("card", count))
             }
@@ -822,6 +846,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     qty(count),
                     plural_word("card", count)
                 ),
+                Effect::GainLife { amount, .. } => format!("{who} gains {} life", qty(amount)),
                 other => format!("<each {other:?}>"),
             }
         }
@@ -940,6 +965,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             what: DiscardSpec::Chosen { count, .. },
         } => format!("discard {} {}", qty(count), plural_word("card", count)),
+        Effect::Discard {
+            who,
+            what: DiscardSpec::Chosen { count, .. },
+        } => format!(
+            "{} discards {} {}",
+            player(who, t),
+            qty(count),
+            plural_word("card", count)
+        ),
         Effect::PutCounters {
             what,
             counter,
@@ -1018,6 +1052,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::TopOfLibrary,
             under_owners: false,
         } => format!("put {} on top of its owner's library", objects(what, t)),
+        Effect::Move {
+            what,
+            to: Destination::BottomOfLibrary,
+            under_owners: false,
+        } => format!("put {} on the bottom of your library", objects(what, t)),
         Effect::Move {
             what: what @ ObjectSet::One(ObjectRef::Target(i)),
             to: Destination::Battlefield,
@@ -1253,6 +1292,14 @@ fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
 fn mana_phrase(m: &ManaSpec) -> String {
     match m {
         ManaSpec::ChosenColor(_) => "one mana of the chosen color".into(),
+        ManaSpec::OneOfTimes {
+            options,
+            times: Quantity::Fixed(n),
+        } if options.len() == 2 => format!(
+            "{n} mana in any combination of {} and/or {}",
+            options[0].to_lowercase(),
+            options[1].to_lowercase()
+        ),
         ManaSpec::Fixed(s) => s.to_lowercase(),
         ManaSpec::OneOf(v) if v.len() == 2 => {
             format!("{} or {}", v[0].to_lowercase(), v[1].to_lowercase())
@@ -1346,6 +1393,27 @@ fn trigger(tr: &Trigger) -> String {
                 StepName::BeginningOfCombat => "combat",
             };
             format!("at the beginning of {w} {s}")
+        }
+        other => format!("<{other:?}>"),
+    }
+}
+
+/// The text of "activate only if [condition]".
+fn activation_phrase(c: &Condition) -> String {
+    match c {
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
+            if f.zone == Some(crate::ir::ZoneName::Graveyard) && f.types.is_empty() =>
+        {
+            format!("there are {n} or more cards in your graveyard")
+        }
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n)) => {
+            let mut g = f.clone();
+            g.controller = PlayerRel::Any;
+            if *n == 1 {
+                format!("you control a {}", filter_phrase(&g, false))
+            } else {
+                format!("you control {n} {}", filter_phrase(&g, true))
+            }
         }
         other => format!("<{other:?}>"),
     }

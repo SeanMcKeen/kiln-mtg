@@ -652,7 +652,8 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
 }
 
 /// The basic land types as nouns: (singular, plural, subtype).
-const BASIC_LAND_TYPES: [(&str, &str, &str); 5] = [
+const BASIC_LAND_TYPES: [(&str, &str, &str); 6] = [
+    ("desert", "deserts", "Desert"),
     ("plains", "plains", "Plains"),
     ("island", "islands", "Island"),
     ("swamp", "swamps", "Swamp"),
@@ -989,6 +990,12 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     {
         return Some(ObjectSet::One(ObjectRef::Triggering));
     }
+    if !ctx.trigger
+        && !ctx.targets.is_empty()
+        && (c.lit("that creature") || c.lit("that permanent"))
+    {
+        return ctx.last().map(|t| ObjectSet::One(ObjectRef::Target(t)));
+    }
     if c.word("it") {
         return ctx
             .last()
@@ -1090,6 +1097,14 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::PayLife(Quantity::Fixed(n))
         } else if c.lit("discard your hand") {
             CostPart::Discard(DiscardSpec::Hand)
+        } else if c.lit("discard ~") {
+            CostPart::Discard(DiscardSpec::Chosen {
+                count: Quantity::Fixed(1),
+                filter: ObjectFilter {
+                    this: true,
+                    ..ObjectFilter::default()
+                },
+            })
         } else if c.lit("discard ") {
             let n = c.number()?;
             if !(c.lit(" card") || c.lit(" cards")) {
@@ -1127,6 +1142,18 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
         }
         if c.lit(" mana in any combination of colors") {
             return Some(ManaSpec::AnyColor(Quantity::Fixed(n)));
+        }
+        let mut probe = *c;
+        if probe.lit(" mana in any combination of ")
+            && let Some(a) = probe.mana()
+            && probe.lit(" and/or ")
+            && let Some(b) = probe.mana()
+        {
+            *c = probe;
+            return Some(ManaSpec::OneOfTimes {
+                options: vec![a, b],
+                times: Quantity::Fixed(n),
+            });
         }
         *c = save;
     }
@@ -1311,6 +1338,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     under_owners: false,
                 });
             }
+        }
+        // "put target card from your graveyard on the bottom of your library".
+        let mut probe = *c;
+        if probe.lit("put ")
+            && let Some(what) = objects(&mut probe, ctx)
+            && probe.lit(" on the bottom of your library")
+        {
+            *c = probe;
+            return Some(Effect::Move {
+                what,
+                to: Destination::BottomOfLibrary,
+                under_owners: false,
+            });
         }
         // "put target creature on top of its owner's library" (CR 401.4).
         let mut probe = *c;
@@ -1631,6 +1671,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }),
         });
     }
+    if c.lit("each opponent gains ") {
+        let n = c.number()?;
+        return c.lit(" life").then(|| Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: Box::new(Effect::GainLife {
+                who: PlayerRef::Each,
+                amount: Quantity::Fixed(n),
+            }),
+        });
+    }
     if c.lit("each opponent discards ") {
         let n = draw_amount(c)?;
         return Some(Effect::ForEachPlayer {
@@ -1752,7 +1802,15 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "<player> draws/gains/loses …"
     let mut probe = *c;
     if let Some(who) = player(&mut probe, ctx) {
-        let e = if probe.lit(" draws ") || probe.lit(" draw ") {
+        let e = if who != PlayerRef::You && probe.lit(" discards ") {
+            draw_amount(&mut probe).map(|n| Effect::Discard {
+                who: who.clone(),
+                what: DiscardSpec::Chosen {
+                    count: Quantity::Fixed(n),
+                    filter: ObjectFilter::default(),
+                },
+            })
+        } else if probe.lit(" draws ") || probe.lit(" draw ") {
             draw_amount(&mut probe).map(|n| Effect::Draw {
                 who: who.clone(),
                 amount: Quantity::Fixed(n),
@@ -1985,6 +2043,30 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             });
         }
     }
+    // "wizardcycling {3}", "slivercycling {3}" (CR 702.29e).
+    {
+        let mut probe = *c;
+        let len = probe.s.find("cycling ").unwrap_or(0);
+        if len > 0 {
+            let word = &probe.s[..len];
+            let mut wc = Cur::new(word);
+            if let Some((t, false)) = creature_type(&mut wc)
+                && wc.done()
+            {
+                probe.s = &probe.s[len + "cycling ".len()..];
+                if let Some(m) = probe.mana() {
+                    *c = probe;
+                    return Some(Keyword::Typecycling {
+                        cost: vec![CostPart::Mana(m)],
+                        filter: ObjectFilter {
+                            subtypes: vec![t],
+                            ..ObjectFilter::default()
+                        },
+                    });
+                }
+            }
+        }
+    }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
     const COSTED: [(&str, CostKw); 7] = [
@@ -2181,6 +2263,14 @@ fn activated(line: &str) -> Option<Ability> {
     let mut text = rest.trim_end_matches('.').to_owned();
     let mut timing = Timing::Any;
     let mut once = false;
+    // "activate only if there are seven or more cards in your graveyard",
+    // "… if you control a Swamp or a Mountain" (CR 602.5b).
+    let mut condition = None;
+    if let Some(pos) = text.find(". activate only if ") {
+        let cond = text[pos + ". activate only if ".len()..].to_owned();
+        condition = Some(activation_condition(&cond)?);
+        text.truncate(pos);
+    }
     for (suffix, t, o) in [
         (". activate only as a sorcery", Timing::Sorcery, false),
         (". activate only once each turn", Timing::Any, true),
@@ -2207,6 +2297,15 @@ fn activated(line: &str) -> Option<Ability> {
     } else {
         (effect_text(&text, &mut ctx)?, None)
     };
+    // "{1}{R}, Discard this card: …" works from the hand (channel, CR 207.2c).
+    let from_hand = cost
+        .iter()
+        .any(|c| matches!(c, CostPart::Discard(DiscardSpec::Chosen { filter, .. }) if filter.this));
+    let zone = if from_hand {
+        Some(ZoneName::Hand)
+    } else {
+        zone
+    };
     Some(Ability::Activated(ActivatedAbility {
         cost,
         targets: ctx.targets,
@@ -2214,7 +2313,7 @@ fn activated(line: &str) -> Option<Ability> {
         timing,
         once_per_turn: once,
         power_up: false,
-        condition: None,
+        condition,
         zone,
         cost_reduction: None,
     }))
@@ -2600,6 +2699,24 @@ fn static_line(line: &str) -> Option<Ability> {
     if let Some(pos) = l.find(" as long as there are ") {
         let mut c = Cur::new(&l[pos + " as long as there are ".len()..]);
         let n = c.number()?;
+        // "three or more land cards in your graveyard".
+        let mut probe = c;
+        if probe.lit(" ")
+            && let Some((mut f, true)) = filter(&mut probe)
+            && !f.types.is_empty()
+            && probe.lit(" in your graveyard")
+            && probe.done()
+            && let Some(Ability::Static(mut s)) = static_line(&l[..pos])
+            && s.condition.is_none()
+        {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            s.condition = Some(Condition::All(vec![Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(n),
+            )]));
+            return Some(Ability::Static(s));
+        }
         if c.lit(" or more cards in your graveyard")
             && c.done()
             && let Some(Ability::Static(mut s)) = static_line(&l[..pos])
@@ -2940,6 +3057,39 @@ fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
         types,
         abilities: Vec::new(),
     })
+}
+
+/// The condition of "activate only if [text]".
+fn activation_condition(text: &str) -> Option<Condition> {
+    let mut c = Cur::new(text);
+    if c.lit("there are ") {
+        let n = c.number()?;
+        if c.lit(" or more cards in your graveyard") && c.done() {
+            return Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(ObjectFilter {
+                    zone: Some(ZoneName::Graveyard),
+                    owner: PlayerRel::You,
+                    ..ObjectFilter::default()
+                })),
+                Quantity::Fixed(n),
+            ));
+        }
+        return None;
+    }
+    if c.lit("you control ") {
+        let n = c.number()?;
+        c.lit(" ");
+        let (mut f, plural) = filter(&mut c)?;
+        if !c.done() || plural != (n != 1) || f.controller != PlayerRel::Any {
+            return None;
+        }
+        f.controller = PlayerRel::You;
+        return Some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Count(f)),
+            Quantity::Fixed(n),
+        ));
+    }
+    None
 }
 
 fn sub_filter(sub: &str) -> ObjectFilter {

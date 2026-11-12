@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Grove of the Burnwillows: {T}: {R} or {G}, and each opponent gains 1 life"
+cr: ["605.1a", "119.3"]
+verifies: ["Grove of the Burnwillows"]
+players:
+  - battlefield: [Grove of the Burnwillows]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Grove of the Burnwillows for mana
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }
+  life: { P2: 21 }

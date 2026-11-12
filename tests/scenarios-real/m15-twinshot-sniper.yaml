@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twinshot Sniper: channel: {1}{R}, discard it: 2 damage to any target"
+cr: ["207.2c", "602.1"]
+verifies: ["Twinshot Sniper"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Twinshot Sniper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Twinshot Sniper ability 3
+  - choose: Target P2
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Twinshot Sniper] }

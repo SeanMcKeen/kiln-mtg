@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Orcish Lumberjack: {T}, sacrifice a Forest: three mana in any combination of {R} and {G}"
+cr: ["605.1a", "106.1a"]
+verifies: ["Orcish Lumberjack"]
+players:
+  - battlefield: [Orcish Lumberjack, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Orcish Lumberjack for mana
+  - choose: "Add {R}{G}{G}"
+expect:
+  pool: { P1: "{R}{G}{G}" }
+  zones: { P1.graveyard: [Forest] }

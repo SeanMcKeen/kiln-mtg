@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Barbarian Ring: without threshold the sacrifice ability can't be activated; tapping for mana deals 1 damage"
+cr: ["602.5b", "605.1a"]
+verifies: ["Barbarian Ring"]
+players:
+  - battlefield: ["Barbarian Ring", Mountain]
+    graveyard: [Opt, Opt, Opt, Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Barbarian Ring ability 2"] } }
+  - choose: "Tap Barbarian Ring for {R}"
+expect:
+  pool: { P1: "{R}" }
+  life: { P1: 19 }

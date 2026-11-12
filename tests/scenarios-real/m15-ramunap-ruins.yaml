@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ramunap Ruins: sacrifice a Desert: 2 damage to each opponent"
+cr: ["120.3", "205.3i"]
+verifies: ["Ramunap Ruins"]
+players:
+  - battlefield: [Ramunap Ruins, Mountain, Mountain, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ramunap Ruins ability 3
+  - choose: "Pay with Mountain, Mountain, Sol Ring"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Ramunap Ruins] }
