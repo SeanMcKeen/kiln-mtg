@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Warrior's Oath: an extra turn after this one; at the beginning of that turn's end step, its caster loses"
+cr: ["500.7", "603.7", "104.3e"]
+verifies: ["Warrior's Oath"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: ["Warrior's Oath"]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Warrior's Oath"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { step: postcombat_main }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority }, step: precombat_main }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  result: win P2

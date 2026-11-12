@@ -882,6 +882,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::ExtraTurn {
+            who: PlayerRef::You,
+            at_end: None,
+        } => "take an extra turn after this one".into(),
+        Effect::ExtraTurn {
+            who: PlayerRef::You,
+            at_end: Some(e),
+        } if **e == Effect::LoseGame(PlayerRef::You) => {
+            "take an extra turn after this one. at the beginning of that turn's end step, you lose the game".into()
+        }
         Effect::GainEnergy {
             who: PlayerRef::You,
             amount: Quantity::Fixed(n),

@@ -1104,6 +1104,24 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    // "Take an extra turn after this one" (CR 500.7), with Final Fortune's
+    // "At the beginning of that turn's end step, you lose the game".
+    match text {
+        "take an extra turn after this one" => {
+            return Some(Effect::ExtraTurn {
+                who: PlayerRef::You,
+                at_end: None,
+            });
+        }
+        "take an extra turn after this one. at the beginning of that turn's end step, you lose the game" =>
+        {
+            return Some(Effect::ExtraTurn {
+                who: PlayerRef::You,
+                at_end: Some(Box::new(Effect::LoseGame(PlayerRef::You))),
+            });
+        }
+        _ => {}
+    }
     let mut effects = Vec::new();
     for sentence in text.split(". ") {
         for clause in sentence.split(", then ") {
