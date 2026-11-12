@@ -167,6 +167,23 @@ pub struct Report {
 /// The parser's definition of a single-faced card, if it parses completely
 /// and passes the renderer lint (the library's rule, ADR-0007).
 fn parsed_def(db: &CardDb, name: &str) -> Option<CardDef> {
+    // The parser's creature types come from the card database (CR 205.3m).
+    let mut types = std::collections::BTreeSet::new();
+    for rec in db
+        .cards()
+        .iter()
+        .filter(|_| !kiln_cards::parse::creature_types_known())
+    {
+        for face in &rec.faces {
+            let tl = &face.type_line;
+            if tl.has_type(kiln_types::CardType::Creature)
+                || tl.has_type(kiln_types::CardType::Kindred)
+            {
+                types.extend(tl.subtypes.iter().map(|s| s.0.clone()));
+            }
+        }
+    }
+    kiln_cards::parse::set_creature_types(types);
     let rec = match db.resolve(name, "commander") {
         NameMatch::Exact(i) => &db.cards()[i],
         _ => return None,

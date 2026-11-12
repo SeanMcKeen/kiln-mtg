@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Skirk Prospector: sacrifice a Goblin: add {R}"
+cr: ["605.1a", "205.3m"]
+verifies: [Skirk Prospector]
+players:
+  - battlefield: [Skirk Prospector, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Only Goblins can be sacrificed: the Prospector itself.
+  - choose: Activate Skirk Prospector for {R}
+expect:
+  pool: { P1: "{R}" }
+  zones: { P1.graveyard: [Skirk Prospector], P1.battlefield: [Grizzly Bears] }

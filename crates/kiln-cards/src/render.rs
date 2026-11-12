@@ -440,12 +440,23 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
             t.to_owned()
         }
     };
+    let sub_word = |t: &str| {
+        if t == "Plains" {
+            "plains".to_owned()
+        } else if plural {
+            crate::parse::creature_type_plural(t)
+        } else {
+            t.to_lowercase()
+        }
+    };
     let noun = match f.types.as_slice() {
-        // "a Forest you control", "Mountains".
-        [] if f.subtypes.len() == 1 => match f.subtypes[0].as_str() {
-            "Plains" => "plains".into(),
-            other => s(&other.to_lowercase()),
-        },
+        // "a Forest you control", "Goblins", "vampire or wizard".
+        [] if !f.subtypes.is_empty() => f
+            .subtypes
+            .iter()
+            .map(|t| sub_word(t))
+            .collect::<Vec<_>>()
+            .join(" or "),
         [] => s("permanent"),
         t if t == crate::parse::PERMANENT_TYPES => s("permanent"),
         [one] => s(one),
@@ -459,6 +470,16 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
             )
         }
     };
+    // "goblin creature", "vampire or wizard creature card".
+    if !f.types.is_empty() && !f.subtypes.is_empty() {
+        words.push(
+            f.subtypes
+                .iter()
+                .map(|t| t.to_lowercase())
+                .collect::<Vec<_>>()
+                .join(" or "),
+        );
+    }
     words.push(noun);
     match f.controller {
         PlayerRel::You => words.push("you control".into()),
@@ -709,6 +730,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::Hand,
             ..
         } => format!("return {} to their owners' hands", objects(what, t)),
+        Effect::Move {
+            what: what @ ObjectSet::One(ObjectRef::Target(_)),
+            to: Destination::Battlefield,
+            under_owners: false,
+        } => format!("return {} to the battlefield", objects(what, t)),
         Effect::Move {
             what,
             to: Destination::Hand,

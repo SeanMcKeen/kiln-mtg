@@ -223,6 +223,7 @@ pub fn run(
     pool_file: &Path,
     phase_coverage: Option<&Path>,
 ) -> Result<SpikeReport> {
+    kiln_sim::library::set_parser_creature_types(db);
     let legal: Vec<&CardRecord> = db
         .cards()
         .iter()

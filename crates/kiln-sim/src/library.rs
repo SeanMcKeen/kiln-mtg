@@ -63,6 +63,7 @@ impl Library {
     /// Builds definitions for every deck card in `db`. `overrides` are the
     /// YAML definitions; `verified` names the cards real-card scenarios verify.
     pub fn build(db: &CardDb, overrides: &[CardFile], verified: &BTreeSet<String>) -> Library {
+        set_parser_creature_types(db);
         let by_name: BTreeMap<&str, &CardFile> =
             overrides.iter().map(|f| (f.card.as_str(), f)).collect();
         let mut cards = BTreeMap::new();
@@ -265,4 +266,24 @@ impl Library {
         }
         (pool, ids)
     }
+}
+
+/// The creature types in a card database: subtypes on creature and kindred
+/// faces (CR 205.3m), for the parser.
+pub fn set_parser_creature_types(db: &kiln_data::CardDb) {
+    if kiln_cards::parse::creature_types_known() {
+        return;
+    }
+    let mut types = std::collections::BTreeSet::new();
+    for rec in db.cards() {
+        for face in &rec.faces {
+            let tl = &face.type_line;
+            if tl.has_type(CardType::Creature) || tl.has_type(CardType::Kindred) {
+                for s in &tl.subtypes {
+                    types.insert(s.0.clone());
+                }
+            }
+        }
+    }
+    kiln_cards::parse::set_creature_types(types);
 }

@@ -550,6 +550,80 @@ const TYPES: [&str; 8] = [
     "planeswalker",
     "sorcery",
 ];
+/// Creature types (CR 205.3m), lowercase → as printed. Set once from the
+/// card database ([`set_creature_types`]), so no type list is committed.
+static CREATURE_TYPES: std::sync::OnceLock<std::collections::BTreeMap<String, String>> =
+    std::sync::OnceLock::new();
+
+/// Gives the parser the creature types (the subtypes of creature and
+/// kindred cards). The first call wins.
+pub fn set_creature_types<I: IntoIterator<Item = String>>(types: I) {
+    let map = types
+        .into_iter()
+        .filter(|t| !t.contains(' '))
+        .map(|t| (t.to_lowercase(), t))
+        .collect();
+    let _ = CREATURE_TYPES.set(map);
+}
+
+/// Whether [`set_creature_types`] has been called.
+pub fn creature_types_known() -> bool {
+    CREATURE_TYPES.get().is_some()
+}
+
+/// The plural of a creature type word: "elves", "dwarves", "goblins".
+pub fn creature_type_plural(t: &str) -> String {
+    let l = t.to_lowercase();
+    match l.as_str() {
+        "elf" => "elves".into(),
+        "dwarf" => "dwarves".into(),
+        "wolf" => "wolves".into(),
+        "werewolf" => "werewolves".into(),
+        _ if l.ends_with('s') => l,
+        _ => format!("{l}s"),
+    }
+}
+
+/// A creature type word at the cursor (singular or plural), as printed.
+fn creature_type(c: &mut Cur) -> Option<(String, bool)> {
+    let map = CREATURE_TYPES.get()?;
+    let len =
+        c.s.find(|ch: char| !(ch.is_alphanumeric() || ch == '-'))
+            .unwrap_or(c.s.len());
+    let w = &c.s[..len];
+    if w.is_empty() || TYPES.iter().any(|t| w.starts_with(t)) || w == "card" || w == "cards" {
+        return None;
+    }
+    let found = if let Some(t) = map.get(w) {
+        Some((t.clone(), false))
+    } else {
+        map.values()
+            .find(|t| creature_type_plural(t) == w)
+            .map(|t| (t.clone(), true))
+    };
+    if found.is_some() {
+        c.s = &c.s[len..];
+    }
+    found
+}
+
+/// "goblin", "vampire or wizard" before a card type noun ("… creature
+/// card"): creature types used as adjectives.
+fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
+    let mut probe = *c;
+    let mut out = vec![creature_type(&mut probe)?.0];
+    while probe.lit(" or ") {
+        out.push(creature_type(&mut probe)?.0);
+    }
+    let next = probe.s.strip_prefix(' ')?;
+    if TYPES.iter().any(|t| next.starts_with(t)) {
+        *c = probe;
+        Some(out)
+    } else {
+        None
+    }
+}
+
 /// The basic land types as nouns: (singular, plural, subtype).
 const BASIC_LAND_TYPES: [(&str, &str, &str); 5] = [
     ("plains", "plains", "Plains"),
@@ -610,6 +684,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.color = Some(COLORS[i].1.into());
         } else if let Some(t) = TYPES.iter().find(|t| c.word(&format!("non{t}"))) {
             f.not_types.push((*t).into());
+        } else if let Some(subs) = creature_type_adjectives(c) {
+            f.subtypes.extend(subs);
         } else {
             break;
         }
@@ -663,6 +739,11 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.subtypes.push(sub.into());
             plural |= p;
             saw_noun = true;
+        } else if let Some((sub, p)) = creature_type(c) {
+            // "a Goblin", "Elves you control" (CR 205.3m).
+            f.subtypes.push(sub);
+            plural |= p;
+            saw_noun = true;
         } else {
             break;
         }
@@ -671,7 +752,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         if (probe.lit(", or ") || probe.lit(" or ") || probe.lit(", "))
             && (TYPES.iter().any(|t| probe.s.starts_with(t))
                 || probe.s.starts_with("permanent")
-                || probe.s.starts_with("card"))
+                || probe.s.starts_with("card")
+                || creature_type(&mut probe.clone()).is_some())
         {
             *c = probe;
         } else {
@@ -1216,6 +1298,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("return ") {
         let what = objects(c, ctx)?;
+        // "return target creature card from your graveyard to the
+        // battlefield": a card you own, so it enters under your control.
+        if c.lit(" to the battlefield") {
+            let from_your_graveyard = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
+                if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what),
+                    Some(TargetKind::Object(f)) if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You));
+            return from_your_graveyard.then_some(Effect::Move {
+                what,
+                to: Destination::Battlefield,
+                under_owners: false,
+            });
+        }
         if !(c.lit(" to its owner's hand")
             || c.lit(" to their owners' hands")
             || c.lit(" to your hand"))
@@ -2696,6 +2790,20 @@ Cycling {2}",
             n,
             false,
         );
+    }
+
+    #[test]
+    fn creature_type_filters() {
+        set_creature_types(["Goblin", "Elf", "Vampire", "Wizard"].map(String::from));
+        let n = "Test Card";
+        checked("Sacrifice a Goblin: Add {R}.", n, false);
+        checked("Other Elves you control get +1/+1.", n, false);
+        let p = checked(
+            "When this creature enters, you may return target Vampire or Wizard creature card from your graveyard to the battlefield.",
+            n,
+            false,
+        );
+        let _ = p;
     }
 
     #[test]
