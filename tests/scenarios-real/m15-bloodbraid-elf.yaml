@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Bloodbraid Elf: cascade: exile until a nonland card with lesser mana value, cast it free; the rest go on the bottom"
+cr: ["702.85a", "608.2g", "118.9"]
+verifies: [Bloodbraid Elf]
+players:
+  - battlefield: [Mountain, Mountain, Forest, Forest]
+    hand: [Bloodbraid Elf]
+    library: [Forest, Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bloodbraid Elf
+  - choose: Pay with Mountain, Mountain, Forest, Forest
+  - pass_all
+  - choose: "Yes"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.battlefield: [Mountain, Mountain, Forest, Forest, Bloodbraid Elf], P1.graveyard: [Lightning Bolt] }
+  library_top: { P1: [Island, Forest] }

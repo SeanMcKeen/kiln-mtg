@@ -310,6 +310,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Exalted => "exalted".into(),
         Keyword::Changeling => "changeling".into(),
         Keyword::Undying => "undying".into(),
+        Keyword::Cascade => "cascade".into(),
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
         Keyword::Toxic(n) => format!("toxic {n}"),

@@ -114,6 +114,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Exalted
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying
+                | kiln_cards::ir::Keyword::Cascade
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
@@ -505,7 +506,8 @@ fn effect(e: &Effect) -> Check {
             object(a)?;
             object(b)
         }
-        Effect::ReturnWithCounter { what, .. } => set(what),
+        Effect::ReturnWithCounter { what, .. } | Effect::BottomRandom(what) => set(what),
+        Effect::CascadeExile { .. } => Ok(()),
         Effect::Reflexive(a) => match &**a {
             kiln_cards::ir::Ability::Triggered(_) => Ok(()),
             _ => Err("a reflexive ability that isn't triggered".into()),

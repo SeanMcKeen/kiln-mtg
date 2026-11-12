@@ -566,6 +566,14 @@ impl CardDef {
         for n in vanishings {
             abilities.extend(vanishing(n));
         }
+        // CR 702.85a, 702.85c: each instance of cascade triggers separately.
+        let cascades = abilities
+            .iter()
+            .filter(|a| **a == Ability::Keyword(ir::Keyword::Cascade))
+            .count();
+        for _ in 0..cascades {
+            abilities.push(cascade());
+        }
         // CR 702.93a, 702.79a: undying and persist.
         for (k, counter) in [
             (ir::Keyword::Undying, ir::CounterKind::PlusOne),
@@ -1818,6 +1826,52 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
         },
     }));
     out
+}
+
+/// CR 702.85a: "When you cast this spell, exile cards from the top of your
+/// library until you exile a nonland card whose mana value is less than this
+/// spell's mana value. You may cast that card without paying its mana cost
+/// if the resulting spell's mana value is less than this spell's mana value.
+/// Then put all cards exiled this way that weren't cast on the bottom of
+/// your library in a random order."
+fn cascade() -> Ability {
+    let hit = || ir::ObjectSet::One(ir::ObjectRef::Remembered("cascade_hit".into()));
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Cast {
+            by: ir::PlayerRel::You,
+            spell: ir::ObjectFilter {
+                this: true,
+                ..ir::ObjectFilter::default()
+            },
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        },
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::CascadeExile {
+                hit: "cascade_hit".into(),
+                all: "cascade_all".into(),
+            },
+            ir::Effect::If {
+                condition: ir::Condition::RememberedMatches {
+                    name: "cascade_hit".into(),
+                    filter: ir::ObjectFilter::default(),
+                },
+                then: Box::new(ir::Effect::May(Box::new(ir::Effect::Cast {
+                    what: hit(),
+                    without_paying: true,
+                }))),
+                otherwise: None,
+            },
+            ir::Effect::BottomRandom(ir::ObjectSet::One(ir::ObjectRef::Remembered(
+                "cascade_all".into(),
+            ))),
+        ]),
+    })
 }
 
 /// CR 702.93a, 702.79a: "When this permanent is put into a graveyard from

@@ -2241,6 +2241,42 @@ impl Game {
                     self.match_triggers_of(a, &e);
                 }
             }
+            Effect::CascadeExile { hit, all } => {
+                let n = self.mana_value_of(t.ctx.source);
+                let p = t.ctx.controller;
+                let mut exiled: SmallVec<[ObjectId; 2]> = SmallVec::new();
+                let mut found: SmallVec<[ObjectId; 2]> = SmallVec::new();
+                while let Some(&top) = self.player(p).library.last() {
+                    let is_hit = self
+                        .obj(top)
+                        .is_some_and(|o| !self.def(o.def).is(kiln_types::CardType::Land))
+                        && self.mana_value_of(top) < n;
+                    let Some(new) = self.fx_move(&mut t.ctx, top, ZoneId::Exile, true) else {
+                        break;
+                    };
+                    exiled.push(new);
+                    if is_hit {
+                        found.push(new);
+                        break;
+                    }
+                }
+                t.ctx.remembered.retain(|(k, _)| k != hit && k != all);
+                t.ctx.remembered.push((hit.clone(), found));
+                t.ctx.remembered.push((all.clone(), exiled));
+            }
+            Effect::BottomRandom(what) => {
+                let mut ids: Vec<ObjectId> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.obj(*id).is_some_and(|o| o.zone == ZoneId::Exile))
+                    .collect();
+                self.rng.shuffle(&mut ids);
+                for id in ids {
+                    if let Some(owner) = self.obj(id).map(|o| o.owner) {
+                        self.place(&mut t.ctx, id, Destination::BottomOfLibrary, owner);
+                    }
+                }
+            }
             Effect::ReturnWithCounter { what, counter } => {
                 let counter = *counter;
                 for id in self.set_now(&t.ctx, what) {

@@ -171,6 +171,8 @@ pub enum Keyword {
     Devoid,
     /// "Improvise" (CR 702.126a): each artifact you tap pays for {1}.
     Improvise,
+    /// Cascade (CR 702.85a).
+    Cascade,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
     Infect,
     /// Wither (CR 702.80): damage to creatures is -1/-1 counters.
@@ -1241,6 +1243,16 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         entering: bool,
     },
+    /// Cascade's exile (CR 702.85a): exile cards from the top of your library
+    /// until a nonland card with mana value less than this spell's; remember
+    /// it as `hit` and every exiled card as `all`.
+    CascadeExile {
+        hit: String,
+        all: String,
+    },
+    /// "Put [cards] on the bottom of their owners' libraries in a random
+    /// order" (those still in exile).
+    BottomRandom(ObjectSet),
     /// "Return it to the battlefield under its owner's control with a
     /// [counter] on it" (undying, persist; the counter is on it as it
     /// enters, CR 122.6).
