@@ -51,6 +51,10 @@ pub struct SpikeReport {
     /// Most common line shapes that parse but fail the renderer lint, with
     /// an example line and its rendering: renderer gaps to close.
     pub top_lint_mismatch: Vec<(String, usize, String, String)>,
+    /// Line shapes that are a card's only unparsed line (checked parse,
+    /// face by face), with an example card: the templates that finish the
+    /// most cards.
+    pub top_single_blockers: Vec<(String, usize, String)>,
     /// phase.rs "supported" on the same sets, when its coverage file was given.
     pub phase_rs: Option<BTreeMap<String, (usize, usize)>>,
     pub curated_unparsed_cards: Vec<String>,
@@ -260,6 +264,7 @@ pub fn run(
         hand_authored: Vec::new(),
         top_unparsed: Vec::new(),
         top_lint_mismatch: Vec::new(),
+        top_single_blockers: Vec::new(),
         phase_rs: None,
         curated_unparsed_cards: Vec::new(),
         curated_unparsed_lines: Vec::new(),
@@ -307,6 +312,35 @@ pub fn run(
             }
         }
     }
+    let mut single: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    for rec in &legal {
+        let mut failing = Vec::new();
+        for (i, face) in rec.faces.iter().enumerate() {
+            let parsed = kiln_cards::parse::parse_face_checked(
+                &face.reminder_stripped,
+                &rec.name,
+                is_spell(rec, i),
+            );
+            failing.extend(
+                parsed
+                    .lines
+                    .into_iter()
+                    .filter(|(_, ok)| !ok)
+                    .map(|(l, _)| l),
+            );
+        }
+        if let [only] = failing.as_slice() {
+            let e = single
+                .entry(shape(only))
+                .or_insert_with(|| (0, rec.name.clone()));
+            e.0 += 1;
+        }
+    }
+    let mut singles: Vec<(String, usize, String)> =
+        single.into_iter().map(|(s, (n, c))| (s, n, c)).collect();
+    singles.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    singles.truncate(150);
+    report.top_single_blockers = singles;
     let mut lint: Vec<(String, usize, String, String)> = lint_shapes
         .into_iter()
         .map(|(s, (n, l, r))| (s, n, l, r))

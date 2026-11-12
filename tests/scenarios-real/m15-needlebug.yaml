@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Needlebug: flash; protection from artifacts: artifacts can't block it"
+cr: ["702.16a", "702.16e"]
+verifies: ["Needlebug"]
+players:
+  - battlefield: [Needlebug]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Needlebug attacks P2
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options: ["Grizzly Bears doesn't block", "Grizzly Bears blocks Needlebug (P1)"] } }
+expect:
+  step: declare_blockers

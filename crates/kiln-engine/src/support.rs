@@ -115,6 +115,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying
                 | kiln_cards::ir::Keyword::Cascade
+                | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)

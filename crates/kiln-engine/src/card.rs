@@ -609,6 +609,19 @@ impl CardDef {
         if abilities.contains(&Ability::Keyword(ir::Keyword::Prowess)) {
             abilities.push(prowess());
         }
+        // CR 702.29e: typecycling searches for its type.
+        let typecyclings: Vec<(Vec<CostPart>, ir::ObjectFilter)> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Typecycling { cost, filter }) => {
+                    Some((cost.clone(), filter.clone()))
+                }
+                _ => None,
+            })
+            .collect();
+        for (cost, filter) in typecyclings {
+            abilities.push(typecycling(cost, filter));
+        }
         // CR 702.29a: cycling is an activated ability that works from the hand.
         let cyclings: Vec<Vec<CostPart>> = abilities
             .iter()
@@ -1967,6 +1980,48 @@ fn exalted_trigger() -> Ability {
             power: Quantity::Fixed(1),
             toughness: Quantity::Fixed(1),
         },
+    })
+}
+
+/// CR 702.29e: "[Cost], Discard this card: Search your library for a [type]
+/// card, reveal it, put it into your hand, then shuffle", from the hand.
+fn typecycling(mut cost: Vec<CostPart>, filter: ir::ObjectFilter) -> Ability {
+    cost.push(CostPart::Discard(ir::DiscardSpec::Chosen {
+        count: Quantity::Fixed(1),
+        filter: ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        },
+    }));
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::Search {
+                who: ir::PlayerRef::You,
+                filter,
+                count: Quantity::Fixed(1),
+                to: ir::Destination::Hand,
+                reveal: true,
+                max_mana_value: None,
+                graveyard: false,
+                rest_to: None,
+                remember: None,
+                up_to: false,
+                different_names: false,
+                min_mana_value: None,
+                hold: false,
+                split: None,
+                library: None,
+            },
+            ir::Effect::Shuffle(ir::PlayerRef::You),
+        ]),
+        timing: ir::Timing::Any,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
     })
 }
 

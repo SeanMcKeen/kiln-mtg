@@ -173,6 +173,13 @@ pub enum Keyword {
     Improvise,
     /// Cascade (CR 702.85a).
     Cascade,
+    /// Typecycling (CR 702.29e): "[Cost], Discard this card: Search your
+    /// library for a [type] card, reveal it, put it into your hand, then
+    /// shuffle" (basic landcycling, forestcycling …).
+    Typecycling {
+        cost: Vec<CostPart>,
+        filter: ObjectFilter,
+    },
     /// Bushido N (CR 702.45a).
     Bushido(u32),
     /// Flanking (CR 702.25a).

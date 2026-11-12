@@ -169,6 +169,22 @@ fn ability(a: &Ability) -> String {
                 _ => String::new(),
             }
         }
+        Ability::Activated(x)
+            if x.zone == Some(crate::ir::ZoneName::Graveyard)
+                && matches!(
+                    &x.effect,
+                    Effect::Move {
+                        what: ObjectSet::One(ObjectRef::This),
+                        to: Destination::Hand,
+                        ..
+                    }
+                ) =>
+        {
+            format!(
+                "{}: return ~ from your graveyard to your hand",
+                costs(&x.cost)
+            )
+        }
         Ability::Activated(x) => {
             let mut s = format!("{}: {}", costs(&x.cost), effect(&x.effect, &x.targets));
             match x.timing {
@@ -216,9 +232,10 @@ fn ability(a: &Ability) -> String {
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
-            (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) if f.this => {
-                "~ enters tapped".into()
-            }
+            (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) if f.this => match &r.condition {
+                None => "~ enters tapped".into(),
+                Some(c) => format!("~ enters tapped unless {}", unless_phrase(c)),
+            },
             (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) => {
                 format!("{} enter tapped", group_phrase(f))
             }
@@ -311,6 +328,17 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Changeling => "changeling".into(),
         Keyword::Undying => "undying".into(),
         Keyword::Cascade => "cascade".into(),
+        Keyword::Typecycling { cost, filter } => {
+            let kind = if filter.supertypes == ["basic"] {
+                "basic land".to_owned()
+            } else {
+                filter
+                    .subtypes
+                    .first()
+                    .map_or_else(String::new, |s| s.to_lowercase())
+            };
+            format!("{kind}cycling {}", costs(cost))
+        }
         Keyword::Bushido(n) => format!("bushido {n}"),
         Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
@@ -327,6 +355,9 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Improvise => "improvise".into(),
         Keyword::Partner => "partner".into(),
         Keyword::PartnerWith(n) => format!("partner with {n}"),
+        Keyword::Protection(f) if f.color.is_none() => {
+            format!("protection from {}", filter_phrase(f, true))
+        }
         Keyword::Protection(f) => format!(
             "protection from {}",
             color_word(f.color.as_deref().unwrap_or(""))
@@ -672,6 +703,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::DealDamage { to: Recipient::Each(f), .. }, Effect::ForEachPlayer { players: PlayerRel::Any, effect: inner }]
+                if f.types == ["creature"] && matches!(**inner, Effect::DealDamage { .. })) =>
+        {
+            match v.first() {
+                Some(Effect::DealDamage { amount, .. }) => {
+                    format!("~ deals {} damage to each creature and each player", qty(amount))
+                }
+                _ => String::new(),
+            }
+        }
         // A target already named is "it" afterwards ("… untap it").
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
@@ -719,6 +761,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     "{who} draws {} {}",
                     qty(amount),
                     plural_word("card", amount)
+                ),
+                Effect::Discard {
+                    what: DiscardSpec::Chosen { count, .. },
+                    ..
+                } => format!(
+                    "{who} discards {} {}",
+                    qty(count),
+                    plural_word("card", count)
                 ),
                 other => format!("<each {other:?}>"),
             }
@@ -769,6 +819,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
+        Effect::Move {
+            what:
+                ObjectSet::ChosenFrom {
+                    filter,
+                    count: Quantity::Fixed(n),
+                    ..
+                },
+            to: Destination::Hand,
+            ..
+        } => {
+            if *n == 1 {
+                format!("return a {} to its owner's hand", filter_phrase(filter, false))
+            } else {
+                format!("return {n} {} to their owner's hand", filter_phrase(filter, true))
+            }
+        }
         Effect::Move {
             what: what @ ObjectSet::One(ObjectRef::Target(i)),
             to: Destination::Hand,
@@ -890,6 +956,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::ExileUntilSourceLeaves(o) => {
+            format!("exile {} until ~ leaves the battlefield", objects(o, t))
+        }
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action,
+            then,
+            otherwise: None,
+        } => format!("you may {}. if you do, {}", effect(action, t), effect(then, t)),
         Effect::ExtraTurn {
             who: PlayerRef::You,
             at_end: None,
@@ -1152,6 +1227,45 @@ fn trigger(tr: &Trigger) -> String {
                 StepName::BeginningOfCombat => "combat",
             };
             format!("at the beginning of {w} {s}")
+        }
+        other => format!("<{other:?}>"),
+    }
+}
+
+/// The "unless" text of a conditional "enters tapped" (the condition under
+/// which it applies, negated).
+fn unless_phrase(c: &Condition) -> String {
+    let count_phrase = |f: &ObjectFilter, n: i64, tail: &str| {
+        let mut g = f.clone();
+        let who = match g.controller {
+            PlayerRel::Opponent => "your opponents control",
+            _ => "you control",
+        };
+        g.controller = PlayerRel::Any;
+        let plural = n != 1 || !tail.is_empty();
+        let amount = if n == 1 && tail.is_empty() {
+            "a".to_owned()
+        } else {
+            n.to_string()
+        };
+        format!("{who} {amount}{tail} {}", filter_phrase(&g, plural))
+    };
+    match c {
+        Condition::Not(inner) => match &**inner {
+            Condition::AtLeast(Quantity::Expr(QuantityExpr::Opponents), Quantity::Fixed(n)) => {
+                format!("you have {n} or more opponents")
+            }
+            Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n)) => {
+                if *n == 1 {
+                    count_phrase(f, 1, "")
+                } else {
+                    count_phrase(f, *n, " or more")
+                }
+            }
+            other => format!("<{other:?}>"),
+        },
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n)) => {
+            count_phrase(f, n - 1, " or fewer")
         }
         other => format!("<{other:?}>"),
     }

@@ -1104,6 +1104,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    // "you may discard a card. if you do, draw a card" (CR 608.2c).
+    if let Some(rest) = text.strip_prefix("you may ")
+        && let Some((action, then)) = rest.split_once(". if you do, ")
+    {
+        let action = clause_full(&mut Cur::new(action), ctx)?;
+        let then = effect_text(then, ctx)?;
+        return Some(Effect::IfDoes {
+            who: PlayerRef::You,
+            action: Box::new(action),
+            then: Box::new(then),
+            otherwise: None,
+        });
+    }
     // "Take an extra turn after this one" (CR 500.7), with Final Fortune's
     // "At the beginning of that turn's end step, you lose the game".
     match text {
@@ -1229,6 +1242,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let n = c.number()?;
         if !c.lit(" damage to ") {
             return None;
+        }
+        // "~ deals 1 damage to each creature and each player".
+        if c.lit("each creature and each player") {
+            return Some(Effect::Seq(vec![
+                Effect::DealDamage {
+                    to: Recipient::Each(ObjectFilter {
+                        types: vec!["creature".into()],
+                        ..ObjectFilter::default()
+                    }),
+                    amount: Quantity::Fixed(n),
+                },
+                Effect::ForEachPlayer {
+                    players: PlayerRel::Any,
+                    effect: Box::new(Effect::DealDamage {
+                        to: Recipient::Player(PlayerRef::Each),
+                        amount: Quantity::Fixed(n),
+                    }),
+                },
+            ]));
         }
         if c.lit("each opponent") {
             return Some(Effect::ForEachPlayer {
@@ -1371,7 +1403,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     if c.lit("exile ") {
-        return objects(c, ctx).map(|what| Effect::Exile {
+        let what = objects(c, ctx)?;
+        // "exile target creature an opponent controls until ~ leaves the
+        // battlefield" (CR 610.3).
+        if c.lit(" until ~ leaves the battlefield") {
+            return Some(Effect::ExileUntilSourceLeaves(what));
+        }
+        return Some(Effect::Exile {
             what,
             face_down: false,
             remember: None,
@@ -1391,6 +1429,30 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("untap ") {
         return objects(c, ctx).map(Effect::Untap);
+    }
+    // "return a land you control to its owner's hand" (not targeted).
+    let mut probe = *c;
+    if probe.lit("return ")
+        && let Some(n) = probe.number()
+    {
+        probe.lit(" ");
+        if let Some((f, plural)) = filter(&mut probe)
+            && plural == (n != 1)
+            && f.controller == PlayerRel::You
+            && (probe.lit(" to its owner's hand") || probe.lit(" to their owner's hand"))
+        {
+            *c = probe;
+            return Some(Effect::Move {
+                what: ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Battlefield,
+                    filter: f,
+                    count: Quantity::Fixed(n),
+                },
+                to: Destination::Hand,
+                under_owners: false,
+            });
+        }
     }
     if c.lit("return ") {
         let what = objects(c, ctx)?;
@@ -1474,6 +1536,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             effect: Box::new(Effect::LoseLife {
                 who: PlayerRef::Each,
                 amount: Quantity::Fixed(n),
+            }),
+        });
+    }
+    if c.lit("each opponent discards ") {
+        let n = draw_amount(c)?;
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: Box::new(Effect::Discard {
+                who: PlayerRef::Each,
+                what: DiscardSpec::Chosen {
+                    count: Quantity::Fixed(n),
+                    filter: ObjectFilter::default(),
+                },
             }),
         });
     }
@@ -1778,6 +1853,33 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(Keyword::Landwalk(t.into()));
         }
     }
+    // "basic landcycling {1}", "forestcycling {2}" (CR 702.29e).
+    for (w, filter) in [
+        (
+            "basic landcycling ",
+            ObjectFilter {
+                types: vec!["land".into()],
+                supertypes: vec!["basic".into()],
+                ..ObjectFilter::default()
+            },
+        ),
+        ("plainscycling ", sub_filter("Plains")),
+        ("islandcycling ", sub_filter("Island")),
+        ("swampcycling ", sub_filter("Swamp")),
+        ("mountaincycling ", sub_filter("Mountain")),
+        ("forestcycling ", sub_filter("Forest")),
+    ] {
+        let mut probe = *c;
+        if probe.lit(w)
+            && let Some(m) = probe.mana()
+        {
+            *c = probe;
+            return Some(Keyword::Typecycling {
+                cost: vec![CostPart::Mana(m)],
+                filter,
+            });
+        }
+    }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
     const COSTED: [(&str, CostKw); 7] = [
@@ -1853,6 +1955,15 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .map(|m| Keyword::CumulativeUpkeep(vec![CostPart::Mana(m)]));
     }
     if c.lit("protection from ") {
+        // "protection from artifacts" (CR 702.16a).
+        let mut probe = *c;
+        if let Some((f, true)) = filter(&mut probe)
+            && f.color.is_none()
+            && !f.types.is_empty()
+        {
+            *c = probe;
+            return Some(Keyword::Protection(f));
+        }
         let i = COLORS.iter().position(|(w, _)| c.word(w.as_ref()))?;
         return Some(Keyword::Protection(ObjectFilter {
             color: Some(COLORS[i].1.into()),
@@ -1977,7 +2088,20 @@ fn activated(line: &str) -> Option<Ability> {
         }
     }
     let mut ctx = Ctx::default();
-    let effect = effect_text(&text, &mut ctx)?;
+    // "{2}: Return this card from your graveyard to your hand": an ability
+    // that works only in the graveyard (CR 113.6k).
+    let (effect, zone) = if text == "return ~ from your graveyard to your hand" {
+        (
+            Effect::Move {
+                what: ObjectSet::One(ObjectRef::This),
+                to: Destination::Hand,
+                under_owners: false,
+            },
+            Some(ZoneName::Graveyard),
+        )
+    } else {
+        (effect_text(&text, &mut ctx)?, None)
+    };
     Some(Ability::Activated(ActivatedAbility {
         cost,
         targets: ctx.targets,
@@ -1986,7 +2110,7 @@ fn activated(line: &str) -> Option<Ability> {
         once_per_turn: once,
         power_up: false,
         condition: None,
-        zone: None,
+        zone,
         cost_reduction: None,
     }))
 }
@@ -2174,6 +2298,17 @@ fn static_line(line: &str) -> Option<Ability> {
             event: ReplaceEvent::WouldEnter(this),
             instead: Effect::EntersTapped,
             condition: None,
+        }));
+    }
+    // "This land enters tapped unless you control two or more other lands"
+    // (CR 614.1c): the replacement applies when the condition fails.
+    if let Some(rest) = l.strip_prefix("~ enters tapped unless ")
+        && let Some(cond) = unless_condition(rest)
+    {
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldEnter(this),
+            instead: Effect::EntersTapped,
+            condition: Some(cond),
         }));
     }
     if l == "~ doesn't untap during your untap step" {
@@ -2418,7 +2553,7 @@ fn static_line(line: &str) -> Option<Ability> {
         f.controller = PlayerRel::You;
         return fixed(StaticEffect::CostReduction { spells: f, amount });
     }
-    let mut c = Cur::new(l);
+    let mut c = Cur::new(l.strip_prefix("all ").unwrap_or(l));
     let (affected, plural) = if c.lit("~") {
         (this, true)
     } else {
@@ -2526,6 +2661,49 @@ fn static_line(line: &str) -> Option<Ability> {
         }));
     }
     None
+}
+
+fn sub_filter(sub: &str) -> ObjectFilter {
+    ObjectFilter {
+        subtypes: vec![sub.into()],
+        ..ObjectFilter::default()
+    }
+}
+
+/// The condition under which "enters tapped unless [text]" applies: when
+/// [text] is false.
+fn unless_condition(text: &str) -> Option<Condition> {
+    let count = |f: ObjectFilter| Quantity::Expr(QuantityExpr::Count(f));
+    if text == "you have two or more opponents" {
+        return Some(Condition::Not(Box::new(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Opponents),
+            Quantity::Fixed(2),
+        ))));
+    }
+    let (mut c, controller) = if let Some(r) = text.strip_prefix("you control ") {
+        (Cur::new(r), PlayerRel::You)
+    } else {
+        (
+            Cur::new(text.strip_prefix("your opponents control ")?),
+            PlayerRel::Opponent,
+        )
+    };
+    let n = c.number()?;
+    let fewer = c.lit(" or fewer");
+    let more = !fewer && c.lit(" or more");
+    c.lit(" ");
+    let (mut f, plural) = filter(&mut c)?;
+    if !c.done() || f.controller != PlayerRel::Any || plural != (n != 1 || more || fewer) {
+        return None;
+    }
+    f.controller = controller;
+    let at_least = |k: i64| Condition::AtLeast(count(f.clone()), Quantity::Fixed(k));
+    Some(if fewer {
+        // Tapped when more than n.
+        at_least(n + 1)
+    } else {
+        Condition::Not(Box::new(at_least(n)))
+    })
 }
 
 /// "flying", "flying and vigilance", "flying, first strike, and lifelink".
