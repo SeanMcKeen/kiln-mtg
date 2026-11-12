@@ -615,6 +615,12 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
+                Ability::Keyword(ir::Keyword::Suspend { time, cost }) => {
+                    // CR 116.2f: when its owner could begin to cast it.
+                    let any_time = ch.type_line.has_type(CardType::Instant)
+                        || abilities.contains(&Ability::Keyword(ir::Keyword::Flash));
+                    Some(suspend(*time, cost.clone(), any_time))
+                }
                 _ => None,
             })
             .collect();
@@ -2121,6 +2127,27 @@ fn fabricate(n: u32) -> Ability {
             ))),
         },
     )
+}
+
+/// CR 702.62a: "If you could begin to cast this card by putting it onto the
+/// stack from your hand, you may pay [cost] and exile it with N time counters
+/// on it. This action doesn't use the stack." (CR 116.2f.)
+fn suspend(time: u32, cost: Vec<CostPart>, any_time: bool) -> Ability {
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::SuspendThis(time),
+        timing: if any_time {
+            ir::Timing::SpecialAction
+        } else {
+            ir::Timing::SpecialActionSorcery
+        },
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+    })
 }
 
 /// CR 702.46a: "When this permanent is put into a graveyard from the

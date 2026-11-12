@@ -2518,6 +2518,19 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.word("delve") {
         return Some(Keyword::Delve);
     }
+    // "Suspend 4—{1}{B}" (CR 702.62a).
+    let mut probe = *c;
+    if probe.lit("suspend ")
+        && let Some(time) = probe.number().and_then(|n| u32::try_from(n).ok())
+        && probe.lit("—")
+        && let Some(m) = probe.mana()
+    {
+        *c = probe;
+        return Some(Keyword::Suspend {
+            time,
+            cost: vec![CostPart::Mana(m)],
+        });
+    }
     let mut probe = *c;
     if probe.lit("soulshift ")
         && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())

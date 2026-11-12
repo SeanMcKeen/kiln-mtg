@@ -1,0 +1,40 @@
+scenario: kiln-scenario/1
+name: "Rift Bolt: suspend 1 is a special action (no stack); at the next upkeep it may be cast without paying"
+cr: ["702.62a", "116.2f", "608.2g"]
+verifies: ["Rift Bolt"]
+players:
+  - battlefield: [Mountain]
+    hand: [Rift Bolt]
+    library: [Opt, Opt, Opt, Opt]
+  - library: [Opt, Opt, Opt, Opt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Rift Bolt ability 3
+  - choose: Pay with Mountain
+  - check:
+      zones: { exile: [Rift Bolt], stack: [] }
+      decision: { player: P1, kind: priority }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: optional }
+  - choose: "Yes"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: [Rift Bolt] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Lotus Bloom: suspend 3—{0} exiles it with three time counters"
+cr: ["702.62a", "116.2f"]
+verifies: ["Lotus Bloom"]
+players:
+  - hand: [Lotus Bloom]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Lotus Bloom ability 3
+expect:
+  zones: { exile: [Lotus Bloom], P1.hand: [], stack: [] }

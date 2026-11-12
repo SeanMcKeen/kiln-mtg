@@ -203,6 +203,11 @@ pub enum Keyword {
     /// Soulshift N (CR 702.46a): dying, it may return a Spirit card with
     /// mana value N or less from your graveyard to your hand.
     Soulshift(u32),
+    /// Suspend N—[cost] (CR 702.62a).
+    Suspend {
+        time: u32,
+        cost: Vec<CostPart>,
+    },
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -340,6 +345,12 @@ pub enum Timing {
     Sorcery,
     /// "Activate only as an instant" (redundant for most abilities, but printed).
     Instant,
+    /// A special action (CR 116.2): any time its player has priority; it
+    /// doesn't use the stack (suspend of an instant or a card with flash).
+    SpecialAction,
+    /// A special action only when its player could cast a sorcery (suspend,
+    /// CR 702.62a, 116.2f).
+    SpecialActionSorcery,
 }
 
 fn is_default<T: Default + PartialEq>(t: &T) -> bool {
@@ -1468,6 +1479,9 @@ pub enum Effect {
     Proliferate,
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
+    /// Suspend's special action: exile this card from the hand with N time
+    /// counters on it (CR 702.62a).
+    SuspendThis(u32),
     /// "Prevent the next N damage that would be dealt to [target] this turn"
     /// (a prevention shield, CR 615.7); `amount: None` prevents all of it.
     PreventDamage {

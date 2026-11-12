@@ -217,7 +217,7 @@ fn ability(a: &Ability) -> String {
             match x.timing {
                 Timing::Sorcery => s.push_str(". activate only as a sorcery"),
                 Timing::Instant => s.push_str(". activate only as an instant"),
-                Timing::Any => {}
+                Timing::Any | Timing::SpecialAction | Timing::SpecialActionSorcery => {}
             }
             if x.once_per_turn {
                 s.push_str(". activate only once each turn");
@@ -432,6 +432,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Rebound => "rebound".into(),
         Keyword::Delve => "delve".into(),
         Keyword::Soulshift(n) => format!("soulshift {n}"),
+        Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
         Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
@@ -1142,6 +1143,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::SuspendThis(n) => format!("<suspend {n}>"),
         Effect::PreventAllCombatDamage => {
             "prevent all combat damage that would be dealt this turn".into()
         }

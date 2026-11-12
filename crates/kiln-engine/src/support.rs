@@ -128,6 +128,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Rebound
                 | kiln_cards::ir::Keyword::Delve
                 | kiln_cards::ir::Keyword::Soulshift(_)
+                | kiln_cards::ir::Keyword::Suspend { .. }
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -151,7 +152,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 // "Activate only as an instant" is met by offering it only
                 // with priority (never mid-payment; LED).
                 // "Activate only once each turn" is checked as it's offered.
-                if x.timing == Timing::Sorcery {
+                if x.timing != Timing::Any && x.timing != Timing::Instant {
                     return Err("mana abilities with timing restrictions".into());
                 }
                 activated_extras(x)?;
@@ -579,7 +580,7 @@ fn effect(e: &Effect) -> Check {
         Effect::PhaseOut { what } => set(what),
         Effect::Explore(what) => set(what),
         Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),
-        Effect::PreventAllCombatDamage => Ok(()),
+        Effect::PreventAllCombatDamage | Effect::SuspendThis(_) => Ok(()),
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
             if !matches!(to, Recipient::Target(_)) {

@@ -996,7 +996,7 @@ impl Game {
             return false;
         }
         // CR 602.5d: "activate only as a sorcery".
-        if x.timing == Timing::Sorcery && !sorcery_timing {
+        if matches!(x.timing, Timing::Sorcery | Timing::SpecialActionSorcery) && !sorcery_timing {
             return false;
         }
         // CR 602.5b: "activate only once each turn".
@@ -1849,6 +1849,18 @@ impl Game {
                     });
                     self.became_targets(&item, t.caster);
                 }
+                // CR 116.2f: a special action doesn't use the stack; it's done
+                // now, with no chance to respond (and isn't an activation).
+                Some(ability)
+                    if activated(def, ability).is_some_and(|x| {
+                        matches!(
+                            x.timing,
+                            Timing::SpecialAction | Timing::SpecialActionSorcery
+                        )
+                    }) =>
+                {
+                    self.tasks.push(Task::Resolve);
+                }
                 // CR 602.2b (applying 601.2i): the ability becomes activated.
                 Some(ability) => {
                     if activated(def, ability).is_some_and(|x| x.once_per_turn) {
@@ -2695,7 +2707,9 @@ impl Game {
                         "the ability doesn't work from the zone its source is in",
                     ));
                 }
-                if x.timing == Timing::Sorcery && !sorcery_timing {
+                if matches!(x.timing, Timing::Sorcery | Timing::SpecialActionSorcery)
+                    && !sorcery_timing
+                {
                     timing(&mut out, "602.5d", "it can be activated");
                 }
                 if x.power_up && self.activated_ever.contains(&(source, r.ability)) {

@@ -1722,6 +1722,17 @@ impl Game {
                     self.counter_to(&mut t.ctx, id, true);
                 }
             }
+            Effect::SuspendThis(n) => {
+                let id = t.ctx.source;
+                if self
+                    .obj(id)
+                    .is_some_and(|o| matches!(o.zone, ZoneId::Hand(_)))
+                    && let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Exile, true)
+                {
+                    self.add_counters(new, kiln_cards::ir::CounterKind::Time, *n);
+                    self.suspend(new);
+                }
+            }
             Effect::CounterAndSuspend { what, counters } => {
                 for id in self.set_now(&t.ctx, what) {
                     if let Some(new) = self.counter_to(&mut t.ctx, id, true) {
