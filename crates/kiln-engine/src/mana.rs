@@ -93,6 +93,9 @@ pub type Bags = SmallVec<[ManaBag; 1]>;
 
 /// The pseudo ability index of convoking a creature (CR 702.51a).
 pub const CONVOKE: u8 = u8::MAX;
+/// The pseudo mana ability of a card in a graveyard exiled to pay {1} for a
+/// spell with delve (CR 702.66a).
+pub const DELVE: u8 = u8::MAX - 1;
 
 /// An untapped mana source a player may activate during payment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -510,6 +513,19 @@ impl Game {
         let convoke = has(kiln_cards::ir::Keyword::Convoke);
         // CR 702.126a: each artifact tapped pays for {1}.
         let improvise = has(kiln_cards::ir::Keyword::Improvise);
+        // CR 702.66a: each card exiled from your graveyard pays for {1}.
+        if has(kiln_cards::ir::Keyword::Delve) {
+            for &id in &self.player(p).graveyard {
+                let Some(o) = self.obj(id) else { continue };
+                let mut generic = [0u8; 6];
+                generic[ManaType::Colorless.index()] = 1;
+                out.push(Source {
+                    object: id,
+                    abilities: SmallVec::from_elem((DELVE, SmallVec::from_elem(generic, 1)), 1),
+                    key: (o.def.0, 1 << 29),
+                });
+            }
+        }
         if !convoke && !improvise {
             return out;
         }
@@ -707,6 +723,18 @@ impl Game {
         };
         // CR 702.51a: a convoking creature is tapped rather than paying that
         // mana; it isn't tapped for mana (no mana ability, CR 605.1b).
+        // CR 702.66a: a delved card is exiled rather than paying that mana.
+        if ability == DELVE {
+            self.move_object(source, crate::ZoneId::Exile, true);
+            if let Some(bag) = forced {
+                for t in ManaType::ALL {
+                    self.player_mut(o.controller)
+                        .pool
+                        .add(t, u32::from(bag[t.index()]));
+                }
+            }
+            return;
+        }
         if ability == CONVOKE {
             self.tap(source);
             if let Some(bag) = forced {

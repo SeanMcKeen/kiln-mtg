@@ -426,6 +426,9 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Afterlife(n) => format!("afterlife {n}"),
         Keyword::Fabricate(n) => format!("fabricate {n}"),
         Keyword::LivingWeapon => "living weapon".into(),
+        Keyword::Rebound => "rebound".into(),
+        Keyword::Delve => "delve".into(),
+        Keyword::Echo(c) => format!("echo {}", costs(c)),
         Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
@@ -1135,6 +1138,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::Flicker(what @ ObjectSet::One(_)) => format!(
+            "exile {}, then return it to the battlefield under its owner's control",
+            objects(what, t)
+        ),
+        Effect::Flicker(what) => format!(
+            "exile {}, then return those cards to the battlefield under their owners' control",
+            objects(what, t)
+        ),
         Effect::Unearthed => "<unearthed>".into(),
         Effect::CopySpell {
             what,
@@ -1493,6 +1504,9 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
+        }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Dies(b)] if a.this && b.this) => {
+            "when ~ enters or dies".into()
         }
         Trigger::BecomesTapped(f) if !f.this => {
             format!("whenever a {} becomes tapped", filter_phrase(f, false))

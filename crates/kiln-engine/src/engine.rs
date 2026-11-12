@@ -332,6 +332,11 @@ pub struct Game {
     pub(crate) bought_back: Vec<ObjectId>,
     /// Unearthed permanents: exiled if they would leave (CR 702.84a).
     pub(crate) unearthed: Vec<ObjectId>,
+    /// Spells cast from a hand that have rebound (CR 702.88a).
+    pub(crate) rebounding: Vec<ObjectId>,
+    /// Each player's turn before their current one, recorded only when a
+    /// definition has echo (CR 702.30a).
+    pub(crate) prev_turns: Vec<(PlayerId, u32)>,
     /// Mana in each pool that came from artifacts, by type, recorded only
     /// when a definition asks (Shadow the Hedgehog).
     pub(crate) artifact_mana: Vec<(PlayerId, [u32; 6])>,
@@ -520,6 +525,8 @@ impl Game {
             kicked: Vec::new(),
             bought_back: Vec::new(),
             unearthed: Vec::new(),
+            rebounding: Vec::new(),
+            prev_turns: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),
@@ -1003,6 +1010,12 @@ impl Game {
         if !self.unearthed.is_empty() {
             self.unearthed.hash(&mut h);
         }
+        if !self.rebounding.is_empty() {
+            self.rebounding.hash(&mut h);
+        }
+        if !self.prev_turns.is_empty() {
+            self.prev_turns.hash(&mut h);
+        }
         if !self.player_rules_eot.is_empty() {
             self.player_rules_eot.hash(&mut h);
         }
@@ -1385,6 +1398,9 @@ impl Game {
         }
         if !self.unearthed.is_empty() {
             self.unearthed.retain(|x| *x != id);
+        }
+        if !self.rebounding.is_empty() {
+            self.rebounding.retain(|x| *x != id);
         }
         if !self.artifact_spells.is_empty() {
             self.artifact_spells.retain(|x| *x != id);
@@ -1996,6 +2012,27 @@ impl Game {
                                 owner_draws: false,
                             });
                         }
+                    } else if self.rebounding.contains(&object) && !self.copies.contains(&object) {
+                        // CR 702.88a: exiled, and castable free at its
+                        // controller's next upkeep.
+                        if let Some(new) = self.move_object(object, ZoneId::Exile, true) {
+                            self.delayed.push(crate::triggers::DelayedTrigger {
+                                trigger: ir::Trigger::BeginningOf {
+                                    step: ir::StepName::Upkeep,
+                                    whose: ir::PlayerRel::You,
+                                },
+                                path: SmallVec::new(),
+                                ctx: crate::effects::EffectCtx::new(
+                                    crate::effects::AbilityRef {
+                                        def: o.def,
+                                        ability: crate::effects::REBOUND_CAST,
+                                    },
+                                    new,
+                                    o.controller,
+                                ),
+                                object: None,
+                            });
+                        }
                     } else if self.bought_back.contains(&object) && !self.copies.contains(&object) {
                         // CR 702.27a: bought back, it goes to its owner's hand
                         // (flashback's exile still applies, CR 702.34a).
@@ -2525,6 +2562,12 @@ impl Game {
         self.turn.passes = 0;
         self.turn.extra_cleanup = false;
         let number = self.turn.number;
+        if self.pool.tracks_echo() {
+            let before = self.player(next).last_turn;
+            self.prev_turns.retain(|x| x.0 != next);
+            let i = self.prev_turns.partition_point(|x| x.0 < next);
+            self.prev_turns.insert(i, (next, before));
+        }
         self.player_mut(next).last_turn = number;
         // "Until your next turn" effects end as that turn begins (CR 611.2b).
         if !self.temp_reductions.is_empty() {

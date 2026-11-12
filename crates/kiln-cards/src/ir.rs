@@ -193,6 +193,13 @@ pub enum Keyword {
     Fabricate(u32),
     /// Living weapon (CR 702.92a): a 0/0 Germ to carry this Equipment.
     LivingWeapon,
+    /// Rebound (CR 702.88a): cast from the hand, it's exiled as it resolves
+    /// and may be cast free at its controller's next upkeep.
+    Rebound,
+    /// Echo [cost] (CR 702.30a).
+    Echo(Vec<CostPart>),
+    /// Delve (CR 702.66a): exiling a card from your graveyard pays {1}.
+    Delve,
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -2179,6 +2186,9 @@ pub enum QuantityExpr {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Condition {
     YourTurn,
+    /// "If this permanent came under your control since the beginning of
+    /// your last upkeep" (echo, CR 702.30a).
+    CameUnderControlSinceLastUpkeep,
     /// "If you control a commander" (CR 903.3d).
     ControlCommander,
     /// "if this is tapped".

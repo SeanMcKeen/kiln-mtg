@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Albino Troll: echo paid, it stays"
+cr: ["702.30a", "118.12"]
+verifies: ["Albino Troll"]
+players:
+  - battlefield: [{ card: Albino Troll, sick: true }, Forest, Forest]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pay
+  - choose: "Pay with Forest, Forest"
+expect:
+  zones: { P1.battlefield: [Albino Troll, Forest, Forest] }
+  tapped: { Forest: true }

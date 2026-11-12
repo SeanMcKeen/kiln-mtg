@@ -254,6 +254,11 @@ impl Game {
             DecisionKind::ManaStep { steps, spell } => match steps[i] {
                 ManaStep::Activate {
                     source,
+                    ability: crate::mana::DELVE,
+                    ..
+                } => format!("Delve {}", name(source)),
+                ManaStep::Activate {
+                    source,
                     bag,
                     ability: crate::mana::CONVOKE,
                 } => {

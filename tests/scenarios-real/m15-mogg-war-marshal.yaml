@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mogg War Marshal: when it enters or dies, a 1/1 red Goblin token"
+cr: ["603.6a", "603.6c"]
+verifies: ["Mogg War Marshal"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Mogg War Marshal, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mogg War Marshal
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: "Target Mogg War Marshal (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Goblin Token, Goblin Token], P1.graveyard: [Mogg War Marshal, Lightning Bolt] }

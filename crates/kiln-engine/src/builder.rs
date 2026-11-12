@@ -343,6 +343,8 @@ impl GameBuilder {
             kicked: Vec::new(),
             bought_back: Vec::new(),
             unearthed: Vec::new(),
+            rebounding: Vec::new(),
+            prev_turns: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),
             player_rules_forever: Vec::new(),

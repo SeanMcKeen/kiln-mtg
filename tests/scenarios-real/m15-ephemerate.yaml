@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ephemerate: flicker a creature you control (it enters again); cast from the hand, it's exiled by rebound"
+cr: ["702.88a", "400.7"]
+verifies: ["Ephemerate"]
+players:
+  - battlefield: [Plains, Mulldrifter]
+    hand: [Ephemerate]
+    library: [Opt, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ephemerate
+  - choose: "Target Mulldrifter (P1)"
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Ephemerate], P1.hand: [Opt, Island], P1.battlefield: [Plains, Mulldrifter] }

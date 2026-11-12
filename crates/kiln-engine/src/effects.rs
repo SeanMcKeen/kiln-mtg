@@ -402,6 +402,15 @@ pub(crate) const CIPHER_CAST: u8 = 252;
 /// Apple of Eden's "its owner draws a card" when a card is played or cast
 /// through its permission, as a pseudo ability of that card.
 pub(crate) const OWNER_DRAWS: u8 = 251;
+/// Rebound's "you may cast this card from exile without paying its mana
+/// cost" at its controller's next upkeep (CR 702.88a).
+pub(crate) const REBOUND_CAST: u8 = 249;
+static REBOUND_CAST_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::new(|| {
+    Effect::May(Box::new(Effect::Cast {
+        what: ObjectSet::One(ObjectRef::This),
+        without_paying: true,
+    }))
+});
 /// Unearth's delayed "exile it at the beginning of the next end step" (CR 702.84a).
 pub(crate) const UNEARTH_EXILE: u8 = 250;
 static UNEARTH_EXILE_EFFECT: Effect = Effect::Exile {
@@ -464,6 +473,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == UNEARTH_EXILE {
         return Some(&UNEARTH_EXILE_EFFECT);
+    }
+    if a.ability == REBOUND_CAST {
+        return Some(&REBOUND_CAST_EFFECT);
     }
     if a.ability >= ALT_EFFECT_BASE {
         return alt_effect(pool.get(a.def), a.ability - ALT_EFFECT_BASE);
@@ -3779,6 +3791,15 @@ impl Game {
                     .iter()
                     .filter(|q| q.in_game())
                     .all(|q| q.life <= life)
+            }),
+            // CR 702.30a: since the beginning of its controller's last upkeep.
+            Condition::CameUnderControlSinceLastUpkeep => self.obj(ctx.source).is_some_and(|o| {
+                let prev = self
+                    .prev_turns
+                    .iter()
+                    .find(|x| x.0 == o.controller)
+                    .map_or(0, |x| x.1);
+                o.control_since >= prev
             }),
             Condition::CastFromGraveyard => {
                 self.graveyard_casts.iter().any(|(s, _)| *s == ctx.source)

@@ -1349,7 +1349,28 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// basic land card, put it onto the battlefield, then shuffle" (Path to
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
 /// into their library, then draws seven cards" (Timetwister).
-fn sentence_effect(s: &str, ctx: &Ctx) -> Option<Effect> {
+fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "exile target creature you control, then return it to the battlefield
+    // under its owner's control" (Ephemerate; CR 400.7).
+    if let Some(rest) = s.strip_prefix("exile ") {
+        for tail in [
+            ", then return it to the battlefield under its owner's control",
+            ", then return that card to the battlefield under its owner's control",
+            ", then return those cards to the battlefield under their owners' control",
+            ", then return them to the battlefield under their owners' control",
+        ] {
+            if let Some(head) = rest.strip_suffix(tail) {
+                let mark = ctx.targets.len();
+                let mut c = Cur::new(head);
+                if let Some(what) = objects(&mut c, ctx)
+                    && c.done()
+                {
+                    return Some(Effect::Flicker(what));
+                }
+                ctx.targets.truncate(mark);
+            }
+        }
+    }
     if let Some(rest) = s.strip_prefix(
         "its controller may search their library for a basic land card, put it onto the battlefield",
     ) {
@@ -2367,8 +2388,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 9] = [
+    const COSTED: [(&str, CostKw); 10] = [
         ("kicker ", Keyword::Kicker),
+        ("echo ", Keyword::Echo),
         ("unearth ", Keyword::Unearth),
         ("buyback ", Keyword::Buyback),
         ("dash ", Keyword::Dash),
@@ -2432,6 +2454,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.lit("living weapon") {
         return Some(Keyword::LivingWeapon);
+    }
+    if c.word("rebound") {
+        return Some(Keyword::Rebound);
+    }
+    if c.word("delve") {
+        return Some(Keyword::Delve);
     }
     if c.lit("bushido ") {
         return c
@@ -2656,6 +2684,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(this.clone()),
             Trigger::LeavesBattlefield(this),
         ])
+    } else if c.lit("~ enters or dies") {
+        Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Dies(this)])
     } else if c.lit("~ enters") {
         Trigger::Enters(this)
     } else if c.lit("~ dies") || c.lit("~ is put into a graveyard from the battlefield") {

@@ -84,6 +84,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Kicker(c) | kiln_cards::ir::Keyword::Buyback(c),
             ) => cast_cost(c)?,
+            // CR 702.30a: an "unless you pay" cost at upkeep.
+            Ability::Keyword(kiln_cards::ir::Keyword::Echo(c)) => cast_cost(c)?,
             // CR 702.166a, 702.174a: optional choices as it's cast (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Bargain | kiln_cards::ir::Keyword::Gift) => {}
             // CR 702.11d: checked while choosing targets.
@@ -123,6 +125,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Afterlife(_)
                 | kiln_cards::ir::Keyword::Fabricate(_)
                 | kiln_cards::ir::Keyword::LivingWeapon
+                | kiln_cards::ir::Keyword::Rebound
+                | kiln_cards::ir::Keyword::Delve
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -938,7 +942,7 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
 
 fn condition(c: &Condition) -> Check {
     match c {
-        Condition::ControlCommander => Ok(()),
+        Condition::ControlCommander | Condition::CameUnderControlSinceLastUpkeep => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;
             quantity(b)

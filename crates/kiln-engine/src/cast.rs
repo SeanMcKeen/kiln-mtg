@@ -1080,6 +1080,16 @@ impl Game {
         let from_library = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)));
+        // CR 702.88a: rebound applies only to a spell cast from a hand.
+        let rebound = self.obj(card).is_some_and(|o| {
+            matches!(o.zone, ZoneId::Hand(_))
+                && self
+                    .def(o.def)
+                    .abilities
+                    .contains(&kiln_cards::ir::Ability::Keyword(
+                        kiln_cards::ir::Keyword::Rebound,
+                    ))
+        });
         // Cast at instant speed only through "as though it had flash if it
         // targets [filter]": its target must match (CR 601.3).
         let restricted = {
@@ -1103,6 +1113,9 @@ impl Game {
         }
         if from_library {
             self.library_casts.push(spell);
+        }
+        if rebound {
+            self.rebounding.push(spell);
         }
         // CR 118.9: a "without paying" permission is the only way.
         if free {

@@ -613,6 +613,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
                 Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
+                Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 _ => None,
             })
             .collect();
@@ -1433,6 +1434,9 @@ pub struct CardPool {
     /// left (undying, persist); only then do games keep them.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_left_counters: bool,
+    /// Some definition has echo: each player's previous turn is recorded.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_echo: bool,
     /// Whether some characteristic-changing static depends on combat or
     /// tapped status ("as long as it's attacking", "attacking creatures you
     /// control have …"); then attacking, leaving combat and tapping
@@ -2118,6 +2122,30 @@ fn fabricate(n: u32) -> Ability {
     )
 }
 
+/// CR 702.30a: "At the beginning of your upkeep, if this permanent came under
+/// your control since the beginning of your last upkeep, sacrifice it unless
+/// you pay [cost]."
+fn echo(cost: Vec<CostPart>) -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::BeginningOf {
+            step: ir::StepName::Upkeep,
+            whose: ir::PlayerRel::You,
+        },
+        condition: Some(ir::Condition::CameUnderControlSinceLastUpkeep),
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Unless {
+            payer: ir::PlayerRef::You,
+            cost,
+            effect: Box::new(ir::Effect::Sacrifice {
+                who: ir::PlayerRef::You,
+                what: ir::ObjectSet::One(ir::ObjectRef::This),
+            }),
+        },
+    })
+}
+
 /// CR 702.92a: "When this Equipment enters, create a 0/0 black Phyrexian Germ
 /// creature token, then attach this Equipment to it."
 fn living_weapon() -> Ability {
@@ -2637,6 +2665,10 @@ impl CardPool {
                 Ability::Keyword(ir::Keyword::Undying | ir::Keyword::Persist)
             )
         });
+        self.tracks_echo |= def
+            .abilities
+            .iter()
+            .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Echo(_))));
         self.tracks_left_counters |= def.abilities.iter().any(|a| {
             matches!(
                 a,
@@ -2723,6 +2755,11 @@ impl CardPool {
     /// Whether games keep the counters permanents had as they left; see the field.
     pub fn tracks_left_counters(&self) -> bool {
         self.tracks_left_counters
+    }
+
+    /// Whether some definition has echo (CR 702.30a).
+    pub fn tracks_echo(&self) -> bool {
+        self.tracks_echo
     }
 
     /// Whether games track mana from artifacts; see the field.

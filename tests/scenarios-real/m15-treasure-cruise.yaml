@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Treasure Cruise: delve: each card exiled from your graveyard pays {1}"
+cr: ["702.66a", "601.2h"]
+verifies: ["Treasure Cruise"]
+players:
+  - battlefield: [Island]
+    hand: [Treasure Cruise]
+    graveyard: [Opt, Opt, Opt, Opt, Opt, Opt, Opt]
+    library: [Island, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Treasure Cruise
+  - choose: "Pay with Island, Opt, Opt, Opt, Opt, Opt, Opt, Opt"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Plains, Swamp], P1.graveyard: [Treasure Cruise], exile: [Opt, Opt, Opt, Opt, Opt, Opt, Opt] }

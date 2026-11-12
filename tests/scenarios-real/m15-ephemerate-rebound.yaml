@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Ephemerate: rebound: at its controller's next upkeep it may be cast from exile without paying"
+cr: ["702.88a", "601.2"]
+verifies: ["Ephemerate"]
+players:
+  - battlefield: [Plains, Mulldrifter]
+    hand: [Ephemerate]
+    library: [Opt, Island, Plains, Swamp, Forest]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - choose: Pass
+  - choose: Cast Ephemerate
+  - choose: "Target Mulldrifter (P1)"
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Target Mulldrifter (P1)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Ephemerate], exile: [] }
