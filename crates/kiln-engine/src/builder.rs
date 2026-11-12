@@ -344,6 +344,7 @@ impl GameBuilder {
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),
+            prevention: Vec::new(),
             prev_turns: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),

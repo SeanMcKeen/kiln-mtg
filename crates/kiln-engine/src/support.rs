@@ -578,6 +578,15 @@ fn effect(e: &Effect) -> Check {
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::Explore(what) => set(what),
+        Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),
+        Effect::PreventAllCombatDamage => Ok(()),
+        Effect::DealDamageFrom { from, to, amount } => {
+            object(from)?;
+            if !matches!(to, Recipient::Target(_)) {
+                return Err("damage from another object to a non-target".into());
+            }
+            quantity(amount)
+        }
         Effect::PlayerRule { who, .. } => player(who),
         Effect::ReturnAttached
         | Effect::Unattach

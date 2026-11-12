@@ -882,6 +882,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     } else if probe.lit(" an opponent controls") || probe.lit(" your opponents control") {
         f.controller = PlayerRel::Opponent;
         *c = probe;
+    } else if probe.lit(" you don't control") {
+        // Every other player is an opponent in free-for-all play (CR 102.3).
+        f.controller = PlayerRel::Opponent;
+        *c = probe;
     } else if probe.lit(" you own") {
         // "target permanent you own" (CR 108.3).
         f.owner = PlayerRel::You;
@@ -2034,6 +2038,48 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.word("proliferate") {
         return Some(Effect::Proliferate);
     }
+    if c.lit("prevent all combat damage that would be dealt this turn") {
+        return Some(Effect::PreventAllCombatDamage);
+    }
+    // "prevent the next 3 damage that would be dealt to any target this
+    // turn", "prevent all damage that would be dealt to target creature this
+    // turn" (CR 615.7).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    let amount = if probe.lit("prevent the next ") {
+        probe
+            .number()
+            .filter(|_| probe.lit(" damage that would be dealt to "))
+            .map(|n| Some(Quantity::Fixed(n)))
+    } else if probe.lit("prevent all damage that would be dealt to ") {
+        Some(None)
+    } else {
+        None
+    };
+    if let Some(amount) = amount
+        && let Some(target) = target(&mut probe, ctx)
+        && probe.lit(" this turn")
+    {
+        *c = probe;
+        return Some(Effect::PreventDamage { target, amount });
+    }
+    ctx.targets.truncate(mark);
+    // "target creature you control deals damage equal to its power to
+    // target creature you don't control" (bite).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(from) = target(&mut probe, ctx)
+        && probe.lit(" deals damage equal to its power to ")
+        && let Some(to) = target(&mut probe, ctx)
+    {
+        *c = probe;
+        return Some(Effect::DealDamageFrom {
+            from: ObjectRef::Target(from),
+            to: Recipient::Target(to),
+            amount: Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::Target(from))),
+        });
+    }
+    ctx.targets.truncate(mark);
     // "it explores", "target creature you control explores" (CR 701.44a).
     let mark = ctx.targets.len();
     let mut probe = *c;

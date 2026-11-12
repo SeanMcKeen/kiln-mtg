@@ -1468,6 +1468,23 @@ pub enum Effect {
     Proliferate,
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
+    /// "Prevent the next N damage that would be dealt to [target] this turn"
+    /// (a prevention shield, CR 615.7); `amount: None` prevents all of it.
+    PreventDamage {
+        target: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        amount: Option<Quantity>,
+    },
+    /// "Prevent all combat damage that would be dealt this turn" (Fog; CR 615.1a).
+    PreventAllCombatDamage,
+    /// "[object] deals damage equal to [amount] to [recipient]" from another
+    /// source than this one (bite: "target creature you control deals damage
+    /// equal to its power to target creature you don't control"; CR 120.1).
+    DealDamageFrom {
+        from: ObjectRef,
+        to: Recipient,
+        amount: Quantity,
+    },
     /// The rest of unearth after the return (CR 702.84a): the source gains
     /// haste, is exiled at the beginning of the next end step, and is exiled
     /// instead if it would leave the battlefield.

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rabid Bite: target creature you control deals damage equal to its power to target creature you don't control"
+cr: ["120.1", "608.2b"]
+verifies: ["Rabid Bite"]
+players:
+  - battlefield: [Grizzly Bears, Forest, Forest]
+    hand: [Rabid Bite]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rabid Bite
+  - choose: "Target Grizzly Bears (P1)"
+  - check: { decision: { player: P1, options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  life: { P2: 20 }

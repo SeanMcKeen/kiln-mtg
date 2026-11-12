@@ -334,6 +334,10 @@ pub struct Game {
     pub(crate) unearthed: Vec<ObjectId>,
     /// Spells cast from a hand that have rebound (CR 702.88a).
     pub(crate) rebounding: Vec<ObjectId>,
+    /// Prevention for this turn (CR 615.7): the recipient (`None`: any),
+    /// the damage still to prevent (`u32::MAX`: all), and whether only
+    /// combat damage. Ends in the cleanup step (CR 514.2).
+    pub(crate) prevention: Vec<(Option<Target>, u32, bool)>,
     /// Each player's turn before their current one, recorded only when a
     /// definition has echo (CR 702.30a).
     pub(crate) prev_turns: Vec<(PlayerId, u32)>,
@@ -526,6 +530,7 @@ impl Game {
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),
+            prevention: Vec::new(),
             prev_turns: Vec::new(),
             artifact_mana: Vec::new(),
             artifact_spells: Vec::new(),
@@ -1012,6 +1017,9 @@ impl Game {
         }
         if !self.rebounding.is_empty() {
             self.rebounding.hash(&mut h);
+        }
+        if !self.prevention.is_empty() {
+            self.prevention.hash(&mut h);
         }
         if !self.prev_turns.is_empty() {
             self.prev_turns.hash(&mut h);
@@ -2910,6 +2918,8 @@ impl Game {
         self.end_turn_effects();
         // CR 701.19a: unused regeneration shields end with the turn.
         self.regen_shields.clear();
+        // CR 514.2: "this turn" prevention ends.
+        self.prevention.clear();
         self.prune_attachments();
         self.prune_links();
         // CR 514.3a: if SBAs would be performed, they are, then players get priority and another cleanup follows.
@@ -3925,6 +3935,40 @@ impl Game {
             .sum()
     }
 
+    /// CR 615.7: what's left of `amount` after this turn's prevention.
+    fn apply_prevention(
+        &mut self,
+        source: ObjectId,
+        target: Target,
+        amount: u32,
+        combat: bool,
+    ) -> u32 {
+        let mut left = amount;
+        for entry in &mut self.prevention {
+            if left == 0 {
+                break;
+            }
+            let (to, shield, combat_only) = *entry;
+            if (combat_only && !combat) || to.is_some_and(|x| x != target) || shield == 0 {
+                continue;
+            }
+            let prevented = left.min(shield);
+            left -= prevented;
+            if shield != u32::MAX {
+                entry.1 = shield - prevented;
+            }
+        }
+        self.prevention.retain(|e| e.1 > 0);
+        if left < amount {
+            self.log(Event::DamagePrevented {
+                source,
+                target,
+                amount: amount - left,
+            });
+        }
+        left
+    }
+
     pub(crate) fn deal_damage(
         &mut self,
         source: ObjectId,
@@ -3940,6 +3984,15 @@ impl Game {
         } else {
             amount + self.noncombat_damage_bonus(source, target)
         };
+        // CR 615.7: prevention shields and "prevent all combat damage".
+        let amount = if self.prevention.is_empty() {
+            amount
+        } else {
+            self.apply_prevention(source, target, amount, combat)
+        };
+        if amount == 0 {
+            return;
+        }
         let kw = self.keywords(source);
         match target {
             Target::StackAbility { .. } => {}

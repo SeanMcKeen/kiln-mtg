@@ -27,6 +27,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        ("you don't control", "an opponent controls"),
         // "it explores, then it explores again" (Jadelight Ranger).
         ("explores again", "explores"),
         // CR 701.16a.
@@ -1141,6 +1142,28 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::PreventAllCombatDamage => {
+            "prevent all combat damage that would be dealt this turn".into()
+        }
+        Effect::PreventDamage { target, amount } => {
+            let who = target_phrase(t, *target);
+            match amount {
+                Some(n) => format!(
+                    "prevent the next {} damage that would be dealt to {who} this turn",
+                    qty(n)
+                ),
+                None => format!("prevent all damage that would be dealt to {who} this turn"),
+            }
+        }
+        Effect::DealDamageFrom {
+            from: ObjectRef::Target(a),
+            to: Recipient::Target(b),
+            amount: Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::Target(c))),
+        } if a == c => format!(
+            "{} deals damage equal to its power to {}",
+            target_phrase(t, *a),
+            target_phrase(t, *b)
+        ),
         Effect::Explore(what) => {
             let s = objects(what, t);
             format!("{s} explores")

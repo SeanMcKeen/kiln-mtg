@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Militant Monk: {T}: prevent the next 1 damage to any target this turn"
+cr: ["615.7", "615.1a"]
+verifies: ["Militant Monk"]
+players:
+  - battlefield: [Militant Monk, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Militant Monk ability 2
+  - choose: Target P1
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P1: 18 }
+  tapped: { Militant Monk: true }

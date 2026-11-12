@@ -1506,6 +1506,33 @@ impl Game {
                     t.frames.push(pay_frame(who, cost));
                 }
             }
+            Effect::PreventAllCombatDamage => {
+                self.prevention.push((None, u32::MAX, true));
+            }
+            Effect::PreventDamage { target, amount } => {
+                let n = amount.as_ref().map_or(u32::MAX, |q| self.amount(&t.ctx, q));
+                if let Some(&to) = t
+                    .ctx
+                    .targets
+                    .get(usize::from(*target))
+                    .and_then(|s| s.first())
+                    && n > 0
+                {
+                    self.prevention.push((Some(to), n, false));
+                }
+            }
+            // The other object deals the damage (CR 120.1); an illegal or
+            // departed source deals none (CR 608.2b).
+            Effect::DealDamageFrom { from, to, amount } => {
+                let amount = self.amount(&t.ctx, amount);
+                if let Some(source) = self.object_ref(&t.ctx, from)
+                    && self.on_battlefield_now(source)
+                {
+                    for target in self.recipients(&t.ctx, to) {
+                        self.deal_damage(source, target, amount, false);
+                    }
+                }
+            }
             Effect::DealDamage { to, amount } => {
                 let amount = self.amount(&t.ctx, amount);
                 let source = t.ctx.source;
