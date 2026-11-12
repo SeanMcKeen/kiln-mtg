@@ -67,6 +67,8 @@ impl Game {
             blocked: false,
             blockers: SmallVec::new(),
         });
+        // "Attacking creatures you control have …" now applies to it.
+        self.bump_state_statics();
         self.log(Event::EnteredAttacking {
             object: creature,
             defending,

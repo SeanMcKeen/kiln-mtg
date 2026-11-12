@@ -157,6 +157,23 @@ fn ability(a: &Ability) -> String {
         {
             String::new()
         }
+        // "you may sacrifice a mountain rather than pay ~'s mana cost".
+        Ability::Spell(s)
+            if matches!(&s.effect, Effect::Seq(v) if v.is_empty())
+                && matches!(s.alternative_costs.as_slice(), [a] if !a.evoke && !a.bestow && a.cost.len() == 1)
+                && s.cost_reduction.is_none() =>
+        {
+            let part = match &s.alternative_costs[0].cost[0] {
+                CostPart::ExileFromHand(f) => {
+                    format!(
+                        "exile a {} card from your hand",
+                        filter_phrase(f, false).replace(" permanent", "")
+                    )
+                }
+                other => costs(std::slice::from_ref(other)),
+            };
+            format!("you may {part} rather than pay ~'s mana cost")
+        }
         Ability::Spell(s) => effect(&s.effect, &s.targets),
         // Crew N (CR 702.122a).
         Ability::Activated(x)
@@ -564,6 +581,13 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         }
     };
     let noun = match f.types.as_slice() {
+        // "an artifact or dragon card": a type or a subtype.
+        [] if f.subtypes.is_empty() && !f.any_of.is_empty() => f
+            .any_of
+            .iter()
+            .map(|g| filter_phrase(g, plural))
+            .collect::<Vec<_>>()
+            .join(" or "),
         // "a Forest you control", "Goblins", "vampire or wizard".
         [] if !f.subtypes.is_empty() => f
             .subtypes
@@ -649,7 +673,7 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     g.max_mana_value = None;
     let a = filter_phrase(&g, false);
     let card = if plural { "cards" } else { "card" };
-    let mut out = if g.types.is_empty() {
+    let mut out = if g.types.is_empty() && g.any_of.is_empty() {
         match a.strip_suffix("permanent") {
             Some(rest) => format!("{rest}{card}"),
             None => a.replacen("permanent", card, 1),
@@ -789,6 +813,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 _ => String::new(),
             }
+        }
+        // A manland with keywords: "becomes a 1/1 … creature with flying and
+        // infect until end of turn. it's still a land".
+        Effect::Seq(v)
+            if matches!(v.first(), Some(Effect::Become { base_pt: Some(_), .. }))
+                && v.len() > 1
+                && v[1..].iter().all(|e| matches!(e, Effect::GainKeyword { what: ObjectSet::One(ObjectRef::This), .. })) =>
+        {
+            let head = effect(&v[0], t);
+            let kws: Vec<String> = v[1..]
+                .iter()
+                .filter_map(|e| match e {
+                    Effect::GainKeyword { keyword: k, .. } => Some(keyword(k)),
+                    _ => None,
+                })
+                .collect();
+            head.replacen(
+                " until end of turn",
+                &format!(" with {} until end of turn", kws.join(" and ")),
+                1,
+            )
         }
         // A target already named is "it" afterwards ("… untap it").
         Effect::Seq(v) => {
@@ -1018,6 +1063,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 costs(cost)
             )
         }
+        Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        } => "draw that many cards".into(),
         Effect::Draw { who, amount } => {
             let s = player(who, t);
             format!(
@@ -1047,6 +1096,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::Become {
+            what: ObjectSet::One(ObjectRef::This),
+            base_pt: Some([p, tough]),
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: false,
+        } if remove_types.is_empty() => {
+            let mut words = vec![format!("~ becomes a {p}/{tough}")];
+            words.extend(add_subtypes.iter().map(|s| s.to_lowercase()));
+            words.extend(add_types.iter().cloned());
+            format!("{} until end of turn. it's still a land", words.join(" "))
+        }
         Effect::Move {
             what,
             to: Destination::TopOfLibrary,
@@ -1342,6 +1404,22 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
+            "whenever ~ attacks or blocks".into()
+        }
+        Trigger::BecomesTapped(f) if !f.this => {
+            format!("whenever a {} becomes tapped", filter_phrase(f, false))
+        }
+        Trigger::LeavesBattlefield(f) if !f.this => {
+            format!(
+                "whenever {} leaves the battlefield",
+                filter_phrase(f, false)
+            )
+        }
+        Trigger::LosesLife { by } => {
+            let s = rel_subject(*by);
+            format!("whenever {s} {} life", verb(s, "lose"))
+        }
         Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlocked(b)] if a.this && b.this) => {
             "whenever ~ blocks or becomes blocked".into()

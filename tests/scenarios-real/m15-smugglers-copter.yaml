@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Smuggler's Copter: crewed, it attacks; the attack trigger loots (may draw, if you do discard)"
+cr: ["702.122a", "603.12"]
+verifies: ["Smuggler's Copter"]
+players:
+  - battlefield: [Smuggler's Copter, Memnite]
+    hand: [Island]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Smuggler's Copter ability 3
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Smuggler's Copter attacks P2
+  - pass_all
+  - choose: Yes
+  - choose: Discard Island
+expect:
+  zones: { P1.hand: [Opt], P1.graveyard: [Island] }

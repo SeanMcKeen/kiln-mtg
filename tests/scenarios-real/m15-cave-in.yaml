@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cave-In: exile a red card from your hand rather than pay its mana cost; 2 damage to each creature and each player"
+cr: ["118.9", "120.3"]
+verifies: ["Cave-In"]
+players:
+  - battlefield: [Grizzly Bears]
+    hand: [Cave-In, Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cave-In
+  - pass_all
+expect:
+  life: { P1: 18, P2: 18 }
+  zones: { exile: [Lightning Bolt], P1.graveyard: [Grizzly Bears, Cave-In], P2.graveyard: [Memnite] }

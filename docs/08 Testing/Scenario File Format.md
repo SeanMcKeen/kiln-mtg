@@ -2,7 +2,7 @@
 type: design
 status: implemented-v1
 tags: [testing, format, judge]
-updated: 2026-11-11
+updated: 2026-11-12
 ---
 
 # Scenario File Format
@@ -36,7 +36,7 @@ expect:
 ```
 
 ## Setup
-- `players[]`: `life`, `hand`, `library` (top first), `graveyard` and `battlefield`. A battlefield entry is either a card name or `{ card, tapped, damage, sick, counters }`, where `sick` means summoning sick (CR 302.6).
+- `players[]`: `life`, `hand`, `library` (top first), `graveyard` and `battlefield`. A battlefield entry is either a card name or `{ card, tapped, damage, sick, counters }`, where `sick` means summoning sick (CR 302.6). In real-card scenarios a battlefield entry can also name a predefined token (`Treasure`, `Gold`, `Food`, `Clue`; CR 111.10).
 - `players[].commanders` (M6): a name starts in the command zone (CR 903.6), or `{ card, zone, casts, tapped, sick }` with `zone` one of `command` (default), `battlefield`, `hand`, `graveyard`, `exile`, and `casts` the times already cast from the command zone (the tax, CR 903.8). Quote names containing commas.
 - **An omitted `library` holds 20 filler lands ("Test Wastes")**, so draws don't end the game. `library: []` means an empty library.
 - `turn`: `number`, `active` (`P1`…), and `step`. The game begins at that step and performs its turn-based actions first. Combat scenarios start at `declare_attackers` and script the attacks.

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Magda, Brazen Outlaw: a Dwarf you control becoming tapped (attacking) makes a Treasure"
+cr: ["508.1f", "111.10a"]
+verifies: ["Magda, Brazen Outlaw"]
+players:
+  - battlefield: ["Magda, Brazen Outlaw"]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Magda, Brazen Outlaw attacks P2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Magda, Brazen Outlaw", Treasure] }

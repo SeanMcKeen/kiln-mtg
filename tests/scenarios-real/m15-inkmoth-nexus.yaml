@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Inkmoth Nexus: {1}: it becomes a 1/1 artifact creature with flying and infect; combat damage is poison"
+cr: ["305.7", "702.90b"]
+verifies: ["Inkmoth Nexus"]
+players:
+  - battlefield: [Inkmoth Nexus, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Inkmoth Nexus ability 2
+  - choose: Pay with Island
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Inkmoth Nexus attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 1 }

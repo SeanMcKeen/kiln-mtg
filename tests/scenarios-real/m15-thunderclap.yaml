@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Thunderclap: sacrifice a Mountain rather than pay its mana cost; 3 damage to target creature"
+cr: ["118.9", "120.3"]
+verifies: ["Thunderclap"]
+players:
+  - battlefield: [Mountain]
+    hand: [Thunderclap]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thunderclap
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Mountain, Thunderclap], P2.graveyard: [Grizzly Bears] }

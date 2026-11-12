@@ -207,6 +207,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut spell: Option<SpellAbility> = None;
     let mut extra_costs: Vec<CostPart> = Vec::new();
     let mut reduction: Option<Quantity> = None;
+    let mut alt_costs: Vec<CostPart> = Vec::new();
     let all: Vec<String> = text
         .lines()
         .map(|raw| normalize_line(raw, name))
@@ -216,6 +217,16 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "You may sacrifice a Mountain rather than pay this spell's mana
+        // cost" (an alternative cost, CR 118.9).
+        if let Some(rest) = line.strip_prefix("you may ")
+            && let Some(cost_text) = rest.strip_suffix(" rather than pay ~'s mana cost.")
+            && let Some(cost) = alt_cost_text(cost_text)
+        {
+            alt_costs.push(cost);
+            out.lines.push((line, true));
+            continue;
+        }
         // "Affinity for artifacts" (CR 702.41a): this spell costs {1} less for
         // each artifact you control.
         if line == "affinity for artifacts" {
@@ -308,7 +319,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         }
     }
     // A permanent card's cost reduction lives on a spell ability of its own.
-    if spell.is_none() && reduction.is_some() {
+    if spell.is_none() && (reduction.is_some() || !alt_costs.is_empty()) {
         spell = Some(SpellAbility {
             targets: Vec::new(),
             effect: Effect::Seq(Vec::new()),
@@ -325,6 +336,15 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         Some(mut s) => {
             s.additional_costs = extra_costs;
             s.cost_reduction = reduction;
+            if !alt_costs.is_empty() {
+                s.alternative_costs.push(crate::ir::AltCost {
+                    cost: alt_costs,
+                    condition: None,
+                    effect: None,
+                    evoke: false,
+                    bestow: false,
+                });
+            }
             out.abilities.push(Ability::Spell(s));
         }
         // An additional cost with no spell ability to carry it.
@@ -652,7 +672,10 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
 }
 
 /// The basic land types as nouns: (singular, plural, subtype).
-const BASIC_LAND_TYPES: [(&str, &str, &str); 6] = [
+const BASIC_LAND_TYPES: [(&str, &str, &str); 9] = [
+    ("treasure", "treasures", "Treasure"),
+    ("food", "foods", "Food"),
+    ("clue", "clues", "Clue"),
     ("desert", "deserts", "Desert"),
     ("plains", "plains", "Plains"),
     ("island", "islands", "Island"),
@@ -737,6 +760,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     // last was "permanent" ("permanent card": a card of a permanent type).
     let mut saw_noun = false;
     let mut saw_permanent = false;
+    // Subtype nouns in the list ("artifact or Dragon card"): with type nouns
+    // they are alternatives, not adjectives.
+    let mut noun_subs: Vec<String> = Vec::new();
     loop {
         let found = TYPES.iter().find_map(|t| {
             if c.word(&format!("{t}s")) {
@@ -773,10 +799,12 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         }) {
             // "a Forest you control", "Mountains" (CR 205.3i).
             f.subtypes.push(sub.into());
+            noun_subs.push(sub.into());
             plural |= p;
             saw_noun = true;
         } else if let Some((sub, p)) = creature_type(c) {
             // "a Goblin", "Elves you control" (CR 205.3m).
+            noun_subs.push(sub.clone());
             f.subtypes.push(sub);
             plural |= p;
             saw_noun = true;
@@ -819,6 +847,20 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if saw_permanent && types.is_empty() && (c.s.starts_with(" card") || c.s.starts_with(" spell"))
     {
         types = PERMANENT_TYPES.iter().map(|t| (*t).to_owned()).collect();
+    }
+    // "an artifact or Dragon card": either a type or a subtype (CR 205.3).
+    if !types.is_empty() && !noun_subs.is_empty() {
+        f.subtypes.retain(|s| !noun_subs.contains(s));
+        f.any_of = vec![
+            ObjectFilter {
+                types: std::mem::take(&mut types),
+                ..ObjectFilter::default()
+            },
+            ObjectFilter {
+                subtypes: noun_subs,
+                ..ObjectFilter::default()
+            },
+        ];
     }
     f.types = types;
     // A trailing "card" after types ("creature card").
@@ -1181,6 +1223,10 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    // A manland's "… until end of turn. It's still a land" is one clause.
+    if text.ends_with(". it's still a land") {
+        return clause_full(&mut Cur::new(text), ctx);
+    }
     // "you may discard a card. if you do, draw a card" (CR 608.2c).
     if let Some(rest) = text.strip_prefix("you may ")
         && let Some((action, then)) = rest.split_once(". if you do, ")
@@ -1466,6 +1512,43 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             to: ObjectRef::This,
         });
     }
+    // "~ becomes a 2/2 Assembly-Worker artifact creature until end of turn.
+    // It's still a land." (CR 305.7, 613.1d).
+    let mut probe = *c;
+    if probe.lit("~ becomes a ")
+        && let Some(TokenSpec::Creature {
+            power,
+            toughness,
+            colors,
+            subtypes,
+            keywords,
+            types,
+            ..
+        }) = creature_token_body(&mut probe)
+        && colors.is_empty()
+        && probe.lit(" until end of turn. it's still a land")
+    {
+        *c = probe;
+        let mut add_types = types;
+        add_types.push("creature".into());
+        let becomes = Effect::Become {
+            what: ObjectSet::One(ObjectRef::This),
+            base_pt: Some([power, toughness]),
+            add_subtypes: subtypes,
+            add_types,
+            remove_types: Vec::new(),
+            permanent: false,
+        };
+        if keywords.is_empty() {
+            return Some(becomes);
+        }
+        let mut all = vec![becomes];
+        all.extend(keywords.into_iter().map(|keyword| Effect::GainKeyword {
+            what: ObjectSet::One(ObjectRef::This),
+            keyword,
+        }));
+        return Some(Effect::Seq(all));
+    }
     // "you get {E}{E}" (CR 107.14).
     if c.lit("you get ") {
         let mut n = 0;
@@ -1654,6 +1737,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("regenerate ") {
         return objects(c, ctx).map(Effect::Regenerate);
+    }
+    if c.lit("draw that many cards") {
+        return Some(Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        });
     }
     if c.lit("draw ") {
         return draw_amount(c).map(|n| Effect::Draw {
@@ -2346,6 +2435,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ dies") || c.lit("~ is put into a graveyard from the battlefield") {
         // CR 700.4: "dies" means "is put into a graveyard from the battlefield".
         Trigger::Dies(this)
+    } else if c.lit("~ attacks or blocks") {
+        Trigger::AnyOf(vec![Trigger::Attacks(this.clone()), Trigger::Blocks(this)])
     } else if c.lit("~ blocks or becomes blocked") {
         Trigger::AnyOf(vec![
             Trigger::Blocks(this.clone()),
@@ -2413,6 +2504,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Discards { by }
         } else if c.lit("gains life") || c.lit("gain life") {
             Trigger::GainsLife { by }
+        } else if c.lit("loses life") || c.lit("lose life") {
+            Trigger::LosesLife { by }
         } else {
             return None;
         }
@@ -2432,6 +2525,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(f)
         } else if c.lit(" dies") {
             Trigger::Dies(f)
+        } else if c.lit(" becomes tapped") {
+            Trigger::BecomesTapped(f)
+        } else if c.lit(" leaves the battlefield") {
+            Trigger::LeavesBattlefield(f)
         } else {
             return None;
         }
@@ -2991,6 +3088,16 @@ fn static_line(line: &str) -> Option<Ability> {
 /// "1/1 white Soldier creature token[s] [with flying]", "2/2 colorless
 /// Construct artifact creature token" (CR 111.4).
 fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
+    let spec = creature_token_body_with(c, Some(plural))?;
+    Some(spec)
+}
+
+/// "2/2 Assembly-Worker artifact creature [with …]" (no "token").
+fn creature_token_body(c: &mut Cur) -> Option<TokenSpec> {
+    creature_token_body_with(c, None)
+}
+
+fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpec> {
     let sign_free = |c: &mut Cur| u32::try_from(c.number()?).ok();
     let power = i32::try_from(sign_free(c)?).ok()?;
     if !c.lit("/") {
@@ -2999,7 +3106,12 @@ fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
     let toughness = i32::try_from(sign_free(c)?).ok()?;
     c.lit(" ");
     let mut colors = String::new();
-    if !c.word("colorless") {
+    let starts_with_color =
+        c.s.starts_with("colorless") || COLORS.iter().any(|(w, _)| c.s.starts_with(w));
+    // "becomes a 2/2 Assembly-Worker artifact creature": no color word.
+    let no_color = token.is_none() && !starts_with_color;
+    if no_color {
+    } else if !c.word("colorless") {
         loop {
             let i = COLORS.iter().position(|(w, _)| c.word(w))?;
             colors.push_str(COLORS[i].1);
@@ -3009,16 +3121,28 @@ fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
         }
     }
     let mut subtypes = Vec::new();
+    let mut first = true;
     loop {
-        if !c.lit(" ") {
+        if !(first && no_color) && !c.lit(" ") {
             return None;
         }
+        first = false;
         let mut probe = *c;
         match creature_type(&mut probe) {
             Some((t, false)) => {
                 subtypes.push(t);
                 *c = probe;
             }
+            // "becomes a 1/1 Phyrexian Blinkmoth artifact creature": some
+            // types appear only in rules text, never on a creature card's
+            // type line. Before "[artifact] creature" any word is a subtype.
+            _ if token.is_none() => match unlisted_subtype(&mut probe) {
+                Some(t) => {
+                    subtypes.push(t);
+                    *c = probe;
+                }
+                None => break,
+            },
             _ => break,
         }
     }
@@ -3032,15 +3156,24 @@ fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
             c.lit(" ");
         }
     }
-    if !c.lit("creature ") {
-        return None;
-    }
-    if !(if plural {
-        c.word("tokens")
-    } else {
-        c.word("token")
-    }) {
-        return None;
+    match token {
+        Some(plural) => {
+            if !c.lit("creature ") {
+                return None;
+            }
+            if !(if plural {
+                c.word("tokens")
+            } else {
+                c.word("token")
+            }) {
+                return None;
+            }
+        }
+        None => {
+            if !c.word("creature") {
+                return None;
+            }
+        }
     }
     let keywords = if c.lit(" with ") {
         keyword_list(c)?
@@ -3057,6 +3190,63 @@ fn creature_token(c: &mut Cur, plural: bool) -> Option<TokenSpec> {
         types,
         abilities: Vec::new(),
     })
+}
+
+/// A word that isn't a known creature type, taken as one ("blinkmoth" →
+/// "Blinkmoth") when the next word is a card type, so the grammar leaves no
+/// other reading.
+fn unlisted_subtype(c: &mut Cur) -> Option<String> {
+    let len =
+        c.s.find(|ch: char| !(ch.is_ascii_alphabetic() || ch == '-'))
+            .unwrap_or(c.s.len());
+    let w = &c.s[..len];
+    let is_word = |w: &str| {
+        !w.is_empty()
+            && w.chars().all(|ch| ch.is_ascii_alphabetic() || ch == '-')
+            && !TYPES.iter().any(|t| w.starts_with(t))
+            && !COLORS.iter().any(|(col, _)| w == *col)
+    };
+    if !is_word(w) {
+        return None;
+    }
+    // Every word up to "[artifact] creature" must be a subtype candidate.
+    let mut rest = c.s[len..].split(' ').skip(1);
+    loop {
+        match rest.next() {
+            Some("creature" | "artifact") => break,
+            Some(x) if is_word(x) => {}
+            _ => return None,
+        }
+    }
+    let name = w
+        .split('-')
+        .map(|p| {
+            let mut ch = p.chars();
+            ch.next()
+                .map(|f| f.to_ascii_uppercase().to_string() + ch.as_str())
+                .unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join("-");
+    c.s = &c.s[len..];
+    Some(name)
+}
+
+/// "exile a red card from your hand", "sacrifice a Mountain": an
+/// alternative cost (CR 118.9).
+fn alt_cost_text(text: &str) -> Option<CostPart> {
+    let mut c = Cur::new(text);
+    if c.lit("exile a ") {
+        let (f, false) = filter(&mut c)? else {
+            return None;
+        };
+        return (c.lit(" card from your hand") || c.lit(" from your hand"))
+            .then_some(())
+            .filter(|()| c.done())
+            .map(|()| CostPart::ExileFromHand(f));
+    }
+    let mut parts = cost_list(text)?;
+    (parts.len() == 1).then(|| parts.remove(0))
 }
 
 /// The condition of "activate only if [text]".

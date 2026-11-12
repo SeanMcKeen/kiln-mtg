@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vilis, Broker of Blood: {B}, pay 2 life: -1/-1; losing life draws that many cards"
+cr: ["119.3", "603.2"]
+verifies: ["Vilis, Broker of Blood"]
+players:
+  - battlefield: ["Vilis, Broker of Blood", Swamp]
+    library: [Opt, Island, Plains]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vilis, Broker of Blood ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Swamp
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }
+  zones: { P1.hand: [Opt, Island] }
+  pt: { Grizzly Bears: [1, 1] }
