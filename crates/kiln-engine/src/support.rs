@@ -115,6 +115,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying
                 | kiln_cards::ir::Keyword::Cascade
+                | kiln_cards::ir::Keyword::Bushido(_)
+                | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
@@ -803,6 +805,9 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BeginningOf { .. }
         | T::Attacks(_)
         | T::AttacksAlone(_)
+        | T::Blocks(_)
+        | T::BecomesBlocked(_)
+        | T::BecomesBlockedBy(_)
         | T::Sacrifices { .. }
         | T::EnchantedPlayerAttacked
         | T::BecomesTapped(_)

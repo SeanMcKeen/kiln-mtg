@@ -190,6 +190,12 @@ impl Game {
                 return false;
             }
         }
+        if f.without_keyword
+            .iter()
+            .any(|k| self.has_keyword_ability(id, k))
+        {
+            return false;
+        }
         // Soulbond (CR 702.95b).
         if f.unpaired && self.partner(id).is_some() {
             return false;
@@ -276,6 +282,18 @@ impl Game {
     /// ability controlled by `you` whose stack object is `this` (a spell is an
     /// illegal target for itself, CR 115.5). Players first in seat order, then
     /// permanents in battlefield order, then spells from the top of the stack.
+    /// Whether `id` has keyword `k` now: a bitset keyword, or one kept as an
+    /// ability (flanking).
+    pub(crate) fn has_keyword_ability(&self, id: ObjectId, k: &kiln_cards::ir::Keyword) -> bool {
+        match Keywords::of_ir(k) {
+            Some(bit) => self.keywords(id).has(bit),
+            None => self
+                .abilities_of(id)
+                .into_iter()
+                .any(|(_, a)| a == &kiln_cards::ir::Ability::Keyword(k.clone())),
+        }
+    }
+
     /// The creature type `this` chose as it entered, stored as `store`
     /// (CR 614.12).
     pub(crate) fn chosen_creature_type(&self, this: Option<ObjectId>, store: &str) -> Option<&str> {

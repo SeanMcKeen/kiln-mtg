@@ -448,22 +448,20 @@ impl Game {
         }
         // CR 509.1h: attackers with blockers become blocked.
         let chosen = std::mem::take(&mut t.chosen);
-        for &(b, a) in &chosen {
+        // Each block is recorded before its event, so "becomes blocked"
+        // triggers see whether it's the attacker's first blocker.
+        for (b, a) in chosen {
+            if let Some(c) = &mut self.combat {
+                c.blocks.push((b, a));
+                if let Some(att) = c.attackers.iter_mut().find(|x| x.object == a) {
+                    att.blockers.push(b);
+                    att.blocked = true;
+                }
+            }
             self.log(Event::BlockerDeclared {
                 blocker: b,
                 attacker: a,
             });
-        }
-        if let Some(c) = &mut self.combat {
-            for (b, a) in chosen {
-                c.blocks.push((b, a));
-                if let Some(att) = c.attackers.iter_mut().find(|x| x.object == a) {
-                    att.blockers.push(b);
-                }
-            }
-            for att in &mut c.attackers {
-                att.blocked = !att.blockers.is_empty();
-            }
         }
     }
 

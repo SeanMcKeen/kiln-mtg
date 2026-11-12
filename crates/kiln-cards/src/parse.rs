@@ -1737,11 +1737,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 21] = [
+    const PLAIN: [(&str, Keyword); 22] = [
         ("exalted", Keyword::Exalted),
         ("changeling", Keyword::Changeling),
         ("undying", Keyword::Undying),
         ("cascade", Keyword::Cascade),
+        ("flanking", Keyword::Flanking),
         ("infect", Keyword::Infect),
         ("wither", Keyword::Wither),
         ("persist", Keyword::Persist),
@@ -1827,6 +1828,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.lit("ward ") {
         return c.mana().map(|m| Keyword::Ward(vec![CostPart::Mana(m)]));
+    }
+    if c.lit("bushido ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Bushido);
     }
     if c.lit("toxic ") {
         return c
@@ -2011,6 +2018,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ dies") || c.lit("~ is put into a graveyard from the battlefield") {
         // CR 700.4: "dies" means "is put into a graveyard from the battlefield".
         Trigger::Dies(this)
+    } else if c.lit("~ blocks or becomes blocked") {
+        Trigger::AnyOf(vec![
+            Trigger::Blocks(this.clone()),
+            Trigger::BecomesBlocked(this),
+        ])
+    } else if c.lit("~ becomes blocked") {
+        Trigger::BecomesBlocked(this)
+    } else if c.lit("~ blocks") {
+        Trigger::Blocks(this)
     } else if c.lit("~ attacks") {
         Trigger::Attacks(this)
     } else if c.lit("~ deals combat damage to a player") {

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Chambered Nautilus: becoming blocked by two creatures triggers once"
+cr: ["509.1h", "603.2"]
+verifies: [Chambered Nautilus]
+players:
+  - battlefield: [Chambered Nautilus]
+    library: [Opt, Island]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Chambered Nautilus attacks P2
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Chambered Nautilus (P1)" }
+  - { player: P2, choose: "Memnite blocks Chambered Nautilus (P1)" }
+  - pass_all
+  - choose: "Yes"
+  - check: { zones: { P1.hand: [Opt] } }
+expect:
+  zones: { P1.hand: [Opt] }

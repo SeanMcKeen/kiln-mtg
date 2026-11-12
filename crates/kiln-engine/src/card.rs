@@ -566,6 +566,16 @@ impl CardDef {
         for n in vanishings {
             abilities.extend(vanishing(n));
         }
+        // CR 702.45a: bushido N; CR 702.25a: flanking.
+        let extra: Vec<Ability> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
+                Ability::Keyword(ir::Keyword::Flanking) => Some(flanking()),
+                _ => None,
+            })
+            .collect();
+        abilities.extend(extra);
         // CR 702.85a, 702.85c: each instance of cascade triggers separately.
         let cascades = abilities
             .iter()
@@ -1826,6 +1836,50 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
         },
     }));
     out
+}
+
+/// CR 702.45a: "Whenever this creature blocks or becomes blocked, it gets
+/// +N/+N until end of turn."
+fn bushido(n: u32) -> Ability {
+    let this = || ir::ObjectFilter {
+        this: true,
+        ..ir::ObjectFilter::default()
+    };
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::AnyOf(vec![
+            ir::Trigger::Blocks(this()),
+            ir::Trigger::BecomesBlocked(this()),
+        ]),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            power: Quantity::Fixed(i64::from(n)),
+            toughness: Quantity::Fixed(i64::from(n)),
+        },
+    })
+}
+
+/// CR 702.25a: "Whenever this creature becomes blocked by a creature
+/// without flanking, the blocking creature gets -1/-1 until end of turn."
+fn flanking() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::BecomesBlockedBy(ir::ObjectFilter {
+            without_keyword: vec![ir::Keyword::Flanking],
+            ..ir::ObjectFilter::default()
+        }),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::Triggering),
+            power: Quantity::Fixed(-1),
+            toughness: Quantity::Fixed(-1),
+        },
+    })
 }
 
 /// CR 702.85a: "When you cast this spell, exile cards from the top of your

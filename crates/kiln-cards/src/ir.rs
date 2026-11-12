@@ -173,6 +173,10 @@ pub enum Keyword {
     Improvise,
     /// Cascade (CR 702.85a).
     Cascade,
+    /// Bushido N (CR 702.45a).
+    Bushido(u32),
+    /// Flanking (CR 702.25a).
+    Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
     Infect,
     /// Wither (CR 702.80): damage to creatures is -1/-1 counters.
@@ -449,6 +453,14 @@ pub enum Trigger {
     Attacks(ObjectFilter),
     /// "Whenever [a creature] attacks alone" (exalted, CR 702.83a, 506.5).
     AttacksAlone(ObjectFilter),
+    /// "Whenever [creature] blocks" (once per creature it blocks, CR 509.1h).
+    Blocks(ObjectFilter),
+    /// "Whenever [creature] becomes blocked": once, however many block it
+    /// (CR 509.1h).
+    BecomesBlocked(ObjectFilter),
+    /// "Whenever this creature becomes blocked by a creature [filter]": once
+    /// per such blocker, which is the triggering object (flanking, CR 702.25a).
+    BecomesBlockedBy(ObjectFilter),
     /// "Whenever enchanted player is attacked" (Curse of Opulence): once
     /// each combat they're attacked; the triggering player is the attacker.
     EnchantedPlayerAttacked,
@@ -1966,6 +1978,9 @@ pub struct ObjectFilter {
     /// keywords.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with_keyword: Vec<Keyword>,
+    /// "without [keyword]" ("a creature without flanking", CR 702.25a).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub without_keyword: Vec<Keyword>,
     /// "unpaired" (CR 702.95b).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unpaired: bool,

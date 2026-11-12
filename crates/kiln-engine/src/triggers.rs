@@ -731,6 +731,30 @@ impl Game {
             (Trigger::AttacksAlone(f), Event::AttackedAlone { object }) => self
                 .matches_filter(*object, f, you, Some(source))
                 .then(|| seen(Some(*object), None)),
+            (Trigger::Blocks(f), Event::BlockerDeclared { blocker, attacker }) => {
+                let ok = if f.this {
+                    *blocker == source
+                } else {
+                    self.matches_filter(*blocker, f, you, Some(source))
+                };
+                ok.then(|| seen(Some(*attacker), None))
+            }
+            (Trigger::BecomesBlocked(f), Event::BlockerDeclared { attacker, .. }) => {
+                let first = self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|c| c.blocks.iter().filter(|(_, a)| a == attacker).count() == 1);
+                let ok = if f.this {
+                    *attacker == source
+                } else {
+                    self.matches_filter(*attacker, f, you, Some(source))
+                };
+                (first && ok).then(|| seen(Some(*attacker), None))
+            }
+            (Trigger::BecomesBlockedBy(f), Event::BlockerDeclared { blocker, attacker }) => {
+                (*attacker == source && self.matches_filter(*blocker, f, you, Some(source)))
+                    .then(|| seen(Some(*blocker), None))
+            }
             (Trigger::Attacks(f), Event::AttackerDeclared { object, defending }) => {
                 let ok = if f.this {
                     *object == source

@@ -311,6 +311,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Changeling => "changeling".into(),
         Keyword::Undying => "undying".into(),
         Keyword::Cascade => "cascade".into(),
+        Keyword::Bushido(n) => format!("bushido {n}"),
+        Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
         Keyword::Toxic(n) => format!("toxic {n}"),
@@ -1098,6 +1100,11 @@ fn trigger(tr: &Trigger) -> String {
         }
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
+        Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
+        Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlocked(b)] if a.this && b.this) => {
+            "whenever ~ blocks or becomes blocked".into()
+        }
         Trigger::LeavesBattlefield(f) if f.this => "when ~ leaves the battlefield".into(),
         Trigger::Exiled(f) if f.this => "when ~ is put into exile from the battlefield".into(),
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
