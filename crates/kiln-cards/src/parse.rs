@@ -3148,6 +3148,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 second_each_turn: false,
                 or_copy: false,
             }
+        } else if c.lit("draws their second card each turn")
+            || c.lit("draw your second card each turn")
+        {
+            // Faerie Mastermind, Lat-Nam Adept.
+            Trigger::Draws {
+                by,
+                except_first_in_draw_step: false,
+                second_each_turn: true,
+            }
         } else if c.lit("draws a card") || c.lit("draw a card") {
             Trigger::Draws {
                 by,

@@ -1767,6 +1767,18 @@ fn trigger(tr: &Trigger) -> String {
                 format!("whenever {s} {v} a {adj} spell")
             }
         }
+        Trigger::Draws {
+            by,
+            second_each_turn: true,
+            except_first_in_draw_step: false,
+        } => {
+            let s = rel_subject(*by);
+            let whose = if s == "you" { "your" } else { "their" };
+            format!(
+                "whenever {s} {} {whose} second card each turn",
+                verb(s, "draw")
+            )
+        }
         Trigger::Draws { by, .. } => {
             let s = rel_subject(*by);
             format!("whenever {s} {} a card", verb(s, "draw"))

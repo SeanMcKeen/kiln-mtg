@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Black Widow, Agile Avenger: whenever an opponent draws their second card each turn, a +1/+1 counter and you draw"
+cr: ["603.2", "121.2"]
+verifies: ["Black Widow, Agile Avenger"]
+players:
+  - battlefield: ["Black Widow, Agile Avenger"]
+    library: [Plains, Swamp]
+  - battlefield: [Island, Island]
+    hand: [Opt, Opt]
+    library: [Forest, Mountain, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Pass
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: Stop
+  - choose: Pass
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: Stop
+  - pass_all
+expect:
+  counters: { "Black Widow, Agile Avenger": { +1/+1: 1 } }
+  zones: { P1.hand: [Plains] }
