@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 885 | 7515 | 23716 | 2.8% | 26.2% |
+| All legal cards | 32116 | 910 | 7843 | 23363 | 2.8% | 27.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 90 | 0 | 5 | 94.7% | 94.7% |
-| EDHREC top 500 | 495 | 292 | 77 | 126 | 59.0% | 74.5% |
-| EDHREC top 1000 | 992 | 419 | 175 | 398 | 42.2% | 59.9% |
-| EDHREC top 5000 | 4989 | 709 | 800 | 3480 | 14.2% | 30.2% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 631 | 0 | 314 | 66.8% | 66.8% |
-| Decklist corpus: appearances | 2941 | 2593 | 0 | 348 | 88.2% | 88.2% |
+| EDHREC top 500 | 495 | 293 | 78 | 124 | 59.2% | 74.9% |
+| EDHREC top 1000 | 992 | 423 | 177 | 392 | 42.6% | 60.5% |
+| EDHREC top 5000 | 4989 | 721 | 842 | 3426 | 14.5% | 31.3% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 644 | 2 | 299 | 68.1% | 68.4% |
+| Decklist corpus: appearances | 2941 | 2607 | 2 | 332 | 88.6% | 88.7% |
 
 ## Decklist corpus: decks
 
@@ -45,54 +45,54 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 08-dargo-tymna.txt | 100 | 94 | 0 | 6 | 94.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Rakdos, the Muscle, Ruthless Technomancer |
-| 10-vivi.txt | 98 | 84 | 0 | 14 | 85.7% | Alchemist's Gambit, Blazing Shoal, Boomerang Basics, Jeweled Amulet, Mishra's Bauble, Mogg Salvage, Niv-Mizzet, Visionary, Quicksilver Elemental, +6 more |
-| 29-inalla.txt | 100 | 86 | 0 | 14 | 86.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Jeweled Amulet, Ledger Shredder, Persist, +6 more |
+| 10-vivi.txt | 98 | 85 | 0 | 13 | 86.7% | Alchemist's Gambit, Blazing Shoal, Boomerang Basics, Jeweled Amulet, Mogg Salvage, Niv-Mizzet, Visionary, Quicksilver Elemental, Sandstone Needle, +5 more |
+| 29-inalla.txt | 100 | 87 | 0 | 13 | 87.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Jeweled Amulet, Ledger Shredder, Persist, +5 more |
 | 28-zirda.txt | 99 | 82 | 0 | 17 | 82.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jeweled Amulet, Jolted Awake, +9 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
-| 26-brigid.txt | 98 | 80 | 0 | 18 | 81.6% | Benevolent Bodyguard, Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Elite Interceptor // Rejoinder, Flash Thompson, Spider-Fan, Giver of Runes, Honored Knight-Captain, Kutzil, Malamet Exemplar, +10 more |
+| 26-brigid.txt | 98 | 80 | 1 | 17 | 81.6% | Benevolent Bodyguard, Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Elite Interceptor // Rejoinder, Flash Thompson, Spider-Fan, Giver of Runes, Honored Knight-Captain, Kutzil, Malamet Exemplar, +10 more |
 | 15-tayam.txt | 100 | 81 | 0 | 19 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
-| 17-ob-nixilis.txt | 98 | 78 | 0 | 20 | 79.6% | Black Mage's Rod, Bolt Bend, Coruscation Mage, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, +12 more |
-| 23-arcum-dagsson.txt | 95 | 73 | 0 | 22 | 76.8% | Arcbound Ravager, Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Citanul Flute, Encroaching Mycosynth, Hall of the Bandit Lord, +14 more |
-| 09-ral.txt | 98 | 75 | 0 | 23 | 76.5% | Bonus Round, Command Performance, Demand Answers, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, +15 more |
-| 24-krrik.txt | 86 | 63 | 0 | 23 | 73.3% | Asmodeus the Archfiend, Balthor the Defiled, Bitter Triumph, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Dark Petition, +15 more |
-| 25-rowan-scion-of-war.txt | 100 | 73 | 0 | 27 | 73.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Dark Petition, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, Inspired Tinkering, +19 more |
-| 12-magda.txt | 92 | 62 | 0 | 30 | 67.4% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +22 more |
+| 17-ob-nixilis.txt | 98 | 79 | 0 | 19 | 80.6% | Black Mage's Rod, Bolt Bend, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, +11 more |
+| 23-arcum-dagsson.txt | 95 | 76 | 0 | 19 | 80.0% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +11 more |
+| 09-ral.txt | 98 | 77 | 1 | 20 | 78.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Prologue to Phyresis, +13 more |
+| 24-krrik.txt | 86 | 65 | 0 | 21 | 75.6% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Exhume, Fleshwrither, +13 more |
+| 25-rowan-scion-of-war.txt | 100 | 74 | 0 | 26 | 74.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, Inspired Tinkering, K'rrik, Son of Yawgmoth, +18 more |
+| 12-magda.txt | 92 | 63 | 0 | 29 | 68.5% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +21 more |
+| 27-cabbage-merchant.txt | 96 | 66 | 0 | 30 | 68.8% | Academy Manufactor, Avarice Totem, Bag End Banquet, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, +22 more |
 | 22-lumra.txt | 94 | 62 | 0 | 32 | 66.0% | Aftermath Analyst, Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, +24 more |
-| 27-cabbage-merchant.txt | 96 | 64 | 0 | 32 | 66.7% | Academy Manufactor, Avarice Totem, Bag End Banquet, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, +24 more |
 | 21-winota.txt | 95 | 62 | 0 | 33 | 65.3% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Black Widow, Agile Avenger, Boromir, Warden of the Tower, Breath of Fury, +25 more |
 
 ## By keyword
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 46 | 895 | 2223 | 1.5% | 29.7% |
-| Enchant | 1241 | 14 | 276 | 951 | 1.1% | 23.4% |
-| Trample | 994 | 8 | 213 | 773 | 0.8% | 22.2% |
-| Vigilance | 727 | 5 | 171 | 551 | 0.7% | 24.2% |
-| Haste | 640 | 11 | 188 | 441 | 1.7% | 31.1% |
-| Flash | 608 | 34 | 187 | 387 | 5.6% | 36.3% |
+| Flying | 3164 | 47 | 924 | 2193 | 1.5% | 30.7% |
+| Enchant | 1241 | 14 | 280 | 947 | 1.1% | 23.7% |
+| Trample | 994 | 8 | 221 | 765 | 0.8% | 23.0% |
+| Vigilance | 727 | 6 | 179 | 542 | 0.8% | 25.4% |
+| Haste | 640 | 11 | 194 | 435 | 1.7% | 32.0% |
+| Flash | 608 | 34 | 190 | 384 | 5.6% | 36.8% |
 | Equip | 601 | 7 | 117 | 477 | 1.2% | 20.6% |
 | Mill | 581 | 6 | 0 | 575 | 1.0% | 1.0% |
-| Scry | 425 | 9 | 151 | 265 | 2.1% | 37.6% |
-| Reach | 424 | 6 | 135 | 283 | 1.4% | 33.3% |
+| Scry | 425 | 9 | 152 | 264 | 2.1% | 37.9% |
+| Reach | 424 | 6 | 138 | 280 | 1.4% | 34.0% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 6 | 199 | 189 | 1.5% | 52.0% |
-| Menace | 382 | 6 | 57 | 319 | 1.6% | 16.5% |
-| First strike | 375 | 6 | 112 | 257 | 1.6% | 31.5% |
-| Lifelink | 362 | 5 | 84 | 273 | 1.4% | 24.6% |
-| Treasure | 350 | 23 | 49 | 278 | 6.6% | 20.6% |
+| Cycling | 394 | 6 | 205 | 183 | 1.5% | 53.6% |
+| Menace | 382 | 6 | 63 | 313 | 1.6% | 18.1% |
+| First strike | 375 | 6 | 116 | 253 | 1.6% | 32.5% |
+| Lifelink | 362 | 5 | 87 | 270 | 1.4% | 25.4% |
+| Treasure | 350 | 24 | 51 | 275 | 6.9% | 21.4% |
 | Deathtouch | 329 | 4 | 90 | 235 | 1.2% | 28.6% |
-| Defender | 308 | 3 | 109 | 196 | 1.0% | 36.4% |
+| Defender | 308 | 3 | 112 | 193 | 1.0% | 37.3% |
 | Regenerate | 271 | 3 | 151 | 117 | 1.1% | 56.8% |
 | Surveil | 252 | 13 | 78 | 161 | 5.2% | 36.1% |
 | Kicker | 226 | 2 | 0 | 224 | 0.9% | 0.9% |
-| Flashback | 215 | 7 | 73 | 135 | 3.3% | 37.2% |
-| Protection | 193 | 3 | 93 | 97 | 1.6% | 49.7% |
+| Flashback | 215 | 7 | 75 | 133 | 3.3% | 38.1% |
+| Protection | 193 | 3 | 94 | 96 | 1.6% | 50.3% |
 | Ward | 192 | 3 | 20 | 169 | 1.6% | 12.0% |
-| Landfall | 185 | 3 | 65 | 117 | 1.6% | 36.8% |
-| Crew | 181 | 4 | 51 | 126 | 2.2% | 30.4% |
+| Landfall | 185 | 3 | 70 | 112 | 1.6% | 39.5% |
+| Crew | 181 | 4 | 53 | 124 | 2.2% | 31.5% |
 | Morph | 153 | 0 | 0 | 153 | 0.0% | 0.0% |
-| Food | 150 | 5 | 32 | 113 | 3.3% | 24.7% |
+| Food | 150 | 5 | 33 | 112 | 3.3% | 25.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
 | Investigate | 134 | 2 | 32 | 100 | 1.5% | 25.4% |
 
@@ -100,18 +100,18 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 33318 | no parser template |
-| 122 | renderer lint mismatch |
+| 32718 | no parser template |
+| 143 | renderer lint mismatch |
 | 25 | printed stat * |
-| 10 | keyword partner with (M4: triggered abilities) |
-| 10 | multi-face layouts |
+| 13 | multi-face layouts |
+| 11 | keyword partner with (M4: triggered abilities) |
 | 9 | mana cost {S} with snow or non-tournament symbols |
 | 8 | predefined token the engine doesn't define yet |
 | 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
-| 5 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
+| 6 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
+| 5 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 4 | a reference to a trigger event outside a triggered ability |
 | 4 | granting keyword Exalted isn't implemented yet |
-| 4 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 4 | mana cost {1}{S} with snow or non-tournament symbols |
 | 3 | granting keyword Flanking isn't implemented yet |
 | 3 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: ["creature"], not_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: None, controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
@@ -138,7 +138,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Ruthless Technomancer | unsupported | 2 |  | 2091 | no parser template |
 | Rionya, Fire Dancer | unsupported | 2 |  | 2789 | no parser template |
 | Soulless Jailer | unsupported | 2 |  | 3314 | no parser template |
-| Dark Petition | unsupported | 2 |  | 3794 | no parser template |
 | Metalworker | unsupported | 2 |  | 3895 | no parser template |
 | Sandstone Needle | unsupported | 2 |  | 5769 | no parser template |
 | Saprazzan Skerry | unsupported | 2 |  | 6200 | no parser template |
@@ -156,7 +155,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Braids, Arisen Nightmare | unsupported | 1 |  | 298 | no parser template |
 | Eiganjo, Seat of the Empire | unsupported | 1 |  | 377 | no parser template |
 | Kutzil, Malamet Exemplar | unsupported | 1 |  | 396 | no parser template |
-| Demand Answers | unsupported | 1 |  | 417 | no parser template |
 | Plaza of Heroes | unsupported | 1 |  | 469 | no parser template |
 | Maskwood Nexus | unsupported | 1 |  | 492 | no parser template |
 | Mother of Runes | unsupported | 1 |  | 506 | no parser template |
@@ -170,3 +168,5 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Aftermath Analyst | unsupported | 1 |  | 630 | no parser template |
 | Imp's Mischief | unsupported | 1 |  | 648 | no parser template |
 | Bridgeworks Battle // Tanglespan Bridgeworks | unsupported | 1 |  | 670 | no parser template |
+| Castle Garenbrig | unsupported | 1 |  | 720 | no parser template |
+| Spelunking | unsupported | 1 |  | 748 | no parser template |
