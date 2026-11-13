@@ -54,6 +54,22 @@ impl Game {
         {
             return false;
         }
+        // CR 509.1h: unblocked only once blockers have been declared.
+        if f.unblocked
+            && (!matches!(
+                self.turn.step,
+                crate::Step::DeclareBlockers
+                    | crate::Step::FirstStrikeDamage
+                    | crate::Step::CombatDamage
+                    | crate::Step::EndCombat
+            ) || self
+                .combat
+                .as_ref()
+                .and_then(|c| c.attacker(id))
+                .is_none_or(|a| a.blocked))
+        {
+            return false;
+        }
         if !self.player_rel(f.owner, you, o.owner) {
             return false;
         }

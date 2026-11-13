@@ -136,6 +136,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Modular(_)
                 | kiln_cards::ir::Keyword::Retrace
                 | kiln_cards::ir::Keyword::Foretell(_)
+                | kiln_cards::ir::Keyword::Ninjutsu(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -591,7 +592,8 @@ fn effect(e: &Effect) -> Check {
         Effect::PreventAllCombatDamage
         | Effect::SuspendThis(_)
         | Effect::CastForMadness
-        | Effect::ForetellThis => Ok(()),
+        | Effect::ForetellThis
+        | Effect::Ninjutsu => Ok(()),
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
             if !matches!(to, Recipient::Target(_)) {

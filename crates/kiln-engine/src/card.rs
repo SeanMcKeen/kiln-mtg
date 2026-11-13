@@ -628,6 +628,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
                 Ability::Keyword(ir::Keyword::Foretell(_)) => Some(foretell()),
+                Ability::Keyword(ir::Keyword::Ninjutsu(cost)) => Some(ninjutsu(cost.clone())),
                 Ability::Keyword(ir::Keyword::Suspend { time, cost }) => {
                     // CR 116.2f: when its owner could begin to cast it.
                     let any_time = ch.type_line.has_type(CardType::Instant)
@@ -2191,6 +2192,31 @@ fn suspend(time: u32, cost: Vec<CostPart>, any_time: bool) -> Ability {
         } else {
             ir::Timing::SpecialActionSorcery
         },
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+    })
+}
+
+/// CR 702.49a: "[Cost], Reveal this card from your hand, Return an unblocked
+/// attacking creature you control to its owner's hand: Put this card onto
+/// the battlefield from your hand tapped and attacking."
+fn ninjutsu(mut cost: Vec<CostPart>) -> Ability {
+    cost.push(CostPart::ReturnToHand {
+        what: ir::ObjectFilter {
+            types: vec!["creature".into()],
+            unblocked: true,
+            ..ir::ObjectFilter::default()
+        },
+        count: 1,
+    });
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Ninjutsu,
+        timing: ir::Timing::Any,
         once_per_turn: false,
         power_up: false,
         condition: None,

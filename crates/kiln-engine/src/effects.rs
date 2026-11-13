@@ -901,6 +901,14 @@ impl Game {
                         AfterPick::Place(to) => {
                             let to = *to;
                             let who = p.who;
+                            // CR 702.49c: what a returned attacker attacked.
+                            if p.purpose == CardPurpose::ReturnToHand
+                                && let Some(a) = self.combat.as_ref().and_then(|c| c.attacker(id))
+                            {
+                                let entry = (t.ctx.source, a.defending, a.planeswalker);
+                                self.returned_attackers.retain(|x| x.0 != t.ctx.source);
+                                self.returned_attackers.push(entry);
+                            }
                             t.frames.push(Frame::Pick(p));
                             self.place_or_defer(&mut t, id, to, who);
                             self.tasks.push(Task::Effect(t));
@@ -1751,6 +1759,32 @@ impl Game {
                         self.cast_resolving(p, id, crate::decision::CastCost::Madness)
                 {
                     return Flow::Yield(Box::new(task));
+                }
+            }
+            // CR 702.49a, 702.49c: onto the battlefield tapped and attacking
+            // what the returned creature attacked.
+            Effect::Ninjutsu => {
+                let id = t.ctx.source;
+                let target = self
+                    .returned_attackers
+                    .iter()
+                    .position(|x| x.0 == id)
+                    .map(|i| self.returned_attackers.remove(i));
+                if let Some((_, defending, planeswalker)) = target
+                    && self
+                        .obj(id)
+                        .is_some_and(|o| matches!(o.zone, ZoneId::Hand(_)))
+                    && let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Battlefield, true)
+                    // A replacement may have put it elsewhere (Containment Priest).
+                    && self.on_battlefield_now(new)
+                {
+                    if let Some(o) = self.objects.get_mut(new) {
+                        o.tapped = true;
+                    }
+                    self.bump_state_statics();
+                    if self.combat.is_some() {
+                        self.enter_attacking(new, defending, planeswalker);
+                    }
                 }
             }
             // CR 702.143a: face down, so only its owner may look at it.
@@ -5689,6 +5723,14 @@ impl Game {
                 match &p.then {
                     AfterPick::Place(to) => {
                         let to = *to;
+                        // CR 702.49c: what a returned attacker attacked.
+                        if p.purpose == CardPurpose::ReturnToHand
+                            && let Some(a) = self.combat.as_ref().and_then(|c| c.attacker(id))
+                        {
+                            let entry = (t.ctx.source, a.defending, a.planeswalker);
+                            self.returned_attackers.retain(|x| x.0 != t.ctx.source);
+                            self.returned_attackers.push(entry);
+                        }
                         self.place_or_defer(t, id, to, p.who);
                     }
                     _ => p.picked.push(id),

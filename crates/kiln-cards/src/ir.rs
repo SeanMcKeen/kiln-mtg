@@ -217,6 +217,8 @@ pub enum Keyword {
     Retrace,
     /// Foretell [cost] (CR 702.143a).
     Foretell(Vec<CostPart>),
+    /// Ninjutsu [cost] (CR 702.49a).
+    Ninjutsu(Vec<CostPart>),
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
     /// permanent makes a 1/1 token copy of itself as it enters.
     Offspring(Vec<CostPart>),
@@ -1512,6 +1514,9 @@ pub enum Effect {
     /// Foretell's special action: exile this card from the hand face down
     /// (CR 702.143a).
     ForetellThis,
+    /// Ninjutsu's effect: put this card onto the battlefield tapped and
+    /// attacking what the returned creature attacked (CR 702.49a, 702.49c).
+    Ninjutsu,
     /// "Prevent the next N damage that would be dealt to [target] this turn"
     /// (a prevention shield, CR 615.7); `amount: None` prevents all of it.
     PreventDamage {
@@ -2139,6 +2144,10 @@ pub struct ObjectFilter {
     /// "attacking creatures" (CR 506.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attacking: bool,
+    /// "unblocked attacking creature" (CR 509.1h): attacking, after blockers
+    /// were declared, with none blocking it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unblocked: bool,
     /// "creature it's blocking" (Tinder Wall): blocked by the filter's
     /// source, or by it as it last existed this combat (CR 113.7a, 608.2h).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

@@ -334,6 +334,9 @@ pub struct Game {
     pub(crate) unearthed: Vec<ObjectId>,
     /// Spells cast from a hand that have rebound (CR 702.88a).
     pub(crate) rebounding: Vec<ObjectId>,
+    /// What an attacker returned to hand as a cost was attacking, by the
+    /// ability's source (ninjutsu, CR 702.49c).
+    pub(crate) returned_attackers: Vec<(ObjectId, PlayerId, Option<ObjectId>)>,
     /// Foretold cards in exile and the turn each was foretold: castable for
     /// their foretell cost on a later turn (CR 702.143a).
     pub(crate) foretold: Vec<(ObjectId, u32)>,
@@ -537,6 +540,7 @@ impl Game {
             unearthed: Vec::new(),
             rebounding: Vec::new(),
             foretold: Vec::new(),
+            returned_attackers: Vec::new(),
             skip_untap: Vec::new(),
             prevention: Vec::new(),
             prev_turns: Vec::new(),
@@ -1028,6 +1032,9 @@ impl Game {
         }
         if !self.foretold.is_empty() {
             self.foretold.hash(&mut h);
+        }
+        if !self.returned_attackers.is_empty() {
+            self.returned_attackers.hash(&mut h);
         }
         if !self.skip_untap.is_empty() {
             self.skip_untap.hash(&mut h);

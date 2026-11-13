@@ -466,6 +466,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Modular(n) => format!("modular {n}"),
         Keyword::Retrace => "retrace".into(),
         Keyword::Foretell(c) => format!("foretell {}", costs(c)),
+        Keyword::Ninjutsu(c) => format!("ninjutsu {}", costs(c)),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
@@ -1310,6 +1311,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::SuspendThis(n) => format!("<suspend {n}>"),
         Effect::CastForMadness => "<cast for madness>".into(),
         Effect::ForetellThis => "<foretell>".into(),
+        Effect::Ninjutsu => "<ninjutsu>".into(),
         Effect::PreventAllCombatDamage => {
             "prevent all combat damage that would be dealt this turn".into()
         }
