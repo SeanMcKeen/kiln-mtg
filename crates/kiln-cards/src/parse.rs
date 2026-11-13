@@ -210,6 +210,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut reduction: Option<Quantity> = None;
     let mut alt_costs: Vec<CostPart> = Vec::new();
     let mut overload: Option<(Vec<CostPart>, usize)> = None;
+    let mut bestow: Option<Vec<CostPart>> = None;
     let all: Vec<String> = text
         .lines()
         .map(|raw| normalize_line(raw, name))
@@ -219,6 +220,21 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "Bestow {3}{W}" (CR 702.103a): an alternative cost; cast this way
+        // it's an Aura spell with enchant creature.
+        if !is_spell
+            && let Some(rest) = line.strip_prefix("bestow ")
+            && let Some(cost) = cost_list(rest.trim_end_matches('.'))
+            && (!lint
+                || crate::render::matches(
+                    &format!("bestow {}", crate::render::render_costs(&cost)),
+                    &line,
+                ))
+        {
+            bestow = Some(cost);
+            out.lines.push((line, true));
+            continue;
+        }
         // "Overload {2}{U}" (CR 702.96a): the alternative effect is built once
         // the spell's text is known.
         if is_spell
@@ -351,7 +367,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         }
     }
     // A permanent card's cost reduction lives on a spell ability of its own.
-    if spell.is_none() && (reduction.is_some() || !alt_costs.is_empty()) {
+    if spell.is_none() && (reduction.is_some() || !alt_costs.is_empty() || bestow.is_some()) {
         spell = Some(SpellAbility {
             targets: Vec::new(),
             effect: Effect::Seq(Vec::new()),
@@ -376,6 +392,15 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     effect: None,
                     evoke: false,
                     bestow: false,
+                });
+            }
+            if let Some(cost) = bestow {
+                s.alternative_costs.push(crate::ir::AltCost {
+                    cost,
+                    condition: None,
+                    effect: None,
+                    evoke: false,
+                    bestow: true,
                 });
             }
             if let Some((cost, line)) = overload {
