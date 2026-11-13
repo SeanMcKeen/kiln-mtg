@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mizzium Mortars: normally, 4 damage to target creature you don't control"
+cr: ["120.3"]
+verifies: ["Mizzium Mortars"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Mizzium Mortars]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mizzium Mortars
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Memnite] }

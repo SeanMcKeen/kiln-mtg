@@ -864,6 +864,12 @@ impl CardDef {
     }
 
     /// The harmonize cost (CR 702.180a).
+    /// Whether it has retrace (CR 702.81a).
+    pub fn has_retrace(&self) -> bool {
+        self.abilities
+            .contains(&Ability::Keyword(ir::Keyword::Retrace))
+    }
+
     pub fn harmonize_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Harmonize(c)) => Some(c.as_slice()),

@@ -209,6 +209,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut cost_options: Vec<Vec<CostPart>> = Vec::new();
     let mut reduction: Option<Quantity> = None;
     let mut alt_costs: Vec<CostPart> = Vec::new();
+    let mut overload: Option<(Vec<CostPart>, usize)> = None;
     let all: Vec<String> = text
         .lines()
         .map(|raw| normalize_line(raw, name))
@@ -218,6 +219,16 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "Overload {2}{U}" (CR 702.96a): the alternative effect is built once
+        // the spell's text is known.
+        if is_spell
+            && let Some(rest) = line.strip_prefix("overload ")
+            && let Some(cost) = cost_list(rest.trim_end_matches('.'))
+        {
+            overload = Some((cost, out.lines.len()));
+            out.lines.push((line, true));
+            continue;
+        }
         // "You may sacrifice a Mountain rather than pay this spell's mana
         // cost" (an alternative cost, CR 118.9).
         if let Some(rest) = line.strip_prefix("you may ")
@@ -366,6 +377,22 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     evoke: false,
                     bestow: false,
                 });
+            }
+            if let Some((cost, line)) = overload {
+                match overload_effect(&s.effect, &s.targets) {
+                    Some(effect) => s.alternative_costs.push(crate::ir::AltCost {
+                        cost,
+                        condition: None,
+                        effect: Some(effect),
+                        evoke: false,
+                        bestow: false,
+                    }),
+                    None => {
+                        if let Some(l) = out.lines.get_mut(line) {
+                            l.1 = false;
+                        }
+                    }
+                }
             }
             out.abilities.push(Ability::Spell(s));
         }
@@ -2839,6 +2866,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.word("delve") {
         return Some(Keyword::Delve);
     }
+    if c.word("retrace") {
+        return Some(Keyword::Retrace);
+    }
     // "Suspend 4—{1}{B}" (CR 702.62a).
     let mut probe = *c;
     if probe.lit("suspend ")
@@ -3939,6 +3969,60 @@ fn unlisted_subtype(c: &mut Cur) -> Option<String> {
         .join("-");
     c.s = &c.s[len..];
     Some(name)
+}
+
+/// Overload's text (CR 702.96a): every "target [filter]" becomes "each
+/// [filter]". `None` if a target isn't an object filter or is used another way.
+fn overload_effect(e: &Effect, targets: &[TargetSpec]) -> Option<Effect> {
+    fn walk(v: &mut serde_json::Value, filters: &[serde_json::Value]) -> bool {
+        use serde_json::Value;
+        let target_of = |v: &Value| v.get("target").and_then(Value::as_u64).map(|i| i as usize);
+        match v {
+            Value::Object(m) => {
+                // ObjectSet::One(Target(i)) → ObjectSet::All(filter).
+                if m.len() == 1
+                    && let Some(one) = m.get("one")
+                    && let Some(i) = target_of(one)
+                {
+                    let Some(f) = filters.get(i) else {
+                        return false;
+                    };
+                    *v = serde_json::json!({ "all": f });
+                    return true;
+                }
+                // DealDamage's Recipient::Target(i) → Recipient::Each(filter).
+                if let Some(to) = m.get_mut("to")
+                    && let Some(i) = target_of(to)
+                    && to.as_object().is_some_and(|o| o.len() == 1)
+                {
+                    let Some(f) = filters.get(i) else {
+                        return false;
+                    };
+                    *to = serde_json::json!({ "each": f });
+                }
+                if m.contains_key("target") {
+                    return false;
+                }
+                m.values_mut().all(|x| walk(x, filters))
+            }
+            Value::Array(a) => a.iter_mut().all(|x| walk(x, filters)),
+            _ => true,
+        }
+    }
+    let filters: Vec<serde_json::Value> = targets
+        .iter()
+        .map(|t| match &t.what {
+            TargetKind::Object(f) if t.up_to.is_none() && f.zone.is_none() => {
+                serde_json::to_value(f).ok()
+            }
+            _ => None,
+        })
+        .collect::<Option<_>>()?;
+    let mut v = serde_json::to_value(e).ok()?;
+    if !walk(&mut v, &filters) {
+        return None;
+    }
+    serde_json::from_value(v).ok()
 }
 
 /// "exile a red card from your hand", "sacrifice a Mountain": an

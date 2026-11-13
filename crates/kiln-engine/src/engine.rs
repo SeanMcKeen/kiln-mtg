@@ -3350,10 +3350,9 @@ impl Game {
                 }
                 continue;
             }
-            let flashback = self
-                .obj_def(id)
-                .is_some_and(|d| d.flashback_cost().is_some() || d.harmonize_cost().is_some())
-                || self.granted_flashback.contains(&id);
+            let flashback = self.obj_def(id).is_some_and(|d| {
+                d.flashback_cost().is_some() || d.harmonize_cost().is_some() || d.has_retrace()
+            }) || self.granted_flashback.contains(&id);
             if (self.cast_permitted(id, p) || self.escape_cost(id, p).is_some() || flashback)
                 && self.can_cast(p, id, sorcery_timing)
             {

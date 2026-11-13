@@ -134,6 +134,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Suspend { .. }
                 | kiln_cards::ir::Keyword::Madness(_)
                 | kiln_cards::ir::Keyword::Modular(_)
+                | kiln_cards::ir::Keyword::Retrace
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist

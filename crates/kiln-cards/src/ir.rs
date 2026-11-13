@@ -212,6 +212,9 @@ pub enum Keyword {
     Madness(Vec<CostPart>),
     /// Modular N (CR 702.43a).
     Modular(u32),
+    /// Retrace (CR 702.81a): cast from your graveyard, discarding a land card
+    /// as an additional cost.
+    Retrace,
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
     /// permanent makes a 1/1 token copy of itself as it enters.
     Offspring(Vec<CostPart>),

@@ -464,6 +464,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Soulshift(n) => format!("soulshift {n}"),
         Keyword::Madness(c) => format!("madness {}", costs(c)),
         Keyword::Modular(n) => format!("modular {n}"),
+        Keyword::Retrace => "retrace".into(),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),

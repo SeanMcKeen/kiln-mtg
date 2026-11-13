@@ -359,6 +359,20 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
         CastCost::Madness => add(def.madness_cost()?, &mut symbols),
+        // CR 702.81a: the mana cost, and a land card discarded.
+        CastCost::Retrace => {
+            symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned());
+            add(
+                &[CostPart::Discard(kiln_cards::ir::DiscardSpec::Chosen {
+                    count: Quantity::Fixed(1),
+                    filter: kiln_cards::ir::ObjectFilter {
+                        types: vec!["land".into()],
+                        ..kiln_cards::ir::ObjectFilter::default()
+                    },
+                })],
+                &mut symbols,
+            );
+        }
         // A granted flashback's cost is the card's mana cost (Snapcaster Mage).
         CastCost::Flashback => match def.flashback_cost() {
             Some(c) => add(c, &mut symbols),
@@ -676,6 +690,10 @@ impl Game {
             && (def.flashback_cost().is_some() || self.granted_flashback.contains(&ctx.source))
         {
             candidates.push(CastCost::Flashback);
+        }
+        // CR 702.81a: retrace, from its owner's graveyard.
+        if from_graveyard && own_graveyard && def.has_retrace() {
+            candidates.push(CastCost::Retrace);
         }
         // CR 702.180a: harmonize, from its owner's graveyard, tapping up to
         // one untapped creature its caster controls.
