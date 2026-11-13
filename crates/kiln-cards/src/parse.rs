@@ -206,6 +206,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut out = ParsedFace::default();
     let mut spell: Option<SpellAbility> = None;
     let mut extra_costs: Vec<CostPart> = Vec::new();
+    let mut cost_options: Vec<Vec<CostPart>> = Vec::new();
     let mut reduction: Option<Quantity> = None;
     let mut alt_costs: Vec<CostPart> = Vec::new();
     let all: Vec<String> = text
@@ -252,6 +253,26 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 ))
         {
             extra_costs.extend(cost);
+            out.lines.push((line, true));
+            continue;
+        }
+        // "As an additional cost to cast this spell, discard a card or pay 3
+        // life" (one of the two, CR 601.2b).
+        if is_spell
+            && let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
+            && let Some((a, b)) = rest.trim_end_matches('.').split_once(" or ")
+            && let (Some(a), Some(b)) = (cost_list(a), cost_list(b))
+            && (!lint
+                || crate::render::matches(
+                    &format!(
+                        "as an additional cost to cast ~, {} or {}",
+                        crate::render::render_costs(&a),
+                        crate::render::render_costs(&b)
+                    ),
+                    &line,
+                ))
+        {
+            cost_options = vec![a, b];
             out.lines.push((line, true));
             continue;
         }
@@ -335,6 +356,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     match spell {
         Some(mut s) => {
             s.additional_costs = extra_costs;
+            s.additional_cost_options = cost_options;
             s.cost_reduction = reduction;
             if !alt_costs.is_empty() {
                 s.alternative_costs.push(crate::ir::AltCost {
@@ -1355,6 +1377,30 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
 /// into their library, then draws seven cards" (Timetwister).
 fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // Spell mastery and the like: "if there are two or more instant and/or
+    // sorcery cards in your graveyard, [effect]" (CR 608.2c).
+    if let Some(rest) = s.strip_prefix("if there are ") {
+        let mut c = Cur::new(rest);
+        let n = c.number()?;
+        if !c.lit(" or more ") {
+            return None;
+        }
+        let (mut f, true) = filter(&mut c)? else {
+            return None;
+        };
+        let then = c.s.strip_prefix(" in your graveyard, ")?;
+        f.zone = Some(ZoneName::Graveyard);
+        f.owner = PlayerRel::You;
+        let then = clause_with_and(then, ctx)?;
+        return Some(Effect::If {
+            condition: Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(n),
+            ),
+            then: Box::new(then),
+            otherwise: None,
+        });
+    }
     // "exile target creature you control, then return it to the battlefield
     // under its owner's control" (Ephemerate; CR 400.7).
     if let Some(rest) = s.strip_prefix("exile ") {
@@ -1588,6 +1634,30 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     ctx.targets.truncate(mark);
+    // "put a creature card from your hand onto the battlefield" (Elvish Piper).
+    let mut probe = *c;
+    if probe.lit("put ")
+        && (probe.lit("a ") || probe.lit("an "))
+        && let Some((f, false)) = filter(&mut probe)
+        && probe.lit(" from your hand onto the battlefield")
+    {
+        let to = if probe.lit(" tapped") {
+            Destination::BattlefieldTapped
+        } else {
+            Destination::Battlefield
+        };
+        *c = probe;
+        return Some(Effect::Move {
+            what: ObjectSet::ChosenFrom {
+                who: PlayerRef::You,
+                zone: ZoneName::Hand,
+                filter: f,
+                count: Quantity::Fixed(1),
+            },
+            to,
+            under_owners: false,
+        });
+    }
     // "put target card from your graveyard on the bottom of your library".
     let mark = ctx.targets.len();
     let mut probe = *c;
@@ -2037,10 +2107,28 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         // "a 1/1 white Soldier creature token [with flying]" (CR 111.4).
         let mut probe = *c;
         if let Some(token) = creature_token(&mut probe, n != 1) {
+            // "… for each +1/+1 counter on ~" (Hangarback Walker), "… for
+            // each creature you control".
+            let mut count = Quantity::Fixed(n);
+            if n == 1 {
+                let mut each = probe;
+                if each.lit(" for each +1/+1 counter on ~") {
+                    count = Quantity::Expr(QuantityExpr::CountersOn {
+                        what: ObjectRef::This,
+                        counter: CounterKind::PlusOne,
+                    });
+                    probe = each;
+                } else if each.lit(" for each ")
+                    && let Some((f, false)) = filter(&mut each)
+                {
+                    count = Quantity::Expr(QuantityExpr::Count(f));
+                    probe = each;
+                }
+            }
             *c = probe;
             return Some(Effect::CreateToken {
                 token,
-                count: Quantity::Fixed(n),
+                count,
                 controller: PlayerRef::You,
                 attacking: false,
                 tapped: false,
@@ -2307,6 +2395,8 @@ fn search(c: &mut Cur) -> Option<Effect> {
             Box::new(Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::This))),
             -1,
         )));
+    } else if c.lit(" with mana value x or less") {
+        max_mana_value = Some(Quantity::Expr(QuantityExpr::X));
     } else if c.lit(" with mana value ") {
         let n = c.number()?;
         if !c.lit(" or less") {

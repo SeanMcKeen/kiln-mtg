@@ -388,13 +388,23 @@ impl Game {
                                 kiln_cards::ir::CostPart::PayLife(
                                     kiln_cards::ir::Quantity::Fixed(n),
                                 ) => format!("{n} life"),
-                                other => format!("{other:?}"),
+                                // "Discard a card", "Sacrifice an artifact".
+                                other => {
+                                    kiln_cards::render::render_costs(std::slice::from_ref(other))
+                                }
                             })
                             .collect::<Vec<_>>()
                             .join(" and ")
                     })
                     .unwrap_or_default();
-                format!("Pay {parts}")
+                if parts.starts_with('{') || parts.ends_with(" life") {
+                    format!("Pay {parts}")
+                } else {
+                    let mut c = parts.chars();
+                    c.next()
+                        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+                        .unwrap_or_default()
+                }
             }
             DecisionKind::ChooseFace { faces, .. } => {
                 let face = self.def(faces[i]);

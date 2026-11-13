@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Citanul Flute: {X}, {T}: search for a creature card with mana value X or less"
+cr: ["107.3a", "701.23a"]
+verifies: ["Citanul Flute"]
+players:
+  - battlefield: [Citanul Flute, Island, Island]
+    library: [Seedborn Muse, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Citanul Flute ability 1
+  - choose: Choose 2
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Grizzly Bears, Find Memnite], options_exclude: [Find Seedborn Muse] } }
+  - choose: Find Grizzly Bears
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

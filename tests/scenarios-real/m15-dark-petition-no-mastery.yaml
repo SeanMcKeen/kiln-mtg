@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dark Petition: with fewer than two instants and sorceries in the graveyard, no mana"
+cr: ["608.2c"]
+verifies: ["Dark Petition"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Dark Petition]
+    graveyard: [Opt, Island]
+    library: [Sol Ring, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dark Petition
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring] }
+  pool: { P1: "" }

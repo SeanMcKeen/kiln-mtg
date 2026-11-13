@@ -1012,6 +1012,40 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
             )
         }
+        Effect::Move {
+            what:
+                ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Hand,
+                    filter,
+                    count: Quantity::Fixed(1),
+                },
+            to: to @ (Destination::Battlefield | Destination::BattlefieldTapped),
+            under_owners: false,
+        } => format!(
+            "put a {} from your hand onto the battlefield{}",
+            card_phrase(filter),
+            if matches!(to, Destination::BattlefieldTapped) { " tapped" } else { "" }
+        ),
+        Effect::If {
+            condition:
+                Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n)),
+            then,
+            otherwise: None,
+        } if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You => {
+            let mut g = f.clone();
+            g.zone = None;
+            g.owner = PlayerRel::Any;
+            let what = if g.types.is_empty() && g.any_of.is_empty() {
+                "cards".to_owned()
+            } else {
+                card_phrase_n(&g, true)
+            };
+            format!(
+                "if there are {n} or more {what} in your graveyard, {}",
+                effect(then, t)
+            )
+        }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {
@@ -1356,6 +1390,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             match max_mana_value {
                 None => {}
                 Some(Quantity::Fixed(n)) => what.push_str(&format!(" with mana value {n} or less")),
+                Some(Quantity::Expr(QuantityExpr::X)) => what.push_str(" with mana value x or less"),
                 Some(Quantity::Expr(QuantityExpr::Plus(q, -1)))
                     if matches!(**q, Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::This))) =>
                 {
@@ -1405,6 +1440,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             tapped: false,
             ..
         } if abilities.is_empty() => {
+            // "… for each +1/+1 counter on ~", "… for each creature you control".
+            let (count, for_each) = match count {
+                Quantity::Expr(QuantityExpr::CountersOn {
+                    what: ObjectRef::This,
+                    counter: crate::ir::CounterKind::PlusOne,
+                }) => (&Quantity::Fixed(1), " for each +1/+1 counter on ~".to_owned()),
+                Quantity::Expr(QuantityExpr::Count(f)) => {
+                    (&Quantity::Fixed(1), format!(" for each {}", filter_phrase(f, false)))
+                }
+                other => (other, String::new()),
+            };
             let color = if colors.is_empty() {
                 "colorless".to_owned()
             } else {
@@ -1432,7 +1478,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     keywords.iter().map(keyword).collect::<Vec<_>>().join(" and ")
                 ));
             }
-            words.join(" ")
+            words.join(" ") + &for_each
         }
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),

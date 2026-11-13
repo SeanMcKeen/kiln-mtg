@@ -2833,8 +2833,9 @@ impl CardPool {
             .is_ok_and(|j| j.contains("\"triggering_first_tapped_this_turn\""));
         self.tracks_combat_damage_by |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"player_dealt_combat_damage_by_this\""));
-        self.tracks_left_counters |=
-            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"had_no_counters\""));
+        // "for each +1/+1 counter on it" after it died reads its last counters.
+        self.tracks_left_counters |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"had_no_counters\"") || j.contains("\"counters_on\""));
         self.tracks_power_up |= def
             .abilities
             .iter()

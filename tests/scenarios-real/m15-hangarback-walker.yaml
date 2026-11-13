@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hangarback Walker: dying, a 1/1 flying Thopter for each +1/+1 counter it had"
+cr: ["603.10a", "111.1"]
+verifies: ["Hangarback Walker"]
+players:
+  - battlefield: [{ card: Hangarback Walker, counters: { +1/+1: 2 } }, Mountain, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Hangarback Walker (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Thopter Token, Thopter Token], P1.graveyard: [Hangarback Walker, Lightning Bolt] }

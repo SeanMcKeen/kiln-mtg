@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bitter Triumph: additional cost: discard a card or pay 3 life; destroy target creature or planeswalker"
+cr: ["601.2b", "701.8a"]
+verifies: ["Bitter Triumph"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Bitter Triumph, Opt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bitter Triumph
+  - choose: Pay 3 life
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.hand: [Opt] }
