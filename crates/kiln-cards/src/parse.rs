@@ -1320,6 +1320,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             controller: None,
         });
     }
+    if let Some(e) = impulse(text) {
+        return Some(e);
+    }
     // A manland's "… until end of turn. It's still a land" is one clause.
     if text.ends_with(". it's still a land") {
         return clause_full(&mut Cur::new(text), ctx);
@@ -1372,6 +1375,66 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     })
 }
 
+/// "Exile the top two cards of your library. Until the end of your next
+/// turn, you may play those cards" (impulse draw; CR 601.2, 305.1).
+fn impulse(text: &str) -> Option<Effect> {
+    let (head, tail) = text.split_once(". ")?;
+    let mut c = Cur::new(head);
+    if !c.lit("exile the top ") {
+        return None;
+    }
+    let n = if c.lit("card of your library") {
+        1
+    } else {
+        let n = c.number()?;
+        if !c.lit(" cards of your library") {
+            return None;
+        }
+        n
+    };
+    if !c.done() || n < 1 {
+        return None;
+    }
+    let object = if n == 1 {
+        ["that card", "it"]
+    } else {
+        ["those cards", "them"]
+    };
+    let (rest, until_next_turn) =
+        match tail.strip_prefix("until the end of your next turn, you may play ") {
+            Some(rest) => (rest, true),
+            None => (
+                tail.strip_prefix("you may play ")
+                    .and_then(|r| r.strip_suffix(" this turn"))
+                    .or_else(|| tail.strip_prefix("until end of turn, you may play "))?,
+                false,
+            ),
+        };
+    if !object.contains(&rest) {
+        return None;
+    }
+    Some(Effect::Seq(vec![
+        Effect::Exile {
+            what: ObjectSet::TopOfLibrary {
+                owner: PlayerRef::You,
+                count: Quantity::Fixed(n),
+            },
+            face_down: false,
+            remember: Some("impulse".into()),
+        },
+        Effect::MayPlay {
+            what: ObjectSet::One(ObjectRef::Remembered("impulse".into())),
+            lands: true,
+            any_mana: false,
+            while_exiled: false,
+            until_next_turn,
+            free: false,
+            only: None,
+            owner_draws: false,
+        },
+    ]))
+}
+
 /// Sentences read whole: "its controller may search their library for a
 /// basic land card, put it onto the battlefield, then shuffle" (Path to
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
@@ -1422,9 +1485,12 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
             }
         }
     }
-    if let Some(rest) = s.strip_prefix(
-        "its controller may search their library for a basic land card, put it onto the battlefield",
-    ) {
+    if let Some(rest) = s
+        .strip_prefix("its controller may search their library for a basic land card, put it onto the battlefield")
+        .or_else(|| {
+            s.strip_prefix("that player may search their library for a basic land card, put it onto the battlefield")
+        })
+    {
         let to = match rest {
             ", then shuffle" => Destination::Battlefield,
             " tapped, then shuffle" => Destination::BattlefieldTapped,
@@ -2099,7 +2165,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("search your library for ") {
         return search(c);
     }
-    if c.lit("create ") {
+    if c.lit("create ") || c.lit("you create ") {
         let n = c.number()?;
         if !c.lit(" ") {
             return None;
@@ -2155,6 +2221,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.word("proliferate") {
         return Some(Effect::Proliferate);
     }
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("look at the top card of ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit("'s library")
+        && matches!(
+            ctx.targets.get(usize::from(t)).map(|s| &s.what),
+            Some(TargetKind::Player(_))
+        )
+    {
+        *c = probe;
+        return Some(Effect::LookAtTop {
+            who: PlayerRef::Target(t),
+            count: Quantity::Fixed(1),
+            take: None,
+            rest: RestOrder::TopAnyOrder,
+        });
+    }
+    ctx.targets.truncate(mark);
     if c.lit("prevent all combat damage that would be dealt this turn") {
         return Some(Effect::PreventAllCombatDamage);
     }
@@ -2404,6 +2489,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         }
         max_mana_value = Some(Quantity::Fixed(n));
     }
+    let different_names = n > 1 && c.lit(" with different names");
     let reveal = c.lit(", reveal it") || (n > 1 && c.lit(", reveal them"));
     let to = if c.lit(", put it into your hand")
         || c.lit(", put that card into your hand")
@@ -2437,7 +2523,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         rest_to: None,
         remember: None,
         up_to,
-        different_names: false,
+        different_names,
         split: None,
         library: None,
         hold: false,

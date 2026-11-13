@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shared Summons: up to two creature cards with different names"
+cr: ["701.23a", "201.2"]
+verifies: ["Shared Summons"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest]
+    hand: [Shared Summons]
+    library: [Grizzly Bears, Grizzly Bears, Memnite, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shared Summons
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: Find Grizzly Bears
+  - check: { decision: { player: P1, options_include: [Find Memnite], options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Memnite
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite] }

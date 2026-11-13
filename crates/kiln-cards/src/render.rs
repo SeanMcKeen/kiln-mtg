@@ -27,6 +27,23 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        (
+            "that player may search their library",
+            "its controller may search their library",
+        ),
+        (
+            "until end of turn, you may play those cards",
+            "you may play them this turn",
+        ),
+        (
+            "until end of turn, you may play them",
+            "you may play them this turn",
+        ),
+        (
+            "until end of turn, you may play it",
+            "you may play it this turn",
+        ),
+        ("those cards", "them"),
         ("you don't control", "an opponent controls"),
         // "it explores, then it explores again" (Jadelight Ranger).
         ("explores again", "explores"),
@@ -884,6 +901,35 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 1,
             )
         }
+        // Impulse draw: "exile the top two cards of your library. until the
+        // end of your next turn, you may play those cards".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(_) }, face_down: false, remember: Some(a) },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), lands: true, any_mana: false, while_exiled: false, free: false, only: None, owner_draws: false, .. },
+            ] if a == b) =>
+        {
+            let (n, next) = match v.as_slice() {
+                [
+                    Effect::Exile {
+                        what: ObjectSet::TopOfLibrary { count: Quantity::Fixed(n), .. },
+                        ..
+                    },
+                    Effect::MayPlay { until_next_turn, .. },
+                ] => (*n, *until_next_turn),
+                _ => (1, false),
+            };
+            let (cards, them) = if n == 1 {
+                ("card".to_owned(), "it")
+            } else {
+                (format!("{n} cards"), "them")
+            };
+            if next {
+                format!("exile the top {cards} of your library. until the end of your next turn, you may play {them}")
+            } else {
+                format!("exile the top {cards} of your library. you may play {them} this turn")
+            }
+        }
         // A target already named is "it" afterwards ("… untap it").
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
@@ -1046,6 +1092,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 effect(then, t)
             )
         }
+        Effect::LookAtTop {
+            who: PlayerRef::Target(i),
+            count: Quantity::Fixed(1),
+            take: None,
+            rest: crate::ir::RestOrder::TopAnyOrder,
+        } => format!("look at the top card of {}'s library", target_phrase(t, *i)),
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {
@@ -1376,6 +1428,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             max_mana_value,
             count,
             up_to,
+            different_names,
             ..
         } => {
             let mut what = card_phrase(filter);
@@ -1386,6 +1439,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
             if *up_to {
                 what = format!("up to {what}");
+            }
+            if *different_names {
+                what.push_str(" with different names");
             }
             match max_mana_value {
                 None => {}
