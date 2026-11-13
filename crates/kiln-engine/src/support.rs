@@ -84,8 +84,11 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Kicker(c) | kiln_cards::ir::Keyword::Buyback(c),
             ) => cast_cost(c)?,
-            // CR 702.30a: an "unless you pay" cost at upkeep.
-            Ability::Keyword(kiln_cards::ir::Keyword::Echo(c)) => cast_cost(c)?,
+            // CR 702.30a: an "unless you pay" cost at upkeep; CR 702.175a: an
+            // optional additional cost.
+            Ability::Keyword(
+                kiln_cards::ir::Keyword::Echo(c) | kiln_cards::ir::Keyword::Offspring(c),
+            ) => cast_cost(c)?,
             // CR 702.166a, 702.174a: optional choices as it's cast (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Bargain | kiln_cards::ir::Keyword::Gift) => {}
             // CR 702.11d: checked while choosing targets.
@@ -130,6 +133,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Soulshift(_)
                 | kiln_cards::ir::Keyword::Suspend { .. }
                 | kiln_cards::ir::Keyword::Madness(_)
+                | kiln_cards::ir::Keyword::Modular(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist

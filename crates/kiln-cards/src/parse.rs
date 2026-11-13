@@ -2445,8 +2445,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 11] = [
+    const COSTED: [(&str, CostKw); 12] = [
         ("kicker ", Keyword::Kicker),
+        ("offspring ", Keyword::Offspring),
         ("madness ", Keyword::Madness),
         ("echo ", Keyword::Echo),
         ("unearth ", Keyword::Unearth),
@@ -2501,6 +2502,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     for (w, k) in [
         ("afterlife ", Keyword::Afterlife as fn(u32) -> Keyword),
         ("fabricate ", Keyword::Fabricate),
+        ("modular ", Keyword::Modular),
     ] {
         let mut probe = *c;
         if probe.lit(w)

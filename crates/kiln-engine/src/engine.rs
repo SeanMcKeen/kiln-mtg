@@ -3627,6 +3627,8 @@ impl Game {
                         _ => None,
                     });
                     let (controller, x) = (item.controller, item.x);
+                    // CR 702.33d: "if it was kicked" for the permanent too.
+                    let kicked = self.kicked.contains(&item.object);
                     let evoked = match item.cost {
                         crate::decision::CastCost::Alternative(i) => def
                             .spell()
@@ -3638,6 +3640,9 @@ impl Game {
                         self.move_object_with(item.object, ZoneId::Battlefield, true, |g, new| {
                             if let Some(o) = g.objects.get_mut(new) {
                                 o.controller = controller;
+                            }
+                            if kicked && !g.kicked.contains(&new) {
+                                g.kicked.push(new);
                             }
                             // "If you cast it" (a copy of a spell wasn't cast, CR 707.10).
                             if g.pool.tracks_cast() && !g.copies.contains(&item.object) {

@@ -3633,9 +3633,21 @@ impl Game {
                     .find(|(k, _)| k == name)
                     .map_or(0, |(_, v)| i64::try_from(v.len()).unwrap_or(0)),
                 QuantityExpr::Plus(q, n) => self.quantity(ctx, q) + n,
-                QuantityExpr::CountersOn { what, counter } => self
-                    .object_ref(ctx, what)
-                    .map_or(0, |id| i64::from(self.counters_on(id, *counter))),
+                // A permanent that left: the counters it had (CR 603.10a).
+                QuantityExpr::CountersOn { what, counter } => {
+                    self.object_ref(ctx, what).map_or(0, |id| {
+                        let now = self.counters_on(id, *counter);
+                        let had = if now == 0 {
+                            self.left_counters
+                                .iter()
+                                .find(|(o, k, _)| *o == id && k == counter)
+                                .map_or(0, |x| x.2)
+                        } else {
+                            now
+                        };
+                        i64::from(had)
+                    })
+                }
                 // Rejected by `support::check` until combat history is tracked (M4).
                 QuantityExpr::TriggeringAmount => i64::from(ctx.triggering_amount.unwrap_or(0)),
                 QuantityExpr::SpellsCastThisTurn { by, color, types } => i64::try_from(

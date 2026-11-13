@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Arcbound Ravager: sacrifice an artifact for a counter; modular moves its counters to an artifact creature as it dies"
+cr: ["702.43a", "603.10a"]
+verifies: ["Arcbound Ravager"]
+players:
+  - battlefield: [{ card: Arcbound Ravager, counters: { +1/+1: 1 } }, Sol Ring, Memnite, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Arcbound Ravager ability 1
+  - choose: "Sacrifice Sol Ring (P1)"
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: "Target Arcbound Ravager (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Memnite: { +1/+1: 2 } }
+  zones: { P1.graveyard: [Arcbound Ravager, Sol Ring, Lightning Bolt] }

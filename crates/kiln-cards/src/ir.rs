@@ -210,6 +210,11 @@ pub enum Keyword {
     },
     /// Madness [cost] (CR 702.35a).
     Madness(Vec<CostPart>),
+    /// Modular N (CR 702.43a).
+    Modular(u32),
+    /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
+    /// permanent makes a 1/1 token copy of itself as it enters.
+    Offspring(Vec<CostPart>),
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.

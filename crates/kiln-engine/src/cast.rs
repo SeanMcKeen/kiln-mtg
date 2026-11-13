@@ -191,7 +191,10 @@ fn spree_costs(def: &CardDef) -> Option<&[Vec<CostPart>]> {
 /// A spell's kicker cost (CR 702.33a), if it has one.
 fn kicker_cost(def: &CardDef) -> Option<&[CostPart]> {
     def.abilities.iter().find_map(|a| match a {
-        Ability::Keyword(kiln_cards::ir::Keyword::Kicker(c)) => Some(c.as_slice()),
+        // CR 702.175a: offspring is offered and paid the same way.
+        Ability::Keyword(
+            kiln_cards::ir::Keyword::Kicker(c) | kiln_cards::ir::Keyword::Offspring(c),
+        ) => Some(c.as_slice()),
         _ => None,
     })
 }

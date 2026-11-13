@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Ravager: modular 1: it enters with a +1/+1 counter"
+cr: ["702.43a", "614.1c"]
+verifies: ["Arcbound Ravager"]
+players:
+  - battlefield: [Sol Ring]
+    hand: [Arcbound Ravager]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Ravager
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  pt: { Arcbound Ravager: [1, 1] }

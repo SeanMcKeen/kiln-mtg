@@ -605,6 +605,17 @@ impl CardDef {
         for _ in 0..exalted {
             abilities.push(exalted_trigger());
         }
+        // CR 702.43a: modular's replacement and its dies trigger.
+        let modulars: Vec<u32> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Modular(n)) => Some(*n),
+                _ => None,
+            })
+            .collect();
+        for n in modulars {
+            abilities.extend(modular(n));
+        }
         // CR 702.84a, 702.135a, 702.123a, 702.92a.
         let expansions: Vec<Ability> = abilities
             .iter()
@@ -615,6 +626,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
+                Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
                 Ability::Keyword(ir::Keyword::Suspend { time, cost }) => {
                     // CR 116.2f: when its owner could begin to cast it.
                     let any_time = ch.type_line.has_type(CardType::Instant)
@@ -2158,6 +2170,73 @@ fn suspend(time: u32, cost: Vec<CostPart>, any_time: bool) -> Ability {
     })
 }
 
+/// CR 702.43a: "This permanent enters with N +1/+1 counters on it" and "When
+/// this permanent is put into a graveyard from the battlefield, you may put a
+/// +1/+1 counter on target artifact creature for each +1/+1 counter on this
+/// permanent" (its last known counters, CR 603.10a).
+fn modular(n: u32) -> [Ability; 2] {
+    [
+        Ability::Replacement(ir::ReplacementAbility {
+            event: ir::ReplaceEvent::WouldEnter(this_filter()),
+            instead: ir::Effect::EntersWithCounters {
+                counter: ir::CounterKind::PlusOne,
+                amount: Quantity::Fixed(i64::from(n)),
+            },
+            condition: None,
+        }),
+        Ability::Triggered(ir::TriggeredAbility {
+            trigger: ir::Trigger::Dies(this_filter()),
+            condition: None,
+            resolves_anyway: false,
+            once_each_turn: false,
+            targets: vec![ir::TargetSpec {
+                what: ir::TargetKind::Object(ir::ObjectFilter {
+                    // An artifact creature: both types.
+                    types: vec!["creature".into()],
+                    any_of: vec![ir::ObjectFilter {
+                        types: vec!["artifact".into()],
+                        ..ir::ObjectFilter::default()
+                    }],
+                    ..ir::ObjectFilter::default()
+                }),
+                up_to: None,
+                when: None,
+                different_from: None,
+                count_x: false,
+                at_least: None,
+            }],
+            effect: ir::Effect::May(Box::new(ir::Effect::PutCounters {
+                what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+                counter: ir::CounterKind::PlusOne,
+                amount: Quantity::Expr(ir::QuantityExpr::CountersOn {
+                    what: ir::ObjectRef::This,
+                    counter: ir::CounterKind::PlusOne,
+                }),
+            })),
+        }),
+    ]
+}
+
+/// CR 702.175a: "When this permanent enters, if its offspring cost was paid,
+/// create a token that's a copy of it, except it's 1/1."
+fn offspring() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(this_filter()),
+        condition: Some(ir::Condition::Kicked),
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::CreateTokenCopy {
+            of: ir::ObjectSet::One(ir::ObjectRef::This),
+            except: ir::CopyExcept {
+                base_pt: Some([1, 1]),
+                ..ir::CopyExcept::default()
+            },
+            remember: None,
+        },
+    })
+}
+
 /// CR 702.46a: "When this permanent is put into a graveyard from the
 /// battlefield, you may return target Spirit card with mana value N or less
 /// from your graveyard to your hand."
@@ -2739,7 +2818,9 @@ impl CardPool {
         self.tracks_left_counters |= def.abilities.iter().any(|a| {
             matches!(
                 a,
-                Ability::Keyword(ir::Keyword::Undying | ir::Keyword::Persist)
+                Ability::Keyword(
+                    ir::Keyword::Undying | ir::Keyword::Persist | ir::Keyword::Modular(_)
+                )
             )
         });
         self.tracks_became |=
