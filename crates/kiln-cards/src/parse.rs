@@ -3312,6 +3312,12 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    if l == "you may have ~ assign its combat damage as though it weren't blocked" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::AssignAsThoughUnblocked),
+            condition: None,
+        }));
+    }
     if l == "~ can't be countered" {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(crate::ir::RuleMod::CantBeCountered),
@@ -3584,6 +3590,15 @@ fn static_line(line: &str) -> Option<Ability> {
             instead: Effect::EntersTapped,
             condition: None,
         }));
+    }
+    // "If this creature was kicked, it enters with two +1/+1 counters on it"
+    // (CR 702.33d, 614.1c).
+    if let Some(rest) = l.strip_prefix("if ~ was kicked, it enters with ")
+        && let Some(Ability::Replacement(mut r)) = static_line(&format!("~ enters with {rest}"))
+        && r.condition.is_none()
+    {
+        r.condition = Some(Condition::Kicked);
+        return Some(Ability::Replacement(r));
     }
     // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6).
     if let Some(rest) = l.strip_prefix("~ enters with ") {

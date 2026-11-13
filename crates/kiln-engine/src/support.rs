@@ -782,8 +782,9 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
         (R::WouldEnter(f), Effect::EntersTapped) if f.this => {
             r.condition.as_ref().map_or(Ok(()), condition)
         }
+        // "if it was kicked" is checked as the spell resolves (CR 702.33d).
         (R::WouldEnter(f), Effect::EntersWithCounters { amount, .. })
-            if f.this && r.condition.is_none() =>
+            if f.this && matches!(r.condition, None | Some(kiln_cards::ir::Condition::Kicked)) =>
         {
             quantity(amount)
         }

@@ -366,7 +366,12 @@ fn ability(a: &Ability) -> String {
                 if f.this =>
             {
                 format!(
-                    "~ enters with {} {} {} on it",
+                    "{}~ enters with {} {} {} on it",
+                    if r.condition == Some(Condition::Kicked) {
+                        "if ~ was kicked, "
+                    } else {
+                        ""
+                    },
                     qty(amount),
                     counter_word(counter),
                     plural_word("counter", amount)
@@ -1973,6 +1978,9 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(f, false)
         ),
         StaticEffect::Rule(RuleMod::CantBeCountered) => "~ can't be countered".into(),
+        StaticEffect::Rule(RuleMod::AssignAsThoughUnblocked) => {
+            "you may have ~ assign its combat damage as though it weren't blocked".into()
+        }
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
             format!("~ can't be blocked by creatures with power {n} or less")
         }

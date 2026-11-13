@@ -1286,7 +1286,10 @@ impl Game {
                             (
                                 ir::ReplaceEvent::WouldEnter(f),
                                 ir::Effect::EntersWithCounters { counter, amount },
-                            ) if f.this => Some((def, i, *counter, amount.clone())),
+                                // Not cast, so never kicked (CR 702.33d).
+                            ) if f.this && r.condition.is_none() => {
+                                Some((def, i, *counter, amount.clone()))
+                            }
                             _ => None,
                         },
                         _ => None,
@@ -3632,12 +3635,22 @@ impl Game {
                     }
                     // CR 608.3a: a permanent spell becomes a permanent under its controller's control.
                     // CR 614.1c: "enters with N counters" (X is the spell's X).
+                    // "if it was kicked" (CR 702.33d): only for a kicked spell.
+                    let kicked_spell = self.kicked.contains(&item.object);
                     let with_counters = def.abilities.iter().find_map(|a| match a {
                         ir::Ability::Replacement(r) => match (&r.event, &r.instead) {
                             (
                                 ir::ReplaceEvent::WouldEnter(f),
                                 ir::Effect::EntersWithCounters { counter, amount },
-                            ) if f.this => Some((*counter, amount.clone())),
+                            ) if f.this
+                                && match &r.condition {
+                                    None => true,
+                                    Some(ir::Condition::Kicked) => kicked_spell,
+                                    Some(_) => false,
+                                } =>
+                            {
+                                Some((*counter, amount.clone()))
+                            }
                             _ => None,
                         },
                         _ => None,

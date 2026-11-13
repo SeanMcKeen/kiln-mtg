@@ -399,6 +399,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::LookAtTop
                     | kiln_cards::ir::RuleMod::SplitSecondIfArtifactMana
                     | kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked
+                    | kiln_cards::ir::RuleMod::AssignAsThoughUnblocked
                     | kiln_cards::ir::RuleMod::NoncombatDamageToOpponentsPlus(_)
                     | kiln_cards::ir::RuleMod::NoLegendRule
                     | kiln_cards::ir::RuleMod::AbilitiesAsThoughHaste

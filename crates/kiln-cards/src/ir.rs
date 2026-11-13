@@ -792,6 +792,9 @@ pub enum RuleMod {
     /// assign its combat damage as though it weren't blocked" (Zilortha;
     /// CR 510.1c).
     NonHumansAssignAsThoughUnblocked,
+    /// "You may have this creature assign its combat damage as though it
+    /// weren't blocked" (Deathcoil Wurm; CR 510.1c).
+    AssignAsThoughUnblocked,
     /// "The 'legend rule' doesn't apply" (Mirror Gallery; CR 704.5j).
     NoLegendRule,
     /// "You may activate abilities of creatures you control as though those

@@ -742,20 +742,22 @@ impl Game {
     /// Zilortha: whether `a` may assign its combat damage as though it
     /// weren't blocked (a non-Human creature its controller controls).
     fn may_assign_as_unblocked(&self, a: ObjectId) -> bool {
-        if !self.pool.has_rule_statics() || self.has_subtype(a, "Human") {
+        if !self.pool.has_rule_statics() {
             return false;
         }
         let Some(controller) = self.obj(a).map(|o| o.controller) else {
             return false;
         };
-        self.active_rule_statics().iter().any(|(_, c, e)| {
-            *c == controller
-                && matches!(
-                    e,
-                    kiln_cards::ir::StaticEffect::Rule(
-                        kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked
-                    )
-                )
+        let human = self.has_subtype(a, "Human");
+        self.active_rule_statics().iter().any(|(s, c, e)| match e {
+            kiln_cards::ir::StaticEffect::Rule(
+                kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked,
+            ) => *c == controller && !human,
+            // Deathcoil Wurm: this creature itself.
+            kiln_cards::ir::StaticEffect::Rule(
+                kiln_cards::ir::RuleMod::AssignAsThoughUnblocked,
+            ) => *s == a,
+            _ => false,
         })
     }
 

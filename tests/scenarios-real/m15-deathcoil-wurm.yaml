@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Deathcoil Wurm: blocked, it may assign its combat damage as though it weren't blocked"
+cr: ["510.1c"]
+verifies: ["Deathcoil Wurm"]
+players:
+  - battlefield: [Deathcoil Wurm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Deathcoil Wurm attacks P2
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Deathcoil Wurm (P1)" }
+  - pass_all
+  - choose: Assign as though unblocked
+expect:
+  life: { P2: 13 }
+  zones: { P2.battlefield: [Grizzly Bears] }
