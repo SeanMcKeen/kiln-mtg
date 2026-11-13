@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Savor the Moment: an extra turn after this one, with its untap step skipped"
+cr: ["500.7", "614.10b"]
+verifies: ["Savor the Moment"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Savor the Moment]
+    library: [Opt, Opt, Opt, Opt]
+  - library: [Opt, Opt, Opt, Opt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Savor the Moment
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      step: upkeep
+      decision: { player: P1 }
+      tapped: { Island: true }
+expect:
+  tapped: { Island: true }

@@ -664,7 +664,7 @@ fn effect(e: &Effect) -> Check {
             about.as_ref().map_or(Ok(()), object)?;
             effect(x)
         }
-        Effect::ExtraTurn { who, at_end } => {
+        Effect::ExtraTurn { who, at_end, .. } => {
             player(who)?;
             at_end.as_deref().map_or(Ok(()), effect)
         }

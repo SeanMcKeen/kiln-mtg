@@ -215,6 +215,8 @@ pub(crate) struct ExtraTurn {
     pub player: PlayerId,
     /// A delayed trigger for that turn's end step, registered as it begins.
     pub at_end: Option<crate::triggers::DelayedTrigger>,
+    /// "Skip the untap step of that turn" (CR 614.10b).
+    pub skip_untap: bool,
 }
 
 /// A permission to cast (or play) a card (CR 601.3).

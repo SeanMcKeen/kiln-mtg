@@ -2580,6 +2580,7 @@ impl Game {
         } else {
             self.next_in_game(self.turn.active)
         };
+        let skip_untap = extra.as_ref().is_some_and(|x| x.skip_untap);
         if let Some(d) = extra.and_then(|x| x.at_end) {
             self.delayed.push(d);
         }
@@ -2595,7 +2596,12 @@ impl Game {
         }
         self.turn.number += 1;
         self.turn.active = next;
-        self.turn.step = Step::Untap;
+        // CR 614.10b: a skipped untap step doesn't happen at all.
+        self.turn.step = if skip_untap {
+            Step::Upkeep
+        } else {
+            Step::Untap
+        };
         self.turn.priority = None;
         self.turn.passes = 0;
         self.turn.extra_cleanup = false;
@@ -2643,6 +2649,7 @@ impl Game {
             self.extra_turns.push(crate::state::ExtraTurn {
                 player: next,
                 at_end: None,
+                skip_untap: false,
             });
         }
         self.log(Event::TurnBegan {

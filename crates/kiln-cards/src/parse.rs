@@ -211,6 +211,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut alt_costs: Vec<CostPart> = Vec::new();
     let mut overload: Option<(Vec<CostPart>, usize)> = None;
     let mut bestow: Option<Vec<CostPart>> = None;
+    let mut free_if: Option<Condition> = None;
     let all: Vec<String> = text
         .lines()
         .map(|raw| normalize_line(raw, name))
@@ -220,6 +221,17 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "If an opponent controls an Island and you control a Mountain, you
+        // may cast this spell without paying its mana cost" (CR 118.9).
+        if let Some(cond) = line
+            .strip_prefix("if ")
+            .and_then(|r| r.strip_suffix(", you may cast ~ without paying its mana cost."))
+            .and_then(free_cast_condition)
+        {
+            free_if = Some(cond);
+            out.lines.push((line, true));
+            continue;
+        }
         // "Bestow {3}{W}" (CR 702.103a): an alternative cost; cast this way
         // it's an Aura spell with enchant creature.
         if !is_spell
@@ -367,7 +379,9 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         }
     }
     // A permanent card's cost reduction lives on a spell ability of its own.
-    if spell.is_none() && (reduction.is_some() || !alt_costs.is_empty() || bestow.is_some()) {
+    if spell.is_none()
+        && (reduction.is_some() || !alt_costs.is_empty() || bestow.is_some() || free_if.is_some())
+    {
         spell = Some(SpellAbility {
             targets: Vec::new(),
             effect: Effect::Seq(Vec::new()),
@@ -389,6 +403,15 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 s.alternative_costs.push(crate::ir::AltCost {
                     cost: alt_costs,
                     condition: None,
+                    effect: None,
+                    evoke: false,
+                    bestow: false,
+                });
+            }
+            if let Some(cond) = free_if {
+                s.alternative_costs.push(crate::ir::AltCost {
+                    cost: Vec::new(),
+                    condition: Some(cond),
                     effect: None,
                     evoke: false,
                     bestow: false,
@@ -1406,6 +1429,14 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             return Some(Effect::ExtraTurn {
                 who: PlayerRef::You,
                 at_end: None,
+                skip_untap: false,
+            });
+        }
+        "take an extra turn after this one. skip the untap step of that turn" => {
+            return Some(Effect::ExtraTurn {
+                who: PlayerRef::You,
+                at_end: None,
+                skip_untap: true,
             });
         }
         "take an extra turn after this one. at the beginning of that turn's end step, you lose the game" =>
@@ -1413,6 +1444,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             return Some(Effect::ExtraTurn {
                 who: PlayerRef::You,
                 at_end: Some(Box::new(Effect::LoseGame(PlayerRef::You))),
+                skip_untap: false,
             });
         }
         _ => {}
@@ -2482,6 +2514,31 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             what,
             until_end_of_turn,
             to: None,
+        });
+    }
+    ctx.targets.truncate(mark);
+    // "target creature gets +x/+0 until end of turn" (Blazing Shoal).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" gets ") || probe.lit(" get "))
+        && let Some(both) = if probe.lit("+x/+0 until end of turn") {
+            Some(false)
+        } else if probe.lit("+x/+x until end of turn") {
+            Some(true)
+        } else {
+            None
+        }
+    {
+        *c = probe;
+        return Some(Effect::Pump {
+            what,
+            power: Quantity::Expr(QuantityExpr::X),
+            toughness: if both {
+                Quantity::Expr(QuantityExpr::X)
+            } else {
+                Quantity::Fixed(0)
+            },
         });
     }
     ctx.targets.truncate(mark);
@@ -4060,6 +4117,10 @@ fn alt_cost_text(text: &str) -> Option<CostPart> {
         let (f, false) = filter(&mut c)? else {
             return None;
         };
+        // The Shoals: X is the exiled card's mana value (CR 107.3).
+        if c.lit(" with mana value x from your hand") && c.done() {
+            return Some(CostPart::ExileFromHandForX(f));
+        }
         return (c.lit(" card from your hand") || c.lit(" from your hand"))
             .then_some(())
             .filter(|()| c.done())
@@ -4067,6 +4128,34 @@ fn alt_cost_text(text: &str) -> Option<CostPart> {
     }
     let mut parts = cost_list(text)?;
     (parts.len() == 1).then(|| parts.remove(0))
+}
+
+/// "an opponent controls an Island and you control a Mountain": each part
+/// "an opponent controls a [filter]" or "you control a [filter]".
+fn free_cast_condition(text: &str) -> Option<Condition> {
+    let mut parts = Vec::new();
+    for part in text.split(" and ") {
+        let (rest, rel) = match part.strip_prefix("an opponent controls ") {
+            Some(r) => (r, PlayerRel::Opponent),
+            None => (part.strip_prefix("you control ")?, PlayerRel::You),
+        };
+        let rest = rest
+            .strip_prefix("a ")
+            .or_else(|| rest.strip_prefix("an "))?;
+        let mut c = Cur::new(rest);
+        let (mut f, false) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || f.controller != PlayerRel::Any {
+            return None;
+        }
+        f.controller = rel;
+        parts.push(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Count(f)),
+            Quantity::Fixed(1),
+        ));
+    }
+    (!parts.is_empty()).then_some(Condition::All(parts))
 }
 
 /// The condition of "activate only if [text]".

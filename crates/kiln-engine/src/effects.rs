@@ -3410,7 +3410,11 @@ impl Game {
                     self.players_lose(&[(p, crate::state::LossReason::Effect)]);
                 }
             }
-            Effect::ExtraTurn { who, at_end } => {
+            Effect::ExtraTurn {
+                who,
+                at_end,
+                skip_untap,
+            } => {
                 if let Some(player) = self.player_ref(&t.ctx, who) {
                     // CR 603.7: "that turn's end step", set up as the turn begins.
                     let at_end = at_end.as_ref().map(|_| crate::triggers::DelayedTrigger {
@@ -3422,8 +3426,11 @@ impl Game {
                         ctx: t.ctx.clone(),
                         object: None,
                     });
-                    self.extra_turns
-                        .push(crate::state::ExtraTurn { player, at_end });
+                    self.extra_turns.push(crate::state::ExtraTurn {
+                        player,
+                        at_end,
+                        skip_untap: *skip_untap,
+                    });
                 }
             }
             Effect::Delayed { at, about, .. } => {

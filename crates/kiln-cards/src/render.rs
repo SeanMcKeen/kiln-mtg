@@ -192,6 +192,39 @@ fn ability(a: &Ability) -> String {
         {
             String::new()
         }
+        // "if an opponent controls an island and you control a mountain, you
+        // may cast ~ without paying its mana cost".
+        Ability::Spell(s)
+            if matches!(&s.effect, Effect::Seq(v) if v.is_empty())
+                && matches!(s.alternative_costs.as_slice(), [a] if a.cost.is_empty() && matches!(a.condition, Some(Condition::All(_)))) =>
+        {
+            let parts: Vec<String> = match &s.alternative_costs[0].condition {
+                Some(Condition::All(v)) => v
+                    .iter()
+                    .map(|c| match c {
+                        Condition::AtLeast(
+                            Quantity::Expr(QuantityExpr::Count(f)),
+                            Quantity::Fixed(1),
+                        ) => {
+                            let mut g = f.clone();
+                            g.controller = PlayerRel::Any;
+                            let who = if f.controller == PlayerRel::You {
+                                "you control"
+                            } else {
+                                "an opponent controls"
+                            };
+                            format!("{who} a {}", filter_phrase(&g, false))
+                        }
+                        other => format!("<{other:?}>"),
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            format!(
+                "if {}, you may cast ~ without paying its mana cost",
+                parts.join(" and ")
+            )
+        }
         // "you may sacrifice a mountain rather than pay ~'s mana cost".
         Ability::Spell(s)
             if matches!(&s.effect, Effect::Seq(v) if v.is_empty())
@@ -199,6 +232,10 @@ fn ability(a: &Ability) -> String {
                 && s.cost_reduction.is_none() =>
         {
             let part = match &s.alternative_costs[0].cost[0] {
+                CostPart::ExileFromHandForX(f) => format!(
+                    "exile a {} with mana value x from your hand",
+                    card_phrase(f)
+                ),
                 CostPart::ExileFromHand(f) => {
                     format!(
                         "exile a {} card from your hand",
@@ -1439,10 +1476,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::ExtraTurn {
             who: PlayerRef::You,
             at_end: None,
+            skip_untap: false,
         } => "take an extra turn after this one".into(),
         Effect::ExtraTurn {
             who: PlayerRef::You,
+            at_end: None,
+            skip_untap: true,
+        } => "take an extra turn after this one. skip the untap step of that turn".into(),
+        Effect::ExtraTurn {
+            who: PlayerRef::You,
             at_end: Some(e),
+            skip_untap: false,
         } if **e == Effect::LoseGame(PlayerRef::You) => {
             "take an extra turn after this one. at the beginning of that turn's end step, you lose the game".into()
         }
@@ -1609,6 +1653,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => match (power, toughness) {
             (Quantity::Fixed(p), Quantity::Fixed(tough)) => {
                 format!("{} get {p:+}/{tough:+} until end of turn", subject(what, t))
+            }
+            // "+x/+0" (Blazing Shoal).
+            (Quantity::Expr(QuantityExpr::X), Quantity::Fixed(0)) => {
+                format!("{} get +x/+0 until end of turn", subject(what, t))
+            }
+            (Quantity::Expr(QuantityExpr::X), Quantity::Expr(QuantityExpr::X)) => {
+                format!("{} get +x/+x until end of turn", subject(what, t))
             }
             _ => format!("<{e:?}>"),
         },

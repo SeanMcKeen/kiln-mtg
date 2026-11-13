@@ -1423,6 +1423,9 @@ pub enum Effect {
         who: PlayerRef,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         at_end: Option<Box<Effect>>,
+        /// "Skip the untap step of that turn" (Savor the Moment; CR 614.10b).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        skip_untap: bool,
     },
     /// "[objects] phase out" (CR 702.26).
     PhaseOut {

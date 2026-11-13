@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blazing Shoal: exile a red card with mana value X from your hand instead of paying; target creature gets +X/+0"
+cr: ["107.3", "118.9"]
+verifies: ["Blazing Shoal"]
+players:
+  - battlefield: [Grizzly Bears]
+    hand: [Blazing Shoal, Fiery Temper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Blazing Shoal
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }
+  zones: { exile: [Fiery Temper], P1.graveyard: [Blazing Shoal] }
