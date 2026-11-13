@@ -1486,6 +1486,12 @@ pub enum Effect {
     Proliferate,
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
+    /// "[objects] gains protection from the color of your choice until end
+    /// of turn": the color chosen earlier as `store` (CR 702.16a).
+    ProtectionFromChosenColor {
+        what: ObjectSet,
+        store: String,
+    },
     /// Suspend's special action: exile this card from the hand with N time
     /// counters on it (CR 702.62a).
     SuspendThis(u32),

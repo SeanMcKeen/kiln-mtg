@@ -2346,6 +2346,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Explore(what));
     }
     ctx.targets.truncate(mark);
+    // "target creature you control gains protection from the color of your
+    // choice until end of turn" (Mother of Runes; CR 702.16a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" gains protection from the color of your choice until end of turn")
+            || probe.lit(" gain protection from the color of your choice until end of turn"))
+    {
+        *c = probe;
+        return Some(Effect::Seq(vec![
+            Effect::Choose {
+                what: ChoiceSpec::Color,
+                store: "protection_color".into(),
+            },
+            Effect::ProtectionFromChosenColor {
+                what,
+                store: "protection_color".into(),
+            },
+        ]));
+    }
+    ctx.targets.truncate(mark);
     // "investigate" (CR 701.16a): create a Clue token.
     if c.word("investigate") {
         let n = if c.lit(" twice") { 2 } else { 1 };

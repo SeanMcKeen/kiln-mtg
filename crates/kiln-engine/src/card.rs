@@ -1528,10 +1528,24 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
             ir::Effect::GainAbility { ability, .. } | ir::Effect::Reflexive(ability) => {
                 out.push((**ability).clone());
             }
+            // The color is chosen as it resolves: protection from each.
+            ir::Effect::ProtectionFromChosenColor { .. } => {
+                for c in kiln_types::Color::ALL {
+                    out.push(protection_from_color(c));
+                }
+            }
             _ => {}
         });
     }
     out
+}
+
+/// "Protection from [color]" (CR 702.16a).
+pub(crate) fn protection_from_color(c: kiln_types::Color) -> Ability {
+    Ability::Keyword(ir::Keyword::Protection(ir::ObjectFilter {
+        color: Some(c.letter().to_string()),
+        ..ir::ObjectFilter::default()
+    }))
 }
 
 /// A hidden definition holding one granted ability (CR 613.1f): the layers

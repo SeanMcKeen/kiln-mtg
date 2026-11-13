@@ -2977,6 +2977,30 @@ impl Game {
                     }
                 }
             }
+            Effect::ProtectionFromChosenColor { what, store } => {
+                let i = t
+                    .ctx
+                    .vars
+                    .iter()
+                    .find(|(k, _)| k == store)
+                    .map_or(0, |x| x.1);
+                let color = kiln_types::Color::ALL[usize::try_from(i).unwrap_or(0).min(4)];
+                let ability = crate::card::protection_from_color(color);
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if let Some(gid) = self.pool.granted(&ability)
+                    && !affected.is_empty()
+                {
+                    self.add_effect(
+                        affected,
+                        crate::layers::LayerEffect::GrantAbilities(gid),
+                        crate::layers::Duration::EndOfTurn,
+                    );
+                }
+            }
             Effect::GainKeyword { what, keyword } => {
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)

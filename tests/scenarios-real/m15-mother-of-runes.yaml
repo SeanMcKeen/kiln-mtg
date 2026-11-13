@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Mother of Runes: {T}: target creature you control gains protection from the color of your choice until end of turn"
+cr: ["702.16a", "702.16b"]
+verifies: ["Mother of Runes"]
+players:
+  - battlefield: [Mother of Runes, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Mother of Runes ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: Choose Red
+  - choose: Pass
+  - choose: Cast Lightning Bolt
+  - check: { decision: { player: P2, options_include: ["Target Mother of Runes (P1)"], options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Mother of Runes (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Mother of Runes], P1.battlefield: [Grizzly Bears] }

@@ -930,6 +930,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 format!("exile the top {cards} of your library. you may play {them} this turn")
             }
         }
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Choose { what: crate::ir::ChoiceSpec::Color, store: a },
+                Effect::ProtectionFromChosenColor { store: b, .. },
+            ] if a == b) =>
+        {
+            match &v[1] {
+                Effect::ProtectionFromChosenColor { what, .. } => format!(
+                    "{} gains protection from the color of your choice until end of turn",
+                    objects(what, t)
+                ),
+                _ => String::new(),
+            }
+        }
         // A target already named is "it" afterwards ("… untap it").
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
@@ -1256,6 +1270,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::ProtectionFromChosenColor { what, .. } => {
+            format!("{} gains protection from the chosen color", objects(what, t))
+        }
         Effect::Discard {
             who: PlayerRef::Target(i),
             what: crate::ir::DiscardSpec::YouChoose { filter },
