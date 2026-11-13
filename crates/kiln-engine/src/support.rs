@@ -1007,7 +1007,7 @@ fn payable_symbols(s: &str) -> bool {
 
 fn discard(d: &DiscardSpec) -> Check {
     match d {
-        DiscardSpec::Hand => Ok(()),
+        DiscardSpec::Hand | DiscardSpec::YouChoose { .. } => Ok(()),
         DiscardSpec::Chosen { count, .. } | DiscardSpec::Random(count) => quantity(count),
     }
 }

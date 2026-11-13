@@ -1323,6 +1323,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = impulse(text) {
         return Some(e);
     }
+    if let Some((attack, rest)) = hand_attack(text, ctx) {
+        if rest.is_empty() {
+            return Some(attack);
+        }
+        let after = effect_text(rest, ctx)?;
+        return Some(Effect::Seq(vec![attack, after]));
+    }
     // A manland's "… until end of turn. It's still a land" is one clause.
     if text.ends_with(". it's still a land") {
         return clause_full(&mut Cur::new(text), ctx);
@@ -1373,6 +1380,52 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     } else {
         Effect::Seq(effects)
     })
+}
+
+/// "Target player reveals their hand. You choose a nonland card from it.
+/// That player discards that card." and what follows ("You lose 2 life").
+fn hand_attack<'a>(text: &'a str, ctx: &mut Ctx) -> Option<(Effect, &'a str)> {
+    let mark = ctx.targets.len();
+    let mut c = Cur::new(text);
+    let Some(t) = target(&mut c, ctx) else {
+        ctx.targets.truncate(mark);
+        return None;
+    };
+    let player = matches!(
+        ctx.targets.get(usize::from(t)).map(|s| &s.what),
+        Some(TargetKind::Player(_))
+    );
+    let ok = player && c.lit(" reveals their hand. you choose ") && (c.lit("a ") || c.lit("an "));
+    let fail = |ctx: &mut Ctx| {
+        ctx.targets.truncate(mark);
+        None
+    };
+    let Some((mut f, false)) = ok.then(|| filter(&mut c)).flatten() else {
+        return fail(ctx);
+    };
+    if !c.lit(" from it") {
+        return fail(ctx);
+    }
+    // Inquisition: "… from it with mana value 3 or less".
+    let mut probe = c;
+    if probe.lit(" with mana value ")
+        && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+        && probe.lit(" or less")
+    {
+        f.max_mana_value = Some(n);
+        c = probe;
+    }
+    if !c.lit(". that player discards that card") {
+        return fail(ctx);
+    }
+    let rest = c.s.strip_prefix(". ").unwrap_or(c.s);
+    Some((
+        Effect::Discard {
+            who: PlayerRef::Target(t),
+            what: DiscardSpec::YouChoose { filter: f },
+        },
+        rest,
+    ))
 }
 
 /// "Exile the top two cards of your library. Until the end of your next

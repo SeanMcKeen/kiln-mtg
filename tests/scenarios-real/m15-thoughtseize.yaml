@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Thoughtseize: target player reveals their hand; you choose a nonland card; they discard it; you lose 2 life"
+cr: ["701.9b", "701.20a"]
+verifies: ["Thoughtseize"]
+players:
+  - battlefield: [Swamp]
+    hand: [Thoughtseize]
+  - hand: [Lightning Bolt, Island, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thoughtseize
+  - choose: Target P2
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Discard Lightning Bolt, Discard Grizzly Bears], options_exclude: [Discard Island] } }
+  - choose: Discard Lightning Bolt
+expect:
+  life: { P1: 18 }
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island, Grizzly Bears] }

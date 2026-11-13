@@ -1256,6 +1256,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::Discard {
+            who: PlayerRef::Target(i),
+            what: crate::ir::DiscardSpec::YouChoose { filter },
+        } => {
+            let mut g = filter.clone();
+            let mv = g.max_mana_value.take();
+            format!(
+                "{} reveals their hand. you choose a {} from it{}. that player discards that card",
+                target_phrase(t, *i),
+                card_phrase(&g),
+                mv.map(|n| format!(" with mana value {n} or less")).unwrap_or_default()
+            )
+        }
         Effect::SuspendThis(n) => format!("<suspend {n}>"),
         Effect::CastForMadness => "<cast for madness>".into(),
         Effect::PreventAllCombatDamage => {

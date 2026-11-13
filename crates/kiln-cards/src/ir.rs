@@ -1686,6 +1686,12 @@ pub enum DiscardSpec {
     },
     /// "discards N cards at random".
     Random(Quantity),
+    /// "[Player] reveals their hand. You choose a nonland card from it. That
+    /// player discards that card" (Thoughtseize; CR 701.9b).
+    YouChoose {
+        #[serde(default, skip_serializing_if = "is_default")]
+        filter: ObjectFilter,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

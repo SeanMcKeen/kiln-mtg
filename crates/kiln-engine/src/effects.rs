@@ -338,6 +338,9 @@ pub(crate) enum AfterPick {
     PutCounters(u32),
     /// Proliferate the picks (CR 701.34a).
     Proliferate,
+    /// The picks are discarded from this player's hand (another player
+    /// chose them; CR 701.9b).
+    DiscardFrom(PlayerId),
     /// Amass onto the pick: counters, and it becomes the subtype (CR 701.47a).
     Amass { n: u32, subtype: String },
     /// The ability's source enters the battlefield as a copy of the pick, or
@@ -4781,6 +4784,25 @@ impl Game {
                     AfterPick::Discard,
                 )));
             }
+            // CR 701.9b: the hand is revealed; the effect's controller chooses.
+            DiscardSpec::YouChoose { filter } => {
+                let hand = self.player(p).hand.clone();
+                self.log(Event::Revealed {
+                    player: p,
+                    objects: hand.clone(),
+                });
+                let candidates: Vec<ObjectId> = hand
+                    .into_iter()
+                    .filter(|id| self.matches_card(&t.ctx, *id, filter))
+                    .collect();
+                t.frames.push(Frame::Pick(exact_pick(
+                    t.ctx.controller,
+                    CardPurpose::Discard,
+                    candidates,
+                    1,
+                    AfterPick::DiscardFrom(p),
+                )));
+            }
             DiscardSpec::Random(q) => {
                 let n = self.amount(&t.ctx, q);
                 let mut hand = self.player(p).hand.clone();
@@ -5694,6 +5716,7 @@ impl Game {
                 }));
             }
             AfterPick::Discard => self.discard_all(&mut t.ctx, who, &picked),
+            AfterPick::DiscardFrom(owner) => self.discard_all(&mut t.ctx, owner, &picked),
             AfterPick::Remember(name) => {
                 t.ctx.remembered.retain(|(k, _)| *k != name);
                 t.ctx
@@ -5996,7 +6019,7 @@ impl Game {
                 }
                 // "may discard their hand" can be done with an empty hand
                 // (then "draw five" still follows; Will of the Jeskai).
-                DiscardSpec::Hand => true,
+                DiscardSpec::Hand | DiscardSpec::YouChoose { .. } => true,
                 DiscardSpec::Random(_) => !self.player(who).hand.is_empty(),
             },
             Effect::Sacrifice { what, .. } => match what {
@@ -6095,6 +6118,8 @@ impl Game {
                         .count()
                         >= self.amount(ctx, count) as usize
                 }
+                // Not a cost (it's another player's choice).
+                DiscardSpec::YouChoose { .. } => false,
                 DiscardSpec::Hand => true,
                 DiscardSpec::Random(q) => {
                     self.player(who)
