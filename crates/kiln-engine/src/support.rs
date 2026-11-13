@@ -129,6 +129,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Delve
                 | kiln_cards::ir::Keyword::Soulshift(_)
                 | kiln_cards::ir::Keyword::Suspend { .. }
+                | kiln_cards::ir::Keyword::Madness(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -580,7 +581,7 @@ fn effect(e: &Effect) -> Check {
         Effect::PhaseOut { what } => set(what),
         Effect::Explore(what) => set(what),
         Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),
-        Effect::PreventAllCombatDamage | Effect::SuspendThis(_) => Ok(()),
+        Effect::PreventAllCombatDamage | Effect::SuspendThis(_) | Effect::CastForMadness => Ok(()),
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
             if !matches!(to, Recipient::Target(_)) {

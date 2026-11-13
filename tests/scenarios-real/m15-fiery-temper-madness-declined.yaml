@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Fiery Temper: madness declined: it goes to the graveyard"
+cr: ["702.35a", "701.9a"]
+verifies: ["Fiery Temper"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Faithless Looting, Fiery Temper]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Faithless Looting
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Discard Fiery Temper
+  - choose: Discard Island
+  - check:
+      zones: { exile: [Fiery Temper] }
+  - pass_all
+  - choose: "No"
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Faithless Looting, Fiery Temper, Island], exile: [] }

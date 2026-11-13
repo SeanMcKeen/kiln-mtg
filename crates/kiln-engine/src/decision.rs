@@ -256,6 +256,8 @@ pub enum CastCost {
     WithoutPaying,
     /// The dash cost (CR 702.109a).
     Dash,
+    /// The madness cost, from exile as madness's trigger resolves (CR 702.35a).
+    Madness,
     /// The escape cost from the graveyard (CR 702.138a).
     Escape,
     /// Life equal to its mana value rather than its mana cost (Bolas's Citadel).

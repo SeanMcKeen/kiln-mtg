@@ -355,6 +355,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 118.9: no mana cost (and so X is 0, CR 107.3b); additional costs remain.
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
+        CastCost::Madness => add(def.madness_cost()?, &mut symbols),
         // A granted flashback's cost is the card's mana cost (Snapcaster Mage).
         CastCost::Flashback => match def.flashback_cost() {
             Some(c) => add(c, &mut symbols),
@@ -1152,7 +1153,18 @@ impl Game {
     /// paying its mana cost while it resolves. Returns the cast procedure to
     /// run before the effect continues, or `None` if no legal cast exists.
     pub(crate) fn cast_during_resolution(&mut self, p: PlayerId, card: ObjectId) -> Option<Task> {
-        if !self.can_cast_free(p, card) {
+        self.cast_resolving(p, card, CastCost::WithoutPaying)
+    }
+
+    /// [`Game::cast_during_resolution`] with a fixed cost: without paying,
+    /// or the madness cost (CR 702.35a).
+    pub(crate) fn cast_resolving(
+        &mut self,
+        p: PlayerId,
+        card: ObjectId,
+        cost: CastCost,
+    ) -> Option<Task> {
+        if !self.can_cast_resolving(p, card, cost) {
             return None;
         }
         let def = self.obj(card)?.def;
@@ -1162,7 +1174,7 @@ impl Game {
         }
         self.bump_layers();
         let mut item = StackItem::new(spell, def, None, p);
-        item.cost = CastCost::WithoutPaying;
+        item.cost = cost;
         self.stack.push(item);
         Some(Task::Cast(CastTask {
             spell,
@@ -1175,6 +1187,11 @@ impl Game {
     /// Whether `p` could cast `id` without paying its mana cost right now
     /// (timing permissions don't apply during resolution, CR 608.2g).
     pub(crate) fn can_cast_free(&self, p: PlayerId, id: ObjectId) -> bool {
+        self.can_cast_resolving(p, id, CastCost::WithoutPaying)
+    }
+
+    /// Whether `p` could cast `id` for `cost` while an effect resolves.
+    pub(crate) fn can_cast_resolving(&self, p: PlayerId, id: ObjectId, cost: CastCost) -> bool {
         let Some(def_id) = self.obj(id).map(|o| o.def) else {
             return false;
         };
@@ -1209,7 +1226,7 @@ impl Game {
         let ctx = cast_ctx(def_id, def, None, id, p);
         // Cost increases and additional costs still apply (CR 601.2f, 118.9),
         // "[A] or [B]" additional costs too (Louisoix's Sacrifice).
-        self.spell_shape(def, None, CastCost::WithoutPaying, id, p)
+        self.spell_shape(def, None, cost, id, p)
             .is_some_and(|shape| self.payable_with_some_option(def, &ctx, p, &shape))
     }
 
@@ -1359,7 +1376,7 @@ impl Game {
                 if !item.is_spell() {
                     return self.advance(t, CastStage::X);
                 }
-                if item.cost == CastCost::WithoutPaying {
+                if matches!(item.cost, CastCost::WithoutPaying | CastCost::Madness) {
                     return self.advance(t, CastStage::Splice);
                 }
                 let options = self.cost_options(def, &ctx, t.caster);

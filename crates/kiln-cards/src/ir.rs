@@ -208,6 +208,8 @@ pub enum Keyword {
         time: u32,
         cost: Vec<CostPart>,
     },
+    /// Madness [cost] (CR 702.35a).
+    Madness(Vec<CostPart>),
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -1482,6 +1484,9 @@ pub enum Effect {
     /// Suspend's special action: exile this card from the hand with N time
     /// counters on it (CR 702.62a).
     SuspendThis(u32),
+    /// Madness's trigger: cast this exiled card by paying its madness cost
+    /// (CR 702.35a).
+    CastForMadness,
     /// "Prevent the next N damage that would be dealt to [target] this turn"
     /// (a prevention shield, CR 615.7); `amount: None` prevents all of it.
     PreventDamage {

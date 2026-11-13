@@ -411,6 +411,21 @@ static REBOUND_CAST_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::n
         without_paying: true,
     }))
 });
+/// Madness's trigger (CR 702.35a): "its owner may cast it by paying [cost]
+/// rather than paying its mana cost. If that player doesn't, they put this
+/// card into their graveyard."
+pub(crate) const MADNESS_CAST: u8 = 248;
+static MADNESS_CAST_EFFECT: std::sync::LazyLock<Effect> =
+    std::sync::LazyLock::new(|| Effect::IfDoes {
+        who: PlayerRef::You,
+        action: Box::new(Effect::CastForMadness),
+        then: Box::new(Effect::Seq(Vec::new())),
+        otherwise: Some(Box::new(Effect::Move {
+            what: ObjectSet::One(ObjectRef::This),
+            to: Destination::Graveyard,
+            under_owners: false,
+        })),
+    });
 /// Unearth's delayed "exile it at the beginning of the next end step" (CR 702.84a).
 pub(crate) const UNEARTH_EXILE: u8 = 250;
 static UNEARTH_EXILE_EFFECT: Effect = Effect::Exile {
@@ -476,6 +491,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == REBOUND_CAST {
         return Some(&REBOUND_CAST_EFFECT);
+    }
+    if a.ability == MADNESS_CAST {
+        return Some(&MADNESS_CAST_EFFECT);
     }
     if a.ability >= ALT_EFFECT_BASE {
         return alt_effect(pool.get(a.def), a.ability - ALT_EFFECT_BASE);
@@ -1720,6 +1738,16 @@ impl Game {
             Effect::CounterAndExile(set) => {
                 for id in self.set_now(&t.ctx, set) {
                     self.counter_to(&mut t.ctx, id, true);
+                }
+            }
+            Effect::CastForMadness => {
+                let id = t.ctx.source;
+                let p = t.ctx.controller;
+                if self.obj(id).is_some_and(|o| o.zone == ZoneId::Exile)
+                    && let Some(task) =
+                        self.cast_resolving(p, id, crate::decision::CastCost::Madness)
+                {
+                    return Flow::Yield(Box::new(task));
                 }
             }
             Effect::SuspendThis(n) => {
@@ -4761,13 +4789,60 @@ impl Game {
         let mut n = 0;
         let mut discarded: SmallVec<[ObjectId; 2]> = SmallVec::new();
         for &id in ids {
-            if let Some(new) = self.fx_move(ctx, id, ZoneId::Graveyard(p), true) {
+            // CR 702.35a: a card with madness is discarded into exile, and its
+            // owner may cast it as the trigger resolves.
+            let madness = self
+                .obj(id)
+                .is_some_and(|o| self.def(o.def).madness_cost().is_some());
+            let to = if madness {
+                ZoneId::Exile
+            } else {
+                ZoneId::Graveyard(p)
+            };
+            if let Some(new) = self.fx_move(ctx, id, to, true) {
                 n += 1;
                 discarded.push(new);
                 self.log(Event::Discarded {
                     player: p,
                     object: new,
                 });
+                if madness && let Some(def) = self.obj(new).map(|o| o.def) {
+                    self.log(Event::Triggered {
+                        source: new,
+                        def,
+                        ability: MADNESS_CAST,
+                        controller: p,
+                    });
+                    self.pending_triggers.push(crate::triggers::PendingTrigger {
+                        source: new,
+                        source_def: def,
+                        ability: MADNESS_CAST,
+                        controller: p,
+                        info: crate::triggers::TriggerInfo {
+                            became: None,
+                            object: None,
+                            player: None,
+                            lki: None,
+                            mana: None,
+                            stack_ability: None,
+                            amount: None,
+                        },
+                        // A pseudo ability: its context travels with it.
+                        delayed: Some(Box::new(crate::triggers::DelayedTrigger {
+                            trigger: kiln_cards::ir::Trigger::AnyOf(Vec::new()),
+                            path: SmallVec::new(),
+                            ctx: EffectCtx::new(
+                                AbilityRef {
+                                    def,
+                                    ability: MADNESS_CAST,
+                                },
+                                new,
+                                p,
+                            ),
+                            object: None,
+                        })),
+                    });
+                }
             }
         }
         match ctx.discarded.iter_mut().find(|(q, _)| *q == p) {
@@ -5891,6 +5966,12 @@ impl Game {
     fn can_do(&self, ctx: &EffectCtx, who: PlayerId, action: &Effect) -> bool {
         match action {
             Effect::Pay { cost, .. } => self.can_pay(ctx, who, cost),
+            // CR 702.35a: only if the madness cast is legal and payable.
+            Effect::CastForMadness => {
+                self.obj(ctx.source)
+                    .is_some_and(|o| o.zone == ZoneId::Exile)
+                    && self.can_cast_resolving(who, ctx.source, crate::decision::CastCost::Madness)
+            }
             Effect::Discard { what, .. } => match what {
                 DiscardSpec::Chosen { count, filter } => {
                     let n = self.amount(ctx, count) as usize;

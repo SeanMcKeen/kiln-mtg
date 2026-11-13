@@ -834,6 +834,14 @@ impl CardDef {
         })
     }
 
+    /// Its madness cost (CR 702.35a), if it has one.
+    pub fn madness_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Madness(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     /// Its dash cost (CR 702.109a), if it has one.
     /// Its flashback cost (CR 702.34a).
     pub fn flashback_cost(&self) -> Option<&[CostPart]> {

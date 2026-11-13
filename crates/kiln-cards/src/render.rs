@@ -432,6 +432,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Rebound => "rebound".into(),
         Keyword::Delve => "delve".into(),
         Keyword::Soulshift(n) => format!("soulshift {n}"),
+        Keyword::Madness(c) => format!("madness {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
         Keyword::Flanking => "flanking".into(),
@@ -1144,6 +1145,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
         Effect::SuspendThis(n) => format!("<suspend {n}>"),
+        Effect::CastForMadness => "<cast for madness>".into(),
         Effect::PreventAllCombatDamage => {
             "prevent all combat damage that would be dealt this turn".into()
         }
