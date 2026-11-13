@@ -757,7 +757,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             break;
         }
         after_adjective = Some(*c);
-        if !c.lit(" ") {
+        // "noncreature, nonland card": adjectives may be comma-separated.
+        if !(c.lit(", ") || c.lit(" ")) {
             *c = save;
             return None;
         }
@@ -1456,6 +1457,34 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         return None;
     }
     let n = c.number()?;
+    // "you may reveal a creature card from among them and put it into your
+    // hand. put the rest on the bottom of your library in a random order".
+    let mut probe = c;
+    if probe.lit(" cards of your library. you may reveal ")
+        && (probe.lit("a ") || probe.lit("an "))
+        && let Some((filter, false)) = filter(&mut probe)
+        && probe.lit(" from among them and put it into your hand. put the rest on the bottom of your library in ")
+    {
+        let rest = if probe.lit("any order") {
+            RestOrder::BottomAnyOrder
+        } else if probe.lit("a random order") {
+            RestOrder::BottomRandom
+        } else {
+            return None;
+        };
+        return probe.done().then_some(Effect::LookAtTop {
+            who: PlayerRef::You,
+            count: Quantity::Fixed(n),
+            take: Some(TakeSpec {
+                filter,
+                up_to: 1,
+                to: Destination::Hand,
+                remember: None,
+                exactly: false,
+            }),
+            rest,
+        });
+    }
     if !c.lit(" cards of your library. put ") {
         return None;
     }

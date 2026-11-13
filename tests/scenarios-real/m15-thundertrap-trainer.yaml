@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Thundertrap Trainer: enters, look at the top four; you may take a noncreature, nonland card; the rest on the bottom in a random order"
+cr: ["701.20a", "401.4"]
+verifies: ["Thundertrap Trainer"]
+players:
+  - battlefield: [Island, Island]
+    hand: [Thundertrap Trainer]
+    library: [Grizzly Bears, Opt, Island, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thundertrap Trainer
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Take Grizzly Bears, Take Island, Take Plains] } }
+  - choose: Take Opt
+expect:
+  zones: { P1.hand: [Opt] }
+  library_top: { P1: [Swamp] }

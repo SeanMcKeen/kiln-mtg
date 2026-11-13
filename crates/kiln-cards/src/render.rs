@@ -988,6 +988,30 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
             )
         }
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
+                    up_to: 1,
+                    to: Destination::Hand,
+                    exactly: false,
+                    remember: None,
+                    filter,
+                }),
+            rest,
+        } if matches!(rest, crate::ir::RestOrder::BottomAnyOrder | crate::ir::RestOrder::BottomRandom) => {
+            format!(
+                "look at the top {} cards of your library. you may reveal a {} from among them and put it into your hand. put the rest on the bottom of your library in {}",
+                qty(count),
+                card_phrase(filter),
+                if matches!(rest, crate::ir::RestOrder::BottomAnyOrder) {
+                    "any order"
+                } else {
+                    "a random order"
+                }
+            )
+        }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {
