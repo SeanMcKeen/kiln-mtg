@@ -733,6 +733,22 @@ impl Game {
                 out.push(c);
             }
         }
+        // CR 601.2a, 601.2f: the total cost is fixed with the spell on the
+        // stack. Leaving the graveyard can change a harmonize cost (the tapped
+        // creature's power may count graveyard cards), so those options are
+        // judged as though the card had moved.
+        if in_graveyard && out.iter().any(|c| matches!(c, CastCost::Harmonize { .. })) {
+            let mut g = self.clone();
+            if let Some(new) = g.move_object(ctx.source, ZoneId::Stack, true) {
+                let mut moved = ctx.clone();
+                moved.source = new;
+                out.retain(|c| {
+                    !matches!(c, CastCost::Harmonize { .. })
+                        || g.spell_shape(def, None, *c, new, p)
+                            .is_some_and(|s| g.payable_with_some_option(def, &moved, p, &s))
+                });
+            }
+        }
         out
     }
 

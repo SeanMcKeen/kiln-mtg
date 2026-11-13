@@ -583,7 +583,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
-        Effect::Explore(what) => set(what),
+        Effect::Explore(what) | Effect::DoesntUntapNext(what) => set(what),
         Effect::ProtectionFromChosenColor { what, .. } => set(what),
         Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),
         Effect::PreventAllCombatDamage | Effect::SuspendThis(_) | Effect::CastForMadness => Ok(()),

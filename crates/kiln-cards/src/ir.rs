@@ -1486,6 +1486,9 @@ pub enum Effect {
     Proliferate,
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
+    /// "That creature doesn't untap during its controller's next untap step"
+    /// (CR 502.3).
+    DoesntUntapNext(ObjectSet),
     /// "[objects] gains protection from the color of your choice until end
     /// of turn": the color chosen earlier as `store` (CR 702.16a).
     ProtectionFromChosenColor {

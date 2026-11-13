@@ -2367,6 +2367,45 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         ]));
     }
     ctx.targets.truncate(mark);
+    // "that creature doesn't untap during its controller's next untap step",
+    // "those creatures don't untap during their controllers' next untap
+    // steps" (CR 502.3).
+    for (subject, tail) in [
+        (
+            "that creature",
+            " doesn't untap during its controller's next untap step",
+        ),
+        (
+            "that permanent",
+            " doesn't untap during its controller's next untap step",
+        ),
+        (
+            "it",
+            " doesn't untap during its controller's next untap step",
+        ),
+        (
+            "those creatures",
+            " don't untap during their controllers' next untap steps",
+        ),
+        (
+            "those permanents",
+            " don't untap during their controllers' next untap steps",
+        ),
+    ] {
+        let mut probe = *c;
+        if probe.lit(subject)
+            && probe.lit(tail)
+            && let Some(t) = ctx.last()
+        {
+            *c = probe;
+            return Some(Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::Target(
+                t,
+            ))));
+        }
+    }
+    if c.lit("~ doesn't untap during your next untap step") {
+        return Some(Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::This)));
+    }
     // "investigate" (CR 701.16a): create a Clue token.
     if c.word("investigate") {
         let n = if c.lit(" twice") { 2 } else { 1 };

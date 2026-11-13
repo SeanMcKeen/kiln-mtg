@@ -28,6 +28,14 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("that card", "it"),
         ("and/or", "or"),
         (
+            "those creatures don't untap during their controllers' next untap steps",
+            "it doesn't untap during its controller's next untap step",
+        ),
+        (
+            "those permanents don't untap during their controllers' next untap steps",
+            "it doesn't untap during its controller's next untap step",
+        ),
+        (
             "that player may search their library",
             "its controller may search their library",
         ),
@@ -1270,6 +1278,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::This)) => {
+            "~ doesn't untap during your next untap step".into()
+        }
+        Effect::DoesntUntapNext(_) => {
+            "it doesn't untap during its controller's next untap step".into()
+        }
         Effect::ProtectionFromChosenColor { what, .. } => {
             format!("{} gains protection from the chosen color", objects(what, t))
         }

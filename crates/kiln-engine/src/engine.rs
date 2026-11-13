@@ -334,6 +334,9 @@ pub struct Game {
     pub(crate) unearthed: Vec<ObjectId>,
     /// Spells cast from a hand that have rebound (CR 702.88a).
     pub(crate) rebounding: Vec<ObjectId>,
+    /// Permanents that don't untap during their controller's next untap
+    /// step (CR 502.3).
+    pub(crate) skip_untap: Vec<ObjectId>,
     /// Prevention for this turn (CR 615.7): the recipient (`None`: any),
     /// the damage still to prevent (`u32::MAX`: all), and whether only
     /// combat damage. Ends in the cleanup step (CR 514.2).
@@ -530,6 +533,7 @@ impl Game {
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),
+            skip_untap: Vec::new(),
             prevention: Vec::new(),
             prev_turns: Vec::new(),
             artifact_mana: Vec::new(),
@@ -1018,6 +1022,9 @@ impl Game {
         if !self.rebounding.is_empty() {
             self.rebounding.hash(&mut h);
         }
+        if !self.skip_untap.is_empty() {
+            self.skip_untap.hash(&mut h);
+        }
         if !self.prevention.is_empty() {
             self.prevention.hash(&mut h);
         }
@@ -1409,6 +1416,9 @@ impl Game {
         }
         if !self.rebounding.is_empty() {
             self.rebounding.retain(|x| *x != id);
+        }
+        if !self.skip_untap.is_empty() {
+            self.skip_untap.retain(|x| *x != id);
         }
         if !self.artifact_spells.is_empty() {
             self.artifact_spells.retain(|x| *x != id);
@@ -2673,6 +2683,12 @@ impl Game {
                             o.tapped = false;
                         }
                         self.log(Event::Untapped { object: id });
+                    }
+                    // CR 502.3: "its controller's next untap step" has passed.
+                    if !self.skip_untap.is_empty() {
+                        let objects = &self.objects;
+                        self.skip_untap
+                            .retain(|id| objects.get(*id).is_none_or(|o| o.controller != active));
                     }
                     self.bump_state_statics();
                 }

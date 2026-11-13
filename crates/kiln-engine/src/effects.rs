@@ -3001,6 +3001,13 @@ impl Game {
                     );
                 }
             }
+            Effect::DoesntUntapNext(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    if self.on_battlefield_now(id) && !self.skip_untap.contains(&id) {
+                        self.skip_untap.push(id);
+                    }
+                }
+            }
             Effect::GainKeyword { what, keyword } => {
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)
