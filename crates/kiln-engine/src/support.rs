@@ -135,6 +135,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Madness(_)
                 | kiln_cards::ir::Keyword::Modular(_)
                 | kiln_cards::ir::Keyword::Retrace
+                | kiln_cards::ir::Keyword::Foretell(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 | kiln_cards::ir::Keyword::Persist
@@ -587,7 +588,10 @@ fn effect(e: &Effect) -> Check {
         Effect::Explore(what) | Effect::DoesntUntapNext(what) => set(what),
         Effect::ProtectionFromChosenColor { what, .. } => set(what),
         Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),
-        Effect::PreventAllCombatDamage | Effect::SuspendThis(_) | Effect::CastForMadness => Ok(()),
+        Effect::PreventAllCombatDamage
+        | Effect::SuspendThis(_)
+        | Effect::CastForMadness
+        | Effect::ForetellThis => Ok(()),
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
             if !matches!(to, Recipient::Target(_)) {

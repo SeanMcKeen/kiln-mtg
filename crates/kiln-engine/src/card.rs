@@ -627,6 +627,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
+                Ability::Keyword(ir::Keyword::Foretell(_)) => Some(foretell()),
                 Ability::Keyword(ir::Keyword::Suspend { time, cost }) => {
                     // CR 116.2f: when its owner could begin to cast it.
                     let any_time = ch.type_line.has_type(CardType::Instant)
@@ -864,6 +865,14 @@ impl CardDef {
     }
 
     /// The harmonize cost (CR 702.180a).
+    /// Its foretell cost (CR 702.143a), if it has one.
+    pub fn foretell_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Foretell(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     /// Whether it has retrace (CR 702.81a).
     pub fn has_retrace(&self) -> bool {
         self.abilities
@@ -2185,6 +2194,23 @@ fn suspend(time: u32, cost: Vec<CostPart>, any_time: bool) -> Ability {
         once_per_turn: false,
         power_up: false,
         condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+    })
+}
+
+/// CR 702.143a-b: "Any time a player has priority during their turn, that
+/// player may pay {2} and exile a card with foretell from their hand face
+/// down" (a special action, CR 116.2h).
+fn foretell() -> Ability {
+    Ability::Activated(ir::ActivatedAbility {
+        cost: vec![CostPart::Mana("{2}".into())],
+        targets: Vec::new(),
+        effect: ir::Effect::ForetellThis,
+        timing: ir::Timing::SpecialAction,
+        once_per_turn: false,
+        power_up: false,
+        condition: Some(ir::Condition::YourTurn),
         zone: Some(ir::ZoneName::Hand),
         cost_reduction: None,
     })

@@ -261,6 +261,8 @@ pub enum CastCost {
     /// Retrace: the mana cost plus discarding a land card, from its owner's
     /// graveyard (CR 702.81a).
     Retrace,
+    /// The foretell cost, from exile on a later turn (CR 702.143a).
+    Foretell,
     /// The escape cost from the graveyard (CR 702.138a).
     Escape,
     /// Life equal to its mana value rather than its mana cost (Bolas's Citadel).

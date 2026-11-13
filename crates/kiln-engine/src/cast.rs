@@ -359,6 +359,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
         CastCost::Madness => add(def.madness_cost()?, &mut symbols),
+        CastCost::Foretell => add(def.foretell_cost()?, &mut symbols),
         // CR 702.81a: the mana cost, and a land card discarded.
         CastCost::Retrace => {
             symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned());
@@ -646,7 +647,12 @@ impl Game {
         if life {
             candidates.push(CastCost::LifeInsteadOfMana);
         }
-        if (!from_library || normal) && (!from_graveyard || permitted) {
+        // CR 702.143a: a foretold card, for its foretell cost only.
+        let foretold = self.foretold_castable(ctx.source, p);
+        if foretold {
+            candidates.push(CastCost::Foretell);
+        }
+        if !foretold && (!from_library || normal) && (!from_graveyard || permitted) {
             candidates.push(CastCost::Normal);
             // CR 702.103a: bestow only with a creature to enchant.
             let bestow_ok = def.bestowed.is_none_or(|b| {
@@ -1118,6 +1124,7 @@ impl Game {
         let from_library = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)));
+        let foretold = self.foretold_castable(card, p);
         // CR 702.88a: rebound applies only to a spell cast from a hand.
         let rebound = self.obj(card).is_some_and(|o| {
             matches!(o.zone, ZoneId::Hand(_))
@@ -1155,6 +1162,10 @@ impl Game {
         if rebound {
             self.rebounding.push(spell);
         }
+        let mut item = StackItem::new(spell, def, None, p);
+        if foretold {
+            item.cost = CastCost::Foretell;
+        }
         // CR 118.9: a "without paying" permission is the only way.
         if free {
             self.free_casts.push(spell);
@@ -1177,7 +1188,7 @@ impl Game {
         if any_color {
             self.any_color_spells.push(spell);
         }
-        self.stack.push(StackItem::new(spell, def, None, p));
+        self.stack.push(item);
         self.tasks.push(Task::Cast(CastTask {
             spell,
             caster: p,
@@ -1225,6 +1236,22 @@ impl Game {
     /// (timing permissions don't apply during resolution, CR 608.2g).
     pub(crate) fn can_cast_free(&self, p: PlayerId, id: ObjectId) -> bool {
         self.can_cast_resolving(p, id, CastCost::WithoutPaying)
+    }
+
+    /// CR 702.143a: `id` is `p`'s foretold card in exile, foretold before
+    /// this turn.
+    pub(crate) fn foretold_castable(&self, id: ObjectId, p: PlayerId) -> bool {
+        !self.foretold.is_empty()
+            && self
+                .obj(id)
+                .is_some_and(|o| o.zone == ZoneId::Exile && o.owner == p)
+            && self
+                .foretold
+                .iter()
+                .any(|(x, t)| *x == id && *t < self.turn.number)
+            && self
+                .obj_def(id)
+                .is_some_and(|d| d.foretell_cost().is_some())
     }
 
     /// Whether `p` could cast `id` for `cost` while an effect resolves.
@@ -1413,7 +1440,10 @@ impl Game {
                 if !item.is_spell() {
                     return self.advance(t, CastStage::X);
                 }
-                if matches!(item.cost, CastCost::WithoutPaying | CastCost::Madness) {
+                if matches!(
+                    item.cost,
+                    CastCost::WithoutPaying | CastCost::Madness | CastCost::Foretell
+                ) {
                     return self.advance(t, CastStage::Splice);
                 }
                 let options = self.cost_options(def, &ctx, t.caster);

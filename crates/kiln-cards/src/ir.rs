@@ -215,6 +215,8 @@ pub enum Keyword {
     /// Retrace (CR 702.81a): cast from your graveyard, discarding a land card
     /// as an additional cost.
     Retrace,
+    /// Foretell [cost] (CR 702.143a).
+    Foretell(Vec<CostPart>),
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
     /// permanent makes a 1/1 token copy of itself as it enters.
     Offspring(Vec<CostPart>),
@@ -1507,6 +1509,9 @@ pub enum Effect {
     /// Madness's trigger: cast this exiled card by paying its madness cost
     /// (CR 702.35a).
     CastForMadness,
+    /// Foretell's special action: exile this card from the hand face down
+    /// (CR 702.143a).
+    ForetellThis,
     /// "Prevent the next N damage that would be dealt to [target] this turn"
     /// (a prevention shield, CR 615.7); `amount: None` prevents all of it.
     PreventDamage {

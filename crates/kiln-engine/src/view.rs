@@ -517,6 +517,7 @@ impl Game {
                 CastCost::Dash => "Pay the dash cost".into(),
                 CastCost::Madness => "Pay the madness cost".into(),
                 CastCost::Retrace => "Retrace (discard a land card)".into(),
+                CastCost::Foretell => "Pay the foretell cost".into(),
                 CastCost::Escape => "Pay the escape cost".into(),
                 CastCost::Flashback => "Pay the flashback cost".into(),
                 CastCost::Harmonize { tap: None } => "Pay the harmonize cost".into(),

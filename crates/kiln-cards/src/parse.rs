@@ -2790,8 +2790,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 12] = [
+    const COSTED: [(&str, CostKw); 13] = [
         ("kicker ", Keyword::Kicker),
+        ("foretell ", Keyword::Foretell),
         ("offspring ", Keyword::Offspring),
         ("madness ", Keyword::Madness),
         ("echo ", Keyword::Echo),

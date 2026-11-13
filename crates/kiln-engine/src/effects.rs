@@ -1753,6 +1753,21 @@ impl Game {
                     return Flow::Yield(Box::new(task));
                 }
             }
+            // CR 702.143a: face down, so only its owner may look at it.
+            Effect::ForetellThis => {
+                let id = t.ctx.source;
+                if self
+                    .obj(id)
+                    .is_some_and(|o| matches!(o.zone, ZoneId::Hand(_)))
+                {
+                    self.exile_all(&mut t.ctx, &[id], None, true);
+                    let new = t.ctx.source;
+                    if self.obj(new).is_some_and(|o| o.zone == ZoneId::Exile) {
+                        let turn = self.turn.number;
+                        self.foretold.push((new, turn));
+                    }
+                }
+            }
             Effect::SuspendThis(n) => {
                 let id = t.ctx.source;
                 if self

@@ -1,0 +1,41 @@
+scenario: kiln-scenario/1
+name: "Demon Bolt: foretell (pay {2}, exile face down; a special action) and cast it on a later turn for its foretell cost"
+cr: ["702.143a", "702.143b", "116.2h"]
+verifies: ["Demon Bolt"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Demon Bolt]
+    library: [Opt, Opt, Opt]
+  - battlefield: [Albino Troll]
+    library: [Opt, Opt, Opt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Demon Bolt ability 3
+  - choose: "Pay with Mountain, Mountain"
+  - check:
+      zones: { exile: [Demon Bolt], stack: [] }
+      decision: { player: P1, kind: priority, options_exclude: [Cast Demon Bolt] }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Albino Troll doesn't attack" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Cast Demon Bolt] } }
+  - choose: Cast Demon Bolt
+  - choose: "Target Albino Troll (P2)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Albino Troll], P1.graveyard: [Demon Bolt] }

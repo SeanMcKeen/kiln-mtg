@@ -334,6 +334,9 @@ pub struct Game {
     pub(crate) unearthed: Vec<ObjectId>,
     /// Spells cast from a hand that have rebound (CR 702.88a).
     pub(crate) rebounding: Vec<ObjectId>,
+    /// Foretold cards in exile and the turn each was foretold: castable for
+    /// their foretell cost on a later turn (CR 702.143a).
+    pub(crate) foretold: Vec<(ObjectId, u32)>,
     /// Permanents that don't untap during their controller's next untap
     /// step (CR 502.3).
     pub(crate) skip_untap: Vec<ObjectId>,
@@ -533,6 +536,7 @@ impl Game {
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),
+            foretold: Vec::new(),
             skip_untap: Vec::new(),
             prevention: Vec::new(),
             prev_turns: Vec::new(),
@@ -1022,6 +1026,9 @@ impl Game {
         if !self.rebounding.is_empty() {
             self.rebounding.hash(&mut h);
         }
+        if !self.foretold.is_empty() {
+            self.foretold.hash(&mut h);
+        }
         if !self.skip_untap.is_empty() {
             self.skip_untap.hash(&mut h);
         }
@@ -1419,6 +1426,9 @@ impl Game {
         }
         if !self.rebounding.is_empty() {
             self.rebounding.retain(|x| *x != id);
+        }
+        if !self.foretold.is_empty() {
+            self.foretold.retain(|x| x.0 != id);
         }
         if !self.skip_untap.is_empty() {
             self.skip_untap.retain(|x| *x != id);
@@ -3377,10 +3387,11 @@ impl Game {
         // Eternal Scourge).
         {
             for &id in &self.exile {
-                let own_permission = self.obj(id).is_some_and(|o| o.owner == p)
+                let own_permission = (self.obj(id).is_some_and(|o| o.owner == p)
                     && self
                         .obj_def(id)
-                        .is_some_and(crate::card::CardDef::castable_from_exile);
+                        .is_some_and(crate::card::CardDef::castable_from_exile))
+                    || self.foretold_castable(id, p);
                 if self.exile_permission(id).is_none_or(|(q, _)| q != p)
                     && !self.cast_permitted(id, p)
                     && !own_permission
