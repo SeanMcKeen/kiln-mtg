@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fleshbag Marauder: enters, each player sacrifices a creature of their choice (it may be the Marauder itself)"
+cr: ["701.21a", "603.3b"]
+verifies: ["Fleshbag Marauder"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Memnite]
+    hand: [Fleshbag Marauder]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fleshbag Marauder
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Sacrifice Memnite (P1)", "Sacrifice Fleshbag Marauder (P1)"] } }
+  - choose: "Sacrifice Memnite (P1)"
+expect:
+  zones: { P1.graveyard: [Memnite], P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Swamp, Fleshbag Marauder] }

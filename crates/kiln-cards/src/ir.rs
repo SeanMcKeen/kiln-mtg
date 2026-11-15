@@ -748,6 +748,8 @@ pub enum RuleMod {
     CantBeBlockedByGreaterPower,
     /// "[This] can't be blocked by creatures with power N or less" (CR 509.1b).
     CantBeBlockedByPowerAtMost(i32),
+    /// "[This] can't be blocked by more than one creature" (CR 509.1b).
+    CantBeBlockedByMoreThanOne,
     /// "[This] can't attack unless defending player controls a [filter]"
     /// (CR 508.1c).
     CantAttackUnlessDefenderControls(ObjectFilter),
@@ -2193,6 +2195,8 @@ pub enum QuantityExpr {
     /// The announced X (CR 107.3).
     X,
     PowerOf(ObjectRef),
+    /// An object's toughness (last known information once it's gone, CR 608.2h).
+    ToughnessOf(ObjectRef),
     ManaValueOf(ObjectRef),
     /// The number of objects matching a filter.
     Count(ObjectFilter),

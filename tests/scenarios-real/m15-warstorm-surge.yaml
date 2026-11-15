@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Warstorm Surge: whenever a creature you control enters, it deals damage equal to its power to any target"
+cr: ["603.2", "608.2h"]
+verifies: ["Warstorm Surge"]
+players:
+  - battlefield: [Warstorm Surge, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 18 }

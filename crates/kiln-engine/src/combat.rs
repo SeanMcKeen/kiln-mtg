@@ -390,6 +390,24 @@ impl Game {
             })
     }
 
+    /// "Can't be blocked by more than one creature" (CR 509.1b): whether `a`
+    /// can take another blocker after `chosen`. Menace on top of it makes
+    /// the attacker unblockable (CR 702.111b).
+    fn may_add_blocker(&self, a: ObjectId, chosen: &[(ObjectId, ObjectId)]) -> bool {
+        let limited = self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(s, _, e)| {
+                *s == a
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
+                        )
+                    )
+            });
+        !limited
+            || (!self.keywords(a).has(Keywords::MENACE) && !chosen.iter().any(|(_, x)| *x == a))
+    }
+
     /// Whether, after `chosen`, the remaining candidates can still satisfy
     /// every menace attacker that has exactly one blocker (CR 702.111b).
     fn menace_feasible(
@@ -465,7 +483,7 @@ impl Game {
                     options.push(None);
                 }
                 for &a in &attackers {
-                    if !self.can_block(c, a) {
+                    if !self.can_block(c, a) || !self.may_add_blocker(a, &t.chosen) {
                         continue;
                     }
                     let mut trial = t.chosen.clone();

@@ -27,6 +27,13 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        ("the sacrificed artifact's", "the sacrificed creature's"),
+        ("the sacrificed permanent's", "the sacrificed creature's"),
+        // "its power" names the source, a target or what was sacrificed.
+        ("equal to the sacrificed creature's ", "equal to its "),
+        ("equal to ~'s ", "equal to its "),
+        (" of their choice", ""),
+        (" your opponents control", " an opponent controls"),
         ("those tokens gain", "that token gains"),
         (
             "those creatures don't untap during their controllers' next untap steps",
@@ -428,6 +435,15 @@ fn ability(a: &Ability) -> String {
                     plural_word("counter", amount)
                 )
             }
+            (
+                ReplaceEvent::WouldGoToGraveyard(f),
+                Effect::Exile {
+                    what: ObjectSet::One(ObjectRef::Triggering),
+                    ..
+                },
+            ) if f.this && r.condition.is_none() => {
+                "if ~ would be put into a graveyard from anywhere, exile it instead".into()
+            }
             _ => "<replacement>".into(),
         },
         Ability::Escape(e) => format!("<escape {}>", e.function),
@@ -633,6 +649,65 @@ fn qty(q: &Quantity) -> String {
     }
 }
 
+/// "sacrifices a creature of their choice" (another player's edict).
+fn sacrifices(e: &Effect) -> String {
+    match e {
+        Effect::Sacrifice {
+            what:
+                ObjectSet::ChosenFrom {
+                    filter,
+                    count: Quantity::Fixed(n),
+                    ..
+                },
+            ..
+        } => {
+            if *n == 1 {
+                format!(
+                    "sacrifices a {} of their choice",
+                    filter_phrase(filter, false)
+                )
+            } else {
+                format!(
+                    "sacrifices {n} {} of their choice",
+                    filter_phrase(filter, true)
+                )
+            }
+        }
+        _ => String::new(),
+    }
+}
+
+/// The phrase after "equal to" for the quantities `parse::equal_qty` reads.
+fn equal_qty(q: &Quantity) -> Option<String> {
+    let Quantity::Expr(e) = q else {
+        return None;
+    };
+    let of = |o: &ObjectRef, stat: &str| match o {
+        ObjectRef::Remembered(n) if n == "sacrificed" => {
+            Some(format!("the sacrificed creature's {stat}"))
+        }
+        ObjectRef::This => Some(format!("~'s {stat}")),
+        ObjectRef::Target(_) | ObjectRef::Triggering => Some(format!("its {stat}")),
+        _ => None,
+    };
+    match e {
+        QuantityExpr::PowerOf(o) => of(o, "power"),
+        QuantityExpr::ToughnessOf(o) => of(o, "toughness"),
+        QuantityExpr::ManaValueOf(o) => of(o, "mana value"),
+        QuantityExpr::CardsInHand(PlayerRef::You) => {
+            Some("the number of cards in your hand".into())
+        }
+        QuantityExpr::CountersOn {
+            what: ObjectRef::This,
+            counter: CounterKind::PlusOne,
+        } => Some("the number of +1/+1 counters on ~".into()),
+        QuantityExpr::Opponents => Some("the number of opponents you have".into()),
+        QuantityExpr::LifeOf(PlayerRef::You) => Some("your life total".into()),
+        QuantityExpr::Count(f) => Some(format!("the number of {}", card_phrase_n(f, true))),
+        _ => None,
+    }
+}
+
 fn plural_word(w: &str, q: &Quantity) -> String {
     if matches!(q, Quantity::Fixed(1)) {
         w.to_owned()
@@ -789,7 +864,10 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     g.max_mana_value = None;
     let a = filter_phrase(&g, false);
     let card = if plural { "cards" } else { "card" };
-    let mut out = if g.types.is_empty() && g.any_of.is_empty() {
+    let mut out = if g.types.is_empty() && g.any_of.is_empty() && !g.subtypes.is_empty() {
+        // "target elf card from your graveyard".
+        format!("{a} {card}")
+    } else if g.types.is_empty() && g.any_of.is_empty() {
         match a.strip_suffix("permanent") {
             Some(rest) => format!("{rest}{card}"),
             None => a.replacen("permanent", card, 1),
@@ -1044,9 +1122,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 Recipient::Target(i) => target_phrase(t, *i),
                 Recipient::Player(p) => player(p, t),
                 Recipient::Object(_) => "<object>".into(),
-                Recipient::Each(f) => format!("each {}", filter_phrase(f, false)),
+                Recipient::Each(f) => {
+                    format!("each {}", filter_phrase(f, false).replacen("another ", "other ", 1))
+                }
             };
-            format!("~ deals {} damage to {to}", qty(amount))
+            match equal_qty(amount) {
+                Some(q) => format!("~ deals damage equal to {q} to {to}"),
+                None => format!("~ deals {} damage to {to}", qty(amount)),
+            }
         }
         Effect::ForEachPlayer {
             players,
@@ -1058,9 +1141,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 PlayerRel::Any => "each player",
             };
             match &**inner {
-                Effect::DealDamage { amount, .. } => {
-                    format!("~ deals {} damage to {who}", qty(amount))
-                }
+                Effect::DealDamage { amount, .. } => match equal_qty(amount) {
+                    Some(q) => format!("~ deals damage equal to {q} to {who}"),
+                    None => format!("~ deals {} damage to {who}", qty(amount)),
+                },
                 Effect::LoseLife { amount, .. } => format!("{who} loses {} life", qty(amount)),
                 Effect::Draw { amount, .. } => format!(
                     "{who} draws {} {}",
@@ -1076,6 +1160,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     plural_word("card", count)
                 ),
                 Effect::GainLife { amount, .. } => format!("{who} gains {} life", qty(amount)),
+                e @ Effect::Sacrifice { .. } => format!("{who} {}", sacrifices(e)),
                 other => format!("<each {other:?}>"),
             }
         }
@@ -1303,6 +1388,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             what,
         } => format!("sacrifice {}", objects(what, t)),
+        Effect::Sacrifice { who, .. } if !sacrifices(e).is_empty() => {
+            format!("{} {}", player(who, t), sacrifices(e))
+        }
         Effect::Discard {
             who: PlayerRef::You,
             what: DiscardSpec::Chosen { count, .. },
@@ -1364,6 +1452,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
         } => "draw that many cards".into(),
+        Effect::Draw { who, amount } if equal_qty(amount).is_some() => {
+            let s = player(who, t);
+            format!("{s} {} cards equal to {}", verb(&s, "draw"), equal_qty(amount).unwrap_or_default())
+        }
         Effect::Draw { who, amount } => {
             let s = player(who, t);
             format!(
@@ -1376,6 +1468,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::GainLife { who, amount } => {
             let s = player(who, t);
             match amount {
+                q if equal_qty(q).is_some() => format!(
+                    "{s} {} life equal to {}",
+                    verb(&s, "gain"),
+                    equal_qty(q).unwrap_or_default()
+                ),
                 Quantity::Expr(QuantityExpr::PowerOf(_)) => {
                     format!("{s} {} life equal to its power", verb(&s, "gain"))
                 }
@@ -1384,7 +1481,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::LoseLife { who, amount } => {
             let s = player(who, t);
-            format!("{s} {} {} life", verb(&s, "lose"), qty(amount))
+            match equal_qty(amount) {
+                Some(q) => format!("{s} {} life equal to {q}", verb(&s, "lose")),
+                None => format!("{s} {} {} life", verb(&s, "lose"), qty(amount)),
+            }
         }
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
@@ -1399,6 +1499,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             count,
             remember: None,
         } => format!("mill {} {}", qty(count), plural_word("card", count)),
+        Effect::Mill {
+            who,
+            count,
+            remember: None,
+        } if equal_qty(count).is_some() => format!(
+            "{} {} cards equal to {}",
+            player(who, t),
+            verb(&player(who, t), "mill"),
+            equal_qty(count).unwrap_or_default()
+        ),
         Effect::Mill {
             who,
             count,
@@ -1694,7 +1804,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     counter: crate::ir::CounterKind::PlusOne,
                 }) => (&Quantity::Fixed(1), " for each +1/+1 counter on ~".to_owned()),
                 Quantity::Expr(QuantityExpr::Count(f)) => {
-                    (&Quantity::Fixed(1), format!(" for each {}", filter_phrase(f, false)))
+                    (&Quantity::Fixed(1), format!(" for {}", each_phrase(f)))
                 }
                 other => (other, String::new()),
             };
@@ -2162,7 +2272,7 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(affected, true),
             if *power_only { 0 } else { 1 },
             if *colors { "color among " } else { "" },
-            filter_phrase(per, *colors)
+            filter_phrase(per, *colors).replacen("another ", "other ", 1)
         ),
         StaticEffect::DoesntUntap(f) if f.this => "~ doesn't untap during your untap step".into(),
         StaticEffect::DoesntUntap(f) => format!(
@@ -2177,6 +2287,9 @@ fn static_effect(s: &StaticEffect) -> String {
             "~ can't attack unless defending player controls a {}",
             filter_phrase(f, false)
         ),
+        StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne) => {
+            "~ can't be blocked by more than one creature".into()
+        }
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
             format!("~ can't be blocked by creatures with power {n} or less")
         }

@@ -906,6 +906,7 @@ fn quantity(q: &Quantity) -> Check {
         Quantity::Fixed(_) => Ok(()),
         Quantity::Expr(e) => match e {
             QuantityExpr::PowerOf(o)
+            | QuantityExpr::ToughnessOf(o)
             | QuantityExpr::ManaValueOf(o)
             | QuantityExpr::CountersOn { what: o, .. }
             | QuantityExpr::ManaSpentToCast(o) => object(o),

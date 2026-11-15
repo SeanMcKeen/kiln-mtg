@@ -278,9 +278,9 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             out.lines.push((line, true));
             continue;
         }
-        // "As an additional cost to cast this spell, …" (CR 601.2b, 118.8).
-        if is_spell
-            && let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
+        // "As an additional cost to cast this spell, …" (CR 601.2b, 118.8);
+        // permanent spells too (Goremand).
+        if let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
             && let Some(cost) = cost_list(rest.trim_end_matches('.'))
             && (!lint
                 || crate::render::matches(
@@ -297,8 +297,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         }
         // "As an additional cost to cast this spell, discard a card or pay 3
         // life" (one of the two, CR 601.2b).
-        if is_spell
-            && let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
+        if let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
             && let Some((a, b)) = rest.trim_end_matches('.').split_once(" or ")
             && let (Some(a), Some(b)) = (cost_list(a), cost_list(b))
             && (!lint
@@ -380,7 +379,12 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     }
     // A permanent card's cost reduction lives on a spell ability of its own.
     if spell.is_none()
-        && (reduction.is_some() || !alt_costs.is_empty() || bestow.is_some() || free_if.is_some())
+        && (reduction.is_some()
+            || !alt_costs.is_empty()
+            || bestow.is_some()
+            || free_if.is_some()
+            || !extra_costs.is_empty()
+            || !cost_options.is_empty())
     {
         spell = Some(SpellAbility {
             targets: Vec::new(),
@@ -659,6 +663,11 @@ struct Ctx {
     about_other: bool,
     /// Parsing a triggered ability's effect: "that spell" is the triggering object.
     trigger: bool,
+    /// Parsing an activated ability's effect ("its power" is the source's).
+    ability: bool,
+    /// The ability's cost sacrifices another permanent: "its power" is the
+    /// sacrificed one's (last known information, CR 608.2h).
+    sacrificed: bool,
 }
 
 impl Ctx {
@@ -1994,10 +2003,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     ctx.targets.truncate(mark);
     if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
-        let n = c.number()?;
-        if !c.lit(" damage to ") {
-            return None;
-        }
+        let amount = if c.lit("damage equal to ") {
+            let q = equal_qty(c, ctx)?;
+            if !c.lit(" to ") {
+                return None;
+            }
+            q
+        } else {
+            let n = c.number()?;
+            if !c.lit(" damage to ") {
+                return None;
+            }
+            Quantity::Fixed(n)
+        };
         if c.lit("each creature without flying") {
             return Some(Effect::DealDamage {
                 to: Recipient::Each(ObjectFilter {
@@ -2005,7 +2023,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     without_keyword: vec![Keyword::Flying],
                     ..ObjectFilter::default()
                 }),
-                amount: Quantity::Fixed(n),
+                amount: amount.clone(),
             });
         }
         // "~ deals 1 damage to each creature and each player".
@@ -2016,13 +2034,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                         types: vec!["creature".into()],
                         ..ObjectFilter::default()
                     }),
-                    amount: Quantity::Fixed(n),
+                    amount: amount.clone(),
                 },
                 Effect::ForEachPlayer {
                     players: PlayerRel::Any,
                     effect: Box::new(Effect::DealDamage {
                         to: Recipient::Player(PlayerRef::Each),
-                        amount: Quantity::Fixed(n),
+                        amount: amount.clone(),
                     }),
                 },
             ]));
@@ -2032,20 +2050,34 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 players: PlayerRel::Opponent,
                 effect: Box::new(Effect::DealDamage {
                     to: Recipient::Player(PlayerRef::Each),
-                    amount: Quantity::Fixed(n),
+                    amount: amount.clone(),
                 }),
+            });
+        }
+        // "~ deals 3 damage to each creature [you don't control]".
+        let mut each = *c;
+        if each.lit("each ")
+            && let Some((f, false)) = filter(&mut each)
+            && f.zone.is_none()
+            && !f.this
+            && !f.attached
+        {
+            *c = each;
+            return Some(Effect::DealDamage {
+                to: Recipient::Each(f),
+                amount,
             });
         }
         if c.lit("you") {
             return Some(Effect::DealDamage {
                 to: Recipient::Player(PlayerRef::You),
-                amount: Quantity::Fixed(n),
+                amount: amount.clone(),
             });
         }
         let t = target(c, ctx)?;
         return Some(Effect::DealDamage {
             to: Recipient::Target(t),
-            amount: Quantity::Fixed(n),
+            amount: amount.clone(),
         });
     }
     // "exile target player's graveyard" (CR 406.3).
@@ -2067,6 +2099,52 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             remember: None,
         });
     }
+    // "target player sacrifices a creature of their choice", "each opponent
+    // sacrifices two creatures of their choice" (CR 701.21a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    let each = if probe.lit("each opponent ") {
+        Some(PlayerRel::Opponent)
+    } else if probe.lit("each player ") {
+        Some(PlayerRel::Any)
+    } else {
+        None
+    };
+    let who = match each {
+        Some(_) => Some(PlayerRef::Each),
+        None => player(&mut probe, ctx).filter(|p| *p != PlayerRef::You && probe.lit(" ")),
+    };
+    if let Some(who) = who
+        && probe.lit("sacrifices ")
+        && let Some(n) = probe.number()
+    {
+        probe.lit(" ");
+        if let Some((f, plural)) = filter(&mut probe)
+            && plural == (n != 1)
+            && f.zone.is_none()
+            && !f.this
+        {
+            probe.lit(" of their choice");
+            *c = probe;
+            let e = Effect::Sacrifice {
+                who: who.clone(),
+                what: ObjectSet::ChosenFrom {
+                    who,
+                    zone: ZoneName::Battlefield,
+                    filter: f,
+                    count: Quantity::Fixed(n),
+                },
+            };
+            return Some(match each {
+                Some(players) => Effect::ForEachPlayer {
+                    players,
+                    effect: Box::new(e),
+                },
+                None => e,
+            });
+        }
+    }
+    ctx.targets.truncate(mark);
     // "sacrifice two lands" (CR 701.21a).
     let mut probe = *c;
     if probe.lit("sacrifice ")
@@ -2351,6 +2429,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Draw {
             who: PlayerRef::You,
             amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        });
+    }
+    if c.lit("draw cards equal to ") {
+        return equal_qty(c, ctx).map(|amount| Effect::Draw {
+            who: PlayerRef::You,
+            amount,
         });
     }
     if c.lit("draw ") {
@@ -2750,12 +2834,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     filter: ObjectFilter::default(),
                 },
             })
+        } else if probe.lit(" mills cards equal to ") {
+            equal_qty(&mut probe, ctx).map(|count| Effect::Mill {
+                who: who.clone(),
+                count,
+                remember: None,
+            })
         } else if probe.lit(" mills ") {
             let n = probe.number()?;
             (probe.lit(" cards") || probe.lit(" card")).then(|| Effect::Mill {
                 who: who.clone(),
                 count: Quantity::Fixed(n),
                 remember: None,
+            })
+        } else if probe.lit(" draws cards equal to ") || probe.lit(" draw cards equal to ") {
+            equal_qty(&mut probe, ctx).map(|amount| Effect::Draw {
+                who: who.clone(),
+                amount,
             })
         } else if probe.lit(" draws ") || probe.lit(" draw ") {
             draw_amount(&mut probe).map(|n| Effect::Draw {
@@ -2767,6 +2862,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             Some(Effect::GainLife {
                 who: who.clone(),
                 amount: Quantity::Expr(crate::ir::QuantityExpr::PowerOf(ObjectRef::Target(t))),
+            })
+        } else if probe.lit(" gains life equal to ") || probe.lit(" gain life equal to ") {
+            equal_qty(&mut probe, ctx).map(|amount| Effect::GainLife {
+                who: who.clone(),
+                amount,
+            })
+        } else if probe.lit(" loses life equal to ") || probe.lit(" lose life equal to ") {
+            equal_qty(&mut probe, ctx).map(|amount| Effect::LoseLife {
+                who: who.clone(),
+                amount,
             })
         } else if probe.lit(" gains ") || probe.lit(" gain ") {
             let n = probe.number()?;
@@ -2806,6 +2911,69 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("luck", CounterKind::Luck),
     ];
     KINDS.iter().find(|(w, _)| c.lit(w)).map(|(_, k)| *k)
+}
+
+/// The quantity after "equal to": "the sacrificed creature's power" (last
+/// known information, CR 400.7j, 608.2h), "~'s power", "the number of cards
+/// in your hand", "your life total", "the number of creatures you control".
+fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
+    let mut p = *c;
+    let stat = |p: &mut Cur, o: ObjectRef| {
+        if p.word("power") {
+            Some(QuantityExpr::PowerOf(o))
+        } else if p.word("toughness") {
+            Some(QuantityExpr::ToughnessOf(o))
+        } else if p.lit("mana value") {
+            Some(QuantityExpr::ManaValueOf(o))
+        } else {
+            None
+        }
+    };
+    let e = if p.lit("the sacrificed ") {
+        let (noun, _) = p.s.split_once("'s ")?;
+        if noun.contains(' ') {
+            return None;
+        }
+        p.s = &p.s[noun.len() + 3..];
+        stat(&mut p, ObjectRef::Remembered("sacrificed".into()))?
+    } else if p.lit("~'s ") {
+        stat(&mut p, ObjectRef::This)?
+    } else if p.lit("its ") {
+        // The last target, the triggering object, what the cost sacrificed,
+        // or the ability's source.
+        let o = if let Some(t) = ctx.last() {
+            ObjectRef::Target(t)
+        } else if ctx.about_other {
+            ObjectRef::Triggering
+        } else if ctx.sacrificed {
+            ObjectRef::Remembered("sacrificed".into())
+        } else if ctx.trigger || ctx.ability {
+            ObjectRef::This
+        } else {
+            return None;
+        };
+        stat(&mut p, o)?
+    } else if p.lit("the number of +1/+1 counters on ~") {
+        QuantityExpr::CountersOn {
+            what: ObjectRef::This,
+            counter: CounterKind::PlusOne,
+        }
+    } else if p.lit("the number of opponents you have") {
+        QuantityExpr::Opponents
+    } else if p.lit("the number of cards in your hand") {
+        QuantityExpr::CardsInHand(PlayerRef::You)
+    } else if p.lit("your life total") {
+        QuantityExpr::LifeOf(PlayerRef::You)
+    } else if p.lit("the number of ")
+        && let Some((f, true)) = filter(&mut p)
+        && !f.this
+    {
+        QuantityExpr::Count(f)
+    } else {
+        return None;
+    };
+    *c = p;
+    Some(Quantity::Expr(e))
 }
 
 fn draw_amount(c: &mut Cur) -> Option<i64> {
@@ -3285,7 +3453,13 @@ fn activated(line: &str) -> Option<Ability> {
             once |= o;
         }
     }
-    let mut ctx = Ctx::default();
+    let mut ctx = Ctx {
+        ability: true,
+        sacrificed: cost
+            .iter()
+            .any(|c| matches!(c, CostPart::Sacrifice(ObjectSet::ChosenFrom { .. }))),
+        ..Ctx::default()
+    };
     // "{2}: Return this card from your graveyard to your hand": an ability
     // that works only in the graveyard (CR 113.6k).
     let (effect, zone) = if text == "return ~ from your graveyard to your hand" {
@@ -3626,6 +3800,25 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
         return None;
+    }
+    if l == "~ can't be blocked by more than one creature" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne),
+            condition: None,
+        }));
+    }
+    // "If this card would be put into a graveyard from anywhere, exile it
+    // instead" (a replacement that works in every zone, CR 113.6b, 614.1a).
+    if l == "if ~ would be put into a graveyard from anywhere, exile it instead" {
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldGoToGraveyard(this),
+            instead: Effect::Exile {
+                what: ObjectSet::One(ObjectRef::Triggering),
+                face_down: false,
+                remember: None,
+            },
+            condition: None,
+        }));
     }
     // "~ can't be blocked by creatures with power 2 or less" (CR 509.1b).
     if let Some(rest) = l.strip_prefix("~ can't be blocked by creatures with power ")

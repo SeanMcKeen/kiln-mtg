@@ -3711,6 +3711,10 @@ impl Game {
                     .object_ref(ctx, o)
                     .and_then(|id| self.known(ctx, id))
                     .map_or(0, |k| i64::from(k.power)),
+                QuantityExpr::ToughnessOf(o) => self
+                    .object_ref(ctx, o)
+                    .and_then(|id| self.known(ctx, id))
+                    .map_or(0, |k| i64::from(k.toughness)),
                 QuantityExpr::ManaValueOf(o) => self
                     .object_ref(ctx, o)
                     .and_then(|id| self.known(ctx, id))

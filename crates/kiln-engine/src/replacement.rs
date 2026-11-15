@@ -305,6 +305,18 @@ impl Game {
         if !to_graveyard && !entering {
             return to;
         }
+        // "If this card would be put into a graveyard from anywhere, exile it
+        // instead" works in every zone (CR 113.6b).
+        if to_graveyard
+            && let Some(o) = self.obj(id)
+            && self.def(o.def).abilities.iter().any(|a| {
+                matches!(a, Ability::Replacement(r)
+                    if matches!(&r.event, ReplaceEvent::WouldGoToGraveyard(f) if f.this)
+                        && crate::support::is_exile_instead(&r.instead))
+            })
+        {
+            return ZoneId::Exile;
+        }
         for &source in &self.battlefield {
             let Some(o) = self.obj(source) else { continue };
             for (_, a) in self.abilities_of(source) {

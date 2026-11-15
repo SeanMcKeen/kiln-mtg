@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Aftermath Analyst: enters, mill three; {3}{G}, sacrifice it: return all land cards from your graveyard tapped"
+cr: ["701.17a", "701.21a"]
+verifies: ["Aftermath Analyst"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Aftermath Analyst]
+    graveyard: [Mountain]
+    library: [Island, Opt, Swamp, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Aftermath Analyst
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.graveyard: [Mountain, Island, Opt, Swamp] } }
+  - choose: Activate Aftermath Analyst ability 2
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Opt, Aftermath Analyst], P1.library: [Plains] }
+  tapped: { Mountain: true, Island: true, Swamp: true }

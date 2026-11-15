@@ -390,6 +390,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::ControlEnchanted
                     | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(_)
                     | kiln_cards::ir::RuleMod::AllPlayersCastAsThoughFlash
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
