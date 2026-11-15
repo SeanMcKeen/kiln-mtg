@@ -1499,6 +1499,9 @@ pub enum Effect {
     Proliferate,
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
+    /// "Switch [objects]'s power and toughness until end of turn" (layer 7d,
+    /// CR 613.4d).
+    SwitchPt(ObjectSet),
     /// "That creature doesn't untap during its controller's next untap step"
     /// (CR 502.3).
     DoesntUntapNext(ObjectSet),

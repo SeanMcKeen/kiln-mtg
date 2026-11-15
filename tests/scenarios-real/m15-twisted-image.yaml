@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Twisted Image: switch target creature's power and toughness (after counters, layer 7d); draw a card"
+cr: ["613.4d", "613.4c"]
+verifies: ["Twisted Image"]
+players:
+  - battlefield: [Island, { card: Hundred-Talon Kami, counters: { +1/+1: 1 } }]
+    hand: [Twisted Image]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Twisted Image
+  - choose: "Target Hundred-Talon Kami (P1)"
+  - choose: Pay with Island
+  - pass_all
+expect:
+  pt: { Hundred-Talon Kami: [4, 3] }
+  zones: { P1.hand: [Opt] }

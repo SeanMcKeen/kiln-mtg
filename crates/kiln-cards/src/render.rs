@@ -1355,6 +1355,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::SwitchPt(what) => format!(
+            "switch {}'s power and toughness until end of turn",
+            objects(what, t)
+        ),
         Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::This)) => {
             "~ doesn't untap during your next untap step".into()
         }

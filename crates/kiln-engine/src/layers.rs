@@ -57,6 +57,8 @@ pub(crate) enum LayerEffect {
     SetBasePt { power: i32, toughness: i32 },
     /// Layer 7c: "+N/+M" (CR 613.4c).
     ModifyPt { power: i32, toughness: i32 },
+    /// Layer 7d: power and toughness switched (CR 613.4d).
+    SwitchPt,
 }
 
 /// Copiable values (CR 707.2): a definition plus the exceptions copy effects
@@ -321,6 +323,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             | LayerEffect::GrantAbilities(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
             LayerEffect::ModifyPt { .. } => Some(73),
+            LayerEffect::SwitchPt => Some(74),
         },
         Part::Static(s) => match s {
             StaticEffect::LandType { .. }
@@ -750,7 +753,7 @@ impl Game {
             return empty();
         }
         // Layers in order; 7c also holds counters (CR 613.4c).
-        for layer in [4u8, 6, 72, 73] {
+        for layer in [4u8, 6, 72, 73, 74] {
             let mut done: SmallVec<[usize; 8]> = SmallVec::new();
             loop {
                 let cands: SmallVec<[usize; 8]> = (0..live.len())
@@ -1316,6 +1319,8 @@ impl Game {
                     c.power = c.power.map(|p| p + power);
                     c.toughness = c.toughness.map(|t| t + toughness);
                 }
+                // After every 7c change, counters included (CR 613.4d).
+                LayerEffect::SwitchPt => std::mem::swap(&mut c.power, &mut c.toughness),
             },
             Part::Static(s) => {
                 let mana_value = self.def(c.def).mana_value();

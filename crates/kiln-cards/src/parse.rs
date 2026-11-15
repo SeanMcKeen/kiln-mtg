@@ -2527,6 +2527,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("~ doesn't untap during your next untap step") {
         return Some(Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::This)));
     }
+    // "switch target creature's power and toughness until end of turn"
+    // (CR 613.4d).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("switch ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit("'s power and toughness until end of turn")
+    {
+        *c = probe;
+        return Some(Effect::SwitchPt(what));
+    }
+    ctx.targets.truncate(mark);
     // "investigate" (CR 701.16a): create a Clue token.
     if c.word("investigate") {
         let n = if c.lit(" twice") { 2 } else { 1 };

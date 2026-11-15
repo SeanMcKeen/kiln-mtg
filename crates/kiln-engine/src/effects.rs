@@ -3050,6 +3050,20 @@ impl Game {
                     );
                 }
             }
+            Effect::SwitchPt(what) => {
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if !affected.is_empty() {
+                    self.add_effect(
+                        affected,
+                        crate::layers::LayerEffect::SwitchPt,
+                        crate::layers::Duration::EndOfTurn,
+                    );
+                }
+            }
             Effect::DoesntUntapNext(what) => {
                 for id in self.set_now(&t.ctx, what) {
                     if self.on_battlefield_now(id) && !self.skip_untap.contains(&id) {
