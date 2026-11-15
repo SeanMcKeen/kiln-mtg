@@ -526,6 +526,11 @@ pub enum Trigger {
     BecomesTapped(ObjectFilter),
     /// "Whenever a creature you control explores" (CR 701.44b).
     Explores(ObjectFilter),
+    /// "Whenever a source [player] controls deals noncombat damage to an
+    /// opponent" (Niv-Mizzet, Visionary); "that many" is the damage.
+    NoncombatDamageToOpponent {
+        by: PlayerRel,
+    },
     /// "Whenever [player] searches their library" (CR 701.23; Archivist of Oghma).
     Searches {
         by: PlayerRel,

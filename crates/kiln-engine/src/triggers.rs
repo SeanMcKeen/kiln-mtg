@@ -661,6 +661,28 @@ impl Game {
             (Trigger::Searches { by }, Event::Searched { player, .. }) => self
                 .player_rel(*by, you, *player)
                 .then(|| seen(None, Some(*player))),
+            (
+                Trigger::NoncombatDamageToOpponent { by },
+                Event::Damage {
+                    source: from,
+                    target: crate::state::Target::Player(p),
+                    amount,
+                    combat: false,
+                },
+            ) if *amount > 0 => {
+                let controller = self.obj(*from).map(|o| o.controller);
+                (controller.is_some_and(|c| self.player_rel(*by, you, c))
+                    && self.player_rel(kiln_cards::ir::PlayerRel::Opponent, you, *p))
+                .then_some(TriggerInfo {
+                    became: None,
+                    object: Some(*from),
+                    player: Some(*p),
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: Some(*amount),
+                })
+            }
             (Trigger::Explores(f), Event::Explored { object }) => {
                 let ok = if f.this {
                     *object == source

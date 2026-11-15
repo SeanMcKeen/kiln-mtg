@@ -2281,7 +2281,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("regenerate ") {
         return objects(c, ctx).map(Effect::Regenerate);
     }
-    if c.lit("draw that many cards") {
+    if c.lit("draw that many cards") || c.lit("you draw that many cards") {
         return Some(Effect::Draw {
             who: PlayerRef::You,
             amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
@@ -3236,6 +3236,9 @@ fn activated(line: &str) -> Option<Ability> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    if s == "a source you control deals noncombat damage to an opponent" {
+        return Some(Trigger::NoncombatDamageToOpponent { by: PlayerRel::You });
+    }
     let mut c = Cur::new(s);
     let rel = |c: &mut Cur| {
         if c.lit("you ") {

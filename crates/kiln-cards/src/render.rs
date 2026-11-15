@@ -1814,6 +1814,9 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Dies(b)] if a.this && b.this) => {
             "when ~ enters or dies".into()
         }
+        Trigger::NoncombatDamageToOpponent { by: PlayerRel::You } => {
+            "whenever a source you control deals noncombat damage to an opponent".into()
+        }
         Trigger::Explores(f) if !f.this => {
             format!("whenever a {} explores", filter_phrase(f, false))
         }
