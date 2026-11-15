@@ -2527,6 +2527,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("~ doesn't untap during your next untap step") {
         return Some(Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::This)));
     }
+    // "look at a card at random in target player's hand" (Urza's Bauble).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("look at a card at random in ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit("'s hand")
+    {
+        *c = probe;
+        return Some(Effect::LookAtRandomCard(PlayerRef::Target(t)));
+    }
+    ctx.targets.truncate(mark);
     // "switch target creature's power and toughness until end of turn"
     // (CR 613.4d).
     let mark = ctx.targets.len();

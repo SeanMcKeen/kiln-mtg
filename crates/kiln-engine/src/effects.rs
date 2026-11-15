@@ -3050,6 +3050,18 @@ impl Game {
                     );
                 }
             }
+            Effect::LookAtRandomCard(who) => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    let hand = self.player(p).hand.clone();
+                    if !hand.is_empty() {
+                        let object = hand[self.rng.index(hand.len())];
+                        self.log(Event::LookedAtCard {
+                            viewer: t.ctx.controller,
+                            object,
+                        });
+                    }
+                }
+            }
             Effect::SwitchPt(what) => {
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)

@@ -1355,6 +1355,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::LookAtRandomCard(PlayerRef::Target(i)) => {
+            format!("look at a card at random in {}'s hand", target_phrase(t, *i))
+        }
         Effect::SwitchPt(what) => format!(
             "switch {}'s power and toughness until end of turn",
             objects(what, t)

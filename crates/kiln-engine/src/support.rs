@@ -586,6 +586,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
+        Effect::LookAtRandomCard(who) => player(who),
         Effect::Explore(what) | Effect::DoesntUntapNext(what) | Effect::SwitchPt(what) => set(what),
         Effect::ProtectionFromChosenColor { what, .. } => set(what),
         Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),

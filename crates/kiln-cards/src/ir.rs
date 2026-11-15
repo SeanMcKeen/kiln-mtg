@@ -1499,6 +1499,8 @@ pub enum Effect {
     Proliferate,
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
+    /// "Look at a card at random in [player]'s hand" (Urza's Bauble).
+    LookAtRandomCard(PlayerRef),
     /// "Switch [objects]'s power and toughness until end of turn" (layer 7d,
     /// CR 613.4d).
     SwitchPt(ObjectSet),
