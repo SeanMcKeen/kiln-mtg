@@ -1197,6 +1197,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("if there are no {kind} counters on ~, {}", effect(then, t))
         }
+        // "… if you controlled that permanent, draw a card" (Boomerang Basics).
+        Effect::If {
+            condition: Condition::TargetMatches { filter, .. },
+            then,
+            otherwise: Some(first),
+        } if filter
+            == &ObjectFilter {
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            }
+            && matches!(&**then, Effect::Seq(v) if v.len() == 2 && v[0] == **first) =>
+        {
+            let rest = match &**then {
+                Effect::Seq(v) => effect(&v[1], t),
+                _ => String::new(),
+            };
+            format!(
+                "{}. if you controlled that permanent, {rest}",
+                effect(first, t)
+            )
+        }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {

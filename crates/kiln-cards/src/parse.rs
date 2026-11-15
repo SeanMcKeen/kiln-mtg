@@ -1416,6 +1416,25 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = impulse(text) {
         return Some(e);
     }
+    // "Return target nonland permanent to its owner's hand. If you controlled
+    // that permanent, draw a card": control is judged before it moves (it
+    // can't change mid-resolution).
+    if let Some((head, then)) = text.split_once(". if you controlled that permanent, ") {
+        let first = effect_text(head, ctx)?;
+        let t = ctx.last()?;
+        let then = effect_text(then, ctx)?;
+        return Some(Effect::If {
+            condition: Condition::TargetMatches {
+                target: t,
+                filter: ObjectFilter {
+                    controller: PlayerRel::You,
+                    ..ObjectFilter::default()
+                },
+            },
+            then: Box::new(Effect::Seq(vec![first.clone(), then])),
+            otherwise: Some(Box::new(first)),
+        });
+    }
     if let Some((attack, rest)) = hand_attack(text, ctx) {
         if rest.is_empty() {
             return Some(attack);
