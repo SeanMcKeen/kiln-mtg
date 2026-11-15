@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sandstone Needle: enters tapped with two depletion counters"
+cr: ["614.1c", "305.1"]
+verifies: ["Sandstone Needle"]
+players:
+  - hand: [Sandstone Needle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Sandstone Needle
+expect:
+  tapped: { Sandstone Needle: true }
+  counters: { Sandstone Needle: { depletion: 2 } }

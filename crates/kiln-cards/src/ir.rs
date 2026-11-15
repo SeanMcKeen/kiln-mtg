@@ -1839,6 +1839,9 @@ pub enum CounterKind {
     /// Gemstone Mine.
     #[serde(rename = "mining")]
     Mining,
+    /// Depletion counters (Sandstone Needle).
+    #[serde(rename = "depletion")]
+    Depletion,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

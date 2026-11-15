@@ -162,6 +162,18 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
     if !keywords.is_empty() {
         lines.push(keywords.join(", "));
     }
+    // "~ enters tapped with two depletion counters on it": one line.
+    let mut i = 0;
+    while i + 1 < lines.len() {
+        if lines[i] == "~ enters tapped"
+            && let Some(rest) = lines[i + 1].strip_prefix("~ enters with ")
+        {
+            let merged = format!("~ enters tapped with {rest}");
+            lines[i] = merged;
+            lines.remove(i + 1);
+        }
+        i += 1;
+    }
     for l in &mut lines {
         if l == "~ can't attack, ~ can't block" {
             *l = "~ can't attack or block".into();
@@ -563,6 +575,12 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Untap => "{q}".into(),
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This)) => "sacrifice ~".into(),
+            CostPart::RemoveCounters { counter, amount } => format!(
+                "remove {} {} {} from ~",
+                qty(&Quantity::Fixed(i64::from(*amount))),
+                counter_word(counter),
+                if *amount == 1 { "counter" } else { "counters" }
+            ),
             CostPart::Sacrifice(ObjectSet::ChosenFrom {
                 filter,
                 count: Quantity::Fixed(1),
@@ -1165,6 +1183,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             take: None,
             rest: crate::ir::RestOrder::TopAnyOrder,
         } => format!("look at the top card of {}'s library", target_phrase(t, *i)),
+        Effect::If {
+            condition: Condition::Not(c),
+            then,
+            otherwise: None,
+        } if matches!(&**c, Condition::AtLeast(Quantity::Expr(QuantityExpr::CountersOn { what: ObjectRef::This, .. }), Quantity::Fixed(1))) =>
+        {
+            let kind = match &**c {
+                Condition::AtLeast(Quantity::Expr(QuantityExpr::CountersOn { counter, .. }), _) => {
+                    counter_word(counter)
+                }
+                _ => String::new(),
+            };
+            format!("if there are no {kind} counters on ~, {}", effect(then, t))
+        }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {

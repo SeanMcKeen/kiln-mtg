@@ -523,6 +523,15 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = evoke(line) {
         return Some(LineIr::Abilities(a));
     }
+    // "~ enters tapped with two depletion counters on it" (CR 614.1c).
+    if let Some(rest) = line.strip_prefix("~ enters tapped with ")
+        && let (Some(tapped), Some(counters)) = (
+            static_line("~ enters tapped"),
+            static_line(&format!("~ enters with {rest}")),
+        )
+    {
+        return Some(LineIr::Abilities(vec![tapped, counters]));
+    }
     if line.trim_end_matches('.') == "~ can't attack or block" {
         return Some(LineIr::Abilities(vec![
             Ability::Keyword(Keyword::CantAttack),
@@ -1245,6 +1254,15 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Mana(m)
         } else if c.lit("sacrifice ~") {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
+        } else if c.lit("remove ") {
+            // "remove a depletion counter from ~" (CR 118.3).
+            let n = u32::try_from(c.number()?).ok()?;
+            c.lit(" ");
+            let counter = counter_kind(&mut c)?;
+            if !(c.lit(" counter from ~") || c.lit(" counters from ~")) {
+                return None;
+            }
+            CostPart::RemoveCounters { counter, amount: n }
         } else if c.lit("tap ") {
             // "tap an untapped Dwarf you control" (CR 118.3).
             let n = u32::try_from(c.number()?).ok()?;
@@ -1577,6 +1595,24 @@ fn impulse(text: &str) -> Option<Effect> {
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
 /// into their library, then draws seven cards" (Timetwister).
 fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "if there are no depletion counters on ~, sacrifice it".
+    if let Some(rest) = s.strip_prefix("if there are no ") {
+        let mut c = Cur::new(rest);
+        let counter = counter_kind(&mut c)?;
+        let then = c.s.strip_prefix(" counters on ~, ")?;
+        let then = clause_with_and(then, ctx)?;
+        return Some(Effect::If {
+            condition: Condition::Not(Box::new(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::CountersOn {
+                    what: ObjectRef::This,
+                    counter,
+                }),
+                Quantity::Fixed(1),
+            ))),
+            then: Box::new(then),
+            otherwise: None,
+        });
+    }
     // Spell mastery and the like: "if there are two or more instant and/or
     // sorcery cards in your graveyard, [effect]" (CR 608.2c).
     if let Some(rest) = s.strip_prefix("if there are ") {
@@ -2074,7 +2110,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             to: ObjectRef::Target(t),
         });
     }
-    if c.lit("sacrifice ~") {
+    if c.lit("sacrifice ~") || (ctx.targets.is_empty() && !ctx.about_other && c.lit("sacrifice it"))
+    {
         let e = Effect::Sacrifice {
             who: PlayerRef::You,
             what: ObjectSet::One(ObjectRef::This),
@@ -2647,7 +2684,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 8] = [
+    const KINDS: [(&str, CounterKind); 9] = [
+        ("depletion", CounterKind::Depletion),
         ("+1/+1", CounterKind::PlusOne),
         ("-1/-1", CounterKind::MinusOne),
         ("charge", CounterKind::Charge),
