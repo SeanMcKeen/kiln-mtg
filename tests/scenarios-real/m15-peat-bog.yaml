@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Peat Bog: enters tapped with two depletion counters; {T}, remove one: {B}{B}; sacrificed with none left"
+cr: ["614.1c", "605.1a"]
+verifies: ["Peat Bog"]
+players:
+  - battlefield: [{ card: Peat Bog, counters: { depletion: 1 } }]
+    hand: [Peat Bog]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Peat Bog
+  - choose: "Activate Peat Bog for {B}{B}"
+expect:
+  pool: { P1: "{B}{B}" }
+  zones: { P1.graveyard: [Peat Bog], P1.battlefield: [Peat Bog] }
+  counters: { Peat Bog: { depletion: 2 } }
+  tapped: { Peat Bog: true }

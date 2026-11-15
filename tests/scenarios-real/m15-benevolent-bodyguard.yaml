@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Benevolent Bodyguard: sacrifice it: target creature you control gains protection from the color of your choice"
+cr: ["702.16a", "702.16b"]
+verifies: ["Benevolent Bodyguard"]
+players:
+  - battlefield: [Benevolent Bodyguard, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Benevolent Bodyguard ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: Choose Red
+  - choose: Pass
+  - choose: Cast Lightning Bolt
+  - check: { decision: { player: P2, options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Benevolent Bodyguard], P1.battlefield: [Grizzly Bears] }
+  life: { P1: 17 }

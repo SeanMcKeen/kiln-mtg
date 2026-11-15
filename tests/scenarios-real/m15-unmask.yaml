@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Unmask: exile a black card from your hand instead of paying; target player reveals, you choose a nonland card, they discard it"
+cr: ["118.9", "701.9b"]
+verifies: ["Unmask"]
+players:
+  - hand: [Unmask, Thoughtseize]
+  - hand: [Lightning Bolt, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Unmask
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { exile: [Thoughtseize], P2.graveyard: [Lightning Bolt], P2.hand: [Island] }

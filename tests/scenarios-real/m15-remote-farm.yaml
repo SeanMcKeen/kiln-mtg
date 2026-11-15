@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Remote Farm: enters tapped with two depletion counters; {T}, remove one: {W}{W}; sacrificed with none left"
+cr: ["614.1c", "605.1a"]
+verifies: ["Remote Farm"]
+players:
+  - battlefield: [{ card: Remote Farm, counters: { depletion: 1 } }]
+    hand: [Remote Farm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Remote Farm
+  - choose: "Activate Remote Farm for {W}{W}"
+expect:
+  pool: { P1: "{W}{W}" }
+  zones: { P1.graveyard: [Remote Farm], P1.battlefield: [Remote Farm] }
+  counters: { Remote Farm: { depletion: 2 } }
+  tapped: { Remote Farm: true }

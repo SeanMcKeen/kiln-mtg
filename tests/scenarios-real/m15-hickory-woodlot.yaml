@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hickory Woodlot: enters tapped with two depletion counters; {T}, remove one: {G}{G}; sacrificed with none left"
+cr: ["614.1c", "605.1a"]
+verifies: ["Hickory Woodlot"]
+players:
+  - battlefield: [{ card: Hickory Woodlot, counters: { depletion: 1 } }]
+    hand: [Hickory Woodlot]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Hickory Woodlot
+  - choose: "Activate Hickory Woodlot for {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }
+  zones: { P1.graveyard: [Hickory Woodlot], P1.battlefield: [Hickory Woodlot] }
+  counters: { Hickory Woodlot: { depletion: 2 } }
+  tapped: { Hickory Woodlot: true }
