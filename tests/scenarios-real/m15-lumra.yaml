@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Lumra, Bellow of the Woods: */* equal to lands you control; enters, mill four, then return all land cards from your graveyard tapped"
+cr: ["604.3", "208.2a", "701.17a"]
+verifies: ["Lumra, Bellow of the Woods"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: ["Lumra, Bellow of the Woods"]
+    graveyard: [Mountain]
+    library: [Plains, Opt, Island, Swamp, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lumra, Bellow of the Woods"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - check:
+      pt: { "Lumra, Bellow of the Woods": [6, 6] }
+  - pass_all
+expect:
+  pt: { "Lumra, Bellow of the Woods": [10, 10] }
+  zones: { P1.graveyard: [Opt], P1.library: [Forest] }
+  tapped: { Mountain: true, Plains: true, Island: true, Swamp: true }

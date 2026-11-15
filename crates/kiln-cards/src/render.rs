@@ -27,6 +27,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        ("those tokens gain", "that token gains"),
         (
             "those creatures don't untap during their controllers' next untap steps",
             "it doesn't untap during its controller's next untap step",
@@ -871,6 +872,7 @@ fn objects(o: &ObjectSet, targets: &[TargetSpec]) -> String {
         ObjectSet::One(ObjectRef::Target(i)) => target_phrase(targets, *i),
         ObjectSet::One(ObjectRef::Triggering) => "that card".into(),
         ObjectSet::One(ObjectRef::AttachedTo) => "enchanted creature".into(),
+        ObjectSet::One(ObjectRef::Remembered(name)) if name == "token" => "that token".into(),
         ObjectSet::All(f) => format!("all {}", filter_phrase(f, true)),
         other => format!("<{other:?}>"),
     }
@@ -1220,6 +1222,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 effect(first, t)
             )
         }
+        Effect::Move {
+            what: ObjectSet::All(f),
+            to: to @ (Destination::Battlefield | Destination::BattlefieldTapped),
+            under_owners: false,
+        } if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You => {
+            let mut g = f.clone();
+            g.zone = None;
+            g.owner = PlayerRel::Any;
+            format!(
+                "return all {} from your graveyard to the battlefield{}",
+                card_phrase_n(&g, true),
+                if matches!(to, Destination::BattlefieldTapped) { " tapped" } else { "" }
+            )
+        }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
         Effect::TapOrUntap(o) => format!("tap or untap {}", objects(o, t)),
         Effect::Move {
@@ -1378,6 +1394,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::Mill {
+            who: PlayerRef::You,
+            count,
+            remember: None,
+        } => format!("mill {} {}", qty(count), plural_word("card", count)),
+        Effect::Mill {
+            who,
+            count,
+            remember: None,
+        } => format!(
+            "{} mills {} {}",
+            player(who, t),
+            qty(count),
+            plural_word("card", count)
+        ),
         Effect::LookAtRandomCard(PlayerRef::Target(i)) => {
             format!("look at a card at random in {}'s hand", target_phrase(t, *i))
         }

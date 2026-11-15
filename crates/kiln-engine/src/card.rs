@@ -1255,6 +1255,9 @@ impl Characteristics {
         }
         let stat = |s: &Option<PrintedStat>| match s {
             Some(PrintedStat::Fixed(n)) => Ok(Some(*n)),
+            // CR 208.2a: "*" is what a characteristic-defining ability sets
+            // (a card without one has an unparsed line and isn't supported).
+            Some(PrintedStat::Star { offset: 0 }) => Ok(Some(0)),
             None => Ok(None),
             Some(other) => Err(unsupported(&format!("printed stat {other}"))),
         };
@@ -1304,6 +1307,9 @@ impl Characteristics {
         }
         let stat = |s: &Option<PrintedStat>| match s {
             Some(PrintedStat::Fixed(n)) => Ok(Some(*n)),
+            // CR 208.2a: "*" is what a characteristic-defining ability sets
+            // (a card without one has an unparsed line and isn't supported).
+            Some(PrintedStat::Star { offset: 0 }) => Ok(Some(0)),
             None => Ok(None),
             Some(other) => Err(unsupported(&format!("printed stat {other}"))),
         };

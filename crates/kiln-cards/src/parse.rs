@@ -1200,6 +1200,10 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     {
         return ctx.last().map(|t| ObjectSet::One(ObjectRef::Target(t)));
     }
+    // "that token gains haste until end of turn": what the effect created.
+    if c.lit("that token") || c.lit("those tokens") {
+        return Some(ObjectSet::One(ObjectRef::Remembered("token".into())));
+    }
     if c.word("it") {
         if ctx.about_other && ctx.targets.is_empty() {
             return Some(ObjectSet::One(ObjectRef::Triggering));
@@ -1486,7 +1490,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         _ => {}
     }
-    let mut effects = Vec::new();
+    let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
         if let Some(e) = sentence_effect(sentence, ctx) {
             effects.push(e);
@@ -1494,6 +1498,20 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         for clause in sentence.split(", then ") {
             effects.push(clause_with_and(clause.trim_start_matches("then "), ctx)?);
+        }
+    }
+    // A later "that token" names the tokens the last creation made.
+    let refers = |e: &Effect| {
+        serde_json::to_string(e).is_ok_and(|j| j.contains(r#"{"remembered":"token"}"#))
+    };
+    if let Some(i) = effects.iter().position(refers) {
+        match effects[..i]
+            .iter_mut()
+            .rev()
+            .find(|e| matches!(e, Effect::CreateToken { .. }))
+        {
+            Some(Effect::CreateToken { remember, .. }) => *remember = Some("token".into()),
+            _ => return None,
         }
     }
     Some(if effects.len() == 1 {
@@ -1921,6 +1939,26 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 filter: f,
                 count: Quantity::Fixed(1),
             },
+            to,
+            under_owners: false,
+        });
+    }
+    // "return all land cards from your graveyard to the battlefield [tapped]".
+    let mut probe = *c;
+    if probe.lit("return all ")
+        && let Some((mut f, true)) = filter(&mut probe)
+        && probe.lit(" from your graveyard to the battlefield")
+    {
+        let to = if probe.lit(" tapped") {
+            Destination::BattlefieldTapped
+        } else {
+            Destination::Battlefield
+        };
+        f.zone = Some(ZoneName::Graveyard);
+        f.owner = PlayerRel::You;
+        *c = probe;
+        return Some(Effect::Move {
+            what: ObjectSet::All(f),
             to,
             under_owners: false,
         });
@@ -2406,7 +2444,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let name = ["treasure", "clue", "food", "blood", "gold"]
             .iter()
             .find(|t| c.word(t))?;
-        if !(c.lit(" token") || c.lit(" tokens")) {
+        // " tokens" first: " token" is its prefix.
+        if !(c.lit(" tokens") || c.lit(" token")) {
             return None;
         }
         let mut cap = name.to_string();
@@ -2422,6 +2461,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.word("proliferate") {
         return Some(Effect::Proliferate);
+    }
+    // "mill four cards" (CR 701.17a).
+    let mut probe = *c;
+    if probe.lit("mill ")
+        && let Some(n) = probe.number()
+        && (probe.lit(" cards") || probe.lit(" card"))
+    {
+        *c = probe;
+        return Some(Effect::Mill {
+            who: PlayerRef::You,
+            count: Quantity::Fixed(n),
+            remember: None,
+        });
     }
     let mark = ctx.targets.len();
     let mut probe = *c;
@@ -2697,6 +2749,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     count: Quantity::Fixed(n),
                     filter: ObjectFilter::default(),
                 },
+            })
+        } else if probe.lit(" mills ") {
+            let n = probe.number()?;
+            (probe.lit(" cards") || probe.lit(" card")).then(|| Effect::Mill {
+                who: who.clone(),
+                count: Quantity::Fixed(n),
+                remember: None,
             })
         } else if probe.lit(" draws ") || probe.lit(" draw ") {
             draw_amount(&mut probe).map(|n| Effect::Draw {
