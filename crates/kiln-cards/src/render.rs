@@ -1951,6 +1951,16 @@ fn trigger(tr: &Trigger) -> String {
             let s = rel_subject(*by);
             format!("whenever {s} {} a card", verb(s, "discard"))
         }
+        Trigger::BeginningOf {
+            step: StepName::BeginningOfCombat,
+            whose,
+        } => {
+            if *whose == PlayerRel::You {
+                "at the beginning of combat on your turn".into()
+            } else {
+                "at the beginning of combat on each player's turn".into()
+            }
+        }
         Trigger::BeginningOf { step, whose } => {
             let w = if *whose == PlayerRel::You {
                 "your"

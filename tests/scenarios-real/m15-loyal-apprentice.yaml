@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Loyal Apprentice: at the beginning of combat on your turn, if you control your commander, a 1/1 flying Thopter with haste"
+cr: ["603.4", "507.1"]
+verifies: ["Loyal Apprentice"]
+players:
+  - battlefield: [Loyal Apprentice]
+    commanders: [{ card: "Thrasios, Triton Hero", zone: battlefield }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Loyal Apprentice, "Thrasios, Triton Hero", Thopter Token] }

@@ -3388,6 +3388,17 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::DealsCombatDamageToPlayer(this)
     } else if c.lit("~ leaves the battlefield") {
         Trigger::LeavesBattlefield(this)
+    } else if c.lit("the beginning of combat on your turn") {
+        // CR 507.1.
+        Trigger::BeginningOf {
+            step: StepName::BeginningOfCombat,
+            whose: PlayerRel::You,
+        }
+    } else if c.lit("the beginning of combat on each player's turn") {
+        Trigger::BeginningOf {
+            step: StepName::BeginningOfCombat,
+            whose: PlayerRel::Any,
+        }
     } else if c.lit("the beginning of ") {
         let whose = if c.lit("your ") {
             PlayerRel::You
