@@ -3466,6 +3466,13 @@ fn triggered(line: &str) -> Option<Ability> {
                     Quantity::Fixed(1),
                 ))));
                 rest = r;
+            } else if let Some(r) = rest.strip_prefix("if ")
+                && let Some((cond, after)) = r.split_once(", ")
+                && let Some(c) = activation_condition(cond)
+            {
+                // "if you control three or more creatures, …" (CR 603.4).
+                condition = Some(c);
+                rest = after;
             }
             let mut effect = effect_text(rest, &mut ctx)?;
             // "whenever a creature an opponent controls dies, its controller
@@ -4354,8 +4361,12 @@ fn activation_condition(text: &str) -> Option<Condition> {
         }
         return None;
     }
+    if text == "you control your commander" {
+        return Some(Condition::ControlCommander);
+    }
     if c.lit("you control ") {
         let n = c.number()?;
+        c.lit(" or more");
         c.lit(" ");
         let (mut f, plural) = filter(&mut c)?;
         if !c.done() || plural != (n != 1) || f.controller != PlayerRel::Any {

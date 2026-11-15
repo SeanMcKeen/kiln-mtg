@@ -316,7 +316,8 @@ fn ability(a: &Ability) -> String {
                 {
                     "if no mana was spent to cast it, ".into()
                 }
-                Some(c) => format!("<{c:?}> "),
+                // An intervening "if" (CR 603.4).
+                Some(c) => format!("if {}, ", activation_phrase(c)),
             };
             format!(
                 "{}, {cond}{}",
@@ -1943,6 +1944,7 @@ fn trigger(tr: &Trigger) -> String {
 /// The text of "activate only if [condition]".
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::ControlCommander => "you control your commander".into(),
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
             if f.this =>
         {
@@ -1969,7 +1971,7 @@ fn activation_phrase(c: &Condition) -> String {
             if *n == 1 {
                 format!("you control a {}", filter_phrase(&g, false))
             } else {
-                format!("you control {n} {}", filter_phrase(&g, true))
+                format!("you control {n} or more {}", filter_phrase(&g, true))
             }
         }
         other => format!("<{other:?}>"),
