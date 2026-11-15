@@ -1552,23 +1552,32 @@ fn hand_attack<'a>(text: &'a str, ctx: &mut Ctx) -> Option<(Effect, &'a str)> {
 /// "Exile the top two cards of your library. Until the end of your next
 /// turn, you may play those cards" (impulse draw; CR 601.2, 305.1).
 fn impulse(text: &str) -> Option<Effect> {
-    let (head, tail) = text.split_once(". ")?;
-    let mut c = Cur::new(head);
-    if !c.lit("exile the top ") {
-        return None;
+    // "you may exile that many cards …" (Virtue of Courage).
+    if let Some(rest) = text.strip_prefix("you may ") {
+        return impulse(rest).map(|e| Effect::May(Box::new(e)));
     }
-    let n = if c.lit("card of your library") {
-        1
+    let (head, tail) = text.split_once(". ")?;
+    let (n, count) = if head == "exile that many cards from the top of your library" {
+        (2, Quantity::Expr(QuantityExpr::TriggeringAmount))
     } else {
-        let n = c.number()?;
-        if !c.lit(" cards of your library") {
+        let mut c = Cur::new(head);
+        if !c.lit("exile the top ") {
             return None;
         }
-        n
+        let n = if c.lit("card of your library") {
+            1
+        } else {
+            let n = c.number()?;
+            if !c.lit(" cards of your library") {
+                return None;
+            }
+            n
+        };
+        if !c.done() || n < 1 {
+            return None;
+        }
+        (n, Quantity::Fixed(n))
     };
-    if !c.done() || n < 1 {
-        return None;
-    }
     let object = if n == 1 {
         ["that card", "it"]
     } else {
@@ -1591,7 +1600,7 @@ fn impulse(text: &str) -> Option<Effect> {
         Effect::Exile {
             what: ObjectSet::TopOfLibrary {
                 owner: PlayerRef::You,
-                count: Quantity::Fixed(n),
+                count,
             },
             face_down: false,
             remember: Some("impulse".into()),

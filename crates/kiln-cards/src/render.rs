@@ -976,7 +976,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         // end of your next turn, you may play those cards".
         Effect::Seq(v)
             if matches!(v.as_slice(), [
-                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(_) }, face_down: false, remember: Some(a) },
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(_) | Quantity::Expr(QuantityExpr::TriggeringAmount) }, face_down: false, remember: Some(a) },
                 Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), lands: true, any_mana: false, while_exiled: false, free: false, only: None, owner_draws: false, .. },
             ] if a == b) =>
         {
@@ -988,17 +988,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     },
                     Effect::MayPlay { until_next_turn, .. },
                 ] => (*n, *until_next_turn),
+                [_, Effect::MayPlay { until_next_turn, .. }] => (0, *until_next_turn),
                 _ => (1, false),
             };
-            let (cards, them) = if n == 1 {
-                ("card".to_owned(), "it")
-            } else {
-                (format!("{n} cards"), "them")
+            let (head, them) = match n {
+                0 => ("exile that many cards from the top of your library".to_owned(), "them"),
+                1 => ("exile the top card of your library".to_owned(), "it"),
+                n => (format!("exile the top {n} cards of your library"), "them"),
             };
             if next {
-                format!("exile the top {cards} of your library. until the end of your next turn, you may play {them}")
+                format!("{head}. until the end of your next turn, you may play {them}")
             } else {
-                format!("exile the top {cards} of your library. you may play {them} this turn")
+                format!("{head}. you may play {them} this turn")
             }
         }
         Effect::Seq(v)

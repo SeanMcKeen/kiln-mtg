@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Virtue of Courage: noncombat damage to an opponent exiles that many cards; you may play them this turn"
+cr: ["603.2", "305.1"]
+verifies: ["Virtue of Courage // Embereth Blaze"]
+players:
+  - battlefield: ["Virtue of Courage // Embereth Blaze", Mountain]
+    hand: [Lightning Bolt]
+    library: [Island, Opt, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check:
+      zones: { exile: [Island, Opt, Plains] }
+  - choose: Play Island
+expect:
+  zones: { P1.battlefield: ["Virtue of Courage", Mountain, Island], exile: [Opt, Plains] }
