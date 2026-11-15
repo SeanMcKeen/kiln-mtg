@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 923 | 8024 | 23169 | 2.9% | 27.9% |
+| All legal cards | 32116 | 938 | 8255 | 22923 | 2.9% | 28.6% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 90 | 0 | 5 | 94.7% | 94.7% |
 | EDHREC top 500 | 495 | 293 | 78 | 124 | 59.2% | 74.9% |
-| EDHREC top 1000 | 992 | 424 | 178 | 390 | 42.7% | 60.7% |
-| EDHREC top 5000 | 4989 | 725 | 856 | 3408 | 14.5% | 31.7% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 647 | 4 | 294 | 68.5% | 68.9% |
-| Decklist corpus: appearances | 2941 | 2610 | 4 | 327 | 88.7% | 88.9% |
+| EDHREC top 1000 | 992 | 424 | 182 | 386 | 42.7% | 61.1% |
+| EDHREC top 5000 | 4989 | 729 | 879 | 3381 | 14.6% | 32.2% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 657 | 7 | 281 | 69.5% | 70.3% |
+| Decklist corpus: appearances | 2941 | 2622 | 9 | 310 | 89.2% | 89.5% |
 
 ## Decklist corpus: decks
 
@@ -44,52 +44,52 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
+| 10-vivi.txt | 98 | 95 | 0 | 3 | 96.9% | Alchemist's Gambit, Jeweled Amulet, Quicksilver Elemental |
 | 08-dargo-tymna.txt | 100 | 94 | 0 | 6 | 94.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Rakdos, the Muscle, Ruthless Technomancer |
-| 10-vivi.txt | 98 | 85 | 0 | 13 | 86.7% | Alchemist's Gambit, Blazing Shoal, Boomerang Basics, Jeweled Amulet, Mogg Salvage, Niv-Mizzet, Visionary, Quicksilver Elemental, Sandstone Needle, +5 more |
 | 29-inalla.txt | 100 | 87 | 0 | 13 | 87.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Jeweled Amulet, Ledger Shredder, Persist, +5 more |
 | 26-brigid.txt | 98 | 81 | 2 | 15 | 82.7% | Benevolent Bodyguard, Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Elite Interceptor // Rejoinder, Flash Thompson, Spider-Fan, Giver of Runes, Honored Knight-Captain, Kutzil, Malamet Exemplar, +9 more |
 | 28-zirda.txt | 99 | 82 | 0 | 17 | 82.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jeweled Amulet, Jolted Awake, +9 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
+| 23-arcum-dagsson.txt | 95 | 77 | 0 | 18 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
 | 15-tayam.txt | 100 | 81 | 0 | 19 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 17-ob-nixilis.txt | 98 | 79 | 0 | 19 | 80.6% | Black Mage's Rod, Bolt Bend, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, +11 more |
-| 23-arcum-dagsson.txt | 95 | 76 | 0 | 19 | 80.0% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +11 more |
 | 09-ral.txt | 98 | 77 | 1 | 20 | 78.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Prologue to Phyresis, +13 more |
-| 24-krrik.txt | 86 | 65 | 0 | 21 | 75.6% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Exhume, Fleshwrither, +13 more |
-| 25-rowan-scion-of-war.txt | 100 | 75 | 1 | 24 | 75.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, Inspired Tinkering, K'rrik, Son of Yawgmoth, +17 more |
+| 24-krrik.txt | 86 | 65 | 1 | 20 | 75.6% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Exhume, Fleshwrither, +13 more |
+| 25-rowan-scion-of-war.txt | 100 | 76 | 2 | 22 | 76.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, Inspired Tinkering, K'rrik, Son of Yawgmoth, +16 more |
 | 12-magda.txt | 92 | 63 | 0 | 29 | 68.5% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +21 more |
-| 27-cabbage-merchant.txt | 96 | 66 | 0 | 30 | 68.8% | Academy Manufactor, Avarice Totem, Bag End Banquet, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, +22 more |
-| 21-winota.txt | 95 | 63 | 0 | 32 | 66.3% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +24 more |
-| 22-lumra.txt | 94 | 62 | 0 | 32 | 66.0% | Aftermath Analyst, Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, +24 more |
+| 27-cabbage-merchant.txt | 96 | 66 | 1 | 29 | 68.8% | Academy Manufactor, Avarice Totem, Bag End Banquet, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, +22 more |
+| 21-winota.txt | 95 | 63 | 1 | 31 | 66.3% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +24 more |
+| 22-lumra.txt | 94 | 62 | 1 | 31 | 66.0% | Aftermath Analyst, Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, +24 more |
 
 ## By keyword
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 48 | 947 | 2169 | 1.5% | 31.4% |
+| Flying | 3164 | 49 | 972 | 2143 | 1.5% | 32.3% |
 | Enchant | 1241 | 14 | 280 | 947 | 1.1% | 23.7% |
-| Trample | 994 | 8 | 225 | 761 | 0.8% | 23.4% |
-| Vigilance | 727 | 6 | 188 | 533 | 0.8% | 26.7% |
-| Haste | 640 | 11 | 197 | 432 | 1.7% | 32.5% |
-| Flash | 608 | 34 | 192 | 382 | 5.6% | 37.2% |
-| Equip | 601 | 7 | 118 | 476 | 1.2% | 20.8% |
+| Trample | 994 | 8 | 228 | 758 | 0.8% | 23.7% |
+| Vigilance | 727 | 7 | 188 | 532 | 1.0% | 26.8% |
+| Haste | 640 | 11 | 199 | 430 | 1.7% | 32.8% |
+| Flash | 608 | 34 | 194 | 380 | 5.6% | 37.5% |
+| Equip | 601 | 7 | 120 | 474 | 1.2% | 21.1% |
 | Mill | 581 | 6 | 0 | 575 | 1.0% | 1.0% |
 | Scry | 425 | 9 | 156 | 260 | 2.1% | 38.8% |
-| Reach | 424 | 7 | 140 | 277 | 1.7% | 34.7% |
+| Reach | 424 | 7 | 141 | 276 | 1.7% | 34.9% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 6 | 206 | 182 | 1.5% | 53.8% |
+| Cycling | 394 | 6 | 207 | 181 | 1.5% | 54.1% |
 | Menace | 382 | 7 | 66 | 309 | 1.8% | 19.1% |
-| First strike | 375 | 6 | 121 | 248 | 1.6% | 33.9% |
-| Lifelink | 362 | 5 | 92 | 265 | 1.4% | 26.8% |
+| First strike | 375 | 7 | 123 | 245 | 1.9% | 34.7% |
+| Lifelink | 362 | 5 | 93 | 264 | 1.4% | 27.1% |
 | Treasure | 350 | 24 | 51 | 275 | 6.9% | 21.4% |
 | Deathtouch | 329 | 4 | 92 | 233 | 1.2% | 29.2% |
-| Defender | 308 | 3 | 112 | 193 | 1.0% | 37.3% |
-| Regenerate | 271 | 3 | 153 | 115 | 1.1% | 57.6% |
+| Defender | 308 | 3 | 114 | 191 | 1.0% | 38.0% |
+| Regenerate | 271 | 3 | 155 | 113 | 1.1% | 58.3% |
 | Surveil | 252 | 13 | 79 | 160 | 5.2% | 36.5% |
-| Kicker | 226 | 3 | 16 | 207 | 1.3% | 8.4% |
-| Flashback | 215 | 7 | 75 | 133 | 3.3% | 38.1% |
+| Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
+| Flashback | 215 | 7 | 76 | 132 | 3.3% | 38.6% |
 | Protection | 193 | 3 | 94 | 96 | 1.6% | 50.3% |
-| Ward | 192 | 3 | 22 | 167 | 1.6% | 13.0% |
-| Landfall | 185 | 3 | 70 | 112 | 1.6% | 39.5% |
+| Ward | 192 | 3 | 23 | 166 | 1.6% | 13.5% |
+| Landfall | 185 | 3 | 72 | 110 | 1.6% | 40.5% |
 | Crew | 181 | 4 | 54 | 123 | 2.2% | 32.0% |
 | Morph | 153 | 0 | 0 | 153 | 0.0% | 0.0% |
 | Food | 150 | 5 | 33 | 112 | 3.3% | 25.3% |
@@ -100,9 +100,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 32359 | no parser template |
-| 143 | renderer lint mismatch |
-| 25 | printed stat * |
+| 32007 | no parser template |
+| 144 | renderer lint mismatch |
+| 26 | printed stat * |
 | 13 | multi-face layouts |
 | 11 | keyword partner with (M4: triggered abilities) |
 | 9 | mana cost {S} with snow or non-tournament symbols |
@@ -139,10 +139,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Rionya, Fire Dancer | unsupported | 2 |  | 2789 | no parser template |
 | Soulless Jailer | unsupported | 2 |  | 3314 | no parser template |
 | Metalworker | unsupported | 2 |  | 3895 | no parser template |
-| Sandstone Needle | unsupported | 2 |  | 5769 | no parser template |
-| Saprazzan Skerry | unsupported | 2 |  | 6200 | no parser template |
-| Hickory Woodlot | unsupported | 2 |  | 6230 | no parser template |
-| Peat Bog | unsupported | 2 |  | 6279 | no parser template |
+| Hickory Woodlot | parsed | 2 |  | 6230 |  |
+| Peat Bog | parsed | 2 |  | 6279 |  |
 | _____ Goblin | unsupported | 2 |  | 6735 | no parser template |
 | Chrome Dome | unsupported | 2 |  | 7100 | no parser template |
 | Shallow Grave | unsupported | 2 |  | 10143 | no parser template |
@@ -170,3 +168,5 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Castle Garenbrig | unsupported | 1 |  | 720 | no parser template |
 | Spelunking | unsupported | 1 |  | 748 | no parser template |
 | Loyal Apprentice | unsupported | 1 |  | 749 | no parser template |
+| Collective Resistance | unsupported | 1 |  | 761 | no parser template |
+| Peregrin Took | unsupported | 1 |  | 794 | no parser template |
