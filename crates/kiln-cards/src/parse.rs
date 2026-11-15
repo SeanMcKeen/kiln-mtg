@@ -3288,6 +3288,23 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(this.clone()),
             Trigger::LeavesBattlefield(this),
         ])
+    } else if c.lit("~ or ") {
+        // "~ or another creature you control enters" (CR 603.6a).
+        let (mut f, false) = filter(&mut c)? else {
+            return None;
+        };
+        if !f.other || !c.lit(" enters") {
+            return None;
+        }
+        if c.lit(" under your control") {
+            f.controller = PlayerRel::You;
+        }
+        Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::Enters(f)])
+    } else if c.lit("~ becomes the target of a spell or ability") {
+        Trigger::BecomesTarget {
+            by: PlayerRel::Any,
+            what: this,
+        }
     } else if c.lit("~ enters or dies") {
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Dies(this)])
     } else if c.lit("~ enters") {
@@ -3515,6 +3532,23 @@ fn static_line(line: &str) -> Option<Ability> {
             },
             condition: None,
         }));
+    }
+    // "~ can't attack unless defending player controls an Island" (CR 508.1c).
+    if let Some(rest) = l
+        .strip_prefix("~ can't attack unless defending player controls a ")
+        .or_else(|| l.strip_prefix("~ can't attack unless defending player controls an "))
+    {
+        let mut c = Cur::new(rest);
+        if let Some((f, false)) = filter(&mut c)
+            && c.done()
+            && f.controller == PlayerRel::Any
+        {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::CantAttackUnlessDefenderControls(f)),
+                condition: None,
+            }));
+        }
+        return None;
     }
     // "~ can't be blocked by creatures with power 2 or less" (CR 509.1b).
     if let Some(rest) = l.strip_prefix("~ can't be blocked by creatures with power ")
@@ -4347,6 +4381,14 @@ fn sub_filter(sub: &str) -> ObjectFilter {
 /// [text] is false.
 fn unless_condition(text: &str) -> Option<Condition> {
     let count = |f: ObjectFilter| Quantity::Expr(QuantityExpr::Count(f));
+    // "a player has 13 or less life" (Abandoned Campground).
+    if let Some(n) = text
+        .strip_prefix("a player has ")
+        .and_then(|r| r.strip_suffix(" or less life"))
+        .and_then(|n| Cur::new(n).number())
+    {
+        return Some(Condition::Not(Box::new(Condition::AnyPlayerLifeAtMost(n))));
+    }
     if text == "you have two or more opponents" {
         return Some(Condition::Not(Box::new(Condition::AtLeast(
             Quantity::Expr(QuantityExpr::Opponents),

@@ -971,7 +971,9 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
 
 fn condition(c: &Condition) -> Check {
     match c {
-        Condition::ControlCommander | Condition::CameUnderControlSinceLastUpkeep => Ok(()),
+        Condition::ControlCommander
+        | Condition::CameUnderControlSinceLastUpkeep
+        | Condition::AnyPlayerLifeAtMost(_) => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;
             quantity(b)

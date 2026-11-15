@@ -1836,6 +1836,18 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Dies(b)] if a.this && b.this) => {
             "when ~ enters or dies".into()
         }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Enters(b)] if a.this && b.other) => {
+            match v.as_slice() {
+                [_, Trigger::Enters(b)] => {
+                    format!("whenever ~ or {} enters", filter_phrase(b, false))
+                }
+                _ => String::new(),
+            }
+        }
+        Trigger::BecomesTarget {
+            by: PlayerRel::Any,
+            what,
+        } if what.this => "whenever ~ becomes the target of a spell or ability".into(),
         Trigger::NoncombatDamageToOpponent { by: PlayerRel::You } => {
             "whenever a source you control deals noncombat damage to an opponent".into()
         }
@@ -1967,6 +1979,11 @@ fn activation_phrase(c: &Condition) -> String {
 /// The "unless" text of a conditional "enters tapped" (the condition under
 /// which it applies, negated).
 fn unless_phrase(c: &Condition) -> String {
+    if let Condition::Not(inner) = c
+        && let Condition::AnyPlayerLifeAtMost(n) = &**inner
+    {
+        return format!("a player has {n} or less life");
+    }
     let count_phrase = |f: &ObjectFilter, n: i64, tail: &str| {
         let mut g = f.clone();
         let who = match g.controller {
@@ -2113,6 +2130,10 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::AssignAsThoughUnblocked) => {
             "you may have ~ assign its combat damage as though it weren't blocked".into()
         }
+        StaticEffect::Rule(RuleMod::CantAttackUnlessDefenderControls(f)) => format!(
+            "~ can't attack unless defending player controls a {}",
+            filter_phrase(f, false)
+        ),
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
             format!("~ can't be blocked by creatures with power {n} or less")
         }

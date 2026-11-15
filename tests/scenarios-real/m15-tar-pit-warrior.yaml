@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tar Pit Warrior: when it becomes the target of a spell or ability, sacrifice it"
+cr: ["603.2", "115.1"]
+verifies: ["Tar Pit Warrior"]
+players:
+  - battlefield: [Tar Pit Warrior]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Pass
+  - choose: Cast Lightning Bolt
+  - choose: "Target Tar Pit Warrior (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Tar Pit Warrior] }

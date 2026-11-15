@@ -4032,6 +4032,10 @@ impl Game {
                     .filter(|q| q.in_game())
                     .all(|q| q.life <= life)
             }),
+            Condition::AnyPlayerLifeAtMost(n) => self
+                .players
+                .iter()
+                .any(|p| p.in_game() && p.life <= *n),
             // CR 702.30a: since the beginning of its controller's last upkeep.
             Condition::CameUnderControlSinceLastUpkeep => self.obj(ctx.source).is_some_and(|o| {
                 let prev = self

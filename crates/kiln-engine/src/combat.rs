@@ -130,9 +130,35 @@ impl Game {
                     .filter(|p| *p != active)
                     .map(Some),
             );
+            // CR 508.1c: "can't attack unless defending player controls a
+            // [filter]" rules out the other players (and what they control).
+            let needs: Vec<kiln_cards::ir::ObjectFilter> = if self.pool.has_rule_statics() {
+                self.active_rule_statics()
+                    .iter()
+                    .filter_map(|(s, _, e)| match e {
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(f),
+                        ) if *s == creature => Some(f.clone()),
+                        _ => None,
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let allowed = |g: &Self, p: PlayerId| {
+                needs.iter().all(|f| {
+                    g.battlefield.iter().any(|id| {
+                        g.obj(*id).is_some_and(|o| o.controller == p)
+                            && g.matches_filter(*id, f, p, Some(creature))
+                    })
+                })
+            };
+            if !needs.is_empty() {
+                targets.retain(|t| t.is_none_or(|p| allowed(self, p)));
+            }
             // CR 508.1b: or a planeswalker an opponent controls, or a battle
             // whose protector is a defending player (CR 310.8b).
-            let planeswalkers: Vec<ObjectId> = self
+            let mut planeswalkers: Vec<ObjectId> = self
                 .battlefield
                 .iter()
                 .copied()
@@ -149,6 +175,18 @@ impl Game {
                         && c.is(kiln_types::CardType::Planeswalker)
                 })
                 .collect();
+            if !needs.is_empty() {
+                planeswalkers.retain(|pw| {
+                    let defender = self
+                        .protector(*pw)
+                        .or_else(|| self.obj(*pw).map(|o| o.controller));
+                    defender.is_some_and(|p| allowed(self, p))
+                });
+                // With nowhere it may attack, it doesn't (even if it must).
+                if targets.iter().all(Option::is_none) && planeswalkers.is_empty() {
+                    targets = vec![None];
+                }
+            }
             self.tasks.push(Task::DeclareAttackers(t));
             self.decide(
                 active,

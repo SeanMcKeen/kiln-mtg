@@ -748,6 +748,9 @@ pub enum RuleMod {
     CantBeBlockedByGreaterPower,
     /// "[This] can't be blocked by creatures with power N or less" (CR 509.1b).
     CantBeBlockedByPowerAtMost(i32),
+    /// "[This] can't attack unless defending player controls a [filter]"
+    /// (CR 508.1c).
+    CantAttackUnlessDefenderControls(ObjectFilter),
     /// "You control enchanted [permanent]" (an Aura; layer 2, CR 613.1b):
     /// control lasts while the Aura stays attached to it.
     ControlEnchanted,
@@ -2290,6 +2293,8 @@ pub enum Condition {
     /// "If this permanent came under your control since the beginning of
     /// your last upkeep" (echo, CR 702.30a).
     CameUnderControlSinceLastUpkeep,
+    /// "A player has N or less life" (any player still in the game).
+    AnyPlayerLifeAtMost(i64),
     /// "If you control a commander" (CR 903.3d).
     ControlCommander,
     /// "if this is tapped".

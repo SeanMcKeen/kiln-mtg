@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Abandoned Campground: enters tapped unless a player has 13 or less life"
+cr: ["614.1c", "305.1"]
+verifies: ["Abandoned Campground"]
+players:
+  - hand: [Abandoned Campground]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Abandoned Campground
+expect:
+  tapped: { Abandoned Campground: true }
