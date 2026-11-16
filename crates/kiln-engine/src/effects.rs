@@ -4295,14 +4295,20 @@ impl Game {
     /// A card filter with names resolved from the context (`named` refers to a chosen name).
     fn matches_card(&self, ctx: &EffectCtx, id: ObjectId, f: &ObjectFilter) -> bool {
         if let Some(store) = &f.named {
-            let chosen = ctx
-                .names
-                .iter()
-                .find(|(k, _)| k == store)
-                .and_then(|(_, d)| *d);
             let def = self.obj(id).map(|o| o.def);
-            if chosen.is_none() || def != chosen {
-                return false;
+            match ctx.names.iter().find(|(k, _)| k == store) {
+                Some((_, chosen)) => {
+                    if chosen.is_none() || def != *chosen {
+                        return false;
+                    }
+                }
+                // No name was chosen under this key: a printed name ("a card
+                // named Lore Weaver", partner with, CR 702.124j).
+                None => {
+                    if def.is_none_or(|d| self.def(d).name.to_lowercase() != store.to_lowercase()) {
+                        return false;
+                    }
+                }
             }
         }
         if let Some(name) = &f.not_remembered

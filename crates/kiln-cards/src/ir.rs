@@ -132,6 +132,11 @@ pub enum Keyword {
     Partner,
     /// CR 702.124j
     PartnerWith(String),
+    /// A deck-construction rule with no effect during the game: "Choose a
+    /// Background", "Doctor's companion", "Friends forever", "Partner—[text]"
+    /// (CR 702.124a), "[this] can be your commander" (CR 903.3a). The deck
+    /// validator reads them from the Oracle text; the text is kept here.
+    Deckbuilding(String),
     /// CR 702.16
     Protection(ObjectFilter),
     /// "Enchant [object or player]" (CR 702.5): what an Aura can be attached to.

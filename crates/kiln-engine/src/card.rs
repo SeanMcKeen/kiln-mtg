@@ -627,6 +627,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::BattleCry) => Some(battle_cry()),
                 Ability::Keyword(ir::Keyword::Bloodthirst(n)) => Some(bloodthirst(*n)),
                 Ability::Keyword(ir::Keyword::Extort) => Some(extort()),
+                Ability::Keyword(ir::Keyword::PartnerWith(name)) => Some(partner_with(name)),
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
@@ -2161,6 +2162,50 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
 
 /// CR 702.135a: "When this permanent is put into a graveyard from the
 /// battlefield, create N 1/1 white and black Spirit creature tokens with flying."
+/// CR 702.124j: "When this permanent enters, target player may search their
+/// library for a card named [name], reveal it, put it into their hand, then
+/// shuffle." Finding nothing is allowed (CR 701.23b), which is the "may".
+fn partner_with(name: &str) -> Ability {
+    let player = ir::PlayerRef::Target(0);
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(this_filter()),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: vec![ir::TargetSpec {
+            what: ir::TargetKind::Player(ir::PlayerRel::Any),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }],
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::Search {
+                who: player.clone(),
+                filter: ir::ObjectFilter {
+                    named: Some(name.to_owned()),
+                    ..ir::ObjectFilter::default()
+                },
+                count: Quantity::Fixed(1),
+                to: ir::Destination::Hand,
+                reveal: true,
+                max_mana_value: None,
+                graveyard: false,
+                rest_to: None,
+                remember: None,
+                up_to: false,
+                different_names: false,
+                min_mana_value: None,
+                hold: false,
+                split: None,
+                library: None,
+            },
+            ir::Effect::Shuffle(player),
+        ]),
+    })
+}
+
 /// CR 702.54a: "If an opponent was dealt damage this turn, this permanent
 /// enters with N +1/+1 counters on it."
 fn bloodthirst(n: u32) -> Ability {

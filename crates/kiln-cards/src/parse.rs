@@ -3576,6 +3576,20 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             ..ObjectFilter::default()
         }));
     }
+    for w in [
+        "choose a background",
+        "doctor's companion",
+        "friends forever",
+    ] {
+        if c.lit(w) {
+            return Some(Keyword::Deckbuilding(w.into()));
+        }
+    }
+    if c.s.starts_with("partner—") {
+        let text = c.s.to_owned();
+        c.s = "";
+        return Some(Keyword::Deckbuilding(text));
+    }
     if c.word("partner") {
         if c.lit(" with ") {
             let name = c.s.to_owned();
@@ -4060,6 +4074,9 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
         return None;
+    }
+    if l == "~ can be your commander" {
+        return Some(Ability::Keyword(Keyword::Deckbuilding(l.into())));
     }
     if l == "~ can't be blocked by more than one creature" {
         return Some(Ability::Static(StaticAbility {

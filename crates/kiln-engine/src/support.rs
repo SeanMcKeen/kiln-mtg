@@ -122,6 +122,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::BattleCry
                 | kiln_cards::ir::Keyword::Bloodthirst(_)
                 | kiln_cards::ir::Keyword::Extort
+                | kiln_cards::ir::Keyword::Deckbuilding(_)
+                | kiln_cards::ir::Keyword::PartnerWith(_)
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying
                 | kiln_cards::ir::Keyword::Cascade
@@ -249,12 +251,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
 
 /// Why a keyword isn't supported, without the IR's internals.
 fn keyword_gap(k: &kiln_cards::ir::Keyword) -> String {
-    use kiln_cards::ir::Keyword as K;
-    match k {
-        // CR 702.124j: "partner with" includes a "when this enters" trigger.
-        K::PartnerWith(_) => "keyword partner with (M4: triggered abilities)".into(),
-        other => format!("keyword {other:?} isn't implemented yet"),
-    }
+    format!("keyword {k:?} isn't implemented yet")
 }
 
 fn spell(s: &SpellAbility) -> Check {

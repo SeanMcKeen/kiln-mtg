@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Wilson, Refined Grizzly: vigilance: attacking doesn't tap it (Choose a Background only affects deck construction)"
+cr: ["702.20b", "702.124k"]
+verifies: ["Wilson, Refined Grizzly"]
+players:
+  - battlefield: ["Wilson, Refined Grizzly"]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Wilson, Refined Grizzly attacks P2"
+  - pass_all
+expect:
+  tapped: { "Wilson, Refined Grizzly": false }
