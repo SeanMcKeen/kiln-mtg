@@ -123,6 +123,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Bloodthirst(_)
                 | kiln_cards::ir::Keyword::Extort
                 | kiln_cards::ir::Keyword::Deckbuilding(_)
+                | kiln_cards::ir::Keyword::Phasing
+                | kiln_cards::ir::Keyword::JumpStart
+                | kiln_cards::ir::Keyword::Surge(_)
+                | kiln_cards::ir::Keyword::Scavenge(_)
                 | kiln_cards::ir::Keyword::PartnerWith(_)
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying

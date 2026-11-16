@@ -1320,6 +1320,12 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Mana(m)
         } else if c.lit("sacrifice ~") {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
+        } else if c.lit("exile ~ from your graveyard") {
+            CostPart::ExileSelf
+        } else if c.s.starts_with("pay {") {
+            // "discard a card or pay {5}" (Lightning Axe).
+            c.lit("pay ");
+            CostPart::Mana(c.mana()?)
         } else if c.lit("remove ") {
             // "remove a depletion counter from ~" (CR 118.3).
             let n = u32::try_from(c.number()?).ok()?;
@@ -3339,9 +3345,11 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 24] = [
+    const PLAIN: [(&str, Keyword); 26] = [
         ("exalted", Keyword::Exalted),
         ("battle cry", Keyword::BattleCry),
+        ("phasing", Keyword::Phasing),
+        ("jump-start", Keyword::JumpStart),
         ("extort", Keyword::Extort),
         ("changeling", Keyword::Changeling),
         ("undying", Keyword::Undying),
@@ -3435,8 +3443,10 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 14] = [
+    const COSTED: [(&str, CostKw); 16] = [
         ("kicker ", Keyword::Kicker),
+        ("surge ", Keyword::Surge),
+        ("scavenge ", Keyword::Scavenge),
         ("ninjutsu ", Keyword::Ninjutsu),
         ("foretell ", Keyword::Foretell),
         ("offspring ", Keyword::Offspring),
@@ -3723,8 +3733,12 @@ fn activated(line: &str) -> Option<Ability> {
         ..Ctx::default()
     };
     // "{2}: Return this card from your graveyard to your hand": an ability
-    // that works only in the graveyard (CR 113.6k).
-    let (effect, zone) = if text == "return ~ from your graveyard to your hand" {
+    // that works only in the graveyard (CR 113.6k); so does one whose cost
+    // exiles it from there (CR 113.6m).
+    let exiles_self = cost.contains(&CostPart::ExileSelf);
+    let (effect, zone) = if exiles_self {
+        (effect_text(&text, &mut ctx)?, Some(ZoneName::Graveyard))
+    } else if text == "return ~ from your graveyard to your hand" {
         (
             Effect::Move {
                 what: ObjectSet::One(ObjectRef::This),

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deadbridge Goliath: scavenge: exile it from your graveyard, +1/+1 counters equal to its power on target creature"
+cr: ["702.97a"]
+verifies: ["Deadbridge Goliath"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Grizzly Bears]
+    graveyard: [Deadbridge Goliath]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Deadbridge Goliath ability 2
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { exile: [Deadbridge Goliath] }
+  counters: { Grizzly Bears: { +1/+1: 5 } }
+  pt: { Grizzly Bears: [7, 7] }

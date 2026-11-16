@@ -358,6 +358,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 118.9: no mana cost (and so X is 0, CR 107.3b); additional costs remain.
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
+        CastCost::Surge => add(def.surge_cost()?, &mut symbols),
         CastCost::Madness => add(def.madness_cost()?, &mut symbols),
         CastCost::Foretell => add(def.foretell_cost()?, &mut symbols),
         // CR 702.81a: the mana cost, and a land card discarded.
@@ -677,6 +678,10 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.117a: surge, once its caster has cast another spell this turn.
+            if def.surge_cost().is_some() && self.cast_this_turn.iter().any(|r| r.player == p) {
+                candidates.push(CastCost::Surge);
             }
         }
         let escapable = if in_graveyard {

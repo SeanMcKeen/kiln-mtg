@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Breezekeeper: phasing: it phases out in its controller's untap step"
+cr: ["702.26a", "502.1"]
+verifies: ["Breezekeeper"]
+players:
+  - battlefield: [Breezekeeper]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  zones: { P1.battlefield: [] }

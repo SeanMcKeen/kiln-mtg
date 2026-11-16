@@ -256,6 +256,8 @@ pub enum CastCost {
     WithoutPaying,
     /// The dash cost (CR 702.109a).
     Dash,
+    /// The surge cost (CR 702.117a).
+    Surge,
     /// The madness cost, from exile as madness's trigger resolves (CR 702.35a).
     Madness,
     /// Retrace: the mana cost plus discarding a land card, from its owner's

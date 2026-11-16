@@ -132,6 +132,18 @@ pub enum Keyword {
     Partner,
     /// CR 702.124j
     PartnerWith(String),
+    /// Phasing (CR 702.26a): it phases in or out in its controller's untap step.
+    Phasing,
+    /// Jump-start (CR 702.133a): cast from your graveyard by discarding a
+    /// card in addition to its other costs; exiled instead of going anywhere else.
+    JumpStart,
+    /// Surge [cost] (CR 702.117a): an alternative cost if you've cast
+    /// another spell this turn.
+    Surge(Vec<CostPart>),
+    /// Scavenge [cost] (CR 702.97a): "[Cost], Exile this card from your
+    /// graveyard: Put a number of +1/+1 counters equal to the power of the
+    /// card you exiled on target creature. Activate only as a sorcery."
+    Scavenge(Vec<CostPart>),
     /// A deck-construction rule with no effect during the game: "Choose a
     /// Background", "Doctor's companion", "Friends forever", "Partner—[text]"
     /// (CR 702.124a), "[this] can be your commander" (CR 903.3a). The deck
@@ -2515,6 +2527,9 @@ pub enum CostPart {
         what: ObjectFilter,
         count: u32,
     },
+    /// "Exile this card from your graveyard" (an ability that works from the
+    /// graveyard, CR 113.6m).
+    ExileSelf,
 }
 
 impl Effect {

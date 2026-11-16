@@ -34,6 +34,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("equal to ~'s ", "equal to its "),
         (" of their choice", ""),
         ("you may have ", "you may "),
+        (" or pay {", " or {"),
         (
             "reveal that card, put it into your hand",
             "reveal it, put it into your hand",
@@ -515,6 +516,10 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Splice { onto, cost } => format!("splice onto {onto} {}", costs(cost)),
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
+        Keyword::Surge(c) => format!("surge {}", costs(c)),
+        Keyword::Scavenge(c) => format!("scavenge {}", costs(c)),
+        Keyword::Phasing => "phasing".into(),
+        Keyword::JumpStart => "jump-start".into(),
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
         Keyword::CantBeBlocked => "~ can't be blocked".into(),
@@ -637,6 +642,7 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::TapUntapped { what, count } => {
                 format!("tap {count} untapped {}", filter_phrase(what, true))
             }
+            CostPart::ExileSelf => "exile ~ from your graveyard".into(),
             CostPart::ReturnToHand { what, count: 1 } => {
                 format!(
                     "return a {} to its owner's hand",

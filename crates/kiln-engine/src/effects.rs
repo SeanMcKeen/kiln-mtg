@@ -6301,6 +6301,9 @@ impl Game {
                     >= *count as usize
             }
             CostPart::Exile { what, .. } => !self.own_permanents(ctx, who, what).is_empty(),
+            CostPart::ExileSelf => self
+                .obj(ctx.source)
+                .is_some_and(|o| o.zone == ZoneId::Graveyard(who)),
             CostPart::ReturnToHand { what, count } => {
                 self.own_permanents(ctx, who, what).len() >= *count as usize
             }
@@ -6581,6 +6584,25 @@ impl Game {
                         self.gain_life(p, n);
                     }
                 }
+                Flow::Continue
+            }
+            CostPart::ExileSelf => {
+                let candidates: Vec<ObjectId> = self
+                    .obj(t.ctx.source)
+                    .filter(|o| o.zone == ZoneId::Graveyard(who))
+                    .map(|_| t.ctx.source)
+                    .into_iter()
+                    .collect();
+                t.frames.push(Frame::Pick(exact_pick(
+                    who,
+                    CardPurpose::Exile,
+                    candidates,
+                    1,
+                    AfterPick::Exile {
+                        remember: None,
+                        face_down: false,
+                    },
+                )));
                 Flow::Continue
             }
             CostPart::Exile { what, remember } => {

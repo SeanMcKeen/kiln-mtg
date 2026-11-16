@@ -2696,8 +2696,21 @@ impl Game {
             Step::Untap => {
                 // "Until your next turn" effects end as the turn begins (CR 611.2a).
                 self.player_rules.retain(|(_, _, until)| *until != active);
-                // CR 502.1: phased-out permanents the active player controlled phase in first.
+                // CR 502.1: phased-in permanents with phasing the active player
+                // controls phase out, and phased-out ones phase in, at once.
+                let phasing: SmallVec<[ObjectId; 2]> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.obj(*id).is_some_and(|o| o.controller == active)
+                            && self.has_keyword_ability(*id, &kiln_cards::ir::Keyword::Phasing)
+                    })
+                    .collect();
                 self.phase_in(active);
+                for id in phasing {
+                    self.phase_out(id);
+                }
                 // CR 502.3: untap all permanents the active player controls. No priority (CR 117.3a).
                 if self.active_in_game() {
                     let exempt = self.untap_exempt();

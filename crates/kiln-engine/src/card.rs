@@ -647,6 +647,39 @@ impl CardDef {
         if abilities.contains(&Ability::Keyword(ir::Keyword::Prowess)) {
             abilities.push(prowess());
         }
+        // CR 702.133a: jump-start is flashback for the mana cost plus a discard
+        // (exiled the same way).
+        if abilities.contains(&Ability::Keyword(ir::Keyword::JumpStart))
+            && let Some(mc) = &ch.mana_cost
+        {
+            abilities.push(Ability::Keyword(ir::Keyword::Flashback(vec![
+                CostPart::Mana(mc.to_string()),
+                CostPart::Discard(ir::DiscardSpec::Chosen {
+                    count: Quantity::Fixed(1),
+                    filter: ir::ObjectFilter::default(),
+                }),
+            ])));
+        }
+        // CR 702.97a: scavenge, from the graveyard; the counters are the
+        // exiled card's power, which in the graveyard is its printed power.
+        let scavenges: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Scavenge(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        for cost in scavenges {
+            let has_cda = abilities.iter().any(|a| matches!(a, Ability::Static(_)));
+            match ch.power {
+                Some(p) if !has_cda => abilities.push(scavenge(cost, p)),
+                _ => {
+                    return Err(unsupported(
+                        "scavenge on a card whose power isn't printed".to_owned(),
+                    ));
+                }
+            }
+        }
         // CR 702.29e: typecycling searches for its type.
         let typecyclings: Vec<(Vec<CostPart>, ir::ObjectFilter)> = abilities
             .iter()
@@ -861,6 +894,20 @@ impl CardDef {
     }
 
     /// Its dash cost (CR 702.109a), if it has one.
+    /// Its surge cost (CR 702.117a), if it has one.
+    pub fn surge_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Surge(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
+    /// Whether it has phasing (CR 702.26a).
+    pub fn has_phasing(&self) -> bool {
+        self.abilities
+            .contains(&Ability::Keyword(ir::Keyword::Phasing))
+    }
+
     /// Its flashback cost (CR 702.34a).
     pub fn flashback_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
@@ -2162,6 +2209,38 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
 
 /// CR 702.135a: "When this permanent is put into a graveyard from the
 /// battlefield, create N 1/1 white and black Spirit creature tokens with flying."
+/// CR 702.97a: "[Cost], Exile this card from your graveyard: Put a number of
+/// +1/+1 counters equal to the power of the card you exiled on target
+/// creature. Activate only as a sorcery."
+fn scavenge(mut cost: Vec<CostPart>, power: i32) -> Ability {
+    cost.push(CostPart::ExileSelf);
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: vec![ir::TargetSpec {
+            what: ir::TargetKind::Object(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                ..ir::ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }],
+        effect: ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(i64::from(power.max(0))),
+        },
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Graveyard),
+        cost_reduction: None,
+    })
+}
+
 /// CR 702.124j: "When this permanent enters, target player may search their
 /// library for a card named [name], reveal it, put it into their hand, then
 /// shuffle." Finding nothing is allowed (CR 701.23b), which is the "may".
@@ -3007,6 +3086,7 @@ impl CardPool {
                     || j.contains("\"one_noncreature_spell_each_turn\"")
                     || j.contains("\"one_nonartifact_spell_each_turn\"")
                     || j.contains("\"second_each_turn\"")
+                    || j.contains("\"surge\"")
             });
         self.tracks_mana_spent |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"mana_spent_to_cast\"") || j.contains("\"mana_spent_of\""));
