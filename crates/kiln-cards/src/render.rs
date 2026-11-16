@@ -35,6 +35,8 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" of their choice", ""),
         (" your opponents control", " an opponent controls"),
         ("those tokens gain", "that token gains"),
+        // "draw a card and lose 1 life" (the subject carries over).
+        (" and lose ", " and you lose "),
         (
             "those creatures don't untap during their controllers' next untap steps",
             "it doesn't untap during its controller's next untap step",
@@ -649,6 +651,35 @@ fn qty(q: &Quantity) -> String {
     }
 }
 
+/// The objects a pump or keyword grant affects.
+fn pump_target(e: &Effect) -> Option<&ObjectSet> {
+    match e {
+        Effect::Pump { what, .. } | Effect::GainKeyword { what, .. } => Some(what),
+        _ => None,
+    }
+}
+
+/// "flying, vigilance, and lifelink": keyword grants all to `what`.
+fn gained_keywords(v: &[Effect], what: Option<&ObjectSet>) -> Option<String> {
+    let what = what?;
+    let words: Vec<String> = v
+        .iter()
+        .map(|e| match e {
+            Effect::GainKeyword {
+                what: w,
+                keyword: k,
+            } if w == what => Some(keyword(k)),
+            _ => None,
+        })
+        .collect::<Option<_>>()?;
+    Some(match words.as_slice() {
+        [one] => one.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
+        [] => return None,
+    })
+}
+
 /// "sacrifices a creature of their choice" (another player's edict).
 fn sacrifices(e: &Effect) -> String {
     match e {
@@ -752,6 +783,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     for t in &f.not_types {
         words.push(format!("non{t}"));
     }
+    if f.token == Some(false) {
+        words.push("nontoken".into());
+    }
     let s = |t: &str| {
         if plural {
             format!("{t}s")
@@ -807,6 +841,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         );
     }
     words.push(noun);
+    if f.token == Some(true) && !f.types.is_empty() {
+        words.push(if plural { "tokens" } else { "token" }.into());
+    }
     match f.controller {
         PlayerRel::You => words.push("you control".into()),
         PlayerRel::Opponent if plural => words.push("your opponents control".into()),
@@ -829,6 +866,12 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     if f.without_keyword.len() == 1 {
         words.push(format!("without {}", keyword(&f.without_keyword[0])));
+    }
+    if f.with_keyword.len() == 1 {
+        words.push(format!("with {}", keyword(&f.with_keyword[0])));
+    }
+    if let Some(n) = f.max_toughness {
+        words.push(format!("with toughness {n} or less"));
     }
     words.join(" ")
 }
@@ -982,23 +1025,50 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     match e {
         // "target creature gets +2/+2 and gains trample until end of turn".
         Effect::Seq(v)
-            if matches!(v.as_slice(), [Effect::Pump { what: a, power: Quantity::Fixed(_), toughness: Quantity::Fixed(_) }, Effect::GainKeyword { what: b, .. }] if a == b) =>
+            if v.len() >= 2
+                && matches!(&v[0], Effect::Pump { power: Quantity::Fixed(_), toughness: Quantity::Fixed(_), .. })
+                && gained_keywords(&v[1..], pump_target(&v[0])).is_some() =>
         {
-            match v.as_slice() {
-                [
-                    Effect::Pump {
-                        what,
-                        power: Quantity::Fixed(p),
-                        toughness: Quantity::Fixed(tough),
-                    },
-                    Effect::GainKeyword { keyword: k, .. },
-                ] => format!(
+            match &v[0] {
+                Effect::Pump {
+                    what,
+                    power: Quantity::Fixed(p),
+                    toughness: Quantity::Fixed(tough),
+                } => format!(
                     "{} get {p:+}/{tough:+} and gain {} until end of turn",
                     subject(what, t),
-                    keyword(k)
+                    gained_keywords(&v[1..], Some(what)).unwrap_or_default()
                 ),
                 _ => String::new(),
             }
+        }
+        // "you draw two cards and you lose 2 life".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Draw { who: a, amount: Quantity::Fixed(_) }, Effect::LoseLife { who: b, amount: Quantity::Fixed(_) }] if a == b) =>
+        {
+            let lose = effect(&v[1], t);
+            match &v[0] {
+                Effect::Draw { who: PlayerRef::You, .. } => format!("{} and {lose}", effect(&v[0], t)),
+                Effect::Draw { who, .. } => format!(
+                    "{} and {}",
+                    effect(&v[0], t),
+                    lose.strip_prefix(&player(who, t)).unwrap_or(&lose).trim_start()
+                ),
+                _ => String::new(),
+            }
+        }
+        // "target creature gains flying and haste until end of turn".
+        Effect::Seq(v)
+            if v.len() >= 2
+                && matches!(&v[0], Effect::GainKeyword { keyword: k, .. } if !matches!(k, Keyword::CantBlock | Keyword::CantBeBlocked))
+                && gained_keywords(v, pump_target(&v[0])).is_some() =>
+        {
+            let what = pump_target(&v[0]).cloned().unwrap_or(ObjectSet::One(ObjectRef::This));
+            format!(
+                "{} gain {} until end of turn",
+                subject(&what, t),
+                gained_keywords(v, Some(&what)).unwrap_or_default()
+            )
         }
         // "each player shuffles their hand and graveyard into their library,
         // then draws seven cards" (Timetwister).
@@ -1430,6 +1500,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::GainKeyword { what, keyword: k } => {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
         }
+        Effect::PhaseOut { what } => format!("{} phase out", subject(what, t)),
         Effect::Counter(o) | Effect::CounterAndExile(o) => format!("counter {}", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
             "counter {}; exile it with {counters} time counters, and it gains suspend",

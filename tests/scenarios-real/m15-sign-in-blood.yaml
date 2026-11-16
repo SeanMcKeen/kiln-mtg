@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sign in Blood: target player draws two cards and loses 2 life"
+cr: ["121.1", "119.3"]
+verifies: ["Sign in Blood"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Sign in Blood]
+  - library: [Opt, Ponder, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sign in Blood
+  - choose: Target P2
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.hand: [Opt, Ponder] }
+  life: { P2: 18, P1: 20 }

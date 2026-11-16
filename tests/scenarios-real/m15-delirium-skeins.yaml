@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Delirium Skeins: each player discards three cards"
+cr: ["701.9a", "101.4"]
+verifies: ["Delirium Skeins"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Delirium Skeins, Island, Opt, Plains]
+  - hand: [Lightning Bolt, Island, Forest, Mountain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Delirium Skeins
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - { player: P2, choose: Discard Island }
+  - { player: P2, choose: Discard Forest }
+  - { player: P2, choose: Discard Mountain }
+expect:
+  zones: { P1.hand: [], P2.hand: [Lightning Bolt], P1.graveyard: [Island, Opt, Plains, Delirium Skeins], P2.graveyard: [Island, Forest, Mountain] }

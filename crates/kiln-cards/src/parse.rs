@@ -858,6 +858,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.tapped = Some(true);
         } else if c.word("untapped") {
             f.tapped = Some(false);
+        } else if c.word("nontoken") {
+            f.token = Some(false);
         } else if c.word("nonlegendary") {
             f.not_supertypes.push("legendary".into());
         } else if c.word("legendary") {
@@ -990,6 +992,12 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     // A trailing "card" after types ("creature card").
     if !c.word(" card") && c.word(" cards") {
         plural = true;
+    } else if !f.types.is_empty() && c.word(" tokens") {
+        // "creature tokens" (CR 111.1).
+        plural = true;
+        f.token = Some(true);
+    } else if !f.types.is_empty() && c.word(" token") {
+        f.token = Some(true);
     }
     let mut probe = *c;
     if probe.lit(" you control") {
@@ -1036,6 +1044,31 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.min_mana_value = Some(n);
             *c = probe;
         }
+    }
+    // "creature with flying", "creatures without flying" (CR 702.9).
+    let mut probe = *c;
+    if probe.lit(" without ")
+        && let Some(k) = keyword(&mut probe)
+    {
+        f.without_keyword.push(k);
+        *c = probe;
+    } else {
+        let mut probe = *c;
+        if probe.lit(" with ")
+            && let Some(k) = keyword(&mut probe)
+        {
+            f.with_keyword.push(k);
+            *c = probe;
+        }
+    }
+    // "with toughness 2 or less" (CR 208.1).
+    let mut probe = *c;
+    if probe.lit(" with toughness ")
+        && let Some(n) = probe.number().and_then(|n| i32::try_from(n).ok())
+        && probe.lit(" or less")
+    {
+        f.max_toughness = Some(n);
+        *c = probe;
     }
     Some((f, plural))
 }
@@ -1952,6 +1985,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
+    // "return all nontoken creatures to their owners' hands" (CR 400.7).
+    let mut probe = *c;
+    if probe.lit("return all ")
+        && let Some((f, true)) = filter(&mut probe)
+        && f.zone.is_none()
+        && probe.lit(" to their owners' hands")
+    {
+        *c = probe;
+        return Some(Effect::Move {
+            what: ObjectSet::All(f),
+            to: Destination::Hand,
+            under_owners: false,
+        });
+    }
     // "return all land cards from your graveyard to the battlefield [tapped]".
     let mut probe = *c;
     if probe.lit("return all ")
@@ -2010,11 +2057,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }
             q
         } else {
-            let n = c.number()?;
+            // "~ deals X damage" (CR 107.3).
+            let q = if c.word("x") {
+                Quantity::Expr(QuantityExpr::X)
+            } else {
+                Quantity::Fixed(c.number()?)
+            };
             if !c.lit(" damage to ") {
                 return None;
             }
-            Quantity::Fixed(n)
+            q
         };
         if c.lit("each creature without flying") {
             return Some(Effect::DealDamage {
@@ -2437,16 +2489,49 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             amount,
         });
     }
+    if c.lit("draw x cards") {
+        return Some(Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::X),
+        });
+    }
     if c.lit("draw ") {
-        return draw_amount(c).map(|n| Effect::Draw {
+        let n = draw_amount(c)?;
+        let draw = Effect::Draw {
             who: PlayerRef::You,
             amount: Quantity::Fixed(n),
-        });
+        };
+        // "draw two cards and you lose 2 life" (Night's Whisper).
+        let mut probe = *c;
+        if (probe.lit(" and you lose ") || probe.lit(" and lose "))
+            && let Some(m) = probe.number()
+            && probe.lit(" life")
+        {
+            *c = probe;
+            return Some(Effect::Seq(vec![
+                draw,
+                Effect::LoseLife {
+                    who: PlayerRef::You,
+                    amount: Quantity::Fixed(m),
+                },
+            ]));
+        }
+        return Some(draw);
     }
     if c.lit("each opponent loses ") || c.lit("each opponent loses ") {
         let n = c.number()?;
         return c.lit(" life").then(|| Effect::ForEachPlayer {
             players: PlayerRel::Opponent,
+            effect: Box::new(Effect::LoseLife {
+                who: PlayerRef::Each,
+                amount: Quantity::Fixed(n),
+            }),
+        });
+    }
+    if c.lit("each player loses ") {
+        let n = c.number()?;
+        return c.lit(" life").then(|| Effect::ForEachPlayer {
+            players: PlayerRel::Any,
             effect: Box::new(Effect::LoseLife {
                 who: PlayerRef::Each,
                 amount: Quantity::Fixed(n),
@@ -2467,6 +2552,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let n = draw_amount(c)?;
         return Some(Effect::ForEachPlayer {
             players: PlayerRel::Opponent,
+            effect: Box::new(Effect::Discard {
+                who: PlayerRef::Each,
+                what: DiscardSpec::Chosen {
+                    count: Quantity::Fixed(n),
+                    filter: ObjectFilter::default(),
+                },
+            }),
+        });
+    }
+    if c.lit("each player discards ") {
+        let n = draw_amount(c)?;
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Any,
             effect: Box::new(Effect::Discard {
                 who: PlayerRef::Each,
                 what: DiscardSpec::Chosen {
@@ -2783,14 +2881,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             return Some(pump);
         }
         if (probe.lit(" and gains ") || probe.lit(" and gain "))
-            && let Some(keyword) = keyword(&mut probe)
+            && let Some(keywords) = keyword_list(&mut probe)
             && probe.lit(" until end of turn")
         {
             *c = probe;
-            return Some(Effect::Seq(vec![
-                pump,
-                Effect::GainKeyword { what, keyword },
-            ]));
+            let mut all = vec![pump];
+            all.extend(keywords.into_iter().map(|keyword| Effect::GainKeyword {
+                what: what.clone(),
+                keyword,
+            }));
+            return Some(Effect::Seq(all));
         }
     }
     ctx.targets.truncate(mark);
@@ -2812,15 +2912,36 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     ctx.targets.truncate(mark);
-    // "<objects> gain(s) <keyword> until end of turn"
+    // "<objects> gain(s) <keyword>[, <keyword>, and <keyword>] until end of turn"
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
         && (probe.lit(" gains ") || probe.lit(" gain "))
-        && let Some(keyword) = keyword(&mut probe)
+        && let Some(mut keywords) = keyword_list(&mut probe)
         && probe.lit(" until end of turn")
     {
         *c = probe;
-        return Some(Effect::GainKeyword { what, keyword });
+        if keywords.len() == 1 {
+            let keyword = keywords.remove(0);
+            return Some(Effect::GainKeyword { what, keyword });
+        }
+        return Some(Effect::Seq(
+            keywords
+                .into_iter()
+                .map(|keyword| Effect::GainKeyword {
+                    what: what.clone(),
+                    keyword,
+                })
+                .collect(),
+        ));
+    }
+    ctx.targets.truncate(mark);
+    // "target creature phases out" (CR 702.26).
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" phases out") || probe.lit(" phase out"))
+    {
+        *c = probe;
+        return Some(Effect::PhaseOut { what });
     }
     ctx.targets.truncate(mark);
     // "<player> draws/gains/loses …"
@@ -2852,10 +2973,34 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 who: who.clone(),
                 amount,
             })
-        } else if probe.lit(" draws ") || probe.lit(" draw ") {
-            draw_amount(&mut probe).map(|n| Effect::Draw {
+        } else if probe.lit(" draws x cards") || probe.lit(" draw x cards") {
+            Some(Effect::Draw {
                 who: who.clone(),
-                amount: Quantity::Fixed(n),
+                amount: Quantity::Expr(QuantityExpr::X),
+            })
+        } else if probe.lit(" draws ") || probe.lit(" draw ") {
+            draw_amount(&mut probe).map(|n| {
+                let draw = Effect::Draw {
+                    who: who.clone(),
+                    amount: Quantity::Fixed(n),
+                };
+                // "target player draws two cards and loses 2 life".
+                let mut p2 = probe;
+                if (p2.lit(" and loses ") || p2.lit(" and you lose ") || p2.lit(" and lose "))
+                    && let Some(m) = p2.number()
+                    && p2.lit(" life")
+                {
+                    probe = p2;
+                    Effect::Seq(vec![
+                        draw,
+                        Effect::LoseLife {
+                            who: who.clone(),
+                            amount: Quantity::Fixed(m),
+                        },
+                    ])
+                } else {
+                    draw
+                }
             })
         } else if probe.lit(" gains life equal to its power") {
             let t = ctx.last()?;
@@ -2874,16 +3019,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount,
             })
         } else if probe.lit(" gains ") || probe.lit(" gain ") {
-            let n = probe.number()?;
+            let amount = x_or_number(&mut probe)?;
             probe.lit(" life").then(|| Effect::GainLife {
                 who: who.clone(),
-                amount: Quantity::Fixed(n),
+                amount,
             })
         } else if probe.lit(" loses ") || probe.lit(" lose ") {
-            let n = probe.number()?;
+            let amount = x_or_number(&mut probe)?;
             probe.lit(" life").then(|| Effect::LoseLife {
                 who: who.clone(),
-                amount: Quantity::Fixed(n),
+                amount,
             })
         } else {
             None
@@ -2974,6 +3119,15 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
     };
     *c = p;
     Some(Quantity::Expr(e))
+}
+
+/// "x" (the announced X, CR 107.3) or a number.
+fn x_or_number(c: &mut Cur) -> Option<Quantity> {
+    if c.word("x") {
+        Some(Quantity::Expr(QuantityExpr::X))
+    } else {
+        c.number().map(Quantity::Fixed)
+    }
 }
 
 fn draw_amount(c: &mut Cur) -> Option<i64> {

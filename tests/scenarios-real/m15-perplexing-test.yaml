@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Perplexing Test: return all nontoken creatures to their owners' hands (tokens stay)"
+cr: ["700.2", "111.1"]
+verifies: ["Perplexing Test"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Plains, Plains, Grizzly Bears]
+    hand: [Perplexing Test, Honored Knight-Captain]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Honored Knight-Captain
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: Cast Perplexing Test
+  - choose: Mode 2
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Honored Knight-Captain], P2.hand: [Seedborn Muse], P1.battlefield: [Island, Island, Island, Island, Island, Plains, Plains, Human Soldier Token] }

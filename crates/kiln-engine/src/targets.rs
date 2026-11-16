@@ -46,6 +46,10 @@ impl Game {
         if f.attached && !self.is_attached_to(this, id) {
             return false;
         }
+        // "nontoken" / "token" (CR 111.1).
+        if f.token.is_some_and(|tok| self.def(o.def).token != tok) {
+            return false;
+        }
         if f.attacking
             && self
                 .combat

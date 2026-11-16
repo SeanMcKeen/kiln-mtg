@@ -219,11 +219,11 @@ fn bargain_cost(def: &CardDef) -> Option<Vec<CostPart>> {
                 filter: kiln_cards::ir::ObjectFilter {
                     any_of: vec![
                         any(kiln_cards::ir::ObjectFilter {
-                            types: vec!["Artifact".into()],
+                            types: vec!["artifact".into()],
                             ..Default::default()
                         }),
                         any(kiln_cards::ir::ObjectFilter {
-                            types: vec!["Enchantment".into()],
+                            types: vec!["enchantment".into()],
                             ..Default::default()
                         }),
                         any(kiln_cards::ir::ObjectFilter {

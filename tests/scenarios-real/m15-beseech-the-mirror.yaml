@@ -12,7 +12,7 @@ script:
   - choose: Cast Beseech the Mirror
   - choose: Bargain
   - choose: Pay with Swamp, Swamp, Swamp, Swamp
-  - choose: Sacrifice Sol Ring (P1)
+  # Sol Ring is the only artifact, enchantment, or token: the one legal sacrifice.
   - pass_all
   - choose: Find Rhystic Study
   - choose: "Yes"
