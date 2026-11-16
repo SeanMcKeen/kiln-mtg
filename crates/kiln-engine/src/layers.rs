@@ -1640,10 +1640,31 @@ impl Game {
 
     #[inline]
     pub(crate) fn keywords(&self, id: ObjectId) -> Keywords {
-        if !self.layers_live() {
-            return self.obj_def(id).map(|d| d.keywords).unwrap_or_default();
+        let kw = if !self.layers_live() {
+            self.obj_def(id).map(|d| d.keywords).unwrap_or_default()
+        } else {
+            self.chars(id).map(|c| c.keywords()).unwrap_or_default()
+        };
+        if self.pool.has_keyword_counters() {
+            kw.with(self.counter_keywords(id))
+        } else {
+            kw
         }
-        self.chars(id).map(|c| c.keywords()).unwrap_or_default()
+    }
+
+    /// The keywords `id`'s keyword counters give it (CR 122.1b; applied in
+    /// layer 6, CR 613.1f, ahead of other layer-6 effects).
+    fn counter_keywords(&self, id: ObjectId) -> Keywords {
+        let mut out = Keywords::default();
+        for (o, k, n) in &self.counters {
+            if *o == id
+                && *n > 0
+                && let Some(bit) = k.keyword().as_ref().and_then(Keywords::of_ir)
+            {
+                out = out.with(bit);
+            }
+        }
+        out
     }
 
     #[inline]

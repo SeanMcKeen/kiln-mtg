@@ -1486,6 +1486,8 @@ pub struct CardPool {
     /// turn (bloodthirst); only then do games record it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_damaged: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_keyword_counters: bool,
     /// Whether some definition asks what counters a permanent had as it
     /// left (undying, persist); only then do games keep them.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -2505,6 +2507,21 @@ fn typecycling(mut cost: Vec<CostPart>, filter: ir::ObjectFilter) -> Ability {
 }
 
 /// CR 702.29a: "[Cost], Discard this card: Draw a card", from the hand.
+/// Whether ability `i` of `def` is its cycling or typecycling ability
+/// (CR 702.29a, 702.29e-f).
+pub(crate) fn is_cycling_ability(def: &CardDef, i: u8) -> bool {
+    let Some(a) = def.abilities.get(usize::from(i)) else {
+        return false;
+    };
+    def.abilities.iter().any(|k| match k {
+        Ability::Keyword(ir::Keyword::Cycling(c)) => *a == cycling(c.clone()),
+        Ability::Keyword(ir::Keyword::Typecycling { cost, filter }) => {
+            *a == typecycling(cost.clone(), filter.clone())
+        }
+        _ => false,
+    })
+}
+
 fn cycling(mut cost: Vec<CostPart>) -> Ability {
     cost.push(CostPart::Discard(ir::DiscardSpec::Chosen {
         count: Quantity::Fixed(1),
@@ -2983,6 +3000,20 @@ impl CardPool {
             .is_ok_and(|j| j.contains("\"split_second_if_artifact_mana\""));
         self.tracks_tapped |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"triggering_first_tapped_this_turn\""));
+        self.has_keyword_counters |= serde_json::to_string(&def.abilities).is_ok_and(|j| {
+            j.contains("\"counter\":\"flying\"")
+                || j.contains("\"counter\":\"first strike\"")
+                || j.contains("\"counter\":\"double strike\"")
+                || j.contains("\"counter\":\"deathtouch\"")
+                || j.contains("\"counter\":\"haste\"")
+                || j.contains("\"counter\":\"hexproof\"")
+                || j.contains("\"counter\":\"indestructible\"")
+                || j.contains("\"counter\":\"lifelink\"")
+                || j.contains("\"counter\":\"menace\"")
+                || j.contains("\"counter\":\"reach\"")
+                || j.contains("\"counter\":\"trample\"")
+                || j.contains("\"counter\":\"vigilance\"")
+        });
         self.tracks_damaged |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"opponent_dealt_damage_this_turn\""));
         self.tracks_combat_damage_by |= serde_json::to_string(&def.abilities)
@@ -3092,6 +3123,11 @@ impl CardPool {
     /// Whether any definition has a static ability the layers apply.
     pub fn has_layer_statics(&self) -> bool {
         self.has_layer_statics
+    }
+
+    /// Whether any definition puts keyword counters (CR 122.1b).
+    pub fn has_keyword_counters(&self) -> bool {
+        self.has_keyword_counters
     }
 
     /// Whether any definition has a rule static the engine checks; see the field.

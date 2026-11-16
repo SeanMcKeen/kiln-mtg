@@ -33,6 +33,11 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("equal to the sacrificed creature's ", "equal to its "),
         ("equal to ~'s ", "equal to its "),
         (" of their choice", ""),
+        ("you may have ", "you may "),
+        (
+            "reveal that card, put it into your hand",
+            "reveal it, put it into your hand",
+        ),
         (" your opponents control", " an opponent controls"),
         ("those tokens gain", "that token gains"),
         // "draw a card and lose 1 life" (the subject carries over).
@@ -107,6 +112,16 @@ pub fn canonical(text: &str) -> Vec<String> {
             "eight" => "8".to_owned(),
             "nine" => "9".to_owned(),
             "ten" => "10".to_owned(),
+            "eleven" => "11".to_owned(),
+            "twelve" => "12".to_owned(),
+            "thirteen" => "13".to_owned(),
+            "fourteen" => "14".to_owned(),
+            "fifteen" => "15".to_owned(),
+            "sixteen" => "16".to_owned(),
+            "seventeen" => "17".to_owned(),
+            "eighteen" => "18".to_owned(),
+            "nineteen" => "19".to_owned(),
+            "twenty" => "20".to_owned(),
             "whenever" => "when".to_owned(),
             // "Enchanted/equipped creature gets/has": one meaning (attached).
             "equipped" => "enchanted".to_owned(),
@@ -467,6 +482,7 @@ fn counter_word(k: &CounterKind) -> String {
     match k {
         CounterKind::PlusOne => "+1/+1".into(),
         CounterKind::MinusOne => "-1/-1".into(),
+        k if k.keyword().is_some() => k.keyword().map(|kw| keyword(&kw)).unwrap_or_default(),
         other => format!("{other:?}").to_lowercase(),
     }
 }
@@ -1234,6 +1250,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 ),
                 Effect::GainLife { amount, .. } => format!("{who} gains {} life", qty(amount)),
                 e @ Effect::Sacrifice { .. } => format!("{who} {}", sacrifices(e)),
+                Effect::Mill { count, .. } => {
+                    format!("{who} mills {} {}", qty(count), plural_word("card", count))
+                }
                 other => format!("<each {other:?}>"),
             }
         }
@@ -2066,6 +2085,10 @@ fn trigger(tr: &Trigger) -> String {
         } if what.this => "whenever ~ becomes the target of a spell or ability".into(),
         Trigger::NoncombatDamageToOpponent { by: PlayerRel::You } => {
             "whenever a source you control deals noncombat damage to an opponent".into()
+        }
+        Trigger::Cycled => "when you cycle ~".into(),
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Cycled, Trigger::Dies(b)] if b.this) => {
+            "when you cycle ~ and when ~ dies".into()
         }
         Trigger::Explores(f) if !f.this => {
             format!("whenever a {} explores", filter_phrase(f, false))

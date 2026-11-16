@@ -595,8 +595,28 @@ impl<'a> Cur<'a> {
         self.s.is_empty()
     }
     fn number(&mut self) -> Option<i64> {
-        const WORDS: [&str; 11] = [
-            "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        const WORDS: [&str; 21] = [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+            "twenty",
         ];
         for (i, w) in WORDS.iter().enumerate() {
             if self.word(w) {
@@ -1938,7 +1958,41 @@ fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("you may ") {
+        // "you may have it deal 2 damage to target creature", "you may have
+        // target creature get -1/-1 until end of turn": the clause with its
+        // verb inflected.
+        if let Some(rest) = c.s.strip_prefix("have ")
+            && let Some(text) = inflect_first_verb(rest)
+        {
+            let mut t = Cur::new(&text);
+            let e = clause(&mut t, ctx)?;
+            if !c.s.ends_with(t.s) {
+                return None;
+            }
+            c.s = &c.s[c.s.len() - t.s.len()..];
+            return Some(Effect::May(Box::new(e)));
+        }
         return clause(c, ctx).map(|e| Effect::May(Box::new(e)));
+    }
+    // "[you may] gain 2 life" (the subject is the "you" before "may").
+    let mut probe = *c;
+    if (probe.lit("gain ") || probe.lit("lose "))
+        && let Some(amount) = x_or_number(&mut probe)
+        && probe.lit(" life")
+    {
+        let gain = c.s.starts_with("gain ");
+        *c = probe;
+        return Some(if gain {
+            Effect::GainLife {
+                who: PlayerRef::You,
+                amount,
+            }
+        } else {
+            Effect::LoseLife {
+                who: PlayerRef::You,
+                amount,
+            }
+        });
     }
     // "put target creature card from a graveyard onto the battlefield under
     // your control" (CR 110.2a).
@@ -2528,6 +2582,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }),
         });
     }
+    if c.lit("each opponent mills ") {
+        let n = c.number()?;
+        return (c.lit(" cards") || c.lit(" card")).then(|| Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: Box::new(Effect::Mill {
+                who: PlayerRef::Each,
+                count: Quantity::Fixed(n),
+                remember: None,
+            }),
+        });
+    }
     if c.lit("each player loses ") {
         let n = c.number()?;
         return c.lit(" life").then(|| Effect::ForEachPlayer {
@@ -3044,7 +3109,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 9] = [
+    const KINDS: [(&str, CounterKind); 21] = [
+        ("flying", CounterKind::KwFlying),
+        ("first strike", CounterKind::KwFirstStrike),
+        ("double strike", CounterKind::KwDoubleStrike),
+        ("deathtouch", CounterKind::KwDeathtouch),
+        ("haste", CounterKind::KwHaste),
+        ("hexproof", CounterKind::KwHexproof),
+        ("indestructible", CounterKind::KwIndestructible),
+        ("lifelink", CounterKind::KwLifelink),
+        ("menace", CounterKind::KwMenace),
+        ("reach", CounterKind::KwReach),
+        ("trample", CounterKind::KwTrample),
+        ("vigilance", CounterKind::KwVigilance),
         ("depletion", CounterKind::Depletion),
         ("+1/+1", CounterKind::PlusOne),
         ("-1/-1", CounterKind::MinusOne),
@@ -3121,6 +3198,18 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
     Some(Quantity::Expr(e))
 }
 
+/// "it deal 2 damage" → "it deals 2 damage": the first base-form verb after
+/// a subject, as "you may have [subject] [verb]" reads.
+fn inflect_first_verb(text: &str) -> Option<String> {
+    let first = [" deal ", " get ", " gain ", " lose ", " fight ", " return "]
+        .iter()
+        .filter_map(|v| text.find(v).map(|i| (i, *v)))
+        .min()?;
+    let (i, v) = first;
+    let verb = &v[1..v.len() - 1];
+    Some(format!("{} {verb}s {}", &text[..i], &text[i + v.len()..]))
+}
+
 /// "x" (the announced X, CR 107.3) or a number.
 fn x_or_number(c: &mut Cur) -> Option<Quantity> {
     if c.word("x") {
@@ -3182,7 +3271,9 @@ fn search(c: &mut Cur) -> Option<Effect> {
         max_mana_value = Some(Quantity::Fixed(n));
     }
     let different_names = n > 1 && c.lit(" with different names");
-    let reveal = c.lit(", reveal it") || (n > 1 && c.lit(", reveal them"));
+    let reveal = c.lit(", reveal it")
+        || (n == 1 && c.lit(", reveal that card"))
+        || (n > 1 && c.lit(", reveal them"));
     let to = if c.lit(", put it into your hand")
         || c.lit(", put that card into your hand")
         || (n > 1 && c.lit(", put them into your hand"))
@@ -3654,6 +3745,18 @@ fn activated(line: &str) -> Option<Ability> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    if s == "you cycle ~" {
+        return Some(Trigger::Cycled);
+    }
+    if s == "you cycle ~ and when ~ dies" {
+        return Some(Trigger::AnyOf(vec![
+            Trigger::Cycled,
+            Trigger::Dies(ObjectFilter {
+                this: true,
+                ..ObjectFilter::default()
+            }),
+        ]));
+    }
     if s == "a source you control deals noncombat damage to an opponent" {
         return Some(Trigger::NoncombatDamageToOpponent { by: PlayerRel::You });
     }

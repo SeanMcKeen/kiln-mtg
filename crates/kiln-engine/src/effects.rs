@@ -4954,6 +4954,13 @@ impl Game {
             } else {
                 ZoneId::Graveyard(p)
             };
+            // CR 702.29c: discarded to pay its own cycling cost.
+            let cycled = ctx.paying
+                && id == ctx.source
+                && self.obj(id).is_some_and(|o| {
+                    o.def == ctx.ability.def
+                        && crate::card::is_cycling_ability(self.def(o.def), ctx.ability.ability)
+                });
             if let Some(new) = self.fx_move(ctx, id, to, true) {
                 n += 1;
                 discarded.push(new);
@@ -4961,6 +4968,12 @@ impl Game {
                     player: p,
                     object: new,
                 });
+                if cycled {
+                    self.log(Event::Cycled {
+                        player: p,
+                        object: new,
+                    });
+                }
                 if madness && let Some(def) = self.obj(new).map(|o| o.def) {
                     self.log(Event::Triggered {
                         source: new,

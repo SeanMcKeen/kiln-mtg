@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Deem Worthy: when you cycle it, you may have it deal 2 damage to target creature"
+cr: ["702.29c", "120.3"]
+verifies: ["Deem Worthy"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Deem Worthy]
+    library: [Opt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Deem Worthy ability 4"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.hand: [Opt] }

@@ -188,6 +188,9 @@ impl Game {
                 Event::Discarded { player, object } => {
                     format!("{player} discards {}", name(object))
                 }
+                Event::Cycled { player, object } => {
+                    format!("{player} cycles {}", name(object))
+                }
                 Event::Revealed { player, objects } => format!(
                     "{player} reveals {}",
                     objects.iter().map(&name).collect::<Vec<_>>().join(", ")

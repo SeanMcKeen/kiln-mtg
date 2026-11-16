@@ -839,7 +839,8 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
     use kiln_cards::ir::Trigger as T;
     match t {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
-        T::Enters(_)
+        T::Cycled
+        | T::Enters(_)
         | T::TapsForMana { .. }
         | T::BecomesTarget { .. }
         | T::GainsLife { .. }

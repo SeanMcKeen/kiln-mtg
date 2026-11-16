@@ -185,6 +185,12 @@ pub enum Event {
     Explored {
         object: ObjectId,
     },
+    /// `object` (now in the graveyard) was discarded to pay its cycling cost
+    /// (CR 702.29c).
+    Cycled {
+        player: PlayerId,
+        object: ObjectId,
+    },
     /// `viewer` looked at one card (Urza's Bauble; a private look, CR 402.3).
     LookedAtCard {
         viewer: PlayerId,
@@ -319,6 +325,7 @@ impl Event {
             Event::LifeGained { .. } | Event::LifeLost { .. } => "119.3",
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::Explored { .. } => "701.44b",
+            Event::Cycled { .. } => "702.29c",
             Event::LookedAtCard { .. } => "402.3",
             Event::AttackerDeclared { .. } => "508.1",
             Event::AttackedAlone { .. } => "506.5",

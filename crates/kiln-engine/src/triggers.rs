@@ -319,6 +319,29 @@ impl Game {
                 }
             }
         }
+        // "When you cycle this card" triggers from the graveyard (CR 702.29c,
+        // 113.6k).
+        if let Event::Cycled { player, object } = *e
+            && let Some(def) = self.obj(object).map(|o| o.def)
+        {
+            for (ability, t) in self.triggered(def) {
+                let cycle = match &t.trigger {
+                    Trigger::Cycled => true,
+                    Trigger::AnyOf(v) => v.contains(&Trigger::Cycled),
+                    _ => false,
+                };
+                if cycle && let Some(info) = self.trigger_hit(&t.trigger, object, player, e) {
+                    found.push(PendingTrigger {
+                        source: object,
+                        source_def: def,
+                        ability,
+                        controller: player,
+                        info,
+                        delayed: None,
+                    });
+                }
+            }
+        }
         // "When you cast this spell" works on the stack (CR 702.40a: storm).
         if let Event::SpellCast {
             player,
@@ -682,6 +705,9 @@ impl Game {
                     stack_ability: None,
                     amount: Some(*amount),
                 })
+            }
+            (Trigger::Cycled, Event::Cycled { player, object }) => {
+                (*object == source).then(|| seen(Some(*object), Some(*player)))
             }
             (Trigger::Explores(f), Event::Explored { object }) => {
                 let ok = if f.this {

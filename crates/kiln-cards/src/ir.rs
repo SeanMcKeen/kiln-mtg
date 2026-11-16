@@ -536,6 +536,9 @@ pub enum Trigger {
     BecomesTapped(ObjectFilter),
     /// "Whenever a creature you control explores" (CR 701.44b).
     Explores(ObjectFilter),
+    /// "When you cycle this card": when it's discarded to pay its cycling
+    /// cost (CR 702.29c); it triggers from the graveyard.
+    Cycled,
     /// "Whenever a source [player] controls deals noncombat damage to an
     /// opponent" (Niv-Mizzet, Visionary); "that many" is the damage.
     NoncombatDamageToOpponent {
@@ -1867,6 +1870,52 @@ pub enum CounterKind {
     /// Depletion counters (Sandstone Needle).
     #[serde(rename = "depletion")]
     Depletion,
+    // Keyword counters: the permanent has that keyword (CR 122.1b).
+    #[serde(rename = "flying")]
+    KwFlying,
+    #[serde(rename = "first strike")]
+    KwFirstStrike,
+    #[serde(rename = "double strike")]
+    KwDoubleStrike,
+    #[serde(rename = "deathtouch")]
+    KwDeathtouch,
+    #[serde(rename = "haste")]
+    KwHaste,
+    #[serde(rename = "hexproof")]
+    KwHexproof,
+    #[serde(rename = "indestructible")]
+    KwIndestructible,
+    #[serde(rename = "lifelink")]
+    KwLifelink,
+    #[serde(rename = "menace")]
+    KwMenace,
+    #[serde(rename = "reach")]
+    KwReach,
+    #[serde(rename = "trample")]
+    KwTrample,
+    #[serde(rename = "vigilance")]
+    KwVigilance,
+}
+
+impl CounterKind {
+    /// The keyword a keyword counter gives (CR 122.1b).
+    pub fn keyword(self) -> Option<Keyword> {
+        Some(match self {
+            CounterKind::KwFlying => Keyword::Flying,
+            CounterKind::KwFirstStrike => Keyword::FirstStrike,
+            CounterKind::KwDoubleStrike => Keyword::DoubleStrike,
+            CounterKind::KwDeathtouch => Keyword::Deathtouch,
+            CounterKind::KwHaste => Keyword::Haste,
+            CounterKind::KwHexproof => Keyword::Hexproof,
+            CounterKind::KwIndestructible => Keyword::Indestructible,
+            CounterKind::KwLifelink => Keyword::Lifelink,
+            CounterKind::KwMenace => Keyword::Menace,
+            CounterKind::KwReach => Keyword::Reach,
+            CounterKind::KwTrample => Keyword::Trample,
+            CounterKind::KwVigilance => Keyword::Vigilance,
+            _ => return None,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Krosan Tusker: when you cycle it, you may search for a basic land, reveal it, put it into your hand; then the cycling draw"
+cr: ["702.29c", "701.23a"]
+verifies: ["Krosan Tusker"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Krosan Tusker]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Krosan Tusker ability 3"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Island
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Opt], P1.library: [] }
