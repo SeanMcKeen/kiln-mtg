@@ -3248,8 +3248,10 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 22] = [
+    const PLAIN: [(&str, Keyword); 24] = [
         ("exalted", Keyword::Exalted),
+        ("battle cry", Keyword::BattleCry),
+        ("extort", Keyword::Extort),
         ("changeling", Keyword::Changeling),
         ("undying", Keyword::Undying),
         ("cascade", Keyword::Cascade),
@@ -3402,6 +3404,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("afterlife ", Keyword::Afterlife as fn(u32) -> Keyword),
         ("fabricate ", Keyword::Fabricate),
         ("modular ", Keyword::Modular),
+        ("bloodthirst ", Keyword::Bloodthirst),
     ] {
         let mut probe = *c;
         if probe.lit(w)

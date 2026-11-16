@@ -119,6 +119,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Soulbond
                 | kiln_cards::ir::Keyword::Prowess
                 | kiln_cards::ir::Keyword::Exalted
+                | kiln_cards::ir::Keyword::BattleCry
+                | kiln_cards::ir::Keyword::Bloodthirst(_)
+                | kiln_cards::ir::Keyword::Extort
                 | kiln_cards::ir::Keyword::Changeling
                 | kiln_cards::ir::Keyword::Undying
                 | kiln_cards::ir::Keyword::Cascade
@@ -792,7 +795,14 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
         }
         // "if it was kicked" is checked as the spell resolves (CR 702.33d).
         (R::WouldEnter(f), Effect::EntersWithCounters { amount, .. })
-            if f.this && matches!(r.condition, None | Some(kiln_cards::ir::Condition::Kicked)) =>
+            if f.this
+                && matches!(
+                    r.condition,
+                    None | Some(
+                        kiln_cards::ir::Condition::Kicked
+                            | kiln_cards::ir::Condition::OpponentDealtDamageThisTurn
+                    )
+                ) =>
         {
             quantity(amount)
         }
@@ -974,6 +984,7 @@ fn condition(c: &Condition) -> Check {
     match c {
         Condition::ControlCommander
         | Condition::CameUnderControlSinceLastUpkeep
+        | Condition::OpponentDealtDamageThisTurn
         | Condition::AnyPlayerLifeAtMost(_) => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;

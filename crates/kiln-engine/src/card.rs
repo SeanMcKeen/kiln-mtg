@@ -624,6 +624,9 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
                 Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
+                Ability::Keyword(ir::Keyword::BattleCry) => Some(battle_cry()),
+                Ability::Keyword(ir::Keyword::Bloodthirst(n)) => Some(bloodthirst(*n)),
+                Ability::Keyword(ir::Keyword::Extort) => Some(extort()),
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
@@ -1479,6 +1482,10 @@ pub struct CardPool {
     /// damage to this turn; only then do games record which sources did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_combat_damage_by: bool,
+    /// Whether some definition asks if an opponent was dealt damage this
+    /// turn (bloodthirst); only then do games record it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_damaged: bool,
     /// Whether some definition asks what counters a permanent had as it
     /// left (undying, persist); only then do games keep them.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -2152,6 +2159,73 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
 
 /// CR 702.135a: "When this permanent is put into a graveyard from the
 /// battlefield, create N 1/1 white and black Spirit creature tokens with flying."
+/// CR 702.54a: "If an opponent was dealt damage this turn, this permanent
+/// enters with N +1/+1 counters on it."
+fn bloodthirst(n: u32) -> Ability {
+    Ability::Replacement(ir::ReplacementAbility {
+        event: ir::ReplaceEvent::WouldEnter(this_filter()),
+        instead: ir::Effect::EntersWithCounters {
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(i64::from(n)),
+        },
+        condition: Some(ir::Condition::OpponentDealtDamageThisTurn),
+    })
+}
+
+/// CR 702.91a: "Whenever this creature attacks, each other attacking
+/// creature gets +1/+0 until end of turn."
+fn battle_cry() -> Ability {
+    triggered(
+        ir::Trigger::Attacks(this_filter()),
+        ir::Effect::Pump {
+            what: ir::ObjectSet::All(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                attacking: true,
+                other: true,
+                ..ir::ObjectFilter::default()
+            }),
+            power: Quantity::Fixed(1),
+            toughness: Quantity::Fixed(0),
+        },
+    )
+}
+
+/// CR 702.101a: "Whenever you cast a spell, you may pay {W/B}. If you do,
+/// each opponent loses 1 life and you gain life equal to the total life lost
+/// this way." Each instance triggers separately (CR 702.101b).
+fn extort() -> Ability {
+    triggered(
+        ir::Trigger::Cast {
+            by: ir::PlayerRel::You,
+            spell: ir::ObjectFilter::default(),
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        },
+        ir::Effect::IfDoes {
+            who: ir::PlayerRef::You,
+            action: Box::new(ir::Effect::Pay {
+                who: ir::PlayerRef::You,
+                cost: vec![CostPart::Mana("{W/B}".into())],
+            }),
+            then: Box::new(ir::Effect::Seq(vec![
+                ir::Effect::ForEachPlayer {
+                    players: ir::PlayerRel::Opponent,
+                    effect: Box::new(ir::Effect::LoseLife {
+                        who: ir::PlayerRef::Each,
+                        amount: Quantity::Fixed(1),
+                    }),
+                },
+                ir::Effect::GainLife {
+                    who: ir::PlayerRef::You,
+                    amount: Quantity::Expr(ir::QuantityExpr::Var("life_lost".into())),
+                },
+            ])),
+            otherwise: None,
+        },
+    )
+}
+
 fn afterlife(n: u32) -> Ability {
     triggered(
         ir::Trigger::Dies(this_filter()),
@@ -2909,6 +2983,8 @@ impl CardPool {
             .is_ok_and(|j| j.contains("\"split_second_if_artifact_mana\""));
         self.tracks_tapped |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"triggering_first_tapped_this_turn\""));
+        self.tracks_damaged |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"opponent_dealt_damage_this_turn\""));
         self.tracks_combat_damage_by |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"player_dealt_combat_damage_by_this\""));
         // "for each +1/+1 counter on it" after it died reads its last counters.
@@ -2972,6 +3048,10 @@ impl CardPool {
     /// players this turn; see the field.
     pub fn tracks_combat_damage_by(&self) -> bool {
         self.tracks_combat_damage_by
+    }
+
+    pub fn tracks_damaged(&self) -> bool {
+        self.tracks_damaged
     }
 
     /// Whether some layer static depends on combat or tapped status; see the field.

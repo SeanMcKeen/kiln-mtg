@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scab-Clan Mauler: bloodthirst 2: no opponent was dealt damage this turn, so no counters"
+cr: ["702.54a"]
+verifies: ["Scab-Clan Mauler"]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Scab-Clan Mauler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scab-Clan Mauler
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  pt: { Scab-Clan Mauler: [1, 1] }

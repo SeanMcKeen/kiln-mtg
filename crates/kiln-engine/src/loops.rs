@@ -187,7 +187,7 @@ impl Game {
         self.face_down.hash(&mut h);
         self.linked.hash(&mut h);
         self.copies.hash(&mut h);
-        (self.drew_in_draw_step, self.combat_damaged).hash(&mut h);
+        (self.drew_in_draw_step, self.combat_damaged, self.damaged).hash(&mut h);
         // Which kinds of counters are where, not how many.
         for (id, kind, n) in &self.counters {
             if *n > 0 {

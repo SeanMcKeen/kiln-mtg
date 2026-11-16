@@ -4001,6 +4001,7 @@ impl Game {
             Condition::AtLeast(a, b) => self.quantity(ctx, a) >= self.quantity(ctx, b),
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
+            Condition::OpponentDealtDamageThisTurn => self.opponent_damaged(ctx.controller),
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),

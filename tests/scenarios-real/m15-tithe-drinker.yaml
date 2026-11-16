@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Tithe Drinker: extort: casting a spell, pay {W/B}: each opponent loses 1 life, you gain that much"
+cr: ["702.101a", "107.4e"]
+verifies: ["Tithe Drinker"]
+players:
+  - battlefield: [Tithe Drinker, Island, Plains]
+    hand: [Opt]
+    library: [Island, Swamp]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Plains
+  - pass_all
+expect:
+  life: { P1: 22, P2: 19, P3: 19 }

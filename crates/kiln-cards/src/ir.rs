@@ -242,6 +242,16 @@ pub enum Keyword {
     /// Exalted (CR 702.83a): "Whenever a creature you control attacks
     /// alone, that creature gets +1/+1 until end of turn."
     Exalted,
+    /// Bloodthirst N (CR 702.54a): "If an opponent was dealt damage this
+    /// turn, this permanent enters with N +1/+1 counters on it."
+    Bloodthirst(u32),
+    /// Battle cry (CR 702.91a): "Whenever this creature attacks, each other
+    /// attacking creature gets +1/+0 until end of turn."
+    BattleCry,
+    /// Extort (CR 702.101a): "Whenever you cast a spell, you may pay {W/B}.
+    /// If you do, each opponent loses 1 life and you gain life equal to the
+    /// total life lost this way."
+    Extort,
     /// Fear (CR 702.36b): blocked only by artifact and/or black creatures.
     Fear,
     /// Intimidate (CR 702.13b): blocked only by artifact creatures and/or
@@ -2329,6 +2339,8 @@ pub enum Condition {
     TriggeringFirstTappedThisTurn,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
+    /// "If an opponent was dealt damage this turn" (bloodthirst, CR 702.54a).
+    OpponentDealtDamageThisTurn,
     /// "If this spell was bargained" (CR 702.166b).
     Bargained,
     /// "If the gift was promised" (CR 702.174k).

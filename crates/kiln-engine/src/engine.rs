@@ -305,6 +305,9 @@ pub struct Game {
     /// Bitmask of players dealt combat damage this turn (tracked only when
     /// the pool has triggers).
     pub(crate) combat_damaged: u8,
+    /// Bitmask of players dealt any damage this turn (tracked only when a
+    /// definition asks: bloodthirst).
+    pub(crate) damaged: u8,
     /// (source, player) pairs: combat damage dealt this turn, recorded only
     /// when a definition asks (Hope of Ghirapur).
     pub(crate) combat_damage_by: Vec<(ObjectId, PlayerId)>,
@@ -527,6 +530,7 @@ impl Game {
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
+            damaged: 0,
             combat_damage_by: Vec::new(),
             left_counters: Vec::new(),
             drew_in_draw_step: false,
@@ -958,6 +962,9 @@ impl Game {
         if self.combat_damaged != 0 {
             self.combat_damaged.hash(&mut h);
         }
+        if self.damaged != 0 {
+            self.damaged.hash(&mut h);
+        }
         if !self.cmd.is_empty() {
             self.cmd.hash(&mut h);
         }
@@ -1301,7 +1308,15 @@ impl Game {
                                 ir::ReplaceEvent::WouldEnter(f),
                                 ir::Effect::EntersWithCounters { counter, amount },
                                 // Not cast, so never kicked (CR 702.33d).
-                            ) if f.this && r.condition.is_none() => {
+                            ) if f.this
+                                && match &r.condition {
+                                    None => true,
+                                    Some(ir::Condition::OpponentDealtDamageThisTurn) => {
+                                        self.opponent_damaged(o.controller)
+                                    }
+                                    Some(_) => false,
+                                } =>
+                            {
                                 Some((def, i, *counter, amount.clone()))
                             }
                             _ => None,
@@ -1312,6 +1327,11 @@ impl Game {
         } else {
             None
         }
+    }
+
+    /// Whether an opponent of `p` was dealt damage this turn (CR 702.54a).
+    pub(crate) fn opponent_damaged(&self, p: PlayerId) -> bool {
+        self.damaged & !(1u8 << p.0) != 0
     }
 
     /// Adds the counters [`Game::entering_counters`] found, as `new` enters.
@@ -2633,6 +2653,7 @@ impl Game {
         self.cast_this_turn.clear();
         self.drawn_this_turn.clear();
         self.combat_damaged = 0;
+        self.damaged = 0;
         self.combat_damage_by.clear();
         self.left_counters.clear();
         self.extra_combats = 0;
@@ -3670,6 +3691,9 @@ impl Game {
                                 && match &r.condition {
                                     None => true,
                                     Some(ir::Condition::Kicked) => kicked_spell,
+                                    Some(ir::Condition::OpponentDealtDamageThisTurn) => {
+                                        self.opponent_damaged(item.controller)
+                                    }
                                     Some(_) => false,
                                 } =>
                             {
@@ -4070,6 +4094,9 @@ impl Game {
                 }
                 if combat && self.pool.has_triggers() {
                     self.combat_damaged |= 1 << p.0;
+                }
+                if self.pool.tracks_damaged() {
+                    self.damaged |= 1 << p.0;
                 }
                 if combat
                     && self.pool.tracks_combat_damage_by()

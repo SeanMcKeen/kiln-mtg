@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin Wardriver: battle cry: each other attacking creature gets +1/+0"
+cr: ["702.91a"]
+verifies: ["Goblin Wardriver"]
+players:
+  - battlefield: [Goblin Wardriver, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Goblin Wardriver attacks P2
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], Goblin Wardriver: [2, 2] }
