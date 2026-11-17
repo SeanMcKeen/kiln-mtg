@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1026 | 9979 | 21111 | 3.2% | 34.3% |
+| All legal cards | 32116 | 1027 | 9991 | 21098 | 3.2% | 34.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 98 | 87 | 62.6% | 82.4% |
 | EDHREC top 1000 | 992 | 451 | 229 | 312 | 45.5% | 68.5% |
-| EDHREC top 5000 | 4989 | 770 | 1132 | 3087 | 15.4% | 38.1% |
+| EDHREC top 5000 | 4989 | 770 | 1134 | 3085 | 15.4% | 38.2% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 1 | 258 | 72.6% | 72.7% |
 | Decklist corpus: appearances | 2941 | 2656 | 1 | 284 | 90.3% | 90.3% |
 
@@ -69,7 +69,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Enchant | 1241 | 14 | 322 | 905 | 1.1% | 27.1% |
 | Trample | 994 | 11 | 276 | 707 | 1.1% | 28.9% |
 | Vigilance | 727 | 10 | 215 | 502 | 1.4% | 30.9% |
-| Haste | 640 | 12 | 224 | 404 | 1.9% | 36.9% |
+| Haste | 640 | 12 | 225 | 403 | 1.9% | 37.0% |
 | Flash | 608 | 35 | 213 | 360 | 5.8% | 40.8% |
 | Equip | 601 | 9 | 130 | 462 | 1.5% | 23.1% |
 | Mill | 581 | 11 | 114 | 456 | 1.9% | 21.5% |
@@ -77,7 +77,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Reach | 424 | 9 | 170 | 245 | 2.1% | 42.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 13 | 257 | 124 | 3.3% | 68.5% |
-| Menace | 382 | 7 | 83 | 292 | 1.8% | 23.6% |
+| Menace | 382 | 7 | 84 | 291 | 1.8% | 23.8% |
 | First strike | 375 | 7 | 139 | 229 | 1.9% | 38.9% |
 | Lifelink | 362 | 6 | 116 | 240 | 1.7% | 33.7% |
 | Treasure | 350 | 26 | 77 | 247 | 7.4% | 29.4% |
@@ -87,9 +87,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Surveil | 252 | 13 | 84 | 155 | 5.2% | 38.5% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
 | Flashback | 215 | 7 | 84 | 124 | 3.3% | 42.3% |
-| Protection | 193 | 3 | 102 | 88 | 1.6% | 54.4% |
+| Protection | 193 | 4 | 103 | 86 | 2.1% | 55.4% |
 | Ward | 192 | 4 | 35 | 153 | 2.1% | 20.3% |
-| Landfall | 185 | 4 | 80 | 101 | 2.2% | 45.4% |
+| Landfall | 185 | 4 | 81 | 100 | 2.2% | 45.9% |
 | Crew | 181 | 4 | 59 | 118 | 2.2% | 34.8% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 6 | 42 | 102 | 4.0% | 32.0% |
@@ -106,15 +106,15 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
 | 7 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
-| 6 | granting keyword Exalted isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
-| 5 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
+| 5 | granting keyword Exalted isn't implemented yet |
 | 4 | a reference to a trigger event outside a triggered ability |
-| 4 | granting keyword Flanking isn't implemented yet |
+| 4 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 4 | mana cost {1}{S} with snow or non-tournament symbols |
+| 3 | granting keyword Flanking isn't implemented yet |
 | 3 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: ["creature"], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: None, controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
-| 3 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("R"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
+| 3 | mana cost {S}{S} with snow or non-tournament symbols |
 
 ## Next to verify
 

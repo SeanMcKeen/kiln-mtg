@@ -1645,6 +1645,12 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
             ir::Effect::GainAbility { ability, .. } | ir::Effect::Reflexive(ability) => {
                 out.push((**ability).clone());
             }
+            ir::Effect::GainKeyword { keyword, .. }
+            | ir::Effect::GainKeywordForever { keyword, .. }
+                if keyword_via_grant(keyword) =>
+            {
+                out.push(Ability::Keyword(keyword.clone()));
+            }
             // The color is chosen as it resolves: protection from each.
             ir::Effect::ProtectionFromChosenColor { .. } => {
                 for c in kiln_types::Color::ALL {
@@ -1655,6 +1661,16 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
         });
     }
     out
+}
+
+/// A keyword the layers can't grant as a flag (protection from a quality,
+/// ward, exalted, flanking…) but whose printed form works: granting it
+/// grants that keyword ability (CR 613.1f).
+pub(crate) fn keyword_via_grant(k: &ir::Keyword) -> bool {
+    let flag = Keywords::of_ir(k)
+        .is_some_and(|b| crate::support::IMPLEMENTED_KEYWORDS.contains(&b))
+        || matches!(k, ir::Keyword::HexproofFrom(_));
+    !flag && granted_def(&Ability::Keyword(k.clone())).is_ok()
 }
 
 /// "Protection from [color]" (CR 702.16a).

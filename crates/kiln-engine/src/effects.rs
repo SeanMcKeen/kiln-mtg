@@ -3242,11 +3242,8 @@ impl Game {
                     .filter(|id| self.on_battlefield_now(*id))
                     .collect();
                 if !affected.is_empty() {
-                    self.add_effect(
-                        affected,
-                        crate::layers::LayerEffect::GrantKeyword(Box::new(keyword.clone())),
-                        self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
-                    );
+                    let d = self.dur(&t.ctx, crate::layers::Duration::EndOfTurn);
+                    self.grant_keyword(affected, keyword, d);
                 }
             }
             // No duration: for as long as it stays on the battlefield.
@@ -3257,11 +3254,7 @@ impl Game {
                     .filter(|id| self.on_battlefield_now(*id))
                     .collect();
                 if !affected.is_empty() {
-                    self.add_effect(
-                        affected,
-                        crate::layers::LayerEffect::GrantKeyword(Box::new(keyword.clone())),
-                        crate::layers::Duration::Permanent,
-                    );
+                    self.grant_keyword(affected, keyword, crate::layers::Duration::Permanent);
                 }
             }
             Effect::LoseKeyword { what, keyword } => {
@@ -4886,6 +4879,34 @@ impl Game {
             ctx.remembered.retain(|(k, _)| *k != name);
             ctx.remembered.push((name, new_ids));
         }
+    }
+
+    /// A keyword for a while (layer 6, CR 613.1f): as a flag, or as the
+    /// keyword ability itself when the flag can't carry it (protection from
+    /// a quality, ward, exalted…).
+    fn grant_keyword(
+        &mut self,
+        affected: SmallVec<[ObjectId; 4]>,
+        keyword: &kiln_cards::ir::Keyword,
+        duration: crate::layers::Duration,
+    ) {
+        if crate::card::keyword_via_grant(keyword)
+            && let Some(gid) = self
+                .pool
+                .granted(&kiln_cards::ir::Ability::Keyword(keyword.clone()))
+        {
+            self.add_effect(
+                affected,
+                crate::layers::LayerEffect::GrantAbilities(gid),
+                duration,
+            );
+            return;
+        }
+        self.add_effect(
+            affected,
+            crate::layers::LayerEffect::GrantKeyword(Box::new(keyword.clone())),
+            duration,
+        );
     }
 
     fn sacrifice_all(&mut self, ctx: &mut EffectCtx, ids: &[ObjectId]) {

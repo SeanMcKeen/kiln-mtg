@@ -16,7 +16,7 @@ use crate::card::{CardDef, Keywords, is_mana_ability};
 use crate::effects::simple_mana;
 
 /// Keywords whose rules the engine implements.
-const IMPLEMENTED_KEYWORDS: [Keywords; 31] = [
+pub(crate) const IMPLEMENTED_KEYWORDS: [Keywords; 31] = [
     Keywords::INFECT,
     Keywords::WITHER,
     Keywords::FLASH,
@@ -600,7 +600,13 @@ fn effect(e: &Effect) -> Check {
             object(from)
         }
         Effect::BecomePrepared(what) => set(what),
-        Effect::GainKeywordForever { what, .. } => set(what),
+        Effect::GainKeywordForever { what, keyword } => {
+            let flag = Keywords::of_ir(keyword).is_some_and(|b| IMPLEMENTED_KEYWORDS.contains(&b));
+            if !flag && !crate::card::keyword_via_grant(keyword) {
+                return Err(format!("granting {}", keyword_gap(keyword)));
+            }
+            set(what)
+        }
         Effect::WhileSourceTapped { effect: x, .. } => effect(x),
         Effect::WithX { x, effect: e } => {
             quantity(x)?;
@@ -656,6 +662,7 @@ fn effect(e: &Effect) -> Check {
         Effect::GainKeyword { what, keyword } => match Keywords::of_ir(keyword) {
             Some(bit) if IMPLEMENTED_KEYWORDS.contains(&bit) => set(what),
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => set(what),
+            _ if crate::card::keyword_via_grant(keyword) => set(what),
             _ => Err(format!("granting {}", keyword_gap(keyword))),
         },
         Effect::Cast {
