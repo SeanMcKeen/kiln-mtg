@@ -2537,6 +2537,11 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: true, factor: 2 }) => "if a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: false, factor: 3 }) => "if a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: true, to_opponents: false, factor: 2 }) => "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
+        StaticEffect::GrantAbility { affected, ability } => format!(
+            "{} have \"{}.\"",
+            filter_phrase(affected, !affected.attached),
+            crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]))
+        ),
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }

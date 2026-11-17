@@ -4383,6 +4383,35 @@ fn triggered(line: &str) -> Option<Ability> {
     None
 }
 
+/// "Lands you control have \"{T}: Add one mana of any color.\"" (Chromatic
+/// Lantern, Cryptolith Rite; layer 6, CR 613.1f): the quoted ability is an
+/// activated one. Kept out of [`static_line`] (and calling the activated
+/// parser directly) so the nested parse stays shallow.
+#[inline(never)]
+fn quoted_grant(l: &str) -> Option<Ability> {
+    let (group, quoted) = l
+        .split_once(" have \"")
+        .or_else(|| l.split_once(" has \""))?;
+    let inner = quoted.strip_suffix('"')?;
+    if inner.contains('"') {
+        return None;
+    }
+    let mut c = Cur::new(group);
+    // "creatures you control have", "equipped creature has".
+    let (f, plural) = filter(&mut c)?;
+    if !(plural || f.attached) || !c.done() || f.zone.is_some() {
+        return None;
+    }
+    let ability = activated(inner)?;
+    Some(Ability::Static(StaticAbility {
+        effect: StaticEffect::GrantAbility {
+            affected: f,
+            ability: Box::new(ability),
+        },
+        condition: None,
+    }))
+}
+
 fn static_line(line: &str) -> Option<Ability> {
     let l = line.trim_end_matches('.');
     let this = ObjectFilter {
@@ -4444,6 +4473,11 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::Rule(m),
             condition: None,
         }));
+    }
+    if (l.contains(" have \"") || l.contains(" has \""))
+        && let Some(a) = quoted_grant(l)
+    {
+        return Some(a);
     }
     if l == "~ enters prepared" {
         return Some(Ability::Keyword(Keyword::EntersPrepared));
