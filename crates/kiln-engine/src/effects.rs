@@ -538,6 +538,15 @@ fn follow_remembered(ctx: &mut EffectCtx, old: ObjectId, new: Option<ObjectId>, 
             }
         }
     }
+    // So does a target: "return target creature card … to the battlefield.
+    // That creature gains haste" (CR 400.7j).
+    for slot in &mut ctx.targets {
+        for t in slot.iter_mut() {
+            if *t == Target::Object(old) {
+                *t = Target::Object(new);
+            }
+        }
+    }
 }
 
 /// The hybrid or Phyrexian symbols of a mana string, in order (CR 107.4e-f).
@@ -3237,6 +3246,21 @@ impl Game {
                         affected,
                         crate::layers::LayerEffect::GrantKeyword(Box::new(keyword.clone())),
                         self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
+                    );
+                }
+            }
+            // No duration: for as long as it stays on the battlefield.
+            Effect::GainKeywordForever { what, keyword } => {
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if !affected.is_empty() {
+                    self.add_effect(
+                        affected,
+                        crate::layers::LayerEffect::GrantKeyword(Box::new(keyword.clone())),
+                        crate::layers::Duration::Permanent,
                     );
                 }
             }

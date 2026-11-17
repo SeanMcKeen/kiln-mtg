@@ -600,6 +600,7 @@ fn effect(e: &Effect) -> Check {
             object(from)
         }
         Effect::BecomePrepared(what) => set(what),
+        Effect::GainKeywordForever { what, .. } => set(what),
         Effect::WhileSourceTapped { effect: x, .. } => effect(x),
         Effect::WithX { x, effect: e } => {
             quantity(x)?;

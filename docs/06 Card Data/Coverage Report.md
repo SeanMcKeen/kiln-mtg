@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1023 | 9792 | 21301 | 3.2% | 33.7% |
+| All legal cards | 32116 | 1025 | 9829 | 21262 | 3.2% | 33.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 97 | 88 | 62.6% | 82.2% |
 | EDHREC top 1000 | 992 | 450 | 227 | 315 | 45.4% | 68.2% |
-| EDHREC top 5000 | 4989 | 767 | 1100 | 3122 | 15.4% | 37.4% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 683 | 1 | 261 | 72.3% | 72.4% |
-| Decklist corpus: appearances | 2941 | 2653 | 1 | 287 | 90.2% | 90.2% |
+| EDHREC top 5000 | 4989 | 769 | 1107 | 3113 | 15.4% | 37.6% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 685 | 1 | 259 | 72.5% | 72.6% |
+| Decklist corpus: appearances | 2941 | 2655 | 1 | 285 | 90.3% | 90.3% |
 
 ## Decklist corpus: decks
 
@@ -46,8 +46,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 08-dargo-tymna.txt | 100 | 95 | 0 | 5 | 95.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Ruthless Technomancer |
+| 29-inalla.txt | 100 | 91 | 0 | 9 | 91.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ledger Shredder, Ripples of Undeath, Ruthless Technomancer, Saw in Half, +1 more |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
-| 29-inalla.txt | 100 | 89 | 0 | 11 | 89.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ledger Shredder, Persist, Ripples of Undeath, +3 more |
 | 28-zirda.txt | 99 | 83 | 0 | 16 | 83.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, +8 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
 | 23-arcum-dagsson.txt | 95 | 77 | 0 | 18 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
@@ -65,22 +65,22 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 54 | 1143 | 1967 | 1.7% | 37.8% |
+| Flying | 3164 | 54 | 1151 | 1959 | 1.7% | 38.1% |
 | Enchant | 1241 | 14 | 319 | 908 | 1.1% | 26.8% |
 | Trample | 994 | 11 | 274 | 709 | 1.1% | 28.7% |
 | Vigilance | 727 | 10 | 212 | 505 | 1.4% | 30.5% |
-| Haste | 640 | 12 | 218 | 410 | 1.9% | 35.9% |
+| Haste | 640 | 12 | 222 | 406 | 1.9% | 36.6% |
 | Flash | 608 | 35 | 209 | 364 | 5.8% | 40.1% |
 | Equip | 601 | 9 | 128 | 464 | 1.5% | 22.8% |
 | Mill | 581 | 11 | 113 | 457 | 1.9% | 21.3% |
-| Scry | 425 | 9 | 168 | 248 | 2.1% | 41.6% |
-| Reach | 424 | 9 | 169 | 246 | 2.1% | 42.0% |
+| Scry | 425 | 9 | 170 | 246 | 2.1% | 42.1% |
+| Reach | 424 | 9 | 170 | 245 | 2.1% | 42.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 13 | 252 | 129 | 3.3% | 67.3% |
+| Cycling | 394 | 13 | 253 | 128 | 3.3% | 67.5% |
 | Menace | 382 | 7 | 82 | 293 | 1.8% | 23.3% |
 | First strike | 375 | 7 | 137 | 231 | 1.9% | 38.4% |
-| Lifelink | 362 | 6 | 114 | 242 | 1.7% | 33.1% |
-| Treasure | 350 | 26 | 76 | 248 | 7.4% | 29.1% |
+| Lifelink | 362 | 6 | 115 | 241 | 1.7% | 33.4% |
+| Treasure | 350 | 26 | 77 | 247 | 7.4% | 29.4% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
 | Defender | 308 | 3 | 126 | 179 | 1.0% | 41.9% |
 | Regenerate | 271 | 3 | 164 | 104 | 1.1% | 61.6% |
@@ -94,21 +94,21 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 6 | 41 | 103 | 4.0% | 31.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 44 | 88 | 1.5% | 34.3% |
+| Investigate | 134 | 2 | 46 | 86 | 1.5% | 35.8% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 28787 | no parser template |
-| 163 | renderer lint mismatch |
+| 28718 | no parser template |
+| 178 | renderer lint mismatch |
 | 18 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
+| 6 | granting keyword Exalted isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
 | 6 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
-| 5 | granting keyword Exalted isn't implemented yet |
 | 5 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 4 | a reference to a trigger event outside a triggered ability |
 | 4 | granting keyword Flanking isn't implemented yet |

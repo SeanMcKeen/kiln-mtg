@@ -1708,6 +1708,12 @@ pub enum Effect {
         what: ObjectSet,
         keyword: Keyword,
     },
+    /// "[objects] gain [keyword]" with no duration: for as long as each
+    /// stays on the battlefield (layer 6, CR 611.2a, 613.1f).
+    GainKeywordForever {
+        what: ObjectSet,
+        keyword: Keyword,
+    },
     /// "[objects] lose [keyword] until end of turn" (layer 6, CR 613.1f).
     LoseKeyword {
         what: ObjectSet,

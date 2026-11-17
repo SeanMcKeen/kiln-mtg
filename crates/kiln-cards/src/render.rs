@@ -123,10 +123,39 @@ pub fn canonical(text: &str) -> Vec<String> {
     if let Some(head) = lower
         .trim_end_matches('.')
         .strip_suffix(" during your turn")
-        && head.starts_with("~ ")
+        && (head.starts_with("~ ") || head.starts_with("your opponents "))
         && !head.contains(". ")
+        && !head.contains(':')
     {
         lower = format!("during your turn, {head}");
+    }
+    // "at the beginning of the next end step, sacrifice it" reads as
+    // "sacrifice it at the beginning of the next end step".
+    const NEXT_END: &str = "at the beginning of the next end step, ";
+    while let Some(pos) = lower.find(NEXT_END) {
+        let after = pos + NEXT_END.len();
+        let end = lower[after..].find(". ").map_or(lower.len(), |e| after + e);
+        let body = lower[after..end].trim_end_matches('.').to_owned();
+        lower = format!(
+            "{}{body} at the beginning of the next end step{}",
+            &lower[..pos],
+            &lower[end..]
+        );
+    }
+    // "creature and enchantment spells": either type, as "or" renders it.
+    for a in crate::parse::PERMANENT_TYPES
+        .iter()
+        .chain(["instant", "sorcery"].iter())
+    {
+        for b in crate::parse::PERMANENT_TYPES
+            .iter()
+            .chain(["instant", "sorcery"].iter())
+        {
+            let from = format!("{a} and {b} spells");
+            if lower.contains(&from) {
+                lower = lower.replace(&from, &format!("{a} or {b} spells"));
+            }
+        }
     }
     let cleaned: String = lower
         .chars()
@@ -1745,6 +1774,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::GainKeyword { what, keyword: k } => {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
         }
+        Effect::GainKeywordForever { what, keyword: k } => {
+            format!("{} gain {}", subject(what, t), keyword(k))
+        }
+        Effect::ReturnWithCounter { what, counter } => format!(
+            "return {} to the battlefield with a {} counter on it",
+            objects(what, t),
+            counter_word(counter)
+        ),
         Effect::PhaseOut { what } => format!("{} phase out", subject(what, t)),
         Effect::NoteManaSpent(_) => "note the type of mana spent to pay this activation cost".into(),
         Effect::GainActivatedAbilitiesOf {
@@ -2460,6 +2497,22 @@ fn trigger(tr: &Trigger) -> String {
         }
         Trigger::Dies(f) if f.other => format!("whenever {} dies", filter_phrase(f, false)),
         Trigger::Dies(f) => format!("whenever a {} dies", filter_phrase(f, false)),
+        Trigger::Cast {
+            by,
+            second_each_turn: true,
+            first_each_turn: false,
+            spell,
+            ..
+        } if *spell == ObjectFilter::default() => {
+            if *by == PlayerRel::You {
+                "whenever you cast your second spell each turn".into()
+            } else {
+                format!(
+                    "whenever {} casts their second spell each turn",
+                    rel_subject(*by)
+                )
+            }
+        }
         Trigger::Cast { by, spell, .. } => {
             let adj = spell_adjectives(spell);
             let s = rel_subject(*by);
@@ -2772,6 +2825,10 @@ fn static_effect(s: &StaticEffect) -> String {
             crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]))
         ),
         StaticEffect::Rule(RuleMod::BlueAsAnyColorForOwnAbilities) => "you may spend blue mana as though it were mana of any color to pay the activation costs of ~'s abilities".into(),
+        StaticEffect::CantCast {
+            who: PlayerRel::Opponent,
+            spells,
+        } if *spells == ObjectFilter::default() => "your opponents can't cast spells".into(),
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }

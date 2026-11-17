@@ -1147,6 +1147,13 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             || probe.lit(" and/or ")
             || probe.lit(", or ")
             || probe.lit(" or ")
+            || (probe.s.starts_with(" and ")
+                && {
+                    // "creature and enchantment spells": either type.
+                    let mut q = probe;
+                    q.lit(" and ") && TYPES.iter().any(|t| q.s.starts_with(t))
+                }
+                && probe.lit(" and "))
             || probe.lit(", "))
             && (TYPES.iter().any(|t| probe.s.starts_with(t))
                 || probe.s.starts_with("permanent")
@@ -1758,6 +1765,26 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if text.ends_with(". it's still a land") {
         return clause_full(&mut Cur::new(text), ctx);
     }
+    // "… to the battlefield with a -1/-1 counter on it" (Persist; CR 122.6).
+    for (suffix, counter) in [
+        (" with a -1/-1 counter on it", CounterKind::MinusOne),
+        (" with a +1/+1 counter on it", CounterKind::PlusOne),
+    ] {
+        if let Some(head) = text.strip_suffix(suffix)
+            && head.ends_with(" to the battlefield")
+            && head.starts_with("return ")
+        {
+            let mark = ctx.targets.len();
+            match clause_full(&mut Cur::new(head), ctx) {
+                Some(Effect::Move {
+                    what,
+                    to: Destination::Battlefield,
+                    ..
+                }) => return Some(Effect::ReturnWithCounter { what, counter }),
+                _ => ctx.targets.truncate(mark),
+            }
+        }
+    }
     // Pacts (CR 603.7a): a delayed trigger made as the spell resolves.
     if let Some(rest) = text.strip_prefix("at the beginning of your next upkeep, pay ")
         && let Some(cost) = rest.strip_suffix(". if you don't, you lose the game")
@@ -2310,6 +2337,18 @@ fn look_put_rest(text: &str) -> Option<Effect> {
 }
 
 fn clause_with_and(clause: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "at the beginning of the next end step, sacrifice it" (CR 603.7a).
+    if let Some(rest) = clause.strip_prefix("at the beginning of the next end step, ") {
+        let e = clause_with_and(rest, ctx)?;
+        return Some(Effect::Delayed {
+            at: Trigger::BeginningOf {
+                step: StepName::End,
+                whose: PlayerRel::Any,
+            },
+            effect: Box::new(e),
+            about: None,
+        });
+    }
     // "draw a card at the beginning of the next turn's upkeep": a delayed
     // triggered ability (CR 603.7a).
     for (suffix, step) in [
@@ -2832,6 +2871,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let t = target(c, ctx)?;
         return Some(Effect::Attach {
             to: ObjectRef::Target(t),
+        });
+    }
+    // "… return target creature card …. at the beginning of the next end
+    // step, sacrifice it": the target (Apprentice Necromancer).
+    if !ctx.targets.is_empty() && !ctx.about_other && c.lit("sacrifice it") {
+        return ctx.last().map(|t| Effect::Sacrifice {
+            who: PlayerRef::You,
+            what: ObjectSet::One(ObjectRef::Target(t)),
         });
     }
     if c.lit("sacrifice ~") || (ctx.targets.is_empty() && !ctx.about_other && c.lit("sacrifice it"))
@@ -3569,6 +3616,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 });
             }
         }
+    }
+    ctx.targets.truncate(mark);
+    // "that creature gains haste" with no duration (it lasts, CR 611.2a).
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && matches!(what, ObjectSet::One(_))
+        && (probe.lit(" gains ") || probe.lit(" gain "))
+        && let Some(mut keywords) = keyword_list(&mut probe)
+        && keywords.len() == 1
+        && probe.done()
+    {
+        *c = probe;
+        return Some(Effect::GainKeywordForever {
+            what,
+            keyword: keywords.remove(0),
+        });
     }
     ctx.targets.truncate(mark);
     // "<objects> gain(s) <keyword>[, <keyword>, and <keyword>] until end of turn"
@@ -4585,7 +4648,16 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         };
         Trigger::BeginningOf { step, whose }
     } else if let Some(by) = rel(&mut c) {
-        if c.lit("casts ") || c.lit("cast ") {
+        if c.lit("casts their second spell each turn") || c.lit("cast your second spell each turn")
+        {
+            Trigger::Cast {
+                by,
+                spell: ObjectFilter::default(),
+                first_each_turn: false,
+                second_each_turn: true,
+                or_copy: false,
+            }
+        } else if c.lit("casts ") || c.lit("cast ") {
             c.number()?;
             c.lit(" ");
             let spell = if c.lit("spell") {
@@ -4887,6 +4959,23 @@ fn static_line(line: &str) -> Option<Ability> {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(RuleMod::BlueAsAnyColorForOwnAbilities),
             condition: None,
+        }));
+    }
+    if let Some(rest) = l
+        .strip_prefix("your opponents can't cast spells")
+        .or_else(|| l.strip_prefix("each opponent can't cast spells"))
+    {
+        let condition = match rest {
+            "" => None,
+            " during your turn" => Some(Condition::YourTurn),
+            _ => return None,
+        };
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::CantCast {
+                who: PlayerRel::Opponent,
+                spells: ObjectFilter::default(),
+            },
+            condition,
         }));
     }
     if l == "~ enters prepared" {
@@ -6408,7 +6497,7 @@ Cycling {2}",
     #[test]
     fn unsupported_lines_are_reported() {
         let p = parse_face(
-            "Whenever you cast your second spell each turn, draw a card.",
+            "At the beginning of your first main phase, mill three cards. Then you may pay {1} and 3 life. If you do, put a card from among those cards into your hand.",
             "X",
             false,
         );
