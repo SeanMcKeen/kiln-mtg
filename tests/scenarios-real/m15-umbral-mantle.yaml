@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Umbral Mantle: equipped creature has \"{3}, {Q}: this creature gets +2/+2 until end of turn\""
+cr: ["613.1f", "107.6", "702.6a"]
+verifies: [Umbral Mantle]
+players:
+  - battlefield: [Umbral Mantle, Plains, Plains, Plains, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Umbral Mantle ability 3
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: Activate Grizzly Bears ability 1
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  tapped: { Grizzly Bears: false }
