@@ -297,6 +297,8 @@ pub struct Game {
     pub(crate) copies: Vec<ObjectId>,
     /// Cards exiled face down (CR 406.3): no player may look at them.
     pub(crate) face_down: Vec<ObjectId>,
+    /// Face-down spells and permanents (CR 708) and the cards they are.
+    pub(crate) morphed: Vec<(ObjectId, crate::card::DefId)>,
     /// Delayed triggered abilities waiting for their event (CR 603.7).
     pub(crate) delayed: Vec<crate::triggers::DelayedTrigger>,
     /// Spells cast this turn, by caster ("first ... each turn"; tracked only
@@ -527,6 +529,7 @@ impl Game {
             linked: Vec::new(),
             copies: Vec::new(),
             face_down: Vec::new(),
+            morphed: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
@@ -932,6 +935,9 @@ impl Game {
         if !self.face_down.is_empty() {
             self.face_down.hash(&mut h);
         }
+        if !self.morphed.is_empty() {
+            self.morphed.hash(&mut h);
+        }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
         }
@@ -1329,6 +1335,11 @@ impl Game {
         }
     }
 
+    /// The card a face-down spell or permanent is (CR 708.5).
+    pub(crate) fn face_down_card(&self, id: ObjectId) -> Option<crate::card::DefId> {
+        self.morphed.iter().find(|(m, _)| *m == id).map(|(_, d)| *d)
+    }
+
     /// Whether an opponent of `p` was dealt damage this turn (CR 702.54a).
     pub(crate) fn opponent_damaged(&self, p: PlayerId) -> bool {
         self.damaged & !(1u8 << p.0) != 0
@@ -1417,11 +1428,27 @@ impl Game {
         // CR 712.8a, 712.14: a double-faced card is its front face outside
         // the stack and the battlefield.
         // CR 702.103: a bestowed Aura is its card again off the battlefield.
+        // CR 708.9: a face-down object leaving the battlefield or the stack is
+        // revealed and is its card again, except a face-down spell resolving
+        // into a face-down permanent (CR 708.4).
+        let mut stays_face_down = None;
+        let base = match self.morphed.iter().position(|(m, _)| *m == id) {
+            Some(i) => {
+                let (_, real) = self.morphed.remove(i);
+                if old.zone == ZoneId::Stack && to == ZoneId::Battlefield {
+                    stays_face_down = Some(real);
+                    old.def
+                } else {
+                    real
+                }
+            }
+            None => old.def,
+        };
         let def = if matches!(to, ZoneId::Stack | ZoneId::Battlefield) {
-            old.def
+            base
         } else {
-            let d = self.def(old.def);
-            d.front.or(d.bestow_of).unwrap_or(old.def)
+            let d = self.def(base);
+            d.front.or(d.bestow_of).unwrap_or(base)
         };
         let new = self.objects.alloc(GameObject {
             def,
@@ -1434,6 +1461,9 @@ impl Game {
             control_since: self.turn.number,
             timestamp,
         });
+        if let Some(real) = stays_face_down {
+            self.morphed.push((new, real));
+        }
         if to != ZoneId::Stack {
             let v = self.zone_vec_mut(to);
             if top { v.push(new) } else { v.insert(0, new) }

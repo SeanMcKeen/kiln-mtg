@@ -134,6 +134,14 @@ pub enum Keyword {
     PartnerWith(String),
     /// Phasing (CR 702.26a): it phases in or out in its controller's untap step.
     Phasing,
+    /// Morph [cost] (CR 702.37a): cast it face down as a 2/2 for {3}; turn it
+    /// face up for [cost] any time you have priority (a special action).
+    Morph(Vec<CostPart>),
+    /// Megamorph [cost] (CR 702.37b): morph, and a +1/+1 counter as it's
+    /// turned face up for its megamorph cost.
+    Megamorph(Vec<CostPart>),
+    /// Disguise [cost] (CR 702.168a): morph whose face-down 2/2 has ward {2}.
+    Disguise(Vec<CostPart>),
     /// Jump-start (CR 702.133a): cast from your graveyard by discarding a
     /// card in addition to its other costs; exiled instead of going anywhere else.
     JumpStart,
@@ -553,6 +561,8 @@ pub enum Trigger {
     BecomesTapped(ObjectFilter),
     /// "Whenever a creature you control explores" (CR 701.44b).
     Explores(ObjectFilter),
+    /// "When [this] is turned face up" (CR 708.8).
+    TurnedFaceUp(ObjectFilter),
     /// "When you cycle this card": when it's discarded to pay its cycling
     /// cost (CR 702.29c); it triggers from the graveyard.
     Cycled,
@@ -1470,6 +1480,12 @@ pub enum Effect {
     /// "[objects] phase out" (CR 702.26).
     PhaseOut {
         what: ObjectSet,
+    },
+    /// Turns this face-down permanent face up (CR 702.37e, 708.8); with
+    /// `megamorph`, a +1/+1 counter as it turns (CR 702.37b, 708.11).
+    TurnFaceUp {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        megamorph: bool,
     },
     /// "Until your next turn, [player] ..." (CR 611.2a): a rule for a player.
     PlayerRule {
@@ -2407,6 +2423,8 @@ pub enum Condition {
     Kicked,
     /// "If an opponent was dealt damage this turn" (bloodthirst, CR 702.54a).
     OpponentDealtDamageThisTurn,
+    /// This permanent is face down (CR 708).
+    FaceDown,
     /// "If this spell was bargained" (CR 702.166b).
     Bargained,
     /// "If the gift was promised" (CR 702.174k).

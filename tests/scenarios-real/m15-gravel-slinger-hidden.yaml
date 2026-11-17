@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Gravel Slinger: a face-down creature is a nameless 2/2 to other players; it's revealed as it dies"
+cr: ["708.2", "708.5", "708.9"]
+verifies: ["Gravel Slinger"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Gravel Slinger]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gravel Slinger
+  - choose: Cast it face down
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_include: ["Target Face-down creature (P1)"], options_exclude: ["Target Gravel Slinger (P1)"] } }
+  - { player: P2, choose: "Target Face-down creature (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Gravel Slinger], P1.battlefield: [Plains, Plains, Plains, Plains] }

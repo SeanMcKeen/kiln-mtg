@@ -217,6 +217,22 @@ impl Game {
                     format!("{verb} {} for {what}", name(source))
                 }
                 // Abilities are numbered from 1 in printed order (labels avoid YAML-hostile brackets).
+                // CR 702.37e: the decider controls it, so they know the card.
+                Action::Activate { source, ability }
+                    if self.face_down_card(source).is_some()
+                        && self
+                            .abilities_of(source)
+                            .get(usize::from(ability))
+                            .is_some_and(|(_, a)| {
+                                matches!(a, kiln_cards::ir::Ability::Activated(x)
+                                if matches!(x.effect, kiln_cards::ir::Effect::TurnFaceUp { .. }))
+                            }) =>
+                {
+                    let real = self
+                        .face_down_card(source)
+                        .map(|d| self.def(d).name.clone());
+                    format!("Turn {} face up", real.unwrap_or_default())
+                }
                 Action::Activate { source, ability } => {
                     format!("Activate {} ability {}", name(source), ability + 1)
                 }
@@ -516,6 +532,7 @@ impl Game {
                 CastCost::WithoutPaying => "Cast without paying its mana cost".into(),
                 CastCost::Dash => "Pay the dash cost".into(),
                 CastCost::Surge => "Pay the surge cost".into(),
+                CastCost::FaceDown => "Cast it face down".into(),
                 CastCost::Madness => "Pay the madness cost".into(),
                 CastCost::Retrace => "Retrace (discard a land card)".into(),
                 CastCost::Foretell => "Pay the foretell cost".into(),
@@ -615,6 +632,13 @@ impl<'g> PlayerView<'g> {
     /// `Action::Activate` carries.
     pub fn object_ability(&self, id: ObjectId, i: u8) -> Option<&'g kiln_cards::ir::Ability> {
         if !self.can_see(id) {
+            return None;
+        }
+        // CR 708.5: only its controller may look at a face-down permanent.
+        if self.game.face_down_card(id).is_some()
+            && self.game.obj(id).is_some_and(|o| o.controller != self.me)
+            && usize::from(i) >= self.game.characteristic_ability_count(id)
+        {
             return None;
         }
         self.game

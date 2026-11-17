@@ -258,6 +258,8 @@ pub enum CastCost {
     Dash,
     /// The surge cost (CR 702.117a).
     Surge,
+    /// Face down as a 2/2 for {3} (morph, disguise; CR 702.37c, 708.4).
+    FaceDown,
     /// The madness cost, from exile as madness's trigger resolves (CR 702.35a).
     Madness,
     /// Retrace: the mana cost plus discarding a land card, from its owner's

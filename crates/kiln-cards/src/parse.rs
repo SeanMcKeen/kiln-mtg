@@ -3443,8 +3443,11 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 16] = [
+    const COSTED: [(&str, CostKw); 19] = [
         ("kicker ", Keyword::Kicker),
+        ("morph ", Keyword::Morph),
+        ("megamorph ", Keyword::Megamorph),
+        ("disguise ", Keyword::Disguise),
         ("surge ", Keyword::Surge),
         ("scavenge ", Keyword::Scavenge),
         ("ninjutsu ", Keyword::Ninjutsu),
@@ -3821,6 +3824,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             f.controller = PlayerRel::You;
         }
         Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::Enters(f)])
+    } else if c.lit("~ is turned face up") {
+        Trigger::TurnedFaceUp(this)
     } else if c.lit("~ becomes the target of a spell or ability") {
         Trigger::BecomesTarget {
             by: PlayerRel::Any,
@@ -3951,6 +3956,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::BecomesTapped(f)
         } else if c.lit(" explores") {
             Trigger::Explores(f)
+        } else if c.lit(" is turned face up") {
+            Trigger::TurnedFaceUp(f)
         } else if c.lit(" leaves the battlefield") {
             Trigger::LeavesBattlefield(f)
         } else {

@@ -124,6 +124,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Extort
                 | kiln_cards::ir::Keyword::Deckbuilding(_)
                 | kiln_cards::ir::Keyword::Phasing
+                | kiln_cards::ir::Keyword::Morph(_)
+                | kiln_cards::ir::Keyword::Megamorph(_)
+                | kiln_cards::ir::Keyword::Disguise(_)
                 | kiln_cards::ir::Keyword::JumpStart
                 | kiln_cards::ir::Keyword::Surge(_)
                 | kiln_cards::ir::Keyword::Scavenge(_)
@@ -590,6 +593,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
+        Effect::TurnFaceUp { .. } => Ok(()),
         Effect::LookAtRandomCard(who) => player(who),
         Effect::Explore(what) | Effect::DoesntUntapNext(what) | Effect::SwitchPt(what) => set(what),
         Effect::ProtectionFromChosenColor { what, .. } => set(what),
@@ -841,6 +845,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
     match t {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
         T::Cycled
+        | T::TurnedFaceUp(_)
         | T::Enters(_)
         | T::TapsForMana { .. }
         | T::BecomesTarget { .. }
@@ -987,6 +992,7 @@ fn condition(c: &Condition) -> Check {
         Condition::ControlCommander
         | Condition::CameUnderControlSinceLastUpkeep
         | Condition::OpponentDealtDamageThisTurn
+        | Condition::FaceDown
         | Condition::AnyPlayerLifeAtMost(_) => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;

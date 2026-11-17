@@ -2728,6 +2728,22 @@ impl Game {
                     self.win_by_effect(p);
                 }
             }
+            Effect::TurnFaceUp { megamorph } => {
+                let id = t.ctx.source;
+                // CR 708.8: the same object, its copiable values its card's again.
+                if let Some(i) = self.morphed.iter().position(|(m, _)| *m == id) {
+                    let (_, real) = self.morphed.remove(i);
+                    if let Some(o) = self.objects.get_mut(id) {
+                        o.def = real;
+                    }
+                    self.bump_layers();
+                    // CR 702.37b, 708.11: megamorph's counter as it turns face up.
+                    if *megamorph {
+                        self.add_counters(id, kiln_cards::ir::CounterKind::PlusOne, 1);
+                    }
+                    self.log(Event::TurnedFaceUp { object: id });
+                }
+            }
             Effect::PhaseOut { what } => {
                 for id in self.set_now(&t.ctx, what) {
                     self.phase_out(id);
@@ -4002,6 +4018,7 @@ impl Game {
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
             Condition::OpponentDealtDamageThisTurn => self.opponent_damaged(ctx.controller),
+            Condition::FaceDown => self.face_down_card(ctx.source).is_some(),
             Condition::Bargained => self.bargained.contains(&ctx.source),
             Condition::GiftPromised => self.gifts.iter().any(|(s, _)| *s == ctx.source),
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),

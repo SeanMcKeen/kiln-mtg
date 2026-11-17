@@ -628,6 +628,10 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Bloodthirst(n)) => Some(bloodthirst(*n)),
                 Ability::Keyword(ir::Keyword::Extort) => Some(extort()),
                 Ability::Keyword(ir::Keyword::PartnerWith(name)) => Some(partner_with(name)),
+                Ability::Keyword(ir::Keyword::Morph(c) | ir::Keyword::Disguise(c)) => {
+                    Some(turn_face_up(c.clone(), false))
+                }
+                Ability::Keyword(ir::Keyword::Megamorph(c)) => Some(turn_face_up(c.clone(), true)),
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
@@ -894,6 +898,16 @@ impl CardDef {
     }
 
     /// Its dash cost (CR 702.109a), if it has one.
+    /// Whether it can be cast face down (morph, megamorph, CR 702.37a-b;
+    /// disguise, CR 702.168a), and whether the face-down 2/2 has ward {2}.
+    pub fn face_down_kind(&self) -> Option<bool> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Morph(_) | ir::Keyword::Megamorph(_)) => Some(false),
+            Ability::Keyword(ir::Keyword::Disguise(_)) => Some(true),
+            _ => None,
+        })
+    }
+
     /// Its surge cost (CR 702.117a), if it has one.
     pub fn surge_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
@@ -1563,6 +1577,12 @@ pub struct CardPool {
     /// every characteristic (CR 707.2), the definition only makes it a token.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     copy_token: Option<DefId>,
+    /// The face-down 2/2 definitions (CR 708.2a): plain, and with ward {2}
+    /// (disguise, CR 702.168b).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    face_down: Option<DefId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    face_down_ward: Option<DefId>,
     /// Hidden definitions holding each ability a static or effect grants
     /// (CR 613.1f), keyed by the ability's IR.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -2209,6 +2229,23 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
 
 /// CR 702.135a: "When this permanent is put into a graveyard from the
 /// battlefield, create N 1/1 white and black Spirit creature tokens with flying."
+/// CR 702.37e, 116.2b: turning a face-down permanent face up for its morph
+/// (or megamorph, disguise) cost is a special action; it works only while
+/// the permanent is face down.
+fn turn_face_up(cost: Vec<CostPart>, megamorph: bool) -> Ability {
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::TurnFaceUp { megamorph },
+        timing: ir::Timing::SpecialAction,
+        once_per_turn: false,
+        power_up: false,
+        condition: Some(ir::Condition::FaceDown),
+        zone: None,
+        cost_reduction: None,
+    })
+}
+
 /// CR 702.97a: "[Cost], Exile this card from your graveyard: Put a number of
 /// +1/+1 counters equal to the power of the card you exiled on target
 /// creature. Activate only as a sorcery."
@@ -2988,6 +3025,19 @@ impl CardPool {
             let tid = self.push(t);
             self.tokens.insert(key, tid);
         }
+        if self.face_down.is_none() && self.defs[id.0 as usize].face_down_kind().is_some() {
+            let ch = synthetic("Face-down creature", None, "Creature", Some((2, 2)));
+            let d = CardDef::new(ch, Vec::new())?;
+            self.face_down = Some(self.push(d));
+            let ch = synthetic("Face-down creature", None, "Creature", Some((2, 2)));
+            let d = CardDef::new(
+                ch,
+                vec![Ability::Keyword(ir::Keyword::Ward(vec![CostPart::Mana(
+                    "{2}".into(),
+                )]))],
+            )?;
+            self.face_down_ward = Some(self.push(d));
+        }
         if self.copy_token.is_none() && creates_token_copies(&self.defs[id.0 as usize].abilities) {
             let ch = synthetic("Copy token", None, "Creature", Some((0, 0)));
             let mut d = CardDef::new(ch, Vec::new())?;
@@ -3274,6 +3324,15 @@ impl CardPool {
     /// The token definition token copies use.
     pub(crate) fn copy_token(&self) -> Option<DefId> {
         self.copy_token
+    }
+
+    /// The face-down 2/2 definition (CR 708.2a), with ward {2} for disguise.
+    pub(crate) fn face_down_def(&self, ward: bool) -> Option<DefId> {
+        if ward {
+            self.face_down_ward
+        } else {
+            self.face_down
+        }
     }
 
     /// The intrinsic mana ability of a land type (CR 305.6), if it has one.

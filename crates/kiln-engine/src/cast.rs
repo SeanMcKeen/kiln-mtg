@@ -359,6 +359,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
         CastCost::Surge => add(def.surge_cost()?, &mut symbols),
+        CastCost::FaceDown => add(&[CostPart::Mana("{3}".into())], &mut symbols),
         CastCost::Madness => add(def.madness_cost()?, &mut symbols),
         CastCost::Foretell => add(def.foretell_cost()?, &mut symbols),
         // CR 702.81a: the mana cost, and a land card discarded.
@@ -678,6 +679,11 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.37a, 702.37c, 702.168b: face down for {3}, from any zone
+            // it could be cast from.
+            if def.face_down_kind().is_some() {
+                candidates.push(CastCost::FaceDown);
             }
             // CR 702.117a: surge, once its caster has cast another spell this turn.
             if def.surge_cost().is_some() && self.cast_this_turn.iter().any(|r| r.player == p) {
@@ -1462,6 +1468,7 @@ impl Game {
                         self.flashback.push(t.spell);
                     }
                     self.apply_bestow(t.spell);
+                    self.apply_face_down(t.spell);
                     return self.advance(t, CastStage::Splice);
                 }
                 self.tasks.push(Task::Cast(t));
@@ -2310,6 +2317,37 @@ impl Game {
 
     /// CR 702.103b: a spell cast for its bestow cost becomes its bestowed
     /// Aura definition (an Aura spell targeting a creature).
+    /// CR 708.4: a spell cast face down becomes the face-down 2/2 as it's
+    /// cast; its card is remembered (hidden from other players, CR 708.5).
+    fn apply_face_down(&mut self, spell: ObjectId) {
+        let Some(item) = self
+            .stack
+            .iter()
+            .find(|s| s.object == spell && s.is_spell())
+        else {
+            return;
+        };
+        if item.cost != CastCost::FaceDown {
+            return;
+        }
+        let real = item.source_def;
+        let Some(fd) = self
+            .def(real)
+            .face_down_kind()
+            .and_then(|ward| self.pool.face_down_def(ward))
+        else {
+            return;
+        };
+        self.morphed.push((spell, real));
+        if let Some(o) = self.objects.get_mut(spell) {
+            o.def = fd;
+        }
+        if let Some(x) = self.item_mut(spell) {
+            x.source_def = fd;
+        }
+        self.bump_layers();
+    }
+
     fn apply_bestow(&mut self, spell: ObjectId) {
         let Some(item) = self
             .stack
@@ -2376,6 +2414,7 @@ impl Game {
                     self.flashback.push(t.spell);
                 }
                 self.apply_bestow(t.spell);
+                self.apply_face_down(t.spell);
                 self.advance(t, CastStage::Splice);
             }
             DecisionKind::ChooseCard {

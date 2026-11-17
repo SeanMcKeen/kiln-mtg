@@ -329,6 +329,7 @@ impl GameBuilder {
             linked: Vec::new(),
             copies: Vec::new(),
             face_down: Vec::new(),
+            morphed: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,

@@ -185,6 +185,10 @@ pub enum Event {
     Explored {
         object: ObjectId,
     },
+    /// A face-down permanent was turned face up (CR 702.37e, 708.8).
+    TurnedFaceUp {
+        object: ObjectId,
+    },
     /// `object` (now in the graveyard) was discarded to pay its cycling cost
     /// (CR 702.29c).
     Cycled {
@@ -326,6 +330,7 @@ impl Event {
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::Explored { .. } => "701.44b",
             Event::Cycled { .. } => "702.29c",
+            Event::TurnedFaceUp { .. } => "702.37e",
             Event::LookedAtCard { .. } => "402.3",
             Event::AttackerDeclared { .. } => "508.1",
             Event::AttackedAlone { .. } => "506.5",

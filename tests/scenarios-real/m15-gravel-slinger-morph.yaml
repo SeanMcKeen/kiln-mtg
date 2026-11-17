@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Gravel Slinger: cast face down as a 2/2 for {3}, then turned face up for its morph cost (a special action)"
+cr: ["702.37c", "702.37e", "708.8", "116.2b"]
+verifies: ["Gravel Slinger"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains]
+    hand: [Gravel Slinger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gravel Slinger
+  - choose: Cast it face down
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - check: { pt: { Face-down creature: [2, 2] } }
+  - choose: Turn Gravel Slinger face up
+  - choose: "Pay with Plains, Plains"
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Gravel Slinger] }
+  pt: { Gravel Slinger: [1, 3] }

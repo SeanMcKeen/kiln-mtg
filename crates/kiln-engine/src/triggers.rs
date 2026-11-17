@@ -706,6 +706,12 @@ impl Game {
                     amount: Some(*amount),
                 })
             }
+            (Trigger::TurnedFaceUp(f), Event::TurnedFaceUp { object }) => (if f.this {
+                *object == source
+            } else {
+                self.matches_filter(*object, f, you, Some(source))
+            })
+            .then(|| seen(Some(*object), None)),
             (Trigger::Cycled, Event::Cycled { player, object }) => {
                 (*object == source).then(|| seen(Some(*object), Some(*player)))
             }

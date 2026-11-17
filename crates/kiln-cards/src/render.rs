@@ -519,6 +519,9 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Surge(c) => format!("surge {}", costs(c)),
         Keyword::Scavenge(c) => format!("scavenge {}", costs(c)),
         Keyword::Phasing => "phasing".into(),
+        Keyword::Morph(c) => format!("morph {}", costs(c)),
+        Keyword::Megamorph(c) => format!("megamorph {}", costs(c)),
+        Keyword::Disguise(c) => format!("disguise {}", costs(c)),
         Keyword::JumpStart => "jump-start".into(),
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
@@ -2094,6 +2097,10 @@ fn trigger(tr: &Trigger) -> String {
             "whenever a source you control deals noncombat damage to an opponent".into()
         }
         Trigger::Cycled => "when you cycle ~".into(),
+        Trigger::TurnedFaceUp(f) if f.this => "when ~ is turned face up".into(),
+        Trigger::TurnedFaceUp(f) => {
+            format!("whenever a {} is turned face up", filter_phrase(f, false))
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Cycled, Trigger::Dies(b)] if b.this) => {
             "when you cycle ~ and when ~ dies".into()
         }

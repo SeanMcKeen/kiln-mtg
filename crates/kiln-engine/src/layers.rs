@@ -1568,6 +1568,28 @@ impl Game {
 
     /// An object's abilities after the layers, with their definitions.
     pub(crate) fn abilities_of(&self, id: ObjectId) -> SmallVec<[(AbilityRef, &Ability); 8]> {
+        let mut out = self.characteristic_abilities(id);
+        // CR 702.37e: turning it face up is a special action of its card's
+        // morph ability, available while it's face down.
+        if let Some(real) = self.face_down_card(id) {
+            for (i, a) in self.def(real).printed_abilities().iter().enumerate() {
+                if let Ability::Activated(x) = a
+                    && matches!(x.effect, kiln_cards::ir::Effect::TurnFaceUp { .. })
+                    && let Ok(ability) = u8::try_from(i)
+                {
+                    out.push((AbilityRef { def: real, ability }, a));
+                }
+            }
+        }
+        out
+    }
+
+    /// How many abilities `id` has from its characteristics alone.
+    pub(crate) fn characteristic_ability_count(&self, id: ObjectId) -> usize {
+        self.characteristic_abilities(id).len()
+    }
+
+    fn characteristic_abilities(&self, id: ObjectId) -> SmallVec<[(AbilityRef, &Ability); 8]> {
         match self.chars(id) {
             None => SmallVec::new(),
             Some(Chars::Printed { def_id, def, .. }) => def

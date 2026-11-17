@@ -188,6 +188,7 @@ impl Game {
                 Event::Discarded { player, object } => {
                     format!("{player} discards {}", name(object))
                 }
+                Event::TurnedFaceUp { object } => format!("{} is turned face up", name(object)),
                 Event::Cycled { player, object } => {
                     format!("{player} cycles {}", name(object))
                 }
