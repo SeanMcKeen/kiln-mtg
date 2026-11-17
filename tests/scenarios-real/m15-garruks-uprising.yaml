@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Garruk's Uprising: when it enters, if you control a creature with power 4 or greater, draw a card"
+cr: ["603.4"]
+verifies: ["Garruk's Uprising"]
+players:
+  - battlefield: [Krosan Tusker, Forest, Forest, Forest]
+    hand: [Garruk's Uprising]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Garruk's Uprising
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt] }

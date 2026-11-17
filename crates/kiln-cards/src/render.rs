@@ -55,7 +55,13 @@ pub fn canonical(text: &str) -> Vec<String> {
             "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead",
         ),
         ("the exiled cards", "the exiled card"),
+        ("one or more other ", "another "),
+        ("one or more ", "a "),
         (". it can't be regenerated", ". they can't be regenerated"),
+        (
+            ". a creature destroyed this way can't be regenerated",
+            ". they can't be regenerated",
+        ),
         ("under their owner's control", "under its owner's control"),
         ("under their owners' control", "under its owner's control"),
         // "draw a card and lose 1 life" (the subject carries over).
@@ -93,6 +99,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("investigate", "create a clue token"),
         // One meaning: "return two target creatures to their owners' hands".
         ("their owners' hands", "its owner's hand"),
+        ("their owner's hand", "its owner's hand"),
         // A land that becomes a creature keeps its types (CR 305.7 reminder).
         (". it's still a land", ""),
         ("that spell", "it"),
@@ -363,9 +370,14 @@ fn ability(a: &Ability) -> String {
                 Some(c) => format!("if {}, ", activation_phrase(c)),
             };
             format!(
-                "{}, {cond}{}",
+                "{}, {cond}{}{}",
                 trigger(&t.trigger),
-                effect(&t.effect, &t.targets)
+                effect(&t.effect, &t.targets),
+                if t.once_each_turn {
+                    ". this ability triggers only once each turn"
+                } else {
+                    ""
+                }
             )
         }
         Ability::Static(s) => match &s.condition {
@@ -2132,6 +2144,12 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
+        }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Dies(a), Trigger::Dies(b)] if a.this && b.other) => {
+            match v.as_slice() {
+                [_, Trigger::Dies(b)] => format!("whenever ~ or {} dies", filter_phrase(b, false)),
+                _ => String::new(),
+            }
         }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Dies(b)] if a.this && b.this) => {
             "when ~ enters or dies".into()

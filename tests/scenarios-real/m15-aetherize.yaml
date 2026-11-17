@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Aetherize: return all attacking creatures to their owner's hand"
+cr: ["506.4", "400.7"]
+verifies: ["Aetherize"]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Aetherize]
+  - battlefield: [Grizzly Bears, Memnite, Seedborn Muse]
+turn: { number: 3, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Memnite attacks P1 }
+  - { player: P2, choose: Seedborn Muse doesn't attack }
+  - { player: P2, choose: Pass }
+  - { player: P1, choose: Cast Aetherize }
+  - { player: P1, choose: "Pay with Island, Island, Island, Island" }
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears, Memnite], P2.battlefield: [Seedborn Muse] }

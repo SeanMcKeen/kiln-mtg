@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Morbid Opportunist: whenever one or more other creatures die, draw a card, only once each turn"
+cr: ["603.2h", "700.4"]
+verifies: ["Morbid Opportunist"]
+players:
+  - battlefield: [Morbid Opportunist, Mountain, Mountain, Grizzly Bears, Memnite]
+    hand: [Lightning Bolt, Lightning Bolt]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: "Target Memnite (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt], P1.library: [Island], P1.graveyard: [Grizzly Bears, Memnite, Lightning Bolt, Lightning Bolt] }

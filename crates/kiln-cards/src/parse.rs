@@ -488,6 +488,12 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             && short.len() > 2
         {
             l = replace_word(&l, short, "~");
+        } else if let Some((short, _)) = face.split_once(" of ")
+            && short.len() > 2
+            && !short.contains(' ')
+        {
+            // "Loran of the Third Path" is "Loran" in its own text (CR 201.5).
+            l = replace_word(&l, short, "~");
         }
     }
     for this in [
@@ -1593,7 +1599,10 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
         // "Destroy all creatures. They can't be regenerated" (CR 701.19c).
-        if sentence == "they can't be regenerated" || sentence == "it can't be regenerated" {
+        if sentence == "they can't be regenerated"
+            || sentence == "it can't be regenerated"
+            || sentence == "a creature destroyed this way can't be regenerated"
+        {
             match effects.pop() {
                 Some(Effect::Destroy(w)) => effects.push(Effect::DestroyNoRegen(w)),
                 _ => return None,
@@ -2140,7 +2149,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if probe.lit("return all ")
         && let Some((f, true)) = filter(&mut probe)
         && f.zone.is_none()
-        && probe.lit(" to their owners' hands")
+        && (probe.lit(" to their owners' hands") || probe.lit(" to their owner's hand"))
     {
         *c = probe;
         return Some(Effect::Move {
@@ -4013,17 +4022,25 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::LeavesBattlefield(this),
         ])
     } else if c.lit("~ or ") {
-        // "~ or another creature you control enters" (CR 603.6a).
+        // "~ or another creature you control enters" (CR 603.6a), "~ or
+        // another creature dies" (Blood Artist; CR 700.4).
         let (mut f, false) = filter(&mut c)? else {
             return None;
         };
-        if !f.other || !c.lit(" enters") {
+        if !f.other {
             return None;
         }
-        if c.lit(" under your control") {
-            f.controller = PlayerRel::You;
+        if c.lit(" dies") {
+            Trigger::AnyOf(vec![Trigger::Dies(this), Trigger::Dies(f)])
+        } else {
+            if !c.lit(" enters") {
+                return None;
+            }
+            if c.lit(" under your control") {
+                f.controller = PlayerRel::You;
+            }
+            Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::Enters(f)])
         }
-        Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::Enters(f)])
     } else if c.lit("~ is turned face up") {
         Trigger::TurnedFaceUp(this)
     } else if c.lit("~ becomes the target of a spell or ability") {
@@ -4135,9 +4152,24 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else {
         // "a/an/another <filter> enters [under your control]" / "… dies"
         let another = c.lit("another ");
-        if !another {
+        let one_or_more = !another && c.lit("one or more ");
+        if !another && !one_or_more {
             c.number()?;
             c.lit(" ");
+        }
+        // "one or more other creatures die", "… enter" (plural verbs).
+        if one_or_more {
+            let (f, true) = filter(&mut c)? else {
+                return None;
+            };
+            let t = if c.lit(" die") {
+                Trigger::Dies(f)
+            } else if c.lit(" enter") {
+                Trigger::Enters(f)
+            } else {
+                return None;
+            };
+            return c.done().then_some(t);
         }
         let (mut f, _) = filter(&mut c)?;
         f.other |= another;
@@ -4206,6 +4238,22 @@ fn triggered(line: &str) -> Option<Ability> {
                 ..Ctx::default()
             };
             let mut rest = &body[split + 2..];
+            // "This ability triggers only once each turn" (CR 603.2h).
+            let once = match rest
+                .trim_end_matches('.')
+                .strip_suffix(". this ability triggers only once each turn")
+            {
+                Some(r) => {
+                    rest = r;
+                    true
+                }
+                None => false,
+            };
+            // "Whenever one or more [creatures] die/enter": with "only once
+            // each turn", one trigger per event is the same as one per batch.
+            if body[..split].starts_with("one or more ") && !once {
+                return None;
+            }
             // An intervening "if" clause (CR 603.4).
             let mut condition = None;
             if let Some(r) = rest.strip_prefix("if no mana was spent to cast it, ") {
@@ -4241,7 +4289,7 @@ fn triggered(line: &str) -> Option<Ability> {
                 targets: ctx.targets,
                 effect,
                 resolves_anyway: false,
-                once_each_turn: false,
+                once_each_turn: once,
             }));
         }
         start = split + 2;
@@ -5140,13 +5188,9 @@ fn activation_condition(text: &str) -> Option<Condition> {
         .or_else(|| text.strip_prefix("you control an "))
     {
         let mut filters = Vec::new();
-        for (i, part) in rest.split(" or ").enumerate() {
-            let part = if i == 0 {
-                part
-            } else {
-                part.strip_prefix("a ")
-                    .or_else(|| part.strip_prefix("an "))?
-            };
+        // Alternatives are "a X or a Y"; "power 4 or greater" isn't one.
+        let alternatives = rest.replace(" or an ", " or a ");
+        for part in alternatives.split(" or a ") {
             let mut c = Cur::new(part);
             // "Plains" reads the same singular and plural.
             let (f, plural) = filter(&mut c)?;
