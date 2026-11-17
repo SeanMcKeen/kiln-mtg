@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shamanic Revelation: draw a card for each creature you control; 4 life for each with power 4 or greater"
+cr: ["121.1", "119.3"]
+verifies: ["Shamanic Revelation"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Krosan Tusker, Grizzly Bears]
+    hand: [Shamanic Revelation]
+    library: [Opt, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shamanic Revelation
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt, Island], P1.library: [Swamp] }
+  life: { P1: 24 }

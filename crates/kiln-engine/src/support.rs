@@ -935,6 +935,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::CardTypesInGraveyard(p)
             | QuantityExpr::CountOf { controller: p, .. } => player(p),
             QuantityExpr::Plus(q, _)
+            | QuantityExpr::Times(q, _)
             | QuantityExpr::Neg(q)
             | QuantityExpr::HalfRoundedUp(q)
             | QuantityExpr::HalfRoundedDown(q) => quantity(q),

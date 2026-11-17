@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Explore: you may play an additional land this turn; draw a card"
+cr: ["305.2", "121.1"]
+verifies: ["Explore"]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Explore, Island, Swamp]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Island
+  - choose: Cast Explore
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: Play Swamp
+expect:
+  zones: { P1.hand: [Opt], P1.battlefield: [Forest, Forest, Island, Swamp] }

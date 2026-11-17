@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Loran of the Third Path: when Loran enters, destroy up to one target artifact or enchantment; {T}: you and target opponent each draw a card"
+cr: ["115.1", "121.1"]
+verifies: ["Loran of the Third Path"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Loran of the Third Path]
+    library: [Opt]
+  - battlefield: [Sol Ring]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Loran of the Third Path
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

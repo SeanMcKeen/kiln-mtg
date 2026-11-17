@@ -3829,6 +3829,7 @@ impl Game {
                     .find(|(k, _)| k == name)
                     .map_or(0, |(_, v)| i64::try_from(v.len()).unwrap_or(0)),
                 QuantityExpr::Plus(q, n) => self.quantity(ctx, q) + n,
+                QuantityExpr::Times(q, n) => self.quantity(ctx, q) * n,
                 // A permanent that left: the counters it had (CR 603.10a).
                 QuantityExpr::CountersOn { what, counter } => {
                     self.object_ref(ctx, what).map_or(0, |id| {

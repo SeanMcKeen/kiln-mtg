@@ -796,6 +796,13 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             counter: CounterKind::PlusOne,
         } => Some("the number of +1/+1 counters on ~".into()),
         QuantityExpr::Opponents => Some("the number of opponents you have".into()),
+        QuantityExpr::GreatestPower {
+            filter: f,
+            except: None,
+        } => Some(format!(
+            "the greatest power among {}",
+            filter_phrase(f, true)
+        )),
         QuantityExpr::LifeOf(PlayerRef::You) => Some("your life total".into()),
         QuantityExpr::Count(f) => Some(format!("the number of {}", card_phrase_n(f, true))),
         _ => None,
@@ -1107,6 +1114,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     "{} get {p:+}/{tough:+} and gain {} until end of turn",
                     subject(what, t),
                     gained_keywords(&v[1..], Some(what)).unwrap_or_default()
+                ),
+                _ => String::new(),
+            }
+        }
+        // "you and target opponent each draw a card".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Draw { who: PlayerRef::You, amount: Quantity::Fixed(a) }, Effect::Draw { who: PlayerRef::Target(_), amount: Quantity::Fixed(b) }] if a == b) =>
+        {
+            match v.as_slice() {
+                [Effect::Draw { amount, .. }, Effect::Draw { who: PlayerRef::Target(i), .. }] => format!(
+                    "you and {} each draw {} {}",
+                    target_phrase(t, *i),
+                    qty(amount),
+                    plural_word("card", amount)
                 ),
                 _ => String::new(),
             }
@@ -1622,6 +1643,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
         } => "draw that many cards".into(),
+        Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::Count(f)),
+        } => format!("draw a card for each {}", filter_phrase(f, false).replacen("another ", "other ", 1)),
+        Effect::GainLife {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::Count(f)),
+        } => format!("you gain 1 life for each {}", filter_phrase(f, false)),
+        Effect::GainLife {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::Times(q, n)),
+        } if matches!(&**q, Quantity::Expr(QuantityExpr::Count(_))) => match &**q {
+            Quantity::Expr(QuantityExpr::Count(f)) => {
+                format!("you gain {n} life for each {}", filter_phrase(f, false))
+            }
+            _ => String::new(),
+        },
+        Effect::PlayerRule {
+            who: PlayerRef::You,
+            rule: PlayerRuleKind::AdditionalLands(1),
+            until_end_of_turn: true,
+            for_rest_of_game: false,
+        } => "you may play an additional land this turn".into(),
         Effect::Draw { who, amount } if equal_qty(amount).is_some() => {
             let s = player(who, t);
             format!("{s} {} cards equal to {}", verb(&s, "draw"), equal_qty(amount).unwrap_or_default())

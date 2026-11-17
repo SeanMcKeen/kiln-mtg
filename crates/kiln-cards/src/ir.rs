@@ -2348,6 +2348,8 @@ pub enum QuantityExpr {
     /// How many objects are remembered under a name ("draw that many").
     NumberRemembered(String),
     Plus(Box<Quantity>, i64),
+    /// A quantity times a number ("4 life for each creature you control").
+    Times(Box<Quantity>, i64),
     /// The number of counters of a kind on an object.
     CountersOn {
         what: ObjectRef,

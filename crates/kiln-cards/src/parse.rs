@@ -2062,6 +2062,15 @@ fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 }
 
 fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // A permission, not an optional action (Explore; CR 305.2).
+    if c.lit("you may play an additional land this turn") {
+        return Some(Effect::PlayerRule {
+            who: PlayerRef::You,
+            rule: PlayerRuleKind::AdditionalLands(1),
+            until_end_of_turn: true,
+            for_rest_of_game: false,
+        });
+    }
     if c.lit("you may ") {
         // "you may have it deal 2 damage to target creature", "you may have
         // target creature get -1/-1 until end of turn": the clause with its
@@ -2664,6 +2673,76 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return equal_qty(c, ctx).map(|amount| Effect::Draw {
             who: PlayerRef::You,
             amount,
+        });
+    }
+    // "draw a card for each creature you control" (Shamanic Revelation).
+    let mut probe = *c;
+    if probe.lit("draw a card for each ")
+        && let Some((f, false)) = filter(&mut probe)
+        && f.zone.is_none()
+    {
+        *c = probe;
+        return Some(Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::Count(f)),
+        });
+    }
+    // "you gain 4 life for each creature you control with power 4 or greater".
+    let mut probe = *c;
+    if (probe.lit("you gain ") || probe.lit("gain "))
+        && let Some(n) = probe.number()
+        && probe.lit(" life for each ")
+        && let Some((f, false)) = filter(&mut probe)
+        && f.zone.is_none()
+    {
+        *c = probe;
+        let count = Quantity::Expr(QuantityExpr::Count(f));
+        return Some(Effect::GainLife {
+            who: PlayerRef::You,
+            amount: if n == 1 {
+                count
+            } else {
+                Quantity::Expr(QuantityExpr::Times(Box::new(count), n))
+            },
+        });
+    }
+    // "you and target opponent each draw a card" (Loran of the Third Path).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("you and ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit(" each draw ")
+        && let Some(n) = draw_amount(&mut probe)
+    {
+        *c = probe;
+        let draw = |who| Effect::Draw {
+            who,
+            amount: Quantity::Fixed(n),
+        };
+        return Some(Effect::Seq(vec![
+            draw(PlayerRef::You),
+            draw(PlayerRef::Target(t)),
+        ]));
+    }
+    ctx.targets.truncate(mark);
+    // "you may play an additional land this turn" (Explore; CR 305.2).
+    if c.lit("you may play an additional land this turn") {
+        return Some(Effect::PlayerRule {
+            who: PlayerRef::You,
+            rule: PlayerRuleKind::AdditionalLands(1),
+            until_end_of_turn: true,
+            for_rest_of_game: false,
+        });
+    }
+    if c.lit("each player mills ") {
+        let n = c.number()?;
+        return (c.lit(" cards") || c.lit(" card")).then(|| Effect::ForEachPlayer {
+            players: PlayerRel::Any,
+            effect: Box::new(Effect::Mill {
+                who: PlayerRef::Each,
+                count: Quantity::Fixed(n),
+                remember: None,
+            }),
         });
     }
     if c.lit("draw x cards") {
@@ -3308,6 +3387,13 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
             return None;
         };
         stat(&mut p, o)?
+    } else if p.lit("the greatest power among ")
+        && let Some((f, true)) = filter(&mut p)
+    {
+        QuantityExpr::GreatestPower {
+            filter: f,
+            except: None,
+        }
     } else if p.lit("the number of +1/+1 counters on ~") {
         QuantityExpr::CountersOn {
             what: ObjectRef::This,

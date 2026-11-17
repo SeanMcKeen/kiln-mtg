@@ -4222,6 +4222,29 @@ impl Game {
     /// Lands `p` may play this turn (CR 305.2): one, plus additional ones.
     pub(crate) fn land_plays(&self, p: PlayerId) -> u32 {
         let mut n = 1;
+        // "You may play an additional land this turn" (CR 305.2).
+        let extra = |r: &ir::PlayerRuleKind| match r {
+            ir::PlayerRuleKind::AdditionalLands(k) => *k,
+            _ => 0,
+        };
+        n += self
+            .player_rules_eot
+            .iter()
+            .filter(|(q, _)| *q == p)
+            .map(|(_, r)| extra(r))
+            .sum::<u32>();
+        n += self
+            .player_rules_forever
+            .iter()
+            .filter(|(q, _)| *q == p)
+            .map(|(_, r)| extra(r))
+            .sum::<u32>();
+        n += self
+            .player_rules
+            .iter()
+            .filter(|(q, _, _)| *q == p)
+            .map(|(_, r, _)| extra(r))
+            .sum::<u32>();
         if self.pool.has_rule_statics() {
             for (_, controller, e) in self.active_rule_statics() {
                 if let ir::StaticEffect::PlayerRule {
