@@ -123,6 +123,7 @@ pub(crate) fn card_matches(
     };
     (f.types.is_empty() || f.types.iter().any(has_type))
         && !f.not_types.iter().any(has_type)
+        && f.also_types.iter().all(has_type)
         && (f.subtypes.is_empty() || f.subtypes.iter().any(has_sub))
         && !f.not_subtypes.iter().any(has_sub)
         && (f.supertypes.is_empty() || f.supertypes.iter().any(has_super))

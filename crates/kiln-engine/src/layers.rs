@@ -1012,6 +1012,7 @@ impl Game {
         let t = &c.type_line;
         if (!w.types.is_empty() && !w.types.iter().any(|x| t.card_types.contains(x)))
             || w.not_types.iter().any(|x| t.card_types.contains(x))
+            || !w.also_types.iter().all(|x| t.card_types.contains(x))
             || (!w.supertypes.is_empty() && !w.supertypes.iter().any(|x| t.supertypes.contains(x)))
             || w.not_supertypes.iter().any(|x| t.supertypes.contains(x))
             || (f.historic && !crate::targets::historic(t))
@@ -1760,6 +1761,7 @@ fn printed_refs(def_id: DefId, def: &CardDef) -> SmallVec<[AbilityRef; 6]> {
 struct TypeWords {
     types: SmallVec<[CardType; 2]>,
     not_types: SmallVec<[CardType; 2]>,
+    also_types: SmallVec<[CardType; 2]>,
     supertypes: SmallVec<[Supertype; 1]>,
     not_supertypes: SmallVec<[Supertype; 1]>,
 }
@@ -1789,6 +1791,7 @@ impl TypeWords {
         Self {
             types: types(&f.types),
             not_types: types(&f.not_types),
+            also_types: types(&f.also_types),
             supertypes: supers(&f.supertypes),
             not_supertypes: supers(&f.not_supertypes),
         }

@@ -116,7 +116,7 @@ impl Game {
         if !f.types.is_empty() && !f.types.iter().any(has_type) {
             return false;
         }
-        if f.not_types.iter().any(has_type) {
+        if f.not_types.iter().any(has_type) || !f.also_types.iter().all(has_type) {
             return false;
         }
         let has_sub = |w: &String| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w));

@@ -2944,6 +2944,24 @@ impl Game {
             }
             // CR 701.34a: the permanents with counters first, then each player
             // with counters (poison, energy), asked in turn order.
+            Effect::GetPoison { who, count } => {
+                let n = self.amount(&t.ctx, count);
+                if let Some(p) = self.player_ref(&t.ctx, who)
+                    && self.in_game(p)
+                    && n > 0
+                {
+                    self.player_mut(p).poison += n;
+                }
+            }
+            // CR 701.46a: only if it has no +1/+1 counters.
+            Effect::Adapt(n) => {
+                let me = t.ctx.source;
+                if self.on_battlefield_now(me)
+                    && self.counters_on(me, kiln_cards::ir::CounterKind::PlusOne) == 0
+                {
+                    self.add_counters(me, kiln_cards::ir::CounterKind::PlusOne, *n);
+                }
+            }
             Effect::Proliferate => {
                 let you = t.ctx.controller;
                 let players: Vec<PlayerId> = self

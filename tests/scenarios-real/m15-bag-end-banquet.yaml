@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bag End Banquet: three Food tokens as it enters; {T}: add {C} for each Food you control"
+cr: ["111.10b", "106.4", "605.1a"]
+verifies: [Bag End Banquet]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Bag End Banquet]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bag End Banquet
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Tap Bag End Banquet for {C}{C}{C}"
+expect:
+  pool: { P1: "{C}{C}{C}" }

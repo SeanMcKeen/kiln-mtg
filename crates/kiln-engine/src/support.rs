@@ -622,10 +622,15 @@ fn effect(e: &Effect) -> Check {
             quantity(amount)
         }
         Effect::PlayerRule { who, .. } => player(who),
+        Effect::GetPoison { who, count } => {
+            player(who)?;
+            quantity(count)
+        }
         Effect::ReturnAttached
         | Effect::Unattach
         | Effect::MarkDoneThisTurn
         | Effect::Proliferate
+        | Effect::Adapt(_)
         | Effect::Unearthed
         | Effect::SetClassLevel(_) => Ok(()),
         Effect::FlipCoin { won, lost } => {

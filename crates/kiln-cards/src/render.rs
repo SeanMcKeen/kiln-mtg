@@ -118,6 +118,16 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // "~ has first strike during your turn" reads as "during your turn, ~
+    // has first strike" (CR 604.1).
+    if let Some(head) = lower
+        .trim_end_matches('.')
+        .strip_suffix(" during your turn")
+        && head.starts_with("~ ")
+        && !head.contains(". ")
+    {
+        lower = format!("during your turn, {head}");
+    }
     let cleaned: String = lower
         .chars()
         .map(|c| {
@@ -922,6 +932,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     for t in &f.not_types {
         words.push(format!("non{t}"));
     }
+    for t in &f.also_types {
+        words.push(t.clone());
+    }
     if let Some(c) = &f.not_color
         && c.len() == 1
     {
@@ -1418,6 +1431,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     None => format!("~ deals {} damage to {who}", qty(amount)),
                 },
                 Effect::LoseLife { amount, .. } => format!("{who} loses {} life", qty(amount)),
+                Effect::GetPoison { count, .. } => format!(
+                    "{who} gets {} poison {}",
+                    qty(count),
+                    plural_word("counter", count)
+                ),
                 Effect::Draw { amount, .. } => format!(
                     "{who} draws {} {}",
                     qty(amount),
@@ -1813,6 +1831,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::Adapt(n) => format!("adapt {n}"),
+        Effect::GetPoison { who, count } => format!(
+            "{} {} {} poison {}",
+            player(who, t),
+            verb(&player(who, t), "get"),
+            qty(count),
+            plural_word("counter", count)
+        ),
         Effect::Mill {
             who: PlayerRef::You,
             count,
@@ -2265,6 +2291,14 @@ fn mana_phrase(m: &ManaSpec) -> String {
             "{n} mana in any combination of {} and/or {}",
             options[0].to_lowercase(),
             options[1].to_lowercase()
+        ),
+        ManaSpec::Times {
+            mana,
+            times: Quantity::Expr(QuantityExpr::Count(f)),
+        } => format!(
+            "{} for each {}",
+            mana.to_lowercase(),
+            filter_phrase(f, false)
         ),
         ManaSpec::Fixed(s) => s.to_lowercase(),
         ManaSpec::OneOf(v) if v.len() == 2 => {

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Prologue to Phyresis: each opponent gets a poison counter, then you draw a card"
+cr: ["122.1f", "608.2c"]
+verifies: [Prologue to Phyresis]
+players:
+  - battlefield: [Island, Island]
+    hand: [Prologue to Phyresis]
+    library: [Forest, Forest]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Prologue to Phyresis
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  poison: { P2: 1, P3: 1 }
+  zones: { P1.hand: [Forest] }

@@ -1619,6 +1619,14 @@ pub enum Effect {
     /// CR 701.34a: choose any number of permanents and/or players with
     /// counters; each gets one more counter of each kind it has.
     Proliferate,
+    /// "[player] gets N poison counters" (CR 122.1f).
+    GetPoison {
+        who: PlayerRef,
+        count: Quantity,
+    },
+    /// "Adapt N" (CR 701.46a): N +1/+1 counters on this permanent if it has
+    /// none.
+    Adapt(u32),
     /// "[objects] explores" (CR 701.44a).
     Explore(ObjectSet),
     /// "Look at a card at random in [player]'s hand" (Urza's Bauble).
@@ -2220,6 +2228,10 @@ pub struct ObjectFilter {
     /// None of these card types ("noncreature").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub not_types: Vec<String>,
+    /// Each of these card types as well ("artifact creature", "land
+    /// creatures": CR 205.2a).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also_types: Vec<String>,
     /// "historic": legendary, an artifact, or a Saga (CR 700.6).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub historic: bool,

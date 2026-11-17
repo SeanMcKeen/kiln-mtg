@@ -955,10 +955,15 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
 }
 
 /// The basic land types as nouns: (singular, plural, subtype).
-const BASIC_LAND_TYPES: [(&str, &str, &str); 9] = [
+const BASIC_LAND_TYPES: [(&str, &str, &str); 14] = [
     ("treasure", "treasures", "Treasure"),
     ("food", "foods", "Food"),
     ("clue", "clues", "Clue"),
+    ("equipment", "equipment", "Equipment"),
+    ("vehicle", "vehicles", "Vehicle"),
+    ("powerstone", "powerstones", "Powerstone"),
+    ("cave", "caves", "Cave"),
+    ("gate", "gates", "Gate"),
     ("desert", "deserts", "Desert"),
     ("plains", "plains", "Plains"),
     ("island", "islands", "Island"),
@@ -1031,6 +1036,21 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.not_color = Some(COLORS[i].1.into());
         } else if let Some(t) = TYPES.iter().find(|t| c.word(&format!("non{t}"))) {
             f.not_types.push((*t).into());
+        } else if let Some(t) = TYPES.iter().find(|t| {
+            // "artifact creature", "land creatures": a type word before
+            // another type noun is an adjective (CR 205.2a).
+            let mut p = *c;
+            p.word(t)
+                && p.lit(" ")
+                && TYPES.iter().any(|u| {
+                    u != *t && {
+                        let mut q = p;
+                        q.word(u) || q.word(&format!("{u}s"))
+                    }
+                })
+        }) {
+            c.word(t);
+            f.also_types.push((*t).into());
         } else if let Some(subs) = creature_type_adjectives(c) {
             f.subtypes.extend(subs);
         } else {
@@ -1078,7 +1098,11 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         } else if c.word("card") {
             saw_noun = true;
         } else if let Some((sub, p)) = BASIC_LAND_TYPES.iter().find_map(|(one, many, sub)| {
-            if c.word(many) {
+            // "an Equipment card": a word with one form is singular here
+            // (Plains keeps its plural reading).
+            if one == many && *one != "plains" && c.word(one) {
+                Some((*sub, false))
+            } else if c.word(many) {
                 Some((*sub, true))
             } else if c.word(one) {
                 Some((*sub, false))
@@ -1597,6 +1621,17 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
         *c = save;
     }
     let first = c.mana()?;
+    // "add {c} for each food you control" (Bag End Banquet).
+    let mut probe = *c;
+    if probe.lit(" for each ")
+        && let Some((f, false)) = filter(&mut probe)
+    {
+        *c = probe;
+        return Some(ManaSpec::Times {
+            mana: first,
+            times: Quantity::Expr(QuantityExpr::Count(f)),
+        });
+    }
     let mut options = vec![first];
     loop {
         if c.lit(", or ") || c.lit(" or ") || c.lit(", ") {
@@ -3014,6 +3049,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             ]));
         }
         return Some(draw);
+    }
+    // "each opponent gets a poison counter" (CR 122.1f).
+    if c.lit("each opponent gets ") {
+        let n = c.number()?;
+        if !(c.lit(" poison counters") || c.lit(" poison counter")) {
+            return None;
+        }
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: Box::new(Effect::GetPoison {
+                who: PlayerRef::Each,
+                count: Quantity::Fixed(n),
+            }),
+        });
+    }
+    // "adapt 2" (CR 701.46a).
+    let mut probe = *c;
+    if probe.lit("adapt ")
+        && let Some(n) = probe.number()
+        && let Ok(n) = u32::try_from(n)
+    {
+        *c = probe;
+        return Some(Effect::Adapt(n));
     }
     if c.lit("each opponent loses ") || c.lit("each opponent loses ") {
         let n = c.number()?;
@@ -4884,7 +4942,8 @@ fn static_line(line: &str) -> Option<Ability> {
         "as ~ enters, choose a card name" => return as_enters(ChoiceSpec::CardName, "chosen_name"),
         _ => {}
     }
-    // "during your turn, ~ has first strike" (a conditional static, CR 604.1).
+    // "during your turn, ~ has first strike", "~ has first strike during
+    // your turn" (a conditional static, CR 604.1).
     for prefix in ["during your turn, ", "as long as it's your turn, "] {
         if let Some(rest) = l.strip_prefix(prefix)
             && let Some(Ability::Static(mut s)) = static_line(rest)
@@ -4893,6 +4952,14 @@ fn static_line(line: &str) -> Option<Ability> {
             s.condition = Some(Condition::YourTurn);
             return Some(Ability::Static(s));
         }
+    }
+    if let Some(rest) = l.strip_suffix(" during your turn")
+        && rest.starts_with("~ ")
+        && let Some(Ability::Static(mut s)) = static_line(rest)
+        && s.condition.is_none()
+    {
+        s.condition = Some(Condition::YourTurn);
+        return Some(Ability::Static(s));
     }
     // "~ gets +1/+1 as long as you control three or more artifacts", "~ has
     // first strike as long as it's attacking" (CR 604.1).
