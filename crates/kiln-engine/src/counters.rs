@@ -33,7 +33,42 @@ impl Game {
 
     /// CR 122.6: put counters on a permanent, or on a card in exile
     /// (suspend's time counters, CR 702.62a).
+    /// CR 122.6: counters an effect puts on an object, with doubling
+    /// replacements applied (CR 614.1a; Doubling Season). Multipliers commute,
+    /// so their order doesn't matter (CR 616.1).
     pub(crate) fn add_counters(&mut self, id: ObjectId, kind: CounterKind, n: u32) {
+        let n = n.saturating_mul(self.counter_multiplier(id, kind));
+        self.add_counters_raw(id, kind, n);
+    }
+
+    fn counter_multiplier(&self, id: ObjectId, kind: CounterKind) -> u32 {
+        if !self.pool.has_rule_statics()
+            || !self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
+        {
+            return 1;
+        }
+        self.active_rule_statics()
+            .iter()
+            .filter_map(|(s, c, e)| match e {
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::CountersMultiplied {
+                        counter,
+                        on,
+                        factor,
+                    },
+                ) if counter.is_none_or(|k| k == kind)
+                    && self.matches_filter(id, on, *c, Some(*s)) =>
+                {
+                    Some(*factor)
+                }
+                _ => None,
+            })
+            .product()
+    }
+
+    /// Counters put without the doubling replacements: a cost, not an
+    /// effect (a loyalty ability's +N, CR 606.4).
+    pub(crate) fn add_counters_raw(&mut self, id: ObjectId, kind: CounterKind, n: u32) {
         self.bump_layers();
         if n == 0
             || !self
@@ -129,6 +164,22 @@ impl Game {
         owner: PlayerId,
         n: u32,
     ) -> smallvec::SmallVec<[ObjectId; 2]> {
+        // CR 614.1a: "it creates twice that many of those tokens instead".
+        let n = if self.pool.has_rule_statics() {
+            let factor: u32 = self
+                .active_rule_statics()
+                .iter()
+                .filter_map(|(_, c, e)| match e {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::TokensMultiplied(f),
+                    ) if *c == owner => Some(*f),
+                    _ => None,
+                })
+                .product();
+            n.saturating_mul(factor)
+        } else {
+            n
+        };
         self.bump_layers();
         let mut made = smallvec::SmallVec::new();
         for _ in 0..n {

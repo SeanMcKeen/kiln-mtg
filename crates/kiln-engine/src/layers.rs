@@ -398,6 +398,10 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::MayChooseNotToUntap
+                    | kiln_cards::ir::RuleMod::TokensMultiplied(_)
+                    | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
+                    | kiln_cards::ir::RuleMod::LifeGainMultiplied(_)
+                    | kiln_cards::ir::RuleMod::DamageMultiplied { .. }
                     | kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(_)
                     | kiln_cards::ir::RuleMod::AllPlayersCastAsThoughFlash
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Boon Reflection: if you would gain life, you gain twice that much"
+cr: ["614.1a", "119.3"]
+verifies: ["Boon Reflection"]
+players:
+  - battlefield: [Boon Reflection, Plains, Plains, Plains]
+    hand: [Renewed Faith]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Renewed Faith
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  life: { P1: 32 }

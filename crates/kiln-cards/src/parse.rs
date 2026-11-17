@@ -3312,6 +3312,61 @@ fn inflect_first_verb(text: &str) -> Option<String> {
     Some(format!("{} {verb}s {}", &text[..i], &text[i + v.len()..]))
 }
 
+/// Doubling replacements (CR 614.1a): tokens, counters, life gained, damage.
+fn multiplier_line(l: &str) -> Option<RuleMod> {
+    let you = |types: &[&str]| ObjectFilter {
+        types: types.iter().map(|t| (*t).to_owned()).collect(),
+        controller: PlayerRel::You,
+        ..ObjectFilter::default()
+    };
+    Some(match l {
+        "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead"
+        | "if one or more tokens would be created under your control, twice that many of those tokens are created instead" => {
+            RuleMod::TokensMultiplied(2)
+        }
+        "if an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead" => {
+            RuleMod::CountersMultiplied {
+                counter: None,
+                on: you(&[]),
+                factor: 2,
+            }
+        }
+        "if one or more +1/+1 counters would be put on a creature you control, twice that many +1/+1 counters are put on that creature instead"
+        | "if one or more +1/+1 counters would be put on a creature you control, twice that many +1/+1 counters are put on it instead" => {
+            RuleMod::CountersMultiplied {
+                counter: Some(CounterKind::PlusOne),
+                on: you(&["creature"]),
+                factor: 2,
+            }
+        }
+        "if you would gain life, you gain twice that much life instead" => {
+            RuleMod::LifeGainMultiplied(2)
+        }
+        "if a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead" => {
+            RuleMod::DamageMultiplied {
+                any_source: false,
+                to_opponents: true,
+                factor: 2,
+            }
+        }
+        "if a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead" => {
+            RuleMod::DamageMultiplied {
+                any_source: false,
+                to_opponents: false,
+                factor: 3,
+            }
+        }
+        "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead" => {
+            RuleMod::DamageMultiplied {
+                any_source: true,
+                to_opponents: false,
+                factor: 2,
+            }
+        }
+        _ => return None,
+    })
+}
+
 /// Names what an effect's unnamed exiles exile "exiled" (CR 607.2a).
 fn link_exiles(e: &mut Effect) {
     fn walk(v: &mut serde_json::Value) {
@@ -4218,6 +4273,12 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
         return None;
+    }
+    if let Some(m) = multiplier_line(l) {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(m),
+            condition: None,
+        }));
     }
     if l == "~ enters prepared" {
         return Some(Ability::Keyword(Keyword::EntersPrepared));

@@ -46,6 +46,14 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         (" your opponents control", " an opponent controls"),
         ("those tokens gain", "that token gains"),
+        (
+            "+1/+1 counters are put on it instead",
+            "+1/+1 counters are put on that creature instead",
+        ),
+        (
+            "if one or more tokens would be created under your control, twice that many of those tokens are created instead",
+            "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead",
+        ),
         ("the exiled cards", "the exiled card"),
         ("under their owner's control", "under its owner's control"),
         ("under their owners' control", "under its owner's control"),
@@ -2432,6 +2440,13 @@ fn static_effect(s: &StaticEffect) -> String {
             "~ can't attack unless defending player controls a {}",
             filter_phrase(f, false)
         ),
+        StaticEffect::Rule(RuleMod::TokensMultiplied(2)) => "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead".into(),
+        StaticEffect::Rule(RuleMod::CountersMultiplied { counter: None, factor: 2, .. }) => "if an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead".into(),
+        StaticEffect::Rule(RuleMod::CountersMultiplied { counter: Some(CounterKind::PlusOne), factor: 2, .. }) => "if one or more +1/+1 counters would be put on a creature you control, twice that many +1/+1 counters are put on that creature instead".into(),
+        StaticEffect::Rule(RuleMod::LifeGainMultiplied(2)) => "if you would gain life, you gain twice that much life instead".into(),
+        StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: true, factor: 2 }) => "if a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead".into(),
+        StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: false, factor: 3 }) => "if a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead".into(),
+        StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: true, to_opponents: false, factor: 2 }) => "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }

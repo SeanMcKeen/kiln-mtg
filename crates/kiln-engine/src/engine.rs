@@ -1846,6 +1846,22 @@ impl Game {
     }
 
     pub(crate) fn gain_life(&mut self, p: PlayerId, amount: u32) {
+        // CR 614.1a: "you gain twice that much life instead".
+        let amount = if self.pool.has_rule_statics() {
+            let factor: u32 = self
+                .active_rule_statics()
+                .iter()
+                .filter_map(|(_, c, e)| match e {
+                    ir::StaticEffect::Rule(ir::RuleMod::LifeGainMultiplied(f)) if *c == p => {
+                        Some(*f)
+                    }
+                    _ => None,
+                })
+                .product();
+            amount.saturating_mul(factor)
+        } else {
+            amount
+        };
         if amount == 0
             || !self.in_game(p)
             || self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange)
@@ -4143,6 +4159,37 @@ impl Game {
     /// Deals damage (CR 120.3). Lifelink and deathtouch come from the source's keywords.
     /// Artist's Talent: extra noncombat damage a source's controller adds when
     /// it would deal damage to an opponent or an opponent's permanent.
+    /// Doubling (and tripling) damage replacements that apply to damage from
+    /// `source` to `target` (CR 614.1a).
+    fn damage_multiplier(&self, source: ObjectId, target: Target) -> u32 {
+        if !self.pool.has_rule_statics() {
+            return 1;
+        }
+        let Some(you) = self.obj(source).map(|o| o.controller) else {
+            return 1;
+        };
+        let victim = match target {
+            Target::Player(p) => Some(p),
+            Target::Object(id) => self.obj(id).map(|o| o.controller),
+            Target::StackAbility { .. } => None,
+        };
+        self.active_rule_statics()
+            .iter()
+            .filter_map(|(_, c, e)| match e {
+                ir::StaticEffect::Rule(ir::RuleMod::DamageMultiplied {
+                    any_source,
+                    to_opponents,
+                    factor,
+                }) if (*any_source || *c == you)
+                    && (!*to_opponents || victim.is_some_and(|q| q != *c)) =>
+                {
+                    Some(*factor)
+                }
+                _ => None,
+            })
+            .product()
+    }
+
     fn noncombat_damage_bonus(&self, source: ObjectId, target: Target) -> u32 {
         if !self.pool.has_rule_statics() {
             return 0;
@@ -4253,6 +4300,8 @@ impl Game {
         } else {
             amount + self.noncombat_damage_bonus(source, target)
         };
+        // CR 614.1a: "it deals double that damage instead".
+        let amount = amount.saturating_mul(self.damage_multiplier(source, target));
         // CR 615.7: prevention shields and "prevent all combat damage".
         let amount = if self.prevention.is_empty() {
             amount

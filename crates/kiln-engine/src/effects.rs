@@ -6485,7 +6485,7 @@ impl Game {
             CostPart::Loyalty(n) => {
                 let k = n.unsigned_abs();
                 if n >= 0 {
-                    self.add_counters(t.ctx.source, kiln_cards::ir::CounterKind::Loyalty, k);
+                    self.add_counters_raw(t.ctx.source, kiln_cards::ir::CounterKind::Loyalty, k);
                 } else {
                     self.remove_counters(t.ctx.source, kiln_cards::ir::CounterKind::Loyalty, k);
                 }

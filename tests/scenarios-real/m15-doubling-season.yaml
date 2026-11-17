@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Doubling Season: counters an effect puts on your permanents and tokens your effects create are doubled"
+cr: ["614.1a", "122.6"]
+verifies: ["Doubling Season"]
+players:
+  - battlefield: [Doubling Season, Mountain, Mountain, Forest, Plains, Plains]
+    hand: [Lightning Bolt, Scab-Clan Mauler, Honored Knight-Captain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Cast Scab-Clan Mauler
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+  - choose: Cast Honored Knight-Captain
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Scab-Clan Mauler: { +1/+1: 4 } }
+  zones: { P1.battlefield: [Doubling Season, Mountain, Mountain, Forest, Plains, Plains, Scab-Clan Mauler, Honored Knight-Captain, Human Soldier Token, Human Soldier Token] }

@@ -794,6 +794,30 @@ pub enum RuleMod {
     CantBeBlockedByMoreThanOne,
     /// "You may choose not to untap [this] during your untap step" (CR 502.3).
     MayChooseNotToUntap,
+    /// "If an effect would create one or more tokens under your control, it
+    /// creates twice that many of those tokens instead" (CR 614.1a): token
+    /// counts are multiplied by `0` (Doubling Season, Parallel Lives).
+    TokensMultiplied(u32),
+    /// "If an effect would put one or more [counter] counters on a [filter]
+    /// you control, it puts twice that many … instead" (Doubling Season,
+    /// Branching Evolution). `counter` is any kind when absent.
+    CountersMultiplied {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        counter: Option<CounterKind>,
+        on: ObjectFilter,
+        factor: u32,
+    },
+    /// "If you would gain life, you gain twice that much life instead"
+    /// (Boon Reflection).
+    LifeGainMultiplied(u32),
+    /// "If a source [you control] would deal damage to [an opponent or a
+    /// permanent an opponent controls], it deals double that damage instead"
+    /// (Twinflame Tyrant, Fiery Emancipation, Furnace of Rath).
+    DamageMultiplied {
+        any_source: bool,
+        to_opponents: bool,
+        factor: u32,
+    },
     /// "[This] can't attack unless defending player controls a [filter]"
     /// (CR 508.1c).
     CantAttackUnlessDefenderControls(ObjectFilter),

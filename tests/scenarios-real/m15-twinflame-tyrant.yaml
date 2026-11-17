@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Twinflame Tyrant: a source you control deals double damage to an opponent (not to you)"
+cr: ["614.1a", "120.3"]
+verifies: ["Twinflame Tyrant"]
+players:
+  - battlefield: [Twinflame Tyrant, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 14, P1: 17 }
