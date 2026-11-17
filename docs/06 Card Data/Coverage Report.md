@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 960 | 8923 | 22233 | 3.0% | 30.8% |
+| All legal cards | 32116 | 981 | 9258 | 21877 | 3.1% | 31.9% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 90 | 0 | 5 | 94.7% | 94.7% |
 | EDHREC top 500 | 495 | 293 | 81 | 121 | 59.2% | 75.6% |
-| EDHREC top 1000 | 992 | 428 | 192 | 372 | 43.1% | 62.5% |
-| EDHREC top 5000 | 4989 | 739 | 967 | 3283 | 14.8% | 34.2% |
+| EDHREC top 1000 | 992 | 428 | 193 | 371 | 43.1% | 62.6% |
+| EDHREC top 5000 | 4989 | 741 | 987 | 3261 | 14.9% | 34.6% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 670 | 0 | 275 | 70.9% | 70.9% |
 | Decklist corpus: appearances | 2941 | 2637 | 0 | 304 | 89.7% | 89.7% |
 
@@ -65,46 +65,45 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 49 | 1050 | 2065 | 1.5% | 34.7% |
-| Enchant | 1241 | 14 | 286 | 941 | 1.1% | 24.2% |
-| Trample | 994 | 8 | 249 | 737 | 0.8% | 25.9% |
-| Vigilance | 727 | 8 | 197 | 522 | 1.1% | 28.2% |
-| Haste | 640 | 12 | 206 | 422 | 1.9% | 34.1% |
+| Flying | 3164 | 52 | 1097 | 2015 | 1.6% | 36.3% |
+| Enchant | 1241 | 14 | 289 | 938 | 1.1% | 24.4% |
+| Trample | 994 | 10 | 269 | 715 | 1.0% | 28.1% |
+| Vigilance | 727 | 9 | 204 | 514 | 1.2% | 29.3% |
+| Haste | 640 | 12 | 212 | 416 | 1.9% | 35.0% |
 | Flash | 608 | 34 | 204 | 370 | 5.6% | 39.1% |
-| Equip | 601 | 7 | 121 | 473 | 1.2% | 21.3% |
-| Mill | 581 | 8 | 92 | 481 | 1.4% | 17.2% |
-| Scry | 425 | 9 | 160 | 256 | 2.1% | 39.8% |
-| Reach | 424 | 8 | 155 | 261 | 1.9% | 38.4% |
+| Equip | 601 | 7 | 122 | 472 | 1.2% | 21.5% |
+| Mill | 581 | 9 | 98 | 474 | 1.5% | 18.4% |
+| Scry | 425 | 9 | 163 | 253 | 2.1% | 40.5% |
+| Reach | 424 | 9 | 163 | 252 | 2.1% | 40.6% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 6 | 219 | 169 | 1.5% | 57.1% |
-| Menace | 382 | 7 | 71 | 304 | 1.8% | 20.4% |
-| First strike | 375 | 7 | 124 | 244 | 1.9% | 34.9% |
-| Lifelink | 362 | 5 | 101 | 256 | 1.4% | 29.3% |
-| Treasure | 350 | 26 | 61 | 263 | 7.4% | 24.9% |
-| Deathtouch | 329 | 4 | 103 | 222 | 1.2% | 32.5% |
-| Defender | 308 | 3 | 120 | 185 | 1.0% | 39.9% |
-| Regenerate | 271 | 3 | 157 | 111 | 1.1% | 59.0% |
-| Surveil | 252 | 13 | 80 | 159 | 5.2% | 36.9% |
+| Cycling | 394 | 12 | 249 | 133 | 3.0% | 66.2% |
+| Menace | 382 | 7 | 77 | 298 | 1.8% | 22.0% |
+| First strike | 375 | 7 | 131 | 237 | 1.9% | 36.8% |
+| Lifelink | 362 | 6 | 110 | 246 | 1.7% | 32.0% |
+| Treasure | 350 | 26 | 64 | 260 | 7.4% | 25.7% |
+| Deathtouch | 329 | 4 | 110 | 215 | 1.2% | 34.7% |
+| Defender | 308 | 3 | 124 | 181 | 1.0% | 41.2% |
+| Regenerate | 271 | 3 | 161 | 107 | 1.1% | 60.5% |
+| Surveil | 252 | 13 | 83 | 156 | 5.2% | 38.1% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
 | Flashback | 215 | 7 | 81 | 127 | 3.3% | 40.9% |
-| Protection | 193 | 3 | 97 | 93 | 1.6% | 51.8% |
-| Ward | 192 | 3 | 26 | 163 | 1.6% | 15.1% |
-| Landfall | 185 | 3 | 73 | 109 | 1.6% | 41.1% |
+| Protection | 193 | 3 | 98 | 92 | 1.6% | 52.3% |
+| Ward | 192 | 4 | 26 | 162 | 2.1% | 15.6% |
+| Landfall | 185 | 3 | 77 | 105 | 1.6% | 43.2% |
 | Crew | 181 | 4 | 54 | 123 | 2.2% | 32.0% |
-| Morph | 153 | 0 | 0 | 153 | 0.0% | 0.0% |
-| Food | 150 | 5 | 39 | 106 | 3.3% | 29.3% |
+| Morph | 153 | 1 | 84 | 68 | 0.7% | 55.6% |
+| Food | 150 | 5 | 40 | 105 | 3.3% | 30.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 37 | 95 | 1.5% | 29.1% |
+| Investigate | 134 | 2 | 38 | 94 | 1.5% | 29.9% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 30811 | no parser template |
-| 79 | renderer lint mismatch |
+| 30104 | no parser template |
+| 109 | renderer lint mismatch |
 | 15 | multi-face layouts |
-| 12 | keyword partner with (M4: triggered abilities) |
-| 11 | predefined token the engine doesn't define yet |
+| 12 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
 | 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
@@ -115,6 +114,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 4 | mana cost {1}{S} with snow or non-tournament symbols |
 | 4 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 3 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: ["creature"], not_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: None, controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
+| 3 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("R"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 
 ## Next to verify
 
