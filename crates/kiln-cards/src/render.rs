@@ -1287,6 +1287,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
             parts.join(". ")
         }
+        Effect::May(x)
+            if matches!(&**x, Effect::Cast { what: ObjectSet::ChosenFrom { zone: crate::ir::ZoneName::Hand, .. }, without_paying: true }) =>
+        {
+            match &**x {
+                Effect::Cast {
+                    what: ObjectSet::ChosenFrom { filter, .. },
+                    ..
+                } => format!(
+                    "you may cast a {} from your hand without paying its mana cost",
+                    card_phrase(filter).replacen("card", "spell", 1)
+                ),
+                _ => String::new(),
+            }
+        }
         Effect::May(x) => format!("you may {}", effect(x, t)),
         Effect::WhileSourceTapped { effect: x, control } => {
             let tail = if *control {

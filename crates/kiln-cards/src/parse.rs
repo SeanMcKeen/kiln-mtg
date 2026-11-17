@@ -2062,6 +2062,31 @@ fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 }
 
 fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // "you may cast a spell with mana value 5 or less from your hand without
+    // paying its mana cost" (Rishkar's Expertise; CR 118.9).
+    if let Some(rest) = c.s.strip_prefix("you may cast ")
+        && let Some(body) = rest.strip_suffix(" from your hand without paying its mana cost")
+    {
+        let body = body.replacen(" spell", " card", 1);
+        let mut p = Cur::new(&body);
+        p.number()?;
+        p.lit(" ");
+        if let Some((f, false)) = filter(&mut p)
+            && p.done()
+            && f.zone.is_none()
+        {
+            c.s = "";
+            return Some(Effect::May(Box::new(Effect::Cast {
+                what: ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Hand,
+                    filter: f,
+                    count: Quantity::Fixed(1),
+                },
+                without_paying: true,
+            })));
+        }
+    }
     // A permission, not an optional action (Explore; CR 305.2).
     if c.lit("you may play an additional land this turn") {
         return Some(Effect::PlayerRule {

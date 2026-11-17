@@ -1483,7 +1483,7 @@ impl Game {
             Effect::May(x)
                 if matches!(&**x, Effect::Cast { what, .. }
                     if !self
-                        .set_now(&t.ctx, what)
+                        .cast_candidates(&t.ctx, what)
                         .iter()
                         .any(|id| self.can_cast_free(t.ctx.controller, *id))) => {}
             Effect::May(_) => {
@@ -3474,6 +3474,58 @@ impl Game {
                 t.ctx.remembered.retain(|(k, _)| k != remember);
                 t.ctx.remembered.push((remember.clone(), copies));
             }
+            // "You may cast a spell with mana value 5 or less from your hand
+            // without paying its mana cost" (Rishkar's Expertise): the card is
+            // chosen first (a pick), then this node runs again to cast it.
+            Effect::Cast {
+                what:
+                    ObjectSet::ChosenFrom {
+                        zone: ZoneName::Hand,
+                        filter,
+                        ..
+                    },
+                without_paying: true,
+            } => {
+                let p = t.ctx.controller;
+                if let Some(i) = t
+                    .ctx
+                    .remembered
+                    .iter()
+                    .position(|(k, _)| k == "cast_choice")
+                {
+                    let (_, ids) = t.ctx.remembered.remove(i);
+                    if let Some(&id) = ids.first()
+                        && let Some(task) = self.cast_during_resolution(p, id)
+                    {
+                        return Flow::Yield(Box::new(task));
+                    }
+                    return Flow::Continue;
+                }
+                let candidates: Vec<ObjectId> = self
+                    .player(p)
+                    .hand
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.matches_card(&t.ctx, *id, filter)
+                            && self.can_cast_resolving(
+                                p,
+                                *id,
+                                crate::decision::CastCost::WithoutPaying,
+                            )
+                    })
+                    .collect();
+                if !candidates.is_empty() {
+                    t.frames.push(Frame::Run(path.clone()));
+                    t.frames.push(Frame::Pick(exact_pick(
+                        p,
+                        CardPurpose::Choose,
+                        candidates,
+                        1,
+                        AfterPick::Remember("cast_choice".into()),
+                    )));
+                }
+            }
             Effect::Cast { what, .. } => {
                 let p = t.ctx.controller;
                 if let Some(&id) = self.set_now(&t.ctx, what).first()
@@ -5227,6 +5279,25 @@ impl Game {
                 controller: (*v == 2).then_some(ctx.controller),
             },
             None => default,
+        }
+    }
+
+    /// The cards a "cast" effect could cast: its set, or for a card chosen
+    /// from a hand, the hand's matching cards.
+    fn cast_candidates(&self, ctx: &EffectCtx, what: &ObjectSet) -> Vec<ObjectId> {
+        match what {
+            ObjectSet::ChosenFrom {
+                zone: ZoneName::Hand,
+                filter,
+                ..
+            } => self
+                .player(ctx.controller)
+                .hand
+                .iter()
+                .copied()
+                .filter(|id| self.matches_card(ctx, *id, filter))
+                .collect(),
+            other => self.set_now(ctx, other),
         }
     }
 
