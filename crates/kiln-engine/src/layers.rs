@@ -50,6 +50,9 @@ pub(crate) enum LayerEffect {
     /// Layer 6: it has the abilities of this hidden definition (a granted
     /// ability, CR 613.1f).
     GrantAbilities(DefId),
+    /// Layer 6: it has these abilities of other objects (Quicksilver
+    /// Elemental: another creature's activated abilities, CR 613.1f).
+    GrantRefs(SmallVec<[AbilityRef; 4]>),
     /// Layer 3: the object's text box is this definition's (its abilities and
     /// keywords; CR 612.1, 613.1c).
     TextBox(DefId),
@@ -326,7 +329,8 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             }
             LayerEffect::GrantKeyword(_)
             | LayerEffect::LoseKeyword(_)
-            | LayerEffect::GrantAbilities(_) => Some(6),
+            | LayerEffect::GrantAbilities(_)
+            | LayerEffect::GrantRefs(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
             LayerEffect::ModifyPt { .. } => Some(73),
             LayerEffect::SwitchPt => Some(74),
@@ -398,6 +402,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::MayChooseNotToUntap
+                    | kiln_cards::ir::RuleMod::BlueAsAnyColorForOwnAbilities
                     | kiln_cards::ir::RuleMod::TokensMultiplied(_)
                     | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
                     | kiln_cards::ir::RuleMod::LifeGainMultiplied(_)
@@ -1324,6 +1329,13 @@ impl Game {
                     }
                 }
                 &LayerEffect::GrantAbilities(gid) => self.grant_abilities(c, gid),
+                LayerEffect::GrantRefs(refs) => {
+                    for r in refs {
+                        if !c.abilities.contains(r) {
+                            c.abilities.push(*r);
+                        }
+                    }
+                }
                 &LayerEffect::SetBasePt { power, toughness } => {
                     c.power = Some(power);
                     c.toughness = Some(toughness);

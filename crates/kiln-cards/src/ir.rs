@@ -794,6 +794,9 @@ pub enum RuleMod {
     CantBeBlockedByMoreThanOne,
     /// "You may choose not to untap [this] during your untap step" (CR 502.3).
     MayChooseNotToUntap,
+    /// "You may spend blue mana as though it were mana of any color to pay
+    /// the activation costs of [this]'s abilities" (Quicksilver Elemental).
+    BlueAsAnyColorForOwnAbilities,
     /// "If an effect would create one or more tokens under your control, it
     /// creates twice that many of those tokens instead" (CR 614.1a): token
     /// counts are multiplied by `0` (Doubling Season, Parallel Lives).
@@ -1516,6 +1519,13 @@ pub enum Effect {
     /// "[objects] phase out" (CR 702.26).
     PhaseOut {
         what: ObjectSet,
+    },
+    /// "[objects] gain all activated abilities of [target] until end of turn"
+    /// (Quicksilver Elemental; layer 6, CR 613.1f): the abilities it has as
+    /// the effect begins (CR 611.2c).
+    GainActivatedAbilitiesOf {
+        what: ObjectSet,
+        from: ObjectRef,
     },
     /// "Note the type of mana spent to pay this activation cost" (Jeweled
     /// Amulet): stored on the source under this name.

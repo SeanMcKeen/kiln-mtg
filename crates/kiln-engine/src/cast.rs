@@ -2246,6 +2246,29 @@ impl Game {
                     .iter()
                     .any(|x| x.card == object && x.any_mana)))
             || (ability.is_some() && self.any_color_for_creature_ability(object, caster));
+        // Quicksilver Elemental: blue mana as though it were any color, for
+        // this object's own abilities: each colored symbol may take blue.
+        if ability.is_some()
+            && !any_color
+            && self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(s, _, e)| {
+                *s == object
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::BlueAsAnyColorForOwnAbilities
+                        )
+                    )
+            })
+        {
+            for s in &mut shape.symbols {
+                if let ManaSymbol::Colored(c) = *s
+                    && c != kiln_types::Color::Blue
+                {
+                    *s = ManaSymbol::Hybrid(kiln_types::Color::Blue, c);
+                }
+            }
+        }
         if any_color {
             for s in &mut shape.symbols {
                 if matches!(

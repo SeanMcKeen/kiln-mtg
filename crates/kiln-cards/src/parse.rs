@@ -2178,6 +2178,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             })));
         }
     }
+    // "~ gains all activated abilities of target creature until end of turn".
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("~ gains all activated abilities of ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit(" until end of turn")
+    {
+        *c = probe;
+        return Some(Effect::GainActivatedAbilitiesOf {
+            what: ObjectSet::One(ObjectRef::This),
+            from: ObjectRef::Target(t),
+        });
+    }
+    ctx.targets.truncate(mark);
     if c.lit("note the type of mana spent to pay this activation cost") {
         return Some(Effect::NoteManaSpent("noted".into()));
     }
@@ -4617,6 +4631,13 @@ fn static_line(line: &str) -> Option<Ability> {
         && let Some(a) = quoted_grant(l)
     {
         return Some(a);
+    }
+    if l == "you may spend blue mana as though it were mana of any color to pay the activation costs of ~'s abilities"
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::BlueAsAnyColorForOwnAbilities),
+            condition: None,
+        }));
     }
     if l == "~ enters prepared" {
         return Some(Ability::Keyword(Keyword::EntersPrepared));

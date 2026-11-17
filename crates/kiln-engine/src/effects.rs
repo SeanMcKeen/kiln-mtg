@@ -2783,6 +2783,32 @@ impl Game {
                     self.log(Event::TurnedFaceUp { object: id });
                 }
             }
+            // CR 611.2c: the abilities the creature has now are the ones gained.
+            Effect::GainActivatedAbilitiesOf { what, from } => {
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if let Some(src) = self.object_ref(&t.ctx, from)
+                    && self.on_battlefield_now(src)
+                    && !affected.is_empty()
+                {
+                    let refs: SmallVec<[AbilityRef; 4]> = self
+                        .abilities_of(src)
+                        .into_iter()
+                        .filter(|(_, a)| matches!(a, kiln_cards::ir::Ability::Activated(_)))
+                        .map(|(r, _)| r)
+                        .collect();
+                    if !refs.is_empty() {
+                        self.add_effect(
+                            affected,
+                            crate::layers::LayerEffect::GrantRefs(refs),
+                            self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
+                        );
+                    }
+                }
+            }
             Effect::BecomePrepared(what) => {
                 for id in self.set_now(&t.ctx, what) {
                     self.make_prepared(id);

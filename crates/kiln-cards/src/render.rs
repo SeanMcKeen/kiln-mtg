@@ -1646,6 +1646,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::PhaseOut { what } => format!("{} phase out", subject(what, t)),
         Effect::NoteManaSpent(_) => "note the type of mana spent to pay this activation cost".into(),
+        Effect::GainActivatedAbilitiesOf {
+            what: ObjectSet::One(ObjectRef::This),
+            from: ObjectRef::Target(i),
+        } => format!(
+            "~ gains all activated abilities of {} until end of turn",
+            target_phrase(t, *i)
+        ),
         Effect::BecomePrepared(what) => format!("{} becomes prepared", subject(what, t)),
         Effect::Counter(o) | Effect::CounterAndExile(o) => format!("counter {}", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
@@ -2611,6 +2618,7 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(affected, !affected.attached),
             crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]))
         ),
+        StaticEffect::Rule(RuleMod::BlueAsAnyColorForOwnAbilities) => "you may spend blue mana as though it were mana of any color to pay the activation costs of ~'s abilities".into(),
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }
