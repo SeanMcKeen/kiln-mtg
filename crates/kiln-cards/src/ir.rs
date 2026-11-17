@@ -1532,6 +1532,12 @@ pub enum Effect {
     NoteManaSpent(String),
     /// "[this] becomes prepared" (CR 722.3a, 722.3c).
     BecomePrepared(ObjectSet),
+    /// "[effect], where X is [quantity]": X is that quantity (counted once,
+    /// as this part of the effect begins) wherever `effect` says X.
+    WithX {
+        x: Quantity,
+        effect: Box<Effect>,
+    },
     /// "[effect] for as long as [this] remains tapped" (CR 611.2b): the
     /// continuous effects `effect` creates last while the source stays
     /// tapped on the battlefield (and, with `control`, under its
@@ -1763,6 +1769,10 @@ pub enum Effect {
         /// "Until the end of your next turn" (Hex Magic).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_next_turn: bool,
+        /// "Until your next end step" (Rakdos, the Muscle): it ends as the
+        /// controller's next end step begins (CR 513.1).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_end_step: bool,
         /// "without paying their mana costs" (CR 118.9).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         free: bool,
@@ -2678,6 +2688,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
         | Effect::WhileSourceTapped { effect: x, .. }
+        | Effect::WithX { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => vec![x],
         Effect::FlipCoin { won, lost } => vec![won, lost],
         Effect::IfDoes {

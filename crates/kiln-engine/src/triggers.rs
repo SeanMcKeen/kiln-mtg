@@ -772,10 +772,24 @@ impl Game {
                     .then(|| seen(None, Some(*attacker)))
             }
             (Trigger::Sacrifices { by, what }, Event::Sacrificed { object }) => {
-                let controller = self.obj(*object).map(|o| o.controller)?;
+                let o = *self.obj(*object)?;
+                let controller = o.controller;
+                // Its last known information as it's sacrificed ("its mana
+                // value", Rakdos, the Muscle; CR 608.2h).
                 (self.player_rel(*by, you, controller)
                     && self.matches_filter(*object, what, you, Some(source)))
-                .then(|| seen(Some(*object), Some(controller)))
+                .then(|| TriggerInfo {
+                    lki: Some(Lki {
+                        id: *object,
+                        def: o.def,
+                        owner: o.owner,
+                        controller,
+                        zone: o.zone,
+                        power: self.power(*object),
+                        toughness: self.toughness(*object),
+                    }),
+                    ..seen(Some(*object), Some(controller))
+                })
             }
             (
                 Trigger::CombatDamageToPlayer {

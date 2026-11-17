@@ -1403,6 +1403,7 @@ impl Game {
             this_turn: false,
             group: None,
             next_turn_after: None,
+            until_end_step: false,
             free: false,
             owner_draws: false,
         });
@@ -2208,6 +2209,7 @@ impl Game {
                                 this_turn: false,
                                 group: None,
                                 next_turn_after: None,
+                                until_end_step: false,
                                 free: false,
                                 owner_draws: false,
                             });
@@ -3032,7 +3034,13 @@ impl Game {
                 }
                 self.tasks.push(Task::Priority { checked: false });
             }
-            Step::Upkeep | Step::EndCombat | Step::PostcombatMain | Step::End => {
+            Step::End => {
+                // "until your next end step" ends as it begins (CR 513.1).
+                self.cast_permissions
+                    .retain(|x| !(x.until_end_step && x.player == active));
+                self.tasks.push(Task::Priority { checked: false });
+            }
+            Step::Upkeep | Step::EndCombat | Step::PostcombatMain => {
                 self.tasks.push(Task::Priority { checked: false });
             }
         }

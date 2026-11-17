@@ -601,6 +601,10 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::BecomePrepared(what) => set(what),
         Effect::WhileSourceTapped { effect: x, .. } => effect(x),
+        Effect::WithX { x, effect: e } => {
+            quantity(x)?;
+            effect(e)
+        }
         Effect::LookAtRandomCard(who) => player(who),
         Effect::Explore(what) | Effect::DoesntUntapNext(what) | Effect::SwitchPt(what) => set(what),
         Effect::ProtectionFromChosenColor { what, .. } => set(what),

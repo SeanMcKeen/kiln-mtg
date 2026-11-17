@@ -626,6 +626,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
         | Effect::WhileSourceTapped { effect: x, .. }
+        | Effect::WithX { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => (i == 0).then_some(&**x),
         Effect::IfDoes {
             action,
@@ -1459,6 +1460,11 @@ impl Game {
     #[allow(clippy::too_many_lines)]
     fn exec(&mut self, t: &mut EffectTask, path: &Path, e: &Effect) -> Flow {
         match e {
+            // "where X is …": counted once, as this part begins.
+            Effect::WithX { x, .. } => {
+                t.ctx.x = self.amount(&t.ctx, x);
+                t.frames.push(Frame::Run(with(path, 0)));
+            }
             // CR 611.2b: what the rest creates lasts while the source stays tapped.
             Effect::WhileSourceTapped { control, .. } => {
                 set_var(
@@ -2334,6 +2340,7 @@ impl Game {
                         this_turn: true,
                         group: Some(group),
                         next_turn_after: None,
+                        until_end_step: false,
                         free: false,
                         owner_draws: false,
                     });
@@ -3399,6 +3406,7 @@ impl Game {
                         this_turn: true,
                         group: None,
                         next_turn_after: None,
+                        until_end_step: false,
                         free: false,
                         owner_draws: false,
                     });
@@ -3410,6 +3418,7 @@ impl Game {
                 any_mana,
                 while_exiled,
                 until_next_turn,
+                until_end_step,
                 free,
                 only,
                 owner_draws,
@@ -3427,9 +3436,10 @@ impl Game {
                         player: t.ctx.controller,
                         lands: *lands,
                         any_mana: *any_mana,
-                        this_turn: !*while_exiled && !*until_next_turn,
+                        this_turn: !*while_exiled && !*until_next_turn && !*until_end_step,
                         group: None,
                         next_turn_after: until_next_turn.then_some(turn),
+                        until_end_step: *until_end_step,
                         free: *free,
                         owner_draws: *owner_draws,
                     });

@@ -66,12 +66,28 @@ impl Library {
         set_parser_creature_types(db);
         let by_name: BTreeMap<&str, &CardFile> =
             overrides.iter().map(|f| (f.card.as_str(), f)).collect();
-        let mut cards = BTreeMap::new();
-        for rec in db.cards().iter().filter(|c| c.layout.is_deck_card()) {
-            let card = Self::define(rec, by_name.get(rec.name.as_str()).copied(), verified);
-            cards.insert(rec.oracle_id, card);
-        }
-        Library { cards }
+        let build = || {
+            let mut cards = BTreeMap::new();
+            for rec in db.cards().iter().filter(|c| c.layout.is_deck_card()) {
+                let card = Self::define(rec, by_name.get(rec.name.as_str()).copied(), verified);
+                cards.insert(rec.oracle_id, card);
+            }
+            Library { cards }
+        };
+        // The parser and the renderer lint recurse with the card's text; a
+        // thread with room for the deepest card (debug frames are large, and
+        // test threads get 2 MiB).
+        std::thread::scope(|s| {
+            match std::thread::Builder::new()
+                .name("kiln-library".into())
+                .stack_size(256 << 20)
+                .spawn_scoped(s, build)
+            {
+                Ok(h) => h.join().unwrap_or_else(|e| std::panic::resume_unwind(e)),
+                // No thread to be had: build here.
+                Err(_) => build(),
+            }
+        })
     }
 
     fn define(

@@ -27,8 +27,14 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
         ("and/or", "or"),
+        // A filter's "another" after an article the renderer writes.
+        ("a another ", "another "),
         ("the sacrificed artifact's", "the sacrificed creature's"),
         ("the sacrificed permanent's", "the sacrificed creature's"),
+        // "that creature's power" after "you may sacrifice a creature".
+        ("where x is that creature's ", "where x is its "),
+        ("where x is the sacrificed creature's ", "where x is its "),
+        ("equal to that creature's ", "equal to its "),
         // "its power" names the source, a target or what was sacrificed.
         ("equal to the sacrificed creature's ", "equal to its "),
         ("equal to ~'s ", "equal to its "),
@@ -706,6 +712,59 @@ fn costs(c: &[CostPart]) -> String {
         .join(", ")
 }
 
+/// Impulse draw from any library, a counted number of cards, or "until
+/// your next end step" (its own frame: `effect` recurses).
+#[inline(never)]
+fn impulse_text(v: &[Effect], t: &[TargetSpec]) -> String {
+    let (
+        Effect::Exile {
+            what: ObjectSet::TopOfLibrary { owner, count },
+            ..
+        },
+        Effect::MayPlay {
+            any_mana,
+            until_next_turn,
+            until_end_step,
+            ..
+        },
+    ) = (&v[0], &v[1])
+    else {
+        return String::new();
+    };
+    let lib = match owner {
+        PlayerRef::You => "your library".to_owned(),
+        p => format!("{}'s library", player(p, t)),
+    };
+    let (head, them) = match count {
+        Quantity::Fixed(1) => (format!("exile the top card of {lib}"), "it"),
+        Quantity::Fixed(n) => (format!("exile the top {n} cards of {lib}"), "them"),
+        q => (
+            format!(
+                "exile cards equal to {} from the top of {lib}",
+                equal_qty(q).unwrap_or_default()
+            ),
+            "them",
+        ),
+    };
+    let when = if *until_end_step {
+        "until your next end step, you may play"
+    } else if *until_next_turn {
+        "until the end of your next turn, you may play"
+    } else {
+        "until end of turn, you may play"
+    };
+    let spend = if *any_mana {
+        if them == "it" {
+            ", and mana of any type can be spent to cast that spell"
+        } else {
+            ", and mana of any type can be spent to cast those spells"
+        }
+    } else {
+        ""
+    };
+    format!("{head}. {when} {them}{spend}")
+}
+
 fn qty(q: &Quantity) -> String {
     match q {
         Quantity::Fixed(n) => n.to_string(),
@@ -1224,6 +1283,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 1,
             )
         }
+        // Impulse draw from any library, a counted number of cards, or
+        // "until your next end step" (Rakdos, the Muscle).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner, count }, face_down: false, remember: Some(a) },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), lands: true, while_exiled: false, free: false, only: None, owner_draws: false, any_mana, until_end_step, .. },
+            ] if a == b && (*owner != PlayerRef::You || *any_mana || *until_end_step || matches!(count, Quantity::Expr(e) if !matches!(e, QuantityExpr::TriggeringAmount)))) =>
+        {
+            impulse_text(v, t)
+        }
         // Impulse draw: "exile the top two cards of your library. until the
         // end of your next turn, you may play those cards".
         Effect::Seq(v)
@@ -1302,6 +1371,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         }
         Effect::May(x) => format!("you may {}", effect(x, t)),
+        Effect::WithX { x, effect: e } => {
+            format!("{}, where x is {}", effect(e, t), equal_qty(x).unwrap_or_default())
+        }
         Effect::WhileSourceTapped { effect: x, control } => {
             let tail = if *control {
                 "for as long as you control ~ and ~ remains tapped"
@@ -2093,6 +2165,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),
+            count: count @ Quantity::Expr(e),
+            ..
+        } if !matches!(e, QuantityExpr::X) && equal_qty(count).is_some() => format!(
+            "create a number of {} tokens equal to {}",
+            name.to_lowercase(),
+            equal_qty(count).unwrap_or_default()
+        ),
+        Effect::CreateToken {
+            token: TokenSpec::Predefined(name),
             count,
             ..
         } => {
@@ -2344,6 +2425,14 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::Discards { by } => {
             let s = rel_subject(*by);
             format!("whenever {s} {} a card", verb(s, "discard"))
+        }
+        Trigger::Sacrifices { by, what } => {
+            let s = rel_subject(*by);
+            format!(
+                "whenever {s} {} a {}",
+                verb(s, "sacrifice"),
+                filter_phrase(what, false)
+            )
         }
         Trigger::BeginningOf {
             step: StepName::BeginningOfCombat,

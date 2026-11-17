@@ -237,6 +237,8 @@ pub(crate) struct Permission {
     /// "Until the end of your next turn": made on this turn number, it
     /// ends in the cleanup step of the player's next turn after it.
     pub next_turn_after: Option<u32>,
+    /// "Until your next end step": it ends as the player's end step begins.
+    pub until_end_step: bool,
     /// "without paying their mana costs" (CR 118.9).
     pub free: bool,
     /// Its owner draws a card when it's played or cast this way (Apple of Eden).

@@ -527,6 +527,45 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     out
 }
 
+/// "[effect], where x is that creature's power": its own frame, as the
+/// recursive effect parser's frames stay small (debug stacks).
+#[inline(never)]
+fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
+    let (head, q) = sentence.rsplit_once(", where x is ")?;
+    let mut c = Cur::new(q);
+    let x = equal_qty(&mut c, ctx)?;
+    if !c.done() {
+        return None;
+    }
+    let effect = effect_text(head, ctx)?;
+    Some(Effect::WithX {
+        x,
+        effect: Box::new(effect),
+    })
+}
+
+/// "[create a number of] treasure tokens equal to …".
+#[inline(never)]
+fn tokens_equal_to(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    let name = ["treasure", "clue", "food", "blood", "gold"]
+        .iter()
+        .find(|t| c.word(t))?;
+    if !c.lit(" tokens equal to ") {
+        return None;
+    }
+    let count = equal_qty(c, ctx)?;
+    let mut cap = name.to_string();
+    cap[..1].make_ascii_uppercase();
+    Some(Effect::CreateToken {
+        token: TokenSpec::Predefined(cap),
+        count,
+        controller: PlayerRef::You,
+        attacking: false,
+        tapped: false,
+        remember: None,
+    })
+}
+
 /// A cleave card's text without its cleave line and bracketed words
 /// (CR 702.148a).
 fn remove_bracketed(text: &str) -> String {
@@ -786,6 +825,9 @@ struct Ctx {
     /// The ability's cost sacrifices another permanent: "its power" is the
     /// sacrificed one's (last known information, CR 608.2h).
     sacrificed: bool,
+    /// An earlier part of the effect sacrificed something: "that creature's
+    /// power" is the sacrificed one's (CR 608.2h).
+    sacrificed_fx: bool,
 }
 
 impl Ctx {
@@ -1594,7 +1636,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             controller: None,
         });
     }
-    if let Some(e) = impulse(text) {
+    if let Some(e) = impulse(text, ctx) {
         return Some(e);
     }
     // "Return target nonland permanent to its owner's hand. If you controlled
@@ -1632,6 +1674,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         && let Some((action, then)) = rest.split_once(". if you do, ")
     {
         let action = clause_full(&mut Cur::new(action), ctx)?;
+        ctx.sacrificed_fx |= matches!(action, Effect::Sacrifice { .. });
         let then = effect_text(then, ctx)?;
         return Some(Effect::IfDoes {
             who: PlayerRef::You,
@@ -1704,6 +1747,10 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         // as if "until end of turn", lasting while the source stays tapped.
         if let Some(e) = while_tapped(sentence, ctx) {
             effects.push(e);
+            continue;
+        }
+        if sentence.contains(", where x is ") {
+            effects.push(where_x(sentence, ctx)?);
             continue;
         }
         if let Some(e) = sentence_effect(sentence, ctx) {
@@ -1827,66 +1874,115 @@ fn hand_attack<'a>(text: &'a str, ctx: &mut Ctx) -> Option<(Effect, &'a str)> {
 
 /// "Exile the top two cards of your library. Until the end of your next
 /// turn, you may play those cards" (impulse draw; CR 601.2, 305.1).
-fn impulse(text: &str) -> Option<Effect> {
+#[inline(never)]
+fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     // "you may exile that many cards …" (Virtue of Courage).
     if let Some(rest) = text.strip_prefix("you may ") {
-        return impulse(rest).map(|e| Effect::May(Box::new(e)));
+        return impulse(rest, ctx).map(|e| Effect::May(Box::new(e)));
     }
     let (head, tail) = text.split_once(". ")?;
+    let mark = ctx.targets.len();
+    let mut owner = PlayerRef::You;
+    // "of your library", "of target player's library".
+    let library = |c: &mut Cur, ctx: &mut Ctx, owner: &mut PlayerRef| -> bool {
+        if c.lit("your library") {
+            return true;
+        }
+        let save = *c;
+        if let Some(t) = target(c, ctx)
+            && matches!(
+                ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                Some(TargetKind::Player(_))
+            )
+            && c.lit("'s library")
+        {
+            *owner = PlayerRef::Target(t);
+            return true;
+        }
+        *c = save;
+        false
+    };
     let (n, count) = if head == "exile that many cards from the top of your library" {
         (2, Quantity::Expr(QuantityExpr::TriggeringAmount))
     } else {
         let mut c = Cur::new(head);
-        if !c.lit("exile the top ") {
-            return None;
-        }
-        let n = if c.lit("card of your library") {
-            1
+        let r = if c.lit("exile cards equal to ") {
+            // "exile cards equal to its mana value from the top of target
+            // player's library" (Rakdos, the Muscle).
+            let q = equal_qty(&mut c, ctx);
+            match q {
+                Some(q) if c.lit(" from the top of ") && library(&mut c, ctx, &mut owner) => {
+                    Some((2, q))
+                }
+                _ => None,
+            }
+        } else if c.lit("exile the top ") {
+            if c.lit("card of ") {
+                library(&mut c, ctx, &mut owner).then_some((1, Quantity::Fixed(1)))
+            } else {
+                match c.number() {
+                    Some(n) if n > 1 && c.lit(" cards of ") && library(&mut c, ctx, &mut owner) => {
+                        Some((n, Quantity::Fixed(n)))
+                    }
+                    _ => None,
+                }
+            }
         } else {
-            let n = c.number()?;
-            if !c.lit(" cards of your library") {
+            None
+        };
+        match r {
+            Some(r) if c.done() => r,
+            _ => {
+                ctx.targets.truncate(mark);
                 return None;
             }
-            n
-        };
-        if !c.done() || n < 1 {
-            return None;
         }
-        (n, Quantity::Fixed(n))
     };
     let object = if n == 1 {
         ["that card", "it"]
     } else {
         ["those cards", "them"]
     };
-    let (rest, until_next_turn) =
-        match tail.strip_prefix("until the end of your next turn, you may play ") {
-            Some(rest) => (rest, true),
-            None => (
-                tail.strip_prefix("you may play ")
-                    .and_then(|r| r.strip_suffix(" this turn"))
-                    .or_else(|| tail.strip_prefix("until end of turn, you may play "))?,
-                false,
-            ),
+    // "…, and mana of any type can be spent to cast those spells".
+    let (tail, any_mana) = match tail
+        .strip_suffix(", and mana of any type can be spent to cast those spells")
+        .or_else(|| tail.strip_suffix(", and mana of any type can be spent to cast that spell"))
+    {
+        Some(t) => (t, true),
+        None => (tail, false),
+    };
+    let parsed =
+        if let Some(rest) = tail.strip_prefix("until the end of your next turn, you may play ") {
+            Some((rest, true, false))
+        } else if let Some(rest) = tail.strip_prefix("until your next end step, you may play ") {
+            Some((rest, false, true))
+        } else {
+            tail.strip_prefix("you may play ")
+                .and_then(|r| r.strip_suffix(" this turn"))
+                .or_else(|| tail.strip_prefix("until end of turn, you may play "))
+                .map(|r| (r, false, false))
         };
+    let Some((rest, until_next_turn, until_end_step)) = parsed else {
+        ctx.targets.truncate(mark);
+        return None;
+    };
     if !object.contains(&rest) {
+        ctx.targets.truncate(mark);
         return None;
     }
     Some(Effect::Seq(vec![
         Effect::Exile {
-            what: ObjectSet::TopOfLibrary {
-                owner: PlayerRef::You,
-                count,
-            },
+            what: ObjectSet::TopOfLibrary { owner, count },
             face_down: false,
             remember: Some("impulse".into()),
         },
         Effect::MayPlay {
             what: ObjectSet::One(ObjectRef::Remembered("impulse".into())),
             lands: true,
-            any_mana: false,
+            any_mana,
             while_exiled: false,
             until_next_turn,
+            until_end_step,
             free: false,
             only: None,
             owner_draws: false,
@@ -2519,7 +2615,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "sacrifice two lands" (CR 701.21a).
     let mut probe = *c;
     if probe.lit("sacrifice ")
-        && let Some(n) = probe.number()
+        && let Some(n) = probe
+            .number()
+            .or_else(|| probe.s.starts_with("another ").then_some(1))
     {
         probe.lit(" ");
         if let Some((f, plural)) = filter(&mut probe)
@@ -2997,6 +3095,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("search your library for ") {
         return search(c);
     }
+    if c.lit("create a number of ") || c.lit("you create a number of ") {
+        return tokens_equal_to(c, ctx);
+    }
     if c.lit("create ") || c.lit("you create ") {
         let n = c.number()?;
         if !c.lit(" ") {
@@ -3057,13 +3158,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "mill four cards" (CR 701.17a).
     let mut probe = *c;
     if probe.lit("mill ")
-        && let Some(n) = probe.number()
+        && let Some(count) = x_or_number(&mut probe)
         && (probe.lit(" cards") || probe.lit(" card"))
     {
         *c = probe;
         return Some(Effect::Mill {
             who: PlayerRef::You,
-            count: Quantity::Fixed(n),
+            count,
             remember: None,
         });
     }
@@ -3516,7 +3617,9 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
             None
         }
     };
-    let e = if p.lit("the sacrificed ") {
+    let e = if ctx.sacrificed_fx && p.lit("that creature's ") {
+        stat(&mut p, ObjectRef::Remembered("sacrificed".into()))?
+    } else if p.lit("the sacrificed ") {
         let (noun, _) = p.s.split_once("'s ")?;
         if noun.contains(' ') {
             return None;
@@ -4379,6 +4482,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 except_first_in_draw_step: false,
                 second_each_turn: false,
             }
+        } else if c.lit("sacrifices ") || c.lit("sacrifice ") {
+            if !c.s.starts_with("another ") {
+                c.number()?;
+                c.lit(" ");
+            }
+            let (what, false) = filter(&mut c)? else {
+                return None;
+            };
+            Trigger::Sacrifices { by, what }
         } else if c.lit("discards a card") || c.lit("discard a card") {
             Trigger::Discards { by }
         } else if c.lit("gains life") || c.lit("gain life") {
@@ -4455,7 +4567,8 @@ fn trigger_about_other(t: &Trigger) -> bool {
         | Trigger::LeavesBattlefield(f)
         | Trigger::Attacks(f)
         | Trigger::Blocks(f)
-        | Trigger::BecomesTapped(f) => !f.this,
+        | Trigger::BecomesTapped(f)
+        | Trigger::Sacrifices { what: f, .. } => !f.this,
         _ => false,
     }
 }
