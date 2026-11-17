@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Whispersilk Cloak: equipped creature can't be blocked and has shroud"
+cr: ["702.18a", "702.6a"]
+verifies: [Whispersilk Cloak]
+players:
+  - battlefield: [Whispersilk Cloak, Plains, Plains, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Whispersilk Cloak ability 3
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones: { P1.battlefield: [Whispersilk Cloak, Plains, Plains, Grizzly Bears] }

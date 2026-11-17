@@ -2523,6 +2523,22 @@ fn static_effect(s: &StaticEffect) -> String {
             ] if affected == b => {
                 format!("{} can't attack or block", filter_phrase(affected, true))
             }
+            // "equipped creature can't be blocked and has shroud".
+            [
+                StaticEffect::Grant {
+                    affected,
+                    keyword: Keyword::CantBeBlocked,
+                },
+                rest @ ..,
+            ] if !rest.is_empty()
+                && rest.iter().all(|g| matches!(g, StaticEffect::Grant { affected: b, .. } if b == affected)) =>
+            {
+                format!(
+                    "{} can't be blocked and have {}",
+                    filter_phrase(affected, !affected.attached),
+                    grant_keywords(rest)
+                )
+            }
             [StaticEffect::Grant { affected, .. }, ..]
                 if v.iter().all(|g| matches!(g, StaticEffect::Grant { affected: b, .. } if b == affected)) =>
             {
@@ -2633,6 +2649,21 @@ fn static_effect(s: &StaticEffect) -> String {
                 }
                 _ => format!("{adj}{sep}spells cost {{{amount}}} more to cast"),
             }
+        }
+        StaticEffect::CostReduction { spells, amount } if spells.chosen_subtype.is_some() => {
+            let mut g = spells.clone();
+            g.controller = PlayerRel::Any;
+            g.chosen_subtype = None;
+            format!(
+                "{} spells {}of the chosen type cost {{{amount}}} less to cast",
+                spell_adjectives(&g),
+                if spells.controller == PlayerRel::You { "you cast " } else { "" }
+            )
+        }
+        StaticEffect::SpellsCantBeCountered { spells } => {
+            let mut g = spells.clone();
+            g.controller = PlayerRel::Any;
+            format!("{} spells you control can't be countered", spell_adjectives(&g))
         }
         StaticEffect::CostReduction { spells, amount } => {
             let mut g = spells.clone();

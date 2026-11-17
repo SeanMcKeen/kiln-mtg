@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Urza's Incubator: creature spells of the chosen type cost {2} less (generic mana only)"
+cr: ["601.2f", "614.12"]
+verifies: ["Urza's Incubator"]
+players:
+  - battlefield: [Plains, Plains, Plains, Forest]
+    hand: [Urza's Incubator, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Urza's Incubator
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: Choose Bear
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Forest, Urza's Incubator, Grizzly Bears] }

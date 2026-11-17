@@ -4934,6 +4934,44 @@ fn static_line(line: &str) -> Option<Ability> {
             return fixed(StaticEffect::CostIncrease { spells: f, amount });
         }
     }
+    // "Creature spells you control can't be countered" (Rhythm of the Wild;
+    // CR 101.2).
+    if let Some(spells) = l.strip_suffix(" spells you control can't be countered") {
+        let text = format!("{spells} spell");
+        let mut c = Cur::new(&text);
+        if let Some((mut f, false)) = filter(&mut c)
+            && c.s == " spell"
+            && f.controller == PlayerRel::Any
+        {
+            f.controller = PlayerRel::You;
+            return fixed(StaticEffect::SpellsCantBeCountered { spells: f });
+        }
+    }
+    // "Creature spells [you cast] of the chosen type cost {2} less to cast"
+    // (Urza's Incubator, Herald's Horn; CR 601.2f).
+    for (mid, yours) in [
+        (" spells you cast of the chosen type cost {", true),
+        (" spells of the chosen type cost {", false),
+    ] {
+        if let Some((spells, rest)) = l.split_once(mid)
+            && let Some(n) = rest.strip_suffix("} less to cast")
+            && let Ok(amount) = n.parse::<u32>()
+        {
+            let text = format!("{spells} spell");
+            let mut c = Cur::new(&text);
+            let (mut f, false) = filter(&mut c)? else {
+                return None;
+            };
+            if c.s != " spell" || f.controller != PlayerRel::Any {
+                return None;
+            }
+            f.chosen_subtype = Some("chosen_type".into());
+            if yours {
+                f.controller = PlayerRel::You;
+            }
+            return fixed(StaticEffect::CostReduction { spells: f, amount });
+        }
+    }
     // "[instant and sorcery] spells you cast cost {N} less to cast" (CR 601.2f).
     if let Some((spells, rest)) = l.split_once(" spells you cast cost {")
         && let Some(n) = rest.strip_suffix("} less to cast")
@@ -5023,6 +5061,27 @@ fn static_line(line: &str) -> Option<Ability> {
             vec![Keyword::CantAttack, Keyword::CantBlock],
         ),
     ] {
+        // "... can't be blocked and has shroud" (Whispersilk Cloak).
+        let mut probe = c;
+        if probe.lit(phrase)
+            && (probe.lit(" and has ") || probe.lit(" and have "))
+            && let Some(more) = keyword_list(&mut probe)
+            && probe.done()
+        {
+            let grants: Vec<StaticEffect> = keywords
+                .iter()
+                .cloned()
+                .chain(more)
+                .map(|keyword| StaticEffect::Grant {
+                    affected: affected.clone(),
+                    keyword,
+                })
+                .collect();
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Multi(grants),
+                condition: None,
+            }));
+        }
         let mut probe = c;
         if probe.lit(phrase) && probe.done() {
             let mut grants: Vec<StaticEffect> = keywords
