@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Damnation: destroy all creatures; they can't be regenerated"
+cr: ["701.8a", "701.19c"]
+verifies: ["Damnation"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    hand: [Damnation]
+  - battlefield: [Seedborn Muse, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Damnation
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Damnation], P2.graveyard: [Seedborn Muse], P2.battlefield: [Island] }

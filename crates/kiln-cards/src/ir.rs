@@ -1007,6 +1007,8 @@ pub enum PlayerRuleKind {
     DrawDuringOpponentsDrawSteps,
     /// "You may play lands and cast spells from your graveyard" (Yawgmoth's Will).
     PlayFromGraveyard,
+    /// "You may play lands from your graveyard" (Crucible of Worlds; CR 305.1).
+    PlayLandsFromGraveyard,
     /// "If a card would be put into your graveyard from anywhere, exile that
     /// card instead" (Yawgmoth's Will; CR 614.1a).
     GraveyardExileInstead,
@@ -1098,6 +1100,8 @@ pub enum Effect {
         amount: Quantity,
     },
     Destroy(ObjectSet),
+    /// "Destroy [objects]. They can't be regenerated" (CR 701.19c).
+    DestroyNoRegen(ObjectSet),
     Exile {
         what: ObjectSet,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]

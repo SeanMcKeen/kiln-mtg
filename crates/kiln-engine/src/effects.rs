@@ -1579,13 +1579,14 @@ impl Game {
                     self.deal_damage(source, target, amount, false);
                 }
             }
-            Effect::Destroy(set) => {
+            Effect::Destroy(set) | Effect::DestroyNoRegen(set) => {
                 // The destroyed permanents leave simultaneously (CR 603.10a).
+                let no_regen = matches!(e, Effect::DestroyNoRegen(_));
                 let ids = self.set_now(&t.ctx, set);
                 self.begin_leaving(&ids);
                 let mut n = 0;
                 for id in ids {
-                    n += i64::from(self.destroy(&mut t.ctx, id));
+                    n += i64::from(self.destroy(&mut t.ctx, id, no_regen));
                 }
                 self.end_leaving();
                 // "for each permanent destroyed this way".
@@ -4646,13 +4647,13 @@ impl Game {
 
     /// CR 701.8a; indestructible permanents aren't destroyed (CR 702.12b).
     /// Whether it was destroyed (a replacement may still send it elsewhere).
-    fn destroy(&mut self, ctx: &mut EffectCtx, id: ObjectId) -> bool {
+    fn destroy(&mut self, ctx: &mut EffectCtx, id: ObjectId, no_regen: bool) -> bool {
         let Some(o) = self.obj(id).copied() else {
             return false;
         };
         if o.zone != ZoneId::Battlefield
             || self.keywords(id).has(crate::card::Keywords::INDESTRUCTIBLE)
-            || self.try_regenerate(id)
+            || (!no_regen && self.try_regenerate(id))
         {
             return false;
         }

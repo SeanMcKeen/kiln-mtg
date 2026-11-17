@@ -3380,7 +3380,8 @@ impl Game {
             .iter()
             .any(|x| x.card == id && x.player == p && x.lands)
             || (self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p))
-                && self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard))
+                && (self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard)
+                    || self.player_has_rule(p, ir::PlayerRuleKind::PlayLandsFromGraveyard)))
     }
 
     /// Whether a permission lets mana of any type pay for `id` (Mnemonic Betrayal).

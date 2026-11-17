@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Reconnaissance Mission: whenever a creature you control deals combat damage to a player, you may draw a card"
+cr: ["510.2", "603.2"]
+verifies: ["Reconnaissance Mission"]
+players:
+  - battlefield: [Reconnaissance Mission, Grizzly Bears]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Opt] }

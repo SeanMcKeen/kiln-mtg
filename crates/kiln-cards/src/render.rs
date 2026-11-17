@@ -55,6 +55,7 @@ pub fn canonical(text: &str) -> Vec<String> {
             "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead",
         ),
         ("the exiled cards", "the exiled card"),
+        (". it can't be regenerated", ". they can't be regenerated"),
         ("under their owner's control", "under its owner's control"),
         ("under their owners' control", "under its owner's control"),
         // "draw a card and lose 1 life" (the subject carries over).
@@ -829,6 +830,11 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     for t in &f.not_types {
         words.push(format!("non{t}"));
     }
+    if let Some(c) = &f.not_color
+        && c.len() == 1
+    {
+        words.push(format!("non{}", color_word(c)));
+    }
     if f.token == Some(false) {
         words.push("nontoken".into());
     }
@@ -1300,6 +1306,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         }
         Effect::Destroy(o) => format!("destroy {}", objects(o, t)),
+        Effect::DestroyNoRegen(o) => {
+            format!("destroy {}. they can't be regenerated", objects(o, t))
+        }
         Effect::Exile {
             what:
                 ObjectSet::Zone {
@@ -2171,6 +2180,21 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }
+        Trigger::DealsCombatDamageToPlayer(f) => {
+            format!(
+                "whenever a {} deals combat damage to a player",
+                filter_phrase(f, false)
+            )
+        }
+        Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: false,
+            what,
+            to: PlayerRel::Opponent,
+        } if !what.this => format!(
+            "whenever a {} deals combat damage to an opponent",
+            filter_phrase(what, false)
+        ),
         Trigger::Enters(f) if f.tapped == Some(true) && !f.this => {
             let mut g = f.clone();
             g.tapped = None;
@@ -2497,6 +2521,10 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::You,
             rule: PlayerRuleKind::NoMaximumHandSize,
         } => "you have no maximum hand size".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::PlayLandsFromGraveyard,
+        } => "you may play lands from your graveyard".into(),
         StaticEffect::CostIncrease { spells, amount } => {
             let mut g = spells.clone();
             let rel = g.controller;

@@ -358,7 +358,7 @@ fn effect(e: &Effect) -> Check {
             quantity(amount)
         }
         Effect::Regenerate(s) => set(s),
-        Effect::Destroy(s) => {
+        Effect::Destroy(s) | Effect::DestroyNoRegen(s) => {
             if matches!(s, ObjectSet::ChosenFrom { .. }) {
                 return Err("destroying chosen objects".into());
             }

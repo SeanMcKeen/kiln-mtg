@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Terror: destroy target nonartifact, nonblack creature; it can't be regenerated"
+cr: ["701.8a", "701.19c", "115.1"]
+verifies: ["Terror"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Terror]
+  - battlefield: [Seedborn Muse, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Terror
+  - check: { decision: { player: P1, options_include: ["Target Seedborn Muse (P2)"], options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Seedborn Muse (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Seedborn Muse], P2.battlefield: [Memnite] }

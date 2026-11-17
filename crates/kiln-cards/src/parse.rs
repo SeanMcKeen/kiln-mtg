@@ -899,6 +899,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.supertypes.push("legendary".into());
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(w)) {
             f.color = Some(COLORS[i].1.into());
+        } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(&format!("non{w}"))) {
+            // "nonblack" (Terror; CR 105.2).
+            f.not_color = Some(COLORS[i].1.into());
         } else if let Some(t) = TYPES.iter().find(|t| c.word(&format!("non{t}"))) {
             f.not_types.push((*t).into());
         } else if let Some(subs) = creature_type_adjectives(c) {
@@ -1578,6 +1581,14 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
+        // "Destroy all creatures. They can't be regenerated" (CR 701.19c).
+        if sentence == "they can't be regenerated" || sentence == "it can't be regenerated" {
+            match effects.pop() {
+                Some(Effect::Destroy(w)) => effects.push(Effect::DestroyNoRegen(w)),
+                _ => return None,
+            }
+            continue;
+        }
         // "[effect] for as long as ~ remains tapped" (CR 611.2b): the effect
         // as if "until end of turn", lasting while the source stays tapped.
         if let Some(e) = while_tapped(sentence, ctx) {
@@ -4134,6 +4145,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::BecomesTapped(f)
         } else if c.lit(" explores") {
             Trigger::Explores(f)
+        } else if c.lit(" deals combat damage to a player") {
+            Trigger::DealsCombatDamageToPlayer(f)
+        } else if c.lit(" deals combat damage to an opponent") {
+            Trigger::CombatDamageToPlayer {
+                one_or_more: false,
+                any_damage: false,
+                what: f,
+                to: PlayerRel::Opponent,
+            }
         } else if c.lit(" is turned face up") {
             Trigger::TurnedFaceUp(f)
         } else if c.lit(" leaves the battlefield") {
@@ -4361,6 +4381,12 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "you may look at the top card of your library any time" => {
             return fixed(StaticEffect::Rule(RuleMod::LookAtTop));
+        }
+        "you may play lands from your graveyard" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::PlayLandsFromGraveyard,
+            });
         }
         "you have no maximum hand size" => {
             return fixed(StaticEffect::PlayerRule {
@@ -5075,10 +5101,9 @@ fn activation_condition(text: &str) -> Option<Condition> {
                     .or_else(|| part.strip_prefix("an "))?
             };
             let mut c = Cur::new(part);
-            let (f, false) = filter(&mut c)? else {
-                return None;
-            };
-            if !c.done() || f.controller != PlayerRel::Any {
+            // "Plains" reads the same singular and plural.
+            let (f, plural) = filter(&mut c)?;
+            if (plural && part != "plains") || !c.done() || f.controller != PlayerRel::Any {
                 return None;
             }
             filters.push(f);
