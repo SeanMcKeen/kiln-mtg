@@ -217,6 +217,8 @@ pub(crate) struct ExtraTurn {
     pub at_end: Option<crate::triggers::DelayedTrigger>,
     /// "Skip the untap step of that turn" (CR 614.10b).
     pub skip_untap: bool,
+    /// "During that turn, damage can't be prevented" (CR 615.12).
+    pub unpreventable: bool,
 }
 
 /// A permission to cast (or play) a card (CR 601.3).

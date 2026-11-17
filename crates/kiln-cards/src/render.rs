@@ -1919,19 +1919,26 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             at_end: None,
             skip_untap: false,
-        } => "take an extra turn after this one".into(),
+            unpreventable,
+        } => format!(
+            "take an extra turn after this one{}",
+            if *unpreventable { ". during that turn, damage can't be prevented" } else { "" }
+        ),
         Effect::ExtraTurn {
             who: PlayerRef::You,
             at_end: None,
             skip_untap: true,
+            unpreventable: false,
         } => "take an extra turn after this one. skip the untap step of that turn".into(),
         Effect::ExtraTurn {
             who: PlayerRef::You,
             at_end: Some(e),
             skip_untap: false,
-        } if **e == Effect::LoseGame(PlayerRef::You) => {
-            "take an extra turn after this one. at the beginning of that turn's end step, you lose the game".into()
-        }
+            unpreventable,
+        } if **e == Effect::LoseGame(PlayerRef::You) => format!(
+            "take an extra turn after this one.{} at the beginning of that turn's end step, you lose the game",
+            if *unpreventable { " during that turn, damage can't be prevented." } else { "" }
+        ),
         Effect::GainEnergy {
             who: PlayerRef::You,
             amount: Quantity::Fixed(n),

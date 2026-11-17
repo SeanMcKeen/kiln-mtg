@@ -3568,6 +3568,7 @@ impl Game {
                 who,
                 at_end,
                 skip_untap,
+                unpreventable,
             } => {
                 if let Some(player) = self.player_ref(&t.ctx, who) {
                     // CR 603.7: "that turn's end step", set up as the turn begins.
@@ -3584,6 +3585,7 @@ impl Game {
                         player,
                         at_end,
                         skip_untap: *skip_untap,
+                        unpreventable: *unpreventable,
                     });
                 }
             }

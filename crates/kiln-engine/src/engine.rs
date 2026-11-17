@@ -308,6 +308,8 @@ pub struct Game {
     /// "It doesn't untap … for as long as [source] remains tapped": (the
     /// permanent, the source, the controller the source must keep).
     pub(crate) held_tapped: Vec<(ObjectId, ObjectId, Option<PlayerId>)>,
+    /// Damage can't be prevented this turn (CR 615.12; Alchemist's Gambit).
+    pub(crate) unpreventable: bool,
     /// Prepared permanents and the copies of their prepare spells in exile
     /// (CR 722.3c).
     pub(crate) prepared: Vec<(ObjectId, ObjectId)>,
@@ -543,6 +545,7 @@ impl Game {
             face_down: Vec::new(),
             morphed: Vec::new(),
             held_tapped: Vec::new(),
+            unpreventable: false,
             prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
@@ -957,6 +960,9 @@ impl Game {
         }
         if !self.prepared.is_empty() {
             self.prepared.hash(&mut h);
+        }
+        if self.unpreventable {
+            self.unpreventable.hash(&mut h);
         }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
@@ -2742,6 +2748,8 @@ impl Game {
             self.next_in_game(self.turn.active)
         };
         let skip_untap = extra.as_ref().is_some_and(|x| x.skip_untap);
+        // CR 615.12: "during that turn, damage can't be prevented".
+        self.unpreventable = extra.as_ref().is_some_and(|x| x.unpreventable);
         if let Some(d) = extra.and_then(|x| x.at_end) {
             self.delayed.push(d);
         }
@@ -2812,6 +2820,7 @@ impl Game {
                 player: next,
                 at_end: None,
                 skip_untap: false,
+                unpreventable: false,
             });
         }
         self.log(Event::TurnBegan {
@@ -4327,7 +4336,7 @@ impl Game {
         // CR 614.1a: "it deals double that damage instead".
         let amount = amount.saturating_mul(self.damage_multiplier(source, target));
         // CR 615.7: prevention shields and "prevent all combat damage".
-        let amount = if self.prevention.is_empty() {
+        let amount = if self.prevention.is_empty() || self.unpreventable {
             amount
         } else {
             self.apply_prevention(source, target, amount, combat)
@@ -4343,7 +4352,11 @@ impl Game {
                     return;
                 }
                 // CR 702.16e, 702.16j: protection from everything prevents it.
-                if self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::ProtectionFromEverything)
+                if !self.unpreventable
+                    && self.has_player_rule(
+                        p,
+                        kiln_cards::ir::PlayerRuleKind::ProtectionFromEverything,
+                    )
                 {
                     self.log(Event::DamagePrevented {
                         source,
@@ -4399,7 +4412,8 @@ impl Game {
             }
             Target::Object(id) => {
                 // CR 615.1a: "prevent all damage that would be dealt to it".
-                if self.pool.has_rule_statics()
+                if !self.unpreventable
+                    && self.pool.has_rule_statics()
                     && self.active_rule_statics().iter().any(|(s, _, e)| {
                         *s == id
                             && matches!(
@@ -4444,7 +4458,8 @@ impl Game {
                     return;
                 }
                 // CR 702.16e: damage from a source with the quality is prevented.
-                if let Some(src) = self.obj(source).copied()
+                if !self.unpreventable
+                    && let Some(src) = self.obj(source).copied()
                     && self.protected_from(id, self.def(src.def), src.controller)
                 {
                     self.log(Event::DamagePrevented {

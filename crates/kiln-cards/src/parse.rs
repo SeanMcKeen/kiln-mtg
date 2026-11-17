@@ -210,11 +210,21 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut reduction: Option<Quantity> = None;
     let mut alt_costs: Vec<CostPart> = Vec::new();
     let mut overload: Option<(Vec<CostPart>, usize)> = None;
+    let mut cleave: Option<(Vec<CostPart>, usize)> = None;
+    // CR 702.148a: a cleave card's bracketed words are part of its normal
+    // text; the cleaved text (without them) is parsed for its cleave cost.
+    let has_cleave = text.lines().any(|l| l.trim().starts_with("Cleave {"));
     let mut bestow: Option<Vec<CostPart>> = None;
     let mut free_if: Option<Condition> = None;
     let all: Vec<String> = text
         .lines()
-        .map(|raw| normalize_line(raw, name))
+        .map(|raw| {
+            if has_cleave {
+                normalize_line(&raw.replace(['[', ']'], ""), name)
+            } else {
+                normalize_line(raw, name)
+            }
+        })
         .filter(|l| !l.is_empty())
         .collect();
     let mut i = 0;
@@ -244,6 +254,17 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 ))
         {
             bestow = Some(cost);
+            out.lines.push((line, true));
+            continue;
+        }
+        // "Cleave {4}{U}{U}{R}" (CR 702.148a): an alternative cost whose spell
+        // is the text without its bracketed words.
+        if is_spell
+            && has_cleave
+            && let Some(rest) = line.strip_prefix("cleave ")
+            && let Some(cost) = cost_list(rest.trim_end_matches('.'))
+        {
+            cleave = Some((cost, out.lines.len()));
             out.lines.push((line, true));
             continue;
         }
@@ -451,6 +472,36 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     bestow: true,
                 });
             }
+            if let Some((cost, line)) = cleave {
+                let cleaved = remove_bracketed(text);
+                let alt = parse_face_with(&cleaved, name, is_spell, lint);
+                let alt_spell = alt.abilities.iter().find_map(|a| match a {
+                    Ability::Spell(x) => Some(x.clone()),
+                    _ => None,
+                });
+                // The alternative effect stands in without targets (as
+                // overload's does), so only targetless spells are taken.
+                match alt_spell {
+                    Some(x)
+                        if alt.lines.iter().all(|(_, ok)| *ok)
+                            && x.targets.is_empty()
+                            && s.targets.is_empty() =>
+                    {
+                        s.alternative_costs.push(crate::ir::AltCost {
+                            cost,
+                            condition: None,
+                            effect: Some(x.effect),
+                            evoke: false,
+                            bestow: false,
+                        });
+                    }
+                    _ => {
+                        if let Some(l) = out.lines.get_mut(line) {
+                            l.1 = false;
+                        }
+                    }
+                }
+            }
             if let Some((cost, line)) = overload {
                 match overload_effect(&s.effect, &s.targets) {
                     Some(effect) => s.alternative_costs.push(crate::ir::AltCost {
@@ -474,6 +525,26 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         None => {}
     }
     out
+}
+
+/// A cleave card's text without its cleave line and bracketed words
+/// (CR 702.148a).
+fn remove_bracketed(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut depth = 0u32;
+    for ch in text.chars() {
+        match ch {
+            '[' => depth += 1,
+            ']' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => out.push(ch),
+            _ => {}
+        }
+    }
+    out.lines()
+        .filter(|l| !l.trim().starts_with("Cleave {"))
+        .map(|l| l.trim_end().replace(" .", ".").replace("  ", " "))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Lowercases and replaces self-references with `~`.
@@ -1577,6 +1648,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 who: PlayerRef::You,
                 at_end: None,
                 skip_untap: false,
+                unpreventable: false,
             });
         }
         "take an extra turn after this one. skip the untap step of that turn" => {
@@ -1584,6 +1656,24 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 who: PlayerRef::You,
                 at_end: None,
                 skip_untap: true,
+                unpreventable: false,
+            });
+        }
+        "take an extra turn after this one. during that turn, damage can't be prevented" => {
+            return Some(Effect::ExtraTurn {
+                who: PlayerRef::You,
+                at_end: None,
+                skip_untap: false,
+                unpreventable: true,
+            });
+        }
+        "take an extra turn after this one. during that turn, damage can't be prevented. at the beginning of that turn's end step, you lose the game" =>
+        {
+            return Some(Effect::ExtraTurn {
+                who: PlayerRef::You,
+                at_end: Some(Box::new(Effect::LoseGame(PlayerRef::You))),
+                skip_untap: false,
+                unpreventable: true,
             });
         }
         "take an extra turn after this one. at the beginning of that turn's end step, you lose the game" =>
@@ -1592,6 +1682,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 who: PlayerRef::You,
                 at_end: Some(Box::new(Effect::LoseGame(PlayerRef::You))),
                 skip_untap: false,
+                unpreventable: false,
             });
         }
         _ => {}
