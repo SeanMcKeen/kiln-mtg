@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 999 | 9455 | 21662 | 3.1% | 32.6% |
+| All legal cards | 32116 | 1013 | 9626 | 21477 | 3.2% | 33.1% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
-| EDHREC top 100 | 95 | 90 | 0 | 5 | 94.7% | 94.7% |
-| EDHREC top 500 | 495 | 297 | 95 | 103 | 60.0% | 79.2% |
-| EDHREC top 1000 | 992 | 437 | 215 | 340 | 44.1% | 65.7% |
-| EDHREC top 5000 | 4989 | 751 | 1033 | 3205 | 15.1% | 35.8% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 673 | 0 | 272 | 71.2% | 71.2% |
-| Decklist corpus: appearances | 2941 | 2640 | 0 | 301 | 89.8% | 89.8% |
+| EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
+| EDHREC top 500 | 495 | 310 | 96 | 89 | 62.6% | 82.0% |
+| EDHREC top 1000 | 992 | 450 | 221 | 321 | 45.4% | 67.6% |
+| EDHREC top 5000 | 4989 | 764 | 1068 | 3157 | 15.3% | 36.7% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 673 | 1 | 271 | 71.2% | 71.3% |
+| Decklist corpus: appearances | 2941 | 2640 | 1 | 300 | 89.8% | 89.8% |
 
 ## Decklist corpus: decks
 
@@ -46,7 +46,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 10-vivi.txt | 98 | 95 | 0 | 3 | 96.9% | Alchemist's Gambit, Jeweled Amulet, Quicksilver Elemental |
 | 08-dargo-tymna.txt | 100 | 94 | 0 | 6 | 94.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Rakdos, the Muscle, Ruthless Technomancer |
-| 26-brigid.txt | 98 | 85 | 0 | 13 | 86.7% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Flash Thompson, Spider-Fan, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Molt Tender, Starfield Shepherd, +5 more |
+| 26-brigid.txt | 98 | 85 | 1 | 12 | 86.7% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Flash Thompson, Spider-Fan, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Molt Tender, Starfield Shepherd, +5 more |
 | 29-inalla.txt | 100 | 87 | 0 | 13 | 87.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Jeweled Amulet, Ledger Shredder, Persist, +5 more |
 | 28-zirda.txt | 99 | 82 | 0 | 17 | 82.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jeweled Amulet, Jolted Awake, +9 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
@@ -65,44 +65,44 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 53 | 1111 | 2000 | 1.7% | 36.8% |
-| Enchant | 1241 | 14 | 290 | 937 | 1.1% | 24.5% |
-| Trample | 994 | 10 | 270 | 714 | 1.0% | 28.2% |
-| Vigilance | 727 | 9 | 208 | 510 | 1.2% | 29.8% |
-| Haste | 640 | 12 | 213 | 415 | 1.9% | 35.2% |
-| Flash | 608 | 34 | 205 | 369 | 5.6% | 39.3% |
-| Equip | 601 | 7 | 122 | 472 | 1.2% | 21.5% |
-| Mill | 581 | 10 | 100 | 471 | 1.7% | 18.9% |
-| Scry | 425 | 9 | 164 | 252 | 2.1% | 40.7% |
-| Reach | 424 | 9 | 164 | 251 | 2.1% | 40.8% |
+| Flying | 3164 | 53 | 1124 | 1987 | 1.7% | 37.2% |
+| Enchant | 1241 | 14 | 319 | 908 | 1.1% | 26.8% |
+| Trample | 994 | 10 | 272 | 712 | 1.0% | 28.4% |
+| Vigilance | 727 | 10 | 210 | 507 | 1.4% | 30.3% |
+| Haste | 640 | 12 | 214 | 414 | 1.9% | 35.3% |
+| Flash | 608 | 34 | 208 | 366 | 5.6% | 39.8% |
+| Equip | 601 | 8 | 129 | 464 | 1.3% | 22.8% |
+| Mill | 581 | 10 | 111 | 460 | 1.7% | 20.8% |
+| Scry | 425 | 9 | 166 | 250 | 2.1% | 41.2% |
+| Reach | 424 | 9 | 168 | 247 | 2.1% | 41.7% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 13 | 251 | 130 | 3.3% | 67.0% |
-| Menace | 382 | 7 | 77 | 298 | 1.8% | 22.0% |
-| First strike | 375 | 7 | 133 | 235 | 1.9% | 37.3% |
-| Lifelink | 362 | 6 | 111 | 245 | 1.7% | 32.3% |
-| Treasure | 350 | 26 | 65 | 259 | 7.4% | 26.0% |
-| Deathtouch | 329 | 4 | 115 | 210 | 1.2% | 36.2% |
+| Menace | 382 | 7 | 78 | 297 | 1.8% | 22.3% |
+| First strike | 375 | 7 | 135 | 233 | 1.9% | 37.9% |
+| Lifelink | 362 | 6 | 113 | 243 | 1.7% | 32.9% |
+| Treasure | 350 | 26 | 70 | 254 | 7.4% | 27.4% |
+| Deathtouch | 329 | 4 | 117 | 208 | 1.2% | 36.8% |
 | Defender | 308 | 3 | 124 | 181 | 1.0% | 41.2% |
-| Regenerate | 271 | 3 | 161 | 107 | 1.1% | 60.5% |
+| Regenerate | 271 | 3 | 162 | 106 | 1.1% | 60.9% |
 | Surveil | 252 | 13 | 83 | 156 | 5.2% | 38.1% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
-| Flashback | 215 | 7 | 81 | 127 | 3.3% | 40.9% |
-| Protection | 193 | 3 | 99 | 91 | 1.6% | 52.8% |
+| Flashback | 215 | 7 | 83 | 125 | 3.3% | 41.9% |
+| Protection | 193 | 3 | 100 | 90 | 1.6% | 53.4% |
 | Ward | 192 | 4 | 31 | 157 | 2.1% | 18.2% |
-| Landfall | 185 | 4 | 78 | 103 | 2.2% | 44.3% |
-| Crew | 181 | 4 | 54 | 123 | 2.2% | 32.0% |
+| Landfall | 185 | 4 | 79 | 102 | 2.2% | 44.9% |
+| Crew | 181 | 4 | 55 | 122 | 2.2% | 32.6% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 5 | 40 | 105 | 3.3% | 30.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 38 | 94 | 1.5% | 29.9% |
+| Investigate | 134 | 2 | 40 | 92 | 1.5% | 31.3% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 29741 | no parser template |
-| 116 | renderer lint mismatch |
-| 17 | multi-face layouts |
+| 29476 | no parser template |
+| 119 | renderer lint mismatch |
+| 18 | multi-face layouts |
 | 13 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
 | 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
