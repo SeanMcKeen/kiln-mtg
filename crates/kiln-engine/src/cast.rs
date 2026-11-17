@@ -2016,6 +2016,25 @@ impl Game {
         object: ObjectId,
         caster: PlayerId,
     ) -> Option<CostShape> {
+        // CR 708.4: a face-down spell has only the face-down 2/2's
+        // characteristics, so its cost is judged as that object: the card's
+        // own additional costs and reductions, and other effects keyed to
+        // its types or colors, don't apply to it.
+        if ability.is_none()
+            && cost == CastCost::FaceDown
+            && let Some(fd) = def
+                .face_down_kind()
+                .and_then(|ward| self.pool.face_down_def(ward))
+            && self.obj(object).is_some_and(|o| o.def != fd)
+        {
+            let mut g = self.clone();
+            if let Some(o) = g.objects.get_mut(object) {
+                o.def = fd;
+            }
+            g.bump_layers();
+            let fd_def = g.def(fd).clone();
+            return g.spell_shape(&fd_def, ability, cost, object, caster);
+        }
         let mut shape = cost_shape(def, ability, cost)?;
         if ability.is_none() && cost == CastCost::Escape {
             let extra = self
