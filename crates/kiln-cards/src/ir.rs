@@ -2698,6 +2698,60 @@ impl CardIr {
     }
 }
 
+/// "[permanent] connives" (CR 701.50a): its controller draws a card, then
+/// discards a card; if a nonland card was discarded this way, a +1/+1
+/// counter on the conniving permanent.
+pub fn connive(what: ObjectRef) -> Effect {
+    let who = match what {
+        ObjectRef::This => PlayerRef::You,
+        ref o => PlayerRef::ControllerOf(o.clone()),
+    };
+    Effect::Seq(vec![
+        Effect::Draw {
+            who: who.clone(),
+            amount: Quantity::Fixed(1),
+        },
+        Effect::Discard {
+            who,
+            what: DiscardSpec::Chosen {
+                count: Quantity::Fixed(1),
+                filter: ObjectFilter::default(),
+            },
+        },
+        Effect::If {
+            condition: Condition::RememberedMatches {
+                name: "discarded".into(),
+                filter: ObjectFilter {
+                    not_types: vec!["land".into()],
+                    ..ObjectFilter::default()
+                },
+            },
+            then: Box::new(Effect::PutCounters {
+                what: ObjectSet::One(what),
+                counter: CounterKind::PlusOne,
+                amount: Quantity::Fixed(1),
+            }),
+            otherwise: None,
+        },
+    ])
+}
+
+/// The permanent a [`connive`] sequence is about.
+pub fn connive_subject(e: &Effect) -> Option<&ObjectRef> {
+    let Effect::Seq(v) = e else { return None };
+    let Some(Effect::If { then, .. }) = v.get(2) else {
+        return None;
+    };
+    let Effect::PutCounters {
+        what: ObjectSet::One(o),
+        ..
+    } = &**then
+    else {
+        return None;
+    };
+    (*e == connive(o.clone())).then_some(o)
+}
+
 fn children(e: &Effect) -> Vec<&Effect> {
     match e {
         Effect::Seq(v) => v.iter().collect(),

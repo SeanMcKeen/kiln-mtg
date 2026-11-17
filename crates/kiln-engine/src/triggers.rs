@@ -135,6 +135,12 @@ pub(crate) fn card_matches(
                 .filter_map(Color::from_letter)
                 .any(|c| d.colors.contains(c))
         })
+        && f.not_color.as_ref().is_none_or(|letters| {
+            !letters
+                .chars()
+                .filter_map(Color::from_letter)
+                .any(|c| d.colors.contains(c))
+        })
         && g.player_rel(f.controller, you, controller)
         && f.token.is_none_or(|tok| tok == d.token)
         && (f.mana_cost_in.is_empty()

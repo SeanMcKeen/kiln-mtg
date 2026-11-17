@@ -545,12 +545,12 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
 #[inline(never)]
 fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
     let (head, q) = sentence.rsplit_once(", where x is ")?;
+    let effect = effect_text(head, ctx)?;
     let mut c = Cur::new(q);
     let x = equal_qty(&mut c, ctx)?;
     if !c.done() {
         return None;
     }
-    let effect = effect_text(head, ctx)?;
     Some(Effect::WithX {
         x,
         effect: Box::new(effect),
@@ -1047,10 +1047,27 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         } else if c.word("legendary") {
             f.supertypes.push("legendary".into());
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(w)) {
-            f.color = Some(COLORS[i].1.into());
+            let mut letters = COLORS[i].1.to_owned();
+            // "white or blue creature": either color (CR 105.2).
+            loop {
+                let mut p = *c;
+                if !p.lit(" or ") {
+                    break;
+                }
+                match COLORS.iter().position(|(w, _)| p.word(w)) {
+                    Some(j) => {
+                        letters.push_str(COLORS[j].1);
+                        *c = p;
+                    }
+                    None => break,
+                }
+            }
+            f.color = Some(letters);
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(&format!("non{w}"))) {
-            // "nonblack" (Terror; CR 105.2).
-            f.not_color = Some(COLORS[i].1.into());
+            // "nonblack" (Terror; CR 105.2); "nonwhite, nonblack": neither.
+            let mut letters = f.not_color.take().unwrap_or_default();
+            letters.push_str(COLORS[i].1);
+            f.not_color = Some(letters);
         } else if let Some(t) = TYPES.iter().find(|t| c.word(&format!("non{t}"))) {
             f.not_types.push((*t).into());
         } else if let Some(t) = TYPES.iter().find(|t| {
@@ -1558,6 +1575,13 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 count,
                 other: false,
             }
+        } else if c.s.starts_with("pay {e}") {
+            c.lit("pay ");
+            let mut n = 0;
+            while c.lit("{e}") {
+                n += 1;
+            }
+            CostPart::PayEnergy(Quantity::Fixed(n))
         } else if c.s.starts_with("pay {") {
             // "discard a card or pay {5}" (Lightning Axe).
             c.lit("pay ");
@@ -2438,6 +2462,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "~ connives" (CR 701.50a).
+    if c.lit("~ connives") {
+        return Some(crate::ir::connive(ObjectRef::This));
+    }
     if c.lit("note the type of mana spent to pay this activation cost") {
         return Some(Effect::NoteManaSpent("noted".into()));
     }

@@ -31,6 +31,12 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("a another ", "another "),
         ("the sacrificed artifact's", "the sacrificed creature's"),
         ("the sacrificed permanent's", "the sacrificed creature's"),
+        ("the sacrificed enchantment's", "the sacrificed creature's"),
+        ("the sacrificed land's", "the sacrificed creature's"),
+        ("where x is ~'s ", "where x is its "),
+        ("for each another ", "for each other "),
+        (", then shuffle", ". shuffle"),
+        ("you own to your hand", "you own to its owner's hand"),
         // "that creature's power" after "you may sacrifice a creature".
         ("where x is that creature's ", "where x is its "),
         ("where x is the sacrificed creature's ", "where x is its "),
@@ -118,6 +124,13 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // "whenever ~ attacks, it gets +1/+0": "it" is ~ in a trigger about ~.
+    if (lower.starts_with("whenever ~ ") || lower.starts_with("when ~ "))
+        && let Some(pos) = lower.find(", it ")
+        && !lower[..pos].contains(" or another ")
+    {
+        lower.replace_range(pos..pos + 5, ", ~ ");
+    }
     // "~ has first strike during your turn" reads as "during your turn, ~
     // has first strike" (CR 604.1).
     if let Some(head) = lower
@@ -151,9 +164,16 @@ pub fn canonical(text: &str) -> Vec<String> {
             .iter()
             .chain(["instant", "sorcery"].iter())
         {
-            let from = format!("{a} and {b} spells");
-            if lower.contains(&from) {
-                lower = lower.replace(&from, &format!("{a} or {b} spells"));
+            // "instant and sorcery cards", "artifacts and enchantments": a
+            // list of types reads alike with "and" or "or".
+            for (x, y) in [
+                (a.to_string(), b.to_string()),
+                (format!("{a}s"), format!("{b}s")),
+            ] {
+                let from = format!("{x} and {y}");
+                if lower.contains(&from) {
+                    lower = lower.replace(&from, &format!("{x} or {y}"));
+                }
             }
         }
     }
@@ -377,8 +397,13 @@ fn ability(a: &Ability) -> String {
                 ) =>
         {
             format!(
-                "{}: return ~ from your graveyard to your hand",
-                costs(&x.cost)
+                "{}: return ~ from your graveyard to your hand{}",
+                costs(&x.cost),
+                if x.timing == Timing::Sorcery {
+                    ". activate only as a sorcery"
+                } else {
+                    ""
+                }
             )
         }
         Ability::Activated(x) => {
@@ -683,6 +708,22 @@ fn keyword(k: &Keyword) -> String {
     }
 }
 
+/// "a, b, or c" (CR-style lists), "a or b".
+fn or_list(items: impl IntoIterator<Item = String>) -> String {
+    let items: Vec<String> = items.into_iter().collect();
+    match items.as_slice() {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        [rest @ .., last] => format!("{}, or {last}", rest.join(", ")),
+    }
+}
+
+/// Color letters as words: "white", "white or blue".
+fn colors_word(c: &str) -> String {
+    or_list(c.chars().map(|ch| color_word(&ch.to_string()).to_owned()))
+}
+
 fn color_word(c: &str) -> &'static str {
     match c {
         "W" => "white",
@@ -701,6 +742,9 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Tap => "{t}".into(),
             CostPart::Untap => "{q}".into(),
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
+            CostPart::PayEnergy(Quantity::Fixed(n)) => {
+                format!("pay {}", "{e}".repeat(usize::try_from(*n).unwrap_or(0)))
+            }
             CostPart::Loyalty(n) if *n > 0 => format!("+{n}"),
             CostPart::Loyalty(n) if *n < 0 => format!("−{}", n.unsigned_abs()),
             CostPart::Loyalty(_) => "0".into(),
@@ -923,6 +967,10 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             filter_phrase(f, true)
         )),
         QuantityExpr::LifeOf(PlayerRef::You) => Some("your life total".into()),
+        // "the number of creatures you control"; cards elsewhere.
+        QuantityExpr::Count(f) if f.zone.is_none() => {
+            Some(format!("the number of {}", filter_phrase(f, true)))
+        }
         QuantityExpr::Count(f) => Some(format!("the number of {}", card_phrase_n(f, true))),
         _ => None,
     }
@@ -967,7 +1015,7 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         words.push(format!("non{s}"));
     }
     if let Some(c) = &f.color {
-        words.push(color_word(c).into());
+        words.push(colors_word(c));
     }
     for t in &f.not_types {
         words.push(format!("non{t}"));
@@ -975,10 +1023,12 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     for t in &f.also_types {
         words.push(t.clone());
     }
-    if let Some(c) = &f.not_color
-        && c.len() == 1
-    {
-        words.push(format!("non{}", color_word(c)));
+    if let Some(c) = &f.not_color {
+        let nons: Vec<String> = c
+            .chars()
+            .map(|ch| format!("non{}", color_word(&ch.to_string())))
+            .collect();
+        words.push(nons.join(", "));
     }
     if f.token == Some(false) {
         words.push("nontoken".into());
@@ -1001,22 +1051,32 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     };
     let noun = match f.types.as_slice() {
         // "an artifact or dragon card": a type or a subtype.
-        [] if f.subtypes.is_empty() && !f.any_of.is_empty() => f
-            .any_of
-            .iter()
-            .map(|g| filter_phrase(g, plural))
-            .collect::<Vec<_>>()
-            .join(" or "),
-        // "a Forest you control", "Goblins", "vampire or wizard".
-        [] if !f.subtypes.is_empty() => f
-            .subtypes
-            .iter()
-            .map(|t| sub_word(t))
-            .collect::<Vec<_>>()
-            .join(" or "),
+        // "instant, sorcery, or wizard": each type and subtype one item.
+        [] if f.subtypes.is_empty() && !f.any_of.is_empty() => {
+            or_list(f.any_of.iter().flat_map(|g| {
+                let bare = ObjectFilter {
+                    types: g.types.clone(),
+                    subtypes: g.subtypes.clone(),
+                    ..ObjectFilter::default()
+                };
+                if *g == bare && (g.types.is_empty() || g.subtypes.is_empty()) {
+                    g.types
+                        .iter()
+                        .map(|t| s(t))
+                        .chain(g.subtypes.iter().map(|t| sub_word(t)))
+                        .collect::<Vec<_>>()
+                } else {
+                    vec![filter_phrase(g, plural)]
+                }
+            }))
+        }
+        // "a Forest you control", "Goblins", "skeleton, vampire, or zombie".
+        [] if !f.subtypes.is_empty() => or_list(f.subtypes.iter().map(|t| sub_word(t))),
         [] => s("permanent"),
         t if t == crate::parse::PERMANENT_TYPES => s("permanent"),
         [one] => s(one),
+        // "artifacts and enchantments" (every one of either type).
+        [a, b] if plural => format!("{} and {}", s(a), s(b)),
         [a, b] => format!("{} or {}", s(a), s(b)),
         many => {
             let (last, rest) = many.split_last().unwrap_or((&many[0], &[]));
@@ -1102,7 +1162,28 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     let mut g = f.clone();
     g.min_mana_value = None;
     g.max_mana_value = None;
-    let a = filter_phrase(&g, false);
+    // Qualifiers after the noun: "creature card with power 2 or less".
+    let mut after: Vec<String> = Vec::new();
+    if g.chosen_subtype.take().is_some() {
+        after.push("of the chosen type".into());
+    }
+    match (g.min_power.take(), g.max_power.take()) {
+        (Some(n), None) => after.push(format!("with power {n} or greater")),
+        (None, Some(n)) => after.push(format!("with power {n} or less")),
+        (a, b) => {
+            g.min_power = a;
+            g.max_power = b;
+        }
+    }
+    if g.with_keyword.len() == 1 {
+        after.push(format!("with {}", keyword(&g.with_keyword[0])));
+        g.with_keyword.clear();
+    }
+    let mut a = filter_phrase(&g, false);
+    // "all artifact and enchantment cards".
+    if plural && g.types.len() == 2 {
+        a = a.replacen(" or ", " and ", 1);
+    }
     let card = if plural { "cards" } else { "card" };
     let mut out = if g.types.is_empty() && g.any_of.is_empty() && !g.subtypes.is_empty() {
         // "target elf card from your graveyard".
@@ -1118,6 +1199,10 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     if let Some(m) = mana_value_suffix(f) {
         out.push(' ');
         out.push_str(&m);
+    }
+    for w in after {
+        out.push(' ');
+        out.push_str(&w);
     }
     out
 }
@@ -1335,6 +1420,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 &format!(" with {} until end of turn", kws.join(" and ")),
                 1,
             )
+        }
+        Effect::Seq(_) if crate::ir::connive_subject(e).is_some() => {
+            let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
+            format!("{} connives", subject(&ObjectSet::One(o), t))
         }
         // Impulse draw from any library, a counted number of cards, or
         // "until your next end step" (Rakdos, the Muscle).
@@ -2452,7 +2541,7 @@ fn trigger(tr: &Trigger) -> String {
         }
         Trigger::LeavesBattlefield(f) if !f.this => {
             format!(
-                "whenever {} leaves the battlefield",
+                "whenever a {} leaves the battlefield",
                 filter_phrase(f, false)
             )
         }

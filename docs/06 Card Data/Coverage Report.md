@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1025 | 9829 | 21262 | 3.2% | 33.8% |
+| All legal cards | 32116 | 1026 | 9979 | 21111 | 3.2% | 34.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 310 | 97 | 88 | 62.6% | 82.2% |
-| EDHREC top 1000 | 992 | 450 | 227 | 315 | 45.4% | 68.2% |
-| EDHREC top 5000 | 4989 | 769 | 1107 | 3113 | 15.4% | 37.6% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 685 | 1 | 259 | 72.5% | 72.6% |
-| Decklist corpus: appearances | 2941 | 2655 | 1 | 285 | 90.3% | 90.3% |
+| EDHREC top 500 | 495 | 310 | 98 | 87 | 62.6% | 82.4% |
+| EDHREC top 1000 | 992 | 451 | 229 | 312 | 45.5% | 68.5% |
+| EDHREC top 5000 | 4989 | 770 | 1132 | 3087 | 15.4% | 38.1% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 1 | 258 | 72.6% | 72.7% |
+| Decklist corpus: appearances | 2941 | 2656 | 1 | 284 | 90.3% | 90.3% |
 
 ## Decklist corpus: decks
 
@@ -46,7 +46,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 08-dargo-tymna.txt | 100 | 95 | 0 | 5 | 95.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Ruthless Technomancer |
-| 29-inalla.txt | 100 | 91 | 0 | 9 | 91.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ledger Shredder, Ripples of Undeath, Ruthless Technomancer, Saw in Half, +1 more |
+| 29-inalla.txt | 100 | 92 | 0 | 8 | 92.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Ruthless Technomancer, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 83 | 0 | 16 | 83.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, +8 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
@@ -65,50 +65,50 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 54 | 1151 | 1959 | 1.7% | 38.1% |
-| Enchant | 1241 | 14 | 319 | 908 | 1.1% | 26.8% |
-| Trample | 994 | 11 | 274 | 709 | 1.1% | 28.7% |
-| Vigilance | 727 | 10 | 212 | 505 | 1.4% | 30.5% |
-| Haste | 640 | 12 | 222 | 406 | 1.9% | 36.6% |
-| Flash | 608 | 35 | 209 | 364 | 5.8% | 40.1% |
-| Equip | 601 | 9 | 128 | 464 | 1.5% | 22.8% |
-| Mill | 581 | 11 | 113 | 457 | 1.9% | 21.3% |
-| Scry | 425 | 9 | 170 | 246 | 2.1% | 42.1% |
+| Flying | 3164 | 55 | 1164 | 1945 | 1.7% | 38.5% |
+| Enchant | 1241 | 14 | 322 | 905 | 1.1% | 27.1% |
+| Trample | 994 | 11 | 276 | 707 | 1.1% | 28.9% |
+| Vigilance | 727 | 10 | 215 | 502 | 1.4% | 30.9% |
+| Haste | 640 | 12 | 224 | 404 | 1.9% | 36.9% |
+| Flash | 608 | 35 | 213 | 360 | 5.8% | 40.8% |
+| Equip | 601 | 9 | 130 | 462 | 1.5% | 23.1% |
+| Mill | 581 | 11 | 114 | 456 | 1.9% | 21.5% |
+| Scry | 425 | 9 | 171 | 245 | 2.1% | 42.4% |
 | Reach | 424 | 9 | 170 | 245 | 2.1% | 42.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 13 | 253 | 128 | 3.3% | 67.5% |
-| Menace | 382 | 7 | 82 | 293 | 1.8% | 23.3% |
-| First strike | 375 | 7 | 137 | 231 | 1.9% | 38.4% |
-| Lifelink | 362 | 6 | 115 | 241 | 1.7% | 33.4% |
+| Cycling | 394 | 13 | 257 | 124 | 3.3% | 68.5% |
+| Menace | 382 | 7 | 83 | 292 | 1.8% | 23.6% |
+| First strike | 375 | 7 | 139 | 229 | 1.9% | 38.9% |
+| Lifelink | 362 | 6 | 116 | 240 | 1.7% | 33.7% |
 | Treasure | 350 | 26 | 77 | 247 | 7.4% | 29.4% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
-| Defender | 308 | 3 | 126 | 179 | 1.0% | 41.9% |
-| Regenerate | 271 | 3 | 164 | 104 | 1.1% | 61.6% |
+| Defender | 308 | 3 | 127 | 178 | 1.0% | 42.2% |
+| Regenerate | 271 | 3 | 166 | 102 | 1.1% | 62.4% |
 | Surveil | 252 | 13 | 84 | 155 | 5.2% | 38.5% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
-| Flashback | 215 | 7 | 83 | 125 | 3.3% | 41.9% |
-| Protection | 193 | 3 | 100 | 90 | 1.6% | 53.4% |
-| Ward | 192 | 4 | 33 | 155 | 2.1% | 19.3% |
+| Flashback | 215 | 7 | 84 | 124 | 3.3% | 42.3% |
+| Protection | 193 | 3 | 102 | 88 | 1.6% | 54.4% |
+| Ward | 192 | 4 | 35 | 153 | 2.1% | 20.3% |
 | Landfall | 185 | 4 | 80 | 101 | 2.2% | 45.4% |
-| Crew | 181 | 4 | 57 | 120 | 2.2% | 33.7% |
+| Crew | 181 | 4 | 59 | 118 | 2.2% | 34.8% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
-| Food | 150 | 6 | 41 | 103 | 4.0% | 31.3% |
+| Food | 150 | 6 | 42 | 102 | 4.0% | 32.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 46 | 86 | 1.5% | 35.8% |
+| Investigate | 134 | 2 | 47 | 85 | 1.5% | 36.6% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 28718 | no parser template |
-| 178 | renderer lint mismatch |
+| 28664 | no parser template |
 | 18 | multi-face layouts |
+| 15 | renderer lint mismatch |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
+| 7 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 6 | granting keyword Exalted isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
 | 6 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
-| 6 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 5 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 4 | a reference to a trigger event outside a triggered ability |
 | 4 | granting keyword Flanking isn't implemented yet |
@@ -166,7 +166,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Peregrin Took | unsupported | 1 |  | 794 | no parser template |
 | Etali, Primal Conqueror // Etali, Primal Sickness | unsupported | 1 |  | 813 | no parser template |
 | Ashaya, Soul of the Wild | unsupported | 1 |  | 831 | no parser template |
-| Ledger Shredder | unsupported | 1 |  | 839 | no parser template |
 | Cephalid Coliseum | unsupported | 1 |  | 854 | no parser template |
 | Boromir, Warden of the Tower | unsupported | 1 |  | 874 | no parser template |
 | Xorn | unsupported | 1 |  | 882 | no parser template |
+| Burgeoning | unsupported | 1 |  | 909 | no parser template |
