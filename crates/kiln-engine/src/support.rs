@@ -594,7 +594,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
-        Effect::TurnFaceUp { .. } => Ok(()),
+        Effect::TurnFaceUp { .. } | Effect::NoteManaSpent(_) => Ok(()),
         Effect::BecomePrepared(what) => set(what),
         Effect::WhileSourceTapped { effect: x, .. } => effect(x),
         Effect::LookAtRandomCard(who) => player(who),

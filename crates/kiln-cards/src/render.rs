@@ -1645,6 +1645,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
         }
         Effect::PhaseOut { what } => format!("{} phase out", subject(what, t)),
+        Effect::NoteManaSpent(_) => "note the type of mana spent to pay this activation cost".into(),
         Effect::BecomePrepared(what) => format!("{} becomes prepared", subject(what, t)),
         Effect::Counter(o) | Effect::CounterAndExile(o) => format!("counter {}", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
@@ -2168,6 +2169,7 @@ fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
 fn mana_phrase(m: &ManaSpec) -> String {
     match m {
         ManaSpec::ChosenColor(_) => "one mana of the chosen color".into(),
+        ManaSpec::NotedType(_) => "one mana of ~'s last noted type".into(),
         ManaSpec::OneOfTimes {
             options,
             times: Quantity::Fixed(n),
@@ -2370,6 +2372,25 @@ fn trigger(tr: &Trigger) -> String {
 /// The text of "activate only if [condition]".
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::Not(inner)
+            if matches!(
+                &**inner,
+                Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::CountersOn {
+                        what: ObjectRef::This,
+                        ..
+                    }),
+                    Quantity::Fixed(1)
+                )
+            ) =>
+        {
+            match &**inner {
+                Condition::AtLeast(Quantity::Expr(QuantityExpr::CountersOn { counter, .. }), _) => {
+                    format!("there are no {} counters on ~", counter_word(counter))
+                }
+                _ => String::new(),
+            }
+        }
         Condition::ControlCommander => "you control your commander".into(),
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
             if f.this =>

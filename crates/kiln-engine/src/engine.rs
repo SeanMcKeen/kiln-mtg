@@ -308,6 +308,9 @@ pub struct Game {
     /// "It doesn't untap … for as long as [source] remains tapped": (the
     /// permanent, the source, the controller the source must keep).
     pub(crate) held_tapped: Vec<(ObjectId, ObjectId, Option<PlayerId>)>,
+    /// Mana spent on an activated ability's cost, by source, until the
+    /// ability notes it (Jeweled Amulet; tracked only when a definition asks).
+    pub(crate) ability_mana: Vec<(ObjectId, [u32; 6])>,
     /// Damage can't be prevented this turn (CR 615.12; Alchemist's Gambit).
     pub(crate) unpreventable: bool,
     /// Prepared permanents and the copies of their prepare spells in exile
@@ -546,6 +549,7 @@ impl Game {
             morphed: Vec::new(),
             held_tapped: Vec::new(),
             unpreventable: false,
+            ability_mana: Vec::new(),
             prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
@@ -963,6 +967,9 @@ impl Game {
         }
         if self.unpreventable {
             self.unpreventable.hash(&mut h);
+        }
+        if !self.ability_mana.is_empty() {
+            self.ability_mana.hash(&mut h);
         }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);

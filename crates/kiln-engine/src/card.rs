@@ -1138,6 +1138,7 @@ pub(crate) fn is_dynamic_spec(spec: &ManaSpec) -> bool {
         | ManaSpec::EachColorAmong(_)
         | ManaSpec::OpponentLandColors
         | ManaSpec::ChosenColor(_)
+        | ManaSpec::NotedType(_)
         | ManaSpec::Times { .. }
         | ManaSpec::OneOfTimes { .. } => true,
         ManaSpec::AnyColor(q) | ManaSpec::AnyOneColor(q) | ManaSpec::Colorless(q) => variable(q),
@@ -1218,6 +1219,7 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         | ManaSpec::EachColorAmong(_)
         | ManaSpec::OpponentLandColors
         | ManaSpec::ChosenColor(_)
+        | ManaSpec::NotedType(_)
         | ManaSpec::Times { .. }
         | ManaSpec::OneOfTimes { .. } => unreachable!("dynamic specs return above"),
         ManaSpec::TypeProducedByTrigger => {
@@ -1563,6 +1565,9 @@ pub struct CardPool {
     tracks_damaged: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_keyword_counters: bool,
+    /// Whether some definition notes the mana spent on an activation.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_ability_mana: bool,
     /// Whether some definition asks what counters a permanent had as it
     /// left (undying, persist); only then do games keep them.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -3202,6 +3207,8 @@ impl CardPool {
                 || j.contains("\"counter\":\"trample\"")
                 || j.contains("\"counter\":\"vigilance\"")
         });
+        self.tracks_ability_mana |=
+            serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"note_mana_spent\""));
         self.tracks_damaged |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"opponent_dealt_damage_this_turn\""));
         self.tracks_combat_damage_by |= serde_json::to_string(&def.abilities)
@@ -3311,6 +3318,11 @@ impl CardPool {
     /// Whether any definition has a static ability the layers apply.
     pub fn has_layer_statics(&self) -> bool {
         self.has_layer_statics
+    }
+
+    /// Whether some definition notes the mana spent on an activation.
+    pub fn tracks_ability_mana(&self) -> bool {
+        self.tracks_ability_mana
     }
 
     /// Whether any definition puts keyword counters (CR 122.1b).

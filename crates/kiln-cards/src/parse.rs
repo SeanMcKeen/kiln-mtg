@@ -2178,6 +2178,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             })));
         }
     }
+    if c.lit("note the type of mana spent to pay this activation cost") {
+        return Some(Effect::NoteManaSpent("noted".into()));
+    }
     // A permission, not an optional action (Explore; CR 305.2).
     if c.lit("you may play an additional land this turn") {
         return Some(Effect::PlayerRule {
@@ -2752,6 +2755,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Counter(what));
     }
     if c.lit("add ") {
+        if c.lit("one mana of ~'s last noted type") {
+            return Some(Effect::AddMana {
+                mana: ManaSpec::NotedType("noted".into()),
+                spend_only_on: None,
+                for_abilities: false,
+                uncounterable: false,
+                to: None,
+                keep_until_end_of_turn: false,
+            });
+        }
         return mana_spec(c).map(|mana| Effect::AddMana {
             mana,
             spend_only_on: None,
@@ -5473,6 +5486,20 @@ fn free_cast_condition(text: &str) -> Option<Condition> {
 
 /// The condition of "activate only if [text]".
 fn activation_condition(text: &str) -> Option<Condition> {
+    // "there are no charge counters on ~" (Jeweled Amulet; CR 602.5b).
+    if let Some(rest) = text.strip_prefix("there are no ") {
+        let mut c = Cur::new(rest);
+        let counter = counter_kind(&mut c)?;
+        return (c.s == " counters on ~").then(|| {
+            Condition::Not(Box::new(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::CountersOn {
+                    what: ObjectRef::This,
+                    counter,
+                }),
+                Quantity::Fixed(1),
+            )))
+        });
+    }
     // "~ is a creature" (Flywheel Racer).
     if let Some(t) = text.strip_prefix("~ is a ")
         && TYPES.contains(&t)

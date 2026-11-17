@@ -807,7 +807,35 @@ impl Game {
     /// pool needs it.
     pub(crate) fn note_mana_spent(&mut self, spell: Option<ObjectId>, t: ManaType, n: u32) {
         let Some(s) = spell else { return };
-        if n == 0 || !self.pool.tracks_mana_spent() || !self.spell_being_cast(s) {
+        if n == 0 {
+            return;
+        }
+        // An activation's mana, for an ability that notes it (Jeweled Amulet).
+        if self.pool.tracks_ability_mana()
+            && !self.spell_being_cast(s)
+            && self.obj(s).is_some_and(|o| {
+                self.def(o.def).abilities.iter().any(|a| {
+                    let mut notes = false;
+                    if let kiln_cards::ir::Ability::Activated(x) = a {
+                        x.effect.walk(&mut |e| {
+                            notes |= matches!(e, kiln_cards::ir::Effect::NoteManaSpent(_));
+                        });
+                    }
+                    notes
+                })
+            })
+        {
+            match self.ability_mana.iter_mut().find(|(o, _)| *o == s) {
+                Some((_, v)) => v[t.index()] += n,
+                None => {
+                    let mut v = [0; 6];
+                    v[t.index()] = n;
+                    self.ability_mana.push((s, v));
+                }
+            }
+            return;
+        }
+        if !self.pool.tracks_mana_spent() || !self.spell_being_cast(s) {
             return;
         }
         match self.mana_spent.iter_mut().find(|(o, _)| *o == s) {

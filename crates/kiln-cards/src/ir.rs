@@ -1517,6 +1517,9 @@ pub enum Effect {
     PhaseOut {
         what: ObjectSet,
     },
+    /// "Note the type of mana spent to pay this activation cost" (Jeweled
+    /// Amulet): stored on the source under this name.
+    NoteManaSpent(String),
     /// "[this] becomes prepared" (CR 722.3a, 722.3c).
     BecomePrepared(ObjectSet),
     /// "[effect] for as long as [this] remains tapped" (CR 611.2b): the
@@ -2048,6 +2051,8 @@ pub enum ManaSpec {
     },
     /// One mana of the color chosen as the source entered (Utopia Sprawl).
     ChosenColor(String),
+    /// One mana of the type its source last noted (Jeweled Amulet).
+    NotedType(String),
     /// One mana of each color among [objects] (Bloom Tender's vivid).
     EachColorAmong(ObjectFilter),
 }

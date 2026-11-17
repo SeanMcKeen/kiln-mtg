@@ -332,6 +332,7 @@ impl GameBuilder {
             morphed: Vec::new(),
             held_tapped: Vec::new(),
             unpreventable: false,
+            ability_mana: Vec::new(),
             prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),

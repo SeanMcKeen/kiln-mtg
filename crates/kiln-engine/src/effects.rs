@@ -2788,6 +2788,22 @@ impl Game {
                     self.make_prepared(id);
                 }
             }
+            // Jeweled Amulet: the type of mana spent on this activation.
+            Effect::NoteManaSpent(name) => {
+                let source = t.ctx.source;
+                if let Some(i) = self.ability_mana.iter().position(|(s, _)| *s == source) {
+                    let (_, spent) = self.ability_mana.remove(i);
+                    if let Some(k) = spent.iter().position(|n| *n > 0) {
+                        self.object_vars
+                            .retain(|v| !(v.0 == source && v.1 == *name));
+                        self.object_vars.push((
+                            source,
+                            name.clone(),
+                            i64::try_from(k).unwrap_or(0),
+                        ));
+                    }
+                }
+            }
             Effect::PhaseOut { what } => {
                 for id in self.set_now(&t.ctx, what) {
                     self.phase_out(id);
@@ -4264,6 +4280,15 @@ impl Game {
                     vec![bag]
                 }
             }
+            ManaSpec::NotedType(name) => self
+                .object_var(ctx.source, name)
+                .and_then(|i| ManaType::ALL.get(usize::try_from(i).ok()?).copied())
+                .map(|t| {
+                    let mut bag = [0u8; 6];
+                    bag[t.index()] = 1;
+                    vec![bag]
+                })
+                .unwrap_or_default(),
             ManaSpec::ChosenColor(name) => self
                 .object_var(ctx.source, name)
                 .and_then(|i| Color::ALL.get(usize::try_from(i).ok()?).copied())
