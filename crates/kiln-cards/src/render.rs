@@ -672,6 +672,17 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Tap => "{t}".into(),
             CostPart::Untap => "{q}".into(),
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
+            CostPart::Loyalty(n) if *n > 0 => format!("+{n}"),
+            CostPart::Loyalty(n) if *n < 0 => format!("−{}", n.unsigned_abs()),
+            CostPart::Loyalty(_) => "0".into(),
+            CostPart::ExileFromGraveyard {
+                count,
+                other: false,
+            } => format!(
+                "exile {} {} from your graveyard",
+                qty(&Quantity::Fixed(i64::from(*count))),
+                if *count == 1 { "card" } else { "cards" }
+            ),
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This)) => "sacrifice ~".into(),
             CostPart::RemoveCounters { counter, amount } => format!(
                 "remove {} {} {} from ~",
@@ -2056,6 +2067,25 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what: ObjectRef::Target(i),
             to: ObjectRef::This,
         } => format!("change a target of {} to ~", target_phrase(t, *i)),
+        Effect::Delayed {
+            at:
+                Trigger::BeginningOf {
+                    step: StepName::Upkeep,
+                    whose: PlayerRel::You,
+                },
+            effect: inner,
+            about: None,
+        } if matches!(&**inner, Effect::Unless { payer: PlayerRef::You, cost, effect: e }
+            if cost.len() == 1 && matches!(&**e, Effect::LoseGame(PlayerRef::You))) =>
+        {
+            match &**inner {
+                Effect::Unless { cost, .. } => format!(
+                    "at the beginning of your next upkeep, pay {}. if you don't, you lose the game",
+                    costs(cost)
+                ),
+                _ => String::new(),
+            }
+        }
         Effect::Delayed {
             at:
                 Trigger::BeginningOf {

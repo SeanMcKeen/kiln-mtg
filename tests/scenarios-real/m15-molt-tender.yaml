@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Molt Tender: {T}: mill a card; {T}, exile a card from your graveyard: add one mana of any color"
+cr: ["605.1a", "118.3", "701.17a"]
+verifies: [Molt Tender]
+players:
+  - battlefield: [Molt Tender]
+    graveyard: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Molt Tender for mana
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }
+  zones: { exile: [Island] }

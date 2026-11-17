@@ -1,0 +1,45 @@
+scenario: kiln-scenario/1
+name: "Slaughter Pact: destroy target nonblack creature; at your next upkeep pay {2}{B} or lose (P1 can't pay)"
+cr: ["603.7a", "118.12", "104.3a"]
+verifies: [Slaughter Pact]
+players:
+  - hand: [Slaughter Pact]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Slaughter Pact
+  - choose: Target Grizzly Bears (P2)
+  - pass_all
+  - check: { zones: { P2.graveyard: [Grizzly Bears] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  result: win P2

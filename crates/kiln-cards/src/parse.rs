@@ -146,6 +146,19 @@ fn modal_modes(
     let mut j = i + 1;
     while let Some(body) = lines.get(j).and_then(|l| l.strip_prefix("• ")) {
         let text = body.trim_end_matches('.');
+        // A mode's name ("• heckle — tap target creature") is a flavor word
+        // with no rules meaning (CR 207.2d).
+        let text = match text.split_once(" — ") {
+            Some((name, rest))
+                if name.split(' ').count() <= 4
+                    && name
+                        .chars()
+                        .all(|ch| ch.is_alphabetic() || matches!(ch, ' ' | '\'' | '-')) =>
+            {
+                rest
+            }
+            _ => text,
+        };
         let e = effect_text(text, &mut ctx)?;
         if lint && !crate::render::matches(&crate::render::render_effect(&e, &ctx.targets), text) {
             return None;
@@ -627,6 +640,10 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             l = rest.to_owned();
             break;
         }
+    }
+    // Older Oracle wording: "enters the battlefield" is "enters".
+    if l.contains(" enters the battlefield") {
+        l = l.replace(" enters the battlefield", " enters");
     }
     l
 }
@@ -1483,6 +1500,38 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
 
 // ---- costs and mana -------------------------------------------------------------
 
+/// A loyalty ability's cost (CR 606.4): "+2", "−3" (Oracle's minus sign),
+/// "0".
+fn loyalty_cost(s: &str) -> Option<i32> {
+    let (sign, digits) = if let Some(d) = s.strip_prefix('+') {
+        (1, d)
+    } else if let Some(d) = s.strip_prefix('−').or_else(|| s.strip_prefix('-')) {
+        (-1, d)
+    } else if s == "0" {
+        (0, "0")
+    } else {
+        return None;
+    };
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse::<i32>().ok().map(|n| sign * n)
+}
+
+/// "exile a card from your graveyard", "exile two cards from your graveyard".
+fn graveyard_exile_cost(c: &mut Cur) -> Option<u32> {
+    let mut p = *c;
+    if !p.lit("exile ") {
+        return None;
+    }
+    let n = u32::try_from(p.number()?).ok()?;
+    if !(p.lit(" cards from your graveyard") || p.lit(" card from your graveyard")) {
+        return None;
+    }
+    *c = p;
+    Some(n)
+}
+
 fn cost_list(s: &str) -> Option<Vec<CostPart>> {
     let mut out = Vec::new();
     for part in s.split(", ") {
@@ -1497,6 +1546,11 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
         } else if c.lit("exile ~ from your graveyard") {
             CostPart::ExileSelf
+        } else if let Some(count) = graveyard_exile_cost(&mut c) {
+            CostPart::ExileFromGraveyard {
+                count,
+                other: false,
+            }
         } else if c.s.starts_with("pay {") {
             // "discard a card or pay {5}" (Lightning Axe).
             c.lit("pay ");
@@ -1703,6 +1757,28 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     // A manland's "… until end of turn. It's still a land" is one clause.
     if text.ends_with(". it's still a land") {
         return clause_full(&mut Cur::new(text), ctx);
+    }
+    // Pacts (CR 603.7a): a delayed trigger made as the spell resolves.
+    if let Some(rest) = text.strip_prefix("at the beginning of your next upkeep, pay ")
+        && let Some(cost) = rest.strip_suffix(". if you don't, you lose the game")
+    {
+        let mut c = Cur::new(cost);
+        let m = c.mana()?;
+        if !c.done() {
+            return None;
+        }
+        return Some(Effect::Delayed {
+            at: Trigger::BeginningOf {
+                step: StepName::Upkeep,
+                whose: PlayerRel::You,
+            },
+            effect: Box::new(Effect::Unless {
+                payer: PlayerRef::You,
+                cost: vec![CostPart::Mana(m)],
+                effect: Box::new(Effect::LoseGame(PlayerRef::You)),
+            }),
+            about: None,
+        });
     }
     // "you may discard a card. if you do, draw a card" (CR 608.2c).
     if let Some(rest) = text.strip_prefix("you may ")
@@ -4314,7 +4390,10 @@ fn keyword_line(line: &str) -> Option<Vec<Ability>> {
 
 fn activated(line: &str) -> Option<Ability> {
     let (cost, rest) = line.split_once(": ")?;
-    let cost = cost_list(cost)?;
+    let cost = match loyalty_cost(cost) {
+        Some(n) => vec![CostPart::Loyalty(n)],
+        None => cost_list(cost)?,
+    };
     let mut text = rest.trim_end_matches('.').to_owned();
     let mut timing = Timing::Any;
     let mut once = false;
@@ -6287,6 +6366,32 @@ Cycling {2}",
             p.abilities
                 .first()
                 .map(|a| crate::render::render_abilities(std::slice::from_ref(a)))
+        );
+    }
+
+    #[test]
+    fn loyalty_abilities_cost_loyalty() {
+        // CR 606.4: "+1", "−2" (Oracle's minus sign) and "0" are loyalty costs.
+        let p = checked(
+            "+1: Draw a card.\n−2: Each opponent loses 2 life.\n0: Mill two cards.",
+            "Test Walker",
+            false,
+        );
+        let costs: Vec<_> = p
+            .abilities
+            .iter()
+            .map(|a| match a {
+                Ability::Activated(x) => x.cost.clone(),
+                _ => Vec::new(),
+            })
+            .collect();
+        assert_eq!(
+            costs,
+            vec![
+                vec![CostPart::Loyalty(1)],
+                vec![CostPart::Loyalty(-2)],
+                vec![CostPart::Loyalty(0)]
+            ]
         );
     }
 

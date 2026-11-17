@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1020 | 9750 | 21346 | 3.2% | 33.5% |
+| All legal cards | 32116 | 1023 | 9792 | 21301 | 3.2% | 33.7% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 97 | 88 | 62.6% | 82.2% |
-| EDHREC top 1000 | 992 | 450 | 226 | 316 | 45.4% | 68.1% |
-| EDHREC top 5000 | 4989 | 767 | 1094 | 3128 | 15.4% | 37.3% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 680 | 0 | 265 | 72.0% | 72.0% |
-| Decklist corpus: appearances | 2941 | 2650 | 0 | 291 | 90.1% | 90.1% |
+| EDHREC top 1000 | 992 | 450 | 227 | 315 | 45.4% | 68.2% |
+| EDHREC top 5000 | 4989 | 767 | 1100 | 3122 | 15.4% | 37.4% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 683 | 1 | 261 | 72.3% | 72.4% |
+| Decklist corpus: appearances | 2941 | 2653 | 1 | 287 | 90.2% | 90.2% |
 
 ## Decklist corpus: decks
 
@@ -46,8 +46,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 08-dargo-tymna.txt | 100 | 95 | 0 | 5 | 95.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Ruthless Technomancer |
-| 26-brigid.txt | 98 | 86 | 0 | 12 | 87.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Flash Thompson, Spider-Fan, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Molt Tender, Starfield Shepherd, +4 more |
-| 29-inalla.txt | 100 | 88 | 0 | 12 | 88.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ledger Shredder, Persist, Ripples of Undeath, +4 more |
+| 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
+| 29-inalla.txt | 100 | 89 | 0 | 11 | 89.0% | Apprentice Necromancer, Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ledger Shredder, Persist, Ripples of Undeath, +3 more |
 | 28-zirda.txt | 99 | 83 | 0 | 16 | 83.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, +8 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
 | 23-arcum-dagsson.txt | 95 | 77 | 0 | 18 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
@@ -58,29 +58,29 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 25-rowan-scion-of-war.txt | 100 | 80 | 0 | 20 | 80.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +12 more |
 | 27-cabbage-merchant.txt | 96 | 69 | 0 | 27 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
 | 22-lumra.txt | 94 | 66 | 0 | 28 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
-| 12-magda.txt | 92 | 63 | 0 | 29 | 68.5% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +21 more |
+| 12-magda.txt | 92 | 63 | 1 | 28 | 68.5% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +21 more |
 | 21-winota.txt | 95 | 65 | 0 | 30 | 68.4% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +22 more |
 
 ## By keyword
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 54 | 1141 | 1969 | 1.7% | 37.8% |
+| Flying | 3164 | 54 | 1143 | 1967 | 1.7% | 37.8% |
 | Enchant | 1241 | 14 | 319 | 908 | 1.1% | 26.8% |
 | Trample | 994 | 11 | 274 | 709 | 1.1% | 28.7% |
-| Vigilance | 727 | 10 | 211 | 506 | 1.4% | 30.4% |
+| Vigilance | 727 | 10 | 212 | 505 | 1.4% | 30.5% |
 | Haste | 640 | 12 | 218 | 410 | 1.9% | 35.9% |
-| Flash | 608 | 34 | 209 | 365 | 5.6% | 40.0% |
+| Flash | 608 | 35 | 209 | 364 | 5.8% | 40.1% |
 | Equip | 601 | 9 | 128 | 464 | 1.5% | 22.8% |
-| Mill | 581 | 10 | 112 | 459 | 1.7% | 21.0% |
-| Scry | 425 | 9 | 167 | 249 | 2.1% | 41.4% |
+| Mill | 581 | 11 | 113 | 457 | 1.9% | 21.3% |
+| Scry | 425 | 9 | 168 | 248 | 2.1% | 41.6% |
 | Reach | 424 | 9 | 169 | 246 | 2.1% | 42.0% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 13 | 252 | 129 | 3.3% | 67.3% |
-| Menace | 382 | 7 | 81 | 294 | 1.8% | 23.0% |
+| Menace | 382 | 7 | 82 | 293 | 1.8% | 23.3% |
 | First strike | 375 | 7 | 137 | 231 | 1.9% | 38.4% |
 | Lifelink | 362 | 6 | 114 | 242 | 1.7% | 33.1% |
-| Treasure | 350 | 26 | 74 | 250 | 7.4% | 28.6% |
+| Treasure | 350 | 26 | 76 | 248 | 7.4% | 29.1% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
 | Defender | 308 | 3 | 126 | 179 | 1.0% | 41.9% |
 | Regenerate | 271 | 3 | 164 | 104 | 1.1% | 61.6% |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 29175 | no parser template |
-| 158 | renderer lint mismatch |
+| 28787 | no parser template |
+| 163 | renderer lint mismatch |
 | 18 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
