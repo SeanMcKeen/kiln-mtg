@@ -35,6 +35,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" of their choice", ""),
         ("you may have ", "you may "),
         (". that creature doesn't untap", ". it doesn't untap"),
+        (
+            "those creatures don't untap during their controller's next untap step",
+            "it doesn't untap during its controller's next untap step",
+        ),
         (" or pay {", " or {"),
         (
             "reveal that card, put it into your hand",
@@ -42,6 +46,9 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         (" your opponents control", " an opponent controls"),
         ("those tokens gain", "that token gains"),
+        ("the exiled cards", "the exiled card"),
+        ("under their owner's control", "under its owner's control"),
+        ("under their owners' control", "under its owner's control"),
         // "draw a card and lose 1 life" (the subject carries over).
         (" and lose ", " and you lose "),
         (
@@ -1025,6 +1032,7 @@ fn objects(o: &ObjectSet, targets: &[TargetSpec]) -> String {
         ObjectSet::One(ObjectRef::Triggering) => "that card".into(),
         ObjectSet::One(ObjectRef::AttachedTo) => "enchanted creature".into(),
         ObjectSet::One(ObjectRef::Remembered(name)) if name == "token" => "that token".into(),
+        ObjectSet::One(ObjectRef::Remembered(name)) if name == "exiled" => "the exiled card".into(),
         ObjectSet::All(f) => format!("all {}", filter_phrase(f, true)),
         other => format!("<{other:?}>"),
     }
@@ -1473,6 +1481,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::Hand,
             ..
         } => format!("return {} to their owners' hands", objects(what, t)),
+        Effect::Move {
+            what,
+            to: Destination::Battlefield,
+            under_owners: true,
+        } => format!(
+            "return {} to the battlefield under its owner's control",
+            objects(what, t)
+        ),
         Effect::Move {
             what: what @ ObjectSet::One(ObjectRef::Target(i)),
             to: Destination::Battlefield,

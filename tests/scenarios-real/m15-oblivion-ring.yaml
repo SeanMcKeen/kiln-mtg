@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Oblivion Ring: linked abilities: it exiles another nonland permanent; when it leaves, the exiled card returns under its owner's control"
+cr: ["607.2a", "603.6c", "603.10a"]
+verifies: [Oblivion Ring]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Oblivion Ring]
+  - battlefield: [Seedborn Muse, Island, Island]
+    hand: [Boomerang]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Oblivion Ring
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Seedborn Muse (P2)"
+  - pass_all
+  - check: { zones: { exile: [Seedborn Muse] } }
+  - choose: Pass
+  - { player: P2, choose: Cast Boomerang }
+  - { player: P2, choose: "Target Oblivion Ring (P1)" }
+  - { player: P2, choose: "Pay with Island, Island" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [], P1.hand: [Oblivion Ring], P2.battlefield: [Seedborn Muse, Island, Island] }

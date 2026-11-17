@@ -398,6 +398,19 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             cast_condition: None,
         });
     }
+    // CR 607.2a: "the exiled card" in one ability names what another of this
+    // card's abilities exiles (Oblivion Ring, Journey to Nowhere).
+    let refers = out
+        .abilities
+        .iter()
+        .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains(r#"{"remembered":"exiled"}"#)));
+    if refers {
+        for a in &mut out.abilities {
+            if let Ability::Triggered(t) = a {
+                link_exiles(&mut t.effect);
+            }
+        }
+    }
     match spell {
         Some(mut s) => {
             s.additional_costs = extra_costs;
@@ -1262,6 +1275,11 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     {
         return ctx.last().map(|t| ObjectSet::One(ObjectRef::Target(t)));
     }
+    // "the exiled card": what a linked ability of this permanent exiled
+    // (CR 607.2a; Oblivion Ring).
+    if c.lit("the exiled cards") || c.lit("the exiled card") {
+        return Some(ObjectSet::One(ObjectRef::Remembered("exiled".into())));
+    }
     // "that token gains haste until end of turn": what the effect created.
     if c.lit("that token") || c.lit("those tokens") {
         return Some(ObjectSet::One(ObjectRef::Remembered("token".into())));
@@ -2109,6 +2127,24 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
+    // "return the exiled card to the battlefield under its owner's control".
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("return ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" to the battlefield under ")
+        && (probe.lit("its owner's control")
+            || probe.lit("their owner's control")
+            || probe.lit("their owners' control"))
+    {
+        *c = probe;
+        return Some(Effect::Move {
+            what,
+            to: Destination::Battlefield,
+            under_owners: true,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "return all land cards from your graveyard to the battlefield [tapped]".
     let mut probe = *c;
     if probe.lit("return all ")
@@ -2892,6 +2928,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             " don't untap during their controllers' next untap steps",
         ),
         (
+            "those creatures",
+            " don't untap during their controller's next untap step",
+        ),
+        (
             "those permanents",
             " don't untap during their controllers' next untap steps",
         ),
@@ -3270,6 +3310,33 @@ fn inflect_first_verb(text: &str) -> Option<String> {
     let (i, v) = first;
     let verb = &v[1..v.len() - 1];
     Some(format!("{} {verb}s {}", &text[..i], &text[i + v.len()..]))
+}
+
+/// Names what an effect's unnamed exiles exile "exiled" (CR 607.2a).
+fn link_exiles(e: &mut Effect) {
+    fn walk(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(m) => {
+                if let Some(serde_json::Value::Object(x)) = m.get_mut("exile")
+                    && x.contains_key("what")
+                    && !x.contains_key("remember")
+                {
+                    x.insert("remember".into(), "exiled".into());
+                }
+                for (_, c) in m.iter_mut() {
+                    walk(c);
+                }
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(walk),
+            _ => {}
+        }
+    }
+    if let Ok(mut v) = serde_json::to_value(&*e) {
+        walk(&mut v);
+        if let Ok(linked) = serde_json::from_value(v) {
+            *e = linked;
+        }
+    }
 }
 
 /// "x" (the announced X, CR 107.3) or a number.
