@@ -714,6 +714,16 @@ fn qty(q: &Quantity) -> String {
     }
 }
 
+/// "+2/+2", "+x/+0", "+x/+x": a pump's change.
+fn pt_text(power: &Quantity, toughness: &Quantity) -> Option<String> {
+    Some(match (power, toughness) {
+        (Quantity::Fixed(p), Quantity::Fixed(t)) => format!("{p:+}/{t:+}"),
+        (Quantity::Expr(QuantityExpr::X), Quantity::Fixed(0)) => "+x/+0".into(),
+        (Quantity::Expr(QuantityExpr::X), Quantity::Expr(QuantityExpr::X)) => "+x/+x".into(),
+        _ => return None,
+    })
+}
+
 /// The objects a pump or keyword grant affects.
 fn pump_target(e: &Effect) -> Option<&ObjectSet> {
     match e {
@@ -1102,17 +1112,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         // "target creature gets +2/+2 and gains trample until end of turn".
         Effect::Seq(v)
             if v.len() >= 2
-                && matches!(&v[0], Effect::Pump { power: Quantity::Fixed(_), toughness: Quantity::Fixed(_), .. })
+                && matches!(&v[0], Effect::Pump { power, toughness, .. } if pt_text(power, toughness).is_some())
                 && gained_keywords(&v[1..], pump_target(&v[0])).is_some() =>
         {
             match &v[0] {
                 Effect::Pump {
                     what,
-                    power: Quantity::Fixed(p),
-                    toughness: Quantity::Fixed(tough),
+                    power,
+                    toughness,
                 } => format!(
-                    "{} get {p:+}/{tough:+} and gain {} until end of turn",
+                    "{} get {} and gain {} until end of turn",
                     subject(what, t),
+                    pt_text(power, toughness).unwrap_or_default(),
                     gained_keywords(&v[1..], Some(what)).unwrap_or_default()
                 ),
                 _ => String::new(),

@@ -3140,12 +3140,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
         && (probe.lit(" gets ") || probe.lit(" get "))
-        && let Some((p, t)) = pt_mod(&mut probe)
+        && let Some((power, toughness)) = if probe.lit("+x/+0") {
+            Some((Quantity::Expr(QuantityExpr::X), Quantity::Fixed(0)))
+        } else if probe.lit("+x/+x") {
+            Some((
+                Quantity::Expr(QuantityExpr::X),
+                Quantity::Expr(QuantityExpr::X),
+            ))
+        } else {
+            pt_mod(&mut probe)
+                .map(|(p, t)| (Quantity::Fixed(i64::from(p)), Quantity::Fixed(i64::from(t))))
+        }
     {
         let pump = Effect::Pump {
             what: what.clone(),
-            power: Quantity::Fixed(i64::from(p)),
-            toughness: Quantity::Fixed(i64::from(t)),
+            power,
+            toughness,
         };
         if probe.lit(" until end of turn") {
             *c = probe;
