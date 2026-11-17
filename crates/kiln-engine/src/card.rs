@@ -446,6 +446,10 @@ pub struct CardDef {
     /// the Adventure, cast from the hand and exiled as it resolves.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub adventure: bool,
+    /// A preparation card (CR 722): the back face is its prepare spell,
+    /// never cast from the card itself (CR 722.3).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub prepare: bool,
     /// An emblem's definition (CR 114): no characteristics but its ability,
     /// neither a card nor a permanent (CR 114.3, 114.5).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -846,6 +850,7 @@ impl CardDef {
             token: false,
             nonmodal: false,
             adventure: false,
+            prepare: false,
             emblem: false,
             hidden_from,
             enchant,
@@ -914,6 +919,12 @@ impl CardDef {
             Ability::Keyword(ir::Keyword::Surge(c)) => Some(c.as_slice()),
             _ => None,
         })
+    }
+
+    /// "This creature enters prepared" (CR 722.3a).
+    pub fn enters_prepared(&self) -> bool {
+        self.abilities
+            .contains(&Ability::Keyword(ir::Keyword::EntersPrepared))
     }
 
     /// Whether it has phasing (CR 702.26a).
@@ -1455,8 +1466,9 @@ impl CardDef {
         // CR 715.3: an adventurer card is cast normally or as its Adventure,
         // the way a modal double-faced card is cast by either face.
         let adventure = rec.layout == kiln_data::Layout::Adventure;
+        let prepare = rec.layout == kiln_data::Layout::Prepare;
         let modal = rec.layout == kiln_data::Layout::ModalDfc || adventure;
-        if !(modal || rec.layout == kiln_data::Layout::Transform)
+        if !(modal || prepare || rec.layout == kiln_data::Layout::Transform)
             || rec.faces.len() != 2
             || faces.len() != 2
         {
@@ -1476,6 +1488,7 @@ impl CardDef {
         front.card_name = Some(rec.name.clone());
         front.nonmodal = !modal;
         front.adventure = adventure;
+        front.prepare = prepare;
         front.back_face = Some(Box::new(back));
         Ok(front)
     }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Adventurous Eater: the copy of its prepare spell stays in exile only while the prepared permanent stays on the battlefield"
+cr: ["722.3c"]
+verifies: ["Adventurous Eater // Have a Bite"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Adventurous Eater // Have a Bite"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Adventurous Eater
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - check: { zones: { exile: [Have a Bite] } }
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Adventurous Eater (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { exile: [], P1.graveyard: [Adventurous Eater] }

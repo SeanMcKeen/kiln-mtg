@@ -308,6 +308,9 @@ pub struct Game {
     /// "It doesn't untap … for as long as [source] remains tapped": (the
     /// permanent, the source, the controller the source must keep).
     pub(crate) held_tapped: Vec<(ObjectId, ObjectId, Option<PlayerId>)>,
+    /// Prepared permanents and the copies of their prepare spells in exile
+    /// (CR 722.3c).
+    pub(crate) prepared: Vec<(ObjectId, ObjectId)>,
     /// Delayed triggered abilities waiting for their event (CR 603.7).
     pub(crate) delayed: Vec<crate::triggers::DelayedTrigger>,
     /// Spells cast this turn, by caster ("first ... each turn"; tracked only
@@ -540,6 +543,7 @@ impl Game {
             face_down: Vec::new(),
             morphed: Vec::new(),
             held_tapped: Vec::new(),
+            prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
@@ -951,6 +955,9 @@ impl Game {
         if !self.held_tapped.is_empty() {
             self.held_tapped.hash(&mut h);
         }
+        if !self.prepared.is_empty() {
+            self.prepared.hash(&mut h);
+        }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
         }
@@ -1348,6 +1355,50 @@ impl Game {
         }
     }
 
+    /// CR 722.3a, 722.3c: `id` becomes prepared: a copy of its prepare spell
+    /// is made in exile, which its controller may cast.
+    pub(crate) fn make_prepared(&mut self, id: ObjectId) {
+        let Some(o) = self.obj(id).copied() else {
+            return;
+        };
+        let d = self.def(o.def);
+        let Some(spell) = d.back.filter(|_| d.prepare) else {
+            return;
+        };
+        if o.zone != ZoneId::Battlefield || self.prepared.iter().any(|(m, _)| *m == id) {
+            return;
+        }
+        let timestamp = self.next_timestamp();
+        let copy = self.objects.alloc(crate::state::GameObject {
+            def: spell,
+            owner: o.controller,
+            controller: o.controller,
+            zone: ZoneId::Exile,
+            tapped: false,
+            damage: 0,
+            deathtouch_damage: false,
+            control_since: self.turn.number,
+            timestamp,
+        });
+        self.zone_vec_mut(ZoneId::Exile).push(copy);
+        self.prepared.push((id, copy));
+        self.cast_permissions.push(crate::state::Permission {
+            card: copy,
+            player: o.controller,
+            lands: false,
+            any_mana: false,
+            this_turn: false,
+            group: None,
+            next_turn_after: None,
+            free: false,
+            owner_draws: false,
+        });
+        self.log(Event::CopyCreated {
+            object: copy,
+            of: id,
+        });
+    }
+
     /// The card a face-down spell or permanent is (CR 708.5).
     pub(crate) fn face_down_card(&self, id: ObjectId) -> Option<crate::card::DefId> {
         self.morphed.iter().find(|(m, _)| *m == id).map(|(_, d)| *d)
@@ -1422,9 +1473,23 @@ impl Game {
         if old.zone == ZoneId::Exile && !self.face_down.is_empty() {
             self.face_down.retain(|x| *x != id);
         }
-        let was_copy = !self.copies.is_empty() && self.copies.contains(&id);
+        let mut was_copy = !self.copies.is_empty() && self.copies.contains(&id);
         if was_copy {
             self.copies.retain(|x| *x != id);
+        }
+        // CR 722.3c: casting the copy of a prepare spell unprepares its
+        // permanent (the copy is a copy on the stack); a prepared permanent
+        // leaving takes its copy with it.
+        if !self.prepared.is_empty() {
+            if let Some(i) = self.prepared.iter().position(|(_, c)| *c == id) {
+                self.prepared.remove(i);
+                was_copy = true;
+            }
+            if let Some(i) = self.prepared.iter().position(|(m, _)| *m == id) {
+                let (_, copy) = self.prepared.remove(i);
+                self.cast_permissions.retain(|x| x.card != copy);
+                self.cease_to_exist(copy);
+            }
         }
         self.objects.free(id);
         self.drop_counters(id);
@@ -1682,6 +1747,10 @@ impl Game {
             self.entered_this_turn.push(new);
         }
         entering(self, new);
+        // CR 722.3a: "enters prepared".
+        if to == ZoneId::Battlefield && self.def(def).enters_prepared() {
+            self.make_prepared(new);
+        }
         // CR 714.3a: a Saga enters with a lore counter (chapter I triggers).
         if to == ZoneId::Battlefield {
             let def = self.chars(new).map_or(old.def, |c| c.def_id());
@@ -3258,8 +3327,11 @@ impl Game {
         // CR 715.3d: an adventurer exiled by its Adventure is cast normally.
         let exiled_adventurer =
             self.def(front).adventure && self.obj(id).is_some_and(|o| o.zone == ZoneId::Exile);
+        // CR 722.3: a prepare spell is cast only as the copy a prepared
+        // permanent makes.
         if let Some(back) = self.def(front).back
             && !self.def(front).nonmodal
+            && !self.def(front).prepare
             && !exiled_adventurer
             && !self.def(back).is(CardType::Land)
         {

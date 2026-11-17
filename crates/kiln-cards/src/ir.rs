@@ -134,6 +134,8 @@ pub enum Keyword {
     PartnerWith(String),
     /// Phasing (CR 702.26a): it phases in or out in its controller's untap step.
     Phasing,
+    /// "This creature enters prepared" (CR 722.3a).
+    EntersPrepared,
     /// Morph [cost] (CR 702.37a): cast it face down as a 2/2 for {3}; turn it
     /// face up for [cost] any time you have priority (a special action).
     Morph(Vec<CostPart>),
@@ -1483,6 +1485,8 @@ pub enum Effect {
     PhaseOut {
         what: ObjectSet,
     },
+    /// "[this] becomes prepared" (CR 722.3a, 722.3c).
+    BecomePrepared(ObjectSet),
     /// "[effect] for as long as [this] remains tapped" (CR 611.2b): the
     /// continuous effects `effect` creates last while the source stays
     /// tapped on the battlefield (and, with `control`, under its

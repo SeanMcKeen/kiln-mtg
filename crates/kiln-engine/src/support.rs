@@ -124,6 +124,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Extort
                 | kiln_cards::ir::Keyword::Deckbuilding(_)
                 | kiln_cards::ir::Keyword::Phasing
+                | kiln_cards::ir::Keyword::EntersPrepared
                 | kiln_cards::ir::Keyword::Morph(_)
                 | kiln_cards::ir::Keyword::Megamorph(_)
                 | kiln_cards::ir::Keyword::Disguise(_)
@@ -594,6 +595,7 @@ fn effect(e: &Effect) -> Check {
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::TurnFaceUp { .. } => Ok(()),
+        Effect::BecomePrepared(what) => set(what),
         Effect::WhileSourceTapped { effect: x, .. } => effect(x),
         Effect::LookAtRandomCard(who) => player(who),
         Effect::Explore(what) | Effect::DoesntUntapNext(what) | Effect::SwitchPt(what) => set(what),

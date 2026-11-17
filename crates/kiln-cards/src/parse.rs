@@ -3056,6 +3056,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         ));
     }
     ctx.targets.truncate(mark);
+    // "~ becomes prepared" (CR 722.3a).
+    if c.lit("~ becomes prepared")
+        || (ctx.targets.is_empty() && !ctx.about_other && c.lit("it becomes prepared"))
+    {
+        return Some(Effect::BecomePrepared(ObjectSet::One(ObjectRef::This)));
+    }
     // "target creature phases out" (CR 702.26).
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
@@ -4145,6 +4151,9 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
         return None;
+    }
+    if l == "~ enters prepared" {
+        return Some(Ability::Keyword(Keyword::EntersPrepared));
     }
     if l == "you may choose not to untap ~ during your untap step" {
         return Some(Ability::Static(StaticAbility {

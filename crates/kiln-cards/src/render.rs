@@ -520,6 +520,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Surge(c) => format!("surge {}", costs(c)),
         Keyword::Scavenge(c) => format!("scavenge {}", costs(c)),
         Keyword::Phasing => "phasing".into(),
+        Keyword::EntersPrepared => "~ enters prepared".into(),
         Keyword::Morph(c) => format!("morph {}", costs(c)),
         Keyword::Megamorph(c) => format!("megamorph {}", costs(c)),
         Keyword::Disguise(c) => format!("disguise {}", costs(c)),
@@ -1549,6 +1550,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
         }
         Effect::PhaseOut { what } => format!("{} phase out", subject(what, t)),
+        Effect::BecomePrepared(what) => format!("{} becomes prepared", subject(what, t)),
         Effect::Counter(o) | Effect::CounterAndExile(o) => format!("counter {}", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
             "counter {}; exile it with {counters} time counters, and it gains suspend",

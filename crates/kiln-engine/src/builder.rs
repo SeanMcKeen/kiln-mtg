@@ -331,6 +331,7 @@ impl GameBuilder {
             face_down: Vec::new(),
             morphed: Vec::new(),
             held_tapped: Vec::new(),
+            prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,

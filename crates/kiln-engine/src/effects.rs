@@ -2754,6 +2754,11 @@ impl Game {
                     self.log(Event::TurnedFaceUp { object: id });
                 }
             }
+            Effect::BecomePrepared(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    self.make_prepared(id);
+                }
+            }
             Effect::PhaseOut { what } => {
                 for id in self.set_now(&t.ctx, what) {
                     self.phase_out(id);

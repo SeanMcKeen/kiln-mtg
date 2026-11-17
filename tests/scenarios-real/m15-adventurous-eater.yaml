@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Adventurous Eater: enters prepared; casting the copy of Have a Bite unprepares it, and the copy ceases to exist"
+cr: ["722.3a", "722.3c", "722.3"]
+verifies: ["Adventurous Eater // Have a Bite"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: ["Adventurous Eater // Have a Bite"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: [Cast Have a Bite] } }
+  - choose: Cast Adventurous Eater
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - check: { zones: { exile: [Have a Bite] } }
+  - choose: Cast Have a Bite
+  - choose: "Target Adventurous Eater (P1)"
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Cast Have a Bite] } }
+expect:
+  zones: { exile: [], P1.graveyard: [], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Adventurous Eater] }
+  counters: { Adventurous Eater: { +1/+1: 1 } }
+  life: { P1: 21 }
