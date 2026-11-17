@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Icetill Explorer: an additional land each turn, lands from your graveyard, and landfall mills a card"
+cr: ["305.2", "305.1", "701.17a"]
+verifies: ["Icetill Explorer"]
+players:
+  - battlefield: [Icetill Explorer]
+    graveyard: [Forest, Island]
+    library: [Opt, Swamp, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+  - choose: Play Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Icetill Explorer, Forest, Island], P1.graveyard: [Opt, Swamp], P1.library: [Plains] }

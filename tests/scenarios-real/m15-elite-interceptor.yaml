@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Elite Interceptor: enters prepared; the copy of Rejoinder taps or untaps target creature and draws a card"
+cr: ["722.3c", "701.26a"]
+verifies: ["Elite Interceptor // Rejoinder"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: ["Elite Interceptor // Rejoinder"]
+    library: [Opt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Elite Interceptor
+  - choose: Pay with Plains
+  - pass_all
+  - choose: Cast Rejoinder
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Yes"
+  - choose: Tap
+expect:
+  tapped: { Grizzly Bears: true }
+  zones: { P1.hand: [Opt], exile: [] }

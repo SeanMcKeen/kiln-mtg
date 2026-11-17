@@ -404,11 +404,19 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         .abilities
         .iter()
         .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains(r#"{"remembered":"exiled"}"#)));
-    if refers {
+    let spell_refers = spell.as_ref().is_some_and(|s| {
+        serde_json::to_string(&s.effect).is_ok_and(|j| j.contains(r#"{"remembered":"exiled"}"#))
+    });
+    if refers || spell_refers {
         for a in &mut out.abilities {
-            if let Ability::Triggered(t) = a {
-                link_exiles(&mut t.effect);
+            match a {
+                Ability::Triggered(t) => link_exiles(&mut t.effect),
+                Ability::Activated(x) => link_exiles(&mut x.effect),
+                _ => {}
             }
+        }
+        if let Some(s) = &mut spell {
+            link_exiles(&mut s.effect);
         }
     }
     match spell {
