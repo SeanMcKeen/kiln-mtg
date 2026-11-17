@@ -279,6 +279,8 @@ pub(crate) enum AfterPick {
     Place(Destination),
     /// The picks are remembered under this name.
     Remember(String),
+    /// The picks are revealed (CR 701.20a).
+    Reveal,
     /// Scry: picks go to the bottom immediately; the rest are then ordered on top (CR 701.22a).
     ScryBottom,
     /// Surveil: picked cards go to the graveyard, the rest on top (CR 701.25a).
@@ -1679,6 +1681,32 @@ impl Game {
                         self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
                 }
+            }
+            // "reveal a Mountain or Forest card from your hand" (CR 701.20a).
+            Effect::Reveal(ObjectSet::ChosenFrom {
+                who,
+                zone: ZoneName::Hand,
+                filter,
+                count,
+            }) => {
+                let Some(p) = self.player_ref(&t.ctx, who) else {
+                    return Flow::Continue;
+                };
+                let n = self.amount(&t.ctx, count);
+                let candidates: Vec<ObjectId> = self
+                    .player(p)
+                    .hand
+                    .iter()
+                    .copied()
+                    .filter(|id| self.matches_card(&t.ctx, *id, filter))
+                    .collect();
+                t.frames.push(Frame::Pick(exact_pick(
+                    p,
+                    CardPurpose::Choose,
+                    candidates,
+                    n,
+                    AfterPick::Reveal,
+                )));
             }
             Effect::Reveal(what) => {
                 let objects = self.set_now(&t.ctx, what);
@@ -5930,6 +5958,14 @@ impl Game {
             }
             AfterPick::Discard => self.discard_all(&mut t.ctx, who, &picked),
             AfterPick::DiscardFrom(owner) => self.discard_all(&mut t.ctx, owner, &picked),
+            AfterPick::Reveal => {
+                if !picked.is_empty() {
+                    self.log(Event::Revealed {
+                        player: who,
+                        objects: picked.to_vec(),
+                    });
+                }
+            }
             AfterPick::Remember(name) => {
                 t.ctx.remembered.retain(|(k, _)| *k != name);
                 t.ctx
@@ -6241,6 +6277,19 @@ impl Game {
                 }
                 other => !self.set_now(ctx, other).is_empty(),
             },
+            Effect::Reveal(ObjectSet::ChosenFrom {
+                zone: ZoneName::Hand,
+                filter,
+                count,
+                ..
+            }) => {
+                self.player(who)
+                    .hand
+                    .iter()
+                    .filter(|id| self.matches_card(ctx, **id, filter))
+                    .count()
+                    >= self.amount(ctx, count) as usize
+            }
             _ => true,
         }
     }

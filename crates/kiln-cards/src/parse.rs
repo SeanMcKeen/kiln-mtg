@@ -983,6 +983,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             && (TYPES.iter().any(|t| probe.s.starts_with(t))
                 || probe.s.starts_with("permanent")
                 || probe.s.starts_with("card")
+                || BASIC_LAND_TYPES
+                    .iter()
+                    .any(|(one, _, _)| probe.s.starts_with(one))
                 || creature_type(&mut probe.clone()).is_some())
         {
             *c = probe;
@@ -4569,6 +4572,42 @@ fn static_line(line: &str) -> Option<Ability> {
     }
     // "As this land enters, you may pay 2 life. If you don't, it enters
     // tapped" (CR 614.12).
+    // "As this land enters, you may reveal a Mountain or Forest card from
+    // your hand. If you don't, this land enters tapped" (CR 614.12, 701.20a).
+    if let Some(rest) = l.strip_prefix("as ~ enters, you may reveal ")
+        && let Some(card) = rest
+            .strip_suffix(" from your hand. if you don't, ~ enters tapped")
+            .or_else(|| rest.strip_suffix(" from your hand. if you don't, it enters tapped"))
+    {
+        let mut c = Cur::new(card);
+        c.number()?;
+        c.lit(" ");
+        // "Plains" reads the same singular and plural.
+        let (f, plural) = filter(&mut c)?;
+        if (plural && !card.contains("plains")) || !c.done() || f.zone.is_some() {
+            return None;
+        }
+        let into = |to| Effect::Move {
+            what: ObjectSet::One(ObjectRef::This),
+            to,
+            under_owners: false,
+        };
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldEnter(this),
+            instead: Effect::IfDoes {
+                who: PlayerRef::You,
+                action: Box::new(Effect::Reveal(ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Hand,
+                    filter: f,
+                    count: Quantity::Fixed(1),
+                })),
+                then: Box::new(into(Destination::Battlefield)),
+                otherwise: Some(Box::new(into(Destination::BattlefieldTapped))),
+            },
+            condition: None,
+        }));
+    }
     for prefix in ["as ~ enters, you may pay ", "as it enters, you may pay "] {
         if let Some(rest) = l.strip_prefix(prefix) {
             let mut c = Cur::new(rest);

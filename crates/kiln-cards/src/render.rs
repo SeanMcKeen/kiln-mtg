@@ -453,6 +453,10 @@ fn ability(a: &Ability) -> String {
                     }
                     _ => "<replacement>".into(),
                 },
+                Effect::Reveal(ObjectSet::ChosenFrom { filter, .. }) => format!(
+                    "as ~ enters, you may reveal a {} from your hand. if you don't, ~ enters tapped",
+                    card_phrase(filter)
+                ),
                 _ => "<replacement>".into(),
             },
             (ReplaceEvent::WouldEnter(f), Effect::EntersWithCounters { counter, amount })

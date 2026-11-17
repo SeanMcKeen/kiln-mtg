@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Game Trail: with no Mountain or Forest card to reveal, it enters tapped"
+cr: ["614.12", "701.20a", "305.1"]
+verifies: ["Game Trail"]
+players:
+  - hand: [Game Trail, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Game Trail
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Game Trail: true }
