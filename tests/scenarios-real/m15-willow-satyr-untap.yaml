@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Willow Satyr: untapping it ends the control effect for good"
+cr: ["611.2b", "502.3"]
+verifies: ["Willow Satyr"]
+players:
+  - battlefield: [Willow Satyr]
+    library: [Island, Island, Island]
+  - battlefield: ["Thrasios, Triton Hero"]
+    library: [Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Willow Satyr ability 2
+  - choose: "Target Thrasios, Triton Hero (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Untap Willow Satyr
+  - check: { step: upkeep }
+expect:
+  zones: { P1.battlefield: [Willow Satyr], P2.battlefield: ["Thrasios, Triton Hero"] }
+  tapped: { Willow Satyr: false }

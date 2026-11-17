@@ -336,7 +336,7 @@ impl Game {
                     _ => format!("Put {} into the command zone", name(*commander)),
                 }
             }
-            DecisionKind::Optional { kind, .. } => match (kind, i) {
+            DecisionKind::Optional { kind, source } => match (kind, i) {
                 (OptionalKind::May | OptionalKind::IfDoes, 0) => "No".into(),
                 (OptionalKind::May | OptionalKind::IfDoes, _) => "Yes".into(),
                 (OptionalKind::PayUnless, 0) => "Don't pay".into(),
@@ -357,6 +357,8 @@ impl Game {
                 (OptionalKind::Gift, _) => "Promise a gift".into(),
                 (OptionalKind::Repeat, 0) => "Stop".into(),
                 (OptionalKind::Repeat, _) => "Repeat".into(),
+                (OptionalKind::KeepTapped, 0) => format!("Untap {}", name(*source)),
+                (OptionalKind::KeepTapped, _) => format!("Keep {} tapped", name(*source)),
                 (OptionalKind::AssignAsUnblocked, 0) => "Assign to blockers".into(),
                 (OptionalKind::AssignAsUnblocked, _) => "Assign as though unblocked".into(),
                 (OptionalKind::TapOrUntap, 0) => "Tap".into(),
@@ -592,6 +594,17 @@ impl<'g> PlayerView<'g> {
             library_count: pl.library.len(),
             mana_pool: pl.pool.0,
         }
+    }
+
+    /// Whether the pending "keep it tapped" choice's permanent is the source
+    /// of an effect lasting "for as long as it remains tapped" (CR 611.2b).
+    pub fn holds_while_tapped(&self, d: &crate::decision::PendingDecision) -> bool {
+        let DecisionKind::Optional { source, .. } = &d.kind else {
+            return false;
+        };
+        self.game.effects.iter().any(|e| {
+            matches!(e.duration, crate::layers::Duration::WhileTapped { source: s, .. } if s == *source)
+        }) || self.game.held_tapped.iter().any(|(_, s, _)| s == source)
     }
 
     /// Whether the viewer may see object `id` (CR 400.2).

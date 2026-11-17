@@ -790,6 +790,8 @@ pub enum RuleMod {
     CantBeBlockedByPowerAtMost(i32),
     /// "[This] can't be blocked by more than one creature" (CR 509.1b).
     CantBeBlockedByMoreThanOne,
+    /// "You may choose not to untap [this] during your untap step" (CR 502.3).
+    MayChooseNotToUntap,
     /// "[This] can't attack unless defending player controls a [filter]"
     /// (CR 508.1c).
     CantAttackUnlessDefenderControls(ObjectFilter),
@@ -1480,6 +1482,15 @@ pub enum Effect {
     /// "[objects] phase out" (CR 702.26).
     PhaseOut {
         what: ObjectSet,
+    },
+    /// "[effect] for as long as [this] remains tapped" (CR 611.2b): the
+    /// continuous effects `effect` creates last while the source stays
+    /// tapped on the battlefield (and, with `control`, under its
+    /// controller's control), ending for good once that stops.
+    WhileSourceTapped {
+        effect: Box<Effect>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        control: bool,
     },
     /// Turns this face-down permanent face up (CR 702.37e, 708.8); with
     /// `megamorph`, a +1/+1 counter as it turns (CR 702.37b, 708.11).
@@ -2613,6 +2624,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
         Effect::May(x)
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
+        | Effect::WhileSourceTapped { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => vec![x],
         Effect::FlipCoin { won, lost } => vec![won, lost],
         Effect::IfDoes {

@@ -34,6 +34,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("equal to ~'s ", "equal to its "),
         (" of their choice", ""),
         ("you may have ", "you may "),
+        (". that creature doesn't untap", ". it doesn't untap"),
         (" or pay {", " or {"),
         (
             "reveal that card, put it into your hand",
@@ -1216,6 +1217,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             parts.join(". ")
         }
         Effect::May(x) => format!("you may {}", effect(x, t)),
+        Effect::WhileSourceTapped { effect: x, control } => {
+            let tail = if *control {
+                "for as long as you control ~ and ~ remains tapped"
+            } else {
+                "for as long as ~ remains tapped"
+            };
+            let inner = effect(x, t);
+            if let Some(head) = inner.strip_suffix("next untap step") {
+                format!("{head}untap step {tail}")
+            } else {
+                inner
+                    .replacen(" and gain ", " and have ", 1)
+                    .replace("until end of turn", tail)
+            }
+        }
         Effect::DealDamage { to, amount } => {
             let to = match to {
                 Recipient::Target(i) => target_phrase(t, *i),
@@ -2398,6 +2414,9 @@ fn static_effect(s: &StaticEffect) -> String {
             "~ can't attack unless defending player controls a {}",
             filter_phrase(f, false)
         ),
+        StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
+            "you may choose not to untap ~ during your untap step".into()
+        }
         StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne) => {
             "~ can't be blocked by more than one creature".into()
         }

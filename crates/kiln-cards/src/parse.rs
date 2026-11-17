@@ -1560,6 +1560,12 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
+        // "[effect] for as long as ~ remains tapped" (CR 611.2b): the effect
+        // as if "until end of turn", lasting while the source stays tapped.
+        if let Some(e) = while_tapped(sentence, ctx) {
+            effects.push(e);
+            continue;
+        }
         if let Some(e) = sentence_effect(sentence, ctx) {
             effects.push(e);
             continue;
@@ -1587,6 +1593,50 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     } else {
         Effect::Seq(effects)
     })
+}
+
+/// "gain control of target creature for as long as ~ remains tapped",
+/// "for as long as ~ remains tapped, target creature gets +1/+1": the effect
+/// read with "until end of turn", wrapped in [`Effect::WhileSourceTapped`].
+fn while_tapped(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
+    const TAIL: [(&str, bool); 2] = [
+        (" for as long as you control ~ and ~ remains tapped", true),
+        (" for as long as ~ remains tapped", false),
+    ];
+    let (body, control) = TAIL
+        .iter()
+        .find_map(|(t, c)| sentence.strip_suffix(t).map(|b| (b.to_owned(), *c)))
+        .or_else(|| {
+            sentence
+                .strip_prefix("for as long as ~ remains tapped, ")
+                .map(|b| (b.to_owned(), false))
+        })?;
+    let body = match body.strip_prefix("that creature ") {
+        Some(rest) => format!("it {rest}"),
+        None => body,
+    };
+    let inner = if let Some(head) =
+        body.strip_suffix(" doesn't untap during its controller's untap step")
+    {
+        format!("{head} doesn't untap during its controller's next untap step")
+    } else {
+        format!(
+            "{} until end of turn",
+            body.replacen(" and has ", " and gains ", 1)
+        )
+    };
+    let mark = ctx.targets.len();
+    let mut c = Cur::new(&inner);
+    match clause(&mut c, ctx) {
+        Some(e) if c.done() => Some(Effect::WhileSourceTapped {
+            effect: Box::new(e),
+            control,
+        }),
+        _ => {
+            ctx.targets.truncate(mark);
+            None
+        }
+    }
 }
 
 /// "Target player reveals their hand. You choose a nonland card from it.
@@ -4095,6 +4145,12 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
         return None;
+    }
+    if l == "you may choose not to untap ~ during your untap step" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::MayChooseNotToUntap),
+            condition: None,
+        }));
     }
     if l == "~ can be your commander" {
         return Some(Ability::Keyword(Keyword::Deckbuilding(l.into())));

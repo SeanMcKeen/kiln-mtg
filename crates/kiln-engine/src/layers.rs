@@ -136,6 +136,12 @@ pub(crate) enum Duration {
     /// While this Aura stays attached to the affected object ("You control
     /// enchanted enchantment").
     WhileAttached(ObjectId),
+    /// "For as long as [source] remains tapped" (and "you control [source]",
+    /// with `controller`): ends for good once that stops (CR 611.2b).
+    WhileTapped {
+        source: ObjectId,
+        controller: Option<PlayerId>,
+    },
 }
 
 /// A continuous effect from a resolved spell or ability (CR 611.2).
@@ -391,6 +397,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
+                    | kiln_cards::ir::RuleMod::MayChooseNotToUntap
                     | kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(_)
                     | kiln_cards::ir::RuleMod::AllPlayersCastAsThoughFlash
                     | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
@@ -1452,9 +1459,14 @@ impl Game {
         self.bump_layers();
     }
 
-    /// Control effects of Auras no longer attached to what they control.
+    /// Control effects of Auras no longer attached to what they control, and
+    /// effects whose "remains tapped" source untapped or left.
     pub(crate) fn stale_attached_control(&self) -> bool {
         self.effects.iter().any(|e| self.attached_control_ended(e))
+            || self
+                .held_tapped
+                .iter()
+                .any(|(id, s, c)| !self.on_battlefield(*id) || !self.still_tapped(*s, *c))
     }
 
     fn attached_control_ended(&self, e: &ContinuousEffect) -> bool {
@@ -1463,13 +1475,32 @@ impl Game {
                 self.on_battlefield(aura)
                     && self.attached_to(aura) == Some(crate::state::Target::Object(*h))
             }),
+            Duration::WhileTapped { source, controller } => !self.still_tapped(source, controller),
             _ => false,
         }
+    }
+
+    /// Whether a "for as long as [source] remains tapped" duration holds
+    /// (CR 611.2b).
+    pub(crate) fn still_tapped(&self, source: ObjectId, controller: Option<PlayerId>) -> bool {
+        self.on_battlefield(source)
+            && self.obj(source).is_some_and(|o| {
+                o.tapped
+                    && controller
+                        .is_none_or(|p| self.chars(source).is_some_and(|c| c.controller() == p))
+            })
     }
 
     /// Ends the control effects of Auras that left or moved (their
     /// permanents return to their previous controllers).
     pub(crate) fn end_stale_attached_control(&mut self) {
+        if !self.held_tapped.is_empty() {
+            let held = std::mem::take(&mut self.held_tapped);
+            self.held_tapped = held
+                .into_iter()
+                .filter(|(id, s, c)| self.on_battlefield(*id) && self.still_tapped(*s, *c))
+                .collect();
+        }
         let ended: Vec<u64> = self
             .effects
             .iter()

@@ -158,6 +158,12 @@ pub(crate) enum Task {
         discarded: bool,
     },
     Sba(crate::sba::SbaTask),
+    /// CR 502.3: the active player determines which permanents untap;
+    /// `asked` were offered "you may choose not to untap", `keep` stay tapped.
+    Untap {
+        asked: SmallVec<[ObjectId; 2]>,
+        keep: SmallVec<[ObjectId; 2]>,
+    },
     /// An effect being executed (M3 plan, B-D3).
     Effect(Box<crate::effects::EffectTask>),
     /// CR 608.2n: the last step of an instant or sorcery's resolution.
@@ -299,6 +305,9 @@ pub struct Game {
     pub(crate) face_down: Vec<ObjectId>,
     /// Face-down spells and permanents (CR 708) and the cards they are.
     pub(crate) morphed: Vec<(ObjectId, crate::card::DefId)>,
+    /// "It doesn't untap … for as long as [source] remains tapped": (the
+    /// permanent, the source, the controller the source must keep).
+    pub(crate) held_tapped: Vec<(ObjectId, ObjectId, Option<PlayerId>)>,
     /// Delayed triggered abilities waiting for their event (CR 603.7).
     pub(crate) delayed: Vec<crate::triggers::DelayedTrigger>,
     /// Spells cast this turn, by caster ("first ... each turn"; tracked only
@@ -530,6 +539,7 @@ impl Game {
             copies: Vec::new(),
             face_down: Vec::new(),
             morphed: Vec::new(),
+            held_tapped: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             combat_damaged: 0,
@@ -937,6 +947,9 @@ impl Game {
         }
         if !self.morphed.is_empty() {
             self.morphed.hash(&mut h);
+        }
+        if !self.held_tapped.is_empty() {
+            self.held_tapped.hash(&mut h);
         }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
@@ -2037,6 +2050,7 @@ impl Game {
             Task::BeginStep => self.begin_step(),
             Task::Priority { checked } => self.priority(checked),
             Task::EndStep => self.end_step(),
+            Task::Untap { asked, keep } => self.untap_step(asked, keep),
             Task::Resolve => self.resolve_top(),
             Task::Cast(t) => self.cast_step(t),
             // Wait for their decisions; answered in `answer`.
@@ -2237,6 +2251,18 @@ impl Game {
             ) => self.unblocked_answer(t, source, option == 1),
             (Task::CombatDamage(t), DecisionKind::AssignDamage { recipients, .. }) => {
                 self.damage_answer(t, recipients[option]);
+            }
+            (
+                Task::Untap { asked, mut keep },
+                DecisionKind::Optional {
+                    source,
+                    kind: crate::decision::OptionalKind::KeepTapped,
+                },
+            ) => {
+                if option == 1 {
+                    keep.push(source);
+                }
+                self.tasks.push(Task::Untap { asked, keep });
             }
             (Task::Cleanup { .. }, DecisionKind::Discard { cards, .. }) => {
                 let p = decision.player;
@@ -2710,6 +2736,87 @@ impl Game {
         self.tasks.push(Task::BeginStep);
     }
 
+    /// CR 502.3: the active player determines which permanents untap
+    /// ("you may choose not to untap"), then they all untap at once.
+    pub(crate) fn untap_step(
+        &mut self,
+        mut asked: SmallVec<[ObjectId; 2]>,
+        keep: SmallVec<[ObjectId; 2]>,
+    ) {
+        let active = self.turn.active;
+        let exempt = self.untap_exempt();
+        let ask = self.pool.has_rule_statics().then(|| {
+            self.active_rule_statics().iter().find_map(|(s, _, e)| {
+                (matches!(
+                    e,
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::MayChooseNotToUntap
+                    )
+                ) && !asked.contains(s)
+                    && !exempt.contains(s)
+                    && self
+                        .obj(*s)
+                        .is_some_and(|o| o.tapped && o.controller == active))
+                .then_some(*s)
+            })
+        });
+        if let Some(Some(c)) = ask {
+            asked.push(c);
+            self.tasks.push(Task::Untap { asked, keep });
+            self.decide(
+                active,
+                DecisionKind::Optional {
+                    source: c,
+                    kind: crate::decision::OptionalKind::KeepTapped,
+                },
+                "502.3",
+            );
+            return;
+        }
+        {
+            let mut exempt = self.untap_exempt();
+            exempt.extend(keep.iter().copied());
+            // Seedborn Muse: other players untap theirs too; "doesn't
+            // untap during your untap step" doesn't stop that.
+            let others: SmallVec<[PlayerId; 4]> = self
+                .turn_order_from(active)
+                .into_iter()
+                .filter(|p| {
+                    *p != active
+                        && self.player_has_rule(
+                            *p,
+                            kiln_cards::ir::PlayerRuleKind::UntapDuringOthersUntapSteps,
+                        )
+                })
+                .collect();
+            let ids: Vec<ObjectId> = self
+                .battlefield
+                .iter()
+                .copied()
+                .filter(|id| {
+                    self.obj(*id).is_some_and(|o| {
+                        o.tapped
+                            && ((o.controller == active && !exempt.contains(id))
+                                || others.contains(&o.controller))
+                    })
+                })
+                .collect();
+            for id in ids {
+                if let Some(o) = self.objects.get_mut(id) {
+                    o.tapped = false;
+                }
+                self.log(Event::Untapped { object: id });
+            }
+            // CR 502.3: "its controller's next untap step" has passed.
+            if !self.skip_untap.is_empty() {
+                let objects = &self.objects;
+                self.skip_untap
+                    .retain(|id| objects.get(*id).is_none_or(|o| o.controller != active));
+            }
+            self.bump_state_statics();
+        }
+    }
+
     fn active_in_game(&self) -> bool {
         self.in_game(self.turn.active)
     }
@@ -2742,48 +2849,13 @@ impl Game {
                     self.phase_out(id);
                 }
                 // CR 502.3: untap all permanents the active player controls. No priority (CR 117.3a).
-                if self.active_in_game() {
-                    let exempt = self.untap_exempt();
-                    // Seedborn Muse: other players untap theirs too; "doesn't
-                    // untap during your untap step" doesn't stop that.
-                    let others: SmallVec<[PlayerId; 4]> = self
-                        .turn_order_from(active)
-                        .into_iter()
-                        .filter(|p| {
-                            *p != active
-                                && self.player_has_rule(
-                                    *p,
-                                    kiln_cards::ir::PlayerRuleKind::UntapDuringOthersUntapSteps,
-                                )
-                        })
-                        .collect();
-                    let ids: Vec<ObjectId> = self
-                        .battlefield
-                        .iter()
-                        .copied()
-                        .filter(|id| {
-                            self.obj(*id).is_some_and(|o| {
-                                o.tapped
-                                    && ((o.controller == active && !exempt.contains(id))
-                                        || others.contains(&o.controller))
-                            })
-                        })
-                        .collect();
-                    for id in ids {
-                        if let Some(o) = self.objects.get_mut(id) {
-                            o.tapped = false;
-                        }
-                        self.log(Event::Untapped { object: id });
-                    }
-                    // CR 502.3: "its controller's next untap step" has passed.
-                    if !self.skip_untap.is_empty() {
-                        let objects = &self.objects;
-                        self.skip_untap
-                            .retain(|id| objects.get(*id).is_none_or(|o| o.controller != active));
-                    }
-                    self.bump_state_statics();
-                }
                 self.tasks.push(Task::EndStep);
+                if self.active_in_game() {
+                    self.tasks.push(Task::Untap {
+                        asked: SmallVec::new(),
+                        keep: SmallVec::new(),
+                    });
+                }
             }
             Step::Draw => {
                 // CR 103.8a: in a two-player game the starting player skips their first draw.

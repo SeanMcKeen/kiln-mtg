@@ -772,6 +772,13 @@ impl Game {
     /// CR 502.3: permanents that "don't untap during [their controller's] untap step".
     pub(crate) fn untap_exempt(&self) -> SmallVec<[ObjectId; 4]> {
         let mut out: SmallVec<[ObjectId; 4]> = self.skip_untap.iter().copied().collect();
+        // CR 611.2b: held while their source remains tapped.
+        out.extend(
+            self.held_tapped
+                .iter()
+                .filter(|(_, s, c)| self.still_tapped(*s, *c))
+                .map(|(id, _, _)| *id),
+        );
         for (source, controller, e) in self.statics() {
             if let StaticEffect::DoesntUntap(f) = e {
                 if f.this {

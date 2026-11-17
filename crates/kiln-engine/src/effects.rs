@@ -623,6 +623,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
         Effect::May(x)
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
+        | Effect::WhileSourceTapped { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => (i == 0).then_some(&**x),
         Effect::IfDoes {
             action,
@@ -1456,6 +1457,15 @@ impl Game {
     #[allow(clippy::too_many_lines)]
     fn exec(&mut self, t: &mut EffectTask, path: &Path, e: &Effect) -> Flow {
         match e {
+            // CR 611.2b: what the rest creates lasts while the source stays tapped.
+            Effect::WhileSourceTapped { control, .. } => {
+                set_var(
+                    &mut t.ctx,
+                    "while_tapped".into(),
+                    if *control { 2 } else { 1 },
+                );
+                t.frames.push(Frame::Run(with(path, 0)));
+            }
             Effect::Seq(v) => {
                 for i in (0..v.len()).rev() {
                     t.frames
@@ -1665,7 +1675,7 @@ impl Game {
                     self.add_effect(
                         affected,
                         crate::layers::LayerEffect::ModifyPt { power, toughness },
-                        crate::layers::Duration::EndOfTurn,
+                        self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
                 }
             }
@@ -2163,7 +2173,7 @@ impl Game {
                 let duration = if *permanent {
                     crate::layers::Duration::Permanent
                 } else {
-                    crate::layers::Duration::EndOfTurn
+                    self.dur(&t.ctx, crate::layers::Duration::EndOfTurn)
                 };
                 // CR 611.2c: the affected set is locked in now.
                 let affected: SmallVec<[ObjectId; 4]> = self
@@ -3020,7 +3030,7 @@ impl Game {
                     None => t.ctx.controller,
                 };
                 let duration = if *until_end_of_turn {
-                    crate::layers::Duration::EndOfTurn
+                    self.dur(&t.ctx, crate::layers::Duration::EndOfTurn)
                 } else {
                     crate::layers::Duration::Permanent
                 };
@@ -3062,7 +3072,7 @@ impl Game {
                     self.add_effect(
                         affected,
                         crate::layers::LayerEffect::GrantAbilities(gid),
-                        crate::layers::Duration::EndOfTurn,
+                        self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
                 }
             }
@@ -3088,8 +3098,24 @@ impl Game {
                     self.add_effect(
                         affected,
                         crate::layers::LayerEffect::SwitchPt,
-                        crate::layers::Duration::EndOfTurn,
+                        self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
+                }
+            }
+            // "It doesn't untap during its controller's untap step for as long
+            // as [this] remains tapped" (CR 502.3, 611.2b).
+            Effect::DoesntUntapNext(what)
+                if t.ctx.vars.iter().any(|(k, _)| k == "while_tapped") =>
+            {
+                let crate::layers::Duration::WhileTapped { source, controller } =
+                    self.dur(&t.ctx, crate::layers::Duration::EndOfTurn)
+                else {
+                    return Flow::Continue;
+                };
+                for id in self.set_now(&t.ctx, what) {
+                    if self.on_battlefield_now(id) {
+                        self.held_tapped.push((id, source, controller));
+                    }
                 }
             }
             Effect::DoesntUntapNext(what) => {
@@ -3109,7 +3135,7 @@ impl Game {
                     self.add_effect(
                         affected,
                         crate::layers::LayerEffect::GrantKeyword(Box::new(keyword.clone())),
-                        crate::layers::Duration::EndOfTurn,
+                        self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
                 }
             }
@@ -3123,7 +3149,7 @@ impl Game {
                     self.add_effect(
                         affected,
                         crate::layers::LayerEffect::LoseKeyword(Box::new(keyword.clone())),
-                        crate::layers::Duration::EndOfTurn,
+                        self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
                 }
             }
@@ -3168,7 +3194,7 @@ impl Game {
                         if *permanent {
                             crate::layers::Duration::Permanent
                         } else {
-                            crate::layers::Duration::EndOfTurn
+                            self.dur(&t.ctx, crate::layers::Duration::EndOfTurn)
                         },
                     );
                 }
@@ -3349,7 +3375,7 @@ impl Game {
                         self.add_effect(
                             affected,
                             crate::layers::LayerEffect::Copy(Box::new(cv)),
-                            crate::layers::Duration::EndOfTurn,
+                            self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                         );
                     }
                 }
@@ -5151,6 +5177,22 @@ impl Game {
         self.rng.shuffle(&mut lib);
         self.player_mut(p).library = lib;
         self.log(Event::Shuffled { player: p });
+    }
+
+    /// A continuous effect's duration: `default`, or "for as long as [the
+    /// source] remains tapped" inside [`Effect::WhileSourceTapped`].
+    pub(crate) fn dur(
+        &self,
+        ctx: &EffectCtx,
+        default: crate::layers::Duration,
+    ) -> crate::layers::Duration {
+        match ctx.vars.iter().find(|(k, _)| k == "while_tapped") {
+            Some((_, v)) => crate::layers::Duration::WhileTapped {
+                source: ctx.source,
+                controller: (*v == 2).then_some(ctx.controller),
+            },
+            None => default,
+        }
     }
 
     pub(crate) fn untap(&mut self, id: ObjectId) {

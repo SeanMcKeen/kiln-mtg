@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ashnod's Battle Gear: +2/-2 for as long as it remains tapped"
+cr: ["611.2b"]
+verifies: ["Ashnod's Battle Gear"]
+players:
+  - battlefield: [Ashnod's Battle Gear, Plains, Plains, Seedborn Muse]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ashnod's Battle Gear ability 2
+  - choose: "Target Seedborn Muse (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Seedborn Muse: [4, 2] }

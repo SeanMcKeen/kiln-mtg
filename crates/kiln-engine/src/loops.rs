@@ -186,6 +186,7 @@ impl Game {
         self.delayed.hash(&mut h);
         self.face_down.hash(&mut h);
         self.morphed.hash(&mut h);
+        self.held_tapped.hash(&mut h);
         self.linked.hash(&mut h);
         self.copies.hash(&mut h);
         (self.drew_in_draw_step, self.combat_damaged, self.damaged).hash(&mut h);

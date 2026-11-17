@@ -318,6 +318,9 @@ pub enum OptionalKind {
     /// Whether a blocked creature assigns its combat damage as though it
     /// weren't blocked (CR 510.1c; Zilortha).
     AssignAsUnblocked,
+    /// "You may choose not to untap [this]": option 0 untaps it, 1 keeps it
+    /// tapped (CR 502.3).
+    KeepTapped,
 }
 
 /// Why a card is being chosen.

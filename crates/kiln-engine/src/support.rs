@@ -594,6 +594,7 @@ fn effect(e: &Effect) -> Check {
         Effect::Attach { to } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::TurnFaceUp { .. } => Ok(()),
+        Effect::WhileSourceTapped { effect: x, .. } => effect(x),
         Effect::LookAtRandomCard(who) => player(who),
         Effect::Explore(what) | Effect::DoesntUntapNext(what) | Effect::SwitchPt(what) => set(what),
         Effect::ProtectionFromChosenColor { what, .. } => set(what),

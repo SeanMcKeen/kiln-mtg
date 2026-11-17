@@ -1055,6 +1055,8 @@ impl Policy for GreedyPolicy {
                 OptionalKind::TapOrUntap => Self::tap_or_untap(view),
                 // Zilortha: damage to the player rather than the blockers.
                 OptionalKind::AssignAsUnblocked => 1,
+                // Keep it tapped while an effect lasts only that long.
+                OptionalKind::KeepTapped => usize::from(view.holds_while_tapped(d)),
                 // More counters for opponents (poison), not oneself.
                 OptionalKind::Proliferate(p) => usize::from(*p != view.me()),
                 // A revealed nonland card stays as the next draw.
