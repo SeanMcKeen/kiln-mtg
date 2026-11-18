@@ -230,6 +230,12 @@ impl Game {
                 attacker: self.turn.active,
             });
         }
+        // CR 508.3d: "whenever you attack" sees one event per combat.
+        if !attackers.is_empty() {
+            self.log(Event::AttacksDeclared {
+                player: self.turn.active,
+            });
+        }
         // CR 506.5: the only creature declared as an attacker attacks alone.
         if let [only] = attackers.as_slice() {
             let object = only.object;

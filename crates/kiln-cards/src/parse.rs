@@ -5176,7 +5176,14 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         };
         Trigger::BeginningOf { step, whose }
     } else if let Some(by) = rel(&mut c) {
-        if c.lit("casts their second spell each turn") || c.lit("cast your second spell each turn")
+        if (c.s == "attack" || c.s == "attacks") && {
+            c.s = "";
+            true
+        } {
+            // "whenever you attack" (CR 508.3d).
+            Trigger::PlayerAttacks(by)
+        } else if c.lit("casts their second spell each turn")
+            || c.lit("cast your second spell each turn")
         {
             Trigger::Cast {
                 by,

@@ -895,6 +895,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BecomesBlockedBy(_)
         | T::Sacrifices { .. }
         | T::EnchantedPlayerAttacked
+        | T::PlayerAttacks(_)
         | T::BecomesTapped(_)
         | T::Explores(_)
         | T::NoncombatDamageToOpponent { .. }

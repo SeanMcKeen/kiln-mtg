@@ -792,6 +792,10 @@ impl Game {
             ) => (self.player_rel(*to, you, *p)
                 && self.matches_filter(*by, what, you, Some(source)))
             .then(|| seen(Some(*by), Some(*p))),
+            // CR 508.3d: the attacking player is the triggering player.
+            (Trigger::PlayerAttacks(rel), Event::AttacksDeclared { player }) => self
+                .player_rel(*rel, you, *player)
+                .then(|| seen(None, Some(*player))),
             (Trigger::EnchantedPlayerAttacked, Event::PlayerAttacked { player, attacker }) => {
                 (self.attached_to(source) == Some(crate::state::Target::Player(*player)))
                     .then(|| seen(None, Some(*attacker)))

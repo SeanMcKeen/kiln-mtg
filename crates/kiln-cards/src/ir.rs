@@ -559,6 +559,9 @@ pub enum Trigger {
     /// "Whenever enchanted player is attacked" (Curse of Opulence): once
     /// each combat they're attacked; the triggering player is the attacker.
     EnchantedPlayerAttacked,
+    /// "Whenever you attack" (CR 508.3d): once each combat in which one or
+    /// more creatures [player] controls are declared as attackers.
+    PlayerAttacks(PlayerRel),
     /// "Whenever [player] sacrifices [a permanent]" (CR 701.21a; Mayhem Devil).
     Sacrifices {
         by: PlayerRel,

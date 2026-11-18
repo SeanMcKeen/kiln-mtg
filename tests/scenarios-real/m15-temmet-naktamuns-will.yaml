@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Temmet: whenever you attack, draw a card, then discard a card (once, however many attackers)"
+cr: ["508.3d"]
+verifies: ["Temmet, Naktamun's Will"]
+players:
+  - battlefield: ["Temmet, Naktamun's Will", Grizzly Bears]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Temmet, Naktamun's Will attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { zones: { P1.hand: [], P1.graveyard: [Island], P1.library: [Island] } }
+expect:
+  result: in_progress

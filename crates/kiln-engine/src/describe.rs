@@ -173,6 +173,7 @@ impl Game {
                 Event::PlayerAttacked { player, attacker } => {
                     format!("{attacker} attacks {player}")
                 }
+                Event::AttacksDeclared { player } => format!("{player} attacks"),
                 Event::CombatDamageBatch { player, .. } => {
                     format!("{player} is dealt combat damage")
                 }
@@ -287,6 +288,7 @@ impl Game {
                     | Event::AttackerDeclared { .. }
                     | Event::AttackedAlone { .. }
                     | Event::PlayerAttacked { .. }
+                    | Event::AttacksDeclared { .. }
                     | Event::CombatDamageBatch { .. }
                     | Event::BlockerDeclared { .. }
                     | Event::Replaced { .. }
