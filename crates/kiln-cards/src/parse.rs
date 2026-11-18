@@ -1276,11 +1276,11 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     // A trailing "card" after types ("creature card").
     if !c.word(" card") && c.word(" cards") {
         plural = true;
-    } else if !f.types.is_empty() && c.word(" tokens") {
-        // "creature tokens" (CR 111.1).
+    } else if (!f.types.is_empty() || !f.subtypes.is_empty()) && c.word(" tokens") {
+        // "creature tokens", "Zombie tokens" (CR 111.1).
         plural = true;
         f.token = Some(true);
-    } else if !f.types.is_empty() && c.word(" token") {
+    } else if (!f.types.is_empty() || !f.subtypes.is_empty()) && c.word(" token") {
         f.token = Some(true);
     }
     let mut probe = *c;
@@ -5018,6 +5018,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(f)
         } else if c.lit(" dies") {
             Trigger::Dies(f)
+        } else if c.lit(" attacks") {
+            // "whenever a creature you control attacks" (CR 508.3a).
+            Trigger::Attacks(f)
         } else if c.lit(" becomes tapped") {
             Trigger::BecomesTapped(f)
         } else if c.lit(" explores") {

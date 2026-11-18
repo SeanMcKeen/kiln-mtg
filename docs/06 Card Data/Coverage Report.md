@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1050 | 10242 | 20824 | 3.3% | 35.2% |
+| All legal cards | 32116 | 1051 | 10265 | 20800 | 3.3% | 35.2% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
 | EDHREC top 1000 | 992 | 457 | 235 | 300 | 46.1% | 69.8% |
-| EDHREC top 5000 | 4989 | 791 | 1209 | 2989 | 15.9% | 40.1% |
+| EDHREC top 5000 | 4989 | 791 | 1216 | 2982 | 15.9% | 40.2% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 5 | 254 | 72.6% | 73.1% |
 | Decklist corpus: appearances | 2941 | 2656 | 5 | 280 | 90.3% | 90.5% |
 
@@ -65,10 +65,10 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1185 | 1924 | 1.7% | 39.2% |
-| Enchant | 1241 | 14 | 340 | 887 | 1.1% | 28.5% |
-| Trample | 994 | 11 | 281 | 702 | 1.1% | 29.4% |
-| Vigilance | 727 | 11 | 220 | 496 | 1.5% | 31.8% |
+| Flying | 3164 | 55 | 1190 | 1919 | 1.7% | 39.3% |
+| Enchant | 1241 | 14 | 341 | 886 | 1.1% | 28.6% |
+| Trample | 994 | 11 | 284 | 699 | 1.1% | 29.7% |
+| Vigilance | 727 | 11 | 222 | 494 | 1.5% | 32.0% |
 | Haste | 640 | 12 | 232 | 396 | 1.9% | 38.1% |
 | Flash | 608 | 36 | 218 | 354 | 5.9% | 41.8% |
 | Equip | 601 | 11 | 146 | 444 | 1.8% | 26.1% |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28223 | no parser template |
-| 44 | renderer lint mismatch |
+| 28163 | no parser template |
+| 67 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |

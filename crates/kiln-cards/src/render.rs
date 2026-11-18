@@ -1150,7 +1150,7 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         );
     }
     words.push(noun);
-    if f.token == Some(true) && !f.types.is_empty() {
+    if f.token == Some(true) && (!f.types.is_empty() || !f.subtypes.is_empty()) {
         words.push(if plural { "tokens" } else { "token" }.into());
     }
     match f.controller {
@@ -2614,6 +2614,7 @@ fn trigger(tr: &Trigger) -> String {
         }
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
+        Trigger::Attacks(f) => format!("whenever a {} attacks", filter_phrase(f, false)),
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
