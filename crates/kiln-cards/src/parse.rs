@@ -5036,6 +5036,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         } else if c.lit(" becomes blocked") {
             // CR 509.3c: once per combat, as its first blocker is declared.
             Trigger::BecomesBlocked(f)
+        } else if c.lit(" blocks") {
+            // "whenever a creature you control blocks" (CR 509.3a).
+            Trigger::Blocks(f)
         } else if c.lit(" becomes tapped") {
             Trigger::BecomesTapped(f)
         } else if c.lit(" explores") {

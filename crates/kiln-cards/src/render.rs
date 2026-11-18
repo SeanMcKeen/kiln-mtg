@@ -2616,6 +2616,7 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
         Trigger::Attacks(f) => format!("whenever a {} attacks", filter_phrase(f, false)),
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
+        Trigger::Blocks(f) => format!("whenever a {} blocks", filter_phrase(f, false)),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
         }

@@ -838,7 +838,9 @@ impl Game {
                 } else {
                     self.matches_filter(*blocker, f, you, Some(source))
                 };
-                ok.then(|| seen(Some(*attacker), None))
+                // "Whenever ~ blocks": the creature it blocks; "whenever a
+                // creature you control blocks": that blocking creature.
+                ok.then(|| seen(Some(if f.this { *attacker } else { *blocker }), None))
             }
             (Trigger::BecomesBlocked(f), Event::BlockerDeclared { attacker, .. }) => {
                 let first = self

@@ -15,7 +15,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1053 | 10288 | 20775 | 3.3% | 35.3% |
+| All legal cards | 32116 | 1054 | 10289 | 20773 | 3.3% | 35.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
@@ -82,7 +82,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Lifelink | 362 | 7 | 119 | 236 | 1.9% | 34.8% |
 | Treasure | 350 | 26 | 83 | 241 | 7.4% | 31.1% |
 | Deathtouch | 329 | 4 | 119 | 206 | 1.2% | 37.4% |
-| Defender | 308 | 3 | 127 | 178 | 1.0% | 42.2% |
+| Defender | 308 | 3 | 128 | 177 | 1.0% | 42.5% |
 | Regenerate | 271 | 3 | 166 | 102 | 1.1% | 62.4% |
 | Surveil | 252 | 13 | 86 | 153 | 5.2% | 39.3% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28127 | no parser template |
-| 70 | renderer lint mismatch |
+| 28123 | no parser template |
+| 72 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
