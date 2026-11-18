@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1071 | 10544 | 20501 | 3.3% | 36.2% |
+| All legal cards | 32116 | 1072 | 10545 | 20499 | 3.3% | 36.2% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 313 | 101 | 81 | 63.2% | 83.6% |
-| EDHREC top 1000 | 992 | 463 | 243 | 286 | 46.7% | 71.2% |
-| EDHREC top 5000 | 4989 | 808 | 1269 | 2912 | 16.2% | 41.6% |
+| EDHREC top 1000 | 992 | 464 | 243 | 285 | 46.8% | 71.3% |
+| EDHREC top 5000 | 4989 | 809 | 1270 | 2910 | 16.2% | 41.7% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 689 | 7 | 249 | 72.9% | 73.7% |
 | Decklist corpus: appearances | 2941 | 2660 | 7 | 274 | 90.4% | 90.7% |
 
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 27605 | no parser template |
+| 27526 | no parser template |
 | 78 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

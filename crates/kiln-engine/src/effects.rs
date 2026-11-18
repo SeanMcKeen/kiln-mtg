@@ -3067,6 +3067,10 @@ impl Game {
                     self.class_levels.retain(|x| x.0 != id);
                     self.class_levels.push((id, *n));
                     self.bump_layers();
+                    self.log(crate::events::Event::ClassLevel {
+                        object: id,
+                        level: *n,
+                    });
                 }
             }
             // CR 702.95c: both still creatures you control on the battlefield,

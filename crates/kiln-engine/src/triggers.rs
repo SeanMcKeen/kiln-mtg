@@ -939,6 +939,12 @@ impl Game {
             ) => (self.player_rel(*to, you, *p)
                 && self.matches_filter(*by, what, you, Some(source)))
             .then(|| seen(Some(*by), Some(*p))),
+            // CR 716.2a: this Class's level became N.
+            (Trigger::BecomesClassLevel(n), Event::ClassLevel { object, level })
+                if *object == source && level == n =>
+            {
+                Some(seen(Some(source), None))
+            }
             // CR 702.63a: the last counter of a kind came off this.
             (
                 Trigger::LastCounterRemoved(k),

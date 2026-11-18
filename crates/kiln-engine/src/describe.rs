@@ -209,6 +209,9 @@ impl Game {
                 } => {
                     format!("{amount} {counter:?} counter(s) put on {}", name(object))
                 }
+                Event::ClassLevel { object, level } => {
+                    format!("{} became level {level}", name(object))
+                }
                 Event::CountersRemoved {
                     object,
                     counter,

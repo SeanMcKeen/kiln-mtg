@@ -2668,6 +2668,7 @@ fn rel_subject(r: PlayerRel) -> &'static str {
 fn trigger(tr: &Trigger) -> String {
     match tr {
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
+        Trigger::BecomesClassLevel(n) => format!("when ~ becomes level {n}"),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::LeavesBattlefield(b)] if a.this && b.this) => {
             "when ~ enters or leaves the battlefield".into()
         }

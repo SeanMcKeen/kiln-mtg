@@ -490,6 +490,8 @@ pub enum Trigger {
     /// "When the last [kind] counter is removed from this" (vanishing,
     /// CR 702.63a; suspend, CR 702.62a).
     LastCounterRemoved(CounterKind),
+    /// "When this Class becomes level N" (CR 716.2a): its level became N.
+    BecomesClassLevel(u32),
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,

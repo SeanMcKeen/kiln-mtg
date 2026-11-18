@@ -872,6 +872,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
     match t {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
         T::Cycled
+        | T::BecomesClassLevel(_)
         | T::TurnedFaceUp(_)
         | T::Enters(_)
         | T::TapsForMana { .. }

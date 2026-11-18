@@ -240,10 +240,40 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         })
         .filter(|l| !l.is_empty())
         .collect();
+    // A Class's current level bar (CR 716.2): abilities after "{cost}: level
+    // N" exist only at level N or higher.
+    let mut class_level: u32 = 1;
     let mut i = 0;
     while i < all.len() {
         let line = all[i].clone();
         i += 1;
+        // "{2}{R}: Level 2" (CR 716.2a): activate only if this Class is level
+        // N-1 and only as a sorcery.
+        if let Some((cost, n)) = line.split_once(": level ").and_then(|(cost, n)| {
+            let n = n.trim_end_matches('.').parse::<u32>().ok()?;
+            (n == class_level + 1).then_some(())?;
+            Some((cost_list(cost)?, n))
+        }) {
+            let below = Condition::Not(Box::new(Condition::ClassLevelAtLeast(n)));
+            out.abilities.push(Ability::Activated(ActivatedAbility {
+                cost,
+                targets: Vec::new(),
+                effect: Effect::SetClassLevel(n),
+                timing: Timing::Sorcery,
+                condition: Some(if n == 2 {
+                    below
+                } else {
+                    Condition::All(vec![Condition::ClassLevelAtLeast(n - 1), below])
+                }),
+                once_per_turn: false,
+                power_up: false,
+                zone: None,
+                cost_reduction: None,
+            }));
+            class_level = n;
+            out.lines.push((line, true));
+            continue;
+        }
         // "If an opponent controls an Island and you control a Mountain, you
         // may cast this spell without paying its mana cost" (CR 118.9).
         if let Some(cond) = line
@@ -424,6 +454,28 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             continue;
         }
         match parsed {
+            Some(LineIr::Abilities(a)) if class_level > 1 => {
+                // CR 716.2: this level's abilities exist only at that level.
+                let level = Condition::ClassLevelAtLeast(class_level);
+                let gate = |c: &mut Option<Condition>| {
+                    *c = Some(match c.take() {
+                        None => level.clone(),
+                        Some(prev) => Condition::All(vec![level.clone(), prev]),
+                    });
+                };
+                let mut ok = true;
+                for mut ab in a {
+                    match &mut ab {
+                        Ability::Static(s) => gate(&mut s.condition),
+                        Ability::Triggered(t) => gate(&mut t.condition),
+                        Ability::Activated(x) => gate(&mut x.condition),
+                        Ability::Replacement(r) => gate(&mut r.condition),
+                        _ => ok = false,
+                    }
+                    out.abilities.push(ab);
+                }
+                out.lines.push((line, ok));
+            }
             Some(LineIr::Abilities(a)) => {
                 out.abilities.extend(a);
                 out.lines.push((line, true));
@@ -700,6 +752,7 @@ pub fn normalize_line(line: &str, name: &str) -> String {
         "this vehicle",
         "this equipment",
         "this aura",
+        "this class",
     ] {
         l = l.replace(this, "~");
     }
@@ -4969,6 +5022,13 @@ fn activated(line: &str) -> Option<Ability> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    // "when this Class becomes level 2" (CR 716.2a).
+    if let Some(n) = s
+        .strip_prefix("~ becomes level ")
+        .and_then(|n| n.parse::<u32>().ok())
+    {
+        return Some(Trigger::BecomesClassLevel(n));
+    }
     if s == "~ is dealt damage" {
         return Some(Trigger::DealtDamage(ObjectFilter {
             this: true,
