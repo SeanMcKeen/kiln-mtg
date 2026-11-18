@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hulking Raptor: at the beginning of your first main phase, add {G}{G}"
+cr: ["505.1", "106.4"]
+verifies: [Hulking Raptor]
+players:
+  - battlefield: [Hulking Raptor]
+  - {}
+turn: { number: 3, active: P1, step: draw }
+script:
+  - pass_all
+  - pass_all
+  - check: { step: precombat_main }
+expect:
+  pool: { P1: "{G}{G}" }

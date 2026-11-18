@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Venser's Journal: at the beginning of your upkeep, you gain 1 life for each card in your hand"
+cr: ["603.2", "119.3"]
+verifies: ["Venser's Journal"]
+players:
+  - battlefield: ["Venser's Journal"]
+    hand: [Island, Island, Island]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: draw }
+expect:
+  life: { P1: 23 }

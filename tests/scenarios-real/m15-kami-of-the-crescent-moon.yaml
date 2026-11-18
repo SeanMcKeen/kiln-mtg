@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kami of the Crescent Moon: at the beginning of each player's draw step, that player draws an additional card"
+cr: ["504.1", "603.2"]
+verifies: [Kami of the Crescent Moon]
+players:
+  - battlefield: [Kami of the Crescent Moon]
+    library: [Island, Forest, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: precombat_main }
+expect:
+  zones: { P1.hand: [Island, Forest] }

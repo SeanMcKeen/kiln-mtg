@@ -32,6 +32,17 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed artifact's", "the sacrificed creature's"),
         ("the sacrificed permanent's", "the sacrificed creature's"),
         ("the sacrificed enchantment's", "the sacrificed creature's"),
+        // CR 505.1.
+        ("first main phase", "precombat main phase"),
+        (
+            "the beginning of each combat",
+            "the beginning of combat on each player's turn",
+        ),
+        ("second main phase", "postcombat main phase"),
+        ("the beginning of each player's ", "the beginning of each "),
+        // "draws an additional card" is drawing a card (CR 121.1).
+        (" additional cards", " cards"),
+        (" additional card", " card"),
         ("the sacrificed land's", "the sacrificed creature's"),
         ("where x is ~'s ", "where x is its "),
         ("for each another ", "for each other "),
@@ -1905,20 +1916,26 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => "draw that many cards".into(),
         Effect::Draw {
             who: PlayerRef::You,
-            amount: Quantity::Expr(QuantityExpr::Count(f)),
-        } => format!("draw a card for each {}", filter_phrase(f, false).replacen("another ", "other ", 1)),
+            amount: Quantity::Expr(e),
+        } if for_each_text(e).is_some() => format!(
+            "draw a card for each {}",
+            for_each_text(e).unwrap_or_default().replacen("another ", "other ", 1)
+        ),
         Effect::GainLife {
             who: PlayerRef::You,
-            amount: Quantity::Expr(QuantityExpr::Count(f)),
-        } => format!("you gain 1 life for each {}", filter_phrase(f, false)),
+            amount: Quantity::Expr(e),
+        } if for_each_text(e).is_some() => {
+            format!("you gain 1 life for each {}", for_each_text(e).unwrap_or_default())
+        }
         Effect::GainLife {
             who: PlayerRef::You,
             amount: Quantity::Expr(QuantityExpr::Times(q, n)),
-        } if matches!(&**q, Quantity::Expr(QuantityExpr::Count(_))) => match &**q {
-            Quantity::Expr(QuantityExpr::Count(f)) => {
-                format!("you gain {n} life for each {}", filter_phrase(f, false))
-            }
-            _ => String::new(),
+        } if matches!(&**q, Quantity::Expr(e) if for_each_text(e).is_some()) => match &**q {
+            Quantity::Expr(e) => format!(
+                "you gain {n} life for each {}",
+                for_each_text(e).unwrap_or_default()
+            ),
+            Quantity::Fixed(_) => String::new(),
         },
         Effect::PlayerRule {
             who: PlayerRef::You,
@@ -1968,6 +1985,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
         Effect::Proliferate => "proliferate".into(),
+        Effect::WinGame(PlayerRef::You) => "you win the game".into(),
+        Effect::LoseGame(PlayerRef::You) => "you lose the game".into(),
         Effect::Adapt(n) => format!("adapt {n}"),
         Effect::GetPoison { who, count } => format!(
             "{} {} {} poison {}",
@@ -2450,11 +2469,11 @@ fn mana_phrase(m: &ManaSpec) -> String {
         ),
         ManaSpec::Times {
             mana,
-            times: Quantity::Expr(QuantityExpr::Count(f)),
-        } => format!(
+            times: Quantity::Expr(e),
+        } if for_each_text(e).is_some() => format!(
             "{} for each {}",
             mana.to_lowercase(),
-            filter_phrase(f, false)
+            for_each_text(e).unwrap_or_default()
         ),
         ManaSpec::Fixed(s) => s.to_lowercase(),
         ManaSpec::OneOf(v) if v.len() == 2 => {
@@ -2651,10 +2670,10 @@ fn trigger(tr: &Trigger) -> String {
             }
         }
         Trigger::BeginningOf { step, whose } => {
-            let w = if *whose == PlayerRel::You {
-                "your"
-            } else {
-                "each"
+            let w = match whose {
+                PlayerRel::You => "your",
+                PlayerRel::Opponent => "each opponent's",
+                PlayerRel::Any => "each",
             };
             let s = match step {
                 StepName::Upkeep => "upkeep",
@@ -2672,8 +2691,27 @@ fn trigger(tr: &Trigger) -> String {
 }
 
 /// The text of "activate only if [condition]".
+/// What "for each" counts, as text (see the parser's `for_each_qty`).
+fn for_each_text(e: &QuantityExpr) -> Option<String> {
+    Some(match e {
+        QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
+        QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
+        QuantityExpr::CountersOn {
+            what: ObjectRef::This,
+            counter,
+        } => format!("{} counter on ~", counter_word(counter)),
+        _ => return None,
+    })
+}
+
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
+            Quantity::Fixed(n),
+        ) => {
+            format!("you have {n} or more life")
+        }
         Condition::Not(inner)
             if matches!(
                 &**inner,

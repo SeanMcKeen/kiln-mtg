@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sheoldred, Whispering One: at each opponent's upkeep that player sacrifices a creature; at your upkeep return a creature card"
+cr: ["503.1a", "603.2", "701.21a"]
+verifies: ["Sheoldred, Whispering One"]
+players:
+  - battlefield: ["Sheoldred, Whispering One"]
+    graveyard: [Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P1, step: end }
+script:
+  - pass_all
+  - pass_all
+  - check: { zones: { P2.graveyard: [Grizzly Bears] } }
+expect:
+  zones: { P2.battlefield: [] }

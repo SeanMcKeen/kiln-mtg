@@ -1709,12 +1709,12 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
     // "add {c} for each food you control" (Bag End Banquet).
     let mut probe = *c;
     if probe.lit(" for each ")
-        && let Some((f, false)) = filter(&mut probe)
+        && let Some(q) = for_each_qty(&mut probe)
     {
         *c = probe;
         return Some(ManaSpec::Times {
             mana: first,
-            times: Quantity::Expr(QuantityExpr::Count(f)),
+            times: Quantity::Expr(q),
         });
     }
     let mut options = vec![first];
@@ -3105,13 +3105,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "draw a card for each creature you control" (Shamanic Revelation).
     let mut probe = *c;
     if probe.lit("draw a card for each ")
-        && let Some((f, false)) = filter(&mut probe)
-        && f.zone.is_none()
+        && let Some(q) = for_each_qty(&mut probe)
     {
         *c = probe;
         return Some(Effect::Draw {
             who: PlayerRef::You,
-            amount: Quantity::Expr(QuantityExpr::Count(f)),
+            amount: Quantity::Expr(q),
         });
     }
     // "you gain 4 life for each creature you control with power 4 or greater".
@@ -3119,11 +3118,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if (probe.lit("you gain ") || probe.lit("gain "))
         && let Some(n) = probe.number()
         && probe.lit(" life for each ")
-        && let Some((f, false)) = filter(&mut probe)
-        && f.zone.is_none()
+        && let Some(q) = for_each_qty(&mut probe)
     {
         *c = probe;
-        let count = Quantity::Expr(QuantityExpr::Count(f));
+        let count = Quantity::Expr(q);
         return Some(Effect::GainLife {
             who: PlayerRef::You,
             amount: if n == 1 {
@@ -3200,6 +3198,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             ]));
         }
         return Some(draw);
+    }
+    // CR 104.2a, 104.3a.
+    if c.lit("you win the game") {
+        return Some(Effect::WinGame(PlayerRef::You));
+    }
+    if c.lit("you lose the game") {
+        return Some(Effect::LoseGame(PlayerRef::You));
+    }
+    // "that player draws an additional card" (Howling Mine, CR 504.1).
+    if c.lit("that player draws ") {
+        let n = if c.lit("an additional card") {
+            1
+        } else {
+            let n = c.number()?;
+            if !c.lit(" additional cards") {
+                return None;
+            }
+            n
+        };
+        return Some(Effect::Draw {
+            who: PlayerRef::Triggering,
+            amount: Quantity::Fixed(n),
+        });
     }
     // "each opponent gets a poison counter" (CR 122.1f).
     if c.lit("each opponent gets ") {
@@ -4656,21 +4677,27 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("the beginning of ") {
         let whose = if c.lit("your ") {
             PlayerRel::You
-        } else if c.lit("each ") || c.lit("the ") {
+        } else if c.lit("each opponent's ") {
+            PlayerRel::Opponent
+        } else if c.lit("each player's ") || c.lit("each ") || c.lit("the ") {
             PlayerRel::Any
         } else {
             return None;
         };
+        // CR 505.1: the first main phase is the precombat main phase.
         let step = if c.lit("upkeep") {
             StepName::Upkeep
         } else if c.lit("end step") {
             StepName::End
         } else if c.lit("draw step") {
             StepName::Draw
-        } else if c.lit("precombat main phase") {
+        } else if c.lit("precombat main phase") || c.lit("first main phase") {
             StepName::PrecombatMain
-        } else if c.lit("postcombat main phase") {
+        } else if c.lit("postcombat main phase") || c.lit("second main phase") {
             StepName::PostcombatMain
+        } else if whose == PlayerRel::Any && c.lit("combat") {
+            // "at the beginning of each combat" (CR 507.1).
+            StepName::BeginningOfCombat
         } else {
             return None;
         };
@@ -5882,7 +5909,44 @@ fn free_cast_condition(text: &str) -> Option<Condition> {
 }
 
 /// The condition of "activate only if [text]".
+/// What "for each" counts: "creature you control", "card in your hand",
+/// "charge counter on ~".
+fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
+    if c.lit("card in your hand") {
+        return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    let mut p = *c;
+    if let Some(counter) = counter_kind(&mut p)
+        && p.lit(" counter on ~")
+    {
+        *c = p;
+        return Some(QuantityExpr::CountersOn {
+            what: ObjectRef::This,
+            counter,
+        });
+    }
+    let mut p = *c;
+    if let Some((f, false)) = filter(&mut p)
+        && f.zone.is_none()
+    {
+        *c = p;
+        return Some(QuantityExpr::Count(f));
+    }
+    None
+}
+
 fn activation_condition(text: &str) -> Option<Condition> {
+    // "you have 40 or more life" (Felidar Sovereign; CR 603.4).
+    if let Some(n) = text
+        .strip_prefix("you have ")
+        .and_then(|r| r.strip_suffix(" or more life"))
+        .and_then(|n| Cur::new(n).number())
+    {
+        return Some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
+            Quantity::Fixed(n),
+        ));
+    }
     // "there are no charge counters on ~" (Jeweled Amulet; CR 602.5b).
     if let Some(rest) = text.strip_prefix("there are no ") {
         let mut c = Cur::new(rest);
