@@ -2288,6 +2288,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             then,
             otherwise: None,
         } => format!("you may {}. if you do, {}", effect(action, t), effect(then, t)),
+        Effect::Pay {
+            who: PlayerRef::You,
+            cost,
+        } if cost.iter().all(|c| matches!(c, CostPart::Mana(_))) => format!("pay {}", costs(cost)),
         // "its controller may search their library for a basic land card, put
         // it onto the battlefield [tapped], then shuffle" (Path to Exile).
         Effect::IfDoes {
@@ -2833,13 +2837,30 @@ fn trigger(tr: &Trigger) -> String {
             ..
         } if spell.this => "when you cast ~".into(),
         Trigger::Cast { by, spell, .. } => {
-            let adj = spell_adjectives(spell);
+            // Qualifiers after "spell".
+            let mut g = spell.clone();
+            let mut after = String::new();
+            if g.chosen_subtype.take().is_some() {
+                after.push_str(" of the chosen type");
+            }
+            for (v, what, more) in [
+                (g.min_power.take().map(i64::from), "power", true),
+                (g.max_power.take().map(i64::from), "power", false),
+                (g.min_mana_value.take().map(i64::from), "mana value", true),
+                (g.max_mana_value.take().map(i64::from), "mana value", false),
+            ] {
+                if let Some(n) = v {
+                    let side = if more { "greater" } else { "less" };
+                    after.push_str(&format!(" with {what} {n} or {side}"));
+                }
+            }
+            let adj = spell_adjectives(&g);
             let s = rel_subject(*by);
             let v = if s == "you" { "cast" } else { "casts" };
             if adj.is_empty() {
-                format!("whenever {s} {v} a spell")
+                format!("whenever {s} {v} a spell{after}")
             } else {
-                format!("whenever {s} {v} a {adj} spell")
+                format!("whenever {s} {v} a {adj} spell{after}")
             }
         }
         Trigger::Draws {

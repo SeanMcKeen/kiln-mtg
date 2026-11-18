@@ -2052,7 +2052,20 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(rest) = text.strip_prefix("you may ")
         && let Some((action, then)) = rest.split_once(". if you do, ")
     {
-        let action = clause_full(&mut Cur::new(action), ctx)?;
+        // "you may pay {G}. if you do, draw a card" (Lifecrafter's Bestiary;
+        // CR 118.1).
+        let action = if let Some(cost) = action
+            .strip_prefix("pay {")
+            .and_then(|_| cost_list(&action[4..]))
+            .filter(|c| c.iter().all(|p| matches!(p, CostPart::Mana(_))))
+        {
+            Effect::Pay {
+                who: PlayerRef::You,
+                cost,
+            }
+        } else {
+            clause_full(&mut Cur::new(action), ctx)?
+        };
         ctx.sacrificed_fx |= matches!(action, Effect::Sacrifice { .. });
         let then = effect_text(then, ctx)?;
         return Some(Effect::IfDoes {
@@ -5115,7 +5128,7 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         } else if c.lit("casts ") || c.lit("cast ") {
             c.number()?;
             c.lit(" ");
-            let spell = if c.lit("spell") {
+            let mut spell = if c.lit("spell") {
                 ObjectFilter::default()
             } else {
                 let (f, _) = filter(&mut c)?;
@@ -5124,6 +5137,29 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 }
                 f
             };
+            // "… spell of the chosen type", "… with power 5 or greater",
+            // "… with mana value 3 or greater" (Vanquisher's Banner, Gwenna).
+            if c.lit(" of the chosen type") {
+                spell.chosen_subtype = Some("chosen_type".into());
+            }
+            let mut probe = c;
+            if probe.lit(" with ") {
+                let power = probe.lit("power ");
+                if power || probe.lit("mana value ") {
+                    let n = probe.number()?;
+                    let greater = probe.lit(" or greater");
+                    if !greater && !probe.lit(" or less") {
+                        return None;
+                    }
+                    match (power, greater) {
+                        (true, true) => spell.min_power = i32::try_from(n).ok(),
+                        (true, false) => spell.max_power = i32::try_from(n).ok(),
+                        (false, true) => spell.min_mana_value = u32::try_from(n).ok(),
+                        (false, false) => spell.max_mana_value = u32::try_from(n).ok(),
+                    }
+                    c = probe;
+                }
+            }
             Trigger::Cast {
                 by,
                 spell,

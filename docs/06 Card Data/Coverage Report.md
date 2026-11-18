@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1069 | 10427 | 20620 | 3.3% | 35.8% |
+| All legal cards | 32116 | 1071 | 10544 | 20501 | 3.3% | 36.2% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 312 | 101 | 82 | 63.0% | 83.4% |
-| EDHREC top 1000 | 992 | 462 | 242 | 288 | 46.6% | 71.0% |
-| EDHREC top 5000 | 4989 | 806 | 1258 | 2925 | 16.2% | 41.4% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 6 | 250 | 72.9% | 73.5% |
-| Decklist corpus: appearances | 2941 | 2660 | 6 | 275 | 90.4% | 90.6% |
+| EDHREC top 500 | 495 | 313 | 101 | 81 | 63.2% | 83.6% |
+| EDHREC top 1000 | 992 | 463 | 243 | 286 | 46.7% | 71.2% |
+| EDHREC top 5000 | 4989 | 808 | 1269 | 2912 | 16.2% | 41.6% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 7 | 249 | 72.9% | 73.7% |
+| Decklist corpus: appearances | 2941 | 2660 | 7 | 274 | 90.4% | 90.7% |
 
 ## Decklist corpus: decks
 
@@ -56,7 +56,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 1 | 18 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 80 | 0 | 20 | 80.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +12 more |
-| 27-cabbage-merchant.txt | 96 | 69 | 0 | 27 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
+| 27-cabbage-merchant.txt | 96 | 69 | 1 | 26 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
 | 12-magda.txt | 92 | 64 | 1 | 27 | 69.6% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +20 more |
 | 22-lumra.txt | 94 | 66 | 0 | 28 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
 | 21-winota.txt | 95 | 65 | 0 | 30 | 68.4% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +22 more |
@@ -65,19 +65,19 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1198 | 1911 | 1.7% | 39.6% |
-| Enchant | 1241 | 14 | 342 | 885 | 1.1% | 28.7% |
-| Trample | 994 | 11 | 286 | 697 | 1.1% | 29.9% |
-| Vigilance | 727 | 11 | 224 | 492 | 1.5% | 32.3% |
+| Flying | 3164 | 55 | 1209 | 1900 | 1.7% | 39.9% |
+| Enchant | 1241 | 14 | 343 | 884 | 1.1% | 28.8% |
+| Trample | 994 | 11 | 290 | 693 | 1.1% | 30.3% |
+| Vigilance | 727 | 11 | 225 | 491 | 1.5% | 32.5% |
 | Haste | 640 | 12 | 233 | 395 | 1.9% | 38.3% |
 | Flash | 608 | 36 | 221 | 351 | 5.9% | 42.3% |
-| Equip | 601 | 11 | 147 | 443 | 1.8% | 26.3% |
-| Mill | 581 | 12 | 121 | 448 | 2.1% | 22.9% |
-| Scry | 425 | 9 | 182 | 234 | 2.1% | 44.9% |
-| Reach | 424 | 9 | 176 | 239 | 2.1% | 43.6% |
+| Equip | 601 | 11 | 148 | 442 | 1.8% | 26.5% |
+| Mill | 581 | 12 | 123 | 446 | 2.1% | 23.2% |
+| Scry | 425 | 9 | 185 | 231 | 2.1% | 45.6% |
+| Reach | 424 | 9 | 179 | 236 | 2.1% | 44.3% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 265 | 115 | 3.6% | 70.8% |
-| Menace | 382 | 8 | 87 | 287 | 2.1% | 24.9% |
+| Menace | 382 | 8 | 89 | 285 | 2.1% | 25.4% |
 | First strike | 375 | 8 | 143 | 224 | 2.1% | 40.3% |
 | Lifelink | 362 | 7 | 119 | 236 | 1.9% | 34.8% |
 | Treasure | 350 | 26 | 85 | 239 | 7.4% | 31.7% |
@@ -89,23 +89,25 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Flashback | 215 | 7 | 84 | 124 | 3.3% | 42.3% |
 | Protection | 193 | 4 | 105 | 84 | 2.1% | 56.5% |
 | Ward | 192 | 5 | 38 | 149 | 2.6% | 22.4% |
-| Landfall | 185 | 5 | 87 | 93 | 2.7% | 49.7% |
-| Crew | 181 | 4 | 60 | 117 | 2.2% | 35.4% |
+| Landfall | 185 | 5 | 90 | 90 | 2.7% | 51.4% |
+| Crew | 181 | 4 | 61 | 116 | 2.2% | 35.9% |
 | Morph | 153 | 1 | 88 | 64 | 0.7% | 58.2% |
-| Food | 150 | 6 | 45 | 99 | 4.0% | 34.0% |
+| Food | 150 | 6 | 47 | 97 | 4.0% | 35.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 50 | 82 | 1.5% | 38.8% |
+| Investigate | 134 | 2 | 51 | 81 | 1.5% | 39.6% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 27778 | no parser template |
+| 27605 | no parser template |
 | 78 | renderer lint mismatch |
 | 19 | multi-face layouts |
+| 14 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 14 | predefined token the engine doesn't define yet |
+| 12 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 9 | mana cost {S} with snow or non-tournament symbols |
-| 8 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
+| 7 | mana cost {E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 4 | a reference to a trigger event outside a triggered ability |
 | 4 | mana cost {1}{S} with snow or non-tournament symbols |
 | 3 | mana cost {S}{S} with snow or non-tournament symbols |
@@ -113,8 +115,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 2 | mana cost with snow or non-tournament symbols |
 | 2 | the world rule (CR 704.5k) |
 | 1 | countering anything but a targeted or triggering spell |
-| 1 | mana cost {4}{S} with snow or non-tournament symbols |
-| 1 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 
 ## Next to verify
 
