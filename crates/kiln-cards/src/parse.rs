@@ -3776,13 +3776,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     probe = each;
                 }
             }
+            // "… token that's tapped and attacking" (CR 508.4): its
+            // controller chooses what it attacks.
+            let attacking = probe.lit(" that's tapped and attacking")
+                || probe.lit(" that are tapped and attacking");
             *c = probe;
             return Some(Effect::CreateToken {
                 token,
                 count,
                 controller: PlayerRef::You,
-                attacking: false,
-                tapped: false,
+                attacking,
+                tapped: attacking,
                 remember: None,
             });
         }
@@ -5182,6 +5186,26 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         } {
             // "whenever you attack" (CR 508.3d).
             Trigger::PlayerAttacks(by)
+        } else if c.s == "attack a player" || c.s == "attacks a player" {
+            c.s = "";
+            Trigger::AttacksAPlayer(by)
+        } else if c.lit("attack with ") || c.lit("attacks with ") {
+            // "whenever you attack with two or more creatures" (CR 508.3c).
+            let n = u32::try_from(c.number()?).ok()?;
+            if !c.lit(" or more ") {
+                return None;
+            }
+            let (with, true) = filter(&mut c)? else {
+                return None;
+            };
+            if with.controller != PlayerRel::Any {
+                return None;
+            }
+            Trigger::PlayerAttacksWith {
+                by,
+                with,
+                at_least: n,
+            }
         } else if c.lit("casts their second spell each turn")
             || c.lit("cast your second spell each turn")
         {

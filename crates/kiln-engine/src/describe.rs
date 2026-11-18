@@ -173,7 +173,7 @@ impl Game {
                 Event::PlayerAttacked { player, attacker } => {
                     format!("{attacker} attacks {player}")
                 }
-                Event::AttacksDeclared { player } => format!("{player} attacks"),
+                Event::AttacksDeclared { player, .. } => format!("{player} attacks"),
                 Event::CombatDamageBatch { player, .. } => {
                     format!("{player} is dealt combat damage")
                 }

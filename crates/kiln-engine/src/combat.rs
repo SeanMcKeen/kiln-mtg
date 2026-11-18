@@ -234,6 +234,7 @@ impl Game {
         if !attackers.is_empty() {
             self.log(Event::AttacksDeclared {
                 player: self.turn.active,
+                attackers: attackers.iter().map(|a| a.object).collect(),
             });
         }
         // CR 506.5: the only creature declared as an attacker attacks alone.

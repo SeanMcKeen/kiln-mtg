@@ -793,8 +793,22 @@ impl Game {
                 && self.matches_filter(*by, what, you, Some(source)))
             .then(|| seen(Some(*by), Some(*p))),
             // CR 508.3d: the attacking player is the triggering player.
-            (Trigger::PlayerAttacks(rel), Event::AttacksDeclared { player }) => self
+            (Trigger::PlayerAttacks(rel), Event::AttacksDeclared { player, .. }) => self
                 .player_rel(*rel, you, *player)
+                .then(|| seen(None, Some(*player))),
+            (
+                Trigger::PlayerAttacksWith { by, with, at_least },
+                Event::AttacksDeclared { player, attackers },
+            ) => (self.player_rel(*by, you, *player)
+                && attackers
+                    .iter()
+                    .filter(|a| self.matches_filter(**a, with, you, Some(source)))
+                    .count()
+                    >= *at_least as usize)
+                .then(|| seen(None, Some(*player))),
+            // CR 508.3b: once for each player attacked.
+            (Trigger::AttacksAPlayer(by), Event::PlayerAttacked { player, attacker }) => self
+                .player_rel(*by, you, *attacker)
                 .then(|| seen(None, Some(*player))),
             (Trigger::EnchantedPlayerAttacked, Event::PlayerAttacked { player, attacker }) => {
                 (self.attached_to(source) == Some(crate::state::Target::Player(*player)))

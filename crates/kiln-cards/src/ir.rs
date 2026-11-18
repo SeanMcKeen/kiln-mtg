@@ -562,6 +562,16 @@ pub enum Trigger {
     /// "Whenever you attack" (CR 508.3d): once each combat in which one or
     /// more creatures [player] controls are declared as attackers.
     PlayerAttacks(PlayerRel),
+    /// "Whenever you attack with N or more [creatures]" (CR 508.3c-d):
+    /// once each combat, if at least N declared attackers match.
+    PlayerAttacksWith {
+        by: PlayerRel,
+        with: ObjectFilter,
+        at_least: u32,
+    },
+    /// "Whenever you attack a player" (CR 508.3b): once for each player
+    /// attacked; "that player" is the defending player.
+    AttacksAPlayer(PlayerRel),
     /// "Whenever [player] sacrifices [a permanent]" (CR 701.21a; Mayhem Devil).
     Sacrifices {
         by: PlayerRel,

@@ -2458,10 +2458,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 },
             count,
             controller: PlayerRef::You,
-            attacking: false,
-            tapped: false,
+            attacking,
+            tapped,
             ..
-        } if abilities.is_empty() => {
+        } if abilities.is_empty() && attacking == tapped => {
             // "… for each +1/+1 counter on ~", "… for each creature you control".
             let (count, for_each) = match count {
                 Quantity::Expr(QuantityExpr::CountersOn {
@@ -2500,7 +2500,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     keywords.iter().map(keyword).collect::<Vec<_>>().join(" and ")
                 ));
             }
-            words.join(" ") + &for_each
+            let attacking = if !*attacking {
+                ""
+            } else if matches!(count, Quantity::Fixed(1)) {
+                " that's tapped and attacking"
+            } else {
+                " that are tapped and attacking"
+            };
+            words.join(" ") + &for_each + attacking
         }
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),
@@ -2668,6 +2675,26 @@ fn rel_subject(r: PlayerRel) -> &'static str {
 fn trigger(tr: &Trigger) -> String {
     match tr {
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
+        Trigger::PlayerAttacksWith { by, with, at_least } => {
+            let s = rel_subject(*by);
+            let n = if *at_least == 1 {
+                "one".to_owned()
+            } else {
+                at_least.to_string()
+            };
+            format!(
+                "whenever {s} {} with {n} or more {}",
+                if s == "you" { "attack" } else { "attacks" },
+                filter_phrase(with, true)
+            )
+        }
+        Trigger::AttacksAPlayer(by) => {
+            let s = rel_subject(*by);
+            format!(
+                "whenever {s} {} a player",
+                if s == "you" { "attack" } else { "attacks" }
+            )
+        }
         Trigger::PlayerAttacks(by) => {
             let s = rel_subject(*by);
             format!(

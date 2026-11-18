@@ -220,6 +220,7 @@ pub enum Event {
     /// `player` declared one or more attackers (CR 508.3d).
     AttacksDeclared {
         player: PlayerId,
+        attackers: Vec<ObjectId>,
     },
     /// It was the only creature declared as an attacker (CR 506.5).
     AttackedAlone {
