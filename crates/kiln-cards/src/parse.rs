@@ -301,6 +301,29 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             out.lines.push((line, true));
             continue;
         }
+        // "This spell costs {1} less to cast for each attacking creature you
+        // control" (Embercleave; CR 601.2f): generic mana only.
+        if reduction.is_none()
+            && let Some(rest) = line.trim_end_matches('.').strip_prefix("~ costs {")
+            && let Some((n, tail)) = rest.split_once("} less to cast for each ")
+            && let Ok(n) = n.parse::<i64>()
+            && n >= 1
+        {
+            // "for each creature on the battlefield": anyone's.
+            let mut c = Cur::new(tail.strip_suffix(" on the battlefield").unwrap_or(tail));
+            if let Some(q) = for_each_qty(&mut c)
+                && c.done()
+            {
+                let q = Quantity::Expr(q);
+                reduction = Some(if n == 1 {
+                    q
+                } else {
+                    Quantity::Expr(QuantityExpr::Times(Box::new(q), n))
+                });
+                out.lines.push((line, true));
+                continue;
+            }
+        }
         // "Affinity for artifacts" (CR 702.41a): this spell costs {1} less for
         // each artifact you control.
         if line == "affinity for artifacts" {
