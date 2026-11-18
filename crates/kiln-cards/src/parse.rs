@@ -5159,6 +5159,17 @@ fn static_line(line: &str) -> Option<Ability> {
             condition,
         }));
     }
+    // Leylines (CR 103.6a): an opening-hand action.
+    if l == "if ~ is in your opening hand, you may begin the game with it on the battlefield" {
+        return Some(Ability::OpeningHand(crate::ir::OpeningHand {
+            not_starting_player: false,
+            effect: Effect::Move {
+                what: ObjectSet::One(ObjectRef::This),
+                to: Destination::Battlefield,
+                under_owners: false,
+            },
+        }));
+    }
     if l == "~ enters prepared" {
         return Some(Ability::Keyword(Keyword::EntersPrepared));
     }
@@ -5257,6 +5268,25 @@ fn static_line(line: &str) -> Option<Ability> {
             return fixed(StaticEffect::PlayerRule {
                 who: PlayerRel::You,
                 rule: PlayerRuleKind::NoMaximumHandSize,
+            });
+        }
+        // CR 601.3b: casting as though it had flash.
+        "you may cast spells as though they had flash" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::CastAsThoughFlash,
+            });
+        }
+        "you may cast sorcery spells as though they had flash" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::CastSorceriesAsThoughFlash,
+            });
+        }
+        "you may cast noncreature spells as though they had flash" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::CastNoncreatureAsThoughFlash,
             });
         }
         "each opponent can't cast noncreature spells with mana value greater than the number of lands that player controls" =>

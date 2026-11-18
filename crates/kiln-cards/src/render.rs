@@ -585,6 +585,17 @@ fn ability(a: &Ability) -> String {
             _ => "<replacement>".into(),
         },
         Ability::Escape(e) => format!("<escape {}>", e.function),
+        Ability::OpeningHand(o)
+            if !o.not_starting_player
+                && o.effect
+                    == Effect::Move {
+                        what: ObjectSet::One(ObjectRef::This),
+                        to: Destination::Battlefield,
+                        under_owners: false,
+                    } =>
+        {
+            "if ~ is in your opening hand, you may begin the game with it on the battlefield".into()
+        }
         Ability::OpeningHand(_) => "<opening hand>".into(),
         Ability::AsEnters {
             choose: ChoiceSpec::ColorOtherThan(l),
@@ -3071,6 +3082,18 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::You,
             rule: PlayerRuleKind::NoMaximumHandSize,
         } => "you have no maximum hand size".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::CastAsThoughFlash,
+        } => "you may cast spells as though they had flash".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::CastSorceriesAsThoughFlash,
+        } => "you may cast sorcery spells as though they had flash".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::CastNoncreatureAsThoughFlash,
+        } => "you may cast noncreature spells as though they had flash".into(),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,
             rule: PlayerRuleKind::PlayLandsFromGraveyard,

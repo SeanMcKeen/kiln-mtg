@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1042 | 10170 | 20904 | 3.2% | 34.9% |
+| All legal cards | 32116 | 1043 | 10175 | 20898 | 3.2% | 34.9% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
-| EDHREC top 1000 | 992 | 456 | 233 | 303 | 46.0% | 69.5% |
-| EDHREC top 5000 | 4989 | 785 | 1188 | 3016 | 15.7% | 39.5% |
+| EDHREC top 1000 | 992 | 457 | 233 | 302 | 46.1% | 69.6% |
+| EDHREC top 5000 | 4989 | 786 | 1190 | 3013 | 15.8% | 39.6% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
 | Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
 
@@ -65,13 +65,13 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1180 | 1929 | 1.7% | 39.0% |
+| Flying | 3164 | 55 | 1181 | 1928 | 1.7% | 39.1% |
 | Enchant | 1241 | 14 | 339 | 888 | 1.1% | 28.4% |
 | Trample | 994 | 11 | 279 | 704 | 1.1% | 29.2% |
 | Vigilance | 727 | 11 | 219 | 497 | 1.5% | 31.6% |
-| Haste | 640 | 12 | 230 | 398 | 1.9% | 37.8% |
+| Haste | 640 | 12 | 231 | 397 | 1.9% | 38.0% |
 | Flash | 608 | 35 | 216 | 357 | 5.8% | 41.3% |
-| Equip | 601 | 10 | 145 | 446 | 1.7% | 25.8% |
+| Equip | 601 | 10 | 146 | 445 | 1.7% | 26.0% |
 | Mill | 581 | 11 | 122 | 448 | 1.9% | 22.9% |
 | Scry | 425 | 9 | 178 | 238 | 2.1% | 44.0% |
 | Reach | 424 | 9 | 173 | 242 | 2.1% | 42.9% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28370 | no parser template |
+| 28347 | no parser template |
 | 44 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
