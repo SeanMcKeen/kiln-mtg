@@ -4751,6 +4751,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::Blocks(this)
     } else if c.lit("~ attacks") {
         Trigger::Attacks(this)
+    } else if c.lit("~ deals combat damage to a player or planeswalker") {
+        Trigger::DealsCombatDamageToPlayerOrPlaneswalker(this)
     } else if c.lit("~ deals combat damage to a player") {
         Trigger::DealsCombatDamageToPlayer(this)
     } else if c.lit("~ leaves the battlefield") {
@@ -4895,6 +4897,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::BecomesTapped(f)
         } else if c.lit(" explores") {
             Trigger::Explores(f)
+        } else if c.lit(" deals combat damage to a player or planeswalker") {
+            Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f)
         } else if c.lit(" deals combat damage to a player") {
             Trigger::DealsCombatDamageToPlayer(f)
         } else if c.lit(" deals combat damage to an opponent") {

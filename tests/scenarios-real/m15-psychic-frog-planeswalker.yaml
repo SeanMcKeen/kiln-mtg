@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Psychic Frog: combat damage to a planeswalker also draws a card"
+cr: ["506.3", "510.1", "120.3c", "603.2"]
+verifies: [Psychic Frog]
+players:
+  - battlefield: [Psychic Frog]
+    library: [Forest, Forest]
+  - battlefield: [{ card: "Jace, Wielder of Mysteries", counters: { loyalty: 4 } }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Psychic Frog attacks Jace, Wielder of Mysteries (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [Forest] } }
+expect:
+  counters: { "Jace, Wielder of Mysteries": { loyalty: 3 } }

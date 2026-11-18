@@ -900,7 +900,8 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::CombatDamageToPlayer { .. }
         | T::Chapter(_)
         | T::Activates { .. }
-        | T::DealsCombatDamageToPlayer(_) => Ok(()),
+        | T::DealsCombatDamageToPlayer(_)
+        | T::DealsCombatDamageToPlayerOrPlaneswalker(_) => Ok(()),
     }
 }
 

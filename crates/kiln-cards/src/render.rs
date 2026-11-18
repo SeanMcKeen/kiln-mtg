@@ -2615,6 +2615,13 @@ fn trigger(tr: &Trigger) -> String {
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }
+        Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f) if f.this => {
+            "whenever ~ deals combat damage to a player or planeswalker".into()
+        }
+        Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f) => format!(
+            "whenever a {} deals combat damage to a player or planeswalker",
+            filter_phrase(f, false)
+        ),
         Trigger::DealsCombatDamageToPlayer(f) => {
             format!(
                 "whenever a {} deals combat damage to a player",

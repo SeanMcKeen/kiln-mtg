@@ -579,6 +579,9 @@ pub enum Trigger {
     },
     /// "Whenever [source] deals combat damage to a player".
     DealsCombatDamageToPlayer(ObjectFilter),
+    /// "Whenever [source] deals combat damage to a player or planeswalker"
+    /// (Psychic Frog): "that player" is the planeswalker's controller.
+    DealsCombatDamageToPlayerOrPlaneswalker(ObjectFilter),
     /// "Whenever [object] deals combat damage to [player]" with the player
     /// named ("Whenever a creature deals combat damage to you", The Cabbage
     /// Merchant; CR 510.2).

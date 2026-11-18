@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1039 | 10129 | 20948 | 3.2% | 34.8% |
+| All legal cards | 32116 | 1040 | 10133 | 20943 | 3.2% | 34.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
 | EDHREC top 1000 | 992 | 455 | 232 | 305 | 45.9% | 69.3% |
-| EDHREC top 5000 | 4989 | 782 | 1172 | 3035 | 15.7% | 39.2% |
+| EDHREC top 5000 | 4989 | 783 | 1173 | 3033 | 15.7% | 39.2% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
 | Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
 
@@ -65,11 +65,11 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1176 | 1933 | 1.7% | 38.9% |
+| Flying | 3164 | 55 | 1178 | 1931 | 1.7% | 39.0% |
 | Enchant | 1241 | 14 | 332 | 895 | 1.1% | 27.9% |
 | Trample | 994 | 11 | 279 | 704 | 1.1% | 29.2% |
 | Vigilance | 727 | 11 | 219 | 497 | 1.5% | 31.6% |
-| Haste | 640 | 12 | 229 | 399 | 1.9% | 37.7% |
+| Haste | 640 | 12 | 230 | 398 | 1.9% | 37.8% |
 | Flash | 608 | 35 | 214 | 359 | 5.8% | 41.0% |
 | Equip | 601 | 9 | 135 | 457 | 1.5% | 24.0% |
 | Mill | 581 | 11 | 118 | 452 | 1.9% | 22.2% |
@@ -90,7 +90,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Protection | 193 | 4 | 105 | 84 | 2.1% | 56.5% |
 | Ward | 192 | 5 | 37 | 150 | 2.6% | 21.9% |
 | Landfall | 185 | 4 | 81 | 100 | 2.2% | 45.9% |
-| Crew | 181 | 4 | 60 | 117 | 2.2% | 35.4% |
+| Crew | 181 | 4 | 61 | 116 | 2.2% | 35.9% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 6 | 44 | 100 | 4.0% | 33.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28471 | no parser template |
+| 28466 | no parser template |
 | 19 | multi-face layouts |
 | 16 | renderer lint mismatch |
 | 14 | predefined token the engine doesn't define yet |

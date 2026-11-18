@@ -862,6 +862,33 @@ impl Game {
                 };
                 ok.then(|| seen(Some(*by), Some(*p)))
             }
+            (
+                Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f),
+                Event::Damage {
+                    source: by,
+                    target,
+                    combat: true,
+                    ..
+                },
+            ) => {
+                let player = match target {
+                    crate::state::Target::Player(p) => Some(*p),
+                    crate::state::Target::Object(o)
+                        if self
+                            .chars(*o)
+                            .is_some_and(|c| c.is(kiln_types::CardType::Planeswalker)) =>
+                    {
+                        self.obj(*o).map(|x| x.controller)
+                    }
+                    _ => None,
+                }?;
+                let ok = if f.this {
+                    *by == source
+                } else {
+                    self.matches_filter(*by, f, you, Some(source))
+                };
+                ok.then(|| seen(Some(*by), Some(player)))
+            }
             // CR 714.2b: chapter N when lore counters take this Saga from below N to N or more.
             (
                 Trigger::Chapter(n),
