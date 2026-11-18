@@ -2049,6 +2049,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::WinGame(PlayerRef::You) => "you win the game".into(),
         Effect::LoseGame(PlayerRef::You) => "you lose the game".into(),
         Effect::Adapt(n) => format!("adapt {n}"),
+        Effect::Amass { subtype, amount } => format!(
+            "amass {} {}",
+            crate::parse::creature_type_plural(subtype),
+            qty(amount)
+        ),
         Effect::GetPoison { who, count } => format!(
             "{} {} {} poison {}",
             player(who, t),

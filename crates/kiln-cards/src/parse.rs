@@ -2549,6 +2549,7 @@ fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             "surveil ",
             "mill ",
             "destroy ",
+            "amass ",
         ]
         .iter()
         .any(|v| rest.starts_with(v))
@@ -3409,6 +3410,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 counter,
             }),
         });
+    }
+    // "amass zombies 2" (CR 701.47a).
+    let mut probe = *c;
+    if probe.lit("amass ")
+        && let Some((subtype, true)) = creature_type(&mut probe)
+        && probe.lit(" ")
+        && let Some(amount) = x_or_number(&mut probe)
+    {
+        *c = probe;
+        return Some(Effect::Amass { subtype, amount });
     }
     // "adapt 2" (CR 701.46a).
     let mut probe = *c;

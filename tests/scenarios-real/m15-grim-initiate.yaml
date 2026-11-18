@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grim Initiate: when it dies, amass Zombies 1 (a 0/0 black Zombie Army token with a +1/+1 counter)"
+cr: ["701.47a", "603.6c"]
+verifies: [Grim Initiate]
+players:
+  - battlefield: [Grim Initiate, Swamp, Swamp, Swamp]
+    hand: [Murder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Murder
+  - choose: Target Grim Initiate (P1)
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grim Initiate, Murder] }
+  pt: { Zombie Army Token: [1, 1] }
