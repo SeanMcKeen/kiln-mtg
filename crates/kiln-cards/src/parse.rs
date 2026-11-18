@@ -551,6 +551,26 @@ fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
     if !c.done() {
         return None;
     }
+    // A mana ability's amount is read as it resolves (CR 605.1a): kept in
+    // the mana itself so the ability stays a mana ability.
+    if let Effect::AddMana {
+        mana: ManaSpec::AnyOneColor(Quantity::Expr(QuantityExpr::X)),
+        spend_only_on,
+        for_abilities,
+        uncounterable,
+        to,
+        keep_until_end_of_turn,
+    } = effect
+    {
+        return Some(Effect::AddMana {
+            mana: ManaSpec::AnyOneColor(x),
+            spend_only_on,
+            for_abilities,
+            uncounterable,
+            to,
+            keep_until_end_of_turn,
+        });
+    }
     Some(Effect::WithX {
         x,
         effect: Box::new(effect),
@@ -1686,6 +1706,9 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
     if c.lit("one mana of any color") {
         return Some(ManaSpec::AnyColor(Quantity::Fixed(1)));
     }
+    if c.lit("x mana of any one color") {
+        return Some(ManaSpec::AnyOneColor(Quantity::Expr(QuantityExpr::X)));
+    }
     let save = *c;
     if let Some(n) = c.number() {
         if c.lit(" mana of any one color") {
@@ -1723,6 +1746,18 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
             }
         }
         *c = save;
+    }
+    let mut probe = *c;
+    if probe.lit("an amount of ")
+        && let Some(m) = probe.mana()
+        && probe.lit(" equal to ")
+    {
+        // equal_qty needs a context; "~'s power", "the number of …" need none.
+        let ctx = Ctx::default();
+        if let Some(q) = equal_qty(&mut probe, &ctx) {
+            *c = probe;
+            return Some(ManaSpec::Times { mana: m, times: q });
+        }
     }
     let first = c.mana()?;
     // "add {c} for each food you control" (Bag End Banquet).
@@ -1816,8 +1851,14 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         let mut c = Cur::new(spells);
         c.lit("a ");
         c.lit("an ");
-        let (f, _) = filter(&mut c)?;
-        if !(c.lit(" spells") || c.lit(" spell")) || !c.done() {
+        let (mut f, _) = filter(&mut c)?;
+        if !(c.lit(" spells") || c.lit(" spell")) {
+            return None;
+        }
+        if c.lit(" of the chosen type") {
+            f.chosen_subtype = Some("chosen_type".into());
+        }
+        if !c.done() {
             return None;
         }
         return match clause_full(&mut Cur::new(head), ctx)? {

@@ -1989,11 +1989,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             spend_only_on: Some(f),
             for_abilities: false,
             ..
-        } => format!(
-            "add {}. spend this mana only to cast {} spells",
-            mana_phrase(mana),
-            spell_adjectives(f)
-        ),
+        } => {
+            let mut g = f.clone();
+            let chosen = g.chosen_subtype.take().is_some();
+            format!(
+                "add {}. spend this mana only to cast {} spells{}",
+                mana_phrase(mana),
+                spell_adjectives(&g),
+                if chosen { " of the chosen type" } else { "" }
+            )
+        }
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
@@ -2512,7 +2517,20 @@ fn mana_phrase(m: &ManaSpec) -> String {
         }
         ManaSpec::AnyColor(Quantity::Fixed(1)) => "one mana of any color".into(),
         ManaSpec::AnyColor(q) => format!("{} mana in any combination of colors", qty(q)),
+        ManaSpec::AnyOneColor(q @ Quantity::Expr(e)) if !matches!(e, QuantityExpr::X) => format!(
+            "x mana of any one color, where x is {}",
+            equal_qty(q).unwrap_or_default()
+        ),
         ManaSpec::AnyOneColor(q) => format!("{} mana of any one color", qty(q)),
+        ManaSpec::Times { mana, times }
+            if equal_qty(times).is_some() && for_each_text_q(times).is_none() =>
+        {
+            format!(
+                "an amount of {} equal to {}",
+                mana.to_lowercase(),
+                equal_qty(times).unwrap_or_default()
+            )
+        }
         ManaSpec::CommanderIdentity => {
             "one mana of any color in your commander's color identity".into()
         }
@@ -2711,6 +2729,13 @@ fn trigger(tr: &Trigger) -> String {
 }
 
 /// The text of "activate only if [condition]".
+fn for_each_text_q(q: &Quantity) -> Option<String> {
+    match q {
+        Quantity::Expr(e) => for_each_text(e),
+        Quantity::Fixed(_) => None,
+    }
+}
+
 /// What "for each" counts, as text (see the parser's `for_each_qty`).
 fn for_each_text(e: &QuantityExpr) -> Option<String> {
     Some(match e {

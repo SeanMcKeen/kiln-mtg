@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1037 | 10120 | 20959 | 3.2% | 34.7% |
+| All legal cards | 32116 | 1039 | 10129 | 20948 | 3.2% | 34.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 310 | 99 | 86 | 62.6% | 82.6% |
-| EDHREC top 1000 | 992 | 454 | 231 | 307 | 45.8% | 69.1% |
-| EDHREC top 5000 | 4989 | 780 | 1169 | 3040 | 15.6% | 39.1% |
+| EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
+| EDHREC top 1000 | 992 | 455 | 232 | 305 | 45.9% | 69.3% |
+| EDHREC top 5000 | 4989 | 782 | 1172 | 3035 | 15.7% | 39.2% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
 | Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
 
@@ -68,13 +68,13 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Flying | 3164 | 55 | 1176 | 1933 | 1.7% | 38.9% |
 | Enchant | 1241 | 14 | 332 | 895 | 1.1% | 27.9% |
 | Trample | 994 | 11 | 279 | 704 | 1.1% | 29.2% |
-| Vigilance | 727 | 11 | 218 | 498 | 1.5% | 31.5% |
+| Vigilance | 727 | 11 | 219 | 497 | 1.5% | 31.6% |
 | Haste | 640 | 12 | 229 | 399 | 1.9% | 37.7% |
 | Flash | 608 | 35 | 214 | 359 | 5.8% | 41.0% |
 | Equip | 601 | 9 | 135 | 457 | 1.5% | 24.0% |
-| Mill | 581 | 11 | 117 | 453 | 1.9% | 22.0% |
+| Mill | 581 | 11 | 118 | 452 | 1.9% | 22.2% |
 | Scry | 425 | 9 | 173 | 243 | 2.1% | 42.8% |
-| Reach | 424 | 9 | 172 | 243 | 2.1% | 42.7% |
+| Reach | 424 | 9 | 173 | 242 | 2.1% | 42.9% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 263 | 117 | 3.6% | 70.3% |
 | Menace | 382 | 7 | 85 | 290 | 1.8% | 24.1% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28489 | no parser template |
+| 28471 | no parser template |
 | 19 | multi-face layouts |
 | 16 | renderer lint mismatch |
 | 14 | predefined token the engine doesn't define yet |
