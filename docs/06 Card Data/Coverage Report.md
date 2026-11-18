@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1043 | 10175 | 20898 | 3.2% | 34.9% |
+| All legal cards | 32116 | 1044 | 10188 | 20884 | 3.3% | 35.0% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
 | EDHREC top 1000 | 992 | 457 | 233 | 302 | 46.1% | 69.6% |
-| EDHREC top 5000 | 4989 | 786 | 1190 | 3013 | 15.8% | 39.6% |
+| EDHREC top 5000 | 4989 | 786 | 1193 | 3010 | 15.8% | 39.7% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
 | Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
 
@@ -65,7 +65,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1181 | 1928 | 1.7% | 39.1% |
+| Flying | 3164 | 55 | 1182 | 1927 | 1.7% | 39.1% |
 | Enchant | 1241 | 14 | 339 | 888 | 1.1% | 28.4% |
 | Trample | 994 | 11 | 279 | 704 | 1.1% | 29.2% |
 | Vigilance | 727 | 11 | 219 | 497 | 1.5% | 31.6% |
@@ -78,7 +78,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 263 | 117 | 3.6% | 70.3% |
 | Menace | 382 | 7 | 85 | 290 | 1.8% | 24.1% |
-| First strike | 375 | 7 | 140 | 228 | 1.9% | 39.2% |
+| First strike | 375 | 7 | 141 | 227 | 1.9% | 39.5% |
 | Lifelink | 362 | 7 | 118 | 237 | 1.9% | 34.5% |
 | Treasure | 350 | 26 | 82 | 242 | 7.4% | 30.9% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28347 | no parser template |
+| 28325 | no parser template |
 | 44 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |

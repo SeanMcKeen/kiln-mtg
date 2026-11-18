@@ -1069,6 +1069,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.historic {
         words.push("historic".into());
     }
+    if f.colorless {
+        words.push("colorless".into());
+    }
     let s = |t: &str| {
         if plural {
             format!("{t}s")

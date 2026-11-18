@@ -2260,6 +2260,9 @@ pub struct ObjectFilter {
     /// Any of these colors, as WUBRG letters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    /// "colorless" (CR 105.2c): no colors.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub colorless: bool,
     #[serde(default, skip_serializing_if = "is_default")]
     pub controller: PlayerRel,
     #[serde(default, skip_serializing_if = "Option::is_none")]

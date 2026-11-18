@@ -141,6 +141,7 @@ pub(crate) fn card_matches(
                 .filter_map(Color::from_letter)
                 .any(|c| d.colors.contains(c))
         })
+        && (!f.colorless || d.colors == kiln_types::Colors::COLORLESS)
         && g.player_rel(f.controller, you, controller)
         && f.token.is_none_or(|tok| tok == d.token)
         && (f.mana_cost_in.is_empty()

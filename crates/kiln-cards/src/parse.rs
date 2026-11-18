@@ -1062,6 +1062,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.tapped = Some(false);
         } else if c.word("nontoken") {
             f.token = Some(false);
+        } else if c.word("colorless") {
+            // CR 105.2c.
+            f.colorless = true;
         } else if c.word("historic") {
             // CR 700.6: legendary, an artifact, or a Saga.
             f.historic = true;

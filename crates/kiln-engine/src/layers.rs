@@ -1060,6 +1060,7 @@ impl Game {
                     .filter_map(Color::from_letter)
                     .any(|col| c.colors.contains(col))
             })
+            && (!f.colorless || c.colors == kiln_types::Colors::COLORLESS)
             // Token status isn't copiable (CR 707.2): the object's own.
             && f.token.is_none_or(|tok| self.obj(id).is_some_and(|o| self.def(o.def).token == tok))
             && f.min_mana_value.is_none_or(|m| def.mana_value() >= m)

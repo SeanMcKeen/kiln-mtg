@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Tide Drifter: devoid; other colorless creatures you control get +0/+1 (Memnite does, Grizzly Bears doesn't)"
+cr: ["105.2c", "702.114a", "613.4c"]
+verifies: [Tide Drifter]
+players:
+  - battlefield: [Tide Drifter, Memnite, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script: []
+expect:
+  pt: { Memnite: [1, 2], Grizzly Bears: [2, 2], Tide Drifter: [0, 5] }

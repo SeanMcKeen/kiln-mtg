@@ -148,6 +148,9 @@ impl Game {
         {
             return false;
         }
+        if f.colorless && c.colors() != kiln_types::Colors::COLORLESS {
+            return false;
+        }
         if !self.player_rel(f.controller, you, c.controller()) {
             return false;
         }
