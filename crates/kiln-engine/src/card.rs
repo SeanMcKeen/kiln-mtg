@@ -1624,6 +1624,9 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
     fn statics(e: &ir::StaticEffect, out: &mut Vec<Ability>) {
         match e {
             ir::StaticEffect::GrantAbility { ability, .. } => out.push((**ability).clone()),
+            ir::StaticEffect::Grant { keyword, .. } if keyword_via_grant(keyword) => {
+                out.push(Ability::Keyword(keyword.clone()));
+            }
             ir::StaticEffect::Multi(v) => v.iter().for_each(|e| statics(e, out)),
             _ => {}
         }
@@ -1667,10 +1670,13 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
 /// ward, exalted, flanking…) but whose printed form works: granting it
 /// grants that keyword ability (CR 613.1f).
 pub(crate) fn keyword_via_grant(k: &ir::Keyword) -> bool {
-    let flag = Keywords::of_ir(k)
-        .is_some_and(|b| crate::support::IMPLEMENTED_KEYWORDS.contains(&b))
-        || matches!(k, ir::Keyword::HexproofFrom(_));
-    !flag && granted_def(&Ability::Keyword(k.clone())).is_ok()
+    !is_flag_keyword(k) && granted_def(&Ability::Keyword(k.clone())).is_ok()
+}
+
+/// A keyword the layers grant as a flag (cheap; no definition is built).
+pub(crate) fn is_flag_keyword(k: &ir::Keyword) -> bool {
+    Keywords::of_ir(k).is_some_and(|b| crate::support::IMPLEMENTED_KEYWORDS.contains(&b))
+        || matches!(k, ir::Keyword::HexproofFrom(_))
 }
 
 /// "Protection from [color]" (CR 702.16a).

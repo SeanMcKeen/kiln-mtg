@@ -4890,7 +4890,7 @@ impl Game {
         keyword: &kiln_cards::ir::Keyword,
         duration: crate::layers::Duration,
     ) {
-        if crate::card::keyword_via_grant(keyword)
+        if !crate::card::is_flag_keyword(keyword)
             && let Some(gid) = self
                 .pool
                 .granted(&kiln_cards::ir::Ability::Keyword(keyword.clone()))

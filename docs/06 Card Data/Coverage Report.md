@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1027 | 9991 | 21098 | 3.2% | 34.3% |
+| All legal cards | 32116 | 1028 | 10025 | 21063 | 3.2% | 34.4% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 98 | 87 | 62.6% | 82.4% |
-| EDHREC top 1000 | 992 | 451 | 229 | 312 | 45.5% | 68.5% |
-| EDHREC top 5000 | 4989 | 770 | 1134 | 3085 | 15.4% | 38.2% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 1 | 258 | 72.6% | 72.7% |
-| Decklist corpus: appearances | 2941 | 2656 | 1 | 284 | 90.3% | 90.3% |
+| EDHREC top 1000 | 992 | 452 | 229 | 311 | 45.6% | 68.6% |
+| EDHREC top 5000 | 4989 | 771 | 1140 | 3078 | 15.5% | 38.3% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 2 | 257 | 72.6% | 72.8% |
+| Decklist corpus: appearances | 2941 | 2656 | 2 | 283 | 90.3% | 90.4% |
 
 ## Decklist corpus: decks
 
@@ -50,7 +50,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 83 | 0 | 16 | 83.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, +8 more |
 | 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
-| 23-arcum-dagsson.txt | 95 | 77 | 0 | 18 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
+| 23-arcum-dagsson.txt | 95 | 77 | 1 | 17 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 0 | 19 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 17-ob-nixilis.txt | 98 | 79 | 0 | 19 | 80.6% | Black Mage's Rod, Bolt Bend, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, +11 more |
@@ -65,21 +65,21 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1164 | 1945 | 1.7% | 38.5% |
-| Enchant | 1241 | 14 | 322 | 905 | 1.1% | 27.1% |
-| Trample | 994 | 11 | 276 | 707 | 1.1% | 28.9% |
-| Vigilance | 727 | 10 | 215 | 502 | 1.4% | 30.9% |
-| Haste | 640 | 12 | 225 | 403 | 1.9% | 37.0% |
+| Flying | 3164 | 55 | 1169 | 1940 | 1.7% | 38.7% |
+| Enchant | 1241 | 14 | 332 | 895 | 1.1% | 27.9% |
+| Trample | 994 | 11 | 277 | 706 | 1.1% | 29.0% |
+| Vigilance | 727 | 10 | 217 | 500 | 1.4% | 31.2% |
+| Haste | 640 | 12 | 226 | 402 | 1.9% | 37.2% |
 | Flash | 608 | 35 | 213 | 360 | 5.8% | 40.8% |
-| Equip | 601 | 9 | 130 | 462 | 1.5% | 23.1% |
+| Equip | 601 | 9 | 135 | 457 | 1.5% | 24.0% |
 | Mill | 581 | 11 | 114 | 456 | 1.9% | 21.5% |
 | Scry | 425 | 9 | 171 | 245 | 2.1% | 42.4% |
 | Reach | 424 | 9 | 170 | 245 | 2.1% | 42.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 13 | 257 | 124 | 3.3% | 68.5% |
+| Cycling | 394 | 13 | 258 | 123 | 3.3% | 68.8% |
 | Menace | 382 | 7 | 84 | 291 | 1.8% | 23.8% |
 | First strike | 375 | 7 | 139 | 229 | 1.9% | 38.9% |
-| Lifelink | 362 | 6 | 116 | 240 | 1.7% | 33.7% |
+| Lifelink | 362 | 6 | 117 | 239 | 1.7% | 34.0% |
 | Treasure | 350 | 26 | 77 | 247 | 7.4% | 29.4% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
 | Defender | 308 | 3 | 127 | 178 | 1.0% | 42.2% |
@@ -88,13 +88,13 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
 | Flashback | 215 | 7 | 84 | 124 | 3.3% | 42.3% |
 | Protection | 193 | 4 | 103 | 86 | 2.1% | 55.4% |
-| Ward | 192 | 4 | 35 | 153 | 2.1% | 20.3% |
+| Ward | 192 | 4 | 37 | 151 | 2.1% | 21.4% |
 | Landfall | 185 | 4 | 81 | 100 | 2.2% | 45.9% |
 | Crew | 181 | 4 | 59 | 118 | 2.2% | 34.8% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 6 | 42 | 102 | 4.0% | 32.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 47 | 85 | 1.5% | 36.6% |
+| Investigate | 134 | 2 | 48 | 84 | 1.5% | 37.3% |
 
 ## Most common unsupported reasons
 
@@ -106,15 +106,15 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
 | 7 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
-| 6 | granting keyword Ward([Mana("{1}")]) isn't implemented yet |
-| 6 | granting keyword Ward([Mana("{2}")]) isn't implemented yet |
-| 5 | granting keyword Exalted isn't implemented yet |
 | 4 | a reference to a trigger event outside a triggered ability |
-| 4 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: [], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: Some("B"), controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 4 | mana cost {1}{S} with snow or non-tournament symbols |
-| 3 | granting keyword Flanking isn't implemented yet |
-| 3 | granting keyword Protection(ObjectFilter { this: false, attached: false, other: false, types: ["creature"], not_types: [], also_types: [], historic: false, subtypes: [], not_subtypes: [], supertypes: [], not_supertypes: [], color: None, controller: Any, zone: None, token: None, named: None, owner: Any, not_color: None, number_is: None, same_name: false, min_mana_value: None, max_mana_value: None, chosen_subtype: None, chosen_name: None, double_faced: false, attached_to_this: false, with_keyword: [], without_keyword: [], unpaired: false, paired_with_this: false, not_remembered: None, single_target: false, any_of: [], not_on_controllers_turn: false, mana_cost_in: [], max_power: None, min_power: None, tapped: None, attacking_or_blocking: false, max_toughness: None, attacking: false, unblocked: false, blocked_by_this: false, different_name: false, with_counter: None }) isn't implemented yet |
 | 3 | mana cost {S}{S} with snow or non-tournament symbols |
+| 2 | an instant or sorcery needs exactly one spell ability |
+| 2 | mana cost with snow or non-tournament symbols |
+| 2 | the world rule (CR 704.5k) |
+| 1 | countering anything but a targeted or triggering spell |
+| 1 | mana cost {4}{S} with snow or non-tournament symbols |
+| 1 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 
 ## Next to verify
 

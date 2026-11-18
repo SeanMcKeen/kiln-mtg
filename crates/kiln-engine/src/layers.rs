@@ -1433,7 +1433,15 @@ impl Game {
                 c.keywords = Keywords::default();
             }
             StaticEffect::Grant { keyword, .. } => {
-                if let Some(bit) = Keywords::of_ir(keyword) {
+                // Ward, exalted, protection from a quality: the keyword
+                // ability itself (CR 613.1f).
+                if !crate::card::is_flag_keyword(keyword)
+                    && let Some(gid) = self
+                        .pool
+                        .granted(&kiln_cards::ir::Ability::Keyword(keyword.clone()))
+                {
+                    self.grant_abilities(c, gid);
+                } else if let Some(bit) = Keywords::of_ir(keyword) {
                     c.keywords = c.keywords.with(bit);
                 }
             }

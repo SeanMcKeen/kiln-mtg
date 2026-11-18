@@ -784,6 +784,7 @@ fn layer_static(e: &StaticEffect) -> Check {
         StaticEffect::Grant { keyword, .. } => match Keywords::of_ir(keyword) {
             Some(bit) if IMPLEMENTED_KEYWORDS.contains(&bit) => Ok(()),
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => Ok(()),
+            _ if crate::card::keyword_via_grant(keyword) => Ok(()),
             _ => Err(format!("granting {}", keyword_gap(keyword))),
         },
         // Building the hidden definition checks the granted ability.

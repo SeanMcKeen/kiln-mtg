@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Flowering of the White Tree: legendary creatures you control get +2/+1 and have ward {1}; a Murder its caster can't pay for is countered"
+cr: ["702.21a", "613.1f", "613.4c"]
+verifies: [Flowering of the White Tree]
+players:
+  - battlefield: [Flowering of the White Tree, Tymna the Weaver, Grizzly Bears]
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Murder]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Tymna the Weaver: [4, 3], Grizzly Bears: [3, 3] } }
+  - choose: Pass
+  - choose: Cast Murder
+  - choose: Target Tymna the Weaver (P1)
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Flowering of the White Tree, Tymna the Weaver, Grizzly Bears], P2.graveyard: [Murder] }
