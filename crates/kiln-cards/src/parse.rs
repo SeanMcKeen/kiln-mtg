@@ -1978,6 +1978,22 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     // "Take an extra turn after this one" (CR 500.7), with Final Fortune's
     // "At the beginning of that turn's end step, you lose the game".
+    if text == "target player takes an extra turn after this one" {
+        let t = ctx.add(TargetSpec {
+            what: TargetKind::Player(PlayerRel::Any),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::ExtraTurn {
+            who: PlayerRef::Target(t),
+            at_end: None,
+            skip_untap: false,
+            unpreventable: false,
+        });
+    }
     match text {
         "take an extra turn after this one" => {
             return Some(Effect::ExtraTurn {
@@ -3546,7 +3562,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return tokens_equal_to(c, ctx);
     }
     if c.lit("create ") || c.lit("you create ") {
-        let n = c.number()?;
+        let x = c.word("x");
+        let n = if x { 2 } else { c.number()? };
         if !c.lit(" ") {
             return None;
         }
@@ -3555,7 +3572,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         if let Some(token) = creature_token(&mut probe, n != 1) {
             // "… for each +1/+1 counter on ~" (Hangarback Walker), "… for
             // each creature you control".
-            let mut count = Quantity::Fixed(n);
+            let mut count = if x {
+                Quantity::Expr(QuantityExpr::X)
+            } else {
+                Quantity::Fixed(n)
+            };
             if n == 1 {
                 let mut each = probe;
                 if each.lit(" for each +1/+1 counter on ~") {
@@ -3592,7 +3613,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         cap[..1].make_ascii_uppercase();
         return Some(Effect::CreateToken {
             token: TokenSpec::Predefined(cap),
-            count: Quantity::Fixed(n),
+            count: if x {
+                Quantity::Expr(QuantityExpr::X)
+            } else {
+                Quantity::Fixed(n)
+            },
             controller: PlayerRef::You,
             attacking: false,
             tapped: false,
@@ -4809,6 +4834,18 @@ fn activated(line: &str) -> Option<Ability> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    if s == "you cast ~" {
+        return Some(Trigger::Cast {
+            by: PlayerRel::You,
+            spell: ObjectFilter {
+                this: true,
+                ..ObjectFilter::default()
+            },
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        });
+    }
     if s == "you cycle ~" {
         return Some(Trigger::Cycled);
     }
@@ -5818,6 +5855,17 @@ fn static_line(line: &str) -> Option<Ability> {
             }
             return fixed(StaticEffect::CostReduction { spells: f, amount });
         }
+    }
+    // "spells cost {1} less to cast" (Helm of Awakening; everyone's).
+    if let Some(n) = l
+        .strip_prefix("spells cost {")
+        .and_then(|r| r.strip_suffix("} less to cast"))
+        && let Ok(amount) = n.parse::<u32>()
+    {
+        return fixed(StaticEffect::CostReduction {
+            spells: ObjectFilter::default(),
+            amount,
+        });
     }
     // "spells you cast cost {1} less to cast" (The Immortal Sun; CR 601.2f).
     if let Some(n) = l

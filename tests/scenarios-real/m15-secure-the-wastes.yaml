@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Secure the Wastes: create X 1/1 white Warrior creature tokens (X = 2)"
+cr: ["107.3a", "111.4"]
+verifies: [Secure the Wastes]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Secure the Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Secure the Wastes
+  - choose: Choose 2
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { "Warrior Token": [1, 1], "Warrior Token#2": [1, 1] }

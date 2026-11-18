@@ -2258,6 +2258,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         }
         Effect::ExtraTurn {
+            who: PlayerRef::Target(i),
+            at_end: None,
+            skip_untap: false,
+            unpreventable: false,
+        } => format!("{} takes an extra turn after this one", target_phrase(t, *i)),
+        Effect::ExtraTurn {
             who: PlayerRef::You,
             at_end: None,
             skip_untap: false,
@@ -2750,6 +2756,11 @@ fn trigger(tr: &Trigger) -> String {
                 )
             }
         }
+        Trigger::Cast {
+            by: PlayerRel::You,
+            spell,
+            ..
+        } if spell.this => "when you cast ~".into(),
         Trigger::Cast { by, spell, .. } => {
             let adj = spell_adjectives(spell);
             let s = rel_subject(*by);
@@ -3161,6 +3172,9 @@ fn static_effect(s: &StaticEffect) -> String {
                 } =>
         {
             format!("spells you cast cost {{{amount}}} less to cast")
+        }
+        StaticEffect::CostReduction { spells, amount } if *spells == ObjectFilter::default() => {
+            format!("spells cost {{{amount}}} less to cast")
         }
         StaticEffect::PlayerRule {
             who: PlayerRel::You,

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Helm of Awakening: spells cost {1} less to cast (Grizzly Bears for {G})"
+cr: ["601.2f"]
+verifies: [Helm of Awakening]
+players:
+  - battlefield: [Helm of Awakening, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Helm of Awakening, Forest, Grizzly Bears] }

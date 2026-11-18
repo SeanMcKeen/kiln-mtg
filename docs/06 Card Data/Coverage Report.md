@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1055 | 10330 | 20731 | 3.3% | 35.4% |
+| All legal cards | 32116 | 1058 | 10361 | 20697 | 3.3% | 35.6% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 101 | 84 | 62.6% | 83.0% |
-| EDHREC top 1000 | 992 | 457 | 239 | 296 | 46.1% | 70.2% |
-| EDHREC top 5000 | 4989 | 792 | 1227 | 2970 | 15.9% | 40.5% |
+| EDHREC top 1000 | 992 | 457 | 240 | 295 | 46.1% | 70.3% |
+| EDHREC top 5000 | 4989 | 795 | 1244 | 2950 | 15.9% | 40.9% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 5 | 254 | 72.6% | 73.1% |
 | Decklist corpus: appearances | 2941 | 2656 | 5 | 280 | 90.3% | 90.5% |
 
@@ -65,21 +65,21 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1194 | 1915 | 1.7% | 39.5% |
+| Flying | 3164 | 55 | 1197 | 1912 | 1.7% | 39.6% |
 | Enchant | 1241 | 14 | 341 | 886 | 1.1% | 28.6% |
 | Trample | 994 | 11 | 285 | 698 | 1.1% | 29.8% |
-| Vigilance | 727 | 11 | 222 | 494 | 1.5% | 32.0% |
+| Vigilance | 727 | 11 | 223 | 493 | 1.5% | 32.2% |
 | Haste | 640 | 12 | 233 | 395 | 1.9% | 38.3% |
 | Flash | 608 | 36 | 218 | 354 | 5.9% | 41.8% |
-| Equip | 601 | 11 | 146 | 444 | 1.8% | 26.1% |
+| Equip | 601 | 11 | 147 | 443 | 1.8% | 26.3% |
 | Mill | 581 | 12 | 122 | 447 | 2.1% | 23.1% |
 | Scry | 425 | 9 | 182 | 234 | 2.1% | 44.9% |
-| Reach | 424 | 9 | 174 | 241 | 2.1% | 43.2% |
+| Reach | 424 | 9 | 175 | 240 | 2.1% | 43.4% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 264 | 116 | 3.6% | 70.6% |
 | Menace | 382 | 8 | 85 | 289 | 2.1% | 24.3% |
 | First strike | 375 | 8 | 142 | 225 | 2.1% | 40.0% |
-| Lifelink | 362 | 7 | 119 | 236 | 1.9% | 34.8% |
+| Lifelink | 362 | 7 | 120 | 235 | 1.9% | 35.1% |
 | Treasure | 350 | 26 | 83 | 241 | 7.4% | 31.1% |
 | Deathtouch | 329 | 4 | 119 | 206 | 1.2% | 37.4% |
 | Defender | 308 | 3 | 128 | 177 | 1.0% | 42.5% |
@@ -91,7 +91,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Ward | 192 | 5 | 38 | 149 | 2.6% | 22.4% |
 | Landfall | 185 | 5 | 86 | 94 | 2.7% | 49.2% |
 | Crew | 181 | 4 | 61 | 116 | 2.2% | 35.9% |
-| Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
+| Morph | 153 | 1 | 86 | 66 | 0.7% | 56.9% |
 | Food | 150 | 6 | 44 | 100 | 4.0% | 33.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
 | Investigate | 134 | 2 | 50 | 82 | 1.5% | 38.8% |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 27970 | no parser template |
-| 73 | renderer lint mismatch |
+| 27907 | no parser template |
+| 74 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
