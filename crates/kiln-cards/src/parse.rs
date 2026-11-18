@@ -5018,9 +5018,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(f)
         } else if c.lit(" dies") {
             Trigger::Dies(f)
+        } else if c.lit(" attacks alone") {
+            // "whenever a creature you control attacks alone" (CR 506.5).
+            Trigger::AttacksAlone(f)
         } else if c.lit(" attacks") {
             // "whenever a creature you control attacks" (CR 508.3a).
             Trigger::Attacks(f)
+        } else if c.lit(" becomes blocked") {
+            // CR 509.3c: once per combat, as its first blocker is declared.
+            Trigger::BecomesBlocked(f)
         } else if c.lit(" becomes tapped") {
             Trigger::BecomesTapped(f)
         } else if c.lit(" explores") {
@@ -5056,6 +5062,8 @@ fn trigger_about_other(t: &Trigger) -> bool {
         | Trigger::Attacks(f)
         | Trigger::Blocks(f)
         | Trigger::BecomesTapped(f)
+        | Trigger::AttacksAlone(f)
+        | Trigger::BecomesBlocked(f)
         | Trigger::Sacrifices { what: f, .. } => !f.this,
         _ => false,
     }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Agents of S.H.I.E.L.D.: whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn"
+cr: ["506.5", "603.2"]
+verifies: ["Agents of S.H.I.E.L.D."]
+players:
+  - battlefield: ["Agents of S.H.I.E.L.D.", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Agents of S.H.I.E.L.D. doesn't attack"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+expect:
+  zones: { P1.battlefield: ["Agents of S.H.I.E.L.D.", Grizzly Bears] }

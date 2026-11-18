@@ -2668,6 +2668,10 @@ fn trigger(tr: &Trigger) -> String {
             format!("whenever {s} {} life", verb(s, "lose"))
         }
         Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
+        Trigger::BecomesBlocked(f) => {
+            format!("whenever a {} becomes blocked", filter_phrase(f, false))
+        }
+        Trigger::AttacksAlone(f) => format!("whenever a {} attacks alone", filter_phrase(f, false)),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlocked(b)] if a.this && b.this) => {
             "whenever ~ blocks or becomes blocked".into()
         }

@@ -15,7 +15,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1051 | 10265 | 20800 | 3.3% | 35.2% |
+| All legal cards | 32116 | 1052 | 10284 | 20780 | 3.3% | 35.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
@@ -65,7 +65,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1190 | 1919 | 1.7% | 39.3% |
+| Flying | 3164 | 55 | 1191 | 1918 | 1.7% | 39.4% |
 | Enchant | 1241 | 14 | 341 | 886 | 1.1% | 28.6% |
 | Trample | 994 | 11 | 284 | 699 | 1.1% | 29.7% |
 | Vigilance | 727 | 11 | 222 | 494 | 1.5% | 32.0% |
@@ -79,9 +79,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Cycling | 394 | 14 | 263 | 117 | 3.6% | 70.3% |
 | Menace | 382 | 8 | 85 | 289 | 2.1% | 24.3% |
 | First strike | 375 | 8 | 142 | 225 | 2.1% | 40.0% |
-| Lifelink | 362 | 7 | 118 | 237 | 1.9% | 34.5% |
+| Lifelink | 362 | 7 | 119 | 236 | 1.9% | 34.8% |
 | Treasure | 350 | 26 | 83 | 241 | 7.4% | 31.1% |
-| Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
+| Deathtouch | 329 | 4 | 119 | 206 | 1.2% | 37.4% |
 | Defender | 308 | 3 | 127 | 178 | 1.0% | 42.2% |
 | Regenerate | 271 | 3 | 166 | 102 | 1.1% | 62.4% |
 | Surveil | 252 | 13 | 86 | 153 | 5.2% | 39.3% |
@@ -94,14 +94,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 6 | 44 | 100 | 4.0% | 33.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 49 | 83 | 1.5% | 38.1% |
+| Investigate | 134 | 2 | 50 | 82 | 1.5% | 38.8% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 28163 | no parser template |
-| 67 | renderer lint mismatch |
+| 28136 | no parser template |
+| 70 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
