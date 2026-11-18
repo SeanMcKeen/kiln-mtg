@@ -1749,17 +1749,25 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             take:
                 Some(crate::ir::TakeSpec {
                     up_to: 1,
-                    to: Destination::Hand,
+                    to: to @ (Destination::Hand | Destination::Battlefield | Destination::BattlefieldTapped),
                     exactly: false,
                     remember: None,
                     filter,
                 }),
             rest,
         } if matches!(rest, crate::ir::RestOrder::BottomAnyOrder | crate::ir::RestOrder::BottomRandom) => {
+            let how = match to {
+                Destination::Hand => {
+                    format!("reveal a {} from among them and put it into your hand", card_phrase(filter))
+                }
+                Destination::BattlefieldTapped => {
+                    format!("put a {} from among them onto the battlefield tapped", card_phrase(filter))
+                }
+                _ => format!("put a {} from among them onto the battlefield", card_phrase(filter)),
+            };
             format!(
-                "look at the top {} cards of your library. you may reveal a {} from among them and put it into your hand. put the rest on the bottom of your library in {}",
+                "look at the top {} cards of your library. you may {how}. put the rest on the bottom of your library in {}",
                 qty(count),
-                card_phrase(filter),
                 if matches!(rest, crate::ir::RestOrder::BottomAnyOrder) {
                     "any order"
                 } else {
@@ -2708,9 +2716,15 @@ fn trigger(tr: &Trigger) -> String {
         }
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
+        Trigger::Attacks(f) if f.attached => {
+            format!("whenever {} attacks", filter_phrase(f, false))
+        }
         Trigger::Attacks(f) => format!("whenever a {} attacks", filter_phrase(f, false)),
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
         Trigger::Blocks(f) => format!("whenever a {} blocks", filter_phrase(f, false)),
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Attacks(b)] if a.this && b.this) => {
+            "whenever ~ enters or attacks".into()
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
         }

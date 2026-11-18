@@ -2628,14 +2628,34 @@ fn look_put_rest(text: &str) -> Option<Effect> {
     if !c.lit("look at the top ") {
         return None;
     }
-    let n = c.number()?;
+    // "the top x cards" (Heroes' Podium).
+    let count = if c.word("x") {
+        Quantity::Expr(QuantityExpr::X)
+    } else {
+        Quantity::Fixed(c.number()?)
+    };
     // "you may reveal a creature card from among them and put it into your
-    // hand. put the rest on the bottom of your library in a random order".
+    // hand", "you may put a land card from among them onto the battlefield
+    // [tapped]"; "put the rest on the bottom of your library in a random
+    // order".
     let mut probe = c;
-    if probe.lit(" cards of your library. you may reveal ")
+    let reveal = probe.lit(" cards of your library. you may reveal ");
+    if (reveal || probe.lit(" cards of your library. you may put "))
         && (probe.lit("a ") || probe.lit("an "))
         && let Some((filter, false)) = filter(&mut probe)
-        && probe.lit(" from among them and put it into your hand. put the rest on the bottom of your library in ")
+        && probe.lit(" from among them ")
+        && let Some(to) = if reveal {
+            probe
+                .lit("and put it into your hand")
+                .then_some(Destination::Hand)
+        } else if probe.lit("onto the battlefield tapped") {
+            Some(Destination::BattlefieldTapped)
+        } else if probe.lit("onto the battlefield") {
+            Some(Destination::Battlefield)
+        } else {
+            None
+        }
+        && probe.lit(". put the rest on the bottom of your library in ")
     {
         let rest = if probe.lit("any order") {
             RestOrder::BottomAnyOrder
@@ -2646,11 +2666,11 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         };
         return probe.done().then_some(Effect::LookAtTop {
             who: PlayerRef::You,
-            count: Quantity::Fixed(n),
+            count,
             take: Some(TakeSpec {
                 filter,
                 up_to: 1,
-                to: Destination::Hand,
+                to,
                 remember: None,
                 exactly: false,
             }),
@@ -2673,7 +2693,7 @@ fn look_put_rest(text: &str) -> Option<Effect> {
     };
     c.done().then_some(Effect::LookAtTop {
         who: PlayerRef::You,
-        count: Quantity::Fixed(n),
+        count,
         take: Some(TakeSpec {
             filter: ObjectFilter::default(),
             up_to: m,
@@ -5087,6 +5107,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(this.clone()),
             Trigger::LeavesBattlefield(this),
         ])
+    } else if c.lit("~ enters or attacks") {
+        // CR 603.2: either event.
+        Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Attacks(this)])
     } else if c.lit("~ or ") {
         // "~ or another creature you control enters" (CR 603.6a), "~ or
         // another creature dies" (Blood Artist; CR 700.4).
