@@ -2062,6 +2062,32 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             otherwise: None,
         });
     }
+    // "reveal the top card of your library and put that card into your
+    // hand[. you lose life equal to its mana value]" (Dark Confidant; CR
+    // 701.20a). The life loss reads the card before it moves: nothing
+    // happens in between, so its mana value is the same.
+    if let Some(rest) =
+        text.strip_prefix("reveal the top card of your library and put that card into your hand")
+        && (rest.is_empty() || rest == ". you lose life equal to its mana value")
+    {
+        let top = || ObjectSet::TopOfLibrary {
+            owner: PlayerRef::You,
+            count: Quantity::Fixed(1),
+        };
+        let mut seq = vec![Effect::Reveal(top())];
+        if !rest.is_empty() {
+            seq.push(Effect::LoseLife {
+                who: PlayerRef::You,
+                amount: Quantity::Expr(QuantityExpr::TopOfLibraryManaValue(PlayerRef::You)),
+            });
+        }
+        seq.push(Effect::Move {
+            what: top(),
+            to: Destination::Hand,
+            under_owners: false,
+        });
+        return Some(Effect::Seq(seq));
+    }
     // "Take an extra turn after this one" (CR 500.7), with Final Fortune's
     // "At the beginning of that turn's end step, you lose the game".
     if text == "target player takes an extra turn after this one" {
@@ -6436,6 +6462,20 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
 }
 
 fn activation_condition(text: &str) -> Option<Condition> {
+    // "an opponent controls more lands than you" (Land Tax).
+    if let Some(rest) = text
+        .strip_prefix("an opponent controls more ")
+        .and_then(|r| r.strip_suffix(" than you"))
+    {
+        let mut c = Cur::new(rest);
+        if let Some((f, true)) = filter(&mut c)
+            && c.done()
+            && f.controller == PlayerRel::Any
+        {
+            return Some(Condition::OpponentControlsMore(f));
+        }
+        return None;
+    }
     // "~ has twenty or more growth counters on it" (Simic Ascendancy).
     if let Some(rest) = text.strip_prefix("~ has ") {
         let mut c = Cur::new(rest);

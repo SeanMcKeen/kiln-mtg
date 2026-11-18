@@ -1375,7 +1375,34 @@ fn verb(subject: &str, base: &str) -> String {
 }
 
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
+    let top = ObjectSet::TopOfLibrary {
+        owner: PlayerRef::You,
+        count: Quantity::Fixed(1),
+    };
     match e {
+        // Dark Confidant.
+        Effect::Seq(v)
+            if matches!(v.first(), Some(Effect::Reveal(w)) if *w == top)
+                && matches!(v.last(), Some(Effect::Move { what, to: Destination::Hand, under_owners: false }) if *what == top)
+                && (v.len() == 2
+                    || (v.len() == 3
+                        && v[1]
+                            == Effect::LoseLife {
+                                who: PlayerRef::You,
+                                amount: Quantity::Expr(QuantityExpr::TopOfLibraryManaValue(
+                                    PlayerRef::You,
+                                )),
+                            })) =>
+        {
+            format!(
+                "reveal the top card of your library and put that card into your hand{}",
+                if v.len() == 3 {
+                    ". you lose life equal to its mana value"
+                } else {
+                    ""
+                }
+            )
+        }
         // "target creature gets +2/+2 and gains trample until end of turn".
         Effect::Seq(v)
             if v.len() >= 2
@@ -2883,6 +2910,10 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
 
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::OpponentControlsMore(f) => format!(
+            "an opponent controls more {} than you",
+            filter_phrase(f, true)
+        ),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::CountersOn {
                 what: ObjectRef::This,

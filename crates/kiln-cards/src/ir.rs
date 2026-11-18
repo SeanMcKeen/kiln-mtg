@@ -2526,6 +2526,10 @@ pub enum Condition {
     CameUnderControlSinceLastUpkeep,
     /// "A player has N or less life" (any player still in the game).
     AnyPlayerLifeAtMost(i64),
+    /// "an opponent controls more [objects] than you" (Land Tax, Knight of
+    /// the White Orchid): some opponent still in the game controls more
+    /// permanents matching the filter than you do.
+    OpponentControlsMore(ObjectFilter),
     /// "If you control a commander" (CR 903.3d).
     ControlCommander,
     /// "if this is tapped".

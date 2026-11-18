@@ -1023,7 +1023,8 @@ fn condition(c: &Condition) -> Check {
         | Condition::CameUnderControlSinceLastUpkeep
         | Condition::OpponentDealtDamageThisTurn
         | Condition::FaceDown
-        | Condition::AnyPlayerLifeAtMost(_) => Ok(()),
+        | Condition::AnyPlayerLifeAtMost(_)
+        | Condition::OpponentControlsMore(_) => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;
             quantity(b)

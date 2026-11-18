@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1066 | 10415 | 20635 | 3.3% | 35.7% |
+| All legal cards | 32116 | 1068 | 10421 | 20627 | 3.3% | 35.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 311 | 101 | 83 | 62.8% | 83.2% |
-| EDHREC top 1000 | 992 | 461 | 240 | 291 | 46.5% | 70.7% |
-| EDHREC top 5000 | 4989 | 803 | 1250 | 2936 | 16.1% | 41.2% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 5 | 251 | 72.9% | 73.4% |
-| Decklist corpus: appearances | 2941 | 2660 | 5 | 276 | 90.4% | 90.6% |
+| EDHREC top 500 | 495 | 312 | 101 | 82 | 63.0% | 83.4% |
+| EDHREC top 1000 | 992 | 462 | 241 | 289 | 46.6% | 70.9% |
+| EDHREC top 5000 | 4989 | 805 | 1254 | 2930 | 16.1% | 41.3% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 6 | 250 | 72.9% | 73.5% |
+| Decklist corpus: appearances | 2941 | 2660 | 6 | 275 | 90.4% | 90.6% |
 
 ## Decklist corpus: decks
 
@@ -54,7 +54,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 23-arcum-dagsson.txt | 95 | 77 | 1 | 17 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
 | 24-krrik.txt | 86 | 68 | 0 | 18 | 79.1% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Exhume, Fleshwrither, +10 more |
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
-| 15-tayam.txt | 100 | 81 | 0 | 19 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
+| 15-tayam.txt | 100 | 81 | 1 | 18 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 80 | 0 | 20 | 80.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +12 more |
 | 27-cabbage-merchant.txt | 96 | 69 | 0 | 27 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
 | 12-magda.txt | 92 | 64 | 1 | 27 | 69.6% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +20 more |
@@ -65,10 +65,10 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1197 | 1912 | 1.7% | 39.6% |
+| Flying | 3164 | 55 | 1198 | 1911 | 1.7% | 39.6% |
 | Enchant | 1241 | 14 | 342 | 885 | 1.1% | 28.7% |
 | Trample | 994 | 11 | 285 | 698 | 1.1% | 29.8% |
-| Vigilance | 727 | 11 | 223 | 493 | 1.5% | 32.2% |
+| Vigilance | 727 | 11 | 224 | 492 | 1.5% | 32.3% |
 | Haste | 640 | 12 | 233 | 395 | 1.9% | 38.3% |
 | Flash | 608 | 36 | 221 | 351 | 5.9% | 42.3% |
 | Equip | 601 | 11 | 147 | 443 | 1.8% | 26.3% |
@@ -78,11 +78,11 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 265 | 115 | 3.6% | 70.8% |
 | Menace | 382 | 8 | 85 | 289 | 2.1% | 24.3% |
-| First strike | 375 | 8 | 142 | 225 | 2.1% | 40.0% |
+| First strike | 375 | 8 | 143 | 224 | 2.1% | 40.3% |
 | Lifelink | 362 | 7 | 119 | 236 | 1.9% | 34.8% |
-| Treasure | 350 | 26 | 83 | 241 | 7.4% | 31.1% |
+| Treasure | 350 | 26 | 84 | 240 | 7.4% | 31.4% |
 | Deathtouch | 329 | 4 | 119 | 206 | 1.2% | 37.4% |
-| Defender | 308 | 3 | 129 | 176 | 1.0% | 42.9% |
+| Defender | 308 | 3 | 130 | 175 | 1.0% | 43.2% |
 | Regenerate | 271 | 3 | 166 | 102 | 1.1% | 62.4% |
 | Surveil | 252 | 13 | 86 | 153 | 5.2% | 39.3% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 27810 | no parser template |
+| 27799 | no parser template |
 | 78 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |

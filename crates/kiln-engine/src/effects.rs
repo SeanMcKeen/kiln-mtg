@@ -4267,6 +4267,26 @@ impl Game {
             Condition::AnyPlayerLifeAtMost(n) => {
                 self.players.iter().any(|p| p.in_game() && p.life <= *n)
             }
+            Condition::OpponentControlsMore(f) => {
+                let mine = ObjectFilter {
+                    controller: kiln_cards::ir::PlayerRel::You,
+                    ..f.clone()
+                };
+                let controlled = |p: PlayerId| {
+                    self.objects
+                        .iter()
+                        .filter(|(id, o)| {
+                            zone_matches(ZoneName::Battlefield, o.zone)
+                                && self.matches_filter(*id, &mine, p, Some(ctx.source))
+                        })
+                        .count()
+                };
+                let you = controlled(ctx.controller);
+                self.players
+                    .iter()
+                    .filter(|p| p.in_game() && p.id != ctx.controller)
+                    .any(|p| controlled(p.id) > you)
+            }
             // CR 702.30a: since the beginning of its controller's last upkeep.
             Condition::CameUnderControlSinceLastUpkeep => self.obj(ctx.source).is_some_and(|o| {
                 let prev = self
