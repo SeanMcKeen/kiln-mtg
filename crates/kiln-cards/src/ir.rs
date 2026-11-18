@@ -582,6 +582,9 @@ pub enum Trigger {
     },
     /// "Whenever [source] deals combat damage to a player".
     DealsCombatDamageToPlayer(ObjectFilter),
+    /// "Whenever a [filter] card is put into [whose] graveyard from anywhere"
+    /// (`owner` in the filter names whose; a token isn't a card).
+    PutIntoGraveyardFromAnywhere(ObjectFilter),
     /// "Whenever [source] deals combat damage to a player or planeswalker"
     /// (Psychic Frog): "that player" is the planeswalker's controller.
     DealsCombatDamageToPlayerOrPlaneswalker(ObjectFilter),

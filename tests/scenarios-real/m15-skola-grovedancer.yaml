@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Skola Grovedancer: whenever a land card is put into your graveyard from anywhere (milled here), you gain 1 life"
+cr: ["603.2", "701.17a", "400.7"]
+verifies: [Skola Grovedancer]
+players:
+  - battlefield: [Skola Grovedancer, Forest, Forest, Forest]
+    library: [Island, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Skola Grovedancer ability 2
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island] }
+  life: { P1: 21 }

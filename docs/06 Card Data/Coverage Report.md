@@ -15,7 +15,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1052 | 10284 | 20780 | 3.3% | 35.3% |
+| All legal cards | 32116 | 1053 | 10288 | 20775 | 3.3% | 35.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
@@ -65,14 +65,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1191 | 1918 | 1.7% | 39.4% |
+| Flying | 3164 | 55 | 1192 | 1917 | 1.7% | 39.4% |
 | Enchant | 1241 | 14 | 341 | 886 | 1.1% | 28.6% |
-| Trample | 994 | 11 | 284 | 699 | 1.1% | 29.7% |
+| Trample | 994 | 11 | 285 | 698 | 1.1% | 29.8% |
 | Vigilance | 727 | 11 | 222 | 494 | 1.5% | 32.0% |
 | Haste | 640 | 12 | 232 | 396 | 1.9% | 38.1% |
 | Flash | 608 | 36 | 218 | 354 | 5.9% | 41.8% |
 | Equip | 601 | 11 | 146 | 444 | 1.8% | 26.1% |
-| Mill | 581 | 11 | 122 | 448 | 1.9% | 22.9% |
+| Mill | 581 | 12 | 122 | 447 | 2.1% | 23.1% |
 | Scry | 425 | 9 | 178 | 238 | 2.1% | 44.0% |
 | Reach | 424 | 9 | 174 | 241 | 2.1% | 43.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28136 | no parser template |
+| 28127 | no parser template |
 | 70 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |

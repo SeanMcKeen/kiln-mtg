@@ -555,6 +555,23 @@ impl Game {
                 // Torpor Orb (CR 613.11): creatures entering don't trigger.
                 (ok && self.entering_triggers(*id)).then(|| seen(Some(*id), Some(o.controller)))
             }
+            (
+                Trigger::PutIntoGraveyardFromAnywhere(f),
+                Event::ZoneChange {
+                    to: ZoneId::Graveyard(gy),
+                    def,
+                    new,
+                    ..
+                },
+            ) => {
+                let mut g = f.clone();
+                let whose = std::mem::take(&mut g.owner);
+                g.token = None;
+                (self.player_rel(whose, you, *gy)
+                    && !self.def(*def).token
+                    && def_matches(self, *def, *gy, &g, you))
+                .then(|| seen(Some(*new), Some(*gy)))
+            }
             // CR 700.4: "dies" means put into a graveyard from the battlefield.
             (
                 Trigger::Dies(f) | Trigger::LeavesBattlefield(f) | Trigger::Exiled(f),

@@ -903,7 +903,8 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Chapter(_)
         | T::Activates { .. }
         | T::DealsCombatDamageToPlayer(_)
-        | T::DealsCombatDamageToPlayerOrPlaneswalker(_) => Ok(()),
+        | T::DealsCombatDamageToPlayerOrPlaneswalker(_)
+        | T::PutIntoGraveyardFromAnywhere(_) => Ok(()),
     }
 }
 

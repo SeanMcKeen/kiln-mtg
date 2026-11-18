@@ -5024,6 +5024,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         } else if c.lit(" attacks") {
             // "whenever a creature you control attacks" (CR 508.3a).
             Trigger::Attacks(f)
+        } else if c.lit(" is put into your graveyard from anywhere") {
+            // "whenever a creature card is put into your graveyard from anywhere".
+            f.owner = PlayerRel::You;
+            f.token = Some(false);
+            Trigger::PutIntoGraveyardFromAnywhere(f)
+        } else if c.lit(" is put into an opponent's graveyard from anywhere") {
+            f.owner = PlayerRel::Opponent;
+            f.token = Some(false);
+            Trigger::PutIntoGraveyardFromAnywhere(f)
         } else if c.lit(" becomes blocked") {
             // CR 509.3c: once per combat, as its first blocker is declared.
             Trigger::BecomesBlocked(f)

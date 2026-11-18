@@ -2672,6 +2672,20 @@ fn trigger(tr: &Trigger) -> String {
             format!("whenever a {} becomes blocked", filter_phrase(f, false))
         }
         Trigger::AttacksAlone(f) => format!("whenever a {} attacks alone", filter_phrase(f, false)),
+        Trigger::PutIntoGraveyardFromAnywhere(f) => {
+            let mut g = f.clone();
+            let whose = std::mem::take(&mut g.owner);
+            g.token = None;
+            format!(
+                "whenever a {} is put into {} graveyard from anywhere",
+                card_phrase(&g),
+                if whose == PlayerRel::Opponent {
+                    "an opponent's"
+                } else {
+                    "your"
+                }
+            )
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlocked(b)] if a.this && b.this) => {
             "whenever ~ blocks or becomes blocked".into()
         }
