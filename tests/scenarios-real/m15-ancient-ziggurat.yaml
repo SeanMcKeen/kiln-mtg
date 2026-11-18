@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ancient Ziggurat: its mana can be spent only to cast a creature spell (CR 106.6)"
+cr: ["106.6", "601.2g"]
+verifies: [Ancient Ziggurat]
+players:
+  - battlefield: [Ancient Ziggurat]
+    hand: [Llanowar Elves, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ancient Ziggurat for mana
+  - choose: "Add {G}"
+  - check: { decision: { player: P1, options_include: [Cast Llanowar Elves], options_exclude: [Cast Lightning Bolt] } }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with 1 from pool
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ancient Ziggurat, Llanowar Elves], P1.hand: [Lightning Bolt] }

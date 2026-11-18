@@ -1042,6 +1042,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.tapped = Some(false);
         } else if c.word("nontoken") {
             f.token = Some(false);
+        } else if c.word("historic") {
+            // CR 700.6: legendary, an artifact, or a Saga.
+            f.historic = true;
         } else if c.word("nonlegendary") {
             f.not_supertypes.push("legendary".into());
         } else if c.word("legendary") {
@@ -1134,7 +1137,7 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         } else if let Some((sub, p)) = BASIC_LAND_TYPES.iter().find_map(|(one, many, sub)| {
             // "an Equipment card": a word with one form is singular here
             // (Plains keeps its plural reading).
-            if one == many && *one != "plains" && c.word(one) {
+            if one == many && c.word(one) {
                 Some((*sub, false))
             } else if c.word(many) {
                 Some((*sub, true))
@@ -1694,14 +1697,30 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
         let mut probe = *c;
         if probe.lit(" mana in any combination of ")
             && let Some(a) = probe.mana()
-            && probe.lit(" and/or ")
-            && let Some(b) = probe.mana()
         {
-            *c = probe;
-            return Some(ManaSpec::OneOfTimes {
-                options: vec![a, b],
-                times: Quantity::Fixed(n),
-            });
+            let mut options = vec![a];
+            loop {
+                if probe.lit(", and/or ") || probe.lit(" and/or ") {
+                    if let Some(m) = probe.mana() {
+                        options.push(m);
+                    }
+                    break;
+                }
+                if !probe.lit(", ") {
+                    break;
+                }
+                match probe.mana() {
+                    Some(m) => options.push(m),
+                    None => break,
+                }
+            }
+            if options.len() >= 2 {
+                *c = probe;
+                return Some(ManaSpec::OneOfTimes {
+                    options,
+                    times: Quantity::Fixed(n),
+                });
+            }
         }
         *c = save;
     }
@@ -1788,6 +1807,37 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     // A manland's "… until end of turn. It's still a land" is one clause.
     if text.ends_with(". it's still a land") {
         return clause_full(&mut Cur::new(text), ctx);
+    }
+    // "add one mana of any color. spend this mana only to cast a creature
+    // spell" (CR 106.6).
+    if let Some((head, spells)) = text.split_once(". spend this mana only to cast ")
+        && head.starts_with("add ")
+    {
+        let mut c = Cur::new(spells);
+        c.lit("a ");
+        c.lit("an ");
+        let (f, _) = filter(&mut c)?;
+        if !(c.lit(" spells") || c.lit(" spell")) || !c.done() {
+            return None;
+        }
+        return match clause_full(&mut Cur::new(head), ctx)? {
+            Effect::AddMana {
+                mana,
+                spend_only_on: None,
+                for_abilities: false,
+                uncounterable,
+                to,
+                keep_until_end_of_turn,
+            } => Some(Effect::AddMana {
+                mana,
+                spend_only_on: Some(f),
+                for_abilities: false,
+                uncounterable,
+                to,
+                keep_until_end_of_turn,
+            }),
+            _ => None,
+        };
     }
     // "… to the battlefield with a -1/-1 counter on it" (Persist; CR 122.6).
     for (suffix, counter) in [
@@ -2748,7 +2798,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // sacrifices two creatures of their choice" (CR 701.21a).
     let mark = ctx.targets.len();
     let mut probe = *c;
-    let each = if probe.lit("each opponent ") {
+    let each = if probe.lit("each opponent ") || probe.lit("each other player ") {
+        // CR 102.3: in free-for-all play every other player is an opponent.
         Some(PlayerRel::Opponent)
     } else if probe.lit("each player ") {
         Some(PlayerRel::Any)

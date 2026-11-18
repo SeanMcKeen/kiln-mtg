@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Jhoira, Weatherlight Captain: whenever you cast a historic spell (an artifact here), draw a card; a nonhistoric spell draws nothing"
+cr: ["700.6", "603.2"]
+verifies: ["Jhoira, Weatherlight Captain"]
+players:
+  - battlefield: ["Jhoira, Weatherlight Captain", Forest]
+    hand: [Memnite, Llanowar Elves]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [Llanowar Elves, Island] } }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

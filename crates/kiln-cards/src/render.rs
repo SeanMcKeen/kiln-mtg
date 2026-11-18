@@ -34,6 +34,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed enchantment's", "the sacrificed creature's"),
         // CR 505.1.
         ("first main phase", "precombat main phase"),
+        ("only to cast a ", "only to cast "),
+        // CR 102.3: in free-for-all play every other player is an opponent.
+        ("each other player ", "each opponent "),
+        ("only to cast an ", "only to cast "),
         (
             "the beginning of each combat",
             "the beginning of combat on each player's turn",
@@ -1044,6 +1048,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.token == Some(false) {
         words.push("nontoken".into());
     }
+    if f.historic {
+        words.push("historic".into());
+    }
     let s = |t: &str| {
         if plural {
             format!("{t}s")
@@ -1977,6 +1984,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 None => format!("{s} {} {} life", verb(&s, "lose"), qty(amount)),
             }
         }
+        Effect::AddMana {
+            mana,
+            spend_only_on: Some(f),
+            for_abilities: false,
+            ..
+        } => format!(
+            "add {}. spend this mana only to cast {} spells",
+            mana_phrase(mana),
+            spell_adjectives(f)
+        ),
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
@@ -2462,11 +2479,14 @@ fn mana_phrase(m: &ManaSpec) -> String {
         ManaSpec::OneOfTimes {
             options,
             times: Quantity::Fixed(n),
-        } if options.len() == 2 => format!(
-            "{n} mana in any combination of {} and/or {}",
-            options[0].to_lowercase(),
-            options[1].to_lowercase()
-        ),
+        } if options.len() >= 2 => {
+            let all: Vec<String> = options.iter().map(|o| o.to_lowercase()).collect();
+            let (last, rest) = all.split_last().unwrap_or((&all[0], &[]));
+            format!(
+                "{n} mana in any combination of {} and/or {last}",
+                rest.join(", ")
+            )
+        }
         ManaSpec::Times {
             mana,
             times: Quantity::Expr(e),

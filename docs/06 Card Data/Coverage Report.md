@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1033 | 10050 | 21033 | 3.2% | 34.5% |
+| All legal cards | 32116 | 1037 | 10120 | 20959 | 3.2% | 34.7% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 99 | 86 | 62.6% | 82.6% |
-| EDHREC top 1000 | 992 | 453 | 231 | 308 | 45.7% | 69.0% |
-| EDHREC top 5000 | 4989 | 776 | 1146 | 3067 | 15.6% | 38.5% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 2 | 257 | 72.6% | 72.8% |
-| Decklist corpus: appearances | 2941 | 2656 | 2 | 283 | 90.3% | 90.4% |
+| EDHREC top 1000 | 992 | 454 | 231 | 307 | 45.8% | 69.1% |
+| EDHREC top 5000 | 4989 | 780 | 1169 | 3040 | 15.6% | 39.1% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
+| Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
 
 ## Decklist corpus: decks
 
@@ -49,7 +49,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 29-inalla.txt | 100 | 92 | 0 | 8 | 92.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Ruthless Technomancer, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 83 | 0 | 16 | 83.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, +8 more |
-| 11-etali.txt | 98 | 80 | 0 | 18 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
+| 11-etali.txt | 98 | 80 | 1 | 17 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
 | 23-arcum-dagsson.txt | 95 | 77 | 1 | 17 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 0 | 19 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
@@ -65,43 +65,43 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1170 | 1939 | 1.7% | 38.7% |
+| Flying | 3164 | 55 | 1176 | 1933 | 1.7% | 38.9% |
 | Enchant | 1241 | 14 | 332 | 895 | 1.1% | 27.9% |
-| Trample | 994 | 11 | 278 | 705 | 1.1% | 29.1% |
-| Vigilance | 727 | 11 | 217 | 499 | 1.5% | 31.4% |
-| Haste | 640 | 12 | 226 | 402 | 1.9% | 37.2% |
+| Trample | 994 | 11 | 279 | 704 | 1.1% | 29.2% |
+| Vigilance | 727 | 11 | 218 | 498 | 1.5% | 31.5% |
+| Haste | 640 | 12 | 229 | 399 | 1.9% | 37.7% |
 | Flash | 608 | 35 | 214 | 359 | 5.8% | 41.0% |
 | Equip | 601 | 9 | 135 | 457 | 1.5% | 24.0% |
-| Mill | 581 | 11 | 115 | 455 | 1.9% | 21.7% |
-| Scry | 425 | 9 | 171 | 245 | 2.1% | 42.4% |
-| Reach | 424 | 9 | 171 | 244 | 2.1% | 42.5% |
+| Mill | 581 | 11 | 117 | 453 | 1.9% | 22.0% |
+| Scry | 425 | 9 | 173 | 243 | 2.1% | 42.8% |
+| Reach | 424 | 9 | 172 | 243 | 2.1% | 42.7% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 13 | 258 | 123 | 3.3% | 68.8% |
-| Menace | 382 | 7 | 84 | 291 | 1.8% | 23.8% |
-| First strike | 375 | 7 | 139 | 229 | 1.9% | 38.9% |
-| Lifelink | 362 | 7 | 117 | 238 | 1.9% | 34.3% |
-| Treasure | 350 | 26 | 79 | 245 | 7.4% | 30.0% |
+| Cycling | 394 | 14 | 263 | 117 | 3.6% | 70.3% |
+| Menace | 382 | 7 | 85 | 290 | 1.8% | 24.1% |
+| First strike | 375 | 7 | 140 | 228 | 1.9% | 39.2% |
+| Lifelink | 362 | 7 | 118 | 237 | 1.9% | 34.5% |
+| Treasure | 350 | 26 | 80 | 244 | 7.4% | 30.3% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
 | Defender | 308 | 3 | 127 | 178 | 1.0% | 42.2% |
 | Regenerate | 271 | 3 | 166 | 102 | 1.1% | 62.4% |
 | Surveil | 252 | 13 | 84 | 155 | 5.2% | 38.5% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
 | Flashback | 215 | 7 | 84 | 124 | 3.3% | 42.3% |
-| Protection | 193 | 4 | 103 | 86 | 2.1% | 55.4% |
+| Protection | 193 | 4 | 105 | 84 | 2.1% | 56.5% |
 | Ward | 192 | 5 | 37 | 150 | 2.6% | 21.9% |
 | Landfall | 185 | 4 | 81 | 100 | 2.2% | 45.9% |
-| Crew | 181 | 4 | 59 | 118 | 2.2% | 34.8% |
+| Crew | 181 | 4 | 60 | 117 | 2.2% | 35.4% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
-| Food | 150 | 6 | 43 | 101 | 4.0% | 32.7% |
+| Food | 150 | 6 | 44 | 100 | 4.0% | 33.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 48 | 84 | 1.5% | 37.3% |
+| Investigate | 134 | 2 | 49 | 83 | 1.5% | 38.1% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 28606 | no parser template |
-| 18 | multi-face layouts |
+| 28489 | no parser template |
+| 19 | multi-face layouts |
 | 16 | renderer lint mismatch |
 | 14 | predefined token the engine doesn't define yet |
 | 9 | mana cost {S} with snow or non-tournament symbols |
