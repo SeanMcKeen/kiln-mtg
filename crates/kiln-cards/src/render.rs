@@ -34,6 +34,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed enchantment's", "the sacrificed creature's"),
         // CR 505.1.
         ("first main phase", "precombat main phase"),
+        (" damage to them", " damage to that player"),
         // "protection from white and from black".
         (" and protection from ", " and from "),
         ("only to cast a ", "only to cast "),
@@ -485,6 +486,17 @@ fn ability(a: &Ability) -> String {
                 )
             }
             Some(Condition::YourTurn) => format!("during your turn, {}", static_effect(&s.effect)),
+            Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::CountersOn {
+                    what: ObjectRef::This,
+                    counter,
+                }),
+                Quantity::Fixed(n),
+            )) => format!(
+                "{} as long as it has {n} or more {} counters on it",
+                static_effect(&s.effect),
+                counter_word(counter)
+            ),
             Some(Condition::AtLeast(
                 Quantity::Expr(QuantityExpr::Count(f)),
                 Quantity::Fixed(n),
@@ -1877,6 +1889,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             qty(count),
             plural_word("card", count)
         ),
+        Effect::PutCounters {
+            what: ObjectSet::One(ObjectRef::This),
+            counter,
+            amount: Quantity::Expr(QuantityExpr::CountersOn { what: ObjectRef::This, counter: k }),
+        } if k == counter => format!("double the number of {} counters on ~", counter_word(counter)),
         Effect::PutCounters {
             what,
             counter,

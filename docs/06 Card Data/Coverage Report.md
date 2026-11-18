@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1046 | 10194 | 20876 | 3.3% | 35.0% |
+| All legal cards | 32116 | 1047 | 10213 | 20856 | 3.3% | 35.1% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
-| EDHREC top 1000 | 992 | 457 | 234 | 301 | 46.1% | 69.7% |
-| EDHREC top 5000 | 4989 | 788 | 1196 | 3005 | 15.8% | 39.8% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
-| Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
+| EDHREC top 1000 | 992 | 457 | 235 | 300 | 46.1% | 69.8% |
+| EDHREC top 5000 | 4989 | 789 | 1207 | 2993 | 15.8% | 40.0% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 686 | 5 | 254 | 72.6% | 73.1% |
+| Decklist corpus: appearances | 2941 | 2656 | 5 | 280 | 90.3% | 90.5% |
 
 ## Decklist corpus: decks
 
@@ -53,7 +53,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 23-arcum-dagsson.txt | 95 | 77 | 1 | 17 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 0 | 19 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
-| 17-ob-nixilis.txt | 98 | 79 | 0 | 19 | 80.6% | Black Mage's Rod, Bolt Bend, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, +11 more |
+| 17-ob-nixilis.txt | 98 | 79 | 2 | 17 | 80.6% | Black Mage's Rod, Bolt Bend, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, +11 more |
 | 24-krrik.txt | 86 | 67 | 0 | 19 | 77.9% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Exhume, Fleshwrither, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 80 | 0 | 20 | 80.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +12 more |
 | 27-cabbage-merchant.txt | 96 | 69 | 0 | 27 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
@@ -65,20 +65,20 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 55 | 1182 | 1927 | 1.7% | 39.1% |
+| Flying | 3164 | 55 | 1183 | 1926 | 1.7% | 39.1% |
 | Enchant | 1241 | 14 | 340 | 887 | 1.1% | 28.5% |
-| Trample | 994 | 11 | 280 | 703 | 1.1% | 29.3% |
-| Vigilance | 727 | 11 | 219 | 497 | 1.5% | 31.6% |
+| Trample | 994 | 11 | 281 | 702 | 1.1% | 29.4% |
+| Vigilance | 727 | 11 | 220 | 496 | 1.5% | 31.8% |
 | Haste | 640 | 12 | 231 | 397 | 1.9% | 38.0% |
 | Flash | 608 | 36 | 218 | 354 | 5.9% | 41.8% |
 | Equip | 601 | 11 | 146 | 444 | 1.8% | 26.1% |
 | Mill | 581 | 11 | 122 | 448 | 1.9% | 22.9% |
 | Scry | 425 | 9 | 178 | 238 | 2.1% | 44.0% |
-| Reach | 424 | 9 | 173 | 242 | 2.1% | 42.9% |
+| Reach | 424 | 9 | 174 | 241 | 2.1% | 43.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 263 | 117 | 3.6% | 70.3% |
 | Menace | 382 | 7 | 85 | 290 | 1.8% | 24.1% |
-| First strike | 375 | 7 | 141 | 227 | 1.9% | 39.5% |
+| First strike | 375 | 7 | 142 | 226 | 1.9% | 39.7% |
 | Lifelink | 362 | 7 | 118 | 237 | 1.9% | 34.5% |
 | Treasure | 350 | 26 | 82 | 242 | 7.4% | 30.9% |
 | Deathtouch | 329 | 4 | 118 | 207 | 1.2% | 37.1% |
@@ -89,7 +89,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Flashback | 215 | 7 | 84 | 124 | 3.3% | 42.3% |
 | Protection | 193 | 4 | 105 | 84 | 2.1% | 56.5% |
 | Ward | 192 | 5 | 37 | 150 | 2.6% | 21.9% |
-| Landfall | 185 | 4 | 81 | 100 | 2.2% | 45.9% |
+| Landfall | 185 | 4 | 82 | 99 | 2.2% | 46.5% |
 | Crew | 181 | 4 | 61 | 116 | 2.2% | 35.9% |
 | Morph | 153 | 1 | 85 | 67 | 0.7% | 56.2% |
 | Food | 150 | 6 | 44 | 100 | 4.0% | 33.3% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28303 | no parser template |
+| 28269 | no parser template |
 | 44 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |

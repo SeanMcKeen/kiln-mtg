@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Primordial Hydra: at the beginning of your upkeep, double the number of +1/+1 counters on it (5 → 10)"
+cr: ["701.10e", "603.2", "604.1"]
+verifies: [Primordial Hydra]
+players:
+  - battlefield: [{ card: Primordial Hydra, counters: { "+1/+1": 5 } }]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  counters: { Primordial Hydra: { "+1/+1": 10 } }
+  pt: { Primordial Hydra: [10, 10] }

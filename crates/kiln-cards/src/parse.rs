@@ -684,6 +684,10 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             break;
         }
     }
+    // "draw an additional card" (The Immortal Sun) is drawing a card.
+    if l.contains("draw an additional card") {
+        l = l.replace("draw an additional card", "draw a card");
+    }
     // Older Oracle wording: "enters the battlefield" is "enters".
     if l.contains(" enters the battlefield") {
         l = l.replace(" enters the battlefield", " enters");
@@ -2863,6 +2867,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount: amount.clone(),
             });
         }
+        // "at the beginning of each player's upkeep, ~ deals 1 damage to
+        // that player" (the triggering player).
+        if ctx.trigger && (c.lit("that player") || c.word("them")) {
+            return Some(Effect::DealDamage {
+                to: Recipient::Player(PlayerRef::Triggering),
+                amount: amount.clone(),
+            });
+        }
         let t = target(c, ctx)?;
         return Some(Effect::DealDamage {
             to: Recipient::Target(t),
@@ -3378,6 +3390,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             effect: Box::new(Effect::GetPoison {
                 who: PlayerRef::Each,
                 count: Quantity::Fixed(n),
+            }),
+        });
+    }
+    // "double the number of +1/+1 counters on ~" (CR 701.10e): put that many
+    // more on it.
+    let mut probe = *c;
+    if probe.lit("double the number of ")
+        && let Some(counter) = counter_kind(&mut probe)
+        && probe.lit(" counters on ~")
+    {
+        *c = probe;
+        return Some(Effect::PutCounters {
+            what: ObjectSet::One(ObjectRef::This),
+            counter,
+            amount: Quantity::Expr(QuantityExpr::CountersOn {
+                what: ObjectRef::This,
+                counter,
             }),
         });
     }
@@ -5378,6 +5407,7 @@ fn static_line(line: &str) -> Option<Ability> {
     for (suffix, kind) in [
         (" as long as it's attacking", 0),
         (" as long as you control ", 1),
+        (" as long as it has ", 2),
     ] {
         if let Some(pos) = l.find(suffix) {
             let (head, tail) = (&l[..pos], &l[pos + suffix.len()..]);
@@ -5386,6 +5416,25 @@ fn static_line(line: &str) -> Option<Ability> {
                     continue;
                 }
                 Condition::ThisAttacking
+            } else if kind == 2 {
+                // "~ has trample as long as it has ten or more +1/+1 counters
+                // on it" (CR 604.1).
+                let mut c = Cur::new(tail);
+                let n = c.number()?;
+                if !c.lit(" or more ") {
+                    return None;
+                }
+                let counter = counter_kind(&mut c)?;
+                if !c.lit(" counters on it") || !c.done() {
+                    return None;
+                }
+                Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::CountersOn {
+                        what: ObjectRef::This,
+                        counter,
+                    }),
+                    Quantity::Fixed(n),
+                )
             } else {
                 let mut c = Cur::new(tail);
                 let n = c.number()?;
