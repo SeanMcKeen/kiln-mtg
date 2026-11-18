@@ -690,6 +690,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Unearth(c) => format!("unearth {}", costs(c)),
         Keyword::Afterlife(n) => format!("afterlife {n}"),
         Keyword::Bloodthirst(n) => format!("bloodthirst {n}"),
+        Keyword::Annihilator(n) => format!("annihilator {n}"),
         Keyword::Fabricate(n) => format!("fabricate {n}"),
         Keyword::LivingWeapon => "living weapon".into(),
         Keyword::Rebound => "rebound".into(),

@@ -121,6 +121,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Exalted
                 | kiln_cards::ir::Keyword::BattleCry
                 | kiln_cards::ir::Keyword::Bloodthirst(_)
+                | kiln_cards::ir::Keyword::Annihilator(_)
                 | kiln_cards::ir::Keyword::Extort
                 | kiln_cards::ir::Keyword::Deckbuilding(_)
                 | kiln_cards::ir::Keyword::Phasing

@@ -4428,6 +4428,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("fabricate ", Keyword::Fabricate),
         ("modular ", Keyword::Modular),
         ("bloodthirst ", Keyword::Bloodthirst),
+        ("annihilator ", Keyword::Annihilator),
     ] {
         let mut probe = *c;
         if probe.lit(w)

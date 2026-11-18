@@ -272,6 +272,9 @@ pub enum Keyword {
     /// Bloodthirst N (CR 702.54a): "If an opponent was dealt damage this
     /// turn, this permanent enters with N +1/+1 counters on it."
     Bloodthirst(u32),
+    /// Annihilator N (CR 702.86a): "Whenever this creature attacks,
+    /// defending player sacrifices N permanents."
+    Annihilator(u32),
     /// Battle cry (CR 702.91a): "Whenever this creature attacks, each other
     /// attacking creature gets +1/+0 until end of turn."
     BattleCry,

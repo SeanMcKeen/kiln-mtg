@@ -613,6 +613,17 @@ impl CardDef {
         for _ in 0..exalted {
             abilities.push(exalted_trigger());
         }
+        // CR 702.86a, 702.86b: each instance of annihilator triggers separately.
+        let annihilators: Vec<u32> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Annihilator(n)) => Some(*n),
+                _ => None,
+            })
+            .collect();
+        for n in annihilators {
+            abilities.push(annihilator_trigger(n));
+        }
         // CR 702.43a: modular's replacement and its dies trigger.
         let modulars: Vec<u32> = abilities
             .iter()
@@ -2177,6 +2188,30 @@ fn return_with_counter(counter: ir::CounterKind) -> Ability {
             // CR 400.7e: the card it became in the graveyard.
             what: ir::ObjectSet::One(ir::ObjectRef::Remembered("became".into())),
             counter,
+        },
+    })
+}
+
+/// CR 702.86a: "Whenever this creature attacks, defending player
+/// sacrifices N permanents" (the attack trigger's player is the defender).
+fn annihilator_trigger(n: u32) -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Attacks(ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Sacrifice {
+            who: ir::PlayerRef::Triggering,
+            what: ir::ObjectSet::ChosenFrom {
+                who: ir::PlayerRef::Triggering,
+                zone: ir::ZoneName::Battlefield,
+                filter: ir::ObjectFilter::default(),
+                count: Quantity::Fixed(i64::from(n)),
+            },
         },
     })
 }

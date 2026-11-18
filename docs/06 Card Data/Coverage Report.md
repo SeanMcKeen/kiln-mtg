@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1044 | 10188 | 20884 | 3.3% | 35.0% |
+| All legal cards | 32116 | 1045 | 10189 | 20882 | 3.3% | 35.0% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
 | EDHREC top 1000 | 992 | 457 | 233 | 302 | 46.1% | 69.6% |
-| EDHREC top 5000 | 4989 | 786 | 1193 | 3010 | 15.8% | 39.7% |
+| EDHREC top 5000 | 4989 | 787 | 1194 | 3008 | 15.8% | 39.7% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 3 | 256 | 72.6% | 72.9% |
 | Decklist corpus: appearances | 2941 | 2656 | 3 | 282 | 90.3% | 90.4% |
 
@@ -66,7 +66,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
 | Flying | 3164 | 55 | 1182 | 1927 | 1.7% | 39.1% |
-| Enchant | 1241 | 14 | 339 | 888 | 1.1% | 28.4% |
+| Enchant | 1241 | 14 | 340 | 887 | 1.1% | 28.5% |
 | Trample | 994 | 11 | 279 | 704 | 1.1% | 29.2% |
 | Vigilance | 727 | 11 | 219 | 497 | 1.5% | 31.6% |
 | Haste | 640 | 12 | 231 | 397 | 1.9% | 38.0% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28325 | no parser template |
+| 28311 | no parser template |
 | 44 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |
