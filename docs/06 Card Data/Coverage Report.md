@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1049 | 10242 | 20825 | 3.3% | 35.2% |
+| All legal cards | 32116 | 1050 | 10242 | 20824 | 3.3% | 35.2% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 310 | 100 | 85 | 62.6% | 82.8% |
 | EDHREC top 1000 | 992 | 457 | 235 | 300 | 46.1% | 69.8% |
-| EDHREC top 5000 | 4989 | 790 | 1209 | 2990 | 15.8% | 40.1% |
+| EDHREC top 5000 | 4989 | 791 | 1209 | 2989 | 15.9% | 40.1% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 686 | 5 | 254 | 72.6% | 73.1% |
 | Decklist corpus: appearances | 2941 | 2656 | 5 | 280 | 90.3% | 90.5% |
 
@@ -77,7 +77,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Reach | 424 | 9 | 174 | 241 | 2.1% | 43.2% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 263 | 117 | 3.6% | 70.3% |
-| Menace | 382 | 7 | 85 | 290 | 1.8% | 24.1% |
+| Menace | 382 | 8 | 85 | 289 | 2.1% | 24.3% |
 | First strike | 375 | 8 | 142 | 225 | 2.1% | 40.0% |
 | Lifelink | 362 | 7 | 118 | 237 | 1.9% | 34.5% |
 | Treasure | 350 | 26 | 83 | 241 | 7.4% | 31.1% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 28224 | no parser template |
+| 28223 | no parser template |
 | 44 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 14 | predefined token the engine doesn't define yet |

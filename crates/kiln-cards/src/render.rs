@@ -1607,6 +1607,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 PlayerRel::Any => "each player",
             };
             match &**inner {
+                Effect::Seq(v)
+                    if matches!(v.as_slice(), [Effect::Draw { amount: Quantity::Fixed(_), .. }, Effect::LoseLife { amount: Quantity::Fixed(_), .. }]) =>
+                {
+                    match v.as_slice() {
+                        [Effect::Draw { amount: d, .. }, Effect::LoseLife { amount: l, .. }] => format!(
+                            "{who} draws {} {} and loses {} life",
+                            qty(d),
+                            plural_word("card", d),
+                            qty(l)
+                        ),
+                        _ => String::new(),
+                    }
+                }
                 Effect::DealDamage { amount, .. } => match equal_qty(amount) {
                     Some(q) => format!("~ deals damage equal to {q} to {who}"),
                     None => format!("~ deals {} damage to {who}", qty(amount)),

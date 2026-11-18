@@ -3380,6 +3380,34 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             amount: Quantity::Fixed(n),
         });
     }
+    // "each player draws a card and loses 1 life" (Stormfist Crusader).
+    let mut probe = *c;
+    if let Some(players) = if probe.lit("each player draws ") {
+        Some(PlayerRel::Any)
+    } else if probe.lit("each opponent draws ") {
+        Some(PlayerRel::Opponent)
+    } else {
+        None
+    } && let Some(d) = draw_amount(&mut probe)
+        && probe.lit(" and loses ")
+        && let Some(n) = probe.number()
+        && probe.lit(" life")
+    {
+        *c = probe;
+        return Some(Effect::ForEachPlayer {
+            players,
+            effect: Box::new(Effect::Seq(vec![
+                Effect::Draw {
+                    who: PlayerRef::Each,
+                    amount: Quantity::Fixed(d),
+                },
+                Effect::LoseLife {
+                    who: PlayerRef::Each,
+                    amount: Quantity::Fixed(n),
+                },
+            ])),
+        });
+    }
     // "each opponent gets a poison counter" (CR 122.1f).
     if c.lit("each opponent gets ") {
         let n = c.number()?;
