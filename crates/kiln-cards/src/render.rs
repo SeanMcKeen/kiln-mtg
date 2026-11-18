@@ -34,6 +34,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed enchantment's", "the sacrificed creature's"),
         // CR 505.1.
         ("first main phase", "precombat main phase"),
+        (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         (" damage to them", " damage to that player"),
         // "protection from white and from black".
         (" and protection from ", " and from "),
@@ -2841,6 +2842,13 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
 
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::CountersOn {
+                what: ObjectRef::This,
+                counter,
+            }),
+            Quantity::Fixed(n),
+        ) => format!("~ has {n} or more {} counters on it", counter_word(counter)),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
             Quantity::Fixed(n),

@@ -1611,6 +1611,10 @@ fn graveyard_exile_cost(c: &mut Cur) -> Option<u32> {
 
 fn cost_list(s: &str) -> Option<Vec<CostPart>> {
     let mut out = Vec::new();
+    // "remove three quest counters from ~ and sacrifice it": two costs.
+    let s = s
+        .replace(" from ~ and sacrifice it", " from ~, sacrifice ~")
+        .replace(" from ~ and sacrifice ~", " from ~, sacrifice ~");
     for part in s.split(", ") {
         let mut c = Cur::new(part);
         let p = if c.lit("{t}") {
@@ -4034,7 +4038,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 21] = [
+    const KINDS: [(&str, CounterKind); 34] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -4056,8 +4060,21 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("lore", CounterKind::Lore),
         ("age", CounterKind::Age),
         ("luck", CounterKind::Luck),
+        ("quest", CounterKind::Quest),
+        ("hour", CounterKind::Hour),
+        ("growth", CounterKind::Growth),
+        ("verse", CounterKind::Verse),
+        ("slime", CounterKind::Slime),
+        ("credit", CounterKind::Credit),
+        ("film", CounterKind::Film),
+        ("ki", CounterKind::Ki),
+        ("page", CounterKind::Page),
+        ("brick", CounterKind::Brick),
+        ("fuse", CounterKind::Fuse),
+        ("study", CounterKind::Study),
+        ("oil", CounterKind::Oil),
     ];
-    KINDS.iter().find(|(w, _)| c.lit(w)).map(|(_, k)| *k)
+    KINDS.iter().find(|(w, _)| c.word(w)).map(|(_, k)| *k)
 }
 
 /// The quantity after "equal to": "the sacrificed creature's power" (last
@@ -4297,10 +4314,12 @@ fn search(c: &mut Cur) -> Option<Effect> {
         Destination::Hand
     } else if c.lit(", put it onto the battlefield tapped")
         || c.lit(", put that card onto the battlefield tapped")
+        || (n > 1 && c.lit(", put them onto the battlefield tapped"))
     {
         Destination::BattlefieldTapped
     } else if c.lit(", put it onto the battlefield")
         || c.lit(", put that card onto the battlefield")
+        || (n > 1 && c.lit(", put them onto the battlefield"))
     {
         Destination::Battlefield
     } else if c.lit(", put it into your graveyard")
@@ -6257,6 +6276,22 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
 }
 
 fn activation_condition(text: &str) -> Option<Condition> {
+    // "~ has twenty or more growth counters on it" (Simic Ascendancy).
+    if let Some(rest) = text.strip_prefix("~ has ") {
+        let mut c = Cur::new(rest);
+        let n = c.number()?;
+        if !c.lit(" or more ") {
+            return None;
+        }
+        let counter = counter_kind(&mut c)?;
+        return (c.s == " counters on it").then_some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::CountersOn {
+                what: ObjectRef::This,
+                counter,
+            }),
+            Quantity::Fixed(n),
+        ));
+    }
     // "you have 40 or more life" (Felidar Sovereign; CR 603.4).
     if let Some(n) = text
         .strip_prefix("you have ")

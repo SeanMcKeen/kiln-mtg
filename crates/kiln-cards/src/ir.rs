@@ -2021,6 +2021,33 @@ pub enum CounterKind {
     KwTrample,
     #[serde(rename = "vigilance")]
     KwVigilance,
+    // Counters with no rules of their own (CR 122.1): cards count them.
+    #[serde(rename = "quest")]
+    Quest,
+    #[serde(rename = "hour")]
+    Hour,
+    #[serde(rename = "growth")]
+    Growth,
+    #[serde(rename = "verse")]
+    Verse,
+    #[serde(rename = "slime")]
+    Slime,
+    #[serde(rename = "credit")]
+    Credit,
+    #[serde(rename = "film")]
+    Film,
+    #[serde(rename = "ki")]
+    Ki,
+    #[serde(rename = "page")]
+    Page,
+    #[serde(rename = "brick")]
+    Brick,
+    #[serde(rename = "fuse")]
+    Fuse,
+    #[serde(rename = "study")]
+    Study,
+    #[serde(rename = "oil")]
+    Oil,
 }
 
 impl CounterKind {
