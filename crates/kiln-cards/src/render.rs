@@ -2767,6 +2767,20 @@ fn trigger(tr: &Trigger) -> String {
             )
         }
         Trigger::CombatDamageToPlayer {
+            one_or_more: true,
+            any_damage: false,
+            what,
+            to: to @ (PlayerRel::Any | PlayerRel::Opponent),
+        } if !what.this && !what.attached => format!(
+            "whenever one or more {} deal combat damage to {}",
+            filter_phrase(what, true),
+            if *to == PlayerRel::Any {
+                "a player"
+            } else {
+                "an opponent"
+            }
+        ),
+        Trigger::CombatDamageToPlayer {
             one_or_more: false,
             any_damage: false,
             what,

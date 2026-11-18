@@ -5184,6 +5184,22 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 Trigger::Dies(f)
             } else if c.lit(" enter") {
                 Trigger::Enters(f)
+            } else if c.lit(" deal combat damage to a player") {
+                // Once for each player dealt combat damage by them in a
+                // combat damage step (CR 510.2, 603.2c).
+                Trigger::CombatDamageToPlayer {
+                    one_or_more: true,
+                    any_damage: false,
+                    what: f,
+                    to: PlayerRel::Any,
+                }
+            } else if c.lit(" deal combat damage to an opponent") {
+                Trigger::CombatDamageToPlayer {
+                    one_or_more: true,
+                    any_damage: false,
+                    what: f,
+                    to: PlayerRel::Opponent,
+                }
             } else {
                 return None;
             };
@@ -5295,7 +5311,12 @@ fn triggered(line: &str) -> Option<Ability> {
             };
             // "Whenever one or more [creatures] die/enter": with "only once
             // each turn", one trigger per event is the same as one per batch.
-            if body[..split].starts_with("one or more ") && !once {
+            // "deal combat damage to a player" is a true batch trigger (once
+            // per player per combat damage step, CR 510.2).
+            if body[..split].starts_with("one or more ")
+                && !once
+                && !body[..split].contains(" deal combat damage to ")
+            {
                 return None;
             }
             // An intervening "if" clause (CR 603.4).

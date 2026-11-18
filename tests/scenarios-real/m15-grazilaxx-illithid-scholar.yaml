@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Grazilaxx: whenever one or more creatures you control deal combat damage to a player, draw a card (once per player dealt damage)"
+cr: ["510.2", "603.2c"]
+verifies: ["Grazilaxx, Illithid Scholar"]
+players:
+  - battlefield: ["Grazilaxx, Illithid Scholar", Grizzly Bears, Memnite]
+    library: [Island, Island, Island]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grazilaxx, Illithid Scholar attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - choose: Memnite attacks P3
+  - pass_all
+  - pass_all
+  - choose: "Put Grazilaxx, Illithid Scholar ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 15, P3: 19 }, zones: { P1.hand: [Island, Island] } }
+expect:
+  result: in_progress
