@@ -95,6 +95,10 @@ struct CostShape {
     /// The creature harmonize taps as the cost is paid (CR 702.180b): not a
     /// mana source for this payment.
     tap: Option<ObjectId>,
+    /// Cast face down (CR 708.4): what its mana may be spent on is judged
+    /// as the face-down 2/2, not the card (Mishra's Workshop's mana can't
+    /// pay for a face-down artifact).
+    face_down: bool,
 }
 
 /// How each kind of hybrid or Phyrexian symbol may be paid (CR 107.4e–f).
@@ -312,6 +316,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
                 spell: false,
                 discount: 0,
                 tap: None,
+                face_down: false,
             });
         }
         let mut symbols: Vec<ManaSymbol> = Vec::new();
@@ -332,6 +337,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
             spell: false,
             discount: 0,
             tap: None,
+            face_down: false,
         });
     }
     let spell = def.spell();
@@ -402,6 +408,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         spell: true,
         discount: 0,
         tap: None,
+        face_down: false,
     })
 }
 
@@ -482,6 +489,22 @@ impl Game {
         pays: &[SymbolPay],
         except: Option<ObjectId>,
     ) -> bool {
+        // CR 708.4: judged as the face-down 2/2 (restricted mana).
+        if shape.face_down
+            && let Some(o) = self.obj(ctx.source)
+            && let Some(fd) = self
+                .def(o.def)
+                .face_down_kind()
+                .and_then(|ward| self.pool.face_down_def(ward))
+            && o.def != fd
+        {
+            let mut g = self.clone();
+            if let Some(o) = g.objects.get_mut(ctx.source) {
+                o.def = fd;
+            }
+            g.bump_layers();
+            return g.shape_payable(p, ctx, shape, x, pays, except);
+        }
         // Non-mana costs that use X are checked with this X.
         let with_x;
         let ctx = if ctx.x != x && cost_uses_x(&shape.other) {
@@ -2033,7 +2056,12 @@ impl Game {
             }
             g.bump_layers();
             let fd_def = g.def(fd).clone();
-            return g.spell_shape(&fd_def, ability, cost, object, caster);
+            return g
+                .spell_shape(&fd_def, ability, cost, object, caster)
+                .map(|s| CostShape {
+                    face_down: true,
+                    ..s
+                });
         }
         let mut shape = cost_shape(def, ability, cost)?;
         if ability.is_none() && cost == CastCost::Escape {
@@ -2604,7 +2632,14 @@ impl Game {
         let spell = self.spell_being_cast(t.spell).then_some(t.spell);
         let pays_for = (spell.is_some() || self.on_battlefield(t.spell)).then_some(t.spell);
         let pool = self.usable_pool(t.payer, pays_for);
-        let sources = self.mana_sources_for(t.payer, t.except, spell);
+        // The sources a payment plan offered for this spell (restricted mana
+        // it may be spent on included, CR 106.6).
+        let plan_spell = self
+            .item(t.spell)
+            .is_some_and(|i| i.ability.is_none())
+            .then_some(t.spell)
+            .or(spell);
+        let sources = self.mana_sources_for(t.payer, t.except, plan_spell);
         let mut steps = Vec::new();
         for m in ManaType::ALL {
             if pool.get(m) == 0 {

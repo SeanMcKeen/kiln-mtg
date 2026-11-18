@@ -325,6 +325,10 @@ pub struct ManaAbility {
     /// plans pay it, and use the source only while the player can (CR 119.4).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub life: u32,
+    /// Like `tap_only`, but its mana may be spent only on some spells (CR
+    /// 106.6): plans use it for a spell its restriction allows.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub restricted: bool,
     /// Damage or life loss it deals its controller as it resolves (painlands,
     /// City of Brass): not a cost, but it comes out of the life that costs
     /// like `life` need.
@@ -792,6 +796,9 @@ impl CardDef {
                         tap_only: life.is_some()
                             && choice_free(&x.effect)
                             && !restricted_mana(&x.effect),
+                        restricted: life.is_some()
+                            && choice_free(&x.effect)
+                            && restricted_mana(&x.effect),
                         life: life.unwrap_or(0),
                         pain: self_pain(&x.effect),
                         dynamic: dynamic_mana(&x.effect),

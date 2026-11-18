@@ -418,6 +418,17 @@ impl Game {
     /// Untapped mana sources `p` can activate during payment (CR 605.3a),
     /// excluding `except` (a permanent whose {T} is part of the cost being paid).
     pub(crate) fn mana_sources(&self, p: PlayerId, except: Option<ObjectId>) -> Vec<Source> {
+        self.mana_sources_paying(p, except, None)
+    }
+
+    /// [`Game::mana_sources`], with the restricted ones (CR 106.6) whose
+    /// mana may be spent on `spell`.
+    fn mana_sources_paying(
+        &self,
+        p: PlayerId,
+        except: Option<ObjectId>,
+        spell: Option<ObjectId>,
+    ) -> Vec<Source> {
         let mut out = Vec::new();
         // CR 119.4: life costs come out of one life total, so sources that
         // cost life (Mana Confluence) count only while it covers all of them.
@@ -459,7 +470,19 @@ impl Game {
             let abilities: SmallVec<[(u8, Bags); 2]> = mana
                 .iter()
                 .enumerate()
-                .filter(|(_, (_, m))| m.tap_only)
+                .filter(|(_, (r, m))| {
+                    m.tap_only
+                        || (m.restricted
+                            && spell.is_some_and(|s| {
+                                self.restriction_of(*r).is_some_and(|(f, for_abilities)| {
+                                    let ability = self.obj(s).is_some_and(|o| {
+                                        o.zone == crate::state::ZoneId::Battlefield
+                                    });
+                                    ability == for_abilities
+                                        && self.matches_filter(s, &f, p, Some(id))
+                                })
+                            }))
+                })
                 // CR 119.4: life can be paid only up to the life total.
                 .filter(|(_, (_, m))| m.life == 0 || i64::from(m.life) <= life_left)
                 .filter(|(_, (r, _))| self.activation_condition_holds(*r, id, p))
@@ -502,7 +525,7 @@ impl Game {
         except: Option<ObjectId>,
         spell: Option<ObjectId>,
     ) -> Vec<Source> {
-        let mut out = self.mana_sources(p, except);
+        let mut out = self.mana_sources_paying(p, except, spell);
         let has = |k: kiln_cards::ir::Keyword| {
             spell.and_then(|s| self.obj(s)).is_some_and(|o| {
                 self.def(o.def)
