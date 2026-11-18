@@ -5738,6 +5738,27 @@ fn static_line(line: &str) -> Option<Ability> {
             return fixed(StaticEffect::CostReduction { spells: f, amount });
         }
     }
+    // "spells you cast cost {1} less to cast" (The Immortal Sun; CR 601.2f).
+    if let Some(n) = l
+        .strip_prefix("spells you cast cost {")
+        .and_then(|r| r.strip_suffix("} less to cast"))
+        && let Ok(amount) = n.parse::<u32>()
+    {
+        return fixed(StaticEffect::CostReduction {
+            spells: ObjectFilter {
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            },
+            amount,
+        });
+    }
+    // "players can't activate planeswalkers' loyalty abilities" (CR 606.3).
+    if l == "players can't activate planeswalkers' loyalty abilities" {
+        return fixed(StaticEffect::PlayerRule {
+            who: PlayerRel::Any,
+            rule: PlayerRuleKind::CantActivateLoyalty,
+        });
+    }
     // "[instant and sorcery] spells you cast cost {N} less to cast" (CR 601.2f).
     if let Some((spells, rest)) = l.split_once(" spells you cast cost {")
         && let Some(n) = rest.strip_suffix("} less to cast")

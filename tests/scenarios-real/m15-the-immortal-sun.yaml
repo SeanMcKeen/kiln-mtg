@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "The Immortal Sun: draw an additional card in your draw step; spells you cast cost {1} less; creatures you control get +1/+1"
+cr: ["504.1", "601.2f", "613.4c"]
+verifies: [The Immortal Sun]
+players:
+  - battlefield: [The Immortal Sun]
+    hand: [Grizzly Bears]
+    library: [Island, Forest, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: precombat_main, zones: { P1.hand: [Grizzly Bears, Island, Forest] } }
+  - choose: Play Forest
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [The Immortal Sun, Forest, Grizzly Bears] }
+  pt: { Grizzly Bears: [3, 3] }

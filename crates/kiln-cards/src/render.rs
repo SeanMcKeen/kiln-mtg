@@ -3104,6 +3104,19 @@ fn static_effect(s: &StaticEffect) -> String {
             rule: PlayerRuleKind::NoMaximumHandSize,
         } => "you have no maximum hand size".into(),
         StaticEffect::PlayerRule {
+            who: PlayerRel::Any,
+            rule: PlayerRuleKind::CantActivateLoyalty,
+        } => "players can't activate planeswalkers' loyalty abilities".into(),
+        StaticEffect::CostReduction { spells, amount }
+            if *spells
+                == ObjectFilter {
+                    controller: PlayerRel::You,
+                    ..ObjectFilter::default()
+                } =>
+        {
+            format!("spells you cast cost {{{amount}}} less to cast")
+        }
+        StaticEffect::PlayerRule {
             who: PlayerRel::You,
             rule: PlayerRuleKind::CastAsThoughFlash,
         } => "you may cast spells as though they had flash".into(),
