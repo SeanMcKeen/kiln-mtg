@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Untimely Malfunction mode 3: one or two target creatures can't block this turn (one target is enough)"
+cr: ["700.2a", "601.2c", "509.1a"]
+verifies: [Untimely Malfunction]
+players:
+  - battlefield: [Mountain, Mountain, Charging Rhino]
+    hand: [Untimely Malfunction]
+  - battlefield: [Llanowar Elves, Elvish Mystic]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Untimely Malfunction
+  - choose: Mode 3
+  - choose: Target Llanowar Elves (P2)
+  - choose: No more targets
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Charging Rhino attacks P2
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options: ["Elvish Mystic doesn't block", "Elvish Mystic blocks Charging Rhino (P1)"] } }
+expect:
+  result: in_progress

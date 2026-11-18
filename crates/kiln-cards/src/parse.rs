@@ -324,6 +324,31 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 continue;
             }
         }
+        // "This spell costs {3} less to cast if you control a creature with
+        // power 4 or greater" (Bolt Bend; CR 601.2f): N if you control one.
+        if reduction.is_none()
+            && let Some(rest) = line.trim_end_matches('.').strip_prefix("~ costs {")
+            && let Some((n, tail)) = rest.split_once("} less to cast if you control ")
+            && let Ok(n) = n.parse::<i64>()
+            && n >= 1
+        {
+            let mut c = Cur::new(tail);
+            if (c.lit("a ") || c.lit("an "))
+                && let Some((mut f, false)) = filter(&mut c)
+                && c.done()
+                && f.controller == PlayerRel::Any
+            {
+                f.controller = PlayerRel::You;
+                reduction = Some(Quantity::Expr(QuantityExpr::IfAtLeast {
+                    value: Box::new(Quantity::Expr(QuantityExpr::Count(f))),
+                    at_least: 1,
+                    then: Box::new(Quantity::Fixed(n)),
+                    otherwise: Box::new(Quantity::Fixed(0)),
+                }));
+                out.lines.push((line, true));
+                continue;
+            }
+        }
         // "Affinity for artifacts" (CR 702.41a): this spell costs {1} less for
         // each artifact you control.
         if line == "affinity for artifacts" {
@@ -1420,6 +1445,10 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             return None;
         }
         Some(n)
+    } else if c.s.starts_with("one or two target ") {
+        c.lit("one or two ");
+        ctx.exact = Some(1);
+        Some(2)
     } else {
         // "two target creatures": exactly N (CR 601.2c).
         let mut p = *c;
@@ -1530,8 +1559,12 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         }));
     }
     if c.lit("spell or ability") {
+        let single_target = c.lit(" with a single target");
         return Some(ctx.add(TargetSpec {
-            what: TargetKind::SpellOrAbility(ObjectFilter::default()),
+            what: TargetKind::SpellOrAbility(ObjectFilter {
+                single_target,
+                ..ObjectFilter::default()
+            }),
             up_to,
             when: None,
             different_from: None,
@@ -1540,8 +1573,12 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         }));
     }
     if c.lit("spell") {
+        let single_target = c.lit(" with a single target");
         return Some(ctx.add(TargetSpec {
-            what: TargetKind::Spell(ObjectFilter::default()),
+            what: TargetKind::Spell(ObjectFilter {
+                single_target,
+                ..ObjectFilter::default()
+            }),
             up_to,
             when: None,
             different_from: None,
@@ -3264,6 +3301,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
+    if c.lit("change the target of ") {
+        let ObjectSet::One(r) = objects(c, ctx)? else {
+            return None;
+        };
+        return Some(Effect::ChangeTarget(r));
+    }
     if c.lit("counter ") {
         let what = objects(c, ctx)?;
         let mut probe = *c;
@@ -4178,6 +4221,10 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         stat(&mut p, ObjectRef::Remembered("sacrificed".into()))?
     } else if p.lit("~'s ") {
         stat(&mut p, ObjectRef::This)?
+    } else if p.lit("that spell's ")
+        && let Some(t) = ctx.last()
+    {
+        stat(&mut p, ObjectRef::Target(t))?
     } else if p.lit("its ") {
         // The last target, the triggering object, what the cost sacrificed,
         // or the ability's source.

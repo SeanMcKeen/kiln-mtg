@@ -35,6 +35,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         // CR 505.1.
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
+        ("equal to that spell's ", "equal to its "),
         (" damage to them", " damage to that player"),
         // "protection from white and from black".
         (" and protection from ", " and from "),
@@ -1274,6 +1275,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
     };
     let up_to = match t.up_to {
         Some(1) => "up to one ".to_owned(),
+        Some(2) if t.at_least == Some(1) => "one or two ".to_owned(),
         Some(n) if t.at_least == Some(n) => format!("{n} "),
         Some(n) => format!("up to {n} "),
         None => String::new(),
@@ -1308,7 +1310,19 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             "target player who was dealt combat damage by ~ this turn".to_owned()
         }
         TargetKind::PlayerOrPlaneswalker => "target player or planeswalker".to_owned(),
+        TargetKind::SpellOrAbility(f) if f.single_target => {
+            "target spell or ability with a single target".to_owned()
+        }
         TargetKind::SpellOrAbility(_) => "target spell or ability".to_owned(),
+        TargetKind::Spell(f)
+            if *f
+                == ObjectFilter {
+                    single_target: true,
+                    ..ObjectFilter::default()
+                } =>
+        {
+            "target spell with a single target".to_owned()
+        }
         TargetKind::SpellOrPermanent(f) => format!("target spell or {}", filter_phrase(f, false)),
         TargetKind::Spell(f) => {
             let adj = spell_adjectives(f);
@@ -2174,6 +2188,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             count: None,
             controller: None,
         } => format!("copy {}. you may choose new targets for the copy", objects(what, t)),
+        Effect::ChangeTarget(r) => format!(
+            "change the target of {}",
+            objects(&ObjectSet::One(r.clone()), t)
+        ),
         Effect::GainControl {
             what,
             until_end_of_turn,

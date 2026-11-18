@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Bolt Bend: costs {3} less with a creature with power 4 or greater; change the target of a spell with a single target"
+cr: ["601.2f", "115.7a", "115.10a"]
+verifies: [Bolt Bend]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Mountain, Charging Rhino]
+    hand: [Bolt Bend]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Bolt Bend }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+  - { player: P2, choose: "Change the target to P1" }
+  - pass_all
+expect:
+  life: { P1: 17, P2: 20 }

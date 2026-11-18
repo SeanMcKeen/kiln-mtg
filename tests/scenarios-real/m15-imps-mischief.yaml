@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Imp's Mischief: change the target of a spell with a single target; you lose life equal to its mana value"
+cr: ["115.7a", "115.10a", "202.3"]
+verifies: [Imp's Mischief]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Swamp, Swamp]
+    hand: [Imp's Mischief]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: "Cast Imp's Mischief" }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: "Pay with Swamp, Swamp" }
+  - pass_all
+  - { player: P2, choose: "Change the target to P1" }
+  - pass_all
+expect:
+  life: { P1: 17, P2: 19 }
