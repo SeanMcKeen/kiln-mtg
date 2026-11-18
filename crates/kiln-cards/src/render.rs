@@ -475,6 +475,9 @@ fn ability(a: &Ability) -> String {
             Some(Condition::ThisAttacking) => {
                 format!("{} as long as it's attacking", static_effect(&s.effect))
             }
+            Some(Condition::Not(c)) if **c == Condition::ThisTapped => {
+                format!("{} as long as it's untapped", static_effect(&s.effect))
+            }
             Some(Condition::AtLeast(
                 Quantity::Expr(QuantityExpr::Count(f)),
                 Quantity::Fixed(n),
@@ -2756,6 +2759,15 @@ fn trigger(tr: &Trigger) -> String {
             let s = rel_subject(*by);
             format!("whenever {s} {} life", verb(s, "gain"))
         }
+        Trigger::DealtDamage(f)
+            if *f
+                == ObjectFilter {
+                    this: true,
+                    ..ObjectFilter::default()
+                } =>
+        {
+            "whenever ~ is dealt damage".into()
+        }
         Trigger::Dies(f) if f.other => format!("whenever {} dies", filter_phrase(f, false)),
         Trigger::Dies(f) => format!("whenever a {} dies", filter_phrase(f, false)),
         Trigger::Cast {
@@ -3063,6 +3075,19 @@ fn static_effect(s: &StaticEffect) -> String {
             ] if affected == b => {
                 format!("{} can't attack or block", filter_phrase(affected, true))
             }
+            [
+                StaticEffect::Grant {
+                    affected,
+                    keyword: Keyword::CantBlock,
+                },
+                StaticEffect::Grant {
+                    affected: b,
+                    keyword: Keyword::CantBeBlocked,
+                },
+            ] if affected == b => format!(
+                "{} can't block and can't be blocked",
+                filter_phrase(affected, true)
+            ),
             // "equipped creature can't be blocked and has shroud".
             [
                 StaticEffect::Grant {

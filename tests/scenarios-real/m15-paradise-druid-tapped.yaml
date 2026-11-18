@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Paradise Druid tapped loses hexproof: an opponent can target it"
+cr: ["702.11b", "604.1"]
+verifies: [Paradise Druid]
+players:
+  - battlefield: [{ card: Paradise Druid, tapped: true }]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target Paradise Druid (P1) }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Paradise Druid] }

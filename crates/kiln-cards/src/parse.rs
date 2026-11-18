@@ -4930,6 +4930,12 @@ fn activated(line: &str) -> Option<Ability> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    if s == "~ is dealt damage" {
+        return Some(Trigger::DealtDamage(ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        }));
+    }
     if s == "you cast ~" {
         return Some(Trigger::Cast {
             by: PlayerRel::You,
@@ -5622,14 +5628,20 @@ fn static_line(line: &str) -> Option<Ability> {
         (" as long as it's attacking", 0),
         (" as long as you control ", 1),
         (" as long as it has ", 2),
+        (" as long as it's untapped", 3),
     ] {
         if let Some(pos) = l.find(suffix) {
             let (head, tail) = (&l[..pos], &l[pos + suffix.len()..]);
-            let condition = if kind == 0 {
+            let condition = if kind == 0 || kind == 3 {
                 if !tail.is_empty() {
                     continue;
                 }
-                Condition::ThisAttacking
+                if kind == 0 {
+                    Condition::ThisAttacking
+                } else {
+                    // "~ has hexproof as long as it's untapped" (Paradise Druid).
+                    Condition::Not(Box::new(Condition::ThisTapped))
+                }
             } else if kind == 2 {
                 // "~ has trample as long as it has ten or more +1/+1 counters
                 // on it" (CR 604.1).
@@ -6071,6 +6083,10 @@ fn static_line(line: &str) -> Option<Ability> {
         (
             " can't attack or block",
             vec![Keyword::CantAttack, Keyword::CantBlock],
+        ),
+        (
+            " can't block and can't be blocked",
+            vec![Keyword::CantBlock, Keyword::CantBeBlocked],
         ),
     ] {
         // "... can't be blocked and has shroud" (Whispersilk Cloak).

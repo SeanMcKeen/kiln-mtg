@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ripjaw Raptor: whenever it is dealt damage, draw a card (enrage)"
+cr: ["120.3", "603.2"]
+verifies: [Ripjaw Raptor]
+players:
+  - battlefield: [Ripjaw Raptor]
+    library: [Island]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target Ripjaw Raptor (P1) }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: [Ripjaw Raptor] }
