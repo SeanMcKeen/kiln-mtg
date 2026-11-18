@@ -777,11 +777,24 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
 #[derive(Clone, Copy)]
 struct Cur<'a> {
     s: &'a str,
+    /// The whole text this cursor started on.
+    all: &'a str,
 }
 
 impl<'a> Cur<'a> {
     fn new(s: &'a str) -> Self {
-        Self { s }
+        Self { s, all: s }
+    }
+    /// The text before the cursor (empty if the cursor was moved onto
+    /// another string).
+    fn before(&self) -> &'a str {
+        let a = self.all.as_ptr() as usize;
+        let p = self.s.as_ptr() as usize;
+        if p >= a && p + self.s.len() <= a + self.all.len() {
+            &self.all[..p - a]
+        } else {
+            ""
+        }
     }
     fn lit(&mut self, p: &str) -> bool {
         match self.s.strip_prefix(p) {
@@ -952,12 +965,41 @@ static CREATURE_TYPES: std::sync::OnceLock<std::collections::BTreeMap<String, St
 /// Gives the parser the creature types (the subtypes of creature and
 /// kindred cards). The first call wins.
 pub fn set_creature_types<I: IntoIterator<Item = String>>(types: I) {
-    let map = types
+    let map: std::collections::BTreeMap<String, String> = types
         .into_iter()
         .filter(|t| !t.contains(' '))
         .map(|t| (t.to_lowercase(), t))
         .collect();
+    let plurals = map
+        .values()
+        .filter_map(|t| {
+            let p = creature_type_plural(t);
+            (p != t.to_lowercase()).then(|| (p, t.clone()))
+        })
+        .collect();
+    let _ = CREATURE_PLURALS.set(plurals);
     let _ = CREATURE_TYPES.set(map);
+}
+
+/// Plural creature type words → the type ("elves" → "Elf"), for types
+/// whose plural differs from the singular.
+static CREATURE_PLURALS: std::sync::OnceLock<std::collections::BTreeMap<String, String>> =
+    std::sync::OnceLock::new();
+
+/// Whether the text before a noun ends with a singular determiner ("a",
+/// "another", "target", "each [other]", "that").
+fn singular_before(before: &str) -> bool {
+    let mut b = before.trim_end();
+    if b == "other" {
+        b = "";
+    } else if let Some(r) = b.strip_suffix(" other") {
+        b = r;
+    }
+    let last = b.rsplit(' ').next().unwrap_or("");
+    matches!(
+        last,
+        "a" | "an" | "another" | "target" | "each" | "that" | "this" | "one"
+    )
 }
 
 /// Whether [`set_creature_types`] has been called.
@@ -973,6 +1015,8 @@ pub fn creature_type_plural(t: &str) -> String {
         "dwarf" => "dwarves".into(),
         "wolf" => "wolves".into(),
         "werewolf" => "werewolves".into(),
+        "kithkin" => l,
+        _ if l.ends_with("folk") => l,
         _ if l.ends_with('s') => l,
         _ => format!("{l}s"),
     }
@@ -988,12 +1032,17 @@ fn creature_type(c: &mut Cur) -> Option<(String, bool)> {
     if w.is_empty() || TYPES.iter().any(|t| w.starts_with(t)) || w == "card" || w == "cards" {
         return None;
     }
-    let found = if let Some(t) = map.get(w) {
-        Some((t.clone(), false))
+    // A plural of another type first: the card database also lists "Elves"
+    // as a type of its own, but "elves" is Elf's plural.
+    let found = if let Some(t) = CREATURE_PLURALS.get().and_then(|m| m.get(w)) {
+        Some((t.clone(), true))
+    } else if let Some(t) = map.get(w) {
+        // "merfolk" is singular after "a", "another", "target", "each"…
+        // and plural otherwise ("other merfolk you control get +1/+1").
+        let plural = creature_type_plural(t) == w && !singular_before(c.before());
+        Some((t.clone(), plural))
     } else {
-        map.values()
-            .find(|t| creature_type_plural(t) == w)
-            .map(|t| (t.clone(), true))
+        None
     };
     if found.is_some() {
         c.s = &c.s[len..];
