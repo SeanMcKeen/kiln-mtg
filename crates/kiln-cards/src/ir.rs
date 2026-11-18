@@ -2051,6 +2051,8 @@ pub enum ChoiceSpec {
     Opponent,
     /// A creature type (CR 205.3m; Cavern of Souls).
     CreatureType,
+    /// A color other than this one (WUBRG letter; Thriving lands).
+    ColorOtherThan(String),
 }
 
 /// Mana produced by an effect (CR 106).
@@ -2088,6 +2090,8 @@ pub enum ManaSpec {
     },
     /// One mana of the color chosen as the source entered (Utopia Sprawl).
     ChosenColor(String),
+    /// "{U} or one mana of the chosen color" (Thriving lands).
+    FixedOrChosenColor { fixed: String, store: String },
     /// One mana of the type its source last noted (Jeweled Amulet).
     NotedType(String),
     /// One mana of each color among [objects] (Bloom Tender's vivid).

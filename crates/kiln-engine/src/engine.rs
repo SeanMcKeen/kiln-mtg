@@ -2472,6 +2472,14 @@ impl Game {
                 source: id,
                 colors: kiln_types::Color::ALL.to_vec(),
             },
+            ir::ChoiceSpec::ColorOtherThan(l) => DecisionKind::ChooseColor {
+                source: id,
+                colors: kiln_types::Color::ALL
+                    .iter()
+                    .copied()
+                    .filter(|c| !l.starts_with(c.letter()))
+                    .collect(),
+            },
             ir::ChoiceSpec::Number { min, max } => DecisionKind::ChooseNumber {
                 source: id,
                 min: *min,

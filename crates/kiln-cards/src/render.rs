@@ -34,6 +34,8 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed enchantment's", "the sacrificed creature's"),
         // CR 505.1.
         ("first main phase", "precombat main phase"),
+        // "protection from white and from black".
+        (" and protection from ", " and from "),
         ("only to cast a ", "only to cast "),
         // CR 102.3: in free-for-all play every other player is an opponent.
         ("each other player ", "each opponent "),
@@ -584,6 +586,10 @@ fn ability(a: &Ability) -> String {
         },
         Ability::Escape(e) => format!("<escape {}>", e.function),
         Ability::OpeningHand(_) => "<opening hand>".into(),
+        Ability::AsEnters {
+            choose: ChoiceSpec::ColorOtherThan(l),
+            ..
+        } => format!("as ~ enters, choose a color other than {}", color_word(l)),
         Ability::AsEnters { choose, .. } => format!(
             "as ~ enters, choose {}",
             match choose {
@@ -592,6 +598,7 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::Opponent => "an opponent",
                 ChoiceSpec::CardName => "a card name",
                 ChoiceSpec::Number { .. } => "<number>",
+                ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
             }
         ),
     }
@@ -2480,6 +2487,9 @@ fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
 fn mana_phrase(m: &ManaSpec) -> String {
     match m {
         ManaSpec::ChosenColor(_) => "one mana of the chosen color".into(),
+        ManaSpec::FixedOrChosenColor { fixed, .. } => {
+            format!("{} or one mana of the chosen color", fixed.to_lowercase())
+        }
         ManaSpec::NotedType(_) => "one mana of ~'s last noted type".into(),
         ManaSpec::OneOfTimes {
             options,
@@ -2622,6 +2632,9 @@ fn trigger(tr: &Trigger) -> String {
             "whenever a {} deals combat damage to a player or planeswalker",
             filter_phrase(f, false)
         ),
+        Trigger::DealsCombatDamageToPlayer(f) if f.attached => {
+            "whenever enchanted creature deals combat damage to a player".into()
+        }
         Trigger::DealsCombatDamageToPlayer(f) => {
             format!(
                 "whenever a {} deals combat damage to a player",

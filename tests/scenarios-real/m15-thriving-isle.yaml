@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Thriving Isle: enters tapped; as it enters, choose a color other than blue; {T}: add {U} or one mana of the chosen color"
+cr: ["614.12", "106.4", "305.7"]
+verifies: [Thriving Isle]
+players:
+  - hand: [Thriving Isle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Thriving Isle
+  - check: { decision: { player: P1, options: [Choose White, Choose Black, Choose Red, Choose Green] } }
+  - choose: Choose Red
+  - check: { tapped: { Thriving Isle: true } }
+expect:
+  zones: { P1.battlefield: [Thriving Isle] }

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Sword of Feast and Famine: +2/+2 and protection from black and from green; combat damage to a player makes them discard and untaps your lands"
+cr: ["702.16a", "510.2", "603.2", "701.9a"]
+verifies: [Sword of Feast and Famine]
+players:
+  - battlefield: [Sword of Feast and Famine, Grizzly Bears, Forest, Forest]
+  - hand: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Sword of Feast and Famine ability 4
+  - choose: Target Grizzly Bears (P1)
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 4] }, tapped: { Forest: true, "Forest#2": true } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P2.graveyard: [Island] } }
+expect:
+  life: { P2: 16 }
+  tapped: { Forest: false, "Forest#2": false }

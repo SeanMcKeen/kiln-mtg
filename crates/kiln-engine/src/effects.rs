@@ -1428,6 +1428,14 @@ impl Game {
                         source,
                         colors: Color::ALL.to_vec(),
                     },
+                    ChoiceSpec::ColorOtherThan(l) => DecisionKind::ChooseColor {
+                        source,
+                        colors: Color::ALL
+                            .iter()
+                            .copied()
+                            .filter(|c| !l.starts_with(c.letter()))
+                            .collect(),
+                    },
                     ChoiceSpec::Number { min, max } => DecisionKind::ChooseNumber {
                         source,
                         min: *min,
@@ -4360,6 +4368,31 @@ impl Game {
                     vec![bag]
                 })
                 .unwrap_or_default(),
+            // Thriving lands: the fixed mana, or the chosen color's.
+            ManaSpec::FixedOrChosenColor { fixed, store } => {
+                let mut out: Vec<ManaBag> = Vec::new();
+                if let Some(unit) = crate::card::mana_output(&ManaSpec::Fixed(fixed.clone()))
+                    .ok()
+                    .and_then(|alts| alts.into_iter().next())
+                {
+                    let mut bag = [0u8; 6];
+                    for t in ManaType::ALL {
+                        let k = unit.iter().filter(|u| **u == t.bit()).count();
+                        bag[t.index()] = u8::try_from(k).unwrap_or(0);
+                    }
+                    out.push(bag);
+                }
+                if let Some(c) = self
+                    .object_var(ctx.source, store)
+                    .and_then(|i| Color::ALL.get(usize::try_from(i).ok()?).copied())
+                {
+                    out.extend(one_each(kiln_types::Colors::single(c)));
+                }
+                // WUBRG, then colorless (descending bag order).
+                out.sort_unstable_by(|a, b| b.cmp(a));
+                out.dedup();
+                out
+            }
             ManaSpec::ChosenColor(name) => self
                 .object_var(ctx.source, name)
                 .and_then(|i| Color::ALL.get(usize::try_from(i).ok()?).copied())

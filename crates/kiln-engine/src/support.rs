@@ -215,6 +215,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
             // Played lands ask it too (`Task::EnteringLand`).
             Ability::AsEnters { choose, .. } => match choose {
                 kiln_cards::ir::ChoiceSpec::Color
+                | kiln_cards::ir::ChoiceSpec::ColorOtherThan(_)
                 | kiln_cards::ir::ChoiceSpec::Number { .. }
                 | kiln_cards::ir::ChoiceSpec::CreatureType
                 | kiln_cards::ir::ChoiceSpec::CardName => {}

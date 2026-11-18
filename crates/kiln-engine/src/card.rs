@@ -1145,6 +1145,7 @@ pub(crate) fn is_dynamic_spec(spec: &ManaSpec) -> bool {
         | ManaSpec::EachColorAmong(_)
         | ManaSpec::OpponentLandColors
         | ManaSpec::ChosenColor(_)
+        | ManaSpec::FixedOrChosenColor { .. }
         | ManaSpec::NotedType(_)
         | ManaSpec::Times { .. }
         | ManaSpec::OneOfTimes { .. } => true,
@@ -1226,6 +1227,7 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         | ManaSpec::EachColorAmong(_)
         | ManaSpec::OpponentLandColors
         | ManaSpec::ChosenColor(_)
+        | ManaSpec::FixedOrChosenColor { .. }
         | ManaSpec::NotedType(_)
         | ManaSpec::Times { .. }
         | ManaSpec::OneOfTimes { .. } => unreachable!("dynamic specs return above"),

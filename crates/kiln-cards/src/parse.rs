@@ -1760,6 +1760,12 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
         }
     }
     let first = c.mana()?;
+    if c.lit(" or one mana of the chosen color") {
+        return Some(ManaSpec::FixedOrChosenColor {
+            fixed: first,
+            store: "chosen_color".into(),
+        });
+    }
     // "add {c} for each food you control" (Bag End Banquet).
     let mut probe = *c;
     if probe.lit(" for each ")
@@ -2498,6 +2504,27 @@ fn clause_with_and(clause: &str, ctx: &mut Ctx) -> Option<Effect> {
 }
 
 fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // "… and you untap all lands you control": "you" before an imperative.
+    if let Some(rest) = c.s.strip_prefix("you ")
+        && [
+            "untap ",
+            "tap ",
+            "sacrifice ",
+            "exile ",
+            "return ",
+            "create ",
+            "put ",
+            "search ",
+            "scry ",
+            "surveil ",
+            "mill ",
+            "destroy ",
+        ]
+        .iter()
+        .any(|v| rest.starts_with(v))
+    {
+        c.s = rest;
+    }
     let mark = ctx.targets.len();
     let mut probe = *c;
     match clause(&mut probe, ctx) {
@@ -4862,7 +4889,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         // "a/an/another <filter> enters [under your control]" / "… dies"
         let another = c.lit("another ");
         let one_or_more = !another && c.lit("one or more ");
-        if !another && !one_or_more {
+        // "equipped creature deals combat damage" (what this is attached to).
+        let attached =
+            c.s.starts_with("equipped creature") || c.s.starts_with("enchanted creature");
+        if !another && !one_or_more && !attached {
             c.number()?;
             c.lit(" ");
         }
@@ -5196,6 +5226,12 @@ fn static_line(line: &str) -> Option<Ability> {
         })
     };
     let l_owned = l.replace("as it enters", "as ~ enters");
+    // "as ~ enters, choose a color other than blue" (Thriving lands).
+    if let Some(w) = l_owned.strip_prefix("as ~ enters, choose a color other than ")
+        && let Some((_, letter)) = COLORS.iter().find(|(word, _)| *word == w)
+    {
+        return as_enters(ChoiceSpec::ColorOtherThan((*letter).into()), "chosen_color");
+    }
     match l_owned.as_str() {
         // CR 509.1b: an evasion ability.
         "~ can't be blocked" => return Some(Ability::Keyword(Keyword::CantBeBlocked)),
@@ -6195,6 +6231,20 @@ fn unless_condition(text: &str) -> Option<Condition> {
 fn keyword_list(c: &mut Cur) -> Option<Vec<Keyword>> {
     let mut out = vec![keyword(c)?];
     loop {
+        // "protection from white and from black" (CR 702.16a).
+        if matches!(out.last(), Some(Keyword::Protection(_))) {
+            let mut probe = *c;
+            if (probe.lit(", and from ") || probe.lit(" and from ") || probe.lit(", from "))
+                && let Some(i) = COLORS.iter().position(|(w, _)| probe.word(w))
+            {
+                out.push(Keyword::Protection(ObjectFilter {
+                    color: Some(COLORS[i].1.into()),
+                    ..ObjectFilter::default()
+                }));
+                *c = probe;
+                continue;
+            }
+        }
         let mut probe = *c;
         if (probe.lit(", and ") || probe.lit(" and ") || probe.lit(", "))
             && let Some(k) = keyword(&mut probe)
