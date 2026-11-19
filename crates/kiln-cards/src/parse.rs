@@ -2107,11 +2107,15 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     {
         // "you may pay {G}. if you do, draw a card" (Lifecrafter's Bestiary;
         // CR 118.1).
-        let action = if let Some(cost) = action
-            .strip_prefix("pay {")
-            .and_then(|_| cost_list(&action[4..]))
-            .filter(|c| c.iter().all(|p| matches!(p, CostPart::Mana(_))))
-        {
+        // "you may pay 2 life. if you do, draw a card" (Erebos, Bleak-Hearted).
+        let paid = if action.starts_with("pay {") {
+            cost_list(&action[4..]).filter(|c| c.iter().all(|p| matches!(p, CostPart::Mana(_))))
+        } else if action.starts_with("pay ") && action.ends_with(" life") {
+            cost_list(action).filter(|c| matches!(c.as_slice(), [CostPart::PayLife(_)]))
+        } else {
+            None
+        };
+        let action = if let Some(cost) = paid {
             Effect::Pay {
                 who: PlayerRef::You,
                 cost,
@@ -5609,6 +5613,9 @@ fn static_line(line: &str) -> Option<Ability> {
     if let Some(a) = enters_tapped_if(l) {
         return Some(a);
     }
+    if let Some(a) = devotion_not_creature(l) {
+        return Some(a);
+    }
     if let Some(rest) = l.strip_prefix("~ enters tapped unless ")
         && let Some(cond) = unless_condition(rest)
     {
@@ -6832,6 +6839,36 @@ fn sub_filter(sub: &str) -> ObjectFilter {
         subtypes: vec![sub.into()],
         ..ObjectFilter::default()
     }
+}
+
+/// "as long as your devotion to white and black is less than seven, ~ isn't
+/// a creature" (the Theros gods; CR 700.5, 613.1d). Out of [`static_line`]
+/// to keep its stack frame small.
+#[inline(never)]
+fn devotion_not_creature(l: &str) -> Option<Ability> {
+    let rest = l
+        .strip_prefix("as long as your devotion to ")?
+        .strip_suffix(", ~ isn't a creature")?;
+    let (colors, n) = rest.split_once(" is less than ")?;
+    let mut letters = String::new();
+    for w in colors.split(" and ") {
+        let (_, letter) = COLORS.iter().find(|(word, _)| *word == w)?;
+        letters.push_str(letter);
+    }
+    let n = Cur::new(n).number()?;
+    Some(Ability::Static(StaticAbility {
+        effect: StaticEffect::RemoveTypes {
+            affected: ObjectFilter {
+                this: true,
+                ..ObjectFilter::default()
+            },
+            types: vec!["creature".into()],
+        },
+        condition: Some(Condition::Not(Box::new(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Devotion(letters)),
+            Quantity::Fixed(n),
+        )))),
+    }))
 }
 
 /// "If you control two or more other lands, ~ enters tapped" (Hall of Storm

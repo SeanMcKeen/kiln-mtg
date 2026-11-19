@@ -507,6 +507,28 @@ fn ability(a: &Ability) -> String {
             Some(Condition::ThisAttacking) => {
                 format!("{} as long as it's attacking", static_effect(&s.effect))
             }
+            Some(Condition::Not(c))
+                if matches!(
+                    &**c,
+                    Condition::AtLeast(
+                        Quantity::Expr(QuantityExpr::Devotion(_)),
+                        Quantity::Fixed(_)
+                    )
+                ) && matches!(&s.effect, StaticEffect::RemoveTypes { affected, types } if affected.this && types == &["creature".to_owned()]) =>
+            {
+                let Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::Devotion(cs)),
+                    Quantity::Fixed(n),
+                ) = &**c
+                else {
+                    return String::new();
+                };
+                let colors: Vec<&str> = cs.chars().map(|c| color_word(&c.to_string())).collect();
+                format!(
+                    "as long as your devotion to {} is less than {n}, ~ isn't a creature",
+                    colors.join(" and ")
+                )
+            }
             Some(Condition::Not(c)) if **c == Condition::ThisTapped => {
                 format!("{} as long as it's untapped", static_effect(&s.effect))
             }
@@ -2377,6 +2399,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             cost,
         } if cost.iter().all(|c| matches!(c, CostPart::Mana(_))) => format!("pay {}", costs(cost)),
+        // "pay 2 life" (the cost renders its own "pay").
+        Effect::Pay {
+            who: PlayerRef::You,
+            cost,
+        } if matches!(cost.as_slice(), [CostPart::PayLife(_)]) => costs(cost),
         // "its controller may search their library for a basic land card, put
         // it onto the battlefield [tapped], then shuffle" (Path to Exile).
         Effect::IfDoes {
