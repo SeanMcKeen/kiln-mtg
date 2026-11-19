@@ -1534,7 +1534,44 @@ fn for_phrase(f: &ObjectFilter) -> String {
     format!("for {}", each_phrase(f))
 }
 
+/// "target player creates two treasure tokens": the "create" text with the
+/// creating player as its subject.
+#[inline(never)]
+fn others_create_text(e: &Effect, t: &[TargetSpec]) -> Option<String> {
+    let Effect::CreateToken {
+        token,
+        count,
+        controller,
+        attacking: false,
+        tapped,
+        remember: None,
+    } = e
+    else {
+        return None;
+    };
+    if *controller == PlayerRef::You {
+        return None;
+    }
+    let mine = effect(
+        &Effect::CreateToken {
+            token: token.clone(),
+            count: count.clone(),
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: *tapped,
+            remember: None,
+        },
+        t,
+    );
+    let rest = mine.strip_prefix("create ")?;
+    let who = player(controller, t);
+    Some(format!("{who} {} {rest}", verb(&who, "create")))
+}
+
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
+    if let Some(s) = others_create_text(e, t) {
+        return s;
+    }
     let top = ObjectSet::TopOfLibrary {
         owner: PlayerRef::You,
         count: Quantity::Fixed(1),

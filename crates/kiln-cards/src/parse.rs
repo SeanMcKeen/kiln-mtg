@@ -1715,6 +1715,33 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     target(c, ctx).map(|t| ObjectSet::One(ObjectRef::Target(t)))
 }
 
+/// "[player] creates [tokens]": the rest of the clause as "create [tokens]",
+/// created under that player's control. Out of [`clause`] to keep its
+/// recursive stack frame small.
+#[inline(never)]
+fn others_create(rest: &str, who: &PlayerRef, ctx: &mut Ctx) -> Option<Effect> {
+    let text = format!("create {rest}");
+    let mut c = Cur::new(&text);
+    match clause(&mut c, ctx)? {
+        Effect::CreateToken {
+            token,
+            count,
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped,
+            remember: None,
+        } if c.done() => Some(Effect::CreateToken {
+            token,
+            count,
+            controller: who.clone(),
+            attacking: false,
+            tapped,
+            remember: None,
+        }),
+        _ => None,
+    }
+}
+
 /// " that player controls", " target player controls", " target opponent
 /// controls" after a filter with no controller of its own.
 #[inline(never)]
@@ -4361,6 +4388,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 count,
                 remember: None,
             })
+        } else if probe.lit(" creates ") {
+            // "target player creates two treasure tokens" (CR 111.2: that
+            // player creates and controls them).
+            let made = others_create(probe.s, &who, ctx);
+            if made.is_some() {
+                probe.s = "";
+            }
+            made
         } else if probe.lit(" mills half their library, rounded down") {
             // Traumatize (CR 701.17a, 107.1a).
             Some(Effect::Mill {
