@@ -264,6 +264,7 @@ impl Game {
                     format!("{player} loses the game ({reason:?})")
                 }
                 Event::PlayerLeft { player } => format!("{player} leaves the game"),
+                Event::BecameMonarch { player } => format!("{player} becomes the monarch"),
                 Event::GameOver => "the game is over".into(),
             };
             out.push(DescribedEvent {

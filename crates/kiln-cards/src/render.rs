@@ -2360,6 +2360,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         {
             format!("put {} onto the battlefield under your control", objects(what, t))
         }
+        Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::AdditionalCombatPhase => {
             "after this phase, there is an additional combat phase".into()
         }
@@ -3070,6 +3071,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
 
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::OpponentControlsMore(f) => format!(
             "an opponent controls more {} than you",
             filter_phrase(f, true)

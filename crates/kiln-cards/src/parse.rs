@@ -3442,6 +3442,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "after this phase, there is an additional combat phase" (CR 500.8): the
     // engine adds it right after the current combat (cards that say this
     // resolve during combat).
+    // "you become the monarch" (CR 725.1).
+    if c.lit("you become the monarch") {
+        return Some(Effect::BecomeMonarch(PlayerRef::You));
+    }
     if c.lit("after this phase, there is an additional combat phase") {
         return Some(Effect::AdditionalCombatPhase);
     }
@@ -6682,6 +6686,9 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
 }
 
 fn activation_condition(text: &str) -> Option<Condition> {
+    if text == "you're the monarch" {
+        return Some(Condition::YouAreMonarch);
+    }
     // "an opponent controls more lands than you" (Land Tax).
     if let Some(rest) = text
         .strip_prefix("an opponent controls more ")

@@ -387,6 +387,7 @@ impl GameBuilder {
             drawn_this_turn: Vec::new(),
             library_casts: Vec::new(),
             extra_combats: 0,
+            monarch: None,
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),

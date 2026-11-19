@@ -441,6 +441,9 @@ pub struct Game {
     pub(crate) library_casts: Vec<ObjectId>,
     /// Additional combat phases still to come this turn (CR 500.8; Najeela).
     pub(crate) extra_combats: u8,
+    /// The monarch's designation object in the command zone (CR 725); the
+    /// monarch is its controller.
+    pub(crate) monarch: Option<ObjectId>,
     /// What Auras entering without being cast will enchant (CR 303.4f).
     pub(crate) entering_hosts: Vec<(ObjectId, Target)>,
     /// Pending "you control [player] during their next turn" effects:
@@ -604,6 +607,7 @@ impl Game {
             drawn_this_turn: Vec::new(),
             library_casts: Vec::new(),
             extra_combats: 0,
+            monarch: None,
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),
@@ -1138,6 +1142,9 @@ impl Game {
         }
         if self.extra_combats > 0 {
             self.extra_combats.hash(&mut h);
+        }
+        if let Some(m) = self.monarch {
+            m.hash(&mut h);
         }
         if !self.entering_hosts.is_empty() {
             self.entering_hosts.hash(&mut h);
@@ -1995,6 +2002,20 @@ impl Game {
     /// controlled but didn't own, and permanents they controlled but didn't
     /// own, need control-changing effects, which M2 doesn't have.)
     fn remove_from_game(&mut self, p: PlayerId) {
+        // CR 725.4: if the monarch leaves, the active player (or, if that's
+        // them, the next player in turn order) becomes the monarch.
+        if self.monarch_player() == Some(p) {
+            let next = if self.turn.active != p && self.player(self.turn.active).in_game() {
+                self.turn.active
+            } else {
+                self.next_in_game(p)
+            };
+            if next == p {
+                self.monarch = None;
+            } else {
+                self.become_monarch(next);
+            }
+        }
         let owned: Vec<(ObjectId, ZoneId)> = self
             .objects
             .iter()
@@ -2058,6 +2079,47 @@ impl Game {
         if self.turn.priority == Some(p) {
             self.turn.priority = Some(self.next_in_game(p));
         }
+    }
+
+    /// The monarch, if there is one (CR 725.1).
+    pub(crate) fn monarch_player(&self) -> Option<PlayerId> {
+        self.monarch
+            .and_then(|id| self.obj(id))
+            .map(|o| o.controller)
+    }
+
+    /// `p` becomes the monarch; the current monarch ceases to be (CR 725.3).
+    pub(crate) fn become_monarch(&mut self, p: PlayerId) {
+        if self.monarch_player() == Some(p) {
+            return;
+        }
+        if let Some(id) = self.monarch
+            && let Some(o) = self.objects.get_mut(id)
+        {
+            o.controller = p;
+            o.owner = p;
+            o.control_since = self.turn.number;
+        } else {
+            let Some(def) = self.pool.monarch() else {
+                return;
+            };
+            let timestamp = self.next_timestamp();
+            let id = self.objects.alloc(crate::state::GameObject {
+                def,
+                owner: p,
+                controller: p,
+                zone: ZoneId::Command,
+                tapped: false,
+                damage: 0,
+                deathtouch_damage: false,
+                control_since: self.turn.number,
+                timestamp,
+            });
+            self.cmd.zone.push(id);
+            self.monarch = Some(id);
+        }
+        self.bump_layers();
+        self.log(Event::BecameMonarch { player: p });
     }
 
     /// CR 104.2a / 104.4a.

@@ -1628,6 +1628,10 @@ pub struct CardPool {
     /// Emblem definitions (CR 114), keyed by their ability's IR.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     emblems: BTreeMap<String, DefId>,
+    /// The monarch's designation (CR 725.2), present once a card in the pool
+    /// can make a player the monarch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    monarch: Option<DefId>,
     /// The creature types on creature cards and tokens in the pool, sorted:
     /// the options for "choose a creature type" (CR 205.3m). Derived from
     /// the definitions, so it stays out of the serialized pool and its hash.
@@ -1738,6 +1742,70 @@ fn emblem_abilities(abilities: &[Ability]) -> Vec<Ability> {
         });
     }
     out
+}
+
+/// Whether these abilities can make a player the monarch (CR 725.1).
+fn makes_monarch(abilities: &[Ability]) -> bool {
+    let mut found = false;
+    for a in abilities {
+        let root = match a {
+            Ability::Spell(s) => &s.effect,
+            Ability::Activated(x) => &x.effect,
+            Ability::Triggered(t) => &t.effect,
+            Ability::Replacement(r) => &r.instead,
+            _ => continue,
+        };
+        root.walk(&mut |e| found |= matches!(e, ir::Effect::BecomeMonarch(_)));
+    }
+    found
+}
+
+/// The monarch's designation (CR 725.2): an emblem-like command-zone object
+/// the monarch controls, with the two inherent triggered abilities ("At the
+/// beginning of the monarch's end step, that player draws a card" and
+/// "Whenever a creature deals combat damage to the monarch, its controller
+/// becomes the monarch"). CR 725.2 gives them no source; this object stands
+/// in for one, controlled by the monarch as the rule requires.
+fn monarch_def() -> Result<CardDef, Unsupported> {
+    let triggered = |trigger, effect| {
+        Ability::Triggered(ir::TriggeredAbility {
+            trigger,
+            condition: None,
+            targets: Vec::new(),
+            effect,
+            resolves_anyway: false,
+            once_each_turn: false,
+        })
+    };
+    let mut d = CardDef::new(
+        synthetic("The Monarch", None, "", None),
+        vec![
+            triggered(
+                ir::Trigger::BeginningOf {
+                    step: ir::StepName::End,
+                    whose: ir::PlayerRel::You,
+                },
+                ir::Effect::Draw {
+                    who: ir::PlayerRef::You,
+                    amount: ir::Quantity::Fixed(1),
+                },
+            ),
+            triggered(
+                ir::Trigger::CombatDamageToPlayer {
+                    one_or_more: false,
+                    any_damage: false,
+                    what: ir::ObjectFilter {
+                        types: vec!["creature".into()],
+                        ..ir::ObjectFilter::default()
+                    },
+                    to: ir::PlayerRel::You,
+                },
+                ir::Effect::BecomeMonarch(ir::PlayerRef::ControllerOf(ir::ObjectRef::Triggering)),
+            ),
+        ],
+    )?;
+    d.emblem = true;
+    Ok(d)
 }
 
 /// An emblem's definition: no types, cost or color (CR 114.3).
@@ -3031,7 +3099,12 @@ impl CardPool {
             .filter(|(k, _)| !self.emblems.contains_key(k))
             .map(|(k, a)| Ok((k, emblem_def(a)?)))
             .collect::<Result<_, Unsupported>>()?;
+        let monarch = self.monarch.is_none() && makes_monarch(&def.abilities);
         let id = self.push(def);
+        if monarch {
+            let m = self.push(monarch_def()?);
+            self.monarch = Some(m);
+        }
         for (key, d) in emblems {
             if !self.emblems.contains_key(&key) {
                 let eid = self.push(d);
@@ -3299,6 +3372,12 @@ impl CardPool {
     /// The definition of an emblem with this ability (CR 114.2).
     pub(crate) fn emblem(&self, a: &Ability) -> Option<DefId> {
         self.emblems.get(&granted_key(a)).copied()
+    }
+
+    /// The monarch's designation definition (CR 725.2), if any card in the
+    /// pool can make a player the monarch.
+    pub(crate) fn monarch(&self) -> Option<DefId> {
+        self.monarch
     }
 
     /// Whether games record the mana spent to cast each spell; see the field.

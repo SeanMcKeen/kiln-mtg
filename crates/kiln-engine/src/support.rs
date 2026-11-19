@@ -346,6 +346,7 @@ fn effect(e: &Effect) -> Check {
             effect(x)
         }
         Effect::ForEachPlayer { effect: x, .. } => effect(x),
+        Effect::BecomeMonarch(who) => player(who),
         Effect::Pay { who, cost: c } => {
             player(who)?;
             cost(c)
@@ -1028,7 +1029,8 @@ fn condition(c: &Condition) -> Check {
         | Condition::OpponentDealtDamageThisTurn
         | Condition::FaceDown
         | Condition::AnyPlayerLifeAtMost(_)
-        | Condition::OpponentControlsMore(_) => Ok(()),
+        | Condition::OpponentControlsMore(_)
+        | Condition::YouAreMonarch => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;
             quantity(b)

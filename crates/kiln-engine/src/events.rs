@@ -310,6 +310,10 @@ pub enum Event {
     PlayerLeft {
         player: PlayerId,
     },
+    /// The player became the monarch (CR 725.3).
+    BecameMonarch {
+        player: PlayerId,
+    },
     GameOver,
 }
 
@@ -373,6 +377,7 @@ impl Event {
             Event::DamagePrevented { .. } => "702.16e",
             Event::PlayerLost { .. } => "104.3",
             Event::PlayerLeft { .. } => "800.4a",
+            Event::BecameMonarch { .. } => "725.3",
             Event::GameOver => "104.1",
         };
         s.parse()

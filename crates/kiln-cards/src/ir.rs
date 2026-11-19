@@ -1478,6 +1478,8 @@ pub enum Effect {
     /// "[You] get an emblem with [ability]" (CR 114.2): an emblem the
     /// effect's controller owns and controls, in the command zone.
     CreateEmblem(Box<Ability>),
+    /// "[player] becomes the monarch" (CR 725.1, 725.3).
+    BecomeMonarch(PlayerRef),
     /// "Copy that ability", the activated ability that triggered this one
     /// (Rings of Brighthearth; CR 707.10). Its controller may choose new
     /// targets for the copy (CR 707.10c).
@@ -2550,6 +2552,8 @@ pub enum Condition {
     /// the White Orchid): some opponent still in the game controls more
     /// permanents matching the filter than you do.
     OpponentControlsMore(ObjectFilter),
+    /// "if you're the monarch" (CR 725).
+    YouAreMonarch,
     /// "If you control a commander" (CR 903.3d).
     ControlCommander,
     /// "if this is tapped".

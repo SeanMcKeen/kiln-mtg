@@ -2752,6 +2752,11 @@ impl Game {
                     self.bump_layers();
                 }
             }
+            Effect::BecomeMonarch(who) => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    self.become_monarch(p);
+                }
+            }
             Effect::CreateEmblem(ability) => {
                 // CR 114.2: owned and controlled by the player who gets it.
                 if let Some(def) = self.pool.emblem(ability) {
@@ -4289,6 +4294,7 @@ impl Game {
             Condition::AnyPlayerLifeAtMost(n) => {
                 self.players.iter().any(|p| p.in_game() && p.life <= *n)
             }
+            Condition::YouAreMonarch => self.monarch_player() == Some(ctx.controller),
             Condition::OpponentControlsMore(f) => {
                 let mine = ObjectFilter {
                     controller: kiln_cards::ir::PlayerRel::You,
