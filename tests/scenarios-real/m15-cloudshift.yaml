@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cloudshift: exile target creature you control, then return that card to the battlefield under your control (a new object)"
+cr: ["400.7"]
+verifies: [Cloudshift]
+players:
+  - battlefield: [Plains, Mulldrifter]
+    hand: [Cloudshift]
+    library: [Opt, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cloudshift
+  - choose: Target Mulldrifter (P1)
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Mulldrifter], P1.hand: [Opt, Island], P1.graveyard: [Cloudshift] }

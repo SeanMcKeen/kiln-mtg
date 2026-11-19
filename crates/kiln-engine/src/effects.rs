@@ -2269,7 +2269,8 @@ impl Game {
                 t.frames.clear();
                 self.end_the_turn();
             }
-            Effect::Flicker(set) => {
+            Effect::Flicker(set) | Effect::FlickerYours(set) => {
+                let yours = matches!(e, Effect::FlickerYours(_));
                 let mut back: Vec<(ObjectId, PlayerId)> = Vec::new();
                 for id in self.set_now(&t.ctx, set) {
                     if !self.on_battlefield_now(id) {
@@ -2278,6 +2279,8 @@ impl Game {
                     let Some(owner) = self.obj(id).map(|o| o.owner) else {
                         continue;
                     };
+                    // "under your control": the effect's controller.
+                    let owner = if yours { t.ctx.controller } else { owner };
                     if let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Exile, true) {
                         back.push((new, owner));
                     }

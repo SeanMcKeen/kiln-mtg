@@ -2739,6 +2739,22 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
                 ctx.targets.truncate(mark);
             }
         }
+        for tail in [
+            ", then return that card to the battlefield under your control",
+            ", then return it to the battlefield under your control",
+            ", then return those cards to the battlefield under your control",
+        ] {
+            if let Some(head) = rest.strip_suffix(tail) {
+                let mark = ctx.targets.len();
+                let mut c = Cur::new(head);
+                if let Some(what) = objects(&mut c, ctx)
+                    && c.done()
+                {
+                    return Some(Effect::FlickerYours(what));
+                }
+                ctx.targets.truncate(mark);
+            }
+        }
     }
     if let Some(rest) = s
         .strip_prefix("its controller may search their library for a basic land card, put it onto the battlefield")
@@ -5998,6 +6014,9 @@ fn static_line(line: &str) -> Option<Ability> {
     if let Some(a) = triggers_additional_time(l) {
         return Some(a);
     }
+    if let Some(a) = untap_during_others(l) {
+        return Some(a);
+    }
     if let Some(a) = caused_triggers_additional_time(l) {
         return Some(a);
     }
@@ -7233,6 +7252,35 @@ fn sub_filter(sub: &str) -> ObjectFilter {
         subtypes: vec![sub.into()],
         ..ObjectFilter::default()
     }
+}
+
+/// "untap all artifacts you control during each other player's untap step",
+/// "untap ~ during each other player's untap step" (CR 502.3). Out of
+/// [`static_line`] to keep its stack frame small.
+#[inline(never)]
+fn untap_during_others(l: &str) -> Option<Ability> {
+    let what = l
+        .strip_prefix("untap ")?
+        .strip_suffix(" during each other player's untap step")?;
+    let f = if what == "~" {
+        ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        }
+    } else {
+        let mut c = Cur::new(what.strip_prefix("all ")?);
+        let (f, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || f.controller != PlayerRel::You {
+            return None;
+        }
+        f
+    };
+    Some(Ability::Static(StaticAbility {
+        effect: StaticEffect::Rule(RuleMod::UntapDuringOthersUntap(f)),
+        condition: None,
+    }))
 }
 
 /// "if a triggered ability of a [permanent] you control triggers, that

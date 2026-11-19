@@ -833,6 +833,10 @@ pub enum RuleMod {
     /// ability triggers an additional time" (CR 603.2d): the filter names
     /// the trigger's source.
     TriggersAdditionalTime(ObjectFilter),
+    /// "Untap all [permanents] you control during each other player's untap
+    /// step" (Seedborn Muse, Unwinding Clock, Prophet of Kruphix; CR 502.3):
+    /// the filter names what untaps (`this` for "untap ~").
+    UntapDuringOthersUntap(ObjectFilter),
     /// "If [an artifact or creature] entering causes a triggered ability of
     /// [a permanent you control] to trigger, that ability triggers an
     /// additional time" (Panharmonicon, Teysa Karlov, Isshin; CR 603.2d).
@@ -1344,6 +1348,9 @@ pub enum Effect {
     /// "Exile [objects], then return those cards to the battlefield under
     /// their owners' control" (Displacer Kitten; new objects, CR 400.7).
     Flicker(ObjectSet),
+    /// "Exile [objects], then return that card / those cards to the
+    /// battlefield under your control" (Cloudshift, Ghostly Flicker; CR 400.7).
+    FlickerYours(ObjectSet),
     /// "After this phase, there is an additional combat phase" (CR 500.8).
     AdditionalCombatPhase,
     /// "You control [player] during that player's next turn" (Mindslaver;

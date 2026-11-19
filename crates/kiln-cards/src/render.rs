@@ -36,6 +36,11 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (", and/or ", ", or "),
+        (
+            ", then return it to the battlefield under your control",
+            ", then return that card to the battlefield under your control",
+        ),
         (
             ". exile that token at the beginning of the next end step",
             ". exile it at the beginning of the next end step",
@@ -2455,6 +2460,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "exile {}, then return those cards to the battlefield under their owners' control",
             objects(what, t)
         ),
+        Effect::FlickerYours(what @ ObjectSet::One(ObjectRef::Target(i)))
+            if t.get(usize::from(*i)).is_some_and(|s| s.up_to.is_some_and(|n| n > 1)) =>
+        {
+            format!(
+                "exile {}, then return those cards to the battlefield under your control",
+                objects(what, t)
+            )
+        }
+        Effect::FlickerYours(what @ ObjectSet::One(_)) => format!(
+            "exile {}, then return that card to the battlefield under your control",
+            objects(what, t)
+        ),
+        Effect::FlickerYours(what) => format!(
+            "exile {}, then return those cards to the battlefield under your control",
+            objects(what, t)
+        ),
         Effect::Unearthed => "<unearthed>".into(),
         Effect::CopySpell {
             what,
@@ -3589,6 +3610,14 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }
+        StaticEffect::Rule(RuleMod::UntapDuringOthersUntap(f)) => format!(
+            "untap {} during each other player's untap step",
+            if f.this {
+                "~".to_string()
+            } else {
+                format!("all {}", filter_phrase(f, true))
+            }
+        ),
         StaticEffect::Rule(RuleMod::TriggersAdditionalTime(f)) => {
             let p = filter_phrase(f, false);
             let article = if f.other {

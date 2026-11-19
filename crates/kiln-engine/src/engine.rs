@@ -2976,6 +2976,22 @@ impl Game {
                         )
                 })
                 .collect();
+            // "Untap all artifacts you control during each other player's
+            // untap step": each such static of a non-active player.
+            let partial: SmallVec<[(ObjectId, PlayerId, kiln_cards::ir::ObjectFilter); 2]> =
+                if self.pool.has_rule_statics() {
+                    self.active_rule_statics()
+                        .into_iter()
+                        .filter_map(|(s, controller, e)| match e {
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::UntapDuringOthersUntap(f),
+                            ) if controller != active => Some((s, controller, f.clone())),
+                            _ => None,
+                        })
+                        .collect()
+                } else {
+                    SmallVec::new()
+                };
             let ids: Vec<ObjectId> = self
                 .battlefield
                 .iter()
@@ -2984,7 +3000,11 @@ impl Game {
                     self.obj(*id).is_some_and(|o| {
                         o.tapped
                             && ((o.controller == active && !exempt.contains(id))
-                                || others.contains(&o.controller))
+                                || others.contains(&o.controller)
+                                || partial.iter().any(|(s, controller, f)| {
+                                    o.controller == *controller
+                                        && self.matches_filter(*id, f, *controller, Some(*s))
+                                }))
                     })
                 })
                 .collect();
