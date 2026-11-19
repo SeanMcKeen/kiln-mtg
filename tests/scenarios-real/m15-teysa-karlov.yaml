@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Teysa Karlov: a creature dying causes Blood Artist's trigger to trigger an additional time"
+cr: ["603.2d", "603.3b", "700.4"]
+verifies: [Teysa Karlov]
+players:
+  - battlefield: [Teysa Karlov, Blood Artist, Viscera Seer, Grizzly Bears]
+    library: [Opt, Ponder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Viscera Seer ability 1
+  - choose: Sacrifice Grizzly Bears (P1)
+  - choose: Put Blood Artist ability 1 on the stack
+  - choose: Target P2
+  - choose: Target P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Put on bottom Opt
+expect:
+  life: { P1: 22, P2: 18 }
+  zones: { P1.graveyard: [Grizzly Bears] }

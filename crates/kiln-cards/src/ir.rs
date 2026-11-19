@@ -776,6 +776,19 @@ pub enum StaticEffect {
     Rule(RuleMod),
 }
 
+/// The event that caused a trigger, for "if [event] causes a triggered
+/// ability ... to trigger" (CR 603.2d).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum TriggerCause {
+    /// "[a permanent] entering [the battlefield]".
+    Entering(ObjectFilter),
+    /// "a creature dying" (CR 700.4).
+    Dying(ObjectFilter),
+    /// "a creature [you control] attacking" (CR 508.1).
+    Attacking(ObjectFilter),
+}
+
 /// Statics that modify game rules rather than objects. A closed set the engine
 /// implements one by one; adding a variant is a reviewed engine change.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -820,6 +833,13 @@ pub enum RuleMod {
     /// ability triggers an additional time" (CR 603.2d): the filter names
     /// the trigger's source.
     TriggersAdditionalTime(ObjectFilter),
+    /// "If [an artifact or creature] entering causes a triggered ability of
+    /// [a permanent you control] to trigger, that ability triggers an
+    /// additional time" (Panharmonicon, Teysa Karlov, Isshin; CR 603.2d).
+    CausedTriggersAdditionalTime {
+        cause: TriggerCause,
+        source: ObjectFilter,
+    },
     /// "You may choose not to untap [this] during your untap step" (CR 502.3).
     MayChooseNotToUntap,
     /// "You may spend blue mana as though it were mana of any color to pay

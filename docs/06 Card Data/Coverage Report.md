@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1097 | 10826 | 20193 | 3.4% | 37.1% |
+| All legal cards | 32116 | 1099 | 10830 | 20187 | 3.4% | 37.1% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 314 | 102 | 79 | 63.4% | 84.0% |
-| EDHREC top 1000 | 992 | 471 | 253 | 268 | 47.5% | 73.0% |
-| EDHREC top 5000 | 4989 | 829 | 1347 | 2813 | 16.6% | 43.6% |
+| EDHREC top 500 | 495 | 315 | 102 | 78 | 63.6% | 84.2% |
+| EDHREC top 1000 | 992 | 472 | 254 | 266 | 47.6% | 73.2% |
+| EDHREC top 5000 | 4989 | 831 | 1350 | 2808 | 16.7% | 43.7% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 689 | 9 | 247 | 72.9% | 73.9% |
 | Decklist corpus: appearances | 2941 | 2660 | 9 | 272 | 90.4% | 90.8% |
 
@@ -74,14 +74,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Equip | 601 | 11 | 164 | 426 | 1.8% | 29.1% |
 | Mill | 581 | 13 | 127 | 441 | 2.2% | 24.1% |
 | Scry | 425 | 9 | 189 | 227 | 2.1% | 46.6% |
-| Reach | 424 | 9 | 182 | 233 | 2.1% | 45.0% |
+| Reach | 424 | 9 | 183 | 232 | 2.1% | 45.3% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 266 | 114 | 3.6% | 71.1% |
 | Menace | 382 | 9 | 91 | 282 | 2.4% | 26.2% |
 | First strike | 375 | 8 | 147 | 220 | 2.1% | 41.3% |
-| Lifelink | 362 | 7 | 120 | 235 | 1.9% | 35.1% |
+| Lifelink | 362 | 7 | 121 | 234 | 1.9% | 35.4% |
 | Treasure | 350 | 27 | 94 | 229 | 7.7% | 34.6% |
-| Deathtouch | 329 | 6 | 124 | 199 | 1.8% | 39.5% |
+| Deathtouch | 329 | 6 | 125 | 198 | 1.8% | 39.8% |
 | Defender | 308 | 3 | 133 | 172 | 1.0% | 44.2% |
 | Regenerate | 271 | 3 | 167 | 101 | 1.1% | 62.7% |
 | Surveil | 252 | 13 | 90 | 149 | 5.2% | 40.9% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26973 | no parser template |
+| 26961 | no parser template |
 | 69 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

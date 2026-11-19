@@ -37,6 +37,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (
+            " entering the battlefield causes a triggered ability",
+            " entering causes a triggered ability",
+        ),
+        (
             " triggers, it triggers an additional time",
             " triggers, that ability triggers an additional time",
         ),
@@ -3555,6 +3559,25 @@ fn static_effect(s: &StaticEffect) -> String {
             };
             format!(
                 "if a triggered ability of {article}{p} triggers, that ability triggers an additional time"
+            )
+        }
+        StaticEffect::Rule(RuleMod::CausedTriggersAdditionalTime { cause, source }) => {
+            let a = |p: String| {
+                if p.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                    format!("an {p}")
+                } else {
+                    format!("a {p}")
+                }
+            };
+            let (f, verb) = match cause {
+                crate::ir::TriggerCause::Entering(f) => (f, "entering"),
+                crate::ir::TriggerCause::Dying(f) => (f, "dying"),
+                crate::ir::TriggerCause::Attacking(f) => (f, "attacking"),
+            };
+            format!(
+                "if {} {verb} causes a triggered ability of {} to trigger, that ability triggers an additional time",
+                a(filter_phrase(f, false)),
+                a(filter_phrase(source, false))
             )
         }
         StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne) => {

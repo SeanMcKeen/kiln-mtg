@@ -5882,6 +5882,9 @@ fn static_line(line: &str) -> Option<Ability> {
     if let Some(a) = triggers_additional_time(l) {
         return Some(a);
     }
+    if let Some(a) = caused_triggers_additional_time(l) {
+        return Some(a);
+    }
     if let Some(rest) = l.strip_prefix("~ enters tapped unless ")
         && let Some(cond) = unless_condition(rest)
     {
@@ -7139,6 +7142,54 @@ fn triggers_additional_time(l: &str) -> Option<Ability> {
     f.other |= another;
     Some(Ability::Static(StaticAbility {
         effect: StaticEffect::Rule(RuleMod::TriggersAdditionalTime(f)),
+        condition: None,
+    }))
+}
+
+/// "if [an artifact or creature] entering causes a triggered ability of [a
+/// permanent you control] to trigger, that ability triggers an additional
+/// time" (CR 603.2d). Out of [`static_line`] to keep its stack frame small.
+#[inline(never)]
+fn caused_triggers_additional_time(l: &str) -> Option<Ability> {
+    use crate::ir::TriggerCause;
+    let rest = l
+        .strip_prefix("if ")?
+        .strip_suffix(" to trigger, that ability triggers an additional time")?;
+    let (event, source) = rest.split_once(" causes a triggered ability of ")?;
+    let (kind, subject) = if let Some(s) = event
+        .strip_suffix(" entering the battlefield")
+        .or_else(|| event.strip_suffix(" entering"))
+    {
+        (0, s)
+    } else if let Some(s) = event.strip_suffix(" dying") {
+        (1, s)
+    } else if let Some(s) = event.strip_suffix(" attacking") {
+        (2, s)
+    } else {
+        return None;
+    };
+    let one = |s: &str| -> Option<ObjectFilter> {
+        let mut c = Cur::new(s);
+        if !(c.lit("a ") || c.lit("an ")) {
+            return None;
+        }
+        let (f, false) = filter(&mut c)? else {
+            return None;
+        };
+        c.done().then_some(f)
+    };
+    let subject = one(subject)?;
+    let source = one(source)?;
+    if source.controller != PlayerRel::You {
+        return None;
+    }
+    let cause = match kind {
+        0 => TriggerCause::Entering(subject),
+        1 => TriggerCause::Dying(subject),
+        _ => TriggerCause::Attacking(subject),
+    };
+    Some(Ability::Static(StaticAbility {
+        effect: StaticEffect::Rule(RuleMod::CausedTriggersAdditionalTime { cause, source }),
         condition: None,
     }))
 }

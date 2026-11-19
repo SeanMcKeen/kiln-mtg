@@ -66,13 +66,17 @@ impl Game {
         if found.is_empty() || !self.pool.has_rule_statics() {
             return found;
         }
-        let rules: SmallVec<[(ObjectId, PlayerId, &ObjectFilter); 2]> = self
+        type Cause<'a> = Option<&'a kiln_cards::ir::TriggerCause>;
+        let rules: SmallVec<[(ObjectId, PlayerId, &ObjectFilter, Cause<'_>); 2]> = self
             .active_rule_statics()
             .into_iter()
             .filter_map(|(id, controller, e)| match e {
                 kiln_cards::ir::StaticEffect::Rule(
                     kiln_cards::ir::RuleMod::TriggersAdditionalTime(f),
-                ) => Some((id, controller, f)),
+                ) => Some((id, controller, f, None)),
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::CausedTriggersAdditionalTime { cause, source },
+                ) => Some((id, controller, source, Some(cause))),
                 _ => None,
             })
             .collect();
@@ -84,14 +88,23 @@ impl Game {
             let on_battlefield = self
                 .obj(p.source)
                 .is_some_and(|o| o.zone == ZoneId::Battlefield);
-            let extra = if p.delayed.is_some() || !on_battlefield {
+            // CR 603.10a: a leaves-the-battlefield trigger of a permanent
+            // that just left looks back; match it by its definition.
+            let left = !on_battlefield && p.info.lki.is_some() && self.obj(p.source).is_none();
+            let extra = if p.delayed.is_some() || !(on_battlefield || left) {
                 0
             } else {
                 rules
                     .iter()
-                    .filter(|(id, controller, f)| {
+                    .filter(|(id, controller, f, cause)| {
                         *controller == p.controller
-                            && self.matches_filter(p.source, f, *controller, Some(*id))
+                            && if on_battlefield {
+                                self.matches_filter(p.source, f, *controller, Some(*id))
+                            } else {
+                                !(f.other && p.source == *id)
+                                    && def_matches(self, p.source_def, p.controller, f, *controller)
+                            }
+                            && cause.is_none_or(|c| self.trigger_caused_by(&p, c, *controller))
                     })
                     .count()
             };
@@ -101,6 +114,64 @@ impl Game {
             out.push(p);
         }
         out
+    }
+}
+
+impl Game {
+    /// Whether the event behind pending trigger `p` is `cause` (CR 603.2d):
+    /// an entering object, a dying creature (its last known information) or
+    /// an attacking creature that matches the cause's filter.
+    fn trigger_caused_by(
+        &self,
+        p: &PendingTrigger,
+        cause: &kiln_cards::ir::TriggerCause,
+        you: PlayerId,
+    ) -> bool {
+        let Some(Ability::Triggered(t)) = self.ability_at(AbilityRef {
+            def: p.source_def,
+            ability: p.ability,
+        }) else {
+            return false;
+        };
+        self.cause_matches(p, cause, &t.trigger, you)
+    }
+
+    fn cause_matches(
+        &self,
+        p: &PendingTrigger,
+        cause: &kiln_cards::ir::TriggerCause,
+        trigger: &Trigger,
+        you: PlayerId,
+    ) -> bool {
+        use kiln_cards::ir::TriggerCause as C;
+        match (cause, trigger) {
+            // "When ~ enters and whenever …": any of its conditions.
+            (_, Trigger::AnyOf(ts)) => ts.iter().any(|t| self.cause_matches(p, cause, t, you)),
+            (C::Entering(f), Trigger::Enters(_)) => p
+                .info
+                .object
+                .is_some_and(|o| self.matches_filter(o, f, you, None)),
+            (C::Dying(f), Trigger::Dies(_)) => p
+                .info
+                .lki
+                .is_some_and(|l| def_matches(self, l.def, l.controller, f, you)),
+            (C::Attacking(f), Trigger::Attacks(_) | Trigger::AttacksAlone(_)) => p
+                .info
+                .object
+                .is_some_and(|o| self.matches_filter(o, f, you, None)),
+            // "Whenever you attack": a batch of attackers (CR 508.1).
+            (
+                C::Attacking(f),
+                Trigger::PlayerAttacks(_)
+                | Trigger::PlayerAttacksWith { .. }
+                | Trigger::AttacksAPlayer(_),
+            ) => self.combat.as_ref().is_some_and(|c| {
+                c.attackers
+                    .iter()
+                    .any(|a| self.matches_filter(a.object, f, you, None))
+            }),
+            _ => false,
+        }
     }
 }
 
