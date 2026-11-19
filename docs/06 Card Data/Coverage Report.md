@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1090 | 10730 | 20296 | 3.4% | 36.8% |
+| All legal cards | 32116 | 1091 | 10733 | 20292 | 3.4% | 36.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 314 | 102 | 79 | 63.4% | 84.0% |
 | EDHREC top 1000 | 992 | 470 | 245 | 277 | 47.4% | 72.1% |
-| EDHREC top 5000 | 4989 | 824 | 1309 | 2856 | 16.5% | 42.8% |
+| EDHREC top 5000 | 4989 | 825 | 1309 | 2855 | 16.5% | 42.8% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 689 | 7 | 249 | 72.9% | 73.7% |
 | Decklist corpus: appearances | 2941 | 2660 | 7 | 274 | 90.4% | 90.7% |
 
@@ -65,7 +65,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 58 | 1227 | 1879 | 1.8% | 40.6% |
+| Flying | 3164 | 58 | 1228 | 1878 | 1.8% | 40.6% |
 | Enchant | 1241 | 14 | 345 | 882 | 1.1% | 28.9% |
 | Trample | 994 | 12 | 294 | 688 | 1.2% | 30.8% |
 | Vigilance | 727 | 14 | 231 | 482 | 1.9% | 33.7% |
@@ -78,7 +78,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 266 | 114 | 3.6% | 71.1% |
 | Menace | 382 | 9 | 90 | 283 | 2.4% | 25.9% |
-| First strike | 375 | 8 | 145 | 222 | 2.1% | 40.8% |
+| First strike | 375 | 8 | 146 | 221 | 2.1% | 41.1% |
 | Lifelink | 362 | 7 | 120 | 235 | 1.9% | 35.1% |
 | Treasure | 350 | 27 | 89 | 234 | 7.7% | 33.1% |
 | Deathtouch | 329 | 6 | 124 | 199 | 1.8% | 39.5% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 27141 | no parser template |
+| 27136 | no parser template |
 | 67 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

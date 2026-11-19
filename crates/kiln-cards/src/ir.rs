@@ -1879,6 +1879,8 @@ pub enum Recipient {
     Object(ObjectRef),
     /// "each [permanent]" (Blasphemous Act: "deals 13 damage to each creature").
     Each(ObjectFilter),
+    /// Each object of a set ("each creature target player controls").
+    Set(ObjectSet),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

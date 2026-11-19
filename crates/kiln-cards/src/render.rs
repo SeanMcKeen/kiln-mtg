@@ -1784,6 +1784,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 Recipient::Each(f) => {
                     format!("each {}", filter_phrase(f, false).replacen("another ", "other ", 1))
                 }
+                Recipient::Set(s) => objects(s, t),
             };
             match equal_qty(amount) {
                 Some(q) => format!("~ deals damage equal to {q} to {to}"),

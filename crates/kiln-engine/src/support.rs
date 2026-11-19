@@ -358,6 +358,7 @@ fn effect(e: &Effect) -> Check {
                 Recipient::Player(p) => player(p)?,
                 Recipient::Object(o) => object(o)?,
                 Recipient::Each(f) => set(&ObjectSet::All(f.clone()))?,
+                Recipient::Set(s) => set(s)?,
             }
             quantity(amount)
         }

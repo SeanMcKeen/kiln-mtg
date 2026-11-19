@@ -3958,6 +3958,11 @@ impl Game {
                 .into_iter()
                 .map(Target::Object)
                 .collect(),
+            Recipient::Set(s) => self
+                .set_now(ctx, s)
+                .into_iter()
+                .map(Target::Object)
+                .collect(),
         }
     }
 

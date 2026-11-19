@@ -3077,18 +3077,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     // "return all nontoken creatures to their owners' hands" (CR 400.7).
+    // "return all nonland permanents target player controls to their
+    // owner's hand" (River's Rebuke).
+    let mark = ctx.targets.len();
     let mut probe = *c;
     if probe.lit("return all ")
         && let Some((f, true)) = filter(&mut probe)
         && f.zone.is_none()
-        && (probe.lit(" to their owners' hands") || probe.lit(" to their owner's hand"))
     {
-        *c = probe;
-        return Some(Effect::Move {
-            what: ObjectSet::All(f),
-            to: Destination::Hand,
-            under_owners: false,
-        });
+        let who = controlled_by(&mut probe, ctx, &f);
+        if probe.lit(" to their owners' hands") || probe.lit(" to their owner's hand") {
+            *c = probe;
+            return Some(Effect::Move {
+                what: match who {
+                    Some(who) => ObjectSet::ControlledBy { who, filter: f },
+                    None => ObjectSet::All(f),
+                },
+                to: Destination::Hand,
+                under_owners: false,
+            });
+        }
+        ctx.targets.truncate(mark);
     }
     // "return the exiled card to the battlefield under its owner's control".
     let mark = ctx.targets.len();
@@ -3224,6 +3233,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             && !f.attached
         {
             *c = each;
+            // "each creature target player controls" (Ashling's Command).
+            if let Some(who) = controlled_by(c, ctx, &f) {
+                return Some(Effect::DealDamage {
+                    to: Recipient::Set(ObjectSet::ControlledBy { who, filter: f }),
+                    amount,
+                });
+            }
             return Some(Effect::DealDamage {
                 to: Recipient::Each(f),
                 amount,
