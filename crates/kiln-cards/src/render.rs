@@ -614,11 +614,22 @@ fn ability(a: &Ability) -> String {
                     counter,
                 }),
                 Quantity::Fixed(n),
-            )) => format!(
-                "{} as long as it has {n} or more {} counters on it",
-                static_effect(&s.effect),
-                counter_word(counter)
-            ),
+            )) => {
+                let e = static_effect(&s.effect);
+                // "~ has trample as long as it has …"; "as long as ~ has …,
+                // creatures you control get +5/+5" (Beastmaster Ascension).
+                if e.starts_with('~') {
+                    format!(
+                        "{e} as long as it has {n} or more {} counters on it",
+                        counter_word(counter)
+                    )
+                } else {
+                    format!(
+                        "as long as ~ has {n} or more {} counters on it, {e}",
+                        counter_word(counter)
+                    )
+                }
+            }
             Some(Condition::AtLeast(
                 Quantity::Expr(QuantityExpr::Count(f)),
                 Quantity::Fixed(n),
@@ -1135,6 +1146,21 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             filter_phrase(f, true)
         )),
         QuantityExpr::LifeOf(PlayerRef::You) => Some("your life total".into()),
+        // "the number of creatures on the battlefield": a plain kind, anyone's.
+        QuantityExpr::Count(f)
+            if f.zone.is_none()
+                && *f
+                    == ObjectFilter {
+                        types: f.types.clone(),
+                        subtypes: f.subtypes.clone(),
+                        ..ObjectFilter::default()
+                    } =>
+        {
+            Some(format!(
+                "the number of {} on the battlefield",
+                filter_phrase(f, true)
+            ))
+        }
         // "the number of creatures you control"; cards elsewhere.
         QuantityExpr::Count(f) if f.zone.is_none() => {
             Some(format!("the number of {}", filter_phrase(f, true)))

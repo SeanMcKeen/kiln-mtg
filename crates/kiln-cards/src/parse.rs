@@ -4793,6 +4793,10 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         && let Some((f, true)) = filter(&mut p)
         && !f.this
     {
+        // "the number of creatures on the battlefield": every player's.
+        if f.controller == PlayerRel::Any && f.zone.is_none() {
+            p.lit(" on the battlefield");
+        }
         QuantityExpr::Count(f)
     } else {
         return None;
@@ -6365,6 +6369,9 @@ fn static_line(line: &str) -> Option<Ability> {
             toughness: crate::ir::BasePt::Count(f),
         });
     }
+    if let Some(a) = as_long_as(l) {
+        return Some(a);
+    }
     // Threshold: "as long as there are seven or more cards in your graveyard,
     // ~ gets +1/+1" (prefix) or "… ~ gets +1/+1 as long as …" (suffix, kept
     // as a one-element `All` so it renders in its own order).
@@ -7369,6 +7376,27 @@ fn filtered_flash(l: &str) -> Option<Ability> {
         effect: StaticEffect::Rule(RuleMod::CastAsThoughFlash(f)),
         condition: None,
     }))
+}
+
+/// "as long as ~ has seven or more quest counters on it, creatures you
+/// control get +5/+5": a static with an [`activation_condition`] (CR 604.1).
+/// Out of [`static_line`] to keep its stack frame small.
+#[inline(never)]
+fn as_long_as(l: &str) -> Option<Ability> {
+    let rest = l.strip_prefix("as long as ")?;
+    if rest.starts_with("there are ") || rest.starts_with("you have ") {
+        return None;
+    }
+    let (cond, body) = rest.split_once(", ")?;
+    let condition = activation_condition(cond)?;
+    let Some(Ability::Static(mut s)) = static_line(body) else {
+        return None;
+    };
+    if s.condition.is_some() {
+        return None;
+    }
+    s.condition = Some(condition);
+    Some(Ability::Static(s))
 }
 
 /// "untap all artifacts you control during each other player's untap step",

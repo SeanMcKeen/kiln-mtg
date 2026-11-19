@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1106 | 10878 | 20132 | 3.4% | 37.3% |
+| All legal cards | 32116 | 1107 | 10888 | 20121 | 3.4% | 37.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 315 | 103 | 77 | 63.6% | 84.4% |
-| EDHREC top 1000 | 992 | 477 | 260 | 255 | 48.1% | 74.3% |
-| EDHREC top 5000 | 4989 | 837 | 1363 | 2789 | 16.8% | 44.1% |
+| EDHREC top 1000 | 992 | 478 | 261 | 253 | 48.2% | 74.5% |
+| EDHREC top 5000 | 4989 | 838 | 1366 | 2785 | 16.8% | 44.2% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 689 | 12 | 244 | 72.9% | 74.2% |
 | Decklist corpus: appearances | 2941 | 2660 | 14 | 267 | 90.4% | 90.9% |
 
@@ -76,7 +76,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Scry | 425 | 9 | 190 | 226 | 2.1% | 46.8% |
 | Reach | 424 | 9 | 183 | 232 | 2.1% | 45.3% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
-| Cycling | 394 | 14 | 267 | 113 | 3.6% | 71.3% |
+| Cycling | 394 | 14 | 269 | 111 | 3.6% | 71.8% |
 | Menace | 382 | 9 | 91 | 282 | 2.4% | 26.2% |
 | First strike | 375 | 8 | 148 | 219 | 2.1% | 41.6% |
 | Lifelink | 362 | 7 | 122 | 233 | 1.9% | 35.6% |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26886 | no parser template |
-| 71 | renderer lint mismatch |
+| 26831 | no parser template |
+| 115 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 14 | predefined token the engine doesn't define yet |
