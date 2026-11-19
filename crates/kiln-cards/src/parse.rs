@@ -5879,6 +5879,9 @@ fn static_line(line: &str) -> Option<Ability> {
     if let Some(a) = devotion_not_creature(l) {
         return Some(a);
     }
+    if let Some(a) = triggers_additional_time(l) {
+        return Some(a);
+    }
     if let Some(rest) = l.strip_prefix("~ enters tapped unless ")
         && let Some(cond) = unless_condition(rest)
     {
@@ -7111,6 +7114,33 @@ fn sub_filter(sub: &str) -> ObjectFilter {
         subtypes: vec![sub.into()],
         ..ObjectFilter::default()
     }
+}
+
+/// "if a triggered ability of a [permanent] you control triggers, that
+/// ability triggers an additional time" (CR 603.2d). Out of
+/// [`static_line`] to keep its stack frame small.
+#[inline(never)]
+fn triggers_additional_time(l: &str) -> Option<Ability> {
+    let rest = l.strip_prefix("if a triggered ability of ")?;
+    let rest = rest
+        .strip_suffix(" triggers, that ability triggers an additional time")
+        .or_else(|| rest.strip_suffix(" triggers, it triggers an additional time"))?;
+    let mut c = Cur::new(rest);
+    let another = c.lit("another ");
+    if !another && !(c.lit("a ") || c.lit("an ")) {
+        return None;
+    }
+    let (mut f, false) = filter(&mut c)? else {
+        return None;
+    };
+    if !c.done() || f.controller != PlayerRel::You {
+        return None;
+    }
+    f.other |= another;
+    Some(Ability::Static(StaticAbility {
+        effect: StaticEffect::Rule(RuleMod::TriggersAdditionalTime(f)),
+        condition: None,
+    }))
 }
 
 /// "as long as your devotion to white and black is less than seven, ~ isn't

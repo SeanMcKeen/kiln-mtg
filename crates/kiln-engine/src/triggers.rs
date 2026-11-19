@@ -58,6 +58,52 @@ pub(crate) struct DelayedTrigger {
     pub object: Option<ObjectId>,
 }
 
+impl Game {
+    /// CR 603.2d: "that ability triggers an additional time": each such
+    /// static of the trigger's controller whose filter the source matches
+    /// adds one more instance (not for delayed or reflexive triggers).
+    fn additional_triggers(&self, found: Vec<PendingTrigger>) -> Vec<PendingTrigger> {
+        if found.is_empty() || !self.pool.has_rule_statics() {
+            return found;
+        }
+        let rules: SmallVec<[(ObjectId, PlayerId, &ObjectFilter); 2]> = self
+            .active_rule_statics()
+            .into_iter()
+            .filter_map(|(id, controller, e)| match e {
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::TriggersAdditionalTime(f),
+                ) => Some((id, controller, f)),
+                _ => None,
+            })
+            .collect();
+        if rules.is_empty() {
+            return found;
+        }
+        let mut out = Vec::with_capacity(found.len());
+        for p in found {
+            let on_battlefield = self
+                .obj(p.source)
+                .is_some_and(|o| o.zone == ZoneId::Battlefield);
+            let extra = if p.delayed.is_some() || !on_battlefield {
+                0
+            } else {
+                rules
+                    .iter()
+                    .filter(|(id, controller, f)| {
+                        *controller == p.controller
+                            && self.matches_filter(p.source, f, *controller, Some(*id))
+                    })
+                    .count()
+            };
+            for _ in 0..extra {
+                out.push(p.clone());
+            }
+            out.push(p);
+        }
+        out
+    }
+}
+
 /// A triggered ability waiting to be put on the stack (CR 603.3).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub(crate) struct PendingTrigger {
@@ -444,6 +490,7 @@ impl Game {
                 None => i += 1,
             }
         }
+        let found = self.additional_triggers(found);
         for p in found {
             // "This ability triggers only once each turn."
             if p.delayed.is_none() && self.triggers_once_each_turn(p.source_def, p.ability) {

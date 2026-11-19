@@ -816,6 +816,10 @@ pub enum RuleMod {
     CantBeBlockedByPowerAtMost(i32),
     /// "[This] can't be blocked by more than one creature" (CR 509.1b).
     CantBeBlockedByMoreThanOne,
+    /// "If a triggered ability of a [permanent] you control triggers, that
+    /// ability triggers an additional time" (CR 603.2d): the filter names
+    /// the trigger's source.
+    TriggersAdditionalTime(ObjectFilter),
     /// "You may choose not to untap [this] during your untap step" (CR 502.3).
     MayChooseNotToUntap,
     /// "You may spend blue mana as though it were mana of any color to pay

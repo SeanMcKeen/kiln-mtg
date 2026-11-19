@@ -37,6 +37,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (
+            " triggers, it triggers an additional time",
+            " triggers, that ability triggers an additional time",
+        ),
+        (
             "nonland permanents that aren't legendary",
             "nonlegendary nonland permanents",
         ),
@@ -3539,6 +3543,19 @@ fn static_effect(s: &StaticEffect) -> String {
         } if *spells == ObjectFilter::default() => "your opponents can't cast spells".into(),
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
+        }
+        StaticEffect::Rule(RuleMod::TriggersAdditionalTime(f)) => {
+            let p = filter_phrase(f, false);
+            let article = if f.other {
+                ""
+            } else if p.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                "an "
+            } else {
+                "a "
+            };
+            format!(
+                "if a triggered ability of {article}{p} triggers, that ability triggers an additional time"
+            )
         }
         StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne) => {
             "~ can't be blocked by more than one creature".into()
