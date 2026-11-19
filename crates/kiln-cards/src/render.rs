@@ -162,6 +162,33 @@ pub fn canonical(text: &str) -> Vec<String> {
     {
         lower = format!("during your turn, {head}");
     }
+    // "that player may pay {2}. if the player doesn't, you create a treasure
+    // token" reads as "you create a treasure token unless that player pays
+    // {2}" (CR 118.12).
+    if let Some(pos) = lower.find("that player may pay ")
+        && let Some(mid) = lower[pos..]
+            .find(". if the player doesn't, ")
+            .or_else(|| lower[pos..].find(". if they don't, "))
+            .map(|m| pos + m)
+    {
+        let cost = lower[pos + "that player may pay ".len()..mid].to_owned();
+        let skip = if lower[mid..].starts_with(". if the player doesn't, ") {
+            ". if the player doesn't, ".len()
+        } else {
+            ". if they don't, ".len()
+        };
+        let then = lower[mid + skip..].trim_end_matches('.').to_owned();
+        lower = format!("{}{then} unless that player pays {cost}", &lower[..pos]);
+    }
+    // "for each land you control, create a treasure token" reads as "create
+    // a treasure token for each land you control".
+    if let Some(rest) = lower.strip_prefix("for each ")
+        && let Some((what, eff)) = rest.split_once(", create ")
+        && !eff.contains(". ")
+        && !what.contains(", ")
+    {
+        lower = format!("create {} for each {what}", eff.trim_end_matches('.'));
+    }
     // "if you control two or more other lands, ~ enters tapped" reads as
     // "~ enters tapped unless you control one or fewer other lands".
     if let Some(rest) = lower.trim_end_matches('.').strip_prefix("if you control ")
@@ -1497,6 +1524,11 @@ fn manland_with_keywords(v: &[Effect], t: &[TargetSpec]) -> String {
     )
 }
 
+/// "for each land you control".
+fn for_phrase(f: &ObjectFilter) -> String {
+    format!("for {}", each_phrase(f))
+}
+
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     let top = ObjectSet::TopOfLibrary {
         owner: PlayerRef::You,
@@ -2249,6 +2281,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!("mill {} {}", qty(count), plural_word("card", count)),
         Effect::Mill {
             who,
+            count: Quantity::Expr(QuantityExpr::HalfRoundedDown(q)),
+            remember: None,
+        } if **q == Quantity::Expr(QuantityExpr::CardsInLibrary(who.clone())) => {
+            format!("{} mills half their library, rounded down", player(who, t))
+        }
+        Effect::Mill {
+            who,
             count,
             remember: None,
         } if equal_qty(count).is_some() => format!(
@@ -2644,6 +2683,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             words.join(" ") + &for_each + attacking
         }
+        Effect::CreateToken {
+            token: TokenSpec::Predefined(name),
+            count: Quantity::Expr(QuantityExpr::Count(f)),
+            attacking: false,
+            tapped: false,
+            ..
+        } => format!("create a {} token {}", name.to_lowercase(), for_phrase(f)),
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),
             count: count @ Quantity::Expr(e),

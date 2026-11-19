@@ -2118,6 +2118,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             about: None,
         });
     }
+    if let Some(e) = reordered_effect(text, ctx) {
+        return Some(e);
+    }
     // "you may discard a card. if you do, draw a card" (CR 608.2c).
     if let Some(rest) = text.strip_prefix("you may ")
         && let Some((action, then)) = rest.split_once(". if you do, ")
@@ -2697,6 +2700,41 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Seq(all));
     }
     ctx.targets.truncate(mark);
+    None
+}
+
+/// Phrasings read by rewriting them (outside [`effect_text`] to keep its
+/// recursive stack frame small):
+/// - "that player may pay {2}. if the player doesn't, you create a treasure
+///   token" (Smothering Tithe): the effect unless that player pays (CR 118.12);
+/// - "for each land you control, create a treasure token" (Brass's Bounty):
+///   "create a treasure token for each land you control".
+#[inline(never)]
+fn reordered_effect(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    if let Some(rest) = text.strip_prefix("that player may pay ")
+        && let Some((cost, then)) = rest
+            .split_once(". if the player doesn't, ")
+            .or_else(|| rest.split_once(". if they don't, "))
+        && let Some(cost) = cost_list(&format!("{{{}", cost.strip_prefix('{')?))
+            .filter(|c| c.iter().all(|p| matches!(p, CostPart::Mana(_))))
+    {
+        let effect = effect_text(then, ctx)?;
+        return Some(Effect::Unless {
+            payer: PlayerRef::Triggering,
+            cost,
+            effect: Box::new(effect),
+        });
+    }
+    if let Some(rest) = text.strip_prefix("for each ")
+        && let Some((what, eff)) = rest.split_once(", create ")
+        && !eff.contains(". ")
+        && !what.contains(", ")
+    {
+        return effect_text(
+            &format!("create {} for each {what}", eff.trim_end_matches('.')),
+            ctx,
+        );
+    }
     None
 }
 
@@ -3885,9 +3923,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
         let mut cap = name.to_string();
         cap[..1].make_ascii_uppercase();
+        // "create a Treasure token for each land you control" (Brass's
+        // Bounty reads "for each land you control, create a Treasure token").
+        let mut each = *c;
+        let per = if n == 1
+            && !x
+            && each.lit(" for each ")
+            && let Some((f, false)) = filter(&mut each)
+            && f.zone.is_none()
+        {
+            *c = each;
+            Some(f)
+        } else {
+            None
+        };
         return Some(Effect::CreateToken {
             token: TokenSpec::Predefined(cap),
-            count: if x {
+            count: if let Some(f) = per {
+                Quantity::Expr(QuantityExpr::Count(f))
+            } else if x {
                 Quantity::Expr(QuantityExpr::X)
             } else {
                 Quantity::Fixed(n)
@@ -4252,6 +4306,15 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             equal_qty(&mut probe, ctx).map(|count| Effect::Mill {
                 who: who.clone(),
                 count,
+                remember: None,
+            })
+        } else if probe.lit(" mills half their library, rounded down") {
+            // Traumatize (CR 701.17a, 107.1a).
+            Some(Effect::Mill {
+                who: who.clone(),
+                count: Quantity::Expr(QuantityExpr::HalfRoundedDown(Box::new(Quantity::Expr(
+                    QuantityExpr::CardsInLibrary(who.clone()),
+                )))),
                 remember: None,
             })
         } else if probe.lit(" mills ") {

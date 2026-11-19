@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Smothering Tithe: whenever an opponent draws a card, you create a Treasure unless that player pays {2} (they can't)"
+cr: ["118.12", "603.2"]
+verifies: [Smothering Tithe]
+players:
+  - battlefield: [Smothering Tithe]
+  - library: [Island, Island]
+turn: { number: 2, active: P1, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P2.hand: [Island] } }
+expect:
+  zones: { P1.battlefield: [Smothering Tithe, Treasure] }

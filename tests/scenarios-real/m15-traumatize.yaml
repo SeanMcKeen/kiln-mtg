@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Traumatize: target player mills half their library, rounded down (5 of 11)"
+cr: ["701.17a", "107.1a"]
+verifies: [Traumatize]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Traumatize]
+  - library: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Traumatize
+  - choose: Target P2
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Swamp, Swamp, Swamp, Swamp, Swamp], P2.library: [Swamp, Swamp, Swamp, Swamp, Swamp, Forest] }
