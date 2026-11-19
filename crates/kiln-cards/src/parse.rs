@@ -1299,6 +1299,16 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         if let Some((t, p)) = found {
             types.push(t.to_owned());
             plural |= p;
+        } else if types.is_empty() && f.subtypes.is_empty() && c.word("tokens") {
+            // "sacrifice a token", "tokens you control" (CR 111.1).
+            plural = true;
+            saw_noun = true;
+            saw_permanent = true;
+            f.token = Some(true);
+        } else if types.is_empty() && f.subtypes.is_empty() && c.word("token") {
+            saw_noun = true;
+            saw_permanent = true;
+            f.token = Some(true);
         } else if c.word("permanents") {
             plural = true;
             saw_noun = true;
@@ -3579,6 +3589,38 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "you become the monarch" (CR 725.1).
     // "goad target creature", "goad all creatures you don't control" (CR
     // 701.15a).
+    // "add an additional {G}" (a mana trigger's extra mana, CR 106.4).
+    // "[that player adds] one mana of any type that land produced" (Mana
+    // Flare, Vorinclex; CR 106.7: the type the trigger saw produced).
+    for (phrase, to) in [
+        ("add one mana of any type that land produced", None),
+        (
+            "that player adds one mana of any type that land produced",
+            Some(PlayerRef::Triggering),
+        ),
+    ] {
+        if c.lit(phrase) {
+            return Some(Effect::AddMana {
+                mana: ManaSpec::TypeProducedByTrigger,
+                spend_only_on: None,
+                for_abilities: false,
+                uncounterable: false,
+                to,
+                keep_until_end_of_turn: false,
+            });
+        }
+    }
+    if c.lit("add an additional ") {
+        let mana = mana_spec(c)?;
+        return Some(Effect::AddMana {
+            mana,
+            spend_only_on: None,
+            for_abilities: false,
+            uncounterable: false,
+            to: None,
+            keep_until_end_of_turn: false,
+        });
+    }
     if c.lit("goad ") {
         return objects(c, ctx).map(Effect::Goad);
     }
@@ -3773,12 +3815,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("that player draws ") {
         let n = if c.lit("an additional card") {
             1
-        } else {
-            let n = c.number()?;
-            if !c.lit(" additional cards") {
-                return None;
-            }
+        } else if let Some(n) = {
+            let mut p = *c;
+            p.number()
+                .filter(|_| p.lit(" additional cards"))
+                .inspect(|_| *c = p)
+        } {
             n
+        } else {
+            // "that player draws a card" (Horn of Greed).
+            draw_amount(c)?
         };
         return Some(Effect::Draw {
             who: PlayerRef::Triggering,
@@ -5436,6 +5482,26 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         } {
             // "whenever you attack" (CR 508.3d).
             Trigger::PlayerAttacks(by)
+        } else if c.lit("tap ") || c.lit("taps ") {
+            // "whenever you tap a Swamp for mana" (a triggered mana ability,
+            // CR 605.1b).
+            c.number()?;
+            c.lit(" ");
+            let (what, false) = filter(&mut c)? else {
+                return None;
+            };
+            if !c.lit(" for mana") || what.controller != PlayerRel::Any {
+                return None;
+            }
+            Trigger::TapsForMana { by, what }
+        } else if c.s == "play a land" || c.s == "plays a land" {
+            // CR 305.1: playing a land (a special action, not putting one
+            // onto the battlefield).
+            c.s = "";
+            Trigger::PlaysLand { by, other: false }
+        } else if c.s == "play another land" || c.s == "plays another land" {
+            c.s = "";
+            Trigger::PlaysLand { by, other: true }
         } else if c.s == "attack a player" || c.s == "attacks a player" {
             c.s = "";
             Trigger::AttacksAPlayer(by)

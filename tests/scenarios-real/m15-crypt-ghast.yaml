@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Crypt Ghast: whenever you tap a Swamp for mana, add an additional {B} (a triggered mana ability)"
+cr: ["605.1b", "605.4a", "106.4"]
+verifies: [Crypt Ghast]
+players:
+  - battlefield: [Crypt Ghast, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Swamp for {B}"
+expect:
+  pool: { P1: "{B}{B}" }

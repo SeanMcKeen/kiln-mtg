@@ -35,6 +35,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         // CR 505.1.
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
+        ("add an additional {", "add {"),
         ("equal to that spell's ", "equal to its "),
         (" damage to them", " damage to that player"),
         // "protection from white and from black".
@@ -1210,6 +1211,8 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         }
         // "a Forest you control", "Goblins", "skeleton, vampire, or zombie".
         [] if !f.subtypes.is_empty() => or_list(f.subtypes.iter().map(|t| sub_word(t))),
+        // "a token" (CR 111.1).
+        [] if f.token == Some(true) => s("token"),
         [] => s("permanent"),
         t if t == crate::parse::PERMANENT_TYPES => s("permanent"),
         [one] => s(one),
@@ -2294,6 +2297,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 if chosen { " of the chosen type" } else { "" }
             )
         }
+        Effect::AddMana {
+            mana,
+            spend_only_on: None,
+            to: Some(PlayerRef::Triggering),
+            ..
+        } => format!("that player adds {}", mana_phrase(mana)),
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
@@ -2827,6 +2836,7 @@ fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
 
 fn mana_phrase(m: &ManaSpec) -> String {
     match m {
+        ManaSpec::TypeProducedByTrigger => "one mana of any type that land produced".into(),
         ManaSpec::ChosenColor(_) => "one mana of the chosen color".into(),
         ManaSpec::FixedOrChosenColor { fixed, .. } => {
             format!("{} or one mana of the chosen color", fixed.to_lowercase())
@@ -2918,6 +2928,22 @@ fn trigger(tr: &Trigger) -> String {
             format!(
                 "whenever {s} {} a player",
                 if s == "you" { "attack" } else { "attacks" }
+            )
+        }
+        Trigger::TapsForMana { by, what } if !what.this && !what.attached => {
+            let s = rel_subject(*by);
+            format!(
+                "whenever {s} {} a {} for mana",
+                if s == "you" { "tap" } else { "taps" },
+                filter_phrase(what, false)
+            )
+        }
+        Trigger::PlaysLand { by, other } => {
+            let s = rel_subject(*by);
+            format!(
+                "whenever {s} {} {} land",
+                if s == "you" { "play" } else { "plays" },
+                if *other { "another" } else { "a" }
             )
         }
         Trigger::PlayerAttacks(by) => {

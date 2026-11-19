@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1092 | 10755 | 20269 | 3.4% | 36.9% |
+| All legal cards | 32116 | 1095 | 10789 | 20232 | 3.4% | 37.0% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 314 | 102 | 79 | 63.4% | 84.0% |
-| EDHREC top 1000 | 992 | 470 | 246 | 276 | 47.4% | 72.2% |
-| EDHREC top 5000 | 4989 | 825 | 1315 | 2849 | 16.5% | 42.9% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 7 | 249 | 72.9% | 73.7% |
-| Decklist corpus: appearances | 2941 | 2660 | 7 | 274 | 90.4% | 90.7% |
+| EDHREC top 1000 | 992 | 471 | 251 | 270 | 47.5% | 72.8% |
+| EDHREC top 5000 | 4989 | 828 | 1328 | 2833 | 16.6% | 43.2% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 9 | 247 | 72.9% | 73.9% |
+| Decklist corpus: appearances | 2941 | 2660 | 9 | 272 | 90.4% | 90.8% |
 
 ## Decklist corpus: decks
 
@@ -56,35 +56,35 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 1 | 18 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 80 | 0 | 20 | 80.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +12 more |
-| 27-cabbage-merchant.txt | 96 | 69 | 1 | 26 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
+| 27-cabbage-merchant.txt | 96 | 69 | 2 | 25 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
 | 12-magda.txt | 92 | 64 | 1 | 27 | 69.6% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +20 more |
-| 22-lumra.txt | 94 | 66 | 0 | 28 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
+| 22-lumra.txt | 94 | 66 | 1 | 27 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
 | 21-winota.txt | 95 | 65 | 0 | 30 | 68.4% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +22 more |
 
 ## By keyword
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 59 | 1229 | 1876 | 1.9% | 40.7% |
-| Enchant | 1241 | 14 | 345 | 882 | 1.1% | 28.9% |
-| Trample | 994 | 12 | 295 | 687 | 1.2% | 30.9% |
+| Flying | 3164 | 59 | 1231 | 1874 | 1.9% | 40.8% |
+| Enchant | 1241 | 14 | 346 | 881 | 1.1% | 29.0% |
+| Trample | 994 | 12 | 296 | 686 | 1.2% | 31.0% |
 | Vigilance | 727 | 14 | 232 | 481 | 1.9% | 33.8% |
 | Haste | 640 | 14 | 239 | 387 | 2.2% | 39.5% |
-| Flash | 608 | 36 | 221 | 351 | 5.9% | 42.3% |
+| Flash | 608 | 36 | 222 | 350 | 5.9% | 42.4% |
 | Equip | 601 | 11 | 162 | 428 | 1.8% | 28.8% |
 | Mill | 581 | 13 | 127 | 441 | 2.2% | 24.1% |
-| Scry | 425 | 9 | 188 | 228 | 2.1% | 46.4% |
-| Reach | 424 | 9 | 181 | 234 | 2.1% | 44.8% |
+| Scry | 425 | 9 | 189 | 227 | 2.1% | 46.6% |
+| Reach | 424 | 9 | 182 | 233 | 2.1% | 45.0% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 266 | 114 | 3.6% | 71.1% |
 | Menace | 382 | 9 | 91 | 282 | 2.4% | 26.2% |
 | First strike | 375 | 8 | 146 | 221 | 2.1% | 41.1% |
 | Lifelink | 362 | 7 | 120 | 235 | 1.9% | 35.1% |
-| Treasure | 350 | 27 | 91 | 232 | 7.7% | 33.7% |
+| Treasure | 350 | 27 | 93 | 230 | 7.7% | 34.3% |
 | Deathtouch | 329 | 6 | 124 | 199 | 1.8% | 39.5% |
 | Defender | 308 | 3 | 132 | 173 | 1.0% | 43.8% |
 | Regenerate | 271 | 3 | 167 | 101 | 1.1% | 62.7% |
-| Surveil | 252 | 13 | 88 | 151 | 5.2% | 40.1% |
+| Surveil | 252 | 13 | 89 | 150 | 5.2% | 40.5% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
 | Flashback | 215 | 8 | 84 | 123 | 3.7% | 42.8% |
 | Protection | 193 | 4 | 105 | 84 | 2.1% | 56.5% |
@@ -94,14 +94,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Morph | 153 | 1 | 88 | 64 | 0.7% | 58.2% |
 | Food | 150 | 6 | 50 | 94 | 4.0% | 37.3% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
-| Investigate | 134 | 2 | 52 | 80 | 1.5% | 40.3% |
+| Investigate | 134 | 2 | 53 | 79 | 1.5% | 41.0% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 27102 | no parser template |
-| 67 | renderer lint mismatch |
+| 27043 | no parser template |
+| 68 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 14 | predefined token the engine doesn't define yet |
@@ -166,7 +166,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Cephalid Coliseum | unsupported | 1 |  | 854 | no parser template |
 | Boromir, Warden of the Tower | unsupported | 1 |  | 874 | no parser template |
 | Xorn | unsupported | 1 |  | 882 | no parser template |
-| Burgeoning | unsupported | 1 |  | 909 | no parser template |
+| Burgeoning | parsed | 1 |  | 909 |  |
 | Vesuva | unsupported | 1 |  | 922 | no parser template |
-| Jaheira, Friend of the Forest | unsupported | 1 |  | 939 | no parser template |
+| Jaheira, Friend of the Forest | parsed | 1 |  | 939 |  |
 | Metallic Mimic | unsupported | 1 |  | 947 | no parser template |

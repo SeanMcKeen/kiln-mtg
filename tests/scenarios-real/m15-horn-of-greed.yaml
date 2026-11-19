@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Horn of Greed: whenever a player plays a land, that player draws a card"
+cr: ["305.1", "603.2"]
+verifies: [Horn of Greed]
+players:
+  - battlefield: [Horn of Greed]
+    hand: [Forest]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: [Horn of Greed, Forest] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Mana Flare: whenever a player taps a land for mana, that player adds one mana of any type that land produced"
+cr: ["605.1b", "605.4a", "106.7"]
+verifies: [Mana Flare]
+players:
+  - battlefield: [Mana Flare, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }
