@@ -669,6 +669,11 @@ pub enum StaticEffect {
         affected: ObjectFilter,
         keyword: Keyword,
     },
+    /// Layer 6: "[objects] lose [keyword]" (Colossus Hammer; CR 613.1f).
+    LoseKeyword {
+        affected: ObjectFilter,
+        keyword: Keyword,
+    },
     /// Layer 6: "[objects] have \"[ability]\"" (Cryptolith Rite; CR 613.1f).
     GrantAbility {
         affected: ObjectFilter,

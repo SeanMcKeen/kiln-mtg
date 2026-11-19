@@ -344,6 +344,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             | StaticEffect::RemoveTypes { .. } => Some(4),
             StaticEffect::LoseAllAbilities { .. }
             | StaticEffect::Grant { .. }
+            | StaticEffect::LoseKeyword { .. }
             | StaticEffect::GrantAbility { .. }
             | StaticEffect::GrantLinkedAbilities { .. }
             | StaticEffect::GrantActivatedAbilitiesOf { .. } => Some(6),
@@ -365,6 +366,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
             | StaticEffect::GrantLinkedAbilities { affected, .. }
             | StaticEffect::GrantActivatedAbilitiesOf { affected, .. }
             | StaticEffect::Grant { affected, .. }
+            | StaticEffect::LoseKeyword { affected, .. }
             | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
             | StaticEffect::Pump { affected, .. }
@@ -1440,6 +1442,11 @@ impl Game {
             StaticEffect::LoseAllAbilities { .. } => {
                 c.abilities.clear();
                 c.keywords = Keywords::default();
+            }
+            StaticEffect::LoseKeyword { keyword, .. } => {
+                if let Some(bit) = Keywords::of_ir(keyword) {
+                    c.keywords = c.keywords.without(bit);
+                }
             }
             StaticEffect::Grant { keyword, .. } => {
                 // Ward, exalted, protection from a quality: the keyword

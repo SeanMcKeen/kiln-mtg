@@ -6707,6 +6707,21 @@ fn static_line(line: &str) -> Option<Ability> {
             power,
             toughness,
         };
+        // "equipped creature gets +10/+10 and loses flying" (Colossus Hammer).
+        if c.lit(" and lose ") || c.lit(" and loses ") {
+            let keyword = keyword_list(&mut c)?;
+            let [keyword] = <[Keyword; 1]>::try_from(keyword).ok()?;
+            return c.done().then_some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Multi(vec![
+                    pump,
+                    StaticEffect::LoseKeyword {
+                        affected: affected.clone(),
+                        keyword,
+                    },
+                ]),
+                condition: None,
+            }));
+        }
         if c.lit(" and have ") || c.lit(" and has ") {
             let mut all = vec![pump];
             all.extend(
@@ -7096,6 +7111,27 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
 }
 
 fn activation_condition(text: &str) -> Option<Condition> {
+    // "if ~ is untapped" (Howling Mine; CR 603.4).
+    match text {
+        "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
+        "~ is tapped" => return Some(Condition::ThisTapped),
+        _ => {}
+    }
+    // "if you control no Snakes" (Ophiomancer).
+    if let Some(rest) = text.strip_prefix("you control no ") {
+        let mut c = Cur::new(rest);
+        let (mut f, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || f.controller != PlayerRel::Any {
+            return None;
+        }
+        f.controller = PlayerRel::You;
+        return Some(Condition::Not(Box::new(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::Count(f)),
+            Quantity::Fixed(1),
+        ))));
+    }
     if text == "you're the monarch" {
         return Some(Condition::YouAreMonarch);
     }

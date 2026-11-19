@@ -786,6 +786,11 @@ fn layer_static(e: &StaticEffect) -> Check {
             }
             Ok(())
         }
+        // A flag keyword can be removed (CR 613.1f).
+        StaticEffect::LoseKeyword { keyword, .. } => match Keywords::of_ir(keyword) {
+            Some(_) if crate::card::is_flag_keyword(keyword) => Ok(()),
+            _ => Err(format!("removing {}", keyword_gap(keyword))),
+        },
         StaticEffect::Grant { keyword, .. } => match Keywords::of_ir(keyword) {
             Some(bit) if IMPLEMENTED_KEYWORDS.contains(&bit) => Ok(()),
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => Ok(()),

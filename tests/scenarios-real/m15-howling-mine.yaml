@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Howling Mine: while it's untapped, each player draws an additional card in their draw step"
+cr: ["603.4", "504.1"]
+verifies: [Howling Mine]
+players:
+  - battlefield: [Howling Mine]
+    library: [Plains, Plains]
+  - library: [Island, Forest, Swamp]
+turn: { number: 4, active: P2, step: upkeep }
+script:
+  - pass_all
+  - check: { step: draw }
+  - pass_all
+expect:
+  zones: { P2.hand: [Island, Forest], P2.library: [Swamp] }

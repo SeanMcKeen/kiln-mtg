@@ -3397,6 +3397,22 @@ fn activation_phrase(c: &Condition) -> String {
             }
         }
         Condition::ControlCommander => "you control your commander".into(),
+        Condition::ThisTapped => "~ is tapped".into(),
+        Condition::Not(inner) if **inner == Condition::ThisTapped => "~ is untapped".into(),
+        Condition::Not(inner)
+            if matches!(
+                &**inner,
+                Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
+                    if f.controller == PlayerRel::You && !f.this
+            ) =>
+        {
+            let Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), _) = &**inner else {
+                unreachable!()
+            };
+            let mut g = f.clone();
+            g.controller = PlayerRel::Any;
+            format!("you control no {}", filter_phrase(&g, true))
+        }
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
             if f.this =>
         {
@@ -3528,6 +3544,21 @@ fn static_effect(s: &StaticEffect) -> String {
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
         StaticEffect::Multi(v) => match v.as_slice() {
+            [
+                StaticEffect::Pump {
+                    affected,
+                    power,
+                    toughness,
+                },
+                StaticEffect::LoseKeyword {
+                    affected: b,
+                    keyword: k,
+                },
+            ] if affected == b => format!(
+                "{} get {power:+}/{toughness:+} and lose {}",
+                filter_phrase(affected, true),
+                keyword(k)
+            ),
             [
                 StaticEffect::Pump {
                     affected,
