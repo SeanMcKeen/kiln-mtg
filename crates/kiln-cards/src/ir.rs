@@ -2182,6 +2182,12 @@ pub enum ObjectSet {
     One(ObjectRef),
     /// "each creature you control", "all other cards revealed this way".
     All(ObjectFilter),
+    /// "each creature target player controls", "all lands that player
+    /// controls": the permanents matching `filter` that `who` controls.
+    ControlledBy {
+        who: PlayerRef,
+        filter: ObjectFilter,
+    },
     /// "the top N cards of [player]'s library".
     TopOfLibrary {
         owner: PlayerRef,

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hellkite Tyrant: whenever it deals combat damage to a player, gain control of all artifacts that player controls"
+cr: ["510.2", "613.2", "110.2"]
+verifies: [Hellkite Tyrant]
+players:
+  - battlefield: [Hellkite Tyrant]
+  - battlefield: [Sol Ring, Mind Stone, Island]
+  - battlefield: [Arcane Signet]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hellkite Tyrant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 14 } }
+expect:
+  zones: { P1.battlefield: [Hellkite Tyrant, Sol Ring, Mind Stone], P2.battlefield: [Island], P3.battlefield: [Arcane Signet] }

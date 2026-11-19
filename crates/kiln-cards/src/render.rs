@@ -1444,6 +1444,11 @@ fn objects(o: &ObjectSet, targets: &[TargetSpec]) -> String {
         ObjectSet::One(ObjectRef::Remembered(name)) if name == "token" => "that token".into(),
         ObjectSet::One(ObjectRef::Remembered(name)) if name == "exiled" => "the exiled card".into(),
         ObjectSet::All(f) => format!("all {}", filter_phrase(f, true)),
+        ObjectSet::ControlledBy { who, filter } => format!(
+            "all {} {} controls",
+            filter_phrase(filter, true),
+            player(who, targets)
+        ),
         other => format!("<{other:?}>"),
     }
 }

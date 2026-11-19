@@ -1701,6 +1701,9 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     }
     if c.lit("all ") || c.lit("each ") {
         let (f, _) = filter(c)?;
+        if let Some(who) = controlled_by(c, ctx, &f) {
+            return Some(ObjectSet::ControlledBy { who, filter: f });
+        }
         return Some(ObjectSet::All(f));
     }
     // "creatures you control get …": a plural noun is every such object.
@@ -1710,6 +1713,35 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
         return Some(ObjectSet::All(f));
     }
     target(c, ctx).map(|t| ObjectSet::One(ObjectRef::Target(t)))
+}
+
+/// " that player controls", " target player controls", " target opponent
+/// controls" after a filter with no controller of its own.
+#[inline(never)]
+fn controlled_by(c: &mut Cur, ctx: &mut Ctx, f: &ObjectFilter) -> Option<PlayerRef> {
+    if f.controller != PlayerRel::Any || f.zone.is_some() {
+        return None;
+    }
+    if c.lit(" that player controls") {
+        return Some(PlayerRef::Triggering);
+    }
+    for (phrase, rel) in [
+        (" target player controls", PlayerRel::Any),
+        (" target opponent controls", PlayerRel::Opponent),
+    ] {
+        if c.lit(phrase) {
+            let t = ctx.add(TargetSpec {
+                what: TargetKind::Player(rel),
+                up_to: None,
+                when: None,
+                different_from: None,
+                count_x: false,
+                at_least: None,
+            });
+            return Some(PlayerRef::Target(t));
+        }
+    }
+    None
 }
 
 fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {

@@ -942,6 +942,7 @@ fn set(s: &ObjectSet) -> Check {
         ObjectSet::Zone { owner, .. } => player(owner),
         ObjectSet::One(o) => object(o),
         ObjectSet::All(_) => Ok(()),
+        ObjectSet::ControlledBy { who, .. } => player(who),
         ObjectSet::TopOfLibrary { owner, count } => {
             player(owner)?;
             quantity(count)

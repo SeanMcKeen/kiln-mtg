@@ -4675,6 +4675,18 @@ impl Game {
                 None => Vec::new(),
             },
             ObjectSet::ChosenFrom { .. } => Vec::new(),
+            ObjectSet::ControlledBy { who, filter } => match self.player_ref(ctx, who) {
+                Some(p) => self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.obj(*id).is_some_and(|o| o.controller == p)
+                            && self.matches_card(ctx, *id, filter)
+                    })
+                    .collect(),
+                None => Vec::new(),
+            },
         }
     }
 
