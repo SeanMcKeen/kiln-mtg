@@ -2318,6 +2318,16 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
+        // "Create a token that's a copy of ... Exile it at the beginning of
+        // the next end step": after a token creation, "it" is that token.
+        let rewritten;
+        let sentence = match token_it_sentence(sentence, &effects) {
+            Some(s) => {
+                rewritten = s;
+                rewritten.as_str()
+            }
+            None => sentence,
+        };
         // "Destroy all creatures. They can't be regenerated" (CR 701.19c).
         if sentence == "they can't be regenerated"
             || sentence == "it can't be regenerated"
@@ -2352,12 +2362,15 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         serde_json::to_string(e).is_ok_and(|j| j.contains(r#"{"remembered":"token"}"#))
     };
     if let Some(i) = effects.iter().position(refers) {
-        match effects[..i]
-            .iter_mut()
-            .rev()
-            .find(|e| matches!(e, Effect::CreateToken { .. }))
-        {
-            Some(Effect::CreateToken { remember, .. }) => *remember = Some("token".into()),
+        match effects[..i].iter_mut().rev().find(|e| {
+            matches!(
+                e,
+                Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
+            )
+        }) {
+            Some(
+                Effect::CreateToken { remember, .. } | Effect::CreateTokenCopy { remember, .. },
+            ) => *remember = Some("token".into()),
             _ => return None,
         }
     }
@@ -2366,6 +2379,39 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     } else {
         Effect::Seq(effects)
     })
+}
+
+/// "exile it / sacrifice it at the beginning of the next end step" right
+/// after a token creation: "it" is the token (Kiki-Jiki, Flameshadow
+/// Conjuring), read as "that token".
+fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
+    if !matches!(
+        effects.last(),
+        Some(
+            Effect::CreateToken { .. }
+                | Effect::CreateTokenCopy { .. }
+                | Effect::GainKeywordForever { .. }
+        )
+    ) || !effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
+        )
+    }) {
+        return None;
+    }
+    for verb in ["exile", "sacrifice"] {
+        if let Some(rest) = sentence
+            .strip_prefix(verb)
+            .and_then(|r| r.strip_prefix(" it at the beginning of the next end step"))
+            && rest.is_empty()
+        {
+            return Some(format!(
+                "{verb} that token at the beginning of the next end step"
+            ));
+        }
+    }
+    None
 }
 
 /// "gain control of target creature for as long as ~ remains tapped",
@@ -3453,6 +3499,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             to: ObjectRef::Target(t),
         });
     }
+    // "sacrifice that token at the beginning of the next end step": what
+    // the effect created (Kiki-Jiki).
+    if c.lit("sacrifice that token") || c.lit("sacrifice those tokens") {
+        return Some(Effect::Sacrifice {
+            who: PlayerRef::You,
+            what: ObjectSet::One(ObjectRef::Remembered("token".into())),
+        });
+    }
     // "… return target creature card …. at the beginning of the next end
     // step, sacrifice it": the target (Apprentice Necromancer).
     if !ctx.targets.is_empty() && !ctx.about_other && c.lit("sacrifice it") {
@@ -3620,11 +3674,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // it isn't legendary]" (CR 707.2, 707.9b, 111.10).
     if c.lit("create a token that's a copy of ") {
         let of = objects(c, ctx)?;
-        let not_legendary = c.lit(", except it isn't legendary");
+        // CR 707.9a, 707.9b: the exceptions become copiable values.
+        let not_legendary = c.lit(", except it isn't legendary")
+            || c.lit(", except the token isn't legendary")
+            || c.lit(", except it's not legendary");
+        let haste = !not_legendary && c.lit(", except it has haste");
         return Some(Effect::CreateTokenCopy {
             of,
             except: crate::ir::CopyExcept {
                 not_legendary,
+                abilities: if haste {
+                    vec![Ability::Keyword(Keyword::Haste)]
+                } else {
+                    Vec::new()
+                },
                 ..crate::ir::CopyExcept::default()
             },
             remember: None,

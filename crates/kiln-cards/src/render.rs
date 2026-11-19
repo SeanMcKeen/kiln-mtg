@@ -37,6 +37,19 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (
+            ". exile that token at the beginning of the next end step",
+            ". exile it at the beginning of the next end step",
+        ),
+        (
+            ". sacrifice that token at the beginning of the next end step",
+            ". sacrifice it at the beginning of the next end step",
+        ),
+        (
+            ", except the token isn't legendary",
+            ", except it isn't legendary",
+        ),
+        (", except it's not legendary", ", except it isn't legendary"),
+        (
             " entering the battlefield causes a triggered ability",
             " entering causes a triggered ability",
         ),
@@ -2511,20 +2524,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::Goad(what) => format!("goad {}", objects(what, t)),
-        Effect::CreateTokenCopy {
-            of,
-            except,
-            remember: None,
-        } if *except
-            == crate::ir::CopyExcept {
-                not_legendary: except.not_legendary,
-                ..crate::ir::CopyExcept::default()
-            } =>
+        Effect::CreateTokenCopy { of, except, .. }
+            if *except
+                == crate::ir::CopyExcept {
+                    not_legendary: except.not_legendary,
+                    abilities: except.abilities.clone(),
+                    ..crate::ir::CopyExcept::default()
+                }
+                && (except.abilities.is_empty()
+                    || (!except.not_legendary
+                        && except.abilities == [Ability::Keyword(Keyword::Haste)])) =>
         {
             format!(
                 "create a token that's a copy of {}{}",
                 objects(of, t),
-                if except.not_legendary { ", except it isn't legendary" } else { "" }
+                if except.not_legendary {
+                    ", except it isn't legendary"
+                } else if except.abilities.is_empty() {
+                    ""
+                } else {
+                    ", except it has haste"
+                }
             )
         }
         Effect::AdditionalCombatPhase => {
