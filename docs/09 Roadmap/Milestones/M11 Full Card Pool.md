@@ -3,7 +3,7 @@ type: milestone
 status: review
 milestone: M11
 tags: [milestone, cards]
-updated: 2026-11-03
+updated: 2026-11-18
 ---
 
 # M11: Full Card Pool
@@ -14,7 +14,7 @@ updated: 2026-11-03
 - [x] Coverage dashboard (per format and mechanic; per set waits for set codes in the card records)
 - [x] Prioritize by cEDH relevance (decklist corpus; EDHTop16 frequency waits for data access, Q43), then Game Changers, then EDHREC rank
 - [x] Agent-assisted override authoring pipeline (ADR-0007 hybrid: the C4 loop below)
-- [ ] Remaining mechanics: face-down, DFC variants, mutate/merge, day/night, monarch, initiative, dungeons, attractions (P2), restart and subgames
+- [ ] Remaining mechanics: face-down (cloak, manifest), DFC variants, mutate/merge, day/night, initiative, dungeons, attractions (P2), restart and subgames (monarch done in M15, 2026-11-18)
 
 ## Exit criteria
 ≥ 95% of cards seen in cEDH tournament decklists are verified. Overall Commander-legal coverage is published.
