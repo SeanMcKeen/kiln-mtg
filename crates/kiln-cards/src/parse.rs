@@ -1440,6 +1440,12 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if c.lit(" of the chosen type") {
         f.chosen_subtype = Some("chosen_type".into());
     }
+    // "nonland permanents that aren't legendary" (CR 205.4a).
+    let mut probe = *c;
+    if probe.lit(" that aren't legendary") || probe.lit(" that isn't legendary") {
+        f.not_supertypes.push("legendary".into());
+        *c = probe;
+    }
     // "with power 4 or greater" (CR 208.1).
     let mut probe = *c;
     if probe.lit(" with power ")
@@ -3609,6 +3615,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 keep_until_end_of_turn: false,
             });
         }
+    }
+    // "create a token that's a copy of target creature you control[, except
+    // it isn't legendary]" (CR 707.2, 707.9b, 111.10).
+    if c.lit("create a token that's a copy of ") {
+        let of = objects(c, ctx)?;
+        let not_legendary = c.lit(", except it isn't legendary");
+        return Some(Effect::CreateTokenCopy {
+            of,
+            except: crate::ir::CopyExcept {
+                not_legendary,
+                ..crate::ir::CopyExcept::default()
+            },
+            remember: None,
+        });
     }
     if c.lit("add an additional ") {
         let mana = mana_spec(c)?;

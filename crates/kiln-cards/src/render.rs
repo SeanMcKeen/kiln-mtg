@@ -36,6 +36,15 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (
+            "nonland permanents that aren't legendary",
+            "nonlegendary nonland permanents",
+        ),
+        ("creatures that aren't legendary", "nonlegendary creatures"),
+        (
+            "permanents that aren't legendary",
+            "nonlegendary permanents",
+        ),
         ("equal to that spell's ", "equal to its "),
         (" damage to them", " damage to that player"),
         // "protection from white and from black".
@@ -2494,6 +2503,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::Goad(what) => format!("goad {}", objects(what, t)),
+        Effect::CreateTokenCopy {
+            of,
+            except,
+            remember: None,
+        } if *except
+            == crate::ir::CopyExcept {
+                not_legendary: except.not_legendary,
+                ..crate::ir::CopyExcept::default()
+            } =>
+        {
+            format!(
+                "create a token that's a copy of {}{}",
+                objects(of, t),
+                if except.not_legendary { ", except it isn't legendary" } else { "" }
+            )
+        }
         Effect::AdditionalCombatPhase => {
             "after this phase, there is an additional combat phase".into()
         }
