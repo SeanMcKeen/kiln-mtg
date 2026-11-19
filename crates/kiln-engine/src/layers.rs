@@ -1048,9 +1048,10 @@ impl Game {
         }
         // "of the chosen type" (CR 614.12).
         if let Some(store) = &f.chosen_subtype
-            && !self
+            && self
                 .chosen_creature_type(this, store)
                 .is_some_and(|w| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w)))
+                == f.not_chosen_subtype
         {
             return false;
         }

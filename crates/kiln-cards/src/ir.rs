@@ -2402,6 +2402,10 @@ pub struct ObjectFilter {
     /// it entered, stored under this name (Cavern of Souls).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen_subtype: Option<String>,
+    /// "that aren't of the chosen type": `chosen_subtype` negated
+    /// (Kindred Dominance).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub not_chosen_subtype: bool,
     /// "with the chosen name": the card name the filter's source chose as it
     /// entered, stored under this name (Disruptor Flute; CR 201.4).
     #[serde(default, skip_serializing_if = "Option::is_none")]

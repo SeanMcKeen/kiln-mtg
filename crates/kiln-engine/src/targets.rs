@@ -181,7 +181,7 @@ impl Game {
                     .iter()
                     .any(|s| s.0.eq_ignore_ascii_case(w))
             };
-            if !chosen.is_some_and(has) {
+            if chosen.is_some_and(has) == f.not_chosen_subtype {
                 return false;
             }
         }

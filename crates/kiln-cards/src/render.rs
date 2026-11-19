@@ -36,6 +36,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (" of that type", " of the chosen type"),
         (", and/or ", ", or "),
         (
             ", then return it to the battlefield under your control",
@@ -1339,8 +1340,11 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.owner == PlayerRel::You && f.zone.is_none() && f.controller == PlayerRel::Any {
         words.push("you own".into());
     }
-    if f.chosen_subtype.is_some() {
+    if f.chosen_subtype.is_some() && !f.not_chosen_subtype {
         words.push("of the chosen type".into());
+    }
+    if f.not_chosen_subtype {
+        words.push("that aren't of the chosen type".into());
     }
     if let Some(m) = mana_value_suffix(f) {
         words.push(m);
@@ -2598,6 +2602,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::Goad(what) => format!("goad {}", objects(what, t)),
+        Effect::Choose {
+            what: crate::ir::ChoiceSpec::CreatureType,
+            ..
+        } => "choose a creature type".into(),
         Effect::CreateTokenCopy { of, except, .. }
             if *except
                 == crate::ir::CopyExcept {

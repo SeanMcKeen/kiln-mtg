@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crippling Fear: choose a creature type while resolving; creatures that aren't of that type get -3/-3"
+cr: ["608.2d", "205.3m", "704.5f"]
+verifies: [Crippling Fear]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    hand: [Crippling Fear]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Crippling Fear
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: Choose Bear
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    P2.battlefield: []
+    P2.graveyard: [Llanowar Elves]

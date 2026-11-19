@@ -1436,9 +1436,13 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         f.owner = PlayerRel::You;
         *c = probe;
     }
-    // "of the chosen type": the creature type this chose as it entered.
-    if c.lit(" of the chosen type") {
+    // "of the chosen type": the creature type this chose as it entered, or
+    // chose while resolving ("of that type").
+    if c.lit(" of the chosen type") || c.lit(" of that type") {
         f.chosen_subtype = Some("chosen_type".into());
+    } else if c.lit(" that aren't of the chosen type") || c.lit(" that aren't of that type") {
+        f.chosen_subtype = Some("chosen_type".into());
+        f.not_chosen_subtype = true;
     }
     // "nonland permanents that aren't legendary" (CR 205.4a).
     let mut probe = *c;
@@ -2318,6 +2322,15 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
+        // "Choose a creature type. Destroy all creatures that aren't of the
+        // chosen type" (Kindred Dominance; CR 608.2d).
+        if sentence == "choose a creature type" {
+            effects.push(Effect::Choose {
+                what: ChoiceSpec::CreatureType,
+                store: "chosen_type".into(),
+            });
+            continue;
+        }
         // "Create a token that's a copy of ... Exile it at the beginning of
         // the next end step": after a token creation, "it" is that token.
         let rewritten;

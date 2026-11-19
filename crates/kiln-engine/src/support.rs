@@ -449,7 +449,7 @@ fn effect(e: &Effect) -> Check {
             ChoiceSpec::Number { min, max } if max < min || max - min > 1000 => {
                 Err("a number choice with more than 1,000 options".into())
             }
-            ChoiceSpec::CreatureType => Err("choosing a creature type while resolving".into()),
+            ChoiceSpec::CreatureType => Ok(()),
             _ => Ok(()),
         },
         Effect::WinGame(who) => player(who),

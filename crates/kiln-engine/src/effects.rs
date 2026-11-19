@@ -1014,6 +1014,16 @@ impl Game {
                         set_var(&mut t.ctx, store, i64::from(p.0));
                         p.to_string()
                     }
+                    // "of the chosen type" reads the source's choice.
+                    DecisionKind::ChooseCreatureType { types, .. } => {
+                        let i = i64::try_from(option).unwrap_or(0);
+                        let source = t.ctx.source;
+                        self.object_vars
+                            .retain(|v| !(v.0 == source && v.1 == store));
+                        self.object_vars.push((source, store.clone(), i));
+                        set_var(&mut t.ctx, store, i);
+                        types[option].clone()
+                    }
                     other => unreachable!("choice frame answered with {other:?}"),
                 };
                 self.log(Event::Chose {
@@ -1418,8 +1428,14 @@ impl Game {
             Frame::Choose { who, spec, store } => {
                 let source = t.ctx.source;
                 let kind = match &spec {
-                    // `support::check` admits it only as an "as this enters" choice.
-                    ChoiceSpec::CreatureType => return Flow::Continue,
+                    // "Choose a creature type" while resolving (CR 608.2d, 205.3m).
+                    ChoiceSpec::CreatureType => {
+                        let types = self.pool.creature_types().to_vec();
+                        if types.is_empty() {
+                            return Flow::Continue;
+                        }
+                        DecisionKind::ChooseCreatureType { source, types }
+                    }
                     ChoiceSpec::CardName => DecisionKind::ChooseName {
                         source,
                         names: self.nameable(),
