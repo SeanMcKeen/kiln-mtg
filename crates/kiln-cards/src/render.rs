@@ -1380,6 +1380,21 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         {
             "target spell with a single target".to_owned()
         }
+        TargetKind::Spell(f)
+            if (f.min_mana_value.is_some() || f.max_mana_value.is_some())
+                && *f
+                    == ObjectFilter {
+                        min_mana_value: f.min_mana_value,
+                        max_mana_value: f.max_mana_value,
+                        ..ObjectFilter::default()
+                    } =>
+        {
+            match (f.min_mana_value, f.max_mana_value) {
+                (Some(n), None) => format!("target spell with mana value {n} or greater"),
+                (None, Some(n)) => format!("target spell with mana value {n} or less"),
+                _ => "<target spell>".to_owned(),
+            }
+        }
         TargetKind::SpellOrPermanent(f) => format!("target spell or {}", filter_phrase(f, false)),
         TargetKind::Spell(f) => {
             let adj = spell_adjectives(f);
@@ -2131,6 +2146,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         ),
         Effect::GainLife {
             who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        } => "you gain that much life".into(),
+        Effect::GainLife {
+            who: PlayerRef::You,
             amount: Quantity::Expr(e),
         } if for_each_text(e).is_some() => {
             format!("you gain 1 life for each {}", for_each_text(e).unwrap_or_default())
@@ -2573,7 +2592,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             attacking,
             tapped,
             ..
-        } if abilities.is_empty() && attacking == tapped => {
+        } if abilities.is_empty() && (*tapped || !*attacking) => {
             // "… for each +1/+1 counter on ~", "… for each creature you control".
             let (count, for_each) = match count {
                 Quantity::Expr(QuantityExpr::CountersOn {
@@ -2595,7 +2614,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     .join(" and ")
             };
             let mut words = vec![
-                format!("create {}", qty(count)),
+                format!(
+                    "create {}{}",
+                    qty(count),
+                    if *tapped && !*attacking { " tapped" } else { "" }
+                ),
                 format!("{power}/{toughness}"),
                 color,
                 subtypes

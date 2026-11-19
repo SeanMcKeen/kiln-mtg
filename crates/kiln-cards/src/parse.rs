@@ -1627,9 +1627,25 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     }
     if c.lit("spell") {
         let single_target = c.lit(" with a single target");
+        // "target spell with mana value 4 or greater" (CR 202.3).
+        let (mut min_mana_value, mut max_mana_value) = (None, None);
+        let mut probe = *c;
+        if probe.lit(" with mana value ")
+            && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+        {
+            if probe.lit(" or greater") {
+                min_mana_value = Some(n);
+                *c = probe;
+            } else if probe.lit(" or less") {
+                max_mana_value = Some(n);
+                *c = probe;
+            }
+        }
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Spell(ObjectFilter {
                 single_target,
+                min_mana_value,
+                max_mana_value,
                 ..ObjectFilter::default()
             }),
             up_to,
@@ -1851,7 +1867,8 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             })
         } else if c.lit("discard ") {
             let n = c.number()?;
-            if !(c.lit(" card") || c.lit(" cards")) {
+            // " cards" first: " card" is its prefix.
+            if !(c.lit(" cards") || c.lit(" card")) {
                 return None;
             }
             CostPart::Discard(DiscardSpec::Chosen {
@@ -3512,6 +3529,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("regenerate ") {
         return objects(c, ctx).map(Effect::Regenerate);
     }
+    if c.lit("you gain that much life") || c.lit("gain that much life") {
+        return Some(Effect::GainLife {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        });
+    }
     if c.lit("draw that many cards") || c.lit("you draw that many cards") {
         return Some(Effect::Draw {
             who: PlayerRef::You,
@@ -3811,6 +3834,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         if !c.lit(" ") {
             return None;
         }
+        // "create thirteen tapped 2/2 black Zombie creature tokens".
+        let tapped_token = c.lit("tapped ");
         // "a 1/1 white Soldier creature token [with flying]" (CR 111.4).
         let mut probe = *c;
         if let Some(token) = creature_token(&mut probe, n != 1) {
@@ -3838,15 +3863,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }
             // "… token that's tapped and attacking" (CR 508.4): its
             // controller chooses what it attacks.
-            let attacking = probe.lit(" that's tapped and attacking")
-                || probe.lit(" that are tapped and attacking");
+            let attacking = !tapped_token
+                && (probe.lit(" that's tapped and attacking")
+                    || probe.lit(" that are tapped and attacking"));
             *c = probe;
             return Some(Effect::CreateToken {
                 token,
                 count,
                 controller: PlayerRef::You,
                 attacking,
-                tapped: attacking,
+                tapped: attacking || tapped_token,
                 remember: None,
             });
         }
@@ -6685,6 +6711,15 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     let mut p = *c;
     if let Some((f, false)) = filter(&mut p)
         && f.zone.is_none()
+    {
+        *c = p;
+        return Some(QuantityExpr::Count(f));
+    }
+    // "creature card in your graveyard" (Wight of the Reliquary).
+    let mut p = *c;
+    if let Some((f, false)) = filter(&mut p)
+        && f.zone == Some(ZoneName::Graveyard)
+        && f.owner == PlayerRel::You
     {
         *c = p;
         return Some(QuantityExpr::Count(f));

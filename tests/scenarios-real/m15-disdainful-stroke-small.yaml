@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disdainful Stroke can't target a spell with mana value less than 4 (Lightning Bolt)"
+cr: ["601.2c", "202.3"]
+verifies: [Disdainful Stroke]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Island, Island]
+    hand: [Disdainful Stroke]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: ["Cast Disdainful Stroke"] } }
+expect:
+  result: in_progress

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cathartic Reunion: as an additional cost, discard two cards; draw three cards"
+cr: ["601.2b", "118.8"]
+verifies: [Cathartic Reunion]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Cathartic Reunion, Island, Swamp]
+    library: [Forest, Forest, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cathartic Reunion
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest, Forest, Forest], P1.graveyard: [Island, Swamp, Cathartic Reunion] }
