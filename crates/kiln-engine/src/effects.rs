@@ -1475,6 +1475,83 @@ impl Game {
     // ---- executing one node ----------------------------------------------
 
     #[allow(clippy::too_many_lines)]
+    /// "[objects] become a P/T [colors] [types] … until end of turn" (CR
+    /// 613.1d-e, 613.4b, 611.2c). Out of [`Game::exec`] to keep its stack frame
+    /// small.
+    #[inline(never)]
+    fn apply_become(&mut self, ctx: &EffectCtx, e: &Effect) {
+        let Effect::Become {
+            what,
+            base_pt,
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent,
+            colors,
+        } = e
+        else {
+            return;
+        };
+        let duration = if *permanent {
+            crate::layers::Duration::Permanent
+        } else {
+            self.dur(ctx, crate::layers::Duration::EndOfTurn)
+        };
+        // CR 611.2c: the affected set is locked in now.
+        let affected: SmallVec<[ObjectId; 4]> = self
+            .set_now(ctx, what)
+            .into_iter()
+            .filter(|id| self.on_battlefield_now(*id))
+            .collect();
+        if !affected.is_empty() {
+            if let Some(cs) = *colors {
+                self.add_effect(
+                    affected.clone(),
+                    crate::layers::LayerEffect::SetColors(cs),
+                    duration,
+                );
+            }
+            if let Some([power, toughness]) = *base_pt {
+                self.add_effect(
+                    affected.clone(),
+                    crate::layers::LayerEffect::SetBasePt { power, toughness },
+                    duration,
+                );
+            }
+            for w in add_types {
+                if let Some(ct) = kiln_types::CardType::ALL
+                    .iter()
+                    .find(|ct| ct.word().eq_ignore_ascii_case(w))
+                {
+                    self.add_effect(
+                        affected.clone(),
+                        crate::layers::LayerEffect::AddType(*ct),
+                        duration,
+                    );
+                }
+            }
+            for st in add_subtypes {
+                self.add_effect(
+                    affected.clone(),
+                    crate::layers::LayerEffect::AddSubtype(st.clone()),
+                    duration,
+                );
+            }
+            for w in remove_types {
+                if let Some(ct) = kiln_types::CardType::ALL
+                    .iter()
+                    .find(|ct| ct.word().eq_ignore_ascii_case(w))
+                {
+                    self.add_effect(
+                        affected.clone(),
+                        crate::layers::LayerEffect::RemoveType(*ct),
+                        duration,
+                    );
+                }
+            }
+        }
+    }
+
     fn exec(&mut self, t: &mut EffectTask, path: &Path, e: &Effect) -> Flow {
         match e {
             // "where X is …": counted once, as this part begins.
@@ -2214,66 +2291,7 @@ impl Game {
                     });
                 }
             }
-            Effect::Become {
-                what,
-                base_pt,
-                add_subtypes,
-                add_types,
-                remove_types,
-                permanent,
-            } => {
-                let duration = if *permanent {
-                    crate::layers::Duration::Permanent
-                } else {
-                    self.dur(&t.ctx, crate::layers::Duration::EndOfTurn)
-                };
-                // CR 611.2c: the affected set is locked in now.
-                let affected: SmallVec<[ObjectId; 4]> = self
-                    .set_now(&t.ctx, what)
-                    .into_iter()
-                    .filter(|id| self.on_battlefield_now(*id))
-                    .collect();
-                if !affected.is_empty() {
-                    if let Some([power, toughness]) = *base_pt {
-                        self.add_effect(
-                            affected.clone(),
-                            crate::layers::LayerEffect::SetBasePt { power, toughness },
-                            duration,
-                        );
-                    }
-                    for w in add_types {
-                        if let Some(ct) = kiln_types::CardType::ALL
-                            .iter()
-                            .find(|ct| ct.word().eq_ignore_ascii_case(w))
-                        {
-                            self.add_effect(
-                                affected.clone(),
-                                crate::layers::LayerEffect::AddType(*ct),
-                                duration,
-                            );
-                        }
-                    }
-                    for st in add_subtypes {
-                        self.add_effect(
-                            affected.clone(),
-                            crate::layers::LayerEffect::AddSubtype(st.clone()),
-                            duration,
-                        );
-                    }
-                    for w in remove_types {
-                        if let Some(ct) = kiln_types::CardType::ALL
-                            .iter()
-                            .find(|ct| ct.word().eq_ignore_ascii_case(w))
-                        {
-                            self.add_effect(
-                                affected.clone(),
-                                crate::layers::LayerEffect::RemoveType(*ct),
-                                duration,
-                            );
-                        }
-                    }
-                }
-            }
+            Effect::Become { .. } => self.apply_become(&t.ctx, e),
             Effect::ReturnWithTotalManaValue {
                 filter,
                 count,

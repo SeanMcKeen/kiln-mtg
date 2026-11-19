@@ -162,6 +162,32 @@ pub fn canonical(text: &str) -> Vec<String> {
     {
         lower = format!("during your turn, {head}");
     }
+    // "if you control two or more other lands, ~ enters tapped" reads as
+    // "~ enters tapped unless you control one or fewer other lands".
+    if let Some(rest) = lower.trim_end_matches('.').strip_prefix("if you control ")
+        && let Some((n, rest)) = rest.split_once(" or more ")
+        && let Some(what) = rest.strip_suffix(", ~ enters tapped")
+        && let Some(n) = ["two", "three", "four", "five", "six", "seven"]
+            .iter()
+            .position(|w| *w == n)
+    {
+        lower = format!(
+            "~ enters tapped unless you control {} or fewer {what}",
+            n + 1
+        );
+    }
+    // "until end of turn, ~ becomes a 3/2 … creature. it's still a land"
+    // reads as "~ becomes a 3/2 … creature until end of turn. it's still a
+    // land".
+    if let Some(pos) = lower.find("until end of turn, ")
+        && let end = lower[pos..]
+            .find(". ")
+            .map_or(lower.trim_end_matches('.').len(), |e| pos + e)
+        && lower[pos..end].contains(" becomes a")
+    {
+        let body = lower[pos + "until end of turn, ".len()..end].to_owned();
+        lower = format!("{}{body} until end of turn{}", &lower[..pos], &lower[end..]);
+    }
     // "at the beginning of the next end step, sacrifice it" reads as
     // "sacrifice it at the beginning of the next end step".
     const NEXT_END: &str = "at the beginning of the next end step, ";
@@ -1374,6 +1400,60 @@ fn verb(subject: &str, base: &str) -> String {
     }
 }
 
+/// "~ becomes a 2/1 blue Faerie creature until end of turn. it's still a
+/// land" (outside [`effect`] to keep its recursive stack frame small).
+#[inline(never)]
+fn becomes_creature_text(
+    what: &ObjectSet,
+    [p, tough]: [i32; 2],
+    colors: Option<kiln_types::Colors>,
+    add_subtypes: &[String],
+    add_types: &[String],
+    t: &[TargetSpec],
+) -> String {
+    let mut words = vec![format!("{} becomes a {p}/{tough}", subject(what, t))];
+    if let Some(cs) = colors {
+        // Oracle text orders a pair around the color wheel ("green and
+        // white", "red and white", "green and blue"), not WUBRG.
+        let mut letters = cs.to_string();
+        if let Some(pair) = ["WU", "UB", "BR", "RG", "GW", "WB", "UR", "BG", "RW", "GU"]
+            .iter()
+            .find(|p| letters.len() == 2 && p.chars().all(|c| letters.contains(c)))
+        {
+            letters = (*pair).to_owned();
+        }
+        words.push(
+            letters
+                .chars()
+                .map(|c| color_word(&c.to_string()))
+                .collect::<Vec<_>>()
+                .join(" and "),
+        );
+    }
+    words.extend(add_subtypes.iter().map(|s| s.to_lowercase()));
+    words.extend(add_types.iter().cloned());
+    format!("{} until end of turn. it's still a land", words.join(" "))
+}
+
+/// A manland with keywords: "becomes a 1/1 … creature with flying and
+/// infect until end of turn. it's still a land".
+#[inline(never)]
+fn manland_with_keywords(v: &[Effect], t: &[TargetSpec]) -> String {
+    let head = effect(&v[0], t);
+    let kws: Vec<String> = v[1..]
+        .iter()
+        .filter_map(|e| match e {
+            Effect::GainKeyword { keyword: k, .. } => Some(keyword(k)),
+            _ => None,
+        })
+        .collect();
+    head.replacen(
+        " until end of turn",
+        &format!(" with {} until end of turn", kws.join(" and ")),
+        1,
+    )
+}
+
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     let top = ObjectSet::TopOfLibrary {
         owner: PlayerRef::You,
@@ -1502,21 +1582,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Seq(v)
             if matches!(v.first(), Some(Effect::Become { base_pt: Some(_), .. }))
                 && v.len() > 1
-                && v[1..].iter().all(|e| matches!(e, Effect::GainKeyword { what: ObjectSet::One(ObjectRef::This), .. })) =>
+                && v[1..].iter().all(|e| matches!((e, &v[0]), (Effect::GainKeyword { what: a, .. }, Effect::Become { what: b, .. }) if a == b)) =>
         {
-            let head = effect(&v[0], t);
-            let kws: Vec<String> = v[1..]
-                .iter()
-                .filter_map(|e| match e {
-                    Effect::GainKeyword { keyword: k, .. } => Some(keyword(k)),
-                    _ => None,
-                })
-                .collect();
-            head.replacen(
-                " until end of turn",
-                &format!(" with {} until end of turn", kws.join(" and ")),
-                1,
-            )
+            manland_with_keywords(v, t)
         }
         Effect::Seq(_) if crate::ir::connive_subject(e).is_some() => {
             let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
@@ -2246,6 +2314,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             add_types,
             remove_types,
             permanent: false,
+            colors: None,
         } if add_subtypes.is_empty() && remove_types.is_empty() && add_types.len() == 1 && !matches!(what, ObjectSet::One(ObjectRef::This)) => {
             let ty = &add_types[0];
             let article = if ty.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
@@ -2255,17 +2324,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         }
         Effect::Become {
-            what: ObjectSet::One(ObjectRef::This),
+            what,
             base_pt: Some([p, tough]),
             add_subtypes,
             add_types,
             remove_types,
             permanent: false,
+            colors,
         } if remove_types.is_empty() => {
-            let mut words = vec![format!("~ becomes a {p}/{tough}")];
-            words.extend(add_subtypes.iter().map(|s| s.to_lowercase()));
-            words.extend(add_types.iter().cloned());
-            format!("{} until end of turn. it's still a land", words.join(" "))
+            becomes_creature_text(what, [*p, *tough], *colors, add_subtypes, add_types, t)
         }
         Effect::Move {
             what,

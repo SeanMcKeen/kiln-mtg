@@ -2621,6 +2621,64 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
     None
 }
 
+/// A land (or "~") becoming a creature until end of turn (manlands; CR
+/// 305.7, 613.1d-e, 613.4b). Kept out of [`clause`] to keep its stack frame
+/// small (the parser recurses through it).
+#[inline(never)]
+fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // "until end of turn, ~ becomes a 3/2 blue and black Elemental
+    // creature. it's still a land" (Creeping Tar Pit), "target land you
+    // control becomes a 3/3 Elemental creature with haste until end of
+    // turn" (Llanowar Loamspeaker).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    let prefixed = probe.lit("until end of turn, ");
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" becomes a ") || probe.lit(" becomes an "))
+        && let Some(TokenSpec::Creature {
+            power,
+            toughness,
+            colors,
+            subtypes,
+            keywords,
+            types,
+            ..
+        }) = creature_token_body(&mut probe)
+        && (prefixed || probe.lit(" until end of turn"))
+        && (matches!(what, ObjectSet::One(ObjectRef::This))
+            || probe.s.starts_with(". it's still a land"))
+    {
+        probe.lit(". it's still a land");
+        *c = probe;
+        let mut add_types = types;
+        add_types.push("creature".into());
+        let becomes = Effect::Become {
+            what: what.clone(),
+            base_pt: Some([power, toughness]),
+            add_subtypes: subtypes,
+            add_types,
+            remove_types: Vec::new(),
+            permanent: false,
+            colors: if colors.is_empty() {
+                None
+            } else {
+                Some(colors.parse().ok()?)
+            },
+        };
+        if keywords.is_empty() {
+            return Some(becomes);
+        }
+        let mut all = vec![becomes];
+        all.extend(keywords.into_iter().map(|keyword| Effect::GainKeyword {
+            what: what.clone(),
+            keyword,
+        }));
+        return Some(Effect::Seq(all));
+    }
+    ctx.targets.truncate(mark);
+    None
+}
+
 /// "Look at the top N cards of your library. Put M of them into your hand
 /// and the rest on the bottom of your library in any order" (Stock Up).
 fn look_put_rest(text: &str) -> Option<Effect> {
@@ -3217,46 +3275,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             add_types: vec![(*t).into()],
             remove_types: Vec::new(),
             permanent: false,
+            colors: None,
         });
     }
     ctx.targets.truncate(mark);
     // "~ becomes a 2/2 Assembly-Worker artifact creature until end of turn.
     // It's still a land." (CR 305.7, 613.1d).
-    let mut probe = *c;
-    if probe.lit("~ becomes a ")
-        && let Some(TokenSpec::Creature {
-            power,
-            toughness,
-            colors,
-            subtypes,
-            keywords,
-            types,
-            ..
-        }) = creature_token_body(&mut probe)
-        && colors.is_empty()
-        && probe.lit(" until end of turn")
-    {
-        probe.lit(". it's still a land");
-        *c = probe;
-        let mut add_types = types;
-        add_types.push("creature".into());
-        let becomes = Effect::Become {
-            what: ObjectSet::One(ObjectRef::This),
-            base_pt: Some([power, toughness]),
-            add_subtypes: subtypes,
-            add_types,
-            remove_types: Vec::new(),
-            permanent: false,
-        };
-        if keywords.is_empty() {
-            return Some(becomes);
-        }
-        let mut all = vec![becomes];
-        all.extend(keywords.into_iter().map(|keyword| Effect::GainKeyword {
-            what: ObjectSet::One(ObjectRef::This),
-            keyword,
-        }));
-        return Some(Effect::Seq(all));
+    if let Some(e) = becomes_creature(c, ctx) {
+        return Some(e);
     }
     // "you get {E}{E}" (CR 107.14).
     if c.lit("you get ") {
@@ -4950,6 +4976,7 @@ fn crew(line: &str) -> Option<Ability> {
                 add_types: vec!["artifact".into(), "creature".into()],
                 remove_types: Vec::new(),
                 permanent: false,
+                colors: None,
             },
             timing: Timing::Any,
             once_per_turn: false,
@@ -5556,6 +5583,11 @@ fn static_line(line: &str) -> Option<Ability> {
     }
     // "This land enters tapped unless you control two or more other lands"
     // (CR 614.1c): the replacement applies when the condition fails.
+    // "If you control two or more other lands, ~ enters tapped" (Hall of
+    // Storm Giants): the "unless" condition's opposite.
+    if let Some(a) = enters_tapped_if(l) {
+        return Some(a);
+    }
     if let Some(rest) = l.strip_prefix("~ enters tapped unless ")
         && let Some(cond) = unless_condition(rest)
     {
@@ -6776,6 +6808,33 @@ fn sub_filter(sub: &str) -> ObjectFilter {
         subtypes: vec![sub.into()],
         ..ObjectFilter::default()
     }
+}
+
+/// "If you control two or more other lands, ~ enters tapped" (Hall of Storm
+/// Giants): the "unless" condition's opposite. Out of [`static_line`] to keep
+/// its (recursive) stack frame small.
+#[inline(never)]
+fn enters_tapped_if(l: &str) -> Option<Ability> {
+    let rest = l
+        .strip_prefix("if ")
+        .and_then(|r| r.strip_suffix(", ~ enters tapped"))?;
+    let Some(Condition::Not(cond)) = unless_condition(rest) else {
+        return None;
+    };
+    if !matches!(
+        *cond,
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(_)), _)
+    ) {
+        return None;
+    }
+    Some(Ability::Replacement(ReplacementAbility {
+        event: ReplaceEvent::WouldEnter(ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        }),
+        instead: Effect::EntersTapped,
+        condition: Some(*cond),
+    }))
 }
 
 /// The condition under which "enters tapped unless [text]" applies: when

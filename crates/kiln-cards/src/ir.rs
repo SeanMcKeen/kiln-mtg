@@ -1358,6 +1358,11 @@ pub enum Effect {
         /// No "until end of turn": the effect lasts indefinitely (CR 611.2a).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         permanent: bool,
+        /// The colors it becomes ("a 2/1 blue Faerie creature"; layer 5,
+        /// CR 613.1e, 105.3). A one-byte set, so `Effect` stays small (the
+        /// parser and interpreter recurse through it).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        colors: Option<kiln_types::Colors>,
     },
     /// "[player] gets {E}{E}…" (energy counters, CR 107.14, 122.1).
     GainEnergy {

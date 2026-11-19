@@ -87,7 +87,36 @@ pub fn real_only_pool(db: &CardDb, defs: &[CardFile]) -> (CardPool, Vec<Rejected
     add_real_cards(CardPool::new(), db, defs)
 }
 
-fn add_real_cards(mut pool: CardPool, db: &CardDb, defs: &[CardFile]) -> (CardPool, Vec<Rejected>) {
+/// Runs `f` on a thread with room for the deepest card: parsing and the
+/// rules interpreter recurse through card IR, debug frames are large, and
+/// test threads (and async test runtimes) get 2 MiB.
+fn on_big_stack<T: Send>(f: impl FnOnce() -> T + Send) -> T {
+    let slot = std::sync::Mutex::new(Some(f));
+    let run = || slot.lock().ok().and_then(|mut g| g.take()).map(|f| f());
+    std::thread::scope(|s| {
+        match std::thread::Builder::new()
+            .name("kiln-real".into())
+            .stack_size(256 << 20)
+            .spawn_scoped(s, run)
+        {
+            Ok(h) => h.join().unwrap_or_else(|e| std::panic::resume_unwind(e)),
+            // No thread to be had: run here.
+            Err(_) => None,
+        }
+    })
+    .or_else(run)
+    .unwrap_or_else(|| unreachable!("on_big_stack ran nothing"))
+}
+
+fn add_real_cards(pool: CardPool, db: &CardDb, defs: &[CardFile]) -> (CardPool, Vec<Rejected>) {
+    on_big_stack(|| add_real_cards_here(pool, db, defs))
+}
+
+fn add_real_cards_here(
+    mut pool: CardPool,
+    db: &CardDb,
+    defs: &[CardFile],
+) -> (CardPool, Vec<Rejected>) {
     let mut rejected = Vec::new();
     let record = |name: &str| match db.resolve(name, "commander") {
         NameMatch::Exact(i) => Ok(&db.cards()[i]),
@@ -220,6 +249,10 @@ fn parsed_def(db: &CardDb, name: &str) -> Option<CardDef> {
 
 /// Loads `cards/defs/`, builds the real pool and runs every real-card scenario.
 pub fn verify(db: &CardDb) -> Result<Report, String> {
+    on_big_stack(|| verify_here(db))
+}
+
+fn verify_here(db: &CardDb) -> Result<Report, String> {
     let root = repo_root();
     let defs = load_dir(&root.join("cards/defs")).map_err(|e| e.to_string())?;
     let (mut pool, unsupported) = real_pool(db, &defs);

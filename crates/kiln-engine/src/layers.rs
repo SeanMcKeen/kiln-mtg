@@ -43,6 +43,8 @@ pub(crate) enum LayerEffect {
     AddType(CardType),
     /// Layer 4: it loses this card type (CR 613.1d).
     RemoveType(CardType),
+    /// Layer 5: its colors become these (CR 613.1e, 105.3).
+    SetColors(kiln_types::Colors),
     /// Layer 6: it has this keyword (CR 613.1f).
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
     /// Layer 6: it loses this keyword (CR 613.1f).
@@ -327,6 +329,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) | LayerEffect::RemoveType(_) => {
                 Some(4)
             }
+            LayerEffect::SetColors(_) => Some(5),
             LayerEffect::GrantKeyword(_)
             | LayerEffect::LoseKeyword(_)
             | LayerEffect::GrantAbilities(_)
@@ -771,7 +774,7 @@ impl Game {
             return empty();
         }
         // Layers in order; 7c also holds counters (CR 613.4c).
-        for layer in [4u8, 6, 72, 73, 74] {
+        for layer in [4u8, 5, 6, 72, 73, 74] {
             let mut done: SmallVec<[usize; 8]> = SmallVec::new();
             loop {
                 let cands: SmallVec<[usize; 8]> = (0..live.len())
@@ -1320,6 +1323,7 @@ impl Game {
                             .retain(|x| x != ct);
                     }
                 }
+                LayerEffect::SetColors(cs) => c.colors = *cs,
                 LayerEffect::GrantKeyword(k) => {
                     if let Some(bit) = Keywords::of_ir(k) {
                         c.keywords = c.keywords.with(bit);
