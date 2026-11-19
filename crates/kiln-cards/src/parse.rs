@@ -3439,6 +3439,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
+    // "after this phase, there is an additional combat phase" (CR 500.8): the
+    // engine adds it right after the current combat (cards that say this
+    // resolve during combat).
+    if c.lit("after this phase, there is an additional combat phase") {
+        return Some(Effect::AdditionalCombatPhase);
+    }
     if c.lit("change the target of ") {
         let ObjectSet::One(r) = objects(c, ctx)? else {
             return None;
@@ -5072,7 +5078,16 @@ fn activated(line: &str) -> Option<Ability> {
     }))
 }
 
+/// "whenever ~ attacks for the first time each turn".
+const FIRST_ATTACK: &str = "~ attacks for the first time each turn";
+
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    if s == FIRST_ATTACK {
+        return Some(Trigger::Attacks(ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        }));
+    }
     // "when this Class becomes level 2" (CR 716.2a).
     if let Some(n) = s
         .strip_prefix("~ becomes level ")
@@ -5484,7 +5499,9 @@ fn triggered(line: &str) -> Option<Ability> {
                     rest = r;
                     true
                 }
-                None => false,
+                // "whenever ~ attacks for the first time each turn" (Aurelia):
+                // an attack trigger that triggers only once each turn.
+                None => &body[..split] == FIRST_ATTACK,
             };
             // "Whenever one or more [creatures] die/enter": with "only once
             // each turn", one trigger per event is the same as one per batch.

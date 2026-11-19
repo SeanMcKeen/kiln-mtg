@@ -485,11 +485,17 @@ fn ability(a: &Ability) -> String {
                 // An intervening "if" (CR 603.4).
                 Some(c) => format!("if {}, ", activation_phrase(c)),
             };
+            let first_attack = t.once_each_turn
+                && matches!(&t.trigger, Trigger::Attacks(f) if *f == ObjectFilter { this: true, ..ObjectFilter::default() });
             format!(
                 "{}, {cond}{}{}",
-                trigger(&t.trigger),
+                if first_attack {
+                    "whenever ~ attacks for the first time each turn".to_owned()
+                } else {
+                    trigger(&t.trigger)
+                },
                 effect(&t.effect, &t.targets),
-                if t.once_each_turn {
+                if t.once_each_turn && !first_attack {
                     ". this ability triggers only once each turn"
                 } else {
                     ""
@@ -2353,6 +2359,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }) =>
         {
             format!("put {} onto the battlefield under your control", objects(what, t))
+        }
+        Effect::AdditionalCombatPhase => {
+            "after this phase, there is an additional combat phase".into()
         }
         Effect::ExileUntilSourceLeaves(o) => {
             format!("exile {} until ~ leaves the battlefield", objects(o, t))
