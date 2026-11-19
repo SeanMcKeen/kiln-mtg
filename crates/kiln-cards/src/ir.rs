@@ -833,6 +833,10 @@ pub enum RuleMod {
     /// ability triggers an additional time" (CR 603.2d): the filter names
     /// the trigger's source.
     TriggersAdditionalTime(ObjectFilter),
+    /// "You may cast [creature / Aura and Equipment] spells as though they
+    /// had flash" (Prophet of Kruphix, Sigarda's Aid; CR 601.3b): the filter
+    /// names the spells.
+    CastAsThoughFlash(ObjectFilter),
     /// "Untap all [permanents] you control during each other player's untap
     /// step" (Seedborn Muse, Unwinding Clock, Prophet of Kruphix; CR 502.3):
     /// the filter names what untaps (`this` for "untap ~").

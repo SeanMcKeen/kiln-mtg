@@ -1153,6 +1153,33 @@ fn plural_word(w: &str, q: &Quantity) -> String {
 }
 
 /// "another nonland creature you control", "artifact or enchantment", "creatures".
+/// "[instant and sorcery / aura and equipment / blue] spells" plus a
+/// trailing " with power 4 or greater" qualifier.
+fn spell_kinds(spells: &ObjectFilter) -> (String, String) {
+    let mut g = spells.clone();
+    g.controller = PlayerRel::Any;
+    let qualifier = match (
+        g.min_power.take(),
+        g.max_power.take(),
+        g.min_mana_value.take(),
+        g.max_mana_value.take(),
+    ) {
+        (Some(n), None, None, None) => format!(" with power {n} or greater"),
+        (None, Some(n), None, None) => format!(" with power {n} or less"),
+        (None, None, Some(n), None) => format!(" with mana value {n} or greater"),
+        (None, None, None, Some(n)) => format!(" with mana value {n} or less"),
+        _ => String::new(),
+    };
+    let adj = if g.types.len() == 2 && g.color.is_none() && g.not_types.is_empty() {
+        format!("{} and {}", g.types[0], g.types[1])
+    } else if g.subtypes.len() == 2 && g.types.is_empty() && g.color.is_none() {
+        format!("{} and {}", g.subtypes[0], g.subtypes[1])
+    } else {
+        spell_adjectives(&g)
+    };
+    (adj, qualifier)
+}
+
 fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.this {
         return "~".into();
@@ -3610,6 +3637,10 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }
+        StaticEffect::Rule(RuleMod::CastAsThoughFlash(f)) => {
+            let (kinds, qualifier) = spell_kinds(f);
+            format!("you may cast {kinds} spells{qualifier} as though they had flash")
+        }
         StaticEffect::Rule(RuleMod::UntapDuringOthersUntap(f)) => format!(
             "untap {} during each other player's untap step",
             if f.this {
@@ -3758,14 +3789,8 @@ fn static_effect(s: &StaticEffect) -> String {
             format!("{} spells you control can't be countered", spell_adjectives(&g))
         }
         StaticEffect::CostReduction { spells, amount } => {
-            let mut g = spells.clone();
-            g.controller = PlayerRel::Any;
-            let adj = if g.types.len() == 2 && g.color.is_none() && g.not_types.is_empty() {
-                format!("{} and {}", g.types[0], g.types[1])
-            } else {
-                spell_adjectives(&g)
-            };
-            format!("{adj} spells you cast cost {{{amount}}} less to cast")
+            let (adj, qualifier) = spell_kinds(spells);
+            format!("{adj} spells you cast{qualifier} cost {{{amount}}} less to cast")
         }
         StaticEffect::SkipStep {
             step: StepName::Draw,

@@ -6017,6 +6017,9 @@ fn static_line(line: &str) -> Option<Ability> {
     if let Some(a) = untap_during_others(l) {
         return Some(a);
     }
+    if let Some(a) = filtered_flash(l) {
+        return Some(a);
+    }
     if let Some(a) = caused_triggers_additional_time(l) {
         return Some(a);
     }
@@ -6657,30 +6660,17 @@ fn static_line(line: &str) -> Option<Ability> {
             rule: PlayerRuleKind::CantActivateLoyalty,
         });
     }
-    // "[instant and sorcery] spells you cast cost {N} less to cast" (CR 601.2f).
-    if let Some((spells, rest)) = l.split_once(" spells you cast cost {")
-        && let Some(n) = rest.strip_suffix("} less to cast")
+    // "[instant and sorcery] spells you cast [with power 4 or greater] cost
+    // {N} less to cast" (Goreclaw, Danitha Capashen; CR 601.2f).
+    if let Some((spells, rest)) = l.split_once(" spells you cast ")
+        && let Some((qualifier, n)) = rest
+            .strip_prefix("cost {")
+            .map(|n| ("", n))
+            .or_else(|| rest.split_once(" cost {"))
+        && let Some(n) = n.strip_suffix("} less to cast")
         && let Ok(amount) = n.parse::<u32>()
     {
-        let mut f = match spells {
-            "instant and sorcery" => ObjectFilter {
-                types: vec!["instant".into(), "sorcery".into()],
-                ..ObjectFilter::default()
-            },
-            _ => {
-                // Read "<adjectives/types> spell" so adjective-only phrases
-                // ("blue", "noncreature") parse.
-                let text = format!("{spells} spell");
-                let mut c = Cur::new(&text);
-                let (f, false) = filter(&mut c)? else {
-                    return None;
-                };
-                if c.s != " spell" || f.controller != PlayerRel::Any {
-                    return None;
-                }
-                f
-            }
-        };
+        let mut f = spell_kind_filter(spells, qualifier)?;
         f.controller = PlayerRel::You;
         return fixed(StaticEffect::CostReduction { spells: f, amount });
     }
@@ -7252,6 +7242,97 @@ fn sub_filter(sub: &str) -> ObjectFilter {
         subtypes: vec![sub.into()],
         ..ObjectFilter::default()
     }
+}
+
+/// The spells a "[kind] spells you cast [qualifier]" phrase names:
+/// "instant and sorcery", "aura and equipment" (either one), "blue",
+/// "creature" + "with power 4 or greater".
+fn spell_kind_filter(spells: &str, qualifier: &str) -> Option<ObjectFilter> {
+    // "with power 4 or greater", "with mana value 6 or greater" (CR 208.1, 202.3).
+    if !qualifier.is_empty() {
+        let mut f = spell_kind_filter(spells, "")?;
+        let mut c = Cur::new(qualifier);
+        let power = c.lit("with power ");
+        if !power && !c.lit("with mana value ") {
+            return None;
+        }
+        let n = c.number()?;
+        let greater = c.lit(" or greater");
+        if !greater && !c.lit(" or less") {
+            return None;
+        }
+        if !c.done() {
+            return None;
+        }
+        match (power, greater) {
+            (true, true) => f.min_power = Some(i32::try_from(n).ok()?),
+            (true, false) => f.max_power = Some(i32::try_from(n).ok()?),
+            (false, true) => f.min_mana_value = Some(u32::try_from(n).ok()?),
+            (false, false) => f.max_mana_value = Some(u32::try_from(n).ok()?),
+        }
+        return Some(f);
+    }
+    if spells == "instant and sorcery" {
+        return Some(ObjectFilter {
+            types: vec!["instant".into(), "sorcery".into()],
+            ..ObjectFilter::default()
+        });
+    }
+    let one = |spells: &str| -> Option<ObjectFilter> {
+        let text = format!("{spells} spell");
+        let mut c = Cur::new(&text);
+        let (f, false) = filter(&mut c)? else {
+            return None;
+        };
+        (c.s == " spell" && f.controller == PlayerRel::Any).then_some(f)
+    };
+    // "aura and equipment spells": either kind (CR 205.3).
+    if let Some((a, b)) = spells.split_once(" and ") {
+        let (fa, fb) = (one(a)?, one(b)?);
+        let bare = |f: &ObjectFilter| {
+            ObjectFilter {
+                types: Vec::new(),
+                subtypes: Vec::new(),
+                ..f.clone()
+            } == ObjectFilter::default()
+        };
+        if !(bare(&fa) && bare(&fb)) {
+            return None;
+        }
+        return match (
+            fa.types.len(),
+            fa.subtypes.len(),
+            fb.types.len(),
+            fb.subtypes.len(),
+        ) {
+            (1, 0, 1, 0) => Some(ObjectFilter {
+                types: [fa.types, fb.types].concat(),
+                ..ObjectFilter::default()
+            }),
+            (0, 1, 0, 1) => Some(ObjectFilter {
+                subtypes: [fa.subtypes, fb.subtypes].concat(),
+                ..ObjectFilter::default()
+            }),
+            _ => None,
+        };
+    }
+    one(spells)
+}
+
+/// "you may cast creature spells as though they had flash" (CR 601.3b).
+#[inline(never)]
+fn filtered_flash(l: &str) -> Option<Ability> {
+    let spells = l
+        .strip_prefix("you may cast ")?
+        .strip_suffix(" spells as though they had flash")?;
+    if matches!(spells, "sorcery" | "noncreature" | "artifact") {
+        return None;
+    }
+    let f = spell_kind_filter(spells, "")?;
+    Some(Ability::Static(StaticAbility {
+        effect: StaticEffect::Rule(RuleMod::CastAsThoughFlash(f)),
+        condition: None,
+    }))
 }
 
 /// "untap all artifacts you control during each other player's untap step",

@@ -405,6 +405,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::TriggersAdditionalTime(_)
+                    | kiln_cards::ir::RuleMod::CastAsThoughFlash(_)
                     | kiln_cards::ir::RuleMod::UntapDuringOthersUntap(_)
                     | kiln_cards::ir::RuleMod::CausedTriggersAdditionalTime { .. }
                     | kiln_cards::ir::RuleMod::MayChooseNotToUntap

@@ -994,8 +994,20 @@ impl Game {
                     )
                 )
             });
+        // "You may cast creature spells as though they had flash" (CR 601.3b).
+        let filtered_flash = self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c == p
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::CastAsThoughFlash(f)
+                        ) if crate::triggers::card_matches(self, def, p, f, p)
+                    )
+            });
         own_flash
             || everyone_flash
+            || filtered_flash
             || def.is(CardType::Instant)
             || def.keywords.has(Keywords::FLASH)
             || self.player_has_rule(p, R::CastAsThoughFlash)
