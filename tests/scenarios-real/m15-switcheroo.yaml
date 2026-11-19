@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Switcheroo: exchange control of two target creatures (two different creatures, CR 115.3)"
+cr: ["701.12a", "115.3", "601.2c"]
+verifies: [Switcheroo]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Grizzly Bears]
+    hand: [Switcheroo]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Switcheroo
+  - choose: Target Grizzly Bears (P1)
+  - choose: Target Llanowar Elves (P2)
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Island, Island, Island, Island, Island, Llanowar Elves]
+    P2.battlefield: [Grizzly Bears]
+    P1.graveyard: [Switcheroo]

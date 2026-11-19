@@ -2619,6 +2619,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             amount: Quantity::Fixed(n),
         } => format!("you get {}", "{e}".repeat(usize::try_from(*n).unwrap_or(0))),
+        Effect::ExchangeControl {
+            a: ObjectRef::Target(i),
+            b: ObjectRef::Target(j),
+            otherwise: None,
+        } if t.get(usize::from(*j)).is_some_and(|s| s.different_from == Some(*i))
+            && matches!(t.get(usize::from(*j)).map(|s| &s.what), Some(crate::ir::TargetKind::Object(_))) =>
+        {
+            let Some(crate::ir::TargetKind::Object(f)) = t.get(usize::from(*j)).map(|s| &s.what) else {
+                unreachable!()
+            };
+            format!("exchange control of two target {}", filter_phrase(f, true))
+        }
+        Effect::ExchangeControl {
+            a,
+            b,
+            otherwise: None,
+        } => format!(
+            "exchange control of {} and {}",
+            objects(&ObjectSet::One(a.clone()), t),
+            objects(&ObjectSet::One(b.clone()), t)
+        ),
         Effect::Attach {
             to: ObjectRef::Target(i),
         } => format!("attach ~ to {}", target_phrase(t, *i)),

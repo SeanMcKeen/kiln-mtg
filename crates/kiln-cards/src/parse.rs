@@ -2381,6 +2381,56 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     })
 }
 
+/// "exchange control of ~ and target nonland permanent", "exchange control
+/// of target artifact you control and target artifact an opponent controls"
+/// (CR 701.12a). Out of [`clause`] to keep its stack frame small.
+#[inline(never)]
+fn exchange_control(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    let one = |c: &mut Cur, ctx: &mut Ctx| -> Option<ObjectRef> {
+        if c.lit("~") {
+            Some(ObjectRef::This)
+        } else {
+            target(c, ctx).map(ObjectRef::Target)
+        }
+    };
+    // "two target creatures": two slots, the second different from the
+    // first (one "target" instance, CR 115.3, 601.2c).
+    let mut probe = *c;
+    if probe.lit("two target ")
+        && let Some((f, true)) = filter(&mut probe)
+    {
+        *c = probe;
+        let spec = |different_from| TargetSpec {
+            what: TargetKind::Object(f.clone()),
+            up_to: None,
+            when: None,
+            different_from,
+            count_x: false,
+            at_least: None,
+        };
+        let a = ctx.add(spec(None));
+        let b = ctx.add(spec(Some(a)));
+        return Some(Effect::ExchangeControl {
+            a: ObjectRef::Target(a),
+            b: ObjectRef::Target(b),
+            otherwise: None,
+        });
+    }
+    let a = one(c, ctx)?;
+    if !c.lit(" and ") {
+        return None;
+    }
+    let b = one(c, ctx)?;
+    if a == b {
+        return None;
+    }
+    Some(Effect::ExchangeControl {
+        a,
+        b,
+        otherwise: None,
+    })
+}
+
 /// "exile it / sacrifice it at the beginning of the next end step" right
 /// after a token creation: "it" is the token (Kiki-Jiki, Flameshadow
 /// Conjuring), read as "that token".
@@ -3669,6 +3719,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 keep_until_end_of_turn: false,
             });
         }
+    }
+    if c.lit("exchange control of ") {
+        return exchange_control(c, ctx);
     }
     // "create a token that's a copy of target creature you control[, except
     // it isn't legendary]" (CR 707.2, 707.9b, 111.10).
@@ -7226,10 +7279,8 @@ fn caused_triggers_additional_time(l: &str) -> Option<Ability> {
         (0, s)
     } else if let Some(s) = event.strip_suffix(" dying") {
         (1, s)
-    } else if let Some(s) = event.strip_suffix(" attacking") {
-        (2, s)
     } else {
-        return None;
+        (2, event.strip_suffix(" attacking")?)
     };
     let one = |s: &str| -> Option<ObjectFilter> {
         let mut c = Cur::new(s);
