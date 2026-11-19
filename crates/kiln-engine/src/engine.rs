@@ -444,6 +444,9 @@ pub struct Game {
     /// The monarch's designation object in the command zone (CR 725); the
     /// monarch is its controller.
     pub(crate) monarch: Option<ObjectId>,
+    /// Goaded creatures and who goaded them (CR 701.15), until that player's
+    /// next turn.
+    pub(crate) goaded: Vec<(ObjectId, PlayerId)>,
     /// What Auras entering without being cast will enchant (CR 303.4f).
     pub(crate) entering_hosts: Vec<(ObjectId, Target)>,
     /// Pending "you control [player] during their next turn" effects:
@@ -608,6 +611,7 @@ impl Game {
             library_casts: Vec::new(),
             extra_combats: 0,
             monarch: None,
+            goaded: Vec::new(),
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),
@@ -1145,6 +1149,9 @@ impl Game {
         }
         if let Some(m) = self.monarch {
             m.hash(&mut h);
+        }
+        if !self.goaded.is_empty() {
+            self.goaded.hash(&mut h);
         }
         if !self.entering_hosts.is_empty() {
             self.entering_hosts.hash(&mut h);
@@ -2885,6 +2892,13 @@ impl Game {
         self.combat_damage_by.clear();
         self.left_counters.clear();
         self.extra_combats = 0;
+        // CR 701.15a: goading lasts until the goader's next turn; creatures
+        // that left the battlefield are new objects (CR 400.7).
+        if !self.goaded.is_empty() {
+            let battlefield = &self.battlefield;
+            self.goaded
+                .retain(|(id, by)| *by != next && battlefield.contains(id));
+        }
         // CR 723.1: control of a player lasts their whole turn and ends as
         // the next turn begins; a pending effect applies to the next turn
         // the affected player actually takes (723.1b).

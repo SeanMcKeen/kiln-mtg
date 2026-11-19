@@ -2441,6 +2441,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             format!("put {} onto the battlefield under your control", objects(what, t))
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
+        Effect::Goad(what) => format!("goad {}", objects(what, t)),
         Effect::AdditionalCombatPhase => {
             "after this phase, there is an additional combat phase".into()
         }

@@ -123,6 +123,14 @@ impl Game {
                             )
                         )
                 });
+            // CR 701.15b: a goaded creature attacks each combat if able.
+            let goaders: SmallVec<[PlayerId; 4]> = self
+                .goaded
+                .iter()
+                .filter(|(id, _)| *id == creature)
+                .map(|x| x.1)
+                .collect();
+            let must = must || !goaders.is_empty();
             let mut targets: Vec<Option<PlayerId>> = if must { Vec::new() } else { vec![None] };
             targets.extend(
                 self.turn_order_from(active)
@@ -175,6 +183,16 @@ impl Game {
                         && c.is(kiln_types::CardType::Planeswalker)
                 })
                 .collect();
+            // CR 701.15b-c: and attacks a player other than those who goaded
+            // it if able (then not a planeswalker or battle).
+            if !goaders.is_empty()
+                && targets
+                    .iter()
+                    .any(|t| t.is_some_and(|p| !goaders.contains(&p)))
+            {
+                targets.retain(|t| t.is_some_and(|p| !goaders.contains(&p)));
+                planeswalkers.clear();
+            }
             if !needs.is_empty() {
                 planeswalkers.retain(|pw| {
                     let defender = self

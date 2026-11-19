@@ -3502,6 +3502,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // engine adds it right after the current combat (cards that say this
     // resolve during combat).
     // "you become the monarch" (CR 725.1).
+    // "goad target creature", "goad all creatures you don't control" (CR
+    // 701.15a).
+    if c.lit("goad ") {
+        return objects(c, ctx).map(Effect::Goad);
+    }
     if c.lit("you become the monarch") {
         return Some(Effect::BecomeMonarch(PlayerRef::You));
     }

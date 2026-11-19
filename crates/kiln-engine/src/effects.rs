@@ -2752,6 +2752,18 @@ impl Game {
                     self.bump_layers();
                 }
             }
+            // CR 701.15a, 701.15d: goading again by the same player does nothing.
+            Effect::Goad(what) => {
+                let by = t.ctx.controller;
+                for id in self.set_now(&t.ctx, what) {
+                    if self.on_battlefield_now(id)
+                        && self.is_creature(id)
+                        && !self.goaded.contains(&(id, by))
+                    {
+                        self.goaded.push((id, by));
+                    }
+                }
+            }
             Effect::BecomeMonarch(who) => {
                 if let Some(p) = self.player_ref(&t.ctx, who) {
                     self.become_monarch(p);

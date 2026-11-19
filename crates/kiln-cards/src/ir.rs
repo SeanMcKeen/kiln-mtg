@@ -1480,6 +1480,10 @@ pub enum Effect {
     CreateEmblem(Box<Ability>),
     /// "[player] becomes the monarch" (CR 725.1, 725.3).
     BecomeMonarch(PlayerRef),
+    /// "goad [creatures]" (CR 701.15): until the effect's controller's next
+    /// turn, each attacks each combat if able and attacks another player if
+    /// able.
+    Goad(ObjectSet),
     /// "Copy that ability", the activated ability that triggered this one
     /// (Rings of Brighthearth; CR 707.10). Its controller may choose new
     /// targets for the copy (CR 707.10c).
