@@ -36,6 +36,11 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        ("put all ", "return all "),
+        (
+            " from all graveyards onto the battlefield",
+            " from all graveyards to the battlefield",
+        ),
         (
             "exile all cards from target player's graveyard",
             "exile target player's graveyard",
@@ -1771,6 +1776,40 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "permanents your opponents control lose hexproof and indestructible
+        // until end of turn".
+        Effect::Seq(v)
+            if v.len() >= 2
+                && v.iter().all(|e| matches!((e, &v[0]), (Effect::LoseKeyword { what: a, .. }, Effect::LoseKeyword { what: b, .. }) if a == b)) =>
+        {
+            let Effect::LoseKeyword { what, .. } = &v[0] else {
+                unreachable!()
+            };
+            let kws: Vec<String> = v
+                .iter()
+                .filter_map(|e| match e {
+                    Effect::LoseKeyword { keyword: k, .. } => Some(keyword(k)),
+                    _ => None,
+                })
+                .collect();
+            format!("{} lose {} until end of turn", subject(what, t), kws.join(" and "))
+        }
+        // "draw up to two cards".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Choose { what: crate::ir::ChoiceSpec::Number { min: 0, .. }, store: a },
+                Effect::Draw { who: PlayerRef::You, amount: Quantity::Expr(QuantityExpr::Var(b)) },
+            ] if a == b && a == "draw_up_to") =>
+        {
+            let Effect::Choose {
+                what: crate::ir::ChoiceSpec::Number { max, .. },
+                ..
+            } = &v[0]
+            else {
+                unreachable!()
+            };
+            format!("draw up to {max} {}", if *max == 1 { "card" } else { "cards" })
+        }
         // "target creature gains flying and haste until end of turn".
         Effect::Seq(v)
             if v.len() >= 2
@@ -2181,6 +2220,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Move {
             what: ObjectSet::All(f),
+            to: Destination::Battlefield,
+            under_owners,
+        } if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::Any => {
+            let mut g = f.clone();
+            g.zone = None;
+            format!(
+                "return all {} from all graveyards to the battlefield under {} control",
+                card_phrase_n(&g, true),
+                if *under_owners { "their owners'" } else { "your" }
+            )
+        }
+        Effect::Move {
+            what: ObjectSet::All(f),
             to: to @ (Destination::Battlefield | Destination::BattlefieldTapped | Destination::Hand),
             under_owners: false,
         } if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You => {
@@ -2321,6 +2373,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::GainKeywordForever { what, keyword: k } => {
             format!("{} gain {}", subject(what, t), keyword(k))
+        }
+        Effect::LoseKeyword { what, keyword: k } => {
+            format!("{} lose {} until end of turn", subject(what, t), keyword(k))
         }
         Effect::ReturnWithCounter { what, counter } => format!(
             "return {} to the battlefield with a {} counter on it",

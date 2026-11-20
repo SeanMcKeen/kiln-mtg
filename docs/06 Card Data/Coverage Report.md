@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1115 | 11084 | 19917 | 3.5% | 38.0% |
+| All legal cards | 32116 | 1116 | 11105 | 19895 | 3.5% | 38.1% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 317 | 107 | 71 | 64.0% | 85.7% |
-| EDHREC top 1000 | 992 | 481 | 270 | 241 | 48.5% | 75.7% |
-| EDHREC top 5000 | 4989 | 845 | 1403 | 2741 | 16.9% | 45.1% |
+| EDHREC top 500 | 495 | 317 | 109 | 69 | 64.0% | 86.1% |
+| EDHREC top 1000 | 992 | 481 | 272 | 239 | 48.5% | 75.9% |
+| EDHREC top 5000 | 4989 | 846 | 1406 | 2737 | 17.0% | 45.1% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 689 | 13 | 243 | 72.9% | 74.3% |
 | Decklist corpus: appearances | 2941 | 2660 | 15 | 266 | 90.4% | 91.0% |
 
@@ -65,13 +65,13 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 60 | 1260 | 1844 | 1.9% | 41.7% |
+| Flying | 3164 | 60 | 1263 | 1841 | 1.9% | 41.8% |
 | Enchant | 1241 | 14 | 370 | 857 | 1.1% | 30.9% |
 | Trample | 994 | 12 | 303 | 679 | 1.2% | 31.7% |
 | Vigilance | 727 | 14 | 237 | 476 | 1.9% | 34.5% |
 | Haste | 640 | 14 | 245 | 381 | 2.2% | 40.5% |
 | Flash | 608 | 36 | 229 | 343 | 5.9% | 43.6% |
-| Equip | 601 | 11 | 174 | 416 | 1.8% | 30.8% |
+| Equip | 601 | 11 | 175 | 415 | 1.8% | 30.9% |
 | Mill | 581 | 13 | 129 | 439 | 2.2% | 24.4% |
 | Scry | 425 | 9 | 191 | 225 | 2.1% | 47.1% |
 | Reach | 424 | 9 | 184 | 231 | 2.1% | 45.5% |
@@ -82,14 +82,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Lifelink | 362 | 7 | 124 | 231 | 1.9% | 36.2% |
 | Treasure | 350 | 27 | 99 | 224 | 7.7% | 36.0% |
 | Deathtouch | 329 | 6 | 126 | 197 | 1.8% | 40.1% |
-| Defender | 308 | 3 | 133 | 172 | 1.0% | 44.2% |
+| Defender | 308 | 3 | 137 | 168 | 1.0% | 45.5% |
 | Regenerate | 271 | 3 | 167 | 101 | 1.1% | 62.7% |
 | Surveil | 252 | 13 | 91 | 148 | 5.2% | 41.3% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
-| Flashback | 215 | 9 | 86 | 120 | 4.2% | 44.2% |
+| Flashback | 215 | 9 | 87 | 119 | 4.2% | 44.7% |
 | Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
 | Ward | 192 | 5 | 40 | 147 | 2.6% | 23.4% |
-| Landfall | 185 | 5 | 91 | 89 | 2.7% | 51.9% |
+| Landfall | 185 | 5 | 92 | 88 | 2.7% | 52.4% |
 | Crew | 181 | 4 | 67 | 110 | 2.2% | 39.2% |
 | Morph | 153 | 1 | 91 | 61 | 0.7% | 60.1% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26562 | no parser template |
+| 26533 | no parser template |
 | 75 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
@@ -109,7 +109,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 9 | mana cost {S} with snow or non-tournament symbols |
 | 7 | mana cost {E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 5 | a reference to a trigger event outside a triggered ability |
-| 4 | mana cost {1}{S} with snow or non-tournament symbols |
+| 5 | mana cost {1}{S} with snow or non-tournament symbols |
 | 3 | mana cost {S}{S} with snow or non-tournament symbols |
 | 2 | an instant or sorcery needs exactly one spell ability |
 | 2 | mana cost with snow or non-tournament symbols |

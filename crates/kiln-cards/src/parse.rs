@@ -2498,6 +2498,60 @@ fn player_hand_or_life(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     None
 }
 
+/// "permanents your opponents control lose hexproof and indestructible until
+/// end of turn" (Shadowspear; layer 6, CR 613.1f). Out of [`clause`] to keep
+/// its stack frame small.
+#[inline(never)]
+fn lose_keywords_eot(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" loses ") || probe.lit(" lose "))
+        && let Some(keywords) = keyword_list(&mut probe)
+        && probe.lit(" until end of turn")
+    {
+        *c = probe;
+        let mut all: Vec<Effect> = keywords
+            .into_iter()
+            .map(|keyword| Effect::LoseKeyword {
+                what: what.clone(),
+                keyword,
+            })
+            .collect();
+        return Some(if all.len() == 1 {
+            all.remove(0)
+        } else {
+            Effect::Seq(all)
+        });
+    }
+    ctx.targets.truncate(mark);
+    None
+}
+
+/// "draw up to two cards": choose 0 to N, then draw that many (CR 121.1).
+#[inline(never)]
+fn draw_up_to(c: &mut Cur) -> Option<Effect> {
+    let mut probe = *c;
+    if !probe.lit("draw up to ") {
+        return None;
+    }
+    let n = probe.number()?;
+    if !(probe.lit(" cards") || (n == 1 && probe.lit(" card"))) {
+        return None;
+    }
+    *c = probe;
+    Some(Effect::Seq(vec![
+        Effect::Choose {
+            what: ChoiceSpec::Number { min: 0, max: n },
+            store: "draw_up_to".into(),
+        },
+        Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::Var("draw_up_to".into())),
+        },
+    ]))
+}
+
 /// "exchange control of ~ and target nonland permanent", "exchange control
 /// of target artifact you control and target artifact an opponent controls"
 /// (CR 701.12a). Out of [`clause`] to keep its stack frame small.
@@ -3443,6 +3497,30 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "put all creature cards from all graveyards onto the battlefield under
+    // your control" (Rise of the Dark Realms), "… under their owners'
+    // control" (Living Death's kin).
+    let mut probe = *c;
+    if (probe.lit("return all ") || probe.lit("put all "))
+        && let Some((mut f, true)) = filter(&mut probe)
+        && probe.lit(" from all graveyards ")
+        && (probe.lit("to the battlefield under ") || probe.lit("onto the battlefield under "))
+        && let Some(under_owners) = if probe.lit("your control") {
+            Some(false)
+        } else if probe.lit("their owners' control") {
+            Some(true)
+        } else {
+            None
+        }
+    {
+        f.zone = Some(ZoneName::Graveyard);
+        *c = probe;
+        return Some(Effect::Move {
+            what: ObjectSet::All(f),
+            to: Destination::Battlefield,
+            under_owners,
+        });
+    }
     // "return all land cards from your graveyard to the battlefield [tapped]".
     let mut probe = *c;
     if probe.lit("return all ")
@@ -3931,6 +4009,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("exchange control of ") {
         return exchange_control(c, ctx);
+    }
+    if let Some(e) = draw_up_to(c) {
+        return Some(e);
     }
     // "create a token that's a copy of target creature you control[, except
     // it isn't legendary]" (CR 707.2, 707.9b, 111.10).
@@ -4719,6 +4800,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     ctx.targets.truncate(mark);
+    if let Some(e) = lose_keywords_eot(c, ctx) {
+        return Some(e);
+    }
     // "that creature gains haste" with no duration (it lasts, CR 611.2a).
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
