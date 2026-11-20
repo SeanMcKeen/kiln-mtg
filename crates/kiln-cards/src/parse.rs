@@ -2339,11 +2339,8 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     for sentence in text.split(". ") {
         // "search your library for a creature card, reveal it, then shuffle
         // and put that card on top" (Worldly Tutor; CR 701.24a): one search.
-        if let Some(head) = sentence.strip_suffix(", then shuffle and put that card on top")
-            && head.starts_with("search your library for ")
-        {
-            let text = format!("{head}, put it on top of your library");
-            effects.push(clause_with_and(&text, ctx)?);
+        if let Some(e) = tutor_to_top(sentence, ctx) {
+            effects.push(e?);
             continue;
         }
         // "Choose a creature type. Destroy all creatures that aren't of the
@@ -2418,6 +2415,32 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     })
 }
 
+/// "look at target player's hand" (CR 402.3), "double target player's
+/// life total" (CR 701.10d). Out of [`clause`] to keep its stack frame small.
+#[inline(never)]
+fn player_hand_or_life(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    for (verb, tail, hand) in [
+        ("look at ", "'s hand", true),
+        ("double ", "'s life total", false),
+    ] {
+        let mark = ctx.targets.len();
+        let mut probe = *c;
+        if probe.lit(verb)
+            && let Some(who) = player(&mut probe, ctx)
+            && probe.lit(tail)
+        {
+            *c = probe;
+            return Some(if hand {
+                Effect::LookAtHand(who)
+            } else {
+                Effect::DoubleLifeTotal(who)
+            });
+        }
+        ctx.targets.truncate(mark);
+    }
+    None
+}
+
 /// "exchange control of ~ and target nonland permanent", "exchange control
 /// of target artifact you control and target artifact an opponent controls"
 /// (CR 701.12a). Out of [`clause`] to keep its stack frame small.
@@ -2466,6 +2489,19 @@ fn exchange_control(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         b,
         otherwise: None,
     })
+}
+
+/// "search your library for a creature card, reveal it, then shuffle and
+/// put that card on top": `None` if the sentence isn't one. Out of
+/// [`effect_text`] to keep its stack frame small.
+#[inline(never)]
+fn tutor_to_top(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effect>> {
+    let head = sentence.strip_suffix(", then shuffle and put that card on top")?;
+    if !head.starts_with("search your library for ") {
+        return None;
+    }
+    let text = format!("{head}, put it on top of your library");
+    Some(clause_with_and(&text, ctx))
 }
 
 /// "exile it / sacrifice it at the beginning of the next end step" right
@@ -3332,9 +3368,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mut probe = *c;
     if probe.lit("return all ")
         && let Some((mut f, true)) = filter(&mut probe)
-        && probe.lit(" from your graveyard to the battlefield")
+        && let Some(hand) = if probe.lit(" from your graveyard to the battlefield") {
+            Some(false)
+        } else if probe.lit(" from your graveyard to your hand") {
+            Some(true)
+        } else {
+            None
+        }
     {
-        let to = if probe.lit(" tapped") {
+        let to = if hand {
+            Destination::Hand
+        } else if probe.lit(" tapped") {
             Destination::BattlefieldTapped
         } else {
             Destination::Battlefield
@@ -3476,8 +3520,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             amount: amount.clone(),
         });
     }
+    if let Some(e) = player_hand_or_life(c, ctx) {
+        return Some(e);
+    }
     // "exile target player's graveyard" (CR 406.3).
-    if c.lit("exile target player's graveyard") {
+    if c.lit("exile target player's graveyard")
+        || c.lit("exile all cards from target player's graveyard")
+    {
         let t = ctx.add(TargetSpec {
             what: TargetKind::Player(PlayerRel::Any),
             up_to: None,
@@ -4282,7 +4331,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             },
             controller: PlayerRef::You,
             attacking: false,
-            tapped: false,
+            // "create two tapped Treasure tokens" (CR 111.4).
+            tapped: tapped_token,
             remember: None,
         });
     }
@@ -6955,7 +7005,11 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
         first = false;
         let mut probe = *c;
         match creature_type(&mut probe) {
-            Some((t, false)) => {
+            // "pegasus", "merfolk": a type spelled the same in the plural
+            // is still an adjective here.
+            Some((t, plural))
+                if !plural || c.s[..c.s.len() - probe.s.len()].eq_ignore_ascii_case(&t) =>
+            {
                 subtypes.push(t);
                 *c = probe;
             }
@@ -7752,6 +7806,18 @@ fn plural_group(text: &str) -> Option<ObjectFilter> {
 mod tests {
     use super::*;
 
+    /// Runs a test on a 64 MB thread: the recursive-descent parser's debug
+    /// frames outgrow the 2 MB test threads on deep lines (release frames are
+    /// far smaller; the library parses on a big-stack thread too).
+    fn big(f: fn()) {
+        std::thread::Builder::new()
+            .stack_size(64 << 20)
+            .spawn(f)
+            .expect("spawn")
+            .join()
+            .expect("test thread");
+    }
+
     fn one(text: &str, name: &str, spell: bool) -> ParsedFace {
         let p = parse_face(text, name, spell);
         assert!(p.complete(), "{text:?} → {:?}", p.lines);
@@ -7797,6 +7863,10 @@ mod tests {
 
     #[test]
     fn permanents() {
+        big(permanents_body);
+    }
+
+    fn permanents_body() {
         one("{T}: Add {C}{C}.", "Sol Ring", false);
         one(
             "{T}: Add one mana of any color in your commander's color identity.",
@@ -8041,6 +8111,10 @@ Cycling {2}",
 
     #[test]
     fn corpus_one_line_templates() {
+        big(corpus_one_line_templates_body);
+    }
+
+    fn corpus_one_line_templates_body() {
         let n = "Test Card";
         checked(
             "Pay 1 life, Sacrifice another creature: Create a Treasure token.",
@@ -8120,6 +8194,10 @@ Cycling {2}",
 
     #[test]
     fn creature_type_filters() {
+        big(creature_type_filters_body);
+    }
+
+    fn creature_type_filters_body() {
         set_creature_types(["Goblin", "Elf", "Vampire", "Wizard"].map(String::from));
         let n = "Test Card";
         checked("Sacrifice a Goblin: Add {R}.", n, false);
@@ -8189,6 +8267,10 @@ Cycling {2}",
 
     #[test]
     fn unsupported_lines_are_reported() {
+        big(unsupported_lines_are_reported_body);
+    }
+
+    fn unsupported_lines_are_reported_body() {
         let p = parse_face(
             "At the beginning of your first main phase, mill three cards. Then you may pay {1} and 3 life. If you do, put a card from among those cards into your hand.",
             "X",

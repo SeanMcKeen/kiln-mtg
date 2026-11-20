@@ -392,7 +392,7 @@ fn effect(e: &Effect) -> Check {
             ..
         } => Ok(()),
         Effect::CounterAndSuspend { .. } => Err("countering anything but a targeted spell".into()),
-        Effect::LookAtHand(p) => player(p),
+        Effect::LookAtHand(p) | Effect::DoubleLifeTotal(p) => player(p),
         Effect::Counter(_) => Err("countering anything but a targeted or triggering spell".into()),
         Effect::Draw { who, amount }
         | Effect::GainLife { who, amount }

@@ -37,6 +37,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (
+            "exile all cards from target player's graveyard",
+            "exile target player's graveyard",
+        ),
+        (
             "if a player would gain life, that player gains no life instead",
             "players can't gain life",
         ),
@@ -2171,16 +2175,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Move {
             what: ObjectSet::All(f),
-            to: to @ (Destination::Battlefield | Destination::BattlefieldTapped),
+            to: to @ (Destination::Battlefield | Destination::BattlefieldTapped | Destination::Hand),
             under_owners: false,
         } if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You => {
             let mut g = f.clone();
             g.zone = None;
             g.owner = PlayerRel::Any;
             format!(
-                "return all {} from your graveyard to the battlefield{}",
+                "return all {} from your graveyard to {}",
                 card_phrase_n(&g, true),
-                if matches!(to, Destination::BattlefieldTapped) { " tapped" } else { "" }
+                match to {
+                    Destination::Hand => "your hand",
+                    Destination::BattlefieldTapped => "the battlefield tapped",
+                    _ => "the battlefield",
+                }
             )
         }
         Effect::Untap(o) => format!("untap {}", objects(o, t)),
@@ -2640,6 +2648,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::Goad(what) => format!("goad {}", objects(what, t)),
+        Effect::LookAtHand(who) => format!("look at {}'s hand", player(who, t)),
+        Effect::DoubleLifeTotal(who) => format!("double {}'s life total", player(who, t)),
         Effect::Choose {
             what: crate::ir::ChoiceSpec::CreatureType,
             ..
@@ -2954,11 +2964,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::CreateToken {
             token: TokenSpec::Predefined(name),
             count,
+            tapped,
             ..
         } => {
             format!(
-                "create {} {} {}",
+                "create {} {}{} {}",
                 qty(count),
+                if *tapped { "tapped " } else { "" },
                 name.to_lowercase(),
                 plural_word("token", count)
             )

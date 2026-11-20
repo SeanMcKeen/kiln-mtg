@@ -1227,6 +1227,9 @@ pub enum Effect {
     },
     /// "Look at [player]'s hand" (Gitaxian Probe).
     LookAtHand(PlayerRef),
+    /// "Double target player's life total" (CR 701.10d): they gain or lose
+    /// life to end at twice the current total.
+    DoubleLifeTotal(PlayerRef),
     Draw {
         who: PlayerRef,
         amount: Quantity,

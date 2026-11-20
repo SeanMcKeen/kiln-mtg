@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Peek: look at target player's hand, then draw a card"
+cr: ["402.3", "121.1"]
+verifies: [Peek]
+players:
+  - battlefield: [Island]
+    hand: [Peek]
+    library: [Opt, Plains]
+  - hand: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Peek
+  - choose: Target P2
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt], P1.graveyard: [Peek], P2.hand: [Grizzly Bears] }

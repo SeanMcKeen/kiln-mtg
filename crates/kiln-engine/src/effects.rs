@@ -1976,6 +1976,18 @@ impl Game {
                     }
                 }
             }
+            Effect::DoubleLifeTotal(who) => {
+                // CR 701.10d: gain or lose so the total doubles.
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    let life = self.player(p).life;
+                    let by = u32::try_from(life.unsigned_abs()).unwrap_or(u32::MAX);
+                    if life > 0 {
+                        self.gain_life(p, by);
+                    } else if life < 0 {
+                        self.lose_life(p, by);
+                    }
+                }
+            }
             Effect::LookAtHand(who) => {
                 // No game state changes; the look is logged (who saw whose hand).
                 if let Some(p) = self.player_ref(&t.ctx, who) {

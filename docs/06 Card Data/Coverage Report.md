@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1111 | 10967 | 20038 | 3.5% | 37.6% |
+| All legal cards | 32116 | 1112 | 11002 | 20002 | 3.5% | 37.7% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 315 | 104 | 76 | 63.6% | 84.6% |
 | EDHREC top 1000 | 992 | 479 | 266 | 247 | 48.3% | 75.1% |
-| EDHREC top 5000 | 4989 | 842 | 1383 | 2764 | 16.9% | 44.6% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 12 | 244 | 72.9% | 74.2% |
-| Decklist corpus: appearances | 2941 | 2660 | 14 | 267 | 90.4% | 90.9% |
+| EDHREC top 5000 | 4989 | 843 | 1388 | 2758 | 16.9% | 44.7% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 13 | 243 | 72.9% | 74.3% |
+| Decklist corpus: appearances | 2941 | 2660 | 15 | 266 | 90.4% | 91.0% |
 
 ## Decklist corpus: decks
 
@@ -56,7 +56,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 1 | 18 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 80 | 0 | 20 | 80.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +12 more |
-| 27-cabbage-merchant.txt | 96 | 69 | 4 | 23 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
+| 27-cabbage-merchant.txt | 96 | 69 | 5 | 22 | 71.9% | Academy Manufactor, Avarice Totem, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Chrome Dome, Collective Resistance, Damping Sphere, +19 more |
 | 12-magda.txt | 92 | 64 | 1 | 27 | 69.6% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +20 more |
 | 22-lumra.txt | 94 | 66 | 1 | 27 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
 | 21-winota.txt | 95 | 65 | 0 | 30 | 68.4% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +22 more |
@@ -65,22 +65,22 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 60 | 1243 | 1861 | 1.9% | 41.2% |
+| Flying | 3164 | 60 | 1248 | 1856 | 1.9% | 41.3% |
 | Enchant | 1241 | 14 | 350 | 877 | 1.1% | 29.3% |
 | Trample | 994 | 12 | 302 | 680 | 1.2% | 31.6% |
-| Vigilance | 727 | 14 | 235 | 478 | 1.9% | 34.3% |
-| Haste | 640 | 14 | 241 | 385 | 2.2% | 39.8% |
-| Flash | 608 | 36 | 227 | 345 | 5.9% | 43.3% |
+| Vigilance | 727 | 14 | 236 | 477 | 1.9% | 34.4% |
+| Haste | 640 | 14 | 242 | 384 | 2.2% | 40.0% |
+| Flash | 608 | 36 | 228 | 344 | 5.9% | 43.4% |
 | Equip | 601 | 11 | 168 | 422 | 1.8% | 29.8% |
 | Mill | 581 | 13 | 127 | 441 | 2.2% | 24.1% |
 | Scry | 425 | 9 | 190 | 226 | 2.1% | 46.8% |
-| Reach | 424 | 9 | 183 | 232 | 2.1% | 45.3% |
+| Reach | 424 | 9 | 184 | 231 | 2.1% | 45.5% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 269 | 111 | 3.6% | 71.8% |
 | Menace | 382 | 9 | 92 | 281 | 2.4% | 26.4% |
 | First strike | 375 | 8 | 148 | 219 | 2.1% | 41.6% |
-| Lifelink | 362 | 7 | 122 | 233 | 1.9% | 35.6% |
-| Treasure | 350 | 27 | 95 | 228 | 7.7% | 34.9% |
+| Lifelink | 362 | 7 | 123 | 232 | 1.9% | 35.9% |
+| Treasure | 350 | 27 | 98 | 225 | 7.7% | 35.7% |
 | Deathtouch | 329 | 6 | 125 | 198 | 1.8% | 39.8% |
 | Defender | 308 | 3 | 133 | 172 | 1.0% | 44.2% |
 | Regenerate | 271 | 3 | 167 | 101 | 1.1% | 62.7% |
@@ -90,9 +90,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
 | Ward | 192 | 5 | 40 | 147 | 2.6% | 23.4% |
 | Landfall | 185 | 5 | 91 | 89 | 2.7% | 51.9% |
-| Crew | 181 | 4 | 66 | 111 | 2.2% | 38.7% |
+| Crew | 181 | 4 | 67 | 110 | 2.2% | 39.2% |
 | Morph | 153 | 1 | 90 | 62 | 0.7% | 59.5% |
-| Food | 150 | 6 | 50 | 94 | 4.0% | 37.3% |
+| Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
 | Investigate | 134 | 2 | 53 | 79 | 1.5% | 41.0% |
 
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26693 | no parser template |
-| 115 | renderer lint mismatch |
+| 26644 | no parser template |
+| 108 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 15 | predefined token the engine doesn't define yet |
