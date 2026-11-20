@@ -3124,7 +3124,18 @@ fn rel_subject(r: PlayerRel) -> &'static str {
     }
 }
 
+/// A trigger condition's text. "whenever equipped creature attacks": an
+/// attached object takes no article.
 fn trigger(tr: &Trigger) -> String {
+    let t = trigger_raw(tr);
+    if t.contains("whenever a enchanted ") {
+        t.replace("whenever a enchanted ", "whenever enchanted ")
+    } else {
+        t
+    }
+}
+
+fn trigger_raw(tr: &Trigger) -> String {
     match tr {
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
         Trigger::PlayerAttacksWith { by, with, at_least } => {
@@ -3291,6 +3302,26 @@ fn trigger(tr: &Trigger) -> String {
                 "a player"
             } else {
                 "an opponent"
+            }
+        ),
+        Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: true,
+            what,
+            to,
+        } => format!(
+            "whenever {} deals damage to {}",
+            if what.this {
+                "~".to_owned()
+            } else if what.attached {
+                filter_phrase(what, false)
+            } else {
+                format!("a {}", filter_phrase(what, false))
+            },
+            match to {
+                PlayerRel::Any => "a player",
+                PlayerRel::Opponent => "an opponent",
+                PlayerRel::You => "you",
             }
         ),
         Trigger::CombatDamageToPlayer {

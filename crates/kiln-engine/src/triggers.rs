@@ -893,6 +893,27 @@ impl Game {
                     && self.matches_filter(*object, spell, you, Some(source)))
                 .then(|| seen(Some(*object), Some(controller)))
             }
+            // "whenever enchanted creature deals damage to an opponent"
+            // (Curiosity): each damage event from the source, combat or not.
+            (
+                Trigger::CombatDamageToPlayer {
+                    what,
+                    to,
+                    one_or_more: false,
+                    any_damage: true,
+                },
+                Event::Damage {
+                    source: by,
+                    target: crate::state::Target::Player(p),
+                    ..
+                },
+            ) => (self.player_rel(*to, you, *p)
+                && if what.this {
+                    *by == source
+                } else {
+                    self.matches_filter(*by, what, you, Some(source))
+                })
+            .then(|| seen(Some(*by), Some(*p))),
             // "deal damage": a noncombat damage event counts on its own.
             (
                 Trigger::CombatDamageToPlayer {

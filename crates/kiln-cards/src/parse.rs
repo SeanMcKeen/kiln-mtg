@@ -5984,6 +5984,22 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 what: f,
                 to: PlayerRel::Opponent,
             }
+        } else if let Some(to) = if c.lit(" deals damage to a player") {
+            Some(PlayerRel::Any)
+        } else if c.lit(" deals damage to an opponent") {
+            Some(PlayerRel::Opponent)
+        } else if c.lit(" deals damage to you") {
+            Some(PlayerRel::You)
+        } else {
+            None
+        } {
+            // Any damage, combat or not (Curiosity; CR 120.1).
+            Trigger::CombatDamageToPlayer {
+                one_or_more: false,
+                any_damage: true,
+                what: f,
+                to,
+            }
         } else if c.lit(" is turned face up") {
             Trigger::TurnedFaceUp(f)
         } else if c.lit(" leaves the battlefield") {

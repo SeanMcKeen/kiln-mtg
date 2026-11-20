@@ -1,8 +1,0 @@
-card: Curiosity
-faces:
-  - abilities:
-      - keyword: { enchant: { object: { types: [creature] } } }
-      # "deals damage to an opponent": combat or not (CR 120.3).
-      - triggered:
-          trigger: { combat_damage_to_player: { what: { attached: true }, to: opponent, one_or_more: true, any_damage: true } }
-          effect: { may: { draw: { who: you, amount: 1 } } }
