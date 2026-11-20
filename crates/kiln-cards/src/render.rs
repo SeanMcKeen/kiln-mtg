@@ -1504,6 +1504,9 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             g.other = false;
             format!("another target {}", filter_phrase(&g, false))
         }
+        TargetKind::Object(f) if t.different_from.is_some() && t.up_to.is_none() => {
+            format!("another target {}", filter_phrase(f, false))
+        }
         TargetKind::Object(f) => format!("target {}", filter_phrase(f, many)),
         TargetKind::Ability => "target activated or triggered ability".to_owned(),
         TargetKind::PlayerDealtCombatDamageByThis => {

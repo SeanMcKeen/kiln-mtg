@@ -856,7 +856,10 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
         }
     }
     if is_spell {
-        let mut ctx = Ctx::default();
+        let mut ctx = Ctx {
+            spell: true,
+            ..Ctx::default()
+        };
         let e = effect_text(line, &mut ctx)?;
         return Some(LineIr::Spell(ctx.targets, e));
     }
@@ -996,12 +999,20 @@ struct Ctx {
     /// An earlier part of the effect sacrificed something: "that creature's
     /// power" is the sacrificed one's (CR 608.2h).
     sacrificed_fx: bool,
+    /// Parsing an instant or sorcery: "another target" means a different
+    /// object from the earlier target, not "other than this" (CR 115.3).
+    spell: bool,
+    /// The next target slot must differ from this one ("another target").
+    different_from: Option<u8>,
 }
 
 impl Ctx {
     fn add(&mut self, mut t: TargetSpec) -> u8 {
         if let Some(n) = self.exact.take() {
             t.at_least = Some(n);
+        }
+        if let Some(k) = self.different_from.take() {
+            t.different_from = Some(k);
         }
         self.targets.push(t);
         u8::try_from(self.targets.len() - 1).unwrap_or(0)
@@ -1578,7 +1589,13 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         ctx.exact = None;
         return None;
     }
-    let other = save.s.starts_with("another");
+    let mut other = save.s.starts_with("another");
+    // A spell's "another target permanent": a different one from its
+    // earlier target (Hidden Strings).
+    if other && ctx.spell && !ctx.targets.is_empty() {
+        other = false;
+        ctx.different_from = u8::try_from(ctx.targets.len() - 1).ok();
+    }
     if c.lit("player or planeswalker") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::PlayerOrPlaneswalker,
@@ -2359,6 +2376,10 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             effects.push(e?);
             continue;
         }
+        if let Some(e) = may_search_then_shuffle(sentence, ctx) {
+            effects.push(e?);
+            continue;
+        }
         // "Choose a creature type. Destroy all creatures that aren't of the
         // chosen type" (Kindred Dominance; CR 608.2d).
         if sentence == "choose a creature type" {
@@ -2505,6 +2526,28 @@ fn exchange_control(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         b,
         otherwise: None,
     })
+}
+
+/// "you may search your library for a basic land card, put it onto the
+/// battlefield tapped, then shuffle": the shuffle is part of what you may
+/// do (CR 701.24a), not done when the search is declined. `None` if the
+/// sentence isn't one. Out of [`effect_text`] to keep its frame small.
+#[inline(never)]
+fn may_search_then_shuffle(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effect>> {
+    let body = sentence
+        .strip_prefix("you may ")?
+        .strip_suffix(", then shuffle")?;
+    if !body.starts_with("search your library for ") {
+        return None;
+    }
+    // Not a plain search: the general reading handles it.
+    let Some(search @ Effect::Search { .. }) = clause_with_and(body, ctx) else {
+        return None;
+    };
+    Some(Some(Effect::May(Box::new(Effect::Seq(vec![
+        search,
+        Effect::Shuffle(PlayerRef::You),
+    ])))))
 }
 
 /// "search your library for a creature card, reveal it, then shuffle and
