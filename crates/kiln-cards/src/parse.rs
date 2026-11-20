@@ -5990,7 +5990,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 second_each_turn: true,
                 or_copy: false,
             }
+        } else if let Some(or_copy) = if c.lit("cast or copy ") || c.lit("casts or copies ") {
+            // "whenever you cast or copy an instant or sorcery spell"
+            // (Archmage Emeritus; a copy isn't cast, CR 707.10).
+            Some(true)
         } else if c.lit("casts ") || c.lit("cast ") {
+            Some(false)
+        } else {
+            None
+        } {
             c.number()?;
             c.lit(" ");
             let mut spell = if c.lit("spell") {
@@ -6030,7 +6038,7 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 spell,
                 first_each_turn: false,
                 second_each_turn: false,
-                or_copy: false,
+                or_copy,
             }
         } else if c.lit("draws their second card each turn")
             || c.lit("draw your second card each turn")

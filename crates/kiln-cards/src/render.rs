@@ -3446,7 +3446,9 @@ fn trigger_raw(tr: &Trigger) -> String {
             spell,
             ..
         } if spell.this => "when you cast ~".into(),
-        Trigger::Cast { by, spell, .. } => {
+        Trigger::Cast {
+            by, spell, or_copy, ..
+        } => {
             // Qualifiers after "spell".
             let mut g = spell.clone();
             let mut after = String::new();
@@ -3466,7 +3468,12 @@ fn trigger_raw(tr: &Trigger) -> String {
             }
             let adj = spell_adjectives(&g);
             let s = rel_subject(*by);
-            let v = if s == "you" { "cast" } else { "casts" };
+            let v = match (s == "you", *or_copy) {
+                (true, false) => "cast",
+                (false, false) => "casts",
+                (true, true) => "cast or copy",
+                (false, true) => "casts or copies",
+            };
             if adj.is_empty() {
                 format!("whenever {s} {v} a spell{after}")
             } else {
