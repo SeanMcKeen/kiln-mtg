@@ -770,6 +770,26 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     if l.contains(" enters the battlefield") {
         l = l.replace(" enters the battlefield", " enters");
     }
+    // "creatures you control gain trample and get +x/+x until end of turn"
+    // (Craterhoof) is "get +x/+x and gain trample": the same two effects.
+    for (gain, get) in [(" gain ", " get "), (" gains ", " gets ")] {
+        let and_get = format!(" and{get}");
+        if let Some(i) = l.find(gain)
+            && let Some(j) = l[i..].find(&and_get).map(|j| i + j)
+            && let Some(k) = l[j..].find(" until end of turn").map(|k| j + k)
+        {
+            let kws = &l[i + gain.len()..j];
+            let pt = &l[j + and_get.len()..k];
+            if !kws.is_empty()
+                && !kws.contains(['.', ','])
+                && pt.starts_with(['+', '-'])
+                && pt.contains('/')
+                && !pt.contains(' ')
+            {
+                l = format!("{}{get}{pt} and{gain}{kws}{}", &l[..i], &l[k..]);
+            }
+        }
+    }
     // "whenever a land enters under your control" is "a land you control
     // enters"; "… under an opponent's control", "an opponent controls".
     for (from, to) in [
@@ -3451,17 +3471,26 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
-    // "put target card from your graveyard on the bottom of your library".
+    // "put target card from your graveyard on the bottom of your library",
+    // "… on top of your library" (Academy Ruins).
     let mark = ctx.targets.len();
     let mut probe = *c;
     if probe.lit("put ")
         && let Some(what) = objects(&mut probe, ctx)
-        && probe.lit(" on the bottom of your library")
+        && let Some(to) = if probe.lit(" on the bottom of your library") {
+            Some(Destination::BottomOfLibrary)
+        } else if probe.lit(" on top of your library")
+            || probe.lit(" on top of its owner's library")
+        {
+            Some(Destination::TopOfLibrary)
+        } else {
+            None
+        }
     {
         *c = probe;
         return Some(Effect::Move {
             what,
-            to: Destination::BottomOfLibrary,
+            to,
             under_owners: false,
         });
     }
@@ -4225,13 +4254,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         *c = probe;
         return Some(Effect::Adapt(n));
     }
-    if c.lit("each opponent loses ") || c.lit("each opponent loses ") {
-        let n = c.number()?;
+    if c.lit("each opponent loses ") {
+        // "each opponent loses that much life" (Sanguine Bond's kin).
+        let amount = if c.lit("that much") {
+            Quantity::Expr(QuantityExpr::TriggeringAmount)
+        } else {
+            Quantity::Fixed(c.number()?)
+        };
         return c.lit(" life").then(|| Effect::ForEachPlayer {
             players: PlayerRel::Opponent,
             effect: Box::new(Effect::LoseLife {
                 who: PlayerRef::Each,
-                amount: Quantity::Fixed(n),
+                amount,
             }),
         });
     }
@@ -4831,13 +4865,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount,
             })
         } else if probe.lit(" gains ") || probe.lit(" gain ") {
-            let amount = x_or_number(&mut probe)?;
+            let amount = if probe.lit("that much") {
+                Quantity::Expr(QuantityExpr::TriggeringAmount)
+            } else {
+                x_or_number(&mut probe)?
+            };
             probe.lit(" life").then(|| Effect::GainLife {
                 who: who.clone(),
                 amount,
             })
         } else if probe.lit(" loses ") || probe.lit(" lose ") {
-            let amount = x_or_number(&mut probe)?;
+            // "target opponent loses that much life" (Vito): the life the
+            // trigger's event gained or lost.
+            let amount = if probe.lit("that much") {
+                Quantity::Expr(QuantityExpr::TriggeringAmount)
+            } else {
+                x_or_number(&mut probe)?
+            };
             probe.lit(" life").then(|| Effect::LoseLife {
                 who: who.clone(),
                 amount,

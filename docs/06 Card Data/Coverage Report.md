@@ -15,12 +15,12 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1113 | 11046 | 19957 | 3.5% | 37.9% |
+| All legal cards | 32116 | 1114 | 11077 | 19925 | 3.5% | 38.0% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 315 | 104 | 76 | 63.6% | 84.6% |
-| EDHREC top 1000 | 992 | 479 | 266 | 247 | 48.3% | 75.1% |
-| EDHREC top 5000 | 4989 | 843 | 1394 | 2752 | 16.9% | 44.8% |
+| EDHREC top 500 | 495 | 316 | 107 | 72 | 63.8% | 85.5% |
+| EDHREC top 1000 | 992 | 480 | 270 | 242 | 48.4% | 75.6% |
+| EDHREC top 5000 | 4989 | 844 | 1402 | 2743 | 16.9% | 45.0% |
 | Decklist corpus: distinct cards (30 lists) | 945 | 689 | 13 | 243 | 72.9% | 74.3% |
 | Decklist corpus: appearances | 2941 | 2660 | 15 | 266 | 90.4% | 91.0% |
 
@@ -65,11 +65,11 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 60 | 1252 | 1852 | 1.9% | 41.5% |
+| Flying | 3164 | 60 | 1258 | 1846 | 1.9% | 41.7% |
 | Enchant | 1241 | 14 | 370 | 857 | 1.1% | 30.9% |
-| Trample | 994 | 12 | 302 | 680 | 1.2% | 31.6% |
-| Vigilance | 727 | 14 | 236 | 477 | 1.9% | 34.4% |
-| Haste | 640 | 14 | 243 | 383 | 2.2% | 40.2% |
+| Trample | 994 | 12 | 303 | 679 | 1.2% | 31.7% |
+| Vigilance | 727 | 14 | 237 | 476 | 1.9% | 34.5% |
+| Haste | 640 | 14 | 245 | 381 | 2.2% | 40.5% |
 | Flash | 608 | 36 | 229 | 343 | 5.9% | 43.6% |
 | Equip | 601 | 11 | 174 | 416 | 1.8% | 30.8% |
 | Mill | 581 | 13 | 129 | 439 | 2.2% | 24.4% |
@@ -91,7 +91,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Ward | 192 | 5 | 40 | 147 | 2.6% | 23.4% |
 | Landfall | 185 | 5 | 91 | 89 | 2.7% | 51.9% |
 | Crew | 181 | 4 | 67 | 110 | 2.2% | 39.2% |
-| Morph | 153 | 1 | 90 | 62 | 0.7% | 59.5% |
+| Morph | 153 | 1 | 91 | 61 | 0.7% | 60.1% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
 | Investigate | 134 | 2 | 53 | 79 | 1.5% | 41.0% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26617 | no parser template |
+| 26575 | no parser template |
 | 75 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

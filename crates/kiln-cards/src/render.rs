@@ -1051,6 +1051,8 @@ fn qty(q: &Quantity) -> String {
     match q {
         Quantity::Fixed(n) => n.to_string(),
         Quantity::Expr(QuantityExpr::X) => "x".into(),
+        // "loses that much life": the trigger event's amount.
+        Quantity::Expr(QuantityExpr::TriggeringAmount) => "that much".into(),
         Quantity::Expr(e) => format!("<{e:?}>"),
     }
 }
@@ -2634,7 +2636,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what,
             to: Destination::TopOfLibrary,
             under_owners: false,
-        } => format!("put {} on top of its owner's library", objects(what, t)),
+        } => {
+            // A card from your graveyard goes on top of your library.
+            let yours = matches!(what, ObjectSet::One(ObjectRef::Target(i))
+                if matches!(t.get(usize::from(*i)).map(|s| &s.what),
+                    Some(crate::ir::TargetKind::Object(f)) if f.owner == PlayerRel::You));
+            format!(
+                "put {} on top of {} library",
+                objects(what, t),
+                if yours { "your" } else { "its owner's" }
+            )
+        }
         Effect::Move {
             what,
             to: Destination::BottomOfLibrary,
