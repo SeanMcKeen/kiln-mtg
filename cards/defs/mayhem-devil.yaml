@@ -1,7 +1,0 @@
-card: Mayhem Devil
-faces:
-  - abilities:
-      - triggered:
-          trigger: { sacrifices: { by: any, what: {} } }
-          targets: [{ what: any }]
-          effect: { deal_damage: { to: { target: 0 }, amount: 1 } }

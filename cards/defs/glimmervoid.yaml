@@ -1,8 +1,0 @@
-card: Glimmervoid
-faces:
-  - abilities:
-      - triggered:
-          trigger: { beginning_of: { step: end, whose: any } }
-          condition: { not: { at_least: [{ count: { types: [artifact], controller: you } }, 1] } }
-          effect: { sacrifice: { who: you, what: { one: this } } }
-      - activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } }

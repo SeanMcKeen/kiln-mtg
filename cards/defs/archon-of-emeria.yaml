@@ -1,8 +1,0 @@
-card: Archon of Emeria
-faces:
-  - abilities:
-      - keyword: flying
-      - static: { effect: { rule: one_spell_each_turn } }
-      - replacement:
-          event: { would_enter: { types: [land], not_supertypes: [basic], controller: opponent } }
-          instead: enters_tapped

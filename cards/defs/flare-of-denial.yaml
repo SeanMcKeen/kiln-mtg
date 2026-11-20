@@ -1,8 +1,0 @@
-card: Flare of Denial
-faces:
-  - abilities:
-      - spell:
-          targets: [{ what: { spell: {} } }]
-          effect: { counter: { one: { target: 0 } } }
-          alternative_costs:
-            - cost: [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature], color: U, token: false }, count: 1 } } }]

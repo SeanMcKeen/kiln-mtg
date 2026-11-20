@@ -1,7 +1,0 @@
-card: Voltaic Key
-faces:
-  - abilities:
-      - activated:
-          cost: [{ mana: "{1}" }, tap]
-          targets: [{ what: { object: { types: [artifact] } } }]
-          effect: { untap: { one: { target: 0 } } }

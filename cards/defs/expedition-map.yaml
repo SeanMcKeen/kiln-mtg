@@ -1,9 +1,0 @@
-card: Expedition Map
-faces:
-  - abilities:
-      - activated:
-          cost: [{ mana: "{2}" }, tap, { sacrifice: { one: this } }]
-          effect:
-            seq:
-              - search: { who: you, filter: { types: [land] }, count: 1, to: hand, reveal: true }
-              - shuffle: you

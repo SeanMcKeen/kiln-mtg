@@ -1,6 +1,0 @@
-card: High Fae Trickster
-faces:
-  - abilities:
-      - keyword: flash
-      - keyword: flying
-      - static: { effect: { player_rule: { who: you, rule: cast_as_though_flash } } }

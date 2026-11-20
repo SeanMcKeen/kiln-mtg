@@ -1,9 +1,0 @@
-card: "Lotho, Corrupt Shirriff"
-faces:
-  - abilities:
-      - triggered:
-          trigger: { cast: { by: any, spell: {}, second_each_turn: true } }
-          effect:
-            seq:
-              - lose_life: { who: you, amount: 1 }
-              - create_token: { token: { predefined: Treasure }, count: 1, controller: you }

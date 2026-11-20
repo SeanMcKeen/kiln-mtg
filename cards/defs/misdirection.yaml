@@ -1,8 +1,0 @@
-card: Misdirection
-faces:
-  - abilities:
-      - spell:
-          targets: [{ what: { spell: { single_target: true } } }]
-          effect: { change_target: { target: 0 } }
-          alternative_costs:
-            - cost: [{ exile_from_hand: { color: U } }]

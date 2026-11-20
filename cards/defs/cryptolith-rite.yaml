@@ -1,8 +1,0 @@
-card: Cryptolith Rite
-faces:
-  - abilities:
-      - static:
-          effect:
-            grant_ability:
-              affected: { types: [creature], controller: you }
-              ability: { activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } } }

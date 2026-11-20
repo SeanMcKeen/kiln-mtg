@@ -1,4 +1,0 @@
-card: Last Chance
-faces:
-  - abilities:
-      - spell: { effect: { extra_turn: { who: you, at_end: { lose_game: you } } } }

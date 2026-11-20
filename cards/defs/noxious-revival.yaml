@@ -1,6 +1,0 @@
-card: Noxious Revival
-faces:
-  - abilities:
-      - spell:
-          targets: [{ what: { object: { zone: graveyard } } }]
-          effect: { move: { what: { one: { target: 0 } }, to: top_of_library } }

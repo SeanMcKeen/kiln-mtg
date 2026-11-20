@@ -1,9 +1,0 @@
-card: Elves of Deep Shadow
-faces:
-  - abilities:
-      - activated:
-          cost: [tap]
-          effect:
-            seq:
-              - add_mana: { mana: { fixed: "{B}" } }
-              - deal_damage: { to: { player: you }, amount: 1 }

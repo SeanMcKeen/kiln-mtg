@@ -1,8 +1,0 @@
-card: Unmarked Grave
-faces:
-  - abilities:
-      - spell:
-          effect:
-            seq:
-              - search: { who: you, filter: { not_supertypes: [legendary] }, count: 1, to: graveyard, reveal: false }
-              - shuffle: you

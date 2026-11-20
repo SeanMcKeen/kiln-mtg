@@ -1,6 +1,0 @@
-card: Time Sieve
-faces:
-  - abilities:
-      - activated:
-          cost: [tap, { sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [artifact] }, count: 5 } } }]
-          effect: { extra_turn: { who: you } }
