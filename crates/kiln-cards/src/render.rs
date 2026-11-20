@@ -1340,6 +1340,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.owner == PlayerRel::You && f.zone.is_none() && f.controller == PlayerRel::Any {
         words.push("you own".into());
     }
+    if f.chosen_color {
+        words.push("of the chosen color".into());
+    }
     if f.chosen_subtype.is_some() && !f.not_chosen_subtype {
         words.push("of the chosen type".into());
     }

@@ -1438,6 +1438,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     }
     // "of the chosen type": the creature type this chose as it entered, or
     // chose while resolving ("of that type").
+    // "of the chosen color" (Heraldic Banner; CR 105.2).
+    if c.lit(" of the chosen color") {
+        f.chosen_color = true;
+    }
     if c.lit(" of the chosen type") || c.lit(" of that type") {
         f.chosen_subtype = Some("chosen_type".into());
     } else if c.lit(" that aren't of the chosen type") || c.lit(" that aren't of that type") {

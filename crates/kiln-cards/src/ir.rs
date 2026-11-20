@@ -2406,6 +2406,11 @@ pub struct ObjectFilter {
     /// (Kindred Dominance).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub not_chosen_subtype: bool,
+    /// "of the chosen color": the color the filter's source chose as it
+    /// entered, stored as `chosen_color` (Heraldic Banner). A flag, not a
+    /// store name, to keep the IR small.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub chosen_color: bool,
     /// "with the chosen name": the card name the filter's source chose as it
     /// entered, stored under this name (Disruptor Flute; CR 201.4).
     #[serde(default, skip_serializing_if = "Option::is_none")]

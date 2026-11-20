@@ -1046,6 +1046,19 @@ impl Game {
         {
             return false;
         }
+        // "of the chosen color" (CR 105.2).
+        if f.chosen_color
+            && !this
+                .and_then(|s| self.object_var(s, "chosen_color"))
+                .and_then(|i| {
+                    kiln_types::Color::ALL
+                        .get(usize::try_from(i).ok()?)
+                        .copied()
+                })
+                .is_some_and(|col| c.colors.contains(col))
+        {
+            return false;
+        }
         // "of the chosen type" (CR 614.12).
         if let Some(store) = &f.chosen_subtype
             && self
