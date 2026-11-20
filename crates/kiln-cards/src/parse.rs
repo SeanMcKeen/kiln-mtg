@@ -4984,7 +4984,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 34] = [
+    const KINDS: [(&str, CounterKind); 47] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -5019,6 +5019,19 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("fuse", CounterKind::Fuse),
         ("study", CounterKind::Study),
         ("oil", CounterKind::Oil),
+        ("book", CounterKind::Book),
+        ("spore", CounterKind::Spore),
+        ("storage", CounterKind::Storage),
+        ("soul", CounterKind::Soul),
+        ("bounty", CounterKind::Bounty),
+        ("ice", CounterKind::Ice),
+        ("flood", CounterKind::Flood),
+        ("tide", CounterKind::Tide),
+        ("plan", CounterKind::Plan),
+        ("doom", CounterKind::Doom),
+        ("blood", CounterKind::Blood),
+        ("gem", CounterKind::Gem),
+        ("coin", CounterKind::Coin),
     ];
     KINDS.iter().find(|(w, _)| c.word(w)).map(|(_, k)| *k)
 }

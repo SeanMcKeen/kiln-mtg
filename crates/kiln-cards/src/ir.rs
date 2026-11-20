@@ -2124,6 +2124,32 @@ pub enum CounterKind {
     Study,
     #[serde(rename = "oil")]
     Oil,
+    #[serde(rename = "book")]
+    Book,
+    #[serde(rename = "spore")]
+    Spore,
+    #[serde(rename = "storage")]
+    Storage,
+    #[serde(rename = "soul")]
+    Soul,
+    #[serde(rename = "bounty")]
+    Bounty,
+    #[serde(rename = "ice")]
+    Ice,
+    #[serde(rename = "flood")]
+    Flood,
+    #[serde(rename = "tide")]
+    Tide,
+    #[serde(rename = "plan")]
+    Plan,
+    #[serde(rename = "doom")]
+    Doom,
+    #[serde(rename = "blood")]
+    Blood,
+    #[serde(rename = "gem")]
+    Gem,
+    #[serde(rename = "coin")]
+    Coin,
 }
 
 impl CounterKind {

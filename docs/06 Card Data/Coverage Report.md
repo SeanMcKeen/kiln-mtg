@@ -15,7 +15,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1117 | 11115 | 19884 | 3.5% | 38.1% |
+| All legal cards | 32116 | 1118 | 11133 | 19865 | 3.5% | 38.1% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 109 | 68 | 64.2% | 86.3% |
@@ -82,8 +82,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Lifelink | 362 | 7 | 124 | 231 | 1.9% | 36.2% |
 | Treasure | 350 | 27 | 99 | 224 | 7.7% | 36.0% |
 | Deathtouch | 329 | 6 | 126 | 197 | 1.8% | 40.1% |
-| Defender | 308 | 3 | 137 | 168 | 1.0% | 45.5% |
-| Regenerate | 271 | 3 | 167 | 101 | 1.1% | 62.7% |
+| Defender | 308 | 3 | 138 | 167 | 1.0% | 45.8% |
+| Regenerate | 271 | 3 | 169 | 99 | 1.1% | 63.5% |
 | Surveil | 252 | 13 | 91 | 148 | 5.2% | 41.3% |
 | Kicker | 226 | 3 | 17 | 206 | 1.3% | 8.8% |
 | Flashback | 215 | 9 | 87 | 119 | 4.2% | 44.7% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26519 | no parser template |
+| 26434 | no parser template |
 | 75 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
