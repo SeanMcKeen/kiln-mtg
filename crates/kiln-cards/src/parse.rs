@@ -6605,6 +6605,19 @@ fn static_line(line: &str) -> Option<Ability> {
     // "~'s power and toughness are each equal to the number of lands you
     // control" (CR 604.3).
     if let Some(rest) = l.strip_prefix("~'s power and toughness are each equal to the number of ") {
+        // "… cards in your hand" (Psychosis Crawler, CR 604.3).
+        let zone = match rest {
+            "cards in your hand" => Some(ZoneName::Hand),
+            "cards in your graveyard" => Some(ZoneName::Graveyard),
+            _ => None,
+        };
+        if let Some(z) = zone {
+            return fixed(StaticEffect::SetBasePt {
+                affected: this,
+                power: crate::ir::BasePt::CardsInYour(z),
+                toughness: crate::ir::BasePt::CardsInYour(z),
+            });
+        }
         let mut c = Cur::new(rest);
         let (f, true) = filter(&mut c)? else {
             return None;

@@ -3876,6 +3876,14 @@ fn static_effect(s: &StaticEffect) -> String {
         }
         StaticEffect::SetBasePt {
             affected,
+            power: crate::ir::BasePt::CardsInYour(z),
+            toughness: crate::ir::BasePt::CardsInYour(w),
+        } if affected.this && z == w => format!(
+            "~'s power and toughness are each equal to the number of cards in your {}",
+            if *z == ZoneName::Hand { "hand" } else { "graveyard" }
+        ),
+        StaticEffect::SetBasePt {
+            affected,
             power: crate::ir::BasePt::Count(f),
             toughness: crate::ir::BasePt::Count(g),
         } if affected.this && f == g => format!(

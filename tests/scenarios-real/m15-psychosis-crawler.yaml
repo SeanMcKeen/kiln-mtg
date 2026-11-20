@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Psychosis Crawler: its power and toughness are each equal to the number of cards in your hand"
+cr: ["604.3", "613.4a"]
+verifies: [Psychosis Crawler]
+players:
+  - battlefield: [Psychosis Crawler]
+    hand: [Plains, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check:
+      pt: { Psychosis Crawler: [3, 3] }
+  - choose: Play Plains
+expect:
+  pt: { Psychosis Crawler: [2, 2] }

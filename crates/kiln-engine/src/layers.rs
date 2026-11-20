@@ -1244,6 +1244,31 @@ impl Game {
                 }
                 continue;
             }
+            // "… equal to the number of cards in your hand" (CR 604.3): the
+            // source's controller's zone.
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::CardsInYour(z),
+                toughness: BasePt::CardsInYour(w),
+                ..
+            }) = part
+                && z == w
+            {
+                let p = self.player(l.controller);
+                let n = match z {
+                    kiln_cards::ir::ZoneName::Hand => p.hand.len(),
+                    kiln_cards::ir::ZoneName::Graveyard => p.graveyard.len(),
+                    _ => 0,
+                };
+                let n = i32::try_from(n).unwrap_or(i32::MAX);
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(n);
+                        board.chars[i].toughness = Some(n);
+                    }
+                }
+                continue;
+            }
             // "power and toughness are each equal to the number of …" (CR 604.3).
             if let Part::Static(StaticEffect::SetBasePt {
                 power: BasePt::Count(f),
@@ -1482,7 +1507,7 @@ impl Game {
                     BasePt::Fixed(n) => *n,
                     BasePt::ManaValue => i32::try_from(mana_value).unwrap_or(i32::MAX),
                     // Counted in `apply_parts`.
-                    BasePt::Count(_) => 0,
+                    BasePt::Count(_) | BasePt::CardsInYour(_) => 0,
                 };
                 c.power = Some(v(power));
                 c.toughness = Some(v(toughness));

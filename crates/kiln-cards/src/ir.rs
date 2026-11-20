@@ -1105,6 +1105,9 @@ pub enum BasePt {
     /// "equal to the number of [permanents]" (a characteristic-defining
     /// ability, CR 604.3, 613.4a).
     Count(ObjectFilter),
+    /// "equal to the number of cards in your hand / graveyard" (Psychosis
+    /// Crawler; CR 604.3): the source's controller's zone.
+    CardsInYour(ZoneName),
 }
 
 // ---- effects -----------------------------------------------------------------
