@@ -2272,6 +2272,9 @@ pub enum PlayerRef {
     Chosen(String),
     /// The opponent promised the spell's gift (CR 702.174a).
     GiftRecipient,
+    /// "Defending player": the player the source is attacking, or the
+    /// attacked planeswalker's or battle's controller or protector (CR 506.2).
+    Defending,
 }
 
 /// A relation to the ability's controller, for filters and "each" effects.

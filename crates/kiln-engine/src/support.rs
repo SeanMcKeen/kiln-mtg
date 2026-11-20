@@ -939,7 +939,8 @@ fn player(p: &PlayerRef) -> Check {
         | PlayerRef::Target(_)
         | PlayerRef::Each
         | PlayerRef::Chosen(_)
-        | PlayerRef::GiftRecipient => Ok(()),
+        | PlayerRef::GiftRecipient
+        | PlayerRef::Defending => Ok(()),
     }
 }
 

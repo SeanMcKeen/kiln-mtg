@@ -3947,6 +3947,12 @@ impl Game {
                 .iter()
                 .find(|(s, _)| *s == ctx.source)
                 .map(|(_, p)| *p),
+            // CR 506.2: the source attacker's defending player.
+            PlayerRef::Defending => self
+                .combat
+                .as_ref()
+                .and_then(|c| c.attacker(ctx.source))
+                .map(|a| a.defending),
         };
         p.filter(|p| self.in_game(*p))
     }

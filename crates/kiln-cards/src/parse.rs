@@ -770,6 +770,19 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     if l.contains(" enters the battlefield") {
         l = l.replace(" enters the battlefield", " enters");
     }
+    // "whenever a land enters under your control" is "a land you control
+    // enters"; "… under an opponent's control", "an opponent controls".
+    for (from, to) in [
+        (" enters under your control", " you control enters"),
+        (
+            " enters under an opponent's control",
+            " an opponent controls enters",
+        ),
+    ] {
+        if l.contains(from) && !l.contains(&format!("~{from}")) {
+            l = l.replace(from, to);
+        }
+    }
     l
 }
 
@@ -1820,6 +1833,9 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
     }
     if c.lit("that player") {
         return Some(PlayerRef::Triggering);
+    }
+    if c.lit("defending player") {
+        return Some(PlayerRef::Defending);
     }
     target(c, ctx).map(PlayerRef::Target)
 }

@@ -1578,6 +1578,7 @@ fn player(p: &PlayerRef, targets: &[TargetSpec]) -> String {
         }
         PlayerRef::Triggering => "that player".into(),
         PlayerRef::Each => "each player".into(),
+        PlayerRef::Defending => "defending player".into(),
         other => format!("<{other:?}>"),
     }
 }
