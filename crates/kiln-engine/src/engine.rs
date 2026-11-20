@@ -1893,6 +1893,7 @@ impl Game {
         if amount == 0
             || !self.in_game(p)
             || self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange)
+            || self.player_has_rule(p, kiln_cards::ir::PlayerRuleKind::CantGainLife)
         {
             return;
         }

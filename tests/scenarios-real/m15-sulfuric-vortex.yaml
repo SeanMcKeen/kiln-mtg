@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sulfuric Vortex: if a player would gain life, they gain no life instead (Swords to Plowshares gives nothing)"
+cr: ["119.7", "614.1a"]
+verifies: [Sulfuric Vortex]
+players:
+  - battlefield: [Plains, Sulfuric Vortex]
+    hand: [Swords to Plowshares]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Swords to Plowshares
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Plains
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { exile: [Grizzly Bears] }

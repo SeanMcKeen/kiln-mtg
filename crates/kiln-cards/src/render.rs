@@ -36,6 +36,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (
+            "if a player would gain life, that player gains no life instead",
+            "players can't gain life",
+        ),
         (" of that type", " of the chosen type"),
         (", and/or ", ", or "),
         (
@@ -1053,6 +1057,12 @@ fn pt_text(power: &Quantity, toughness: &Quantity) -> Option<String> {
         (Quantity::Fixed(p), Quantity::Fixed(t)) => format!("{p:+}/{t:+}"),
         (Quantity::Expr(QuantityExpr::X), Quantity::Fixed(0)) => "+x/+0".into(),
         (Quantity::Expr(QuantityExpr::X), Quantity::Expr(QuantityExpr::X)) => "+x/+x".into(),
+        (Quantity::Expr(QuantityExpr::Neg(a)), Quantity::Expr(QuantityExpr::Neg(b)))
+            if matches!(**a, Quantity::Expr(QuantityExpr::X))
+                && matches!(**b, Quantity::Expr(QuantityExpr::X)) =>
+        {
+            "-x/-x".into()
+        }
         _ => return None,
     })
 }
@@ -1241,6 +1251,10 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     for t in &f.not_types {
         words.push(format!("non{t}"));
+    }
+    // "non-Vampire" (CR 205.3).
+    for t in &f.not_subtypes {
+        words.push(format!("non-{t}"));
     }
     for t in &f.also_types {
         words.push(t.clone());
@@ -2002,6 +2016,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             what: DiscardSpec::Hand,
         } => "discard your hand".into(),
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
+                    up_to,
+                    to: Destination::Hand,
+                    exactly: true,
+                    remember: None,
+                    filter,
+                }),
+            rest,
+        } if *filter == ObjectFilter::default()
+            && matches!(rest, crate::ir::RestOrder::BottomAnyOrder)
+            && *count == Quantity::Fixed(i64::from(*up_to) + 1) =>
+        {
+            format!(
+                "look at the top {} cards of your library. put {up_to} of them into your hand and the other on the bottom of your library",
+                qty(count)
+            )
+        }
         Effect::LookAtTop {
             who: PlayerRef::You,
             count,
@@ -2824,6 +2859,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 (true, false) => ", reveal it",
                 (true, true) => ", reveal them",
             };
+            if *to == Destination::TopOfLibrary && !many {
+                return format!(
+                    "search your library for {article}{what}{reveal}, then shuffle and put that card on top"
+                );
+            }
             format!("search your library for {article}{what}{reveal}, {dest}")
         }
         Effect::CreateToken {
@@ -2938,6 +2978,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             (Quantity::Expr(QuantityExpr::X), Quantity::Expr(QuantityExpr::X)) => {
                 format!("{} get +x/+x until end of turn", subject(what, t))
             }
+            (p, tough) if pt_text(p, tough).is_some() => format!(
+                "{} get {} until end of turn",
+                subject(what, t),
+                pt_text(p, tough).unwrap_or_default()
+            ),
             _ => format!("<{e:?}>"),
         },
         other => format!("<{other:?}>"),
@@ -3796,6 +3841,14 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::You,
             rule: PlayerRuleKind::NoMaximumHandSize,
         } => "you have no maximum hand size".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::Any,
+            rule: PlayerRuleKind::CantGainLife,
+        } => "players can't gain life".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::Opponent,
+            rule: PlayerRuleKind::CantGainLife,
+        } => "your opponents can't gain life".into(),
         StaticEffect::PlayerRule {
             who: PlayerRel::Any,
             rule: PlayerRuleKind::CantActivateLoyalty,

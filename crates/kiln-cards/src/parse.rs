@@ -1243,6 +1243,17 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
                 }
             }
             f.color = Some(letters);
+        } else if let Some(sub) = c.s.strip_prefix("non-").and_then(|r| {
+            // "non-Vampire creature" (CR 205.3).
+            let mut p = Cur::new(r);
+            let (t, false) = creature_type(&mut p)? else {
+                return None;
+            };
+            Some((t, r.len() - p.s.len()))
+        }) {
+            let (t, used) = sub;
+            f.not_subtypes.push(t);
+            c.s = &c.s["non-".len() + used..];
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(&format!("non{w}"))) {
             // "nonblack" (Terror; CR 105.2); "nonwhite, nonblack": neither.
             let mut letters = f.not_color.take().unwrap_or_default();
@@ -2326,6 +2337,15 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     let mut effects: Vec<Effect> = Vec::new();
     for sentence in text.split(". ") {
+        // "search your library for a creature card, reveal it, then shuffle
+        // and put that card on top" (Worldly Tutor; CR 701.24a): one search.
+        if let Some(head) = sentence.strip_suffix(", then shuffle and put that card on top")
+            && head.starts_with("search your library for ")
+        {
+            let text = format!("{head}, put it on top of your library");
+            effects.push(clause_with_and(&text, ctx)?);
+            continue;
+        }
         // "Choose a creature type. Destroy all creatures that aren't of the
         // chosen type" (Kindred Dominance; CR 608.2d).
         if sentence == "choose a creature type" {
@@ -3002,6 +3022,25 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         return None;
     }
     let m = u32::try_from(c.number()?).ok()?;
+    // "put one of them into your hand and the other on the bottom of your
+    // library" (Sleight of Hand): one card left, so no order to choose.
+    if c.lit(" of them into your hand and the other on the bottom of your library") {
+        if count != Quantity::Fixed(i64::from(m) + 1) || !c.done() {
+            return None;
+        }
+        return Some(Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take: Some(TakeSpec {
+                filter: ObjectFilter::default(),
+                up_to: m,
+                to: Destination::Hand,
+                remember: None,
+                exactly: true,
+            }),
+            rest: RestOrder::BottomAnyOrder,
+        });
+    }
     if !c.lit(" of them into your hand and the rest on the bottom of your library in ") {
         return None;
     }
@@ -4486,6 +4525,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 Quantity::Expr(QuantityExpr::X),
                 Quantity::Expr(QuantityExpr::X),
             ))
+        } else if probe.lit("-x/-x") {
+            // "each creature gets -x/-x until end of turn" (CR 107.3).
+            let neg =
+                || Quantity::Expr(QuantityExpr::Neg(Box::new(Quantity::Expr(QuantityExpr::X))));
+            Some((neg(), neg()))
         } else {
             pt_mod(&mut probe)
                 .map(|(p, t)| (Quantity::Fixed(i64::from(p)), Quantity::Fixed(i64::from(t))))
@@ -5000,6 +5044,10 @@ fn search(c: &mut Cur) -> Option<Effect> {
         || (n > 1 && c.lit(", put them into your graveyard"))
     {
         Destination::Graveyard
+    } else if n == 1 && c.lit(", put it on top of your library") {
+        // Read from "…, then shuffle and put that card on top" (Worldly
+        // Tutor): the search shuffles, then the card goes on top.
+        Destination::TopOfLibrary
     } else {
         return None;
     };
@@ -6229,6 +6277,21 @@ fn static_line(line: &str) -> Option<Ability> {
             return fixed(StaticEffect::PlayerRule {
                 who: PlayerRel::You,
                 rule: PlayerRuleKind::NoMaximumHandSize,
+            });
+        }
+        // CR 119.7. Sulfuric Vortex's "gains no life instead" is a
+        // replacement, read the same way: no gain (life exchanges aside).
+        "players can't gain life"
+        | "if a player would gain life, that player gains no life instead" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::Any,
+                rule: PlayerRuleKind::CantGainLife,
+            });
+        }
+        "your opponents can't gain life" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::Opponent,
+                rule: PlayerRuleKind::CantGainLife,
             });
         }
         // CR 601.3b: casting as though it had flash.
