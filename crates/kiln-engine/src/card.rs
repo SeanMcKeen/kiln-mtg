@@ -641,6 +641,9 @@ impl CardDef {
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Unearth(cost)) => Some(unearth(cost.clone())),
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
+                Ability::Keyword(ir::Keyword::Mobilize(n)) => Some(mobilize(*n)),
+                Ability::Keyword(ir::Keyword::Evolve) => Some(evolve()),
+                Ability::Keyword(ir::Keyword::Mentor) => Some(mentor()),
                 Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
                 Ability::Keyword(ir::Keyword::BattleCry) => Some(battle_cry()),
@@ -2556,6 +2559,101 @@ fn afterlife(n: u32) -> Ability {
             None,
         ),
     )
+}
+
+/// CR 702.181a: "Whenever this creature attacks, create N 1/1 red Warrior
+/// creature tokens. Those tokens enter tapped and attacking. Sacrifice them
+/// at the beginning of the next end step."
+fn mobilize(n: u32) -> Ability {
+    let token = "token".to_owned();
+    triggered(
+        ir::Trigger::Attacks(this_filter()),
+        ir::Effect::Seq(vec![
+            ir::Effect::CreateToken {
+                token: token_creature(1, 1, "R", &["Warrior"], &[], Vec::new()),
+                count: Quantity::Fixed(i64::from(n)),
+                controller: ir::PlayerRef::You,
+                attacking: true,
+                tapped: true,
+                remember: Some(token.clone()),
+            },
+            ir::Effect::Delayed {
+                at: ir::Trigger::BeginningOf {
+                    step: ir::StepName::End,
+                    whose: ir::PlayerRel::Any,
+                },
+                effect: Box::new(ir::Effect::Sacrifice {
+                    who: ir::PlayerRef::You,
+                    what: ir::ObjectSet::One(ir::ObjectRef::Remembered(token)),
+                }),
+                about: None,
+            },
+        ]),
+    )
+}
+
+/// CR 702.100a: "Whenever a creature you control enters, if that creature's
+/// power is greater than this creature's power and/or that creature's
+/// toughness is greater than this creature's toughness, put a +1/+1 counter
+/// on this creature."
+fn evolve() -> Ability {
+    let greater = |stat: fn(ir::ObjectRef) -> ir::QuantityExpr| {
+        ir::Condition::AtLeast(
+            Quantity::Expr(stat(ir::ObjectRef::Triggering)),
+            Quantity::Expr(ir::QuantityExpr::Plus(
+                Box::new(Quantity::Expr(stat(ir::ObjectRef::This))),
+                1,
+            )),
+        )
+    };
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(ir::ObjectFilter {
+            types: vec!["creature".into()],
+            controller: ir::PlayerRel::You,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: Some(ir::Condition::AnyOf(vec![
+            greater(ir::QuantityExpr::PowerOf),
+            greater(ir::QuantityExpr::ToughnessOf),
+        ])),
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: Vec::new(),
+        effect: ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(1),
+        },
+    })
+}
+
+/// CR 702.134a: "Whenever this creature attacks, put a +1/+1 counter on
+/// target attacking creature with power less than this creature's power."
+fn mentor() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Attacks(this_filter()),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        targets: vec![ir::TargetSpec {
+            what: ir::TargetKind::Object(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                attacking: true,
+                power_less_than_this: true,
+                ..ir::ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }],
+        effect: ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(1),
+        },
+    })
 }
 
 /// CR 702.123a: "When this permanent enters, you may put N +1/+1 counters on

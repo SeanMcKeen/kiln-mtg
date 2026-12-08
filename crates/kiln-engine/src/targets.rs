@@ -302,6 +302,13 @@ impl Game {
         {
             return false;
         }
+        // "with power less than this creature's power" (mentor, CR 702.134a).
+        if f.power_less_than_this
+            && let Some(src) = this
+            && self.power(id) >= self.power(src)
+        {
+            return false;
+        }
         // "with power X or less" (CR 107.3a): the X announced for the spell
         // or ability being put on the stack or resolving; unbounded before
         // it's announced.

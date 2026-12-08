@@ -5627,6 +5627,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("modular ", Keyword::Modular),
         ("bloodthirst ", Keyword::Bloodthirst),
         ("annihilator ", Keyword::Annihilator),
+        ("mobilize ", Keyword::Mobilize),
     ] {
         let mut probe = *c;
         if probe.lit(w)
@@ -5638,6 +5639,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.lit("living weapon") {
         return Some(Keyword::LivingWeapon);
+    }
+    if c.word("evolve") {
+        return Some(Keyword::Evolve);
+    }
+    if c.word("mentor") {
+        return Some(Keyword::Mentor);
     }
     if c.word("rebound") {
         return Some(Keyword::Rebound);

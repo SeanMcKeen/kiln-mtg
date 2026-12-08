@@ -883,6 +883,9 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Bushido(n) => format!("bushido {n}"),
         Keyword::Unearth(c) => format!("unearth {}", costs(c)),
         Keyword::Afterlife(n) => format!("afterlife {n}"),
+        Keyword::Mobilize(n) => format!("mobilize {n}"),
+        Keyword::Evolve => "evolve".into(),
+        Keyword::Mentor => "mentor".into(),
         Keyword::Bloodthirst(n) => format!("bloodthirst {n}"),
         Keyword::Annihilator(n) => format!("annihilator {n}"),
         Keyword::Fabricate(n) => format!("fabricate {n}"),
@@ -1419,6 +1422,9 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     if f.max_power_x {
         words.push("with power x or less".into());
+    }
+    if f.power_less_than_this {
+        words.push("with power less than ~'s power".into());
     }
     if f.max_mana_value_x {
         words.push("with mana value x or less".into());

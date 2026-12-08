@@ -216,6 +216,15 @@ pub enum Keyword {
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.
     Afterlife(u32),
+    /// Mobilize N (CR 702.181a): attacking makes N tapped and attacking 1/1
+    /// red Warriors, sacrificed at the next end step.
+    Mobilize(u32),
+    /// Evolve (CR 702.100a): a bigger creature entering under your control
+    /// puts a +1/+1 counter on this.
+    Evolve,
+    /// Mentor (CR 702.134a): attacking puts a +1/+1 counter on a smaller
+    /// attacking creature.
+    Mentor,
     /// Fabricate N (CR 702.123a): N +1/+1 counters, or N 1/1 Servos.
     Fabricate(u32),
     /// Living weapon (CR 702.92a): a 0/0 Germ to carry this Equipment.
@@ -2461,6 +2470,9 @@ pub struct ObjectFilter {
     /// (CR 107.3a, 601.2b), for its target slots.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_power_x: bool,
+    /// "with power less than this creature's power" (mentor, CR 702.134a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub power_less_than_this: bool,
     /// "with mana value X or less", as `max_power_x`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_mana_value_x: bool,
@@ -2731,6 +2743,8 @@ pub enum Condition {
     },
     /// "If you do" bookkeeping is in [`Effect::IfDoes`], not here.
     Not(Box<Condition>),
+    /// Any of these holds ("… and/or …"; evolve, CR 702.100a).
+    AnyOf(Vec<Condition>),
     /// "If it's a [filter]": the triggering object (Emiel: "If it's a Unicorn").
     TriggeringMatches(ObjectFilter),
     /// "the player with the most life or tied for most life" is the

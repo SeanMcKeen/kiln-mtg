@@ -140,6 +140,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
+                | kiln_cards::ir::Keyword::Mobilize(_)
+                | kiln_cards::ir::Keyword::Evolve
+                | kiln_cards::ir::Keyword::Mentor
                 | kiln_cards::ir::Keyword::Fabricate(_)
                 | kiln_cards::ir::Keyword::LivingWeapon
                 | kiln_cards::ir::Keyword::Rebound
@@ -1059,6 +1062,7 @@ fn condition(c: &Condition) -> Check {
             quantity(b)
         }
         Condition::Not(c) => condition(c),
+        Condition::AnyOf(cs) => cs.iter().try_for_each(condition),
         Condition::All(cs) => cs.iter().try_for_each(condition),
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
