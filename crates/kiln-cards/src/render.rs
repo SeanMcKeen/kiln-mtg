@@ -548,6 +548,9 @@ fn ability(a: &Ability) -> String {
                 s.push_str(". activate only if ");
                 s.push_str(&activation_phrase(c));
             }
+            if x.x_min == Some(1) {
+                s.push_str(". x can't be 0");
+            }
             s
         }
         Ability::Triggered(t) => {
@@ -1387,6 +1390,12 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         (None, Some(n)) => words.push(format!("with power {n} or less")),
         _ => {}
     }
+    if f.max_power_x {
+        words.push("with power x or less".into());
+    }
+    if f.max_mana_value_x {
+        words.push("with mana value x or less".into());
+    }
     if f.without_keyword.len() == 1 {
         words.push(format!("without {}", keyword(&f.without_keyword[0])));
     }
@@ -1440,6 +1449,12 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
             g.min_power = a;
             g.max_power = b;
         }
+    }
+    if std::mem::take(&mut g.max_power_x) {
+        after.push("with power x or less".into());
+    }
+    if std::mem::take(&mut g.max_mana_value_x) {
+        after.push("with mana value x or less".into());
     }
     if g.with_keyword.len() == 1 {
         after.push(format!("with {}", keyword(&g.with_keyword[0])));

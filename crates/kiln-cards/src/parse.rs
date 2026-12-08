@@ -269,6 +269,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 power_up: false,
                 zone: None,
                 cost_reduction: None,
+                x_min: None,
             }));
             class_level = n;
             out.lines.push((line, true));
@@ -1669,6 +1670,12 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             probe = alt;
         }
         f.other |= other;
+        // "target creature card with power X or less" (Ruthless Technomancer).
+        if probe.lit(" with power x or less") {
+            f.max_power_x = true;
+        } else if probe.lit(" with mana value x or less") {
+            f.max_mana_value_x = true;
+        }
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
             f.owner = PlayerRel::You;
@@ -1987,19 +1994,25 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             }
         } else if c.lit("sacrifice ") {
             let another = c.lit("another ");
-            let n = if another { 1 } else { c.number()? };
+            // "sacrifice x artifacts": X is announced (CR 107.3a).
+            let x = !another && c.lit("x ");
+            let n = if another || x { 1 } else { c.number()? };
             c.lit(" ");
             let (mut f, plural) = filter(&mut c)?;
             f.other |= another;
-            // "a creature" / "three creatures".
-            if plural != (n != 1) {
+            // "a creature" / "three creatures" / "x artifacts".
+            if plural != (x || n != 1) {
                 return None;
             }
             CostPart::Sacrifice(ObjectSet::ChosenFrom {
                 who: PlayerRef::You,
                 zone: ZoneName::Battlefield,
                 filter: f,
-                count: Quantity::Fixed(n),
+                count: if x {
+                    Quantity::Expr(QuantityExpr::X)
+                } else {
+                    Quantity::Fixed(n)
+                },
             })
         } else if c.lit("pay ") {
             let n = c.number()?;
@@ -5697,6 +5710,7 @@ fn crew(line: &str) -> Option<Ability> {
             condition: None,
             zone: None,
             cost_reduction: None,
+            x_min: None,
         })
     })
 }
@@ -5722,6 +5736,14 @@ fn activated(line: &str) -> Option<Ability> {
     // "activate only if there are seven or more cards in your graveyard",
     // "… if you control a Swamp or a Mountain" (CR 602.5b).
     let mut condition = None;
+    // "x can't be 0" (Ruthless Technomancer; CR 107.3a).
+    let x_min = if text.ends_with(". x can't be 0") {
+        let n = text.len() - ". x can't be 0".len();
+        text.truncate(n);
+        Some(1)
+    } else {
+        None
+    };
     if let Some(pos) = text.find(". activate only if ") {
         let cond = text[pos + ". activate only if ".len()..].to_owned();
         condition = Some(activation_condition(&cond)?);
@@ -5782,6 +5804,7 @@ fn activated(line: &str) -> Option<Ability> {
         condition,
         zone,
         cost_reduction: None,
+        x_min,
     }))
 }
 

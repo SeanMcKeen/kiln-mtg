@@ -204,6 +204,16 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 if t.targets.iter().any(|s| s.up_to == Some(0)) {
                     return Err("a target slot that allows zero targets".into());
                 }
+                // "with mana value X or less" in a trigger: only "when ~
+                // enters" has an X, the one it was cast with (CR 107.3m).
+                if !matches!(&t.trigger, kiln_cards::ir::Trigger::Enters(f) if f.this)
+                    && t.targets.iter().any(|s| {
+                        matches!(&s.what, kiln_cards::ir::TargetKind::Object(f)
+                            if f.max_power_x || f.max_mana_value_x)
+                    })
+                {
+                    return Err("an X target bound outside an X cost".into());
+                }
                 effect(&t.effect)?;
             }
             Ability::Static(StaticAbility {

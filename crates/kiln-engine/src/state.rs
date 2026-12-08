@@ -351,6 +351,25 @@ pub struct StackItem {
     /// information (CR 400.7j: "the sacrificed creature's power").
     #[serde(default, skip_serializing_if = "PaidCosts::is_empty")]
     pub(crate) paid: PaidCosts,
+    /// Whether X has been announced (CR 601.2b): "target … with power X or
+    /// less" is bounded from then on (CR 601.2c).
+    #[serde(default, skip_serializing_if = "XAnnounced::is_unset")]
+    pub(crate) x_announced: XAnnounced,
+}
+
+/// [`StackItem::x_announced`]. Hashes nothing: the cast's stage, which
+/// decides it, is in the task stack, so states keep their hashes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(crate) struct XAnnounced(pub(crate) bool);
+
+impl XAnnounced {
+    pub(crate) fn is_unset(&self) -> bool {
+        !self.0
+    }
+}
+
+impl std::hash::Hash for XAnnounced {
+    fn hash<H: std::hash::Hasher>(&self, _state: &mut H) {}
 }
 
 /// Objects an activated ability's costs moved, by name ("sacrificed").
@@ -393,6 +412,7 @@ impl StackItem {
             trigger: None,
             delayed: None,
             paid: PaidCosts::default(),
+            x_announced: XAnnounced::default(),
         }
     }
 

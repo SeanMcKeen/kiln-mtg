@@ -302,6 +302,19 @@ impl Game {
         {
             return false;
         }
+        // "with power X or less" (CR 107.3a): the X announced for the spell
+        // or ability being put on the stack or resolving; unbounded before
+        // it's announced.
+        if (f.max_power_x || f.max_mana_value_x)
+            && let Some(x) = self.announced_x(this)
+        {
+            let x = i64::from(x);
+            if (f.max_power_x && i64::from(self.power(id)) > x)
+                || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x)
+            {
+                return false;
+            }
+        }
         true
     }
 
@@ -339,6 +352,21 @@ impl Game {
                 .into_iter()
                 .any(|(_, a)| a == &kiln_cards::ir::Ability::Keyword(k.clone())),
         }
+    }
+
+    /// The X announced for the topmost stack item from `this` (the spell
+    /// itself, or an ability's source), if one is on the stack and its X has
+    /// been announced.
+    pub(crate) fn announced_x(&self, this: Option<ObjectId>) -> Option<u32> {
+        let this = this?;
+        // Unbounded until X is announced (CR 601.2b comes before targets,
+        // 601.2c).
+        self.stack
+            .iter()
+            .rev()
+            .find(|s| s.object == this)
+            .filter(|s| s.x_announced.0)
+            .map(|s| s.x)
     }
 
     /// The creature type `this` chose as it entered, stored as `store`
@@ -424,7 +452,7 @@ impl Game {
                         .iter()
                         .flat_map(|p| p.graveyard.iter().copied())
                         // CR 115.5: a card being cast can't target itself.
-                        .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, None))
+                        .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, this))
                         .map(Target::Object),
                 ),
             // The source is `this` for "another target ..." and "it's blocking".
@@ -676,7 +704,7 @@ impl Game {
             {
                 self.obj(id)
                     .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)))
-                    && self.matches_filter(id, f, you, None)
+                    && self.matches_filter(id, f, you, this)
             }
             (TargetKind::Object(f), Target::Object(id)) => {
                 self.on_battlefield(id)

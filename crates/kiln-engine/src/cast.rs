@@ -446,6 +446,10 @@ fn cost_uses_x(parts: &[CostPart]) -> bool {
                     count: Quantity::Expr(QuantityExpr::X),
                     ..
                 })
+                | CostPart::Sacrifice(kiln_cards::ir::ObjectSet::ChosenFrom {
+                    count: Quantity::Expr(QuantityExpr::X),
+                    ..
+                })
         )
     })
 }
@@ -657,6 +661,11 @@ impl Game {
                 .iter()
                 .any(|x| x.card == ctx.source && x.player == p && x.free)
         {
+            // CR 107.3b: X is 0, so "with mana value X or less" needs a
+            // target with mana value 0.
+            if self.x_floor(def, None, p, ctx.source) > 0 {
+                return Vec::new();
+            }
             return vec![CastCost::WithoutPaying];
         }
         // Bolas's Citadel: from the library, only life instead of mana.
@@ -747,6 +756,7 @@ impl Game {
                 }
             }
         }
+        let x_floor = self.x_floor(def, None, p, ctx.source);
         let mut out = Vec::new();
         for c in candidates {
             if let CastCost::Alternative(i) = c {
@@ -787,6 +797,8 @@ impl Game {
             }
             if let Some(shape) = self.spell_shape(def, None, c, ctx.source, p)
                 && self.payable_with_some_option(def, ctx, p, &shape)
+                // An X with a legal target must be payable (CR 107.3a, 601.2c).
+                && (x_floor == 0 || self.max_x(p, ctx, &shape, None) >= x_floor)
             {
                 out.push(c);
             }
@@ -1127,7 +1139,68 @@ impl Game {
         }
         let except = taps_source(def, Some(ability)).then_some(source);
         self.spell_shape(def, Some(ability), CastCost::Normal, source, p)
-            .is_some_and(|shape| self.shape_payable(p, &ctx, &shape, 0, &[], except))
+            .is_some_and(|shape| {
+                self.shape_payable(p, &ctx, &shape, 0, &[], except)
+                    // An X with a legal target (and not below "X can't be
+                    // 0") must be payable (CR 107.3a, 601.2c).
+                    && {
+                        let floor = self.x_floor(def, Some(ability), p, source);
+                        floor == 0 || self.max_x(p, &ctx, &shape, except) >= floor
+                    }
+            })
+    }
+
+    /// The least X that may be announced: "X can't be 0", and for a target
+    /// slot "with power / mana value X or less", the least such value among
+    /// the otherwise legal targets (CR 107.3a, 601.2c). `u32::MAX` if a
+    /// required slot has no candidate at all.
+    pub(crate) fn x_floor(
+        &self,
+        def: &CardDef,
+        ability: Option<u8>,
+        p: PlayerId,
+        this: ObjectId,
+    ) -> u32 {
+        let mut floor = ability
+            .and_then(|i| activated(def, i))
+            .and_then(|a| a.x_min)
+            .unwrap_or(0);
+        for spec in targets_of(def, ability) {
+            let kiln_cards::ir::TargetKind::Object(f) = &spec.what else {
+                continue;
+            };
+            if !(f.max_power_x || f.max_mana_value_x) || spec.up_to.is_some() {
+                continue;
+            }
+            let mut g = f.clone();
+            g.max_power_x = false;
+            g.max_mana_value_x = false;
+            let candidates = self.legal_targets(
+                &kiln_cards::ir::TargetKind::Object(g),
+                p,
+                Some(this),
+                Some(def),
+            );
+            let least = candidates
+                .iter()
+                .filter_map(|t| match t {
+                    crate::state::Target::Object(id) => {
+                        let mut v = 0i64;
+                        if f.max_power_x {
+                            v = v.max(i64::from(self.power(*id)));
+                        }
+                        if f.max_mana_value_x {
+                            v = v.max(i64::from(self.mana_value_of(*id)));
+                        }
+                        Some(u32::try_from(v.max(0)).unwrap_or(0))
+                    }
+                    _ => None,
+                })
+                .min()
+                .unwrap_or(u32::MAX);
+            floor = floor.max(least);
+        }
+        floor
     }
 
     /// CR 602.2a: put the ability on the stack and start the activation procedure.
@@ -1691,18 +1764,25 @@ impl Game {
                         .len();
                     max = max.min(u32::try_from(n).unwrap_or(u32::MAX));
                 }
+                // "X can't be 0"; "target … with power X or less" needs an X
+                // with a legal target (CR 107.3a, 601.2c).
+                let min = self.x_floor(def, item.ability, t.caster, t.spell);
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
                     DecisionKind::ChooseNumber {
                         source: t.spell,
-                        min: 0,
+                        min: i64::from(min.min(max)),
                         max: i64::from(max),
                     },
                     "107.3a",
                 );
             }
             CastStage::Symbols => {
+                // X is announced (or there is none) by now (CR 601.2b).
+                if let Some(i) = self.item_mut(t.spell) {
+                    i.x_announced.0 = true;
+                }
                 let Some(shape) =
                     self.spell_shape(def, item.ability, item.cost, item.object, item.controller)
                 else {

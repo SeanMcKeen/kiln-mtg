@@ -389,6 +389,9 @@ pub struct ActivatedAbility {
     /// mana only (CR 601.2f via 602.2b).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost_reduction: Option<Quantity>,
+    /// "X can't be 0": the least X that may be announced (CR 107.3a).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x_min: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
@@ -2448,6 +2451,13 @@ pub struct ObjectFilter {
     /// store name, to keep the IR small.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub chosen_color: bool,
+    /// "with power X or less": the X announced for the spell or ability
+    /// (CR 107.3a, 601.2b), for its target slots.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub max_power_x: bool,
+    /// "with mana value X or less", as `max_power_x`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub max_mana_value_x: bool,
     /// "with the chosen name": the card name the filter's source chose as it
     /// entered, stored under this name (Disruptor Flute; CR 201.4).
     #[serde(default, skip_serializing_if = "Option::is_none")]

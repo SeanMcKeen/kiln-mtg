@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1118 | 11136 | 19862 | 3.5% | 38.2% |
+| All legal cards | 32116 | 1119 | 11145 | 19852 | 3.5% | 38.2% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 109 | 68 | 64.2% | 86.3% |
-| EDHREC top 1000 | 992 | 482 | 272 | 238 | 48.6% | 76.0% |
-| EDHREC top 5000 | 4989 | 847 | 1408 | 2734 | 17.0% | 45.2% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 689 | 13 | 243 | 72.9% | 74.3% |
-| Decklist corpus: appearances | 2941 | 2660 | 15 | 266 | 90.4% | 91.0% |
+| EDHREC top 1000 | 992 | 482 | 273 | 237 | 48.6% | 76.1% |
+| EDHREC top 5000 | 4989 | 848 | 1409 | 2732 | 17.0% | 45.2% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 690 | 13 | 242 | 73.0% | 74.4% |
+| Decklist corpus: appearances | 2941 | 2662 | 15 | 264 | 90.5% | 91.0% |
 
 ## Decklist corpus: decks
 
@@ -45,8 +45,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 08-dargo-tymna.txt | 100 | 95 | 0 | 5 | 95.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer, Ruthless Technomancer |
-| 29-inalla.txt | 100 | 92 | 0 | 8 | 92.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Ruthless Technomancer, Saw in Half, Shallow Grave |
+| 08-dargo-tymna.txt | 100 | 96 | 0 | 4 | 96.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer |
+| 29-inalla.txt | 100 | 93 | 0 | 7 | 93.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 83 | 3 | 13 | 83.8% | Arena of Glory, Avarice Totem, Chrome Dome, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, +8 more |
 | 17-ob-nixilis.txt | 98 | 81 | 2 | 15 | 82.7% | Black Mage's Rod, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, Lindblum, Industrial Regency // Mage Siege, +9 more |
@@ -80,7 +80,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Menace | 382 | 9 | 92 | 281 | 2.4% | 26.4% |
 | First strike | 375 | 8 | 150 | 217 | 2.1% | 42.1% |
 | Lifelink | 362 | 7 | 124 | 231 | 1.9% | 36.2% |
-| Treasure | 350 | 27 | 99 | 224 | 7.7% | 36.0% |
+| Treasure | 350 | 28 | 100 | 222 | 8.0% | 36.6% |
 | Deathtouch | 329 | 6 | 126 | 197 | 1.8% | 40.1% |
 | Defender | 308 | 3 | 138 | 167 | 1.0% | 45.8% |
 | Regenerate | 271 | 3 | 169 | 99 | 1.1% | 63.5% |
@@ -90,7 +90,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
 | Ward | 192 | 5 | 40 | 147 | 2.6% | 23.4% |
 | Landfall | 185 | 5 | 92 | 88 | 2.7% | 52.4% |
-| Crew | 181 | 4 | 67 | 110 | 2.2% | 39.2% |
+| Crew | 181 | 4 | 68 | 109 | 2.2% | 39.8% |
 | Morph | 153 | 1 | 91 | 61 | 0.7% | 60.1% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
 | Fight | 143 | 0 | 0 | 143 | 0.0% | 0.0% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26430 | no parser template |
+| 26411 | no parser template |
 | 75 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
@@ -133,7 +133,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Giver of Runes | unsupported | 2 |  | 1383 | no parser template |
 | Hoarding Broodlord | unsupported | 2 |  | 1720 | no parser template |
 | Aven Interrupter | unsupported | 2 |  | 1931 | no parser template |
-| Ruthless Technomancer | unsupported | 2 |  | 2091 | no parser template |
 | Rionya, Fire Dancer | unsupported | 2 |  | 2789 | no parser template |
 | Soulless Jailer | unsupported | 2 |  | 3314 | no parser template |
 | Metalworker | unsupported | 2 |  | 3895 | no parser template |
@@ -170,3 +169,4 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Vesuva | unsupported | 1 |  | 922 | no parser template |
 | Jaheira, Friend of the Forest | parsed | 1 |  | 939 |  |
 | Metallic Mimic | unsupported | 1 |  | 947 | no parser template |
+| Agadeem's Awakening // Agadeem, the Undercrypt | unsupported | 1 |  | 966 | no parser template |

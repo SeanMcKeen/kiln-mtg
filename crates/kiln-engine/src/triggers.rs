@@ -1343,6 +1343,7 @@ impl Game {
         let mut item = StackItem::new(pt.source, pt.source_def, Some(pt.ability), pt.controller);
         item.trigger = Some(pt.info);
         item.x = x;
+        item.x_announced.0 = true;
         self.stack.push(item);
         self.tasks.push(Task::Cast(CastTask {
             spell: pt.source,

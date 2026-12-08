@@ -1319,6 +1319,7 @@ pub fn tap_for(t: ManaType) -> Ability {
         condition: None,
         zone: None,
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -1967,6 +1968,7 @@ fn equip(cost: Vec<CostPart>) -> Ability {
         condition: None,
         zone: None,
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -1995,6 +1997,7 @@ fn reconfigure(cost: Vec<CostPart>) -> [Ability; 3] {
         condition: Some(ir::Condition::ThisAttached),
         zone: None,
         cost_reduction: None,
+        x_min: None,
     };
     let not_creature = ir::StaticAbility {
         effect: ir::StaticEffect::RemoveTypes {
@@ -2376,6 +2379,7 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2395,6 +2399,7 @@ fn turn_face_up(cost: Vec<CostPart>, megamorph: bool) -> Ability {
         condition: Some(ir::Condition::FaceDown),
         zone: None,
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2427,6 +2432,7 @@ fn scavenge(mut cost: Vec<CostPart>, power: i32) -> Ability {
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2592,6 +2598,7 @@ fn suspend(time: u32, cost: Vec<CostPart>, any_time: bool) -> Ability {
         condition: None,
         zone: Some(ir::ZoneName::Hand),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2617,6 +2624,7 @@ fn ninjutsu(mut cost: Vec<CostPart>) -> Ability {
         condition: None,
         zone: Some(ir::ZoneName::Hand),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2634,6 +2642,7 @@ fn foretell() -> Ability {
         condition: Some(ir::Condition::YourTurn),
         zone: Some(ir::ZoneName::Hand),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2816,6 +2825,7 @@ fn typecycling(mut cost: Vec<CostPart>, filter: ir::ObjectFilter) -> Ability {
         condition: None,
         zone: Some(ir::ZoneName::Hand),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2856,6 +2866,7 @@ fn cycling(mut cost: Vec<CostPart>) -> Ability {
         condition: None,
         zone: Some(ir::ZoneName::Hand),
         cost_reduction: None,
+        x_min: None,
     })
 }
 
@@ -2965,6 +2976,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
             condition: None,
             zone: None,
             cost_reduction: None,
+            x_min: None,
         })
     };
     let (ch, abilities) = match spec {
@@ -3302,7 +3314,11 @@ impl CardPool {
         self.tracks_entered_x |= def.abilities.iter().any(|a| match a {
             Ability::Triggered(t) => {
                 matches!(&t.trigger, ir::Trigger::Enters(f) if f.this)
-                    && serde_json::to_string(&t.effect).is_ok_and(|j| j.contains("\"x\""))
+                    && (serde_json::to_string(&t.effect).is_ok_and(|j| j.contains("\"x\""))
+                        // "target … with mana value X or less" (Dune Drifter).
+                        || serde_json::to_string(&t.targets).is_ok_and(|j| {
+                            j.contains("\"max_power_x\"") || j.contains("\"max_mana_value_x\"")
+                        }))
             }
             _ => false,
         });
