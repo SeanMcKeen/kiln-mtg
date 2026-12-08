@@ -1874,6 +1874,11 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
     if c.lit("defending player") {
         return Some(PlayerRef::Defending);
     }
+    // "whenever an opponent casts a spell, they lose 1 life": in a trigger,
+    // "they" is the triggering player.
+    if ctx.trigger && c.word("they") {
+        return Some(PlayerRef::Triggering);
+    }
     target(c, ctx).map(PlayerRef::Target)
 }
 

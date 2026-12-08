@@ -1,8 +1,0 @@
-card: Storm-Kiln Artist
-faces:
-  - abilities:
-      - static: { effect: { pump_per: { affected: { this: true }, per: { types: [artifact], controller: you }, power_only: true } } }
-      # Magecraft: "Whenever you cast or copy an instant or sorcery spell".
-      - triggered:
-          trigger: { cast: { by: you, spell: { types: [instant, sorcery] }, or_copy: true } }
-          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }

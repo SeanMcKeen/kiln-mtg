@@ -36,6 +36,11 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("first main phase", "precombat main phase"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (", they lose ", ", that player loses "),
+        (", they draw ", ", that player draws "),
+        (", they discard ", ", that player discards "),
+        (", they mill ", ", that player mills "),
+        (", they sacrifice ", ", that player sacrifices "),
         ("put all ", "return all "),
         (
             " from all graveyards onto the battlefield",
