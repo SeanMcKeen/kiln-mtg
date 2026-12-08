@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Prey Upon: target creature you control fights target creature you don't control (each deals damage equal to its power to the other)"
+cr: ["701.14a", "704.5g"]
+verifies: [Prey Upon]
+players:
+  - battlefield: [Forest, "Sheoldred, the Apocalypse"]
+    hand: [Prey Upon]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Prey Upon
+  - check: { decision: { player: P1, options: ["Target Sheoldred, the Apocalypse (P1)"] } }
+  - choose: "Target Sheoldred, the Apocalypse (P1)"
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P2)", "Target Memnite (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Forest, "Sheoldred, the Apocalypse"]
+    P1.graveyard: [Prey Upon]
+    P2.graveyard: [Grizzly Bears]

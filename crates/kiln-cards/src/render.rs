@@ -1975,6 +1975,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "you may have it fight target creature you don't control".
+        Effect::May(x) if matches!(&**x, Effect::Fight { .. }) => match &**x {
+            Effect::Fight { a, b } => {
+                format!("you may have {} fight {}", objects(a, t), objects(b, t))
+            }
+            _ => String::new(),
+        },
         Effect::May(x) => format!("you may {}", effect(x, t)),
         Effect::WithX { x, effect: e } => {
             format!("{}, where x is {}", effect(e, t), equal_qty(x).unwrap_or_default())
@@ -2635,6 +2642,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Explore(what) => {
             let s = objects(what, t);
             format!("{s} explores")
+        }
+        Effect::Fight { a, b } => {
+            format!("{} fights {}", objects(a, t), objects(b, t))
         }
         Effect::Flicker(what @ ObjectSet::One(_)) => format!(
             "exile {}, then return it to the battlefield under its owner's control",

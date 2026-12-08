@@ -1758,6 +1758,12 @@ pub enum Effect {
         to: Recipient,
         amount: Quantity,
     },
+    /// "[a] fights [b]": each deals damage equal to its power to the other
+    /// (CR 701.14a).
+    Fight {
+        a: ObjectSet,
+        b: ObjectSet,
+    },
     /// The rest of unearth after the return (CR 702.84a): the source gains
     /// haste, is exiled at the beginning of the next end step, and is exiled
     /// instead if it would leave the battlefield.

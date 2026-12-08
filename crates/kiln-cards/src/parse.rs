@@ -1807,6 +1807,43 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     target(c, ctx).map(|t| ObjectSet::One(ObjectRef::Target(t)))
 }
 
+/// "[creature] fights [target creature]", "you may have it fight target
+/// creature you don't control" (CR 701.14a). Out of [`clause`] to keep its
+/// recursive stack frame small.
+#[inline(never)]
+fn fight(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    let mark = ctx.targets.len();
+    let mut p = *c;
+    let may = p.lit("you may have ");
+    let out = fight_rest(&mut p, ctx, may);
+    if out.is_some() {
+        *c = p;
+    } else {
+        ctx.targets.truncate(mark);
+    }
+    out
+}
+
+fn fight_rest(p: &mut Cur, ctx: &mut Ctx, may: bool) -> Option<Effect> {
+    let a = objects(p, ctx)?;
+    if !matches!(a, ObjectSet::One(_)) || !p.lit(if may { " fight " } else { " fights " }) {
+        return None;
+    }
+    // "target creature you control fights another target creature": a
+    // different creature from the first (CR 115.3, 701.14c).
+    let spell = ctx.spell;
+    if matches!(a, ObjectSet::One(ObjectRef::Target(_))) {
+        ctx.spell = true;
+    }
+    let b = target(p, ctx);
+    ctx.spell = spell;
+    let e = Effect::Fight {
+        a,
+        b: ObjectSet::One(ObjectRef::Target(b?)),
+    };
+    Some(if may { Effect::May(Box::new(e)) } else { e })
+}
+
 /// "[player] creates [tokens]": the rest of the clause as "create [tokens]",
 /// created under that player's control. Out of [`clause`] to keep its
 /// recursive stack frame small.
@@ -4605,6 +4642,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    if let Some(e) = fight(c, ctx) {
+        return Some(e);
+    }
     // "it explores", "target creature you control explores" (CR 701.44a).
     let mark = ctx.targets.len();
     let mut probe = *c;
@@ -5085,9 +5125,10 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         && let Some(t) = ctx.last()
     {
         stat(&mut p, ObjectRef::Target(t))?
-    } else if p.lit("its ") {
+    } else if p.lit("its ") || p.lit("that creature's ") {
         // The last target, the triggering object, what the cost sacrificed,
-        // or the ability's source.
+        // or the ability's source ("you lose life equal to that creature's
+        // toughness": Vendetta; last known information, CR 608.2h).
         let o = if let Some(t) = ctx.last() {
             ObjectRef::Target(t)
         } else if ctx.about_other {

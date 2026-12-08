@@ -354,6 +354,17 @@ impl Game {
         }
     }
 
+    /// Whether target `t` fits a "with power / mana value X or less" bound
+    /// for X = `x` (CR 107.3a); any target fits a slot without one.
+    pub(crate) fn within_x(&self, what: &TargetKind, t: Target, x: u32) -> bool {
+        let (TargetKind::Object(f), Target::Object(id)) = (what, t) else {
+            return true;
+        };
+        let x = i64::from(x);
+        !((f.max_power_x && i64::from(self.power(id)) > x)
+            || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x))
+    }
+
     /// The X announced for the topmost stack item from `this` (the spell
     /// itself, or an ability's source), if one is on the stack and its X has
     /// been announced.

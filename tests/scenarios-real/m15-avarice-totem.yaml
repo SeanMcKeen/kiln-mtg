@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Avarice Totem: {5}: exchange control of this artifact and target nonland permanent"
+cr: ["701.12b", "613.1b"]
+verifies: [Avarice Totem]
+players:
+  - battlefield: [Avarice Totem, Swamp, Swamp, Swamp, Swamp, Swamp]
+  - battlefield: [Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Avarice Totem ability 1
+  - check: { decision: { player: P1, options_include: ["Target Grizzly Bears (P2)"], options_exclude: ["Target Forest (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    P2.battlefield: [Forest, Avarice Totem]

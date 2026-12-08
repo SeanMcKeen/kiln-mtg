@@ -1305,6 +1305,15 @@ impl Game {
             return;
         };
         let src = self.def(pt.source_def);
+        // CR 107.3m: "when this enters" uses the X the spell was cast with.
+        let x = if matches!(&ta.trigger, kiln_cards::ir::Trigger::Enters(f) if f.this) {
+            self.entered_x
+                .iter()
+                .find(|(id, _)| *id == pt.source)
+                .map_or(0, |(_, x)| *x)
+        } else {
+            0
+        };
         // CR 603.3c: a modal one needs enough modes with legal targets.
         let modal = match &ta.effect {
             kiln_cards::ir::Effect::Modal { min, .. } => Some((*min).max(1) as usize),
@@ -1318,9 +1327,10 @@ impl Game {
             }
             None => ta.targets.iter().all(|s| {
                 s.up_to.is_some()
-                    || !self
+                    || self
                         .legal_targets(&s.what, pt.controller, Some(pt.source), Some(src))
-                        .is_empty()
+                        .iter()
+                        .any(|t| self.within_x(&s.what, *t, x))
             }),
         };
         if !satisfiable {
@@ -1331,15 +1341,6 @@ impl Game {
             });
             return;
         }
-        // CR 107.3m: "when this enters" uses the X the spell was cast with.
-        let x = if matches!(&ta.trigger, kiln_cards::ir::Trigger::Enters(f) if f.this) {
-            self.entered_x
-                .iter()
-                .find(|(id, _)| *id == pt.source)
-                .map_or(0, |(_, x)| *x)
-        } else {
-            0
-        };
         let mut item = StackItem::new(pt.source, pt.source_def, Some(pt.ability), pt.controller);
         item.trigger = Some(pt.info);
         item.x = x;

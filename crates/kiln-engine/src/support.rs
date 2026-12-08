@@ -636,6 +636,10 @@ fn effect(e: &Effect) -> Check {
         | Effect::CastForMadness
         | Effect::ForetellThis
         | Effect::Ninjutsu => Ok(()),
+        Effect::Fight { a, b, .. } => {
+            set(a)?;
+            set(b)
+        }
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
             if !matches!(to, Recipient::Target(_)) {

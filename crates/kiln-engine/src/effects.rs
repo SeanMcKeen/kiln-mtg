@@ -1690,6 +1690,28 @@ impl Game {
                     }
                 }
             }
+            Effect::Fight { a, b } => {
+                // CR 701.14b: both must still be creatures on the battlefield
+                // (an illegal target is gone from the context, CR 608.2b).
+                let one = |g: &Self, s: &ObjectSet| {
+                    g.set_now(&t.ctx, s).first().copied().filter(|id| {
+                        g.on_battlefield_now(*id)
+                            && g.chars(*id)
+                                .is_some_and(|c| c.is(kiln_types::CardType::Creature))
+                    })
+                };
+                if let (Some(x), Some(y)) = (one(self, a), one(self, b)) {
+                    // CR 701.14a, 701.14c: each deals damage equal to its
+                    // power to the other, at once (twice its power to itself).
+                    let (px, py) = (self.power(x).max(0), self.power(y).max(0));
+                    let (px, py) = (
+                        u32::try_from(px).unwrap_or(0),
+                        u32::try_from(py).unwrap_or(0),
+                    );
+                    self.deal_damage(x, Target::Object(y), px, false);
+                    self.deal_damage(y, Target::Object(x), py, false);
+                }
+            }
             Effect::DealDamage { to, amount } => {
                 let amount = self.amount(&t.ctx, amount);
                 let source = t.ctx.source;
