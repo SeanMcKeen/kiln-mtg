@@ -199,6 +199,13 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // A granted keyword in quotes: "have \"ward—pay 2 life.\"".
+    if let Some(pos) = lower.find(" have \"ward")
+        && let Some(end) = lower[pos..].find(".\"")
+    {
+        lower.replace_range(pos + end..pos + end + 2, "");
+        lower.replace_range(pos + 6..pos + 7, "");
+    }
     // "if ~ was kicked, instead [effect]" is "[effect] instead"; "it (also)
     // deals" is the spell (CR 702.33d).
     lower = lower

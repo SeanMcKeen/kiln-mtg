@@ -5603,6 +5603,15 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         };
         return Some(Keyword::Enchant(TargetKind::Object(f)));
     }
+    // "ward—discard a card", "ward—{2}, pay 2 life", "ward—sacrifice a
+    // creature": any cost (CR 702.21a).
+    let mut probe = *c;
+    if probe.lit("ward—")
+        && let Some(cost) = cost_list(probe.s.trim_end_matches('.'))
+    {
+        c.s = &c.s[c.s.len()..];
+        return Some(Keyword::Ward(cost));
+    }
     if c.lit("ward—pay ") {
         let n = c.number()?;
         return c
@@ -6451,6 +6460,14 @@ fn quoted_grant(l: &str) -> Option<Ability> {
 
 fn static_line(line: &str) -> Option<Ability> {
     let l = line.trim_end_matches('.');
+    // "other creatures you control have \"ward—pay 2 life.\"" (Hexing
+    // Squelcher): a quoted keyword is the keyword (CR 702.21a).
+    if let Some((head, tail)) = l.split_once(" have \"ward")
+        && let Some(inner) = tail.strip_suffix(".\"")
+        && !inner.contains('"')
+    {
+        return static_line(&format!("{head} have ward{inner}"));
+    }
     let this = ObjectFilter {
         this: true,
         ..ObjectFilter::default()
