@@ -193,6 +193,18 @@ impl Game {
                 targets.retain(|t| t.is_some_and(|p| !goaders.contains(&p)));
                 planeswalkers.clear();
             }
+            // CR 508.1d: "attacks that opponent this turn if able" (encore):
+            // it attacks that player when it can.
+            let required: SmallVec<[PlayerId; 2]> = self
+                .must_attack
+                .iter()
+                .filter(|(id, p)| *id == creature && targets.contains(&Some(*p)))
+                .map(|x| x.1)
+                .collect();
+            if !required.is_empty() {
+                targets.retain(|t| t.is_some_and(|p| required.contains(&p)));
+                planeswalkers.clear();
+            }
             if !needs.is_empty() {
                 planeswalkers.retain(|pw| {
                     let defender = self

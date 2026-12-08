@@ -1690,6 +1690,15 @@ impl Game {
                     }
                 }
             }
+            Effect::MustAttack { what, player } => {
+                if let Some(p) = self.player_ref(&t.ctx, player) {
+                    for id in self.set_now(&t.ctx, what) {
+                        if !self.must_attack.contains(&(id, p)) {
+                            self.must_attack.push((id, p));
+                        }
+                    }
+                }
+            }
             Effect::Fight { a, b } => {
                 // CR 701.14b: both must still be creatures on the battlefield
                 // (an illegal target is gone from the context, CR 608.2b).
@@ -3456,8 +3465,22 @@ impl Game {
                 let you = t.ctx.controller;
                 let granter = t.ctx.ability.def;
                 let mut made: SmallVec<[ObjectId; 2]> = SmallVec::new();
-                for id in self.set_now(&t.ctx, of) {
-                    if let Some(cv) = self.copy_values_with(id, except, granter)
+                // "a copy of this card" after a cost exiled it (encore): the
+                // card's printed values (CR 707.2; nothing copies it in exile).
+                let printed = matches!(of, ObjectSet::One(ObjectRef::This))
+                    && self.obj(t.ctx.source).is_none();
+                let ids = if printed {
+                    std::iter::once(t.ctx.source).collect()
+                } else {
+                    self.set_now(&t.ctx, of)
+                };
+                for id in ids {
+                    let cv = if printed {
+                        self.printed_copy_values(t.ctx.ability.def, except, granter)
+                    } else {
+                        self.copy_values_with(id, except, granter)
+                    };
+                    if let Some(cv) = cv
                         && let Some(token) = self.create_token_copy(cv, you)
                     {
                         made.push(token);
@@ -5676,13 +5699,43 @@ impl Game {
             .is_some_and(|t| cv.types.contains(t) || self.def(cv.def).is(*t))
     }
 
+    /// [`Game::copy_values_with`] for a card no longer anywhere: its
+    /// definition's values.
+    fn printed_copy_values(
+        &self,
+        def: DefId,
+        except: &kiln_cards::ir::CopyExcept,
+        granter: DefId,
+    ) -> Option<crate::layers::CopyValues> {
+        let cv = crate::layers::CopyValues {
+            def,
+            types: SmallVec::new(),
+            subtypes: SmallVec::new(),
+            abilities: SmallVec::new(),
+            not_legendary: false,
+            only_types: false,
+            extra: crate::layers::CopyExtra::default(),
+        };
+        self.apply_copy_except(cv, except, granter)
+    }
+
     fn copy_values_with(
         &self,
         id: ObjectId,
         except: &kiln_cards::ir::CopyExcept,
         granter: DefId,
     ) -> Option<crate::layers::CopyValues> {
-        let mut cv = self.copiable_values(id)?;
+        let cv = self.copiable_values(id)?;
+        self.apply_copy_except(cv, except, granter)
+    }
+
+    /// A copy's values with "except …" applied (CR 707.9a).
+    fn apply_copy_except(
+        &self,
+        mut cv: crate::layers::CopyValues,
+        except: &kiln_cards::ir::CopyExcept,
+        granter: DefId,
+    ) -> Option<crate::layers::CopyValues> {
         for w in &except.types {
             if let Some(t) = kiln_types::CardType::ALL
                 .iter()

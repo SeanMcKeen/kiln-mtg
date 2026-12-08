@@ -447,6 +447,8 @@ pub struct Game {
     /// Goaded creatures and who goaded them (CR 701.15), until that player's
     /// next turn.
     pub(crate) goaded: Vec<(ObjectId, PlayerId)>,
+    /// Creatures that attack a player this turn if able (CR 508.1d; encore).
+    pub(crate) must_attack: Vec<(ObjectId, PlayerId)>,
     /// What Auras entering without being cast will enchant (CR 303.4f).
     pub(crate) entering_hosts: Vec<(ObjectId, Target)>,
     /// Pending "you control [player] during their next turn" effects:
@@ -612,6 +614,7 @@ impl Game {
             extra_combats: 0,
             monarch: None,
             goaded: Vec::new(),
+            must_attack: Vec::new(),
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),
@@ -1152,6 +1155,9 @@ impl Game {
         }
         if !self.goaded.is_empty() {
             self.goaded.hash(&mut h);
+        }
+        if !self.must_attack.is_empty() {
+            self.must_attack.hash(&mut h);
         }
         if !self.entering_hosts.is_empty() {
             self.entering_hosts.hash(&mut h);
@@ -2893,6 +2899,7 @@ impl Game {
         self.combat_damage_by.clear();
         self.left_counters.clear();
         self.extra_combats = 0;
+        self.must_attack.clear();
         // CR 701.15a: goading lasts until the goader's next turn; creatures
         // that left the battlefield are new objects (CR 400.7).
         if !self.goaded.is_empty() {

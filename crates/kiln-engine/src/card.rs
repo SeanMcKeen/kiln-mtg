@@ -640,6 +640,7 @@ impl CardDef {
             .iter()
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Unearth(cost)) => Some(unearth(cost.clone())),
+                Ability::Keyword(ir::Keyword::Encore(cost)) => Some(encore(cost.clone())),
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
                 Ability::Keyword(ir::Keyword::Mobilize(n)) => Some(mobilize(*n)),
                 Ability::Keyword(ir::Keyword::Evolve) => Some(evolve()),
@@ -2376,6 +2377,55 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
             },
             ir::Effect::Unearthed,
         ]),
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Graveyard),
+        cost_reduction: None,
+        x_min: None,
+    })
+}
+
+/// CR 702.141a: "[Cost], Exile this card from your graveyard: For each
+/// opponent, create a token that's a copy of this card that attacks that
+/// opponent this turn if able. The tokens gain haste. Sacrifice them at the
+/// beginning of the next end step. Activate only as a sorcery."
+fn encore(mut cost: Vec<CostPart>) -> Ability {
+    cost.push(CostPart::ExileSelf);
+    let token = || ir::ObjectSet::One(ir::ObjectRef::Remembered("encore".into()));
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::ForEachPlayer {
+            players: ir::PlayerRel::Opponent,
+            effect: Box::new(ir::Effect::Seq(vec![
+                ir::Effect::CreateTokenCopy {
+                    of: ir::ObjectSet::One(ir::ObjectRef::This),
+                    except: ir::CopyExcept::default(),
+                    remember: Some("encore".into()),
+                },
+                ir::Effect::MustAttack {
+                    what: token(),
+                    player: ir::PlayerRef::Each,
+                },
+                ir::Effect::GainKeywordForever {
+                    what: token(),
+                    keyword: ir::Keyword::Haste,
+                },
+                ir::Effect::Delayed {
+                    at: ir::Trigger::BeginningOf {
+                        step: ir::StepName::End,
+                        whose: ir::PlayerRel::Any,
+                    },
+                    effect: Box::new(ir::Effect::Sacrifice {
+                        who: ir::PlayerRef::You,
+                        what: token(),
+                    }),
+                    about: None,
+                },
+            ])),
+        },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
         power_up: false,

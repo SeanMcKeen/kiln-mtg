@@ -389,6 +389,7 @@ impl GameBuilder {
             extra_combats: 0,
             monarch: None,
             goaded: Vec::new(),
+            must_attack: Vec::new(),
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),

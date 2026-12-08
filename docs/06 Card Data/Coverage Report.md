@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1133 | 11328 | 19655 | 3.5% | 38.8% |
+| All legal cards | 32116 | 1134 | 11342 | 19640 | 3.5% | 38.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
 | EDHREC top 1000 | 992 | 482 | 276 | 234 | 48.6% | 76.4% |
-| EDHREC top 5000 | 4989 | 849 | 1434 | 2706 | 17.0% | 45.8% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 694 | 12 | 239 | 73.4% | 74.7% |
-| Decklist corpus: appearances | 2941 | 2668 | 12 | 261 | 90.7% | 91.1% |
+| EDHREC top 5000 | 4989 | 850 | 1436 | 2703 | 17.0% | 45.8% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 695 | 12 | 238 | 73.5% | 74.8% |
+| Decklist corpus: appearances | 2941 | 2669 | 12 | 260 | 90.8% | 91.2% |
 
 ## Decklist corpus: decks
 
@@ -45,7 +45,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 08-dargo-tymna.txt | 100 | 96 | 0 | 4 | 96.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer |
+| 08-dargo-tymna.txt | 100 | 97 | 0 | 3 | 97.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker |
 | 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 85 | 1 | 13 | 85.9% | Arena of Glory, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, +6 more |
@@ -65,7 +65,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 62 | 1276 | 1826 | 2.0% | 42.3% |
+| Flying | 3164 | 62 | 1280 | 1822 | 2.0% | 42.4% |
 | Enchant | 1241 | 14 | 374 | 853 | 1.1% | 31.3% |
 | Trample | 994 | 12 | 311 | 671 | 1.2% | 32.5% |
 | Vigilance | 727 | 14 | 240 | 473 | 1.9% | 34.9% |
@@ -79,9 +79,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Cycling | 394 | 14 | 271 | 109 | 3.6% | 72.3% |
 | Menace | 382 | 10 | 97 | 275 | 2.6% | 28.0% |
 | First strike | 375 | 8 | 151 | 216 | 2.1% | 42.4% |
-| Lifelink | 362 | 7 | 127 | 228 | 1.9% | 37.0% |
-| Treasure | 350 | 28 | 101 | 221 | 8.0% | 36.9% |
-| Deathtouch | 329 | 6 | 127 | 196 | 1.8% | 40.4% |
+| Lifelink | 362 | 7 | 128 | 227 | 1.9% | 37.3% |
+| Treasure | 350 | 29 | 101 | 220 | 8.3% | 37.1% |
+| Deathtouch | 329 | 6 | 128 | 195 | 1.8% | 40.7% |
 | Defender | 308 | 3 | 139 | 166 | 1.0% | 46.1% |
 | Regenerate | 271 | 3 | 171 | 97 | 1.1% | 64.2% |
 | Surveil | 252 | 13 | 92 | 147 | 5.2% | 41.7% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 26101 | no parser template |
+| 26075 | no parser template |
 | 82 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

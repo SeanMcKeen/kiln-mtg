@@ -140,6 +140,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
+                | kiln_cards::ir::Keyword::Encore(_)
                 | kiln_cards::ir::Keyword::Mobilize(_)
                 | kiln_cards::ir::Keyword::Evolve
                 | kiln_cards::ir::Keyword::Mentor
@@ -639,6 +640,10 @@ fn effect(e: &Effect) -> Check {
         | Effect::CastForMadness
         | Effect::ForetellThis
         | Effect::Ninjutsu => Ok(()),
+        Effect::MustAttack { what, player: p } => {
+            set(what)?;
+            player(p)
+        }
         Effect::Fight { a, b, .. } => {
             set(a)?;
             set(b)

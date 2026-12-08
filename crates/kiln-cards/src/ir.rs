@@ -216,6 +216,9 @@ pub enum Keyword {
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.
     Afterlife(u32),
+    /// Encore [cost] (CR 702.141a): from the graveyard, a hasty token copy
+    /// attacking each opponent, sacrificed at the next end step.
+    Encore(Vec<CostPart>),
     /// Mobilize N (CR 702.181a): attacking makes N tapped and attacking 1/1
     /// red Warriors, sacrificed at the next end step.
     Mobilize(u32),
@@ -1814,6 +1817,11 @@ pub enum Effect {
     GainKeywordForever {
         what: ObjectSet,
         keyword: Keyword,
+    },
+    /// "[objects] attack [player] this turn if able" (CR 508.1d).
+    MustAttack {
+        what: ObjectSet,
+        player: PlayerRef,
     },
     /// "[objects] lose [keyword] until end of turn" (layer 6, CR 613.1f).
     LoseKeyword {
