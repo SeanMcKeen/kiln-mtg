@@ -50,12 +50,13 @@ pub(crate) enum CastStage {
     Gift,
 }
 
-/// Whether target slot `spec` is required with the gift promised or not:
-/// only `gift_promised` and its negation are judged here (CR 702.174m).
-fn slot_applies(spec: &TargetSpec, promised: bool) -> bool {
+/// Whether target slot `spec` is required with the gift promised or not
+/// (CR 702.174m), and with the spell kicked or not (CR 702.33d, 601.2c).
+fn slot_applies(spec: &TargetSpec, promised: bool, kicked: bool) -> bool {
     match &spec.when {
         None => true,
         Some(kiln_cards::ir::Condition::GiftPromised) => promised,
+        Some(kiln_cards::ir::Condition::Kicked) => kicked,
         Some(kiln_cards::ir::Condition::Not(c))
             if matches!(**c, kiln_cards::ir::Condition::GiftPromised) =>
         {
@@ -1063,7 +1064,7 @@ impl Game {
                 && spell
                     .targets
                     .iter()
-                    .filter(|t| slot_applies(t, promised))
+                    .filter(|t| slot_applies(t, promised, false))
                     .all(|t| self.slot_ok(t, p, this, def))
         })
     }
@@ -1619,7 +1620,15 @@ impl Game {
                             add_parts(&mut s, kicker_cost(def).unwrap_or(&[]));
                             s
                         })
-                        .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except));
+                        .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except))
+                    // Targets only a kicked spell has need legal choices
+                    // (CR 601.2c).
+                    && def.spell().is_none_or(|s| {
+                        s.targets
+                            .iter()
+                            .filter(|x| x.when == Some(kiln_cards::ir::Condition::Kicked))
+                            .all(|x| self.slot_ok(x, t.caster, Some(t.spell), def))
+                    });
                 if !kickable {
                     return self.advance(t, CastStage::Buyback);
                 }
@@ -1850,7 +1859,8 @@ impl Game {
                         .any(|m| masks[usize::from(*m)] & (1 << slot) != 0);
                 // CR 702.174m: a slot that depends on the gift.
                 let promised = self.gifts.iter().any(|(s, _)| *s == t.spell);
-                if !required || !slot_applies(spec, promised) {
+                let kicked = self.kicked.contains(&t.spell);
+                if !required || !slot_applies(spec, promised, kicked) {
                     self.tasks.push(Task::Cast(next_slot));
                     return;
                 }

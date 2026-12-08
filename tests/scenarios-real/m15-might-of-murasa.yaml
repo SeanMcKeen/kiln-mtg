@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Might of Murasa, not kicked: +3/+3 (the kicked +5/+5 applies only instead, for a kicked spell)"
+cr: ["702.33d", "608.2c"]
+verifies: [Might of Murasa]
+players:
+  - battlefield: [Forest, Forest, Grizzly Bears]
+    hand: [Might of Murasa]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Might of Murasa
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

@@ -2464,6 +2464,11 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             });
             continue;
         }
+        // "If this spell was kicked, [effect] (instead)" (CR 702.33d).
+        if let Some(rest) = sentence.strip_prefix("if ~ was kicked, ") {
+            kicked_sentence(rest, ctx, &mut effects)?;
+            continue;
+        }
         // "Create a token that's a copy of ... Exile it at the beginning of
         // the next end step": after a token creation, "it" is that token.
         let rewritten;
@@ -2525,6 +2530,50 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     } else {
         Effect::Seq(effects)
     })
+}
+
+/// "if ~ was kicked, [effect]": the effect only if the spell was kicked;
+/// with "instead", in place of the sentence before (CR 702.33d). Targets
+/// it introduces are chosen only for a kicked spell (CR 601.2c). Out of
+/// [`effect_text`] to keep its stack frame small.
+#[inline(never)]
+fn kicked_sentence(rest: &str, ctx: &mut Ctx, effects: &mut Vec<Effect>) -> Option<()> {
+    let (body, instead) = match (rest.strip_prefix("instead "), rest.strip_suffix(" instead")) {
+        (Some(b), _) | (None, Some(b)) => (b, true),
+        (None, None) => (rest, false),
+    };
+    // "it (also) deals 4 damage to …": the spell deals it.
+    let body = body
+        .strip_prefix("it also deals ")
+        .or_else(|| body.strip_prefix("it deals "))
+        .map_or_else(|| body.to_owned(), |b| format!("~ deals {b}"));
+    let mark = ctx.targets.len();
+    let then = effect_text(&body, ctx)?;
+    for t in &mut ctx.targets[mark..] {
+        t.when = Some(Condition::Kicked);
+    }
+    let otherwise = if instead {
+        let first = effects.pop()?;
+        // "exile target nonland permanent instead" (Tear Asunder): the
+        // earlier target isn't chosen for a kicked spell; not supported yet.
+        let later = crate::render::target_refs(&then);
+        if ctx.targets.len() > mark
+            && crate::render::target_refs(&first)
+                .iter()
+                .any(|i| !later.contains(i))
+        {
+            return None;
+        }
+        Some(Box::new(first))
+    } else {
+        None
+    };
+    effects.push(Effect::If {
+        condition: Condition::Kicked,
+        then: Box::new(then),
+        otherwise,
+    });
+    Some(())
 }
 
 /// "look at target player's hand" (CR 402.3), "double target player's
@@ -7562,6 +7611,11 @@ fn activation_condition(text: &str) -> Option<Condition> {
     match text {
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
         "~ is tapped" => return Some(Condition::ThisTapped),
+        // "when ~ enters, if it was kicked" (CR 702.33d).
+        "it was kicked" => return Some(Condition::Kicked),
+        "it wasn't kicked" | "~ wasn't kicked" => {
+            return Some(Condition::Not(Box::new(Condition::Kicked)));
+        }
         _ => {}
     }
     // "if you control no Snakes" (Ophiomancer).

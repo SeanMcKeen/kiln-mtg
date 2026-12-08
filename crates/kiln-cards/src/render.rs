@@ -199,6 +199,26 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // "if ~ was kicked, instead [effect]" is "[effect] instead"; "it (also)
+    // deals" is the spell (CR 702.33d).
+    lower = lower
+        .replace(
+            "if ~ was kicked, it also deals ",
+            "if ~ was kicked, ~ deals ",
+        )
+        .replace("if ~ was kicked, it deals ", "if ~ was kicked, ~ deals ")
+        .replace(
+            "if ~ was kicked, instead it deals ",
+            "if ~ was kicked, instead ~ deals ",
+        );
+    if let Some(pos) = lower.find("if ~ was kicked, instead ") {
+        let start = pos + "if ~ was kicked, ".len();
+        lower.replace_range(start..start + "instead ".len(), "");
+        let end = lower[start..]
+            .find(". ")
+            .map_or_else(|| lower.trim_end_matches('.').len(), |e| start + e);
+        lower.insert_str(end, " instead");
+    }
     // "whenever ~ attacks, it gets +1/+0": "it" is ~ in a trigger about ~.
     if (lower.starts_with("whenever ~ ") || lower.starts_with("when ~ "))
         && let Some(pos) = lower.find(", it ")
@@ -2224,6 +2244,25 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("if there are no {kind} counters on ~, {}", effect(then, t))
         }
+        // "if ~ was kicked, …" (CR 702.33d).
+        Effect::If {
+            condition: Condition::Kicked,
+            then,
+            otherwise: None,
+        } => format!("if ~ was kicked, {}", effect(then, t)),
+        Effect::If {
+            condition: Condition::Kicked,
+            then,
+            otherwise: Some(first),
+        } => {
+            // A target the first sentence named is "that creature" here.
+            let mut s = effect(then, t);
+            let later = target_refs(then);
+            for i in target_refs(first).into_iter().filter(|i| later.contains(i)) {
+                s = replace_phrase(&s, &target_phrase(t, i), "it");
+            }
+            format!("{}. if ~ was kicked, {s} instead", effect(first, t))
+        }
         // "… if you controlled that permanent, draw a card" (Boomerang Basics).
         Effect::If {
             condition: Condition::TargetMatches { filter, .. },
@@ -3103,7 +3142,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
 }
 
 /// The target slots an effect refers to.
-fn target_refs(e: &Effect) -> Vec<u8> {
+pub(crate) fn target_refs(e: &Effect) -> Vec<u8> {
     let json = serde_json::to_string(e).unwrap_or_default();
     let mut out = Vec::new();
     let mut rest = json.as_str();
@@ -3593,6 +3632,8 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
 fn activation_phrase(c: &Condition) -> String {
     match c {
         Condition::YouAreMonarch => "you're the monarch".into(),
+        Condition::Kicked => "it was kicked".into(),
+        Condition::Not(k) if **k == Condition::Kicked => "it wasn't kicked".into(),
         Condition::OpponentControlsMore(f) => format!(
             "an opponent controls more {} than you",
             filter_phrase(f, true)
