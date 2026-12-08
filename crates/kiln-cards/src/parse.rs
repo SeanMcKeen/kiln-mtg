@@ -1913,6 +1913,16 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
         );
     }
     if c.lit("that player") {
+        // "target player mills three cards. … that player mills ten cards
+        // instead": the player last named, a target if one was.
+        if let Some(t) = ctx.last()
+            && matches!(
+                ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                Some(TargetKind::Player(_))
+            )
+        {
+            return Some(PlayerRef::Target(t));
+        }
         return Some(PlayerRef::Triggering);
     }
     if c.lit("defending player") {
@@ -2464,9 +2474,23 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             });
             continue;
         }
-        // "If this spell was kicked, [effect] (instead)" (CR 702.33d).
-        if let Some(rest) = sentence.strip_prefix("if ~ was kicked, ") {
-            kicked_sentence(rest, ctx, &mut effects)?;
+        // "If this spell was kicked, [effect] (instead)" (CR 702.33d), "if
+        // you're the monarch, … instead" and the like (CR 608.2c).
+        if let Some((cond, rest)) = sentence
+            .strip_prefix("if ")
+            .and_then(|r| r.split_once(", "))
+            && let Some(cond) = instead_condition(cond, ctx)
+            && (rest.ends_with(" instead")
+                || rest.starts_with("instead ")
+                || matches!(
+                    cond,
+                    Condition::Kicked
+                        | Condition::Bargained
+                        | Condition::GiftPromised
+                        | Condition::CastFromGraveyard
+                ))
+        {
+            conditional_sentence(cond, rest, ctx, &mut effects)?;
             continue;
         }
         // "Create a token that's a copy of ... Exile it at the beginning of
@@ -2532,12 +2556,44 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     })
 }
 
-/// "if ~ was kicked, [effect]": the effect only if the spell was kicked;
-/// with "instead", in place of the sentence before (CR 702.33d). Targets
-/// it introduces are chosen only for a kicked spell (CR 601.2c). Out of
-/// [`effect_text`] to keep its stack frame small.
+/// The condition of "if [condition], [effect] (instead)": how the spell was
+/// cast (CR 702.33d, 702.166b, 702.174j), "you're the monarch", "five or
+/// more mana was spent to cast that spell", or an intervening-if style one.
+fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
+    Some(match cond {
+        "~ was kicked" => Condition::Kicked,
+        "~ was bargained" => Condition::Bargained,
+        "the gift was promised" => Condition::GiftPromised,
+        "~ was cast from a graveyard" => Condition::CastFromGraveyard,
+        "you're the monarch" => Condition::YouAreMonarch,
+        _ => {
+            // "if five or more mana was spent to cast that spell" (opus).
+            if ctx.trigger
+                && let Some(rest) = cond.strip_suffix(" or more mana was spent to cast that spell")
+            {
+                let n = Cur::new(rest).number()?;
+                return Some(Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::ManaSpentToCast(ObjectRef::Triggering)),
+                    Quantity::Fixed(n),
+                ));
+            }
+            return activation_condition(cond);
+        }
+    })
+}
+
+/// "if [condition], [effect]": the effect only if the condition holds; with
+/// "instead", in place of the sentence before (CR 608.2c). Targets the
+/// branch introduces are chosen only for a kicked spell or a promised gift
+/// (CR 601.2c, 702.33d, 702.174m); any other condition with new targets
+/// isn't supported. Out of [`effect_text`] to keep its stack frame small.
 #[inline(never)]
-fn kicked_sentence(rest: &str, ctx: &mut Ctx, effects: &mut Vec<Effect>) -> Option<()> {
+fn conditional_sentence(
+    cond: Condition,
+    rest: &str,
+    ctx: &mut Ctx,
+    effects: &mut Vec<Effect>,
+) -> Option<()> {
     let (body, instead) = match (rest.strip_prefix("instead "), rest.strip_suffix(" instead")) {
         (Some(b), _) | (None, Some(b)) => (b, true),
         (None, None) => (rest, false),
@@ -2549,8 +2605,11 @@ fn kicked_sentence(rest: &str, ctx: &mut Ctx, effects: &mut Vec<Effect>) -> Opti
         .map_or_else(|| body.to_owned(), |b| format!("~ deals {b}"));
     let mark = ctx.targets.len();
     let then = effect_text(&body, ctx)?;
+    if ctx.targets.len() > mark && !matches!(cond, Condition::Kicked | Condition::GiftPromised) {
+        return None;
+    }
     for t in &mut ctx.targets[mark..] {
-        t.when = Some(Condition::Kicked);
+        t.when = Some(cond.clone());
     }
     let otherwise = if instead {
         let first = effects.pop()?;
@@ -2569,7 +2628,7 @@ fn kicked_sentence(rest: &str, ctx: &mut Ctx, effects: &mut Vec<Effect>) -> Opti
         None
     };
     effects.push(Effect::If {
-        condition: Condition::Kicked,
+        condition: cond,
         then: Box::new(then),
         otherwise,
     });
@@ -7630,7 +7689,7 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     None
 }
 
-fn activation_condition(text: &str) -> Option<Condition> {
+pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     // "if ~ is untapped" (Howling Mine; CR 603.4).
     match text {
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),

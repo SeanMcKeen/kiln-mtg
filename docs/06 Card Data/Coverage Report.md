@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1132 | 11303 | 19681 | 3.5% | 38.7% |
+| All legal cards | 32116 | 1133 | 11328 | 19655 | 3.5% | 38.8% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 318 | 109 | 68 | 64.2% | 86.3% |
-| EDHREC top 1000 | 992 | 482 | 275 | 235 | 48.6% | 76.3% |
-| EDHREC top 5000 | 4989 | 849 | 1430 | 2710 | 17.0% | 45.7% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 693 | 12 | 240 | 73.3% | 74.6% |
-| Decklist corpus: appearances | 2941 | 2667 | 12 | 262 | 90.7% | 91.1% |
+| EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
+| EDHREC top 1000 | 992 | 482 | 276 | 234 | 48.6% | 76.4% |
+| EDHREC top 5000 | 4989 | 849 | 1434 | 2706 | 17.0% | 45.8% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 694 | 12 | 239 | 73.4% | 74.7% |
+| Decklist corpus: appearances | 2941 | 2668 | 12 | 261 | 90.7% | 91.1% |
 
 ## Decklist corpus: decks
 
@@ -46,7 +46,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 08-dargo-tymna.txt | 100 | 96 | 0 | 4 | 96.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker, Impulsive Pilferer |
-| 29-inalla.txt | 100 | 93 | 0 | 7 | 93.0% | Exhibition Tidecaller, Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
+| 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 85 | 1 | 13 | 85.9% | Arena of Glory, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, +6 more |
 | 17-ob-nixilis.txt | 98 | 81 | 2 | 15 | 82.7% | Black Mage's Rod, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, Lindblum, Industrial Regency // Mage Siege, +9 more |
@@ -65,16 +65,16 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 62 | 1274 | 1828 | 2.0% | 42.2% |
+| Flying | 3164 | 62 | 1276 | 1826 | 2.0% | 42.3% |
 | Enchant | 1241 | 14 | 374 | 853 | 1.1% | 31.3% |
-| Trample | 994 | 12 | 310 | 672 | 1.2% | 32.4% |
+| Trample | 994 | 12 | 311 | 671 | 1.2% | 32.5% |
 | Vigilance | 727 | 14 | 240 | 473 | 1.9% | 34.9% |
 | Haste | 640 | 14 | 248 | 378 | 2.2% | 40.9% |
 | Flash | 608 | 36 | 231 | 341 | 5.9% | 43.9% |
 | Equip | 601 | 11 | 175 | 415 | 1.8% | 30.9% |
-| Mill | 581 | 13 | 130 | 438 | 2.2% | 24.6% |
+| Mill | 581 | 14 | 130 | 437 | 2.4% | 24.8% |
 | Scry | 425 | 9 | 193 | 223 | 2.1% | 47.5% |
-| Reach | 424 | 9 | 187 | 228 | 2.1% | 46.2% |
+| Reach | 424 | 9 | 188 | 227 | 2.1% | 46.5% |
 | Transform | 424 | 7 | 0 | 417 | 1.7% | 1.7% |
 | Cycling | 394 | 14 | 271 | 109 | 3.6% | 72.3% |
 | Menace | 382 | 10 | 97 | 275 | 2.6% | 28.0% |
@@ -85,31 +85,31 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Defender | 308 | 3 | 139 | 166 | 1.0% | 46.1% |
 | Regenerate | 271 | 3 | 171 | 97 | 1.1% | 64.2% |
 | Surveil | 252 | 13 | 92 | 147 | 5.2% | 41.7% |
-| Kicker | 226 | 6 | 84 | 136 | 2.7% | 39.8% |
-| Flashback | 215 | 9 | 87 | 119 | 4.2% | 44.7% |
+| Kicker | 226 | 6 | 89 | 131 | 2.7% | 42.0% |
+| Flashback | 215 | 9 | 91 | 115 | 4.2% | 46.5% |
 | Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
 | Ward | 192 | 6 | 44 | 142 | 3.1% | 26.0% |
-| Landfall | 185 | 5 | 92 | 88 | 2.7% | 52.4% |
+| Landfall | 185 | 5 | 93 | 87 | 2.7% | 53.0% |
 | Crew | 181 | 4 | 68 | 109 | 2.2% | 39.8% |
 | Morph | 153 | 1 | 91 | 61 | 0.7% | 60.1% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
 | Fight | 143 | 3 | 45 | 95 | 2.1% | 33.6% |
-| Investigate | 134 | 2 | 53 | 79 | 1.5% | 41.0% |
+| Investigate | 134 | 2 | 54 | 78 | 1.5% | 41.8% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 26132 | no parser template |
-| 78 | renderer lint mismatch |
+| 26101 | no parser template |
+| 82 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 15 | predefined token the engine doesn't define yet |
 | 12 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 9 | mana cost {S} with snow or non-tournament symbols |
-| 7 | a reference to a trigger event outside a triggered ability |
 | 7 | mana cost {E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 5 | mana cost {1}{S} with snow or non-tournament symbols |
+| 3 | a reference to a trigger event outside a triggered ability |
 | 3 | mana cost {S}{S} with snow or non-tournament symbols |
 | 2 | an instant or sorcery needs exactly one spell ability |
 | 2 | mana cost with snow or non-tournament symbols |

@@ -218,8 +218,12 @@ pub fn canonical(text: &str) -> Vec<String> {
             "if ~ was kicked, instead it deals ",
             "if ~ was kicked, instead ~ deals ",
         );
-    if let Some(pos) = lower.find("if ~ was kicked, instead ") {
-        let start = pos + "if ~ was kicked, ".len();
+    // "if [condition], instead [effect]" (any condition, CR 608.2c).
+    if let Some(comma) = lower.find(", instead ")
+        && lower[..comma].rfind(". ").map_or(0, |p| p + 2).min(comma)
+            == lower[..comma].rfind("if ").unwrap_or(usize::MAX)
+    {
+        let start = comma + ", ".len();
         lower.replace_range(start..start + "instead ".len(), "");
         let end = lower[start..]
             .find(". ")
@@ -2257,24 +2261,37 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("if there are no {kind} counters on ~, {}", effect(then, t))
         }
-        // "if ~ was kicked, …" (CR 702.33d).
+        // "if ~ was kicked, …" (CR 702.33d), "if you're the monarch, …
+        // instead" (CR 608.2c).
         Effect::If {
-            condition: Condition::Kicked,
+            condition,
             then,
             otherwise: None,
-        } => format!("if ~ was kicked, {}", effect(then, t)),
+        } if if_phrase(condition).is_some() => format!(
+            "if {}, {}",
+            if_phrase(condition).unwrap_or_default(),
+            effect(then, t)
+        ),
         Effect::If {
-            condition: Condition::Kicked,
+            condition,
             then,
             otherwise: Some(first),
-        } => {
+        } if if_phrase(condition).is_some() => {
             // A target the first sentence named is "that creature" here.
             let mut s = effect(then, t);
             let later = target_refs(then);
             for i in target_refs(first).into_iter().filter(|i| later.contains(i)) {
-                s = replace_phrase(&s, &target_phrase(t, i), "it");
+                let again = match t.get(usize::from(i)).map(|x| &x.what) {
+                    Some(TargetKind::Player(_)) => "that player",
+                    _ => "it",
+                };
+                s = replace_phrase(&s, &target_phrase(t, i), again);
             }
-            format!("{}. if ~ was kicked, {s} instead", effect(first, t))
+            format!(
+                "{}. if {}, {s} instead",
+                effect(first, t),
+                if_phrase(condition).unwrap_or_default()
+            )
         }
         // "… if you controlled that permanent, draw a card" (Boomerang Basics).
         Effect::If {
@@ -3639,6 +3656,26 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
             counter,
         } => format!("{} counter on ~", counter_word(counter)),
         _ => return None,
+    })
+}
+
+/// The condition of "if [condition], [effect] (instead)", when it reads back
+/// as the same condition.
+fn if_phrase(c: &Condition) -> Option<String> {
+    Some(match c {
+        Condition::Kicked => "~ was kicked".into(),
+        Condition::Bargained => "~ was bargained".into(),
+        Condition::GiftPromised => "the gift was promised".into(),
+        Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
+        Condition::YouAreMonarch => "you're the monarch".into(),
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::ManaSpentToCast(ObjectRef::Triggering)),
+            Quantity::Fixed(n),
+        ) => format!("{n} or more mana was spent to cast that spell"),
+        _ => {
+            let s = activation_phrase(c);
+            return (crate::parse::activation_condition(&s).as_ref() == Some(c)).then_some(s);
+        }
     })
 }
 
