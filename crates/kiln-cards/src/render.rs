@@ -34,6 +34,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed enchantment's", "the sacrificed creature's"),
         // CR 505.1.
         ("first main phase", "precombat main phase"),
+        (
+            "if it would die this turn, exile it instead",
+            "if that creature would die this turn, exile it instead",
+        ),
         // CR 301.6: a Fortification's "fortified land" is what it's attached to.
         ("fortified land", "enchanted land"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
@@ -663,6 +667,18 @@ fn ability(a: &Ability) -> String {
             )) if f.controller == PlayerRel::You => {
                 let mut g = f.clone();
                 g.controller = PlayerRel::Any;
+                if *n == 1 {
+                    // "as long as you control a Swamp / another Human".
+                    let p = filter_phrase(&g, false);
+                    let p = if g.other || p.starts_with("another ") {
+                        p
+                    } else if p.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                        format!("an {p}")
+                    } else {
+                        format!("a {p}")
+                    };
+                    return format!("{} as long as you control {p}", static_effect(&s.effect));
+                }
                 format!(
                     "{} as long as you control {n} or more {}",
                     static_effect(&s.effect),
@@ -2740,6 +2756,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         ),
         Effect::Transform(ObjectSet::One(ObjectRef::This)) => "transform ~".into(),
         Effect::Monstrosity(n) => format!("monstrosity {}", qty(n)),
+        Effect::ExileIfDiesThisTurn(_) => {
+            "if that creature would die this turn, exile it instead".into()
+        }
         Effect::Explore(what) => {
             let s = objects(what, t);
             format!("{s} explores")

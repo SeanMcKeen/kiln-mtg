@@ -290,6 +290,14 @@ impl Game {
         to: crate::state::ZoneId,
     ) -> crate::state::ZoneId {
         use crate::state::ZoneId;
+        // "If that creature would die this turn, exile it instead" (CR 614.1a).
+        if from == ZoneId::Battlefield
+            && matches!(to, ZoneId::Graveyard(_))
+            && !self.exile_if_dies.is_empty()
+            && self.exile_if_dies.contains(&id)
+        {
+            return ZoneId::Exile;
+        }
         // Yawgmoth's Will: cards that would go to this player's graveyard are exiled.
         if let ZoneId::Graveyard(p) = to
             && from != ZoneId::Exile

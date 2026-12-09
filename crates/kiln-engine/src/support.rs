@@ -656,6 +656,7 @@ fn effect(e: &Effect) -> Check {
         | Effect::Ninjutsu => Ok(()),
         Effect::Monstrosity(q) => quantity(q),
         Effect::Designate(_) | Effect::Exploited => Ok(()),
+        Effect::ExileIfDiesThisTurn(what) => set(what),
         Effect::MustAttack { what, player: p } => {
             set(what)?;
             player(p)

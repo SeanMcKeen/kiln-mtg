@@ -923,7 +923,25 @@ impl Game {
         {
             return false;
         }
-        !self.cost_options(def, &ctx, p).is_empty()
+        if self.cost_options(def, &ctx, p).is_empty() {
+            return false;
+        }
+        // CR 601.2a, 601.2g: the card is on the stack before its costs are
+        // paid. A card linked to a mana-making permanent (Chrome Mox's
+        // imprinted card, CR 607.2a) may be what makes that mana: judge it
+        // moved.
+        if self
+            .linked
+            .iter()
+            .any(|(src, _, ids)| ids.contains(&id) && self.mana_ability_count(*src) > 0)
+        {
+            let mut g = self.clone();
+            if let Some(new) = g.move_object(id, ZoneId::Stack, true) {
+                let moved = cast_ctx(def_id, g.def(def_id), None, new, p);
+                return !g.cost_options(g.def(def_id), &moved, p).is_empty();
+            }
+        }
+        true
     }
 
     /// Whether `p` may cast `def` any time they have priority: an instant,

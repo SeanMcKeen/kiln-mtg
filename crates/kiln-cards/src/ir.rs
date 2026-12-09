@@ -1878,6 +1878,9 @@ pub enum Effect {
     /// This creature exploited a creature (CR 702.110b): its "when ~
     /// exploits a creature" abilities trigger.
     Exploited,
+    /// "If that creature would die this turn, exile it instead" (a
+    /// replacement effect lasting the turn, CR 614.1a).
+    ExileIfDiesThisTurn(ObjectSet),
     /// "[objects] lose [keyword] until end of turn" (layer 6, CR 613.1f).
     LoseKeyword {
         what: ObjectSet,

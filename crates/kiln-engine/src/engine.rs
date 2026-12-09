@@ -461,6 +461,8 @@ pub struct Game {
     pub(crate) goaded: Vec<(ObjectId, PlayerId)>,
     /// Creatures that attack a player this turn if able (CR 508.1d; encore).
     pub(crate) must_attack: Vec<(ObjectId, PlayerId)>,
+    /// Permanents exiled instead if they would die this turn (CR 614.1a).
+    pub(crate) exile_if_dies: Vec<ObjectId>,
     /// What Auras entering without being cast will enchant (CR 303.4f).
     pub(crate) entering_hosts: Vec<(ObjectId, Target)>,
     /// Pending "you control [player] during their next turn" effects:
@@ -632,6 +634,7 @@ impl Game {
             monarch: None,
             goaded: Vec::new(),
             must_attack: Vec::new(),
+            exile_if_dies: Vec::new(),
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),
@@ -1185,6 +1188,9 @@ impl Game {
         }
         if !self.must_attack.is_empty() {
             self.must_attack.hash(&mut h);
+        }
+        if !self.exile_if_dies.is_empty() {
+            self.exile_if_dies.hash(&mut h);
         }
         if !self.entering_hosts.is_empty() {
             self.entering_hosts.hash(&mut h);
@@ -2947,6 +2953,7 @@ impl Game {
         self.left_counters.clear();
         self.extra_combats = 0;
         self.must_attack.clear();
+        self.exile_if_dies.clear();
         // CR 701.15a: goading lasts until the goader's next turn; creatures
         // that left the battlefield are new objects (CR 400.7).
         if !self.goaded.is_empty() {
@@ -3820,7 +3827,10 @@ impl Game {
         // Eternal Scourge).
         {
             for &id in &self.exile {
+                // A face-down card has no abilities (CR 708.2): "you may
+                // cast this card from exile" doesn't work then.
                 let own_permission = (self.obj(id).is_some_and(|o| o.owner == p)
+                    && !self.face_down.contains(&id)
                     && self
                         .obj_def(id)
                         .is_some_and(crate::card::CardDef::castable_from_exile))

@@ -395,6 +395,7 @@ impl GameBuilder {
             monarch: None,
             goaded: Vec::new(),
             must_attack: Vec::new(),
+            exile_if_dies: Vec::new(),
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
             extra_after_control: Vec::new(),

@@ -2525,6 +2525,16 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             });
             continue;
         }
+        // "If that creature would die this turn, exile it instead" (CR 614.1a).
+        if (sentence == "if that creature would die this turn, exile it instead"
+            || sentence == "if it would die this turn, exile it instead")
+            && let Some(t) = ctx.last()
+        {
+            effects.push(Effect::ExileIfDiesThisTurn(ObjectSet::One(
+                ObjectRef::Target(t),
+            )));
+            continue;
+        }
         // "If this spell was kicked, [effect] (instead)" (CR 702.33d), "if
         // you're the monarch, … instead" and the like (CR 608.2c).
         if let Some((cond, rest)) = sentence
@@ -7034,16 +7044,29 @@ fn static_line(line: &str) -> Option<Ability> {
                 )
             } else {
                 let mut c = Cur::new(tail);
-                let n = c.number()?;
-                if !c.lit(" or more ") {
-                    return None;
-                }
-                let (mut f, true) = filter(&mut c)? else {
-                    return None;
+                // "as long as you control a Swamp / another Human" (CR 604.1).
+                let single = if c.lit("another ") {
+                    Some(true)
+                } else if c.lit("a ") || c.lit("an ") {
+                    Some(false)
+                } else {
+                    None
                 };
-                if !c.done() || f.controller != PlayerRel::Any {
+                let n = match single {
+                    Some(_) => 1,
+                    None => {
+                        let n = c.number()?;
+                        if !c.lit(" or more ") {
+                            return None;
+                        }
+                        n
+                    }
+                };
+                let (mut f, plural) = filter(&mut c)?;
+                if plural == single.is_some() || !c.done() || f.controller != PlayerRel::Any {
                     return None;
                 }
+                f.other |= single == Some(true);
                 f.controller = PlayerRel::You;
                 Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
             };

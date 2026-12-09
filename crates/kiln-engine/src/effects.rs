@@ -1701,6 +1701,13 @@ impl Game {
                     self.log(Event::BecameMonstrous { object: id });
                 }
             }
+            Effect::ExileIfDiesThisTurn(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    if self.on_battlefield_now(id) && !self.exile_if_dies.contains(&id) {
+                        self.exile_if_dies.push(id);
+                    }
+                }
+            }
             Effect::Exploited => {
                 self.log(Event::Exploited {
                     object: t.ctx.source,
