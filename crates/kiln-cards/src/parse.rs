@@ -392,6 +392,19 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             out.lines.push((line, true));
             continue;
         }
+        // "As an additional cost to cast this spell, you may sacrifice any
+        // number of artifacts and/or creatures. This spell costs {2} less to
+        // cast for each permanent sacrificed this way and {2} less to cast for
+        // each other artifact or creature you've sacrificed this turn"
+        // (Dargo; CR 601.2b, 601.2f). The number is announced like X.
+        if reduction.is_none()
+            && let Some((cost, reduce)) = sacrifice_any_number(&line, lint)
+        {
+            extra_costs.push(cost);
+            reduction = Some(reduce);
+            out.lines.push((line, true));
+            continue;
+        }
         // "As an additional cost to cast this spell, …" (CR 601.2b, 118.8);
         // permanent spells too (Goremand).
         if let Some(rest) = line.strip_prefix("as an additional cost to cast ~, ")
@@ -2716,6 +2729,97 @@ fn reflexive(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         Effect::May(x) => Effect::May(Box::new(Effect::Seq(vec![*x, trigger]))),
         other => Effect::Seq(vec![other, trigger]),
     })
+}
+
+/// Dargo's line: "as an additional cost to cast ~, you may sacrifice any
+/// number of [permanents]. ~ costs {N} less to cast for each permanent
+/// sacrificed this way[ and {M} less to cast for each other [permanent]
+/// you've sacrificed this turn]". The sacrifice count is X (CR 107.3a).
+#[inline(never)]
+fn sacrifice_any_number(line: &str, lint: bool) -> Option<(CostPart, Quantity)> {
+    let rest = line
+        .trim_end_matches('.')
+        .strip_prefix("as an additional cost to cast ~, you may sacrifice any number of ")?;
+    let (what, reduce) = rest.split_once(". ~ costs {")?;
+    let what = what.replace(" and/or ", " or ");
+    let mut c = Cur::new(&what);
+    let (mut f, true) = filter(&mut c)? else {
+        return None;
+    };
+    if !c.done() || f.controller != PlayerRel::Any {
+        return None;
+    }
+    f.controller = PlayerRel::You;
+    let (n, tail) = reduce.split_once("} less to cast for each ")?;
+    let n: i64 = n.parse().ok().filter(|n| *n >= 1)?;
+    let tail = tail
+        .strip_prefix("permanent sacrificed this way")
+        .or_else(|| tail.strip_prefix("creature sacrificed this way"))
+        .or_else(|| tail.strip_prefix("artifact sacrificed this way"))?;
+    let per = Quantity::Expr(QuantityExpr::Times(
+        Box::new(Quantity::Expr(QuantityExpr::X)),
+        n,
+    ));
+    let (reduction, other) = if tail.is_empty() {
+        (per, None)
+    } else {
+        let t = tail.strip_prefix(" and {")?;
+        let (m, t) = t.split_once("} less to cast for each other ")?;
+        let m: i64 = m.parse().ok().filter(|m| *m >= 1)?;
+        let kinds = t.strip_suffix(" you've sacrificed this turn")?;
+        let types: Vec<String> = kinds.split(" or ").map(str::to_owned).collect();
+        if !types.iter().all(|t| {
+            [
+                "artifact",
+                "creature",
+                "enchantment",
+                "land",
+                "planeswalker",
+                "battle",
+            ]
+            .contains(&t.as_str())
+        }) {
+            return None;
+        }
+        (
+            Quantity::Expr(QuantityExpr::Sum(vec![
+                per,
+                Quantity::Expr(QuantityExpr::Times(
+                    Box::new(Quantity::Expr(QuantityExpr::SacrificedThisTurn(
+                        types.clone(),
+                    ))),
+                    m,
+                )),
+            ])),
+            Some((m, types)),
+        )
+    };
+    let cost = CostPart::Sacrifice(ObjectSet::ChosenFrom {
+        who: PlayerRef::You,
+        zone: ZoneName::Battlefield,
+        filter: f.clone(),
+        count: Quantity::Expr(QuantityExpr::X),
+    });
+    if lint {
+        let mut g = f;
+        g.controller = PlayerRel::Any;
+        let noun = rest
+            .split_once("} less to cast for each ")
+            .and_then(|(_, t)| t.split_once(" sacrificed this way"))
+            .map_or("permanent", |(w, _)| w);
+        let rendered = format!(
+            "as an additional cost to cast ~, you may sacrifice any number of {}. ~ costs {{{n}}} less to cast for each {noun} sacrificed this way{}",
+            crate::render::filter_phrase(&g, true),
+            other.map_or(String::new(), |(m, types)| format!(
+                " and {{{m}}} less to cast for each other {} you've sacrificed this turn",
+                types.join(" or ")
+            ))
+        );
+        if !crate::render::matches(&rendered, line) {
+            return None;
+        }
+    }
+    Some((cost, reduction))
 }
 
 /// "Each opponent chooses an artifact, a creature, an enchantment, and a

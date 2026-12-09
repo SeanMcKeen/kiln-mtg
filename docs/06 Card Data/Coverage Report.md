@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1168 | 11908 | 19040 | 3.6% | 40.7% |
+| All legal cards | 32116 | 1169 | 11908 | 19039 | 3.6% | 40.7% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
 | EDHREC top 1000 | 992 | 483 | 278 | 231 | 48.7% | 76.7% |
 | EDHREC top 5000 | 4989 | 857 | 1476 | 2656 | 17.2% | 46.8% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 701 | 14 | 230 | 74.2% | 75.7% |
-| Decklist corpus: appearances | 2941 | 2679 | 14 | 248 | 91.1% | 91.6% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 702 | 14 | 229 | 74.3% | 75.8% |
+| Decklist corpus: appearances | 2941 | 2680 | 14 | 247 | 91.1% | 91.6% |
 
 ## Decklist corpus: decks
 
@@ -45,7 +45,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 08-dargo-tymna.txt | 100 | 98 | 0 | 2 | 98.0% | Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker |
+| 08-dargo-tymna.txt | 100 | 99 | 0 | 1 | 99.0% | Altar of the Wretched // Wretched Bonemass |
 | 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 89 | 0 | 9 | 90.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, Vivien on the Hunt, +1 more |
 | 28-zirda.txt | 99 | 86 | 1 | 12 | 86.9% | Arena of Glory, Cogwork Assembler, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, Moonsilver Key, +5 more |
@@ -67,7 +67,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 |---|---|---|---|---|---|---|
 | Flying | 3164 | 68 | 1343 | 1753 | 2.1% | 44.6% |
 | Enchant | 1241 | 15 | 440 | 786 | 1.2% | 36.7% |
-| Trample | 994 | 12 | 333 | 649 | 1.2% | 34.7% |
+| Trample | 994 | 13 | 333 | 648 | 1.3% | 34.8% |
 | Vigilance | 727 | 15 | 259 | 453 | 2.1% | 37.7% |
 | Haste | 640 | 14 | 258 | 368 | 2.2% | 42.5% |
 | Flash | 608 | 36 | 240 | 332 | 5.9% | 45.4% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 24984 | no parser template |
+| 24980 | no parser template |
 | 89 | renderer lint mismatch |
 | 20 | multi-face layouts |
 | 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

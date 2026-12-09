@@ -1364,7 +1364,7 @@ fn spell_kinds(spells: &ObjectFilter) -> (String, String) {
     (adj, qualifier)
 }
 
-fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
+pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.this {
         return "~".into();
     }

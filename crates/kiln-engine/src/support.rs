@@ -1037,6 +1037,7 @@ fn quantity(q: &Quantity) -> Check {
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::OpponentsAttackedThisCombat
+            | QuantityExpr::SacrificedThisTurn(_)
             | QuantityExpr::X
             | QuantityExpr::Count(_)
             | QuantityExpr::Devotion(_)

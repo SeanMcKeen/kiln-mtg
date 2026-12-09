@@ -326,6 +326,9 @@ pub struct Game {
     pub(crate) cast_this_turn: Vec<crate::state::CastRecord>,
     /// Spells each player cast last turn (werewolves), by player.
     pub(crate) cast_last_turn: Vec<(PlayerId, u32)>,
+    /// Permanents sacrificed this turn: who controlled each, its card types
+    /// (`type_mask`) and the spell whose cost it paid, if any (Dargo).
+    pub(crate) sacrificed_this_turn: Vec<(PlayerId, u8, Option<ObjectId>)>,
     /// The previous turn's active player (CR 731.2).
     pub(crate) last_active: Option<PlayerId>,
     /// Day (`Some(true)`), night (`Some(false)`) or neither (CR 731.1).
@@ -576,6 +579,7 @@ impl Game {
             prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
+            sacrificed_this_turn: Vec::new(),
             cast_last_turn: Vec::new(),
             last_active: None,
             day_night: None,
@@ -1032,6 +1036,9 @@ impl Game {
         }
         if !self.cast_this_turn.is_empty() {
             self.cast_this_turn.hash(&mut h);
+        }
+        if !self.sacrificed_this_turn.is_empty() {
+            self.sacrificed_this_turn.hash(&mut h);
         }
         if !self.combat_damage_by.is_empty() {
             self.combat_damage_by.hash(&mut h);
@@ -2955,6 +2962,7 @@ impl Game {
         last.sort_unstable();
         self.cast_last_turn = last;
         self.cast_this_turn.clear();
+        self.sacrificed_this_turn.clear();
         self.drawn_this_turn.clear();
         self.combat_damaged = 0;
         self.damaged = 0;

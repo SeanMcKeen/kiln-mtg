@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dargo: sacrifice any number of artifacts and/or creatures as he's cast ({2} less each), and {2} less for each other one sacrificed this turn"
+cr: ["601.2b", "601.2f", "107.3a"]
+verifies: ["Dargo, the Shipwrecker"]
+players:
+  - battlefield: ["Ashnod's Altar", Grizzly Bears, Ornithopter, Mountain]
+    hand: ["Dargo, the Shipwrecker"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dargo, the Shipwrecker"
+  # Only three sacrifices (the Altar is an artifact too) bring {6}{R} down to {R}.
+  - check: { decision: { player: P1, options: ["Choose 3"] } }
+  - choose: Choose 3
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Dargo, the Shipwrecker", Mountain], P1.graveyard: ["Ashnod's Altar", Grizzly Bears, Ornithopter] }

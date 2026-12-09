@@ -93,6 +93,9 @@ struct CostShape {
     /// Generic mana taken off the total once X is known (harmonize's
     /// tapped creature's power, CR 702.180a).
     discount: u32,
+    /// Generic mana taken off for each X (Dargo: {2} for each permanent
+    /// sacrificed this way, the number announced as X; CR 601.2f).
+    discount_per_x: u32,
     /// The creature harmonize taps as the cost is paid (CR 702.180b): not a
     /// mana source for this payment.
     tap: Option<ObjectId>,
@@ -316,6 +319,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
                 other: Vec::new(),
                 spell: false,
                 discount: 0,
+                discount_per_x: 0,
                 tap: None,
                 face_down: false,
             });
@@ -337,6 +341,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
             other,
             spell: false,
             discount: 0,
+            discount_per_x: 0,
             tap: None,
             face_down: false,
         });
@@ -408,6 +413,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         other,
         spell: true,
         discount: 0,
+        discount_per_x: 0,
         tap: None,
         face_down: false,
     })
@@ -437,6 +443,9 @@ fn reduce_keeping_one(symbols: &mut Vec<ManaSymbol>, cut: u32) {
 }
 
 /// Whether non-mana cost parts use X ("pay X life").
+/// The largest X tried when a reduction per X makes payability non-monotonic.
+const PER_X_CAP: u32 = 60;
+
 fn cost_uses_x(parts: &[CostPart]) -> bool {
     use kiln_cards::ir::{DiscardSpec, QuantityExpr};
     parts.iter().any(|p| {
@@ -548,7 +557,9 @@ impl Game {
             let mut all: SmallVec<[SymbolPay; 4]> = pays.iter().copied().collect();
             all.extend(choice.iter().zip(&open).map(|(i, o)| o[*i]));
             let (mut req, paid_life) = requirement(&shape.symbols, x, &all);
-            req.generic = req.generic.saturating_sub(shape.discount);
+            req.generic = req
+                .generic
+                .saturating_sub(shape.discount + shape.discount_per_x.saturating_mul(x));
             // CR 119.4: life can be paid only up to the life total.
             let total_life = fixed_life + paid_life;
             if (total_life == 0 || life >= total_life) && payable(&req, &pool, &sources) {
@@ -577,6 +588,13 @@ impl Game {
         shape: &CostShape,
         except: Option<ObjectId>,
     ) -> u32 {
+        // A reduction per X: payable Xs are a range that needn't start at 0.
+        if shape.discount_per_x > 0 {
+            return (0..=PER_X_CAP)
+                .rev()
+                .find(|x| self.shape_payable(p, ctx, shape, *x, &[], except))
+                .unwrap_or(0);
+        }
         let pays_for = (shape.spell || self.on_battlefield(ctx.source)).then_some(ctx.source);
         let pool = self.usable_pool(p, pays_for).total();
         let sources = u32::try_from(
@@ -874,9 +892,23 @@ impl Game {
             && !self.cost_choice.iter().any(|(o, _)| *o == ctx.source);
         if open {
             !self.payable_options(def, ctx, p, shape, None).is_empty()
+        } else if shape.discount_per_x > 0 {
+            self.least_payable_x(p, ctx, shape, None).is_some()
         } else {
             self.shape_payable(p, ctx, shape, 0, &[], None)
         }
+    }
+
+    /// The least X payable with a reduction per X (Dargo): more X means less
+    /// mana but more to sacrifice, so the payable Xs are a range.
+    fn least_payable_x(
+        &self,
+        p: PlayerId,
+        ctx: &EffectCtx,
+        shape: &CostShape,
+        except: Option<ObjectId>,
+    ) -> Option<u32> {
+        (0..=PER_X_CAP).find(|x| self.shape_payable(p, ctx, shape, *x, &[], except))
     }
 
     /// Whether `p` may begin casting card `id` from hand right now, with a
@@ -1793,7 +1825,13 @@ impl Game {
                 }
                 // "X can't be 0"; "target … with power X or less" needs an X
                 // with a legal target (CR 107.3a, 601.2c).
-                let min = self.x_floor(def, item.ability, t.caster, t.spell);
+                let mut min = self.x_floor(def, item.ability, t.caster, t.spell);
+                // A reduction per X: the least X that can be paid (Dargo).
+                if shape.discount_per_x > 0
+                    && let Some(lo) = self.least_payable_x(t.caster, &ctx, &shape, except)
+                {
+                    min = min.max(lo);
+                }
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
@@ -2363,14 +2401,22 @@ impl Game {
                 // CR 601.2f: the total cost is locked in with the spell on the
                 // stack, so the card doesn't count itself where it was
                 // (Emrakul cast from a graveyard).
-                left += if o.zone == ZoneId::Stack {
-                    self.amount(&ctx, q)
+                // A reduction per X (Dargo) is taken off once X is known:
+                // it is linear in X, so the difference at X = 1 is its rate.
+                let at = |g: &Game, x: u32| {
+                    let c = crate::effects::EffectCtx { x, ..ctx.clone() };
+                    g.amount(&c, q)
+                };
+                let (fixed, one) = if o.zone == ZoneId::Stack {
+                    (at(self, 0), at(self, 1))
                 } else {
                     let mut g = self.clone();
                     g.zone_vec_mut(o.zone).retain(|x| *x != object);
                     g.bump_layers();
-                    g.amount(&ctx, q)
+                    (at(&g, 0), at(&g, 1))
                 };
+                left += fixed;
+                shape.discount_per_x = one.saturating_sub(fixed);
             }
             for s in &mut shape.symbols {
                 if let ManaSymbol::Generic(n) = s {
@@ -2437,7 +2483,9 @@ impl Game {
         self.spell_shape(def, item.ability, item.cost, item.object, item.controller)
             .map(|s| {
                 let (mut req, life) = requirement(&s.symbols, item.x, &item.pays);
-                req.generic = req.generic.saturating_sub(s.discount);
+                req.generic = req
+                    .generic
+                    .saturating_sub(s.discount + s.discount_per_x.saturating_mul(item.x));
                 (req, life)
             })
             .unwrap_or_default()

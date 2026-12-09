@@ -4224,6 +4224,28 @@ impl Game {
                 }
                 // Rejected by `support::check` until combat history is tracked (M4).
                 QuantityExpr::TriggeringAmount => i64::from(ctx.triggering_amount.unwrap_or(0)),
+                QuantityExpr::SacrificedThisTurn(types) => {
+                    let mut want = 0u8;
+                    for t in types {
+                        want |= match t.as_str() {
+                            "artifact" => 1,
+                            "creature" => 2,
+                            "enchantment" => 4,
+                            "land" => 8,
+                            "planeswalker" => 16,
+                            "battle" => 32,
+                            _ => 0,
+                        };
+                    }
+                    let n = self
+                        .sacrificed_this_turn
+                        .iter()
+                        .filter(|(p, m, paid)| {
+                            *p == ctx.controller && m & want != 0 && *paid != Some(ctx.source)
+                        })
+                        .count();
+                    i64::try_from(n).unwrap_or(i64::MAX)
+                }
                 QuantityExpr::OpponentsAttackedThisCombat => {
                     let mut seen: SmallVec<[PlayerId; 4]> = SmallVec::new();
                     for a in self.combat.iter().flat_map(|c| c.attackers.iter()) {
@@ -5227,6 +5249,32 @@ impl Game {
         );
     }
 
+    /// Records a sacrifice for "you've sacrificed this turn" (Dargo).
+    pub(crate) fn note_sacrificed(
+        &mut self,
+        id: ObjectId,
+        by: PlayerId,
+        paid_for: Option<ObjectId>,
+    ) {
+        let Some(c) = self.chars(id) else {
+            return;
+        };
+        let mut mask = 0u8;
+        for (bit, t) in [
+            (1u8, kiln_types::CardType::Artifact),
+            (2, kiln_types::CardType::Creature),
+            (4, kiln_types::CardType::Enchantment),
+            (8, kiln_types::CardType::Land),
+            (16, kiln_types::CardType::Planeswalker),
+            (32, kiln_types::CardType::Battle),
+        ] {
+            if c.is(t) {
+                mask |= bit;
+            }
+        }
+        self.sacrificed_this_turn.push((by, mask, paid_for));
+    }
+
     fn sacrifice_all(&mut self, ctx: &mut EffectCtx, ids: &[ObjectId]) {
         // A spell's effects can find what its cost sacrificed (CR 400.7j):
         // remembered as "sacrificed", with last known information
@@ -5262,6 +5310,7 @@ impl Game {
             {
                 item.paid.0.push(("sacrificed".to_owned(), k));
             }
+            self.note_sacrificed(id, o.controller, for_spell.then_some(ctx.source));
             self.log(Event::Sacrificed { object: id });
             if let Some(new) = self.fx_move(ctx, id, ZoneId::Graveyard(o.owner), true) {
                 sacrificed.push(new);

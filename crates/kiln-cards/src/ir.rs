@@ -2730,6 +2730,10 @@ pub enum QuantityExpr {
     /// Opponents its controller attacked with a creature this combat (melee,
     /// CR 702.121a; a planeswalker's controller counts, CR 506.2).
     OpponentsAttackedThisCombat,
+    /// Permanents of any of these card types the controller has sacrificed
+    /// this turn, apart from those sacrificed to pay for this spell ("each
+    /// other artifact or creature you've sacrificed this turn", Dargo).
+    SacrificedThisTurn(Vec<String>),
     /// Spells [players] cast this turn, of a color if given (Veil of Summer).
     SpellsCastThisTurn {
         by: PlayerRel,
