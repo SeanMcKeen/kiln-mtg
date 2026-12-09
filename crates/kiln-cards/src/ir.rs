@@ -2772,6 +2772,9 @@ pub enum Condition {
     Not(Box<Condition>),
     /// Any of these holds ("… and/or …"; evolve, CR 702.100a).
     AnyOf(Vec<Condition>),
+    /// "a player cast N or more spells last turn" (werewolves); "no spells
+    /// were cast last turn" is its negation with N = 1.
+    SpellsCastLastTurn(u32),
     /// "If it's a [filter]": the triggering object (Emiel: "If it's a Unicorn").
     TriggeringMatches(ObjectFilter),
     /// "the player with the most life or tied for most life" is the

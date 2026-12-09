@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Gatstaf Shepherd: at the beginning of each upkeep, if no spells were cast last turn, it transforms; Gatstaf Howler transforms back if a player cast two or more spells last turn"
+cr: ["701.27a", "603.4", "503.1a"]
+verifies: ["Gatstaf Shepherd // Gatstaf Howler"]
+players:
+  - battlefield: ["Gatstaf Shepherd // Gatstaf Howler"]
+    hand: [Memnite, Ornithopter]
+    library: [Island, Island]
+  - library: [Island, Island]
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+  - check: { zones: { P1.battlefield: [Gatstaf Howler] } }
+  - pass_all
+  - pass_all
+  - check: { step: precombat_main }
+  - choose: Cast Memnite
+  - pass_all
+  - choose: Cast Ornithopter
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Gatstaf Howler doesn't attack
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gatstaf Shepherd, Memnite, Ornithopter] }

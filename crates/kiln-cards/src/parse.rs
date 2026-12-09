@@ -1813,6 +1813,10 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
 /// recursive stack frame small.
 #[inline(never)]
 fn fight(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // "transform ~" (CR 701.27a), kept here off `clause`'s frame.
+    if c.lit("transform ~") {
+        return Some(Effect::Transform(ObjectSet::One(ObjectRef::This)));
+    }
     let mark = ctx.targets.len();
     let mut p = *c;
     let may = p.lit("you may have ");
@@ -7761,6 +7765,13 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         "~ is tapped" => return Some(Condition::ThisTapped),
         // "when ~ enters, if it was kicked" (CR 702.33d).
         "it was kicked" => return Some(Condition::Kicked),
+        // Werewolves: "if no spells were cast last turn, transform ~".
+        "no spells were cast last turn" => {
+            return Some(Condition::Not(Box::new(Condition::SpellsCastLastTurn(1))));
+        }
+        "a player cast two or more spells last turn" => {
+            return Some(Condition::SpellsCastLastTurn(2));
+        }
         "it wasn't kicked" | "~ wasn't kicked" => {
             return Some(Condition::Not(Box::new(Condition::Kicked)));
         }
@@ -8454,6 +8465,10 @@ Cycling {2}",
 
     #[test]
     fn statics_triggers_and_costs_templates() {
+        big(statics_triggers_and_costs_templates_body);
+    }
+
+    fn statics_triggers_and_costs_templates_body() {
         checked("Crew 3", "X", false);
         checked("This creature can't be blocked.", "X", false);
         checked("This creature attacks each combat if able.", "X", false);

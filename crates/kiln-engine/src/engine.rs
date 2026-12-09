@@ -324,6 +324,8 @@ pub struct Game {
     /// Spells cast this turn, by caster ("first ... each turn"; tracked only
     /// when the pool has triggers).
     pub(crate) cast_this_turn: Vec<crate::state::CastRecord>,
+    /// Spells each player cast last turn (werewolves), by player.
+    pub(crate) cast_last_turn: Vec<(PlayerId, u32)>,
     /// Bitmask of players dealt combat damage this turn (tracked only when
     /// the pool has triggers).
     pub(crate) combat_damaged: u8,
@@ -565,6 +567,7 @@ impl Game {
             prepared: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
+            cast_last_turn: Vec::new(),
             combat_damaged: 0,
             damaged: 0,
             combat_damage_by: Vec::new(),
@@ -1003,6 +1006,9 @@ impl Game {
         }
         if !self.player_rules.is_empty() {
             self.player_rules.hash(&mut h);
+        }
+        if !self.cast_last_turn.is_empty() {
+            self.cast_last_turn.hash(&mut h);
         }
         if !self.cast_this_turn.is_empty() {
             self.cast_this_turn.hash(&mut h);
@@ -2896,6 +2902,16 @@ impl Game {
         self.mana_spent_types.clear();
         self.kept_mana.clear();
         self.drew_in_draw_step = false;
+        // "last turn" for the turn beginning (werewolves).
+        let mut last: Vec<(PlayerId, u32)> = Vec::new();
+        for r in &self.cast_this_turn {
+            match last.iter_mut().find(|(p, _)| *p == r.player) {
+                Some((_, n)) => *n += 1,
+                None => last.push((r.player, 1)),
+            }
+        }
+        last.sort_unstable();
+        self.cast_last_turn = last;
         self.cast_this_turn.clear();
         self.drawn_this_turn.clear();
         self.combat_damaged = 0;

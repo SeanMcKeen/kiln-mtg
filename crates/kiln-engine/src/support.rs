@@ -1068,6 +1068,7 @@ fn condition(c: &Condition) -> Check {
         }
         Condition::Not(c) => condition(c),
         Condition::AnyOf(cs) => cs.iter().try_for_each(condition),
+        Condition::SpellsCastLastTurn(_) => Ok(()),
         Condition::All(cs) => cs.iter().try_for_each(condition),
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn

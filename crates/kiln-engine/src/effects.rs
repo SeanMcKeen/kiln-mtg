@@ -4354,6 +4354,7 @@ impl Game {
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
             Condition::AnyOf(cs) => cs.iter().any(|c| self.condition(ctx, c)),
+            Condition::SpellsCastLastTurn(n) => self.cast_last_turn.iter().any(|(_, k)| k >= n),
             Condition::OpponentDealtDamageThisTurn => self.opponent_damaged(ctx.controller),
             Condition::FaceDown => self.face_down_card(ctx.source).is_some(),
             Condition::Bargained => self.bargained.contains(&ctx.source),

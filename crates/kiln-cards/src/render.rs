@@ -2709,6 +2709,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             target_phrase(t, *a),
             target_phrase(t, *b)
         ),
+        Effect::Transform(ObjectSet::One(ObjectRef::This)) => "transform ~".into(),
         Effect::Explore(what) => {
             let s = objects(what, t);
             format!("{s} explores")
@@ -3684,6 +3685,10 @@ fn activation_phrase(c: &Condition) -> String {
     match c {
         Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::Kicked => "it was kicked".into(),
+        Condition::SpellsCastLastTurn(2) => "a player cast two or more spells last turn".into(),
+        Condition::Not(k) if **k == Condition::SpellsCastLastTurn(1) => {
+            "no spells were cast last turn".into()
+        }
         Condition::Not(k) if **k == Condition::Kicked => "it wasn't kicked".into(),
         Condition::OpponentControlsMore(f) => format!(
             "an opponent controls more {} than you",
