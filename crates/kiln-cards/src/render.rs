@@ -4180,6 +4180,9 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::MayCastFromGraveyardOrExile) => {
             "you may cast ~ from your graveyard or from exile".into()
         }
+        StaticEffect::Rule(RuleMod::CantBeBlockedExceptByNOrMore(n)) => {
+            format!("~ can't be blocked except by {n} or more creatures")
+        }
         StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower) => {
             "creatures with power less than ~'s power can't block it".into()
         }

@@ -6935,6 +6935,17 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "~ can't be blocked except by three or more creatures" (CR 509.1b).
+    if let Some(rest) = l.strip_prefix("~ can't be blocked except by ")
+        && let Some(n) = rest.strip_suffix(" or more creatures")
+        && let Some(n) = Cur::new(n).number().and_then(|n| u32::try_from(n).ok())
+        && n >= 2
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::CantBeBlockedExceptByNOrMore(n)),
+            condition: None,
+        }));
+    }
     if l == "creatures with power less than ~'s power can't block it" {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower),

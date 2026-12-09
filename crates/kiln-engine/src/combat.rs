@@ -451,8 +451,32 @@ impl Game {
                         )
                     )
             });
-        !limited
-            || (!self.keywords(a).has(Keywords::MENACE) && !chosen.iter().any(|(_, x)| *x == a))
+        !limited || (self.min_blockers(a) < 2 && !chosen.iter().any(|(_, x)| *x == a))
+    }
+
+    /// The fewest creatures that may block `a`: 2 with menace (CR
+    /// 702.111b), N with "can't be blocked except by N or more creatures".
+    fn min_blockers(&self, a: ObjectId) -> usize {
+        let menace = if self.keywords(a).has(Keywords::MENACE) {
+            2
+        } else {
+            1
+        };
+        let rule = if self.pool.has_rule_statics() {
+            self.active_rule_statics()
+                .iter()
+                .filter_map(|(s, _, e)| match e {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::CantBeBlockedExceptByNOrMore(n),
+                    ) if *s == a => usize::try_from(*n).ok(),
+                    _ => None,
+                })
+                .max()
+                .unwrap_or(1)
+        } else {
+            1
+        };
+        menace.max(rule)
     }
 
     /// Whether, after `chosen`, the remaining candidates can still satisfy
@@ -463,12 +487,14 @@ impl Game {
         chosen: &[(ObjectId, ObjectId)],
         remaining: &[ObjectId],
     ) -> bool {
+        // An attacker blocked by fewer than its minimum needs that many more,
+        // each from a distinct remaining candidate.
         let deficits: Vec<ObjectId> = attackers
             .iter()
-            .copied()
-            .filter(|a| {
-                self.keywords(*a).has(Keywords::MENACE)
-                    && chosen.iter().filter(|(_, x)| x == a).count() == 1
+            .flat_map(|a| {
+                let n = chosen.iter().filter(|(_, x)| x == a).count();
+                let min = if n == 0 { 0 } else { self.min_blockers(*a) };
+                std::iter::repeat_n(*a, min.saturating_sub(n))
             })
             .collect();
         if deficits.len() > remaining.len() {

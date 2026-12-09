@@ -890,6 +890,8 @@ pub enum RuleMod {
     CantBeBlockedByPowerAtLeast(i32),
     /// "creatures with power less than ~'s power can't block it" (CR 509.1b).
     CantBeBlockedByLesserPower,
+    /// "~ can't be blocked except by N or more creatures" (CR 509.1b).
+    CantBeBlockedExceptByNOrMore(u32),
     /// "[This] can't be blocked by more than one creature" (CR 509.1b).
     CantBeBlockedByMoreThanOne,
     /// "If a triggered ability of a [permanent] you control triggers, that

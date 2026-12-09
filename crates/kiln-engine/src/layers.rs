@@ -407,6 +407,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
+                    | kiln_cards::ir::RuleMod::CantBeBlockedExceptByNOrMore(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::TriggersAdditionalTime(_)
                     | kiln_cards::ir::RuleMod::CastAsThoughFlash(_)
