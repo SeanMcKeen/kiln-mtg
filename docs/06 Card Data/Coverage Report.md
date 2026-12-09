@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1170 | 11915 | 19031 | 3.6% | 40.7% |
+| All legal cards | 32116 | 1171 | 11915 | 19030 | 3.6% | 40.7% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
 | EDHREC top 1000 | 992 | 483 | 278 | 231 | 48.7% | 76.7% |
-| EDHREC top 5000 | 4989 | 857 | 1477 | 2655 | 17.2% | 46.8% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 703 | 14 | 228 | 74.4% | 75.9% |
-| Decklist corpus: appearances | 2941 | 2681 | 14 | 246 | 91.2% | 91.6% |
+| EDHREC top 5000 | 4989 | 857 | 1476 | 2656 | 17.2% | 46.8% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 704 | 14 | 227 | 74.5% | 76.0% |
+| Decklist corpus: appearances | 2941 | 2682 | 14 | 245 | 91.2% | 91.7% |
 
 ## Decklist corpus: decks
 
@@ -46,7 +46,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
+| 29-inalla.txt | 100 | 95 | 0 | 5 | 95.0% | Finale of Promise, Hoarding Broodlord, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 89 | 0 | 9 | 90.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, Vivien on the Hunt, +1 more |
 | 28-zirda.txt | 99 | 86 | 1 | 12 | 86.9% | Arena of Glory, Cogwork Assembler, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, Moonsilver Key, +5 more |
 | 11-etali.txt | 98 | 81 | 1 | 16 | 82.7% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +9 more |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 24957 | no parser template |
-| 90 | renderer lint mismatch |
+| 24953 | no parser template |
+| 93 | renderer lint mismatch |
 | 20 | multi-face layouts |
 | 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 15 | predefined token the engine doesn't define yet |

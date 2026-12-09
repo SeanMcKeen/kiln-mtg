@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Inalla: eminence works from the command zone — another nontoken Wizard enters, pay {1} for a hasty token copy"
+cr: ["903.6", "603.4", "707.2", "111.10"]
+verifies: ["Inalla, Archmage Ritualist"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Snapcaster Mage]
+    commanders: ["Inalla, Archmage Ritualist"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Snapcaster Mage
+  - choose: "Pay with Island, Island"
+  - pass_all
+  # Eminence: Inalla's trigger works from the command zone.
+  - check: { decision: { player: P1, options: ["Put Snapcaster Mage ability 2 on the stack", "Put Inalla, Archmage Ritualist ability 1 on the stack"] } }
+  - choose: "Put Snapcaster Mage ability 2 on the stack"
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Island
+  - pass_all
+  - check: { zones: { P1.battlefield: [Island, Island, Island, Snapcaster Mage, Snapcaster Mage] } }
+  # Combat: the token has haste; the card doesn't.
+  - pass_all
+  - check: { decision: { player: P1, options: ["Snapcaster Mage doesn't attack", "Snapcaster Mage attacks P2"] } }
+  - choose: "Snapcaster Mage attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 18 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  # The token is exiled at the beginning of the end step.
+  - check: { zones: { P1.battlefield: [Island, Island, Island, Snapcaster Mage] } }

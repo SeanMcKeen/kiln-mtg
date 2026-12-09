@@ -1172,6 +1172,11 @@ fn singular_before(before: &str) -> bool {
     )
 }
 
+/// Whether `word` (lowercase) is a creature type ("wizard").
+pub(crate) fn is_creature_type_word(word: &str) -> bool {
+    CREATURE_TYPES.get().is_some_and(|m| m.contains_key(word))
+}
+
 /// Whether [`set_creature_types`] has been called.
 pub fn creature_types_known() -> bool {
     CREATURE_TYPES.get().is_some()
@@ -1861,6 +1866,16 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     {
         return Some(ObjectSet::One(ObjectRef::Triggering));
     }
+    // "that Wizard": the triggering creature, named by its type (Inalla).
+    if ctx.trigger
+        && ctx.targets.is_empty()
+        && let Some(rest) = c.s.strip_prefix("that ")
+        && let Some(word) = rest.split([' ', '.', ',']).next()
+        && is_creature_type_word(word)
+    {
+        c.s = &rest[word.len()..];
+        return Some(ObjectSet::One(ObjectRef::Triggering));
+    }
     if !ctx.trigger
         && !ctx.targets.is_empty()
         && (c.lit("that creature") || c.lit("that permanent"))
@@ -1873,7 +1888,7 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
         return Some(ObjectSet::One(ObjectRef::Remembered("exiled".into())));
     }
     // "that token gains haste until end of turn": what the effect created.
-    if c.lit("that token") || c.lit("those tokens") {
+    if c.lit("that token") || c.lit("those tokens") || c.lit("the token") {
         return Some(ObjectSet::One(ObjectRef::Remembered("token".into())));
     }
     if c.word("it") {
@@ -8439,6 +8454,9 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     match text {
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
         "~ is tapped" => return Some(Condition::ThisTapped),
+        "~ is in the command zone or on the battlefield" => {
+            return Some(Condition::ThisInCommandZoneOrOnBattlefield);
+        }
         // "when ~ enters, if it was kicked" (CR 702.33d).
         "it was kicked" => return Some(Condition::Kicked),
         // Werewolves: "if no spells were cast last turn, transform ~".

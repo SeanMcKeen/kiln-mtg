@@ -381,13 +381,19 @@ impl Game {
                 }
             }
         }
-        // CR 114.4: emblems' abilities function in the command zone.
+        // CR 114.4: emblems' abilities function in the command zone; so do a
+        // commander's eminence abilities ("if ~ is in the command zone or on
+        // the battlefield").
         for &source in &self.cmd.zone {
             let Some(o) = self.obj(source) else { continue };
-            if !self.def(o.def).emblem {
-                continue;
-            }
+            let emblem = self.def(o.def).emblem;
             for (ability, t) in self.triggered(o.def) {
+                if !emblem
+                    && t.condition
+                        != Some(kiln_cards::ir::Condition::ThisInCommandZoneOrOnBattlefield)
+                {
+                    continue;
+                }
                 if let Some(info) = self.trigger_hit(&t.trigger, source, o.controller, e)
                     && self.intervening_if(t, source, o.def, ability, o.controller, info)
                 {

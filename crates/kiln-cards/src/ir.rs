@@ -2834,6 +2834,9 @@ pub enum Condition {
     ControlCommander,
     /// "if this is tapped".
     ThisTapped,
+    /// "if ~ is in the command zone or on the battlefield" (eminence,
+    /// Inalla): such a triggered ability also works from the command zone.
+    ThisInCommandZoneOrOnBattlefield,
     /// "Activate only during combat" (the combat phase, CR 506.1).
     InCombat,
     /// "if this creature is attacking" (declared as an attacker, CR 508.1).

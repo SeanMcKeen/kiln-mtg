@@ -26,6 +26,13 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("as long as it's your turn", "during your turn"),
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
+        // The token just created (Inalla, Kiki-style copies).
+        ("that token gain haste", "the token gains haste"),
+        ("that token gains haste", "the token gains haste"),
+        (
+            "exile that token at the beginning of the next end step",
+            "exile it at the beginning of the next end step",
+        ),
         // A named character's pronoun: the renderer writes "~".
         (". when you do, he deals ", ". when you do, ~ deals "),
         (". when you do, she deals ", ". when you do, ~ deals "),
@@ -219,6 +226,22 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // "that Wizard" (the triggering creature) reads as "it", like "that card".
+    let mut out = String::with_capacity(lower.len());
+    let mut rest = lower.as_str();
+    while let Some(i) = rest.find("that ") {
+        let word = rest[i + 5..].split([' ', '.', ',']).next().unwrap_or("");
+        if !word.is_empty() && crate::parse::is_creature_type_word(word) {
+            out.push_str(&rest[..i]);
+            out.push_str("it");
+            rest = &rest[i + 5 + word.len()..];
+        } else {
+            out.push_str(&rest[..i + 5]);
+            rest = &rest[i + 5..];
+        }
+    }
+    out.push_str(rest);
+    lower = out;
     // "you control a red permanent other than ~": "another red permanent".
     for color in ["", "white ", "blue ", "black ", "red ", "green "] {
         for noun in ["permanent", "creature", "artifact"] {
@@ -3994,6 +4017,9 @@ fn activation_phrase(c: &Condition) -> String {
         }
         Condition::ControlCommander => "you control your commander".into(),
         Condition::ThisTapped => "~ is tapped".into(),
+        Condition::ThisInCommandZoneOrOnBattlefield => {
+            "~ is in the command zone or on the battlefield".into()
+        }
         Condition::Not(inner) if **inner == Condition::ThisTapped => "~ is untapped".into(),
         Condition::Not(inner)
             if matches!(
