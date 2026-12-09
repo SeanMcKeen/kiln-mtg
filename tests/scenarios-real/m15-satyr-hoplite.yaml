@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Satyr Hoplite: heroic — a spell you cast that targets it puts a +1/+1 counter on it; one targeting another creature doesn't"
+cr: ["603.2", "115.1", "601.2c"]
+verifies: [Satyr Hoplite]
+players:
+  - battlefield: [Satyr Hoplite, Grizzly Bears, Forest, Forest, Forest, Forest]
+    hand: [Might of Murasa, Might of Murasa]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Might of Murasa
+  - choose: "Target Satyr Hoplite (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { counters: { Satyr Hoplite: { "+1/+1": 1 } }, pt: { Satyr Hoplite: [5, 5] } }
+  - choose: Cast Might of Murasa
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  counters: { Satyr Hoplite: { "+1/+1": 1 } }
+  pt: { Grizzly Bears: [5, 5] }

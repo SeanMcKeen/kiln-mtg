@@ -302,6 +302,16 @@ impl Game {
         {
             return false;
         }
+        // "a spell that targets ~" (heroic): the spell's targets, as chosen.
+        if f.targets_this
+            && !this.is_some_and(|src| {
+                self.stack.iter().any(|s| {
+                    s.object == id && s.targets.contains(&crate::state::Target::Object(src))
+                })
+            })
+        {
+            return false;
+        }
         // "that player controls" / "defending player controls": unknown
         // before the trigger or attack exists, so unchecked then.
         if (f.controller_triggering || f.controller_defending)

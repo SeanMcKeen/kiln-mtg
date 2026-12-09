@@ -2570,6 +2570,10 @@ pub struct ObjectFilter {
     /// source attacker's defending player (CR 506.2).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub controller_defending: bool,
+    /// "a spell that targets ~" (heroic): a spell on the stack with this
+    /// object among its targets (CR 115.1).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub targets_this: bool,
     /// "with mana value X or less", as `max_power_x`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_mana_value_x: bool,

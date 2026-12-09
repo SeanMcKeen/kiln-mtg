@@ -2104,6 +2104,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let to = match to {
                 Recipient::Target(i) => target_phrase(t, *i),
                 Recipient::Player(p) => player(p, t),
+                Recipient::Object(ObjectRef::Triggering) => "that creature".into(),
                 Recipient::Object(_) => "<object>".into(),
                 Recipient::Each(f) => {
                     format!("each {}", filter_phrase(f, false).replacen("another ", "other ", 1))
@@ -3515,6 +3516,9 @@ fn trigger_raw(tr: &Trigger) -> String {
                 }
             )
         }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlockedBy(b)] if a.this && b.types == ["creature"]) => {
+            "whenever ~ blocks or becomes blocked by a creature".into()
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlocked(b)] if a.this && b.this) => {
             "whenever ~ blocks or becomes blocked".into()
         }
@@ -3633,6 +3637,9 @@ fn trigger_raw(tr: &Trigger) -> String {
             let mut after = String::new();
             if g.chosen_subtype.take().is_some() {
                 after.push_str(" of the chosen type");
+            }
+            if std::mem::take(&mut g.targets_this) {
+                after.push_str(" that targets ~");
             }
             for (v, what, more) in [
                 (g.min_power.take().map(i64::from), "power", true),

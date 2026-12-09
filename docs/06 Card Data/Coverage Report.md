@@ -15,7 +15,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1157 | 11777 | 19182 | 3.6% | 40.3% |
+| All legal cards | 32116 | 1159 | 11822 | 19135 | 3.6% | 40.4% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
@@ -65,23 +65,23 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 68 | 1328 | 1768 | 2.1% | 44.1% |
+| Flying | 3164 | 68 | 1335 | 1761 | 2.1% | 44.3% |
 | Enchant | 1241 | 14 | 427 | 800 | 1.1% | 35.5% |
-| Trample | 994 | 12 | 328 | 654 | 1.2% | 34.2% |
-| Vigilance | 727 | 15 | 253 | 459 | 2.1% | 36.9% |
-| Haste | 640 | 14 | 256 | 370 | 2.2% | 42.2% |
+| Trample | 994 | 12 | 329 | 653 | 1.2% | 34.3% |
+| Vigilance | 727 | 15 | 256 | 456 | 2.1% | 37.3% |
+| Haste | 640 | 14 | 257 | 369 | 2.2% | 42.3% |
 | Flash | 608 | 36 | 236 | 336 | 5.9% | 44.7% |
 | Equip | 601 | 11 | 182 | 408 | 1.8% | 32.1% |
 | Mill | 581 | 14 | 131 | 436 | 2.4% | 25.0% |
-| Scry | 425 | 9 | 203 | 213 | 2.1% | 49.9% |
-| Reach | 424 | 11 | 191 | 222 | 2.6% | 47.6% |
-| Transform | 424 | 9 | 73 | 342 | 2.1% | 19.3% |
+| Scry | 425 | 9 | 206 | 210 | 2.1% | 50.6% |
+| Reach | 424 | 11 | 192 | 221 | 2.6% | 47.9% |
+| Transform | 424 | 9 | 74 | 341 | 2.1% | 19.6% |
 | Cycling | 394 | 14 | 275 | 105 | 3.6% | 73.4% |
 | Menace | 382 | 10 | 106 | 266 | 2.6% | 30.4% |
-| First strike | 375 | 8 | 161 | 206 | 2.1% | 45.1% |
-| Lifelink | 362 | 7 | 135 | 220 | 1.9% | 39.2% |
+| First strike | 375 | 8 | 163 | 204 | 2.1% | 45.6% |
+| Lifelink | 362 | 7 | 136 | 219 | 1.9% | 39.5% |
 | Treasure | 350 | 29 | 102 | 219 | 8.3% | 37.4% |
-| Deathtouch | 329 | 6 | 133 | 190 | 1.8% | 42.2% |
+| Deathtouch | 329 | 6 | 134 | 189 | 1.8% | 42.6% |
 | Defender | 308 | 3 | 144 | 161 | 1.0% | 47.7% |
 | Regenerate | 271 | 3 | 177 | 91 | 1.1% | 66.4% |
 | Surveil | 252 | 13 | 94 | 145 | 5.2% | 42.5% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 25224 | no parser template |
+| 25170 | no parser template |
 | 81 | renderer lint mismatch |
 | 20 | multi-face layouts |
 | 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

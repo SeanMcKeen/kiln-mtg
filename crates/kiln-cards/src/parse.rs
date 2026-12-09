@@ -3924,6 +3924,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount: amount.clone(),
             });
         }
+        // "~ deals 1 damage to that creature" (the triggering creature).
+        if ctx.trigger
+            && ctx.targets.is_empty()
+            && (c.lit("that creature") || c.lit("that permanent"))
+        {
+            return Some(Effect::DealDamage {
+                to: Recipient::Object(ObjectRef::Triggering),
+                amount: amount.clone(),
+            });
+        }
         let t = target(c, ctx)?;
         return Some(Effect::DealDamage {
             to: Recipient::Target(t),
@@ -6224,6 +6234,16 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::Dies(this)
     } else if c.lit("~ attacks or blocks") {
         Trigger::AnyOf(vec![Trigger::Attacks(this.clone()), Trigger::Blocks(this)])
+    } else if c.lit("~ blocks or becomes blocked by a creature") {
+        // Once per creature it blocks or is blocked by, which is the
+        // triggering object (CR 509.3a, 509.3d).
+        Trigger::AnyOf(vec![
+            Trigger::Blocks(this),
+            Trigger::BecomesBlockedBy(ObjectFilter {
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            }),
+        ])
     } else if c.lit("~ blocks or becomes blocked") {
         Trigger::AnyOf(vec![
             Trigger::Blocks(this.clone()),
@@ -6367,6 +6387,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             // "… with mana value 3 or greater" (Vanquisher's Banner, Gwenna).
             if c.lit(" of the chosen type") {
                 spell.chosen_subtype = Some("chosen_type".into());
+            }
+            // "whenever you cast a spell that targets ~" (heroic).
+            if c.lit(" that targets ~") {
+                spell.targets_this = true;
             }
             let mut probe = c;
             if probe.lit(" with ") {
