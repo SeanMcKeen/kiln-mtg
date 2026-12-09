@@ -806,6 +806,14 @@ pub enum StaticEffect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         except_mana: bool,
     },
+    /// "~ has flying as long as an exiled card used to craft it has flying.
+    /// The same is true for first strike, …" (Wretched Bonemass; CR
+    /// 702.167c): each named keyword a card linked under `name` has.
+    KeywordsFromLinked {
+        affected: ObjectFilter,
+        name: String,
+        keywords: Vec<String>,
+    },
     /// "This doesn't untap during your untap step" (CR 502.3).
     DoesntUntap(ObjectFilter),
     /// "Skip your [step]" (CR 614.1b).
@@ -1187,6 +1195,9 @@ pub enum BasePt {
     CardsInYour(ZoneName),
     /// The printed value: "~'s power is equal to …" leaves the toughness.
     Printed,
+    /// The total power of the cards linked to it under this name ("the
+    /// exiled cards used to craft it", CR 702.167c; Wretched Bonemass).
+    TotalPowerOfLinked(String),
 }
 
 // ---- effects -----------------------------------------------------------------
@@ -2955,6 +2966,16 @@ pub enum CostPart {
     /// "have each other player gain N life" (Reverent Silence's
     /// alternative cost, CR 118.9): always payable.
     OthersGainLife(Quantity),
+    /// Craft (CR 702.167a): exile this permanent and [materials] from among
+    /// permanents you control and/or cards in your graveyard (CR 702.167b),
+    /// between `min` and `max` of them. They're remembered as "crafted" and
+    /// this card as "craft_self".
+    Craft {
+        materials: ObjectFilter,
+        min: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max: Option<u32>,
+    },
     /// Exile N other cards from your graveyard (escape).
     ExileFromGraveyard {
         count: u32,

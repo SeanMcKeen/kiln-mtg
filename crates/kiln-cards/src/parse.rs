@@ -851,6 +851,9 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    if let Some(a) = craft(line) {
+        return Some(LineIr::Abilities(vec![a]));
+    }
     if let Some(a) = evoke(line) {
         return Some(LineIr::Abilities(a));
     }
@@ -6301,6 +6304,71 @@ fn evoke(line: &str) -> Option<Vec<Ability>> {
     ])
 }
 
+/// "Craft with [materials] [cost]" (CR 702.167a): "[Cost], Exile this
+/// permanent, Exile [materials] from among permanents you control and/or
+/// cards in your graveyard: Return this card to the battlefield transformed
+/// under its owner's control. Activate only as a sorcery."
+fn craft(line: &str) -> Option<Ability> {
+    let rest = line.trim_end_matches('.').strip_prefix("craft with ")?;
+    let brace = rest.find(" {")?;
+    let (materials, cost) = (&rest[..brace], &rest[brace + 1..]);
+    if !cost.starts_with('{') || !cost.ends_with('}') || cost.contains(' ') {
+        return None;
+    }
+    let (filter, min, max) = craft_materials(materials)?;
+    Some(Ability::Activated(ActivatedAbility {
+        cost: vec![
+            CostPart::Mana(cost.to_uppercase()),
+            CostPart::Craft {
+                materials: filter,
+                min,
+                max,
+            },
+        ],
+        targets: Vec::new(),
+        effect: Effect::ReturnTransformed(ObjectSet::One(ObjectRef::Remembered(
+            "craft_self".into(),
+        ))),
+        timing: Timing::Sorcery,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: None,
+        cost_reduction: None,
+        x_min: None,
+    }))
+}
+
+/// Craft's materials: "artifact" (one; CR 702.167b), "one or more
+/// creatures", "two creatures", "four or more lands", "one or more".
+fn craft_materials(text: &str) -> Option<(ObjectFilter, u32, Option<u32>)> {
+    if text == "one or more" {
+        return Some((ObjectFilter::default(), 1, None));
+    }
+    let mut c = Cur::new(text);
+    let (n, more) = if let Some(n) = {
+        let mut p = c;
+        p.number().filter(|_| p.lit(" ")).map(|n| (n, p))
+    } {
+        c = n.1;
+        let n = u32::try_from(n.0).ok().filter(|n| *n >= 1)?;
+        (Some(n), c.lit("or more "))
+    } else {
+        (None, false)
+    };
+    let (f, plural) = filter(&mut c)?;
+    if !c.done() || f.controller != PlayerRel::Any {
+        return None;
+    }
+    match (n, more, plural) {
+        // A bare type: one of them (CR 702.167b).
+        (None, false, false) => Some((f, 1, Some(1))),
+        (Some(n), true, true) | (Some(n @ 1), true, false) => Some((f, n, None)),
+        (Some(n), false, true) if n >= 2 => Some((f, n, Some(n))),
+        _ => None,
+    }
+}
+
 /// "Crew N": "Tap any number of untapped creatures you control with total
 /// power N or greater: This permanent becomes an artifact creature until end
 /// of turn" (CR 702.122a).
@@ -7517,6 +7585,54 @@ fn static_line(line: &str) -> Option<Ability> {
             },
             condition: None,
         }));
+    }
+    // "~'s power and toughness are each equal to the total power of the
+    // exiled cards used to craft it" (CR 702.167c).
+    if l == "~'s power and toughness are each equal to the total power of the exiled cards used to craft it"
+    {
+        return fixed(StaticEffect::SetBasePt {
+            affected: this.clone(),
+            power: crate::ir::BasePt::TotalPowerOfLinked("crafted".into()),
+            toughness: crate::ir::BasePt::TotalPowerOfLinked("crafted".into()),
+        });
+    }
+    // "~ has flying as long as an exiled card used to craft it has flying.
+    // the same is true for first strike, …, and vigilance" (CR 702.167c).
+    if let Some(rest) = l.strip_prefix("~ has ")
+        && let Some((first, tail)) =
+            rest.split_once(" as long as an exiled card used to craft it has ")
+        && let Some(list) = tail
+            .strip_prefix(first)
+            .and_then(|t| t.strip_prefix(". the same is true for "))
+    {
+        let mut keywords = vec![first.to_owned()];
+        for k in list.split(", ") {
+            keywords.push(k.strip_prefix("and ").unwrap_or(k).to_owned());
+        }
+        if keywords.iter().all(|k| {
+            [
+                "flying",
+                "first strike",
+                "double strike",
+                "deathtouch",
+                "haste",
+                "hexproof",
+                "indestructible",
+                "lifelink",
+                "menace",
+                "protection",
+                "reach",
+                "trample",
+                "vigilance",
+            ]
+            .contains(&k.as_str())
+        }) {
+            return fixed(StaticEffect::KeywordsFromLinked {
+                affected: this.clone(),
+                name: "crafted".into(),
+                keywords,
+            });
+        }
     }
     // "~'s power and toughness are each equal to the number of lands you
     // control" (CR 604.3).

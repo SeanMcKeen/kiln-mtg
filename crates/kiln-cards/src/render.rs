@@ -592,6 +592,42 @@ fn ability(a: &Ability) -> String {
             format!("you may {part} rather than pay ~'s mana cost")
         }
         Ability::Spell(s) => effect(&s.effect, &s.targets),
+        // Craft (CR 702.167a).
+        Ability::Activated(x)
+            if matches!(
+                x.cost.as_slice(),
+                [CostPart::Mana(_), CostPart::Craft { .. }]
+            ) =>
+        {
+            match x.cost.as_slice() {
+                [
+                    CostPart::Mana(m),
+                    CostPart::Craft {
+                        materials,
+                        min,
+                        max,
+                    },
+                ] => {
+                    let what = if *materials == ObjectFilter::default() {
+                        "one or more".to_owned()
+                    } else {
+                        match (min, max) {
+                            (1, Some(1)) => filter_phrase(materials, false),
+                            (n, None) => format!(
+                                "{} or more {}",
+                                number_word(*n),
+                                filter_phrase(materials, *n != 1)
+                            ),
+                            (n, Some(_)) => {
+                                format!("{} {}", number_word(*n), filter_phrase(materials, true))
+                            }
+                        }
+                    };
+                    format!("craft with {what} {m}")
+                }
+                _ => String::new(),
+            }
+        }
         // Crew N (CR 702.122a).
         Ability::Activated(x)
             if matches!(x.cost.as_slice(), [CostPart::TapPower(_)])
@@ -1362,6 +1398,14 @@ fn spell_kinds(spells: &ObjectFilter) -> (String, String) {
         spell_adjectives(&g)
     };
     (adj, qualifier)
+}
+
+fn number_word(n: u32) -> String {
+    [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    ]
+    .get(n as usize)
+    .map_or_else(|| n.to_string(), |w| (*w).to_owned())
 }
 
 pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
@@ -4355,6 +4399,19 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CostMorePerOtherSpellThisTurn) => {
             "each spell a player casts costs {1} more to cast for each other spell that player has cast this turn".into()
         }
+        StaticEffect::SetBasePt {
+            power: crate::ir::BasePt::TotalPowerOfLinked(_),
+            toughness: crate::ir::BasePt::TotalPowerOfLinked(_),
+            ..
+        } => "~'s power and toughness are each equal to the total power of the exiled cards used to craft it".into(),
+        StaticEffect::KeywordsFromLinked { keywords, .. } => match keywords.as_slice() {
+            [first, rest @ .., last] => format!(
+                "~ has {first} as long as an exiled card used to craft it has {first}. the same is true for {}{}and {last}",
+                rest.join(", "),
+                if rest.is_empty() { " " } else { ", " }
+            ),
+            _ => String::new(),
+        },
         StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter) => {
             "permanent cards in graveyards can't enter the battlefield".into()
         }

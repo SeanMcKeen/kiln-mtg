@@ -281,6 +281,8 @@ pub(crate) enum AfterPick {
     Remember(String),
     /// The picks are added to those remembered under this name.
     RememberMore(String),
+    /// Craft's materials (CR 702.167a): exiled and recorded as "crafted".
+    Craft,
     /// The picks are revealed (CR 701.20a).
     Reveal,
     /// Scry: picks go to the bottom immediately; the rest are then ordered on top (CR 701.22a).
@@ -3071,6 +3073,24 @@ impl Game {
                         x.def = back;
                     }
                     self.place(&mut t.ctx, id, Destination::Battlefield, o.owner);
+                    // CR 702.167c: the exiled cards used to craft it.
+                    if let Some(new) = t
+                        .ctx
+                        .remembered
+                        .iter()
+                        .find(|(k, _)| k == "craft_self")
+                        .and_then(|(_, v)| v.first().copied())
+                        .filter(|n| self.on_battlefield(*n))
+                        && let Some(crafted) = t
+                            .ctx
+                            .remembered
+                            .iter()
+                            .find(|(k, _)| k == "crafted")
+                            .map(|(_, v)| v.clone())
+                    {
+                        self.linked.push((new, "crafted".into(), crafted));
+                        self.bump_layers();
+                    }
                     // It stayed where it was: its front face again (CR 712.8a).
                     if self.obj(id).is_some_and(|x| x.zone != ZoneId::Battlefield)
                         && let Some(x) = self.objects.get_mut(id)
@@ -5249,6 +5269,40 @@ impl Game {
         );
     }
 
+    /// Craft's materials (CR 702.167b): permanents `who` controls other than
+    /// the source, and cards in their graveyard, that match.
+    fn craft_candidates(&self, ctx: &EffectCtx, who: PlayerId, f: &ObjectFilter) -> Vec<ObjectId> {
+        let mut out: Vec<ObjectId> = self
+            .own_permanents(ctx, who, f)
+            .into_iter()
+            .filter(|id| *id != ctx.source)
+            .collect();
+        out.extend(
+            self.player(who)
+                .graveyard
+                .iter()
+                .copied()
+                .filter(|id| self.matches_card(ctx, *id, f)),
+        );
+        out
+    }
+
+    /// Records what a craft cost exiled on the ability being paid for, read
+    /// back as remembered objects when it resolves (CR 702.167c).
+    fn note_craft_paid(&mut self, name: &str, ctx: &EffectCtx, ids: &[ObjectId]) {
+        let known: Vec<Lki> = ids.iter().filter_map(|id| self.known(ctx, *id)).collect();
+        if let Some(item) = self
+            .stack
+            .iter_mut()
+            .rev()
+            .find(|i| !i.is_spell() && i.trigger.is_none())
+        {
+            for k in known {
+                item.paid.0.push((name.to_owned(), k));
+            }
+        }
+    }
+
     /// Records a sacrifice for "you've sacrificed this turn" (Dargo).
     pub(crate) fn note_sacrificed(
         &mut self,
@@ -6710,6 +6764,15 @@ impl Game {
                 remember,
                 face_down,
             } => self.exile_all(&mut t.ctx, &picked, remember, face_down),
+            AfterPick::Craft => {
+                let mut exiled = Vec::new();
+                for id in picked {
+                    if let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Exile, true) {
+                        exiled.push(new);
+                    }
+                }
+                self.note_craft_paid("crafted", &t.ctx, &exiled);
+            }
             AfterPick::Search {
                 searcher,
                 agent,
@@ -7034,6 +7097,13 @@ impl Game {
                     >= *count as usize
             }
             CostPart::Exile { what, .. } => !self.own_permanents(ctx, who, what).is_empty(),
+            // CR 702.167a: this permanent and enough materials.
+            CostPart::Craft { materials, min, .. } => {
+                self.on_battlefield(ctx.source)
+                    && u32::try_from(self.craft_candidates(ctx, who, materials).len())
+                        .unwrap_or(u32::MAX)
+                        >= *min
+            }
             CostPart::ExileSelf => self
                 .obj(ctx.source)
                 .is_some_and(|o| o.zone == ZoneId::Graveyard(who)),
@@ -7336,6 +7406,30 @@ impl Game {
                         face_down: false,
                     },
                 )));
+                Flow::Continue
+            }
+            CostPart::Craft {
+                materials,
+                min,
+                max,
+            } => {
+                // CR 702.167a: exile this permanent, then the materials; both
+                // are recorded on the ability for its resolution.
+                let candidates = self.craft_candidates(&t.ctx, who, &materials);
+                let source = t.ctx.source;
+                if let Some(new) = self.fx_move(&mut t.ctx, source, ZoneId::Exile, true) {
+                    self.note_craft_paid("craft_self", &t.ctx, &[new]);
+                }
+                let n = u32::try_from(candidates.len()).unwrap_or(u32::MAX);
+                t.frames.push(Frame::Pick(Pick {
+                    who,
+                    purpose: CardPurpose::Exile,
+                    candidates,
+                    picked: Vec::new(),
+                    max: max.unwrap_or(n).min(n),
+                    min: min.min(n),
+                    then: AfterPick::Craft,
+                }));
                 Flow::Continue
             }
             CostPart::Exile { what, remember } => {

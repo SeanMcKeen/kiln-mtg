@@ -848,7 +848,8 @@ fn layer_static(e: &StaticEffect) -> Check {
         | StaticEffect::Pump { .. }
         | StaticEffect::PumpPer { .. }
         | StaticEffect::GrantLinkedAbilities { .. }
-        | StaticEffect::GrantActivatedAbilitiesOf { .. } => Ok(()),
+        | StaticEffect::GrantActivatedAbilitiesOf { .. }
+        | StaticEffect::KeywordsFromLinked { .. } => Ok(()),
         _ => Err("static abilities (M5)".into()),
     }
 }

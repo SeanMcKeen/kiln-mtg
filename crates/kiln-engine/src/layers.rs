@@ -347,7 +347,8 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             | StaticEffect::LoseKeyword { .. }
             | StaticEffect::GrantAbility { .. }
             | StaticEffect::GrantLinkedAbilities { .. }
-            | StaticEffect::GrantActivatedAbilitiesOf { .. } => Some(6),
+            | StaticEffect::GrantActivatedAbilitiesOf { .. }
+            | StaticEffect::KeywordsFromLinked { .. } => Some(6),
             StaticEffect::SetBasePt { .. } => Some(72),
             StaticEffect::Pump { .. } | StaticEffect::PumpPer { .. } => Some(73),
             _ => None,
@@ -369,6 +370,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
             | StaticEffect::LoseKeyword { affected, .. }
             | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
+            | StaticEffect::KeywordsFromLinked { affected, .. }
             | StaticEffect::Pump { affected, .. }
             | StaticEffect::PumpPer { affected, .. },
         ) => Some(affected),
@@ -1251,6 +1253,92 @@ impl Game {
                 }
                 continue;
             }
+            // CR 702.167c: "the total power of the exiled cards used to craft
+            // it" (their printed power, as cards in exile).
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::TotalPowerOfLinked(name),
+                ..
+            }) = part
+            {
+                let total: i32 = l
+                    .source
+                    .map(|(s, _)| self.linked_cards(s, name))
+                    .unwrap_or_default()
+                    .iter()
+                    .filter_map(|id| self.obj(*id))
+                    .filter_map(|o| self.def(o.def).power)
+                    .sum();
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(total);
+                        board.chars[i].toughness = Some(total);
+                    }
+                }
+                continue;
+            }
+            // "~ has flying as long as an exiled card used to craft it has
+            // flying. The same is true for …" (CR 702.167c).
+            if let Part::Static(StaticEffect::KeywordsFromLinked { name, keywords, .. }) = part {
+                let cards = l
+                    .source
+                    .map(|(s, _)| self.linked_cards(s, name))
+                    .unwrap_or_default();
+                let printed: Vec<kiln_cards::ir::Keyword> = cards
+                    .iter()
+                    .filter_map(|id| self.obj(*id))
+                    .flat_map(|o| self.def(o.def).abilities.iter())
+                    .filter_map(|a| match a {
+                        kiln_cards::ir::Ability::Keyword(k) => Some(k.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                let mut bits = Keywords::default();
+                let mut grants: Vec<DefId> = Vec::new();
+                for k in &printed {
+                    let name_of = match k {
+                        kiln_cards::ir::Keyword::Protection(_) => "protection",
+                        _ => match Keywords::of_ir(k) {
+                            Some(b) if b == Keywords::FLYING => "flying",
+                            Some(b) if b == Keywords::FIRST_STRIKE => "first strike",
+                            Some(b) if b == Keywords::DOUBLE_STRIKE => "double strike",
+                            Some(b) if b == Keywords::DEATHTOUCH => "deathtouch",
+                            Some(b) if b == Keywords::HASTE => "haste",
+                            Some(b) if b == Keywords::HEXPROOF => "hexproof",
+                            Some(b) if b == Keywords::INDESTRUCTIBLE => "indestructible",
+                            Some(b) if b == Keywords::LIFELINK => "lifelink",
+                            Some(b) if b == Keywords::MENACE => "menace",
+                            Some(b) if b == Keywords::REACH => "reach",
+                            Some(b) if b == Keywords::TRAMPLE => "trample",
+                            Some(b) if b == Keywords::VIGILANCE => "vigilance",
+                            _ => continue,
+                        },
+                    };
+                    if !keywords.iter().any(|w| w == name_of) {
+                        continue;
+                    }
+                    if let Some(b) = Keywords::of_ir(k) {
+                        bits = bits.with(b);
+                    } else if let Some(gid) = self
+                        .pool
+                        .granted(&kiln_cards::ir::Ability::Keyword(k.clone()))
+                    {
+                        // Protection from a quality: only when the pool holds
+                        // that granted ability (a known limit).
+                        grants.push(gid);
+                    }
+                }
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].keywords = board.chars[i].keywords.with(bits);
+                        for g in &grants {
+                            self.grant_abilities(&mut board.chars[i], *g);
+                        }
+                    }
+                }
+                continue;
+            }
             // "… equal to the number of cards in your hand" (CR 604.3): the
             // source's controller's zone.
             if let Part::Static(StaticEffect::SetBasePt {
@@ -1423,6 +1511,15 @@ impl Game {
     }
 
     /// Layer 6: adds a hidden definition's abilities (and keywords) to `c`.
+    /// Cards linked to `source` under `name` (CR 607.2a, 702.167c).
+    fn linked_cards(&self, source: ObjectId, name: &str) -> Vec<ObjectId> {
+        self.linked
+            .iter()
+            .filter(|(s, k, _)| *s == source && k == name)
+            .flat_map(|(_, _, v)| v.iter().copied())
+            .collect()
+    }
+
     fn grant_abilities(&self, c: &mut Characteristics, gid: DefId) {
         let d = self.def(gid);
         c.keywords = c.keywords.with(d.keywords);
@@ -1524,7 +1621,10 @@ impl Game {
                     BasePt::Fixed(n) => *n,
                     BasePt::ManaValue => i32::try_from(mana_value).unwrap_or(i32::MAX),
                     // Counted in `apply_parts`.
-                    BasePt::Count(_) | BasePt::CardsInYour(_) | BasePt::Printed => 0,
+                    BasePt::Count(_)
+                    | BasePt::CardsInYour(_)
+                    | BasePt::Printed
+                    | BasePt::TotalPowerOfLinked(_) => 0,
                 };
                 if *power != BasePt::Printed {
                     c.power = Some(v(power));
