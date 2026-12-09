@@ -34,6 +34,8 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("the sacrificed enchantment's", "the sacrificed creature's"),
         // CR 505.1.
         ("first main phase", "precombat main phase"),
+        // CR 301.6: a Fortification's "fortified land" is what it's attached to.
+        ("fortified land", "enchanted land"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (", they lose ", ", that player loses "),
@@ -1293,6 +1295,12 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     // "enchanted creature" / "equipped creature" (the lint reads them alike).
     if f.attached && f.types == ["creature"] {
         return "enchanted creature".into();
+    }
+    if f.attached && f.types.len() <= 1 {
+        return format!(
+            "enchanted {}",
+            f.types.first().map_or("permanent", String::as_str)
+        );
     }
     let mut words: Vec<String> = Vec::new();
     if f.other {
@@ -3428,6 +3436,10 @@ fn trigger_raw(tr: &Trigger) -> String {
         }
         Trigger::Explores(f) if !f.this => {
             format!("whenever a {} explores", filter_phrase(f, false))
+        }
+        Trigger::BecomesTapped(f) if f.this => "whenever ~ becomes tapped".into(),
+        Trigger::BecomesTapped(f) if f.attached => {
+            format!("whenever {} becomes tapped", filter_phrase(f, false))
         }
         Trigger::BecomesTapped(f) if !f.this => {
             format!("whenever a {} becomes tapped", filter_phrase(f, false))

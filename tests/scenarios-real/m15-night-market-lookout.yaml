@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Night Market Lookout: whenever it becomes tapped (attacking), each opponent loses 1 life and you gain 1 life"
+cr: ["603.2", "508.1f", "701.26a"]
+verifies: [Night Market Lookout]
+players:
+  - battlefield: [Night Market Lookout]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Night Market Lookout attacks P2
+  - pass_all
+  - check: { life: { P1: 21, P2: 19, P3: 19 } }

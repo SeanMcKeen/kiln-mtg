@@ -1240,6 +1240,24 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             false,
         ));
     }
+    // "enchanted land / artifact / permanent", "fortified land" (CR 303.4).
+    for (phrase, ty) in [
+        ("enchanted land", Some("land")),
+        ("fortified land", Some("land")),
+        ("enchanted artifact", Some("artifact")),
+        ("enchanted permanent", None),
+    ] {
+        if c.lit(phrase) {
+            return Some((
+                ObjectFilter {
+                    attached: true,
+                    types: ty.map(|t| vec![t.to_owned()]).unwrap_or_default(),
+                    ..ObjectFilter::default()
+                },
+                false,
+            ));
+        }
+    }
     let mut f = ObjectFilter::default();
     let save = *c;
     // Position just after the last adjective, before its trailing space, so a
@@ -1933,6 +1951,11 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
         return Some(PlayerRef::You);
     }
     if c.lit("its controller") {
+        // "whenever enchanted land becomes tapped, its controller …": the
+        // triggering object's controller.
+        if ctx.about_other && ctx.targets.is_empty() {
+            return Some(PlayerRef::ControllerOf(ObjectRef::Triggering));
+        }
         return Some(
             ctx.last()
                 .map_or(PlayerRef::ControllerOf(ObjectRef::This), |t| {
@@ -6152,6 +6175,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         ])
     } else if c.lit("~ becomes blocked") {
         Trigger::BecomesBlocked(this)
+    } else if c.lit("~ becomes tapped") {
+        // CR 701.26a.
+        Trigger::BecomesTapped(this)
     } else if c.lit("~ blocks") {
         Trigger::Blocks(this)
     } else if c.lit("~ attacks") {
@@ -6346,8 +6372,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         let another = c.lit("another ");
         let one_or_more = !another && c.lit("one or more ");
         // "equipped creature deals combat damage" (what this is attached to).
-        let attached =
-            c.s.starts_with("equipped creature") || c.s.starts_with("enchanted creature");
+        let attached = c.s.starts_with("equipped creature")
+            || c.s.starts_with("enchanted ")
+            || c.s.starts_with("fortified land");
         if !another && !one_or_more && !attached {
             c.number()?;
             c.lit(" ");
