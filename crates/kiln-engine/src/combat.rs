@@ -354,12 +354,22 @@ impl Game {
             && !(self.pool.has_rule_statics()
                 && self.active_rule_statics().iter().any(|(s, _, e)| {
                     *s == attacker
-                        && matches!(
+                        && (matches!(
                             e,
                             kiln_cards::ir::StaticEffect::Rule(
                                 kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(n)
                             ) if self.power(blocker) <= *n
-                        )
+                        ) || matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(n)
+                            ) if self.power(blocker) >= *n
+                        ) || matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
+                            ) if self.power(blocker) < self.power(attacker)
+                        ))
                 }))
             // Locke: not by creatures with greater power.
             && !(self.pool.has_rule_statics()

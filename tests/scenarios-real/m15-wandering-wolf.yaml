@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Wandering Wolf: creatures with power less than its power can't block it (Memnite can't; Grizzly Bears can)"
+cr: ["509.1b"]
+verifies: [Wandering Wolf]
+players:
+  - battlefield: [Wandering Wolf]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wandering Wolf attacks P2
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options: ["Grizzly Bears doesn't block", "Grizzly Bears blocks Wandering Wolf (P1)"] } }
+  - { player: P2, choose: "Grizzly Bears doesn't block" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

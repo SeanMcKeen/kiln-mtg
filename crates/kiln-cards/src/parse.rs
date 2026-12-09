@@ -5151,7 +5151,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 47] = [
+    const KINDS: [(&str, CounterKind); 48] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -5199,6 +5199,7 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("blood", CounterKind::Blood),
         ("gem", CounterKind::Gem),
         ("coin", CounterKind::Coin),
+        ("stun", CounterKind::Stun),
     ];
     KINDS.iter().find(|(w, _)| c.word(w)).map(|(_, k)| *k)
 }
@@ -6707,6 +6708,38 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "~ can't be blocked by creatures with power 2 or greater" (CR 509.1b).
+    if let Some(n) = l
+        .strip_prefix("~ can't be blocked by creatures with power ")
+        .and_then(|r| r.strip_suffix(" or greater"))
+        .and_then(|n| n.parse::<i32>().ok())
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtLeast(n)),
+            condition: None,
+        }));
+    }
+    if l == "creatures with power less than ~'s power can't block it" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower),
+            condition: None,
+        }));
+    }
+    // "you have hexproof" / "you have shroud" (CR 702.11c, 702.18a).
+    for (text, rule) in [
+        ("you have hexproof", PlayerRuleKind::Hexproof),
+        ("you have shroud", PlayerRuleKind::Shroud),
+    ] {
+        if l == text {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::PlayerRule {
+                    who: PlayerRel::You,
+                    rule,
+                },
+                condition: None,
+            }));
+        }
+    }
     if l == "you may have ~ assign its combat damage as though it weren't blocked" {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(RuleMod::AssignAsThoughUnblocked),
@@ -6918,6 +6951,27 @@ fn static_line(line: &str) -> Option<Ability> {
             }
             return None;
         }
+    }
+    // "~'s power is equal to the number of creatures you control" (CR 604.3).
+    if let Some(rest) = l.strip_prefix("~'s power is equal to the number of ") {
+        let mut c = Cur::new(rest);
+        let (f, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() {
+            return None;
+        }
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::SetBasePt {
+                affected: ObjectFilter {
+                    this: true,
+                    ..ObjectFilter::default()
+                },
+                power: crate::ir::BasePt::Count(f),
+                toughness: crate::ir::BasePt::Printed,
+            },
+            condition: None,
+        }));
     }
     // "~'s power and toughness are each equal to the number of lands you
     // control" (CR 604.3).

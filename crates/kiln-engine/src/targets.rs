@@ -764,6 +764,13 @@ impl Game {
 
     /// CR 702.11d: player `p` has hexproof from a color of an opponent's source.
     fn player_hexproof_against(&self, p: PlayerId, you: PlayerId, src: Option<&CardDef>) -> bool {
+        // CR 702.18a: shroud stops everyone; CR 702.11c: hexproof, opponents.
+        if self.pool.has_rule_statics()
+            && (self.player_has_rule(p, kiln_cards::ir::PlayerRuleKind::Shroud)
+                || (p != you && self.player_has_rule(p, kiln_cards::ir::PlayerRuleKind::Hexproof)))
+        {
+            return true;
+        }
         p != you
             && src.is_some_and(|s| {
                 self.player_rules_eot.iter().any(|(q, r)| {

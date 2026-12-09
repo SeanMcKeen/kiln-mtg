@@ -5621,6 +5621,9 @@ impl Game {
     }
 
     pub(crate) fn untap(&mut self, id: ObjectId) {
+        if self.stunned(id) {
+            return;
+        }
         if let Some(o) = self.objects.get_mut(id)
             && o.tapped
         {
@@ -5628,6 +5631,18 @@ impl Game {
             self.bump_state_statics();
             self.log(Event::Untapped { object: id });
         }
+    }
+
+    /// CR 122.1d: "If a permanent with a stun counter on it would become
+    /// untapped, instead remove a stun counter from it." True if it did.
+    pub(crate) fn stunned(&mut self, id: ObjectId) -> bool {
+        if self.obj(id).is_some_and(|o| o.tapped)
+            && self.counters_on(id, kiln_cards::ir::CounterKind::Stun) > 0
+        {
+            self.remove_counters(id, kiln_cards::ir::CounterKind::Stun, 1);
+            return true;
+        }
+        false
     }
 
     /// Draws `n` cards for `p`, handing a draw to the task stack when a

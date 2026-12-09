@@ -4043,6 +4043,20 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
             format!("~ can't be blocked by creatures with power {n} or less")
         }
+        StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtLeast(n)) => {
+            format!("~ can't be blocked by creatures with power {n} or greater")
+        }
+        StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower) => {
+            "creatures with power less than ~'s power can't block it".into()
+        }
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::Hexproof,
+        } => "you have hexproof".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::Shroud,
+        } => "you have shroud".into(),
         StaticEffect::Rule(RuleMod::AttacksEachCombat) => "~ attacks each combat if able".into(),
         StaticEffect::Rule(RuleMod::LookAtTop) => {
             "you may look at the top card of your library any time".into()
@@ -4072,6 +4086,14 @@ fn static_effect(s: &StaticEffect) -> String {
             toughness: crate::ir::BasePt::Count(g),
         } if affected.this && f == g => format!(
             "~'s power and toughness are each equal to the number of {}",
+            filter_phrase(f, true)
+        ),
+        StaticEffect::SetBasePt {
+            affected,
+            power: crate::ir::BasePt::Count(f),
+            toughness: crate::ir::BasePt::Printed,
+        } if affected.this => format!(
+            "~'s power is equal to the number of {}",
             filter_phrase(f, true)
         ),
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {

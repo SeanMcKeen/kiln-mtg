@@ -3021,6 +3021,10 @@ impl Game {
                 })
                 .collect();
             for id in ids {
+                // CR 122.1d: a stun counter is removed instead.
+                if self.stunned(id) {
+                    continue;
+                }
                 if let Some(o) = self.objects.get_mut(id) {
                     o.tapped = false;
                 }

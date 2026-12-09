@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Leyline of Sanctity: you have hexproof — an opponent's spell can't target you"
+cr: ["702.11c", "115.4"]
+verifies: [Leyline of Sanctity]
+players:
+  - battlefield: [Leyline of Sanctity]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_include: [Target P2], options_exclude: [Target P1] } }
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P1: 20, P2: 17 }

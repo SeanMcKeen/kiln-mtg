@@ -405,6 +405,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::ControlEnchanted
                     | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::TriggersAdditionalTime(_)
                     | kiln_cards::ir::RuleMod::CastAsThoughFlash(_)
@@ -1271,10 +1273,11 @@ impl Game {
             }
             // "power and toughness are each equal to the number of …" (CR 604.3).
             if let Part::Static(StaticEffect::SetBasePt {
-                power: BasePt::Count(f),
-                toughness: BasePt::Count(g),
+                power: power @ (BasePt::Count(_) | BasePt::Printed),
+                toughness: toughness @ (BasePt::Count(_) | BasePt::Printed),
                 ..
             }) = part
+                && (matches!(power, BasePt::Count(_)) || matches!(toughness, BasePt::Count(_)))
             {
                 let this = l.source.map(|(s, _)| s);
                 let count = |f: &ObjectFilter| {
@@ -1286,12 +1289,21 @@ impl Game {
                         .count();
                     i32::try_from(n).unwrap_or(i32::MAX)
                 };
-                let (p, t) = (count(f), count(g));
+                // A printed value stays (CR 604.3: only the defined one changes).
+                let stat = |b: &BasePt| match b {
+                    BasePt::Count(f) => Some(count(f)),
+                    _ => None,
+                };
+                let (p, t) = (stat(power), stat(toughness));
                 for id in set {
                     if let Some(i) = board.pos(*id) {
                         board.touched[i] = true;
-                        board.chars[i].power = Some(p);
-                        board.chars[i].toughness = Some(t);
+                        if p.is_some() {
+                            board.chars[i].power = p;
+                        }
+                        if t.is_some() {
+                            board.chars[i].toughness = t;
+                        }
                     }
                 }
                 continue;
@@ -1507,10 +1519,14 @@ impl Game {
                     BasePt::Fixed(n) => *n,
                     BasePt::ManaValue => i32::try_from(mana_value).unwrap_or(i32::MAX),
                     // Counted in `apply_parts`.
-                    BasePt::Count(_) | BasePt::CardsInYour(_) => 0,
+                    BasePt::Count(_) | BasePt::CardsInYour(_) | BasePt::Printed => 0,
                 };
-                c.power = Some(v(power));
-                c.toughness = Some(v(toughness));
+                if *power != BasePt::Printed {
+                    c.power = Some(v(power));
+                }
+                if *toughness != BasePt::Printed {
+                    c.toughness = Some(v(toughness));
+                }
             }
             StaticEffect::Pump {
                 power, toughness, ..

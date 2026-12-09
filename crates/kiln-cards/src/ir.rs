@@ -851,6 +851,10 @@ pub enum RuleMod {
     CantBeBlockedByGreaterPower,
     /// "[This] can't be blocked by creatures with power N or less" (CR 509.1b).
     CantBeBlockedByPowerAtMost(i32),
+    /// "~ can't be blocked by creatures with power N or greater" (CR 509.1b).
+    CantBeBlockedByPowerAtLeast(i32),
+    /// "creatures with power less than ~'s power can't block it" (CR 509.1b).
+    CantBeBlockedByLesserPower,
     /// "[This] can't be blocked by more than one creature" (CR 509.1b).
     CantBeBlockedByMoreThanOne,
     /// "If a triggered ability of a [permanent] you control triggers, that
@@ -1058,6 +1062,11 @@ pub enum PlayerRuleKind {
     SpellsCantBeCountered,
     /// "You have hexproof from [colors]" (CR 702.11d).
     HexproofFrom(kiln_types::Colors),
+    /// "You have hexproof" (CR 702.11c): opponents' spells and abilities
+    /// can't target you.
+    Hexproof,
+    /// "You have shroud" (CR 702.18a): no spell or ability can target you.
+    Shroud,
     /// "Spells you control can't be countered by [colors] spells" (Autumn's
     /// Veil; CR 101.2).
     SpellsCantBeCounteredBy(kiln_types::Colors),
@@ -1127,6 +1136,8 @@ pub enum BasePt {
     /// "equal to the number of cards in your hand / graveyard" (Psychosis
     /// Crawler; CR 604.3): the source's controller's zone.
     CardsInYour(ZoneName),
+    /// The printed value: "~'s power is equal to …" leaves the toughness.
+    Printed,
 }
 
 // ---- effects -----------------------------------------------------------------
@@ -2180,6 +2191,10 @@ pub enum CounterKind {
     Gem,
     #[serde(rename = "coin")]
     Coin,
+    /// CR 122.1d: a permanent with a stun counter that would become
+    /// untapped instead has one removed.
+    #[serde(rename = "stun")]
+    Stun,
 }
 
 impl CounterKind {
