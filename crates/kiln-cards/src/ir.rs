@@ -1768,6 +1768,17 @@ pub enum Effect {
     /// "Return [objects] to the battlefield transformed under [their
     /// owners'] control" (CR 712.14a): back face up.
     ReturnTransformed(ObjectSet),
+    /// "[player] chooses an artifact, a creature, … from among the
+    /// [nonland] permanents they control": one permanent of each card type,
+    /// if they control one (a permanent of several types may be chosen for
+    /// each), added to `remember` (Cataclysm, Cataclysmic Gearhulk, Ajani,
+    /// Nacatl Avenger). "Then sacrifices the rest" is a `Sacrifice` after.
+    KeepOneOfEach {
+        who: PlayerRef,
+        types: Vec<String>,
+        among: ObjectFilter,
+        remember: String,
+    },
     /// "Until your next turn, [spells] you cast cost {N} less to cast"
     /// (Ral, Leyline Prodigy; CR 601.2f, 611.2b): generic mana only.
     CostLessUntilYourNextTurn {

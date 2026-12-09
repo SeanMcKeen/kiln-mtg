@@ -3450,22 +3450,32 @@ impl CardPool {
         if let Some(id) = self.by_name.get(&def.name) {
             return Ok(*id);
         }
-        let tokens: Vec<(String, CardDef)> = token_specs(&def.abilities)
+        // Both faces' tokens, granted abilities and emblems (a back face's
+        // reflexive trigger, Ajani, Nacatl Avenger; CR 712.8).
+        let both: Vec<Ability> = def
+            .abilities
+            .iter()
+            .chain(def.back_face.iter().flat_map(|b| b.abilities.iter()))
+            .cloned()
+            .collect();
+        let mut tokens: Vec<(String, CardDef)> = token_specs(&both)
             .iter()
             .filter(|s| !self.tokens.contains_key(&token_key(s)))
             .map(|s| Ok((token_key(s), token_def(s)?)))
             .collect::<Result<_, Unsupported>>()?;
+        tokens.dedup_by(|a, b| a.0 == b.0);
         let mut def = def;
         let back_face = def.back_face.take();
         let alias = def.card_name.clone();
         let granted = granted_land_types(&def.abilities);
-        let grants: Vec<(String, CardDef)> = granted_abilities(&def.abilities)
+        let mut grants: Vec<(String, CardDef)> = granted_abilities(&both)
             .iter()
             .map(|a| (granted_key(a), a))
             .filter(|(k, _)| !self.granted.contains_key(k))
             .map(|(k, a)| Ok((k, granted_def(a)?)))
             .collect::<Result<_, Unsupported>>()?;
-        let emblems: Vec<(String, CardDef)> = emblem_abilities(&def.abilities)
+        grants.dedup_by(|a, b| a.0 == b.0);
+        let emblems: Vec<(String, CardDef)> = emblem_abilities(&both)
             .iter()
             .map(|a| (granted_key(a), a))
             .filter(|(k, _)| !self.emblems.contains_key(k))
@@ -3551,8 +3561,10 @@ impl CardPool {
         self.by_name
             .insert(self.defs[id.0 as usize].name.clone(), id);
         for (key, t) in tokens {
-            let tid = self.push(t);
-            self.tokens.insert(key, tid);
+            if !self.tokens.contains_key(&key) {
+                let tid = self.push(t);
+                self.tokens.insert(key, tid);
+            }
         }
         if self.face_down.is_none() && self.defs[id.0 as usize].face_down_kind().is_some() {
             let ch = synthetic("Face-down creature", None, "Creature", Some((2, 2)));

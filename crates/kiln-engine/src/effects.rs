@@ -279,6 +279,8 @@ pub(crate) enum AfterPick {
     Place(Destination),
     /// The picks are remembered under this name.
     Remember(String),
+    /// The picks are added to those remembered under this name.
+    RememberMore(String),
     /// The picks are revealed (CR 701.20a).
     Reveal,
     /// Scry: picks go to the bottom immediately; the rest are then ordered on top (CR 701.22a).
@@ -3202,6 +3204,35 @@ impl Game {
                     min: 0,
                     then: AfterPick::Remember(remember.clone()),
                 }));
+            }
+            Effect::KeepOneOfEach {
+                who,
+                types,
+                among,
+                remember,
+            } => {
+                let Some(p) = self.player_ref(&t.ctx, who) else {
+                    return Flow::Continue;
+                };
+                // One pick per type, in printed order (frames run last-in
+                // first-out); a type the player has none of is skipped.
+                for ty in types.iter().rev() {
+                    let f = ObjectFilter {
+                        types: vec![ty.clone()],
+                        ..among.clone()
+                    };
+                    let candidates = self.own_permanents(&t.ctx, p, &f);
+                    if candidates.is_empty() {
+                        continue;
+                    }
+                    t.frames.push(Frame::Pick(exact_pick(
+                        p,
+                        CardPurpose::Choose,
+                        candidates,
+                        1,
+                        AfterPick::RememberMore(remember.clone()),
+                    )));
+                }
             }
             Effect::CastTransformed(set) => {
                 let p = t.ctx.controller;
@@ -6501,6 +6532,15 @@ impl Game {
                 t.ctx
                     .remembered
                     .push((name, picked.iter().copied().collect()));
+            }
+            AfterPick::RememberMore(name) => {
+                match t.ctx.remembered.iter_mut().find(|(k, _)| *k == name) {
+                    Some((_, ids)) => ids.extend(picked.iter().copied()),
+                    None => t
+                        .ctx
+                        .remembered
+                        .push((name, picked.iter().copied().collect())),
+                }
             }
             AfterPick::Doomsday { pool } => {
                 let rest: Vec<ObjectId> =

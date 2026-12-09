@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Ajani, Nacatl Pariah: another Cat dies, he may exile himself and return transformed (CR 712.14a); his 0 makes a Cat and, with another red permanent, a reflexive trigger deals damage equal to his controller's creatures (CR 603.12)"
+cr: ["712.14a", "603.12", "603.4", "306.5b"]
+verifies: ["Ajani, Nacatl Pariah // Ajani, Nacatl Avenger"]
+players:
+  - battlefield: ["Ajani, Nacatl Pariah // Ajani, Nacatl Avenger", Ajani's Pridemate, "Ragavan, Nimble Pilferer"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Ajani's Pridemate (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { zones: { P1.battlefield: ["Ajani, Nacatl Avenger", "Ragavan, Nimble Pilferer"], P1.graveyard: ["Ajani's Pridemate"] } }
+  - check: { decision: { player: P1, options: ["Pass", "Activate Ajani, Nacatl Avenger ability 1", "Activate Ajani, Nacatl Avenger ability 2"] } }
+  - choose: Activate Ajani, Nacatl Avenger ability 2
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { "Ajani, Nacatl Avenger": { loyalty: 3 } }

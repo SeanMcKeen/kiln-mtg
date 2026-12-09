@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1166 | 11870 | 19080 | 3.6% | 40.6% |
+| All legal cards | 32116 | 1168 | 11908 | 19040 | 3.6% | 40.7% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
-| EDHREC top 1000 | 992 | 483 | 276 | 233 | 48.7% | 76.5% |
-| EDHREC top 5000 | 4989 | 856 | 1468 | 2665 | 17.2% | 46.6% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 700 | 13 | 232 | 74.1% | 75.4% |
-| Decklist corpus: appearances | 2941 | 2678 | 13 | 250 | 91.1% | 91.5% |
+| EDHREC top 1000 | 992 | 483 | 278 | 231 | 48.7% | 76.7% |
+| EDHREC top 5000 | 4989 | 857 | 1476 | 2656 | 17.2% | 46.8% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 701 | 14 | 230 | 74.2% | 75.7% |
+| Decklist corpus: appearances | 2941 | 2679 | 14 | 248 | 91.1% | 91.6% |
 
 ## Decklist corpus: decks
 
@@ -45,7 +45,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 08-dargo-tymna.txt | 100 | 97 | 0 | 3 | 97.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker |
+| 08-dargo-tymna.txt | 100 | 98 | 0 | 2 | 98.0% | Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker |
 | 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 89 | 0 | 9 | 90.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, Vivien on the Hunt, +1 more |
 | 28-zirda.txt | 99 | 86 | 1 | 12 | 86.9% | Arena of Glory, Cogwork Assembler, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, Moonsilver Key, +5 more |
@@ -59,49 +59,49 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 27-cabbage-merchant.txt | 96 | 73 | 4 | 19 | 76.0% | Academy Manufactor, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Collective Resistance, Defend the Rider, Ecological Appreciation, Grinning Totem, +15 more |
 | 12-magda.txt | 92 | 66 | 1 | 25 | 71.7% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, Galvanic Blast, +18 more |
 | 21-winota.txt | 95 | 67 | 0 | 28 | 70.5% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +20 more |
-| 22-lumra.txt | 94 | 66 | 1 | 27 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
+| 22-lumra.txt | 94 | 66 | 2 | 26 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
 
 ## By keyword
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 68 | 1339 | 1757 | 2.1% | 44.5% |
+| Flying | 3164 | 68 | 1343 | 1753 | 2.1% | 44.6% |
 | Enchant | 1241 | 15 | 440 | 786 | 1.2% | 36.7% |
-| Trample | 994 | 12 | 330 | 652 | 1.2% | 34.4% |
-| Vigilance | 727 | 15 | 257 | 455 | 2.1% | 37.4% |
+| Trample | 994 | 12 | 333 | 649 | 1.2% | 34.7% |
+| Vigilance | 727 | 15 | 259 | 453 | 2.1% | 37.7% |
 | Haste | 640 | 14 | 258 | 368 | 2.2% | 42.5% |
-| Flash | 608 | 36 | 238 | 334 | 5.9% | 45.1% |
-| Equip | 601 | 11 | 182 | 408 | 1.8% | 32.1% |
-| Mill | 581 | 14 | 131 | 436 | 2.4% | 25.0% |
+| Flash | 608 | 36 | 240 | 332 | 5.9% | 45.4% |
+| Equip | 601 | 11 | 183 | 407 | 1.8% | 32.3% |
+| Mill | 581 | 14 | 137 | 430 | 2.4% | 26.0% |
 | Scry | 425 | 10 | 207 | 208 | 2.4% | 51.1% |
-| Reach | 424 | 11 | 193 | 220 | 2.6% | 48.1% |
-| Transform | 424 | 9 | 74 | 341 | 2.1% | 19.6% |
+| Reach | 424 | 11 | 194 | 219 | 2.6% | 48.3% |
+| Transform | 424 | 10 | 74 | 340 | 2.4% | 19.8% |
 | Cycling | 394 | 15 | 276 | 103 | 3.8% | 73.9% |
-| Menace | 382 | 10 | 107 | 265 | 2.6% | 30.6% |
+| Menace | 382 | 10 | 108 | 264 | 2.6% | 30.9% |
 | First strike | 375 | 8 | 163 | 204 | 2.1% | 45.6% |
-| Lifelink | 362 | 7 | 136 | 219 | 1.9% | 39.5% |
+| Lifelink | 362 | 7 | 137 | 218 | 1.9% | 39.8% |
 | Treasure | 350 | 29 | 102 | 219 | 8.3% | 37.4% |
 | Deathtouch | 329 | 6 | 135 | 188 | 1.8% | 42.9% |
 | Defender | 308 | 3 | 144 | 161 | 1.0% | 47.7% |
 | Regenerate | 271 | 3 | 177 | 91 | 1.1% | 66.4% |
-| Surveil | 252 | 13 | 95 | 144 | 5.2% | 42.9% |
+| Surveil | 252 | 13 | 96 | 143 | 5.2% | 43.3% |
 | Kicker | 226 | 6 | 89 | 131 | 2.7% | 42.0% |
 | Flashback | 215 | 9 | 93 | 113 | 4.2% | 47.4% |
 | Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
 | Ward | 192 | 7 | 50 | 135 | 3.6% | 29.7% |
 | Landfall | 185 | 5 | 94 | 86 | 2.7% | 53.5% |
-| Crew | 181 | 4 | 70 | 107 | 2.2% | 40.9% |
+| Crew | 181 | 4 | 72 | 105 | 2.2% | 42.0% |
 | Morph | 153 | 1 | 96 | 56 | 0.7% | 63.4% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
-| Fight | 143 | 3 | 48 | 92 | 2.1% | 35.7% |
+| Fight | 143 | 3 | 50 | 90 | 2.1% | 37.1% |
 | Investigate | 134 | 2 | 56 | 76 | 1.5% | 43.3% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 25050 | no parser template |
-| 88 | renderer lint mismatch |
+| 24984 | no parser template |
+| 89 | renderer lint mismatch |
 | 20 | multi-face layouts |
 | 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 15 | predefined token the engine doesn't define yet |

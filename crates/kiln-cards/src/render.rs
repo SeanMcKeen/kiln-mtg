@@ -26,6 +26,20 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("as long as it's your turn", "during your turn"),
         ("shuffle your library", "shuffle"),
         ("that card", "it"),
+        // A named character's pronoun: the renderer writes "~".
+        (". when you do, he deals ", ". when you do, ~ deals "),
+        (". when you do, she deals ", ". when you do, ~ deals "),
+        (", he deals ", ", ~ deals "),
+        (", she deals ", ", ~ deals "),
+        // A pronoun for a named character: the renderer writes "it".
+        (
+            ", then return him to the battlefield transformed under his owner's control",
+            ", then return it to the battlefield transformed under its owner's control",
+        ),
+        (
+            ", then return her to the battlefield transformed under her owner's control",
+            ", then return it to the battlefield transformed under its owner's control",
+        ),
         ("and/or", "or"),
         // A filter's "another" after an article the renderer writes.
         ("a another ", "another "),
@@ -204,6 +218,17 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
     ] {
         lower = lower.replace(from, to);
+    }
+    // "you control a red permanent other than ~": "another red permanent".
+    for color in ["", "white ", "blue ", "black ", "red ", "green "] {
+        for noun in ["permanent", "creature", "artifact"] {
+            for article in ["a ", "an "] {
+                lower = lower.replace(
+                    &format!("you control {article}{color}{noun} other than ~"),
+                    &format!("you control another {color}{noun}"),
+                );
+            }
+        }
     }
     // "support 2" (CR 701.41a) reads as its definition.
     if let Some(pos) = lower.find("support ")
@@ -1842,6 +1867,82 @@ fn others_create_text(e: &Effect, t: &[TargetSpec]) -> Option<String> {
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
+    }
+    // Cataclysm, Ajani's −4 (CR 701.21a).
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::ForEachPlayer {
+                players,
+                effect: keep,
+            },
+            Effect::ForEachPlayer { effect: sac, .. },
+        ] = v.as_slice()
+        && let Effect::KeepOneOfEach { types, among, .. } = &**keep
+        && matches!(&**sac, Effect::Sacrifice { .. })
+    {
+        let who = if *players == crate::ir::PlayerRel::Opponent {
+            "each opponent"
+        } else {
+            "each player"
+        };
+        let items: Vec<String> = types
+            .iter()
+            .map(|t| {
+                let article = if t.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                    "an"
+                } else {
+                    "a"
+                };
+                format!("{article} {t}")
+            })
+            .collect();
+        let list = match items.as_slice() {
+            [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
+            [] => String::new(),
+        };
+        return if among.not_types.is_empty() {
+            format!(
+                "{who} chooses from among the permanents they control {list}, then sacrifices the rest"
+            )
+        } else {
+            format!(
+                "{who} chooses {list} from among the nonland permanents they control, then sacrifices the rest"
+            )
+        };
+    }
+    // A reflexive trigger after an effect (CR 603.12).
+    if let Effect::Seq(v) = e
+        && let [first, Effect::Reflexive(a)] = v.as_slice()
+        && let Ability::Triggered(r) = &**a
+        && r.trigger == crate::ir::Trigger::AnyOf(Vec::new())
+    {
+        let cond = r
+            .condition
+            .as_ref()
+            .map(|c| format!("if {}, ", activation_phrase(c)))
+            .unwrap_or_default();
+        return format!(
+            "{}. when you do, {cond}{}",
+            effect(first, t),
+            effect(&r.effect, &r.targets)
+        );
+    }
+    // CR 712.14a (Ajani, Nacatl Pariah).
+    if let Effect::Seq(v) = e
+        && matches!(
+            v.as_slice(),
+            [
+                Effect::Exile {
+                    what: ObjectSet::One(ObjectRef::This),
+                    face_down: false,
+                    remember: None,
+                },
+                Effect::ReturnTransformed(ObjectSet::One(ObjectRef::This)),
+            ]
+        )
+    {
+        return "exile ~, then return it to the battlefield transformed under its owner's control"
+            .into();
     }
     let top = ObjectSet::TopOfLibrary {
         owner: PlayerRef::You,

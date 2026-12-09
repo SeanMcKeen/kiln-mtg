@@ -2307,6 +2307,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    if let Some(e) = reflexive(text, ctx) {
+        return Some(e);
+    }
     // "copy target instant or sorcery spell. you may choose new targets for
     // the copy" (CR 707.10c).
     if let Some(head) = text.strip_suffix(". you may choose new targets for the copy")
@@ -2669,6 +2672,129 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     } else {
         Effect::Seq(effects)
     })
+}
+
+/// "[effect]. When you do, [if condition,] [effect]": a reflexive triggered
+/// ability (CR 603.12) with its own targets, chosen as it's put on the
+/// stack. After "you may [effect]", it triggers only if the player did.
+#[inline(never)]
+fn reflexive(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    let (head, tail) = text.split_once(". when you do, ")?;
+    let first = effect_text(head, ctx)?;
+    // A named character's pronoun is the source (Ajani: "he deals").
+    let tail = tail
+        .strip_prefix("he ")
+        .or_else(|| tail.strip_prefix("she "))
+        .map_or_else(|| tail.to_owned(), |r| format!("~ {r}"));
+    let mut rctx = Ctx {
+        spell: false,
+        ..Ctx::default()
+    };
+    let (condition, body) = match tail
+        .strip_prefix("if ")
+        .and_then(|r| r.split_once(", "))
+        .and_then(|(cond, after)| Some((activation_condition(cond)?, after)))
+    {
+        Some((c, after)) => (Some(c), after.to_owned()),
+        None => (None, tail),
+    };
+    let body = body
+        .strip_prefix("he ")
+        .or_else(|| body.strip_prefix("she "))
+        .map_or_else(|| body.clone(), |r| format!("~ {r}"));
+    let effect = effect_text(&body, &mut rctx)?;
+    let trigger = Effect::Reflexive(Box::new(Ability::Triggered(TriggeredAbility {
+        trigger: Trigger::AnyOf(Vec::new()),
+        condition,
+        targets: rctx.targets,
+        effect,
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+    })));
+    Some(match first {
+        Effect::May(x) => Effect::May(Box::new(Effect::Seq(vec![*x, trigger]))),
+        other => Effect::Seq(vec![other, trigger]),
+    })
+}
+
+/// "Each opponent chooses an artifact, a creature, an enchantment, and a
+/// planeswalker from among the nonland permanents they control, then
+/// sacrifices the rest" (Ajani, Cataclysmic Gearhulk); "each player chooses
+/// from among the permanents they control an artifact, a creature, an
+/// enchantment, and a land, then sacrifices the rest" (Cataclysm). CR 701.21a.
+#[inline(never)]
+fn keep_one_of_each(s: &str) -> Option<Effect> {
+    let (players, rest) = if let Some(r) = s.strip_prefix("each opponent chooses ") {
+        (PlayerRel::Opponent, r)
+    } else {
+        (PlayerRel::Any, s.strip_prefix("each player chooses ")?)
+    };
+    let rest = rest.strip_suffix(", then sacrifices the rest")?;
+    let (list, nonland) =
+        if let Some(l) = rest.strip_suffix(" from among the nonland permanents they control") {
+            (l, true)
+        } else {
+            (
+                rest.strip_prefix("from among the permanents they control ")?,
+                false,
+            )
+        };
+    let items: Vec<&str> = list
+        .split(", ")
+        .map(|x| x.strip_prefix("and ").unwrap_or(x))
+        .collect();
+    if items.len() < 2 {
+        return None;
+    }
+    let mut types = Vec::new();
+    for item in items {
+        let t = item
+            .strip_prefix("an ")
+            .or_else(|| item.strip_prefix("a "))?;
+        if ![
+            "artifact",
+            "creature",
+            "enchantment",
+            "planeswalker",
+            "land",
+            "battle",
+        ]
+        .contains(&t)
+        {
+            return None;
+        }
+        types.push(t.to_owned());
+    }
+    let among = ObjectFilter {
+        not_types: if nonland {
+            vec!["land".into()]
+        } else {
+            Vec::new()
+        },
+        ..ObjectFilter::default()
+    };
+    Some(Effect::Seq(vec![
+        Effect::ForEachPlayer {
+            players,
+            effect: Box::new(Effect::KeepOneOfEach {
+                who: PlayerRef::Each,
+                types,
+                among: among.clone(),
+                remember: "kept".into(),
+            }),
+        },
+        Effect::ForEachPlayer {
+            players,
+            effect: Box::new(Effect::Sacrifice {
+                who: PlayerRef::Each,
+                what: ObjectSet::All(ObjectFilter {
+                    not_remembered: Some("kept".into()),
+                    ..among
+                }),
+            }),
+        },
+    ]))
 }
 
 /// The condition of "if [condition], [effect] (instead)": how the spell was
@@ -3161,6 +3287,33 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
 /// into their library, then draws seven cards" (Timetwister).
 fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
+    if let Some(e) = keep_one_of_each(s) {
+        return Some(e);
+    }
+    // "[you may] exile ~, then return him to the battlefield transformed
+    // under his owner's control" (CR 712.14a; Ajani, Nacatl Pariah): one
+    // sentence, before the ", then" split.
+    let (may, body) = match s.strip_prefix("you may ") {
+        Some(rest) => (true, rest),
+        None => (false, s),
+    };
+    for (pronoun, possessive) in [("it", "its"), ("him", "his"), ("her", "her")] {
+        if body
+            == format!(
+                "exile ~, then return {pronoun} to the battlefield transformed under {possessive} owner's control"
+            )
+        {
+            let e = Effect::Seq(vec![
+                Effect::Exile {
+                    what: ObjectSet::One(ObjectRef::This),
+                    face_down: false,
+                    remember: None,
+                },
+                Effect::ReturnTransformed(ObjectSet::One(ObjectRef::This)),
+            ]);
+            return Some(if may { Effect::May(Box::new(e)) } else { e });
+        }
+    }
     // "if there are no depletion counters on ~, sacrifice it".
     if let Some(rest) = s.strip_prefix("if there are no ") {
         let mut c = Cur::new(rest);
@@ -8097,6 +8250,31 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     }
     if text == "you're the monarch" {
         return Some(Condition::YouAreMonarch);
+    }
+    // "if you control a red permanent other than ~" (CR 603.4).
+    if let Some(rest) = text
+        .strip_prefix("you control an ")
+        .or_else(|| text.strip_prefix("you control a "))
+    {
+        let (rest, other) = match rest.strip_suffix(" other than ~") {
+            Some(r) => (r, true),
+            None => (rest, false),
+        };
+        let mut c = Cur::new(rest);
+        // Falls through when it isn't one plain filter ("a Swamp or a
+        // Mountain" is handled below).
+        if let Some((mut f, false)) = filter(&mut c)
+            && c.done()
+            && f.controller == PlayerRel::Any
+            && !f.this
+        {
+            f.controller = PlayerRel::You;
+            f.other |= other;
+            return Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(1),
+            ));
+        }
     }
     // "an opponent controls more lands than you" (Land Tax).
     if let Some(rest) = text
