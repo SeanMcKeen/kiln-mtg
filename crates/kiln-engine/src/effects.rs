@@ -1690,6 +1690,23 @@ impl Game {
                     }
                 }
             }
+            // CR 701.37a: only once; the counters, then the designation.
+            Effect::Monstrosity(n) => {
+                let id = t.ctx.source;
+                let d = kiln_cards::ir::Designation::Monstrous;
+                if self.on_battlefield_now(id) && !self.designations.contains(&(id, d)) {
+                    let n = self.amount(&t.ctx, n);
+                    self.add_counters(id, kiln_cards::ir::CounterKind::PlusOne, n);
+                    self.designations.push((id, d));
+                    self.log(Event::BecameMonstrous { object: id });
+                }
+            }
+            Effect::Designate(d) => {
+                let id = t.ctx.source;
+                if self.on_battlefield_now(id) && !self.designations.contains(&(id, *d)) {
+                    self.designations.push((id, *d));
+                }
+            }
             Effect::MustAttack { what, player } => {
                 if let Some(p) = self.player_ref(&t.ctx, player) {
                     for id in self.set_now(&t.ctx, what) {
@@ -4361,6 +4378,7 @@ impl Game {
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
             Condition::AnyOf(cs) => cs.iter().any(|c| self.condition(ctx, c)),
+            Condition::Designated(d) => self.designations.contains(&(ctx.source, *d)),
             Condition::SpellsCastLastTurn(n) => self.cast_last_turn.iter().any(|(_, k)| k >= n),
             Condition::OpponentDealtDamageThisTurn => self.opponent_damaged(ctx.controller),
             Condition::FaceDown => self.face_down_card(ctx.source).is_some(),

@@ -213,6 +213,7 @@ impl Game {
                 Event::ClassLevel { object, level } => {
                     format!("{} became level {level}", name(object))
                 }
+                Event::BecameMonstrous { object } => format!("{} became monstrous", name(object)),
                 Event::CountersRemoved {
                     object,
                     counter,

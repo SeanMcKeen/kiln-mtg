@@ -1817,6 +1817,14 @@ fn fight(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("transform ~") {
         return Some(Effect::Transform(ObjectSet::One(ObjectRef::This)));
     }
+    // "monstrosity 3", "monstrosity x" (CR 701.37a).
+    let mut p = *c;
+    if p.lit("monstrosity ")
+        && let Some(n) = x_or_number(&mut p)
+    {
+        *c = p;
+        return Some(Effect::Monstrosity(n));
+    }
     let mark = ctx.targets.len();
     let mut p = *c;
     let may = p.lit("you may have ");
@@ -5155,7 +5163,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 48] = [
+    const KINDS: [(&str, CounterKind); 49] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -5204,6 +5212,7 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("gem", CounterKind::Gem),
         ("coin", CounterKind::Coin),
         ("stun", CounterKind::Stun),
+        ("fade", CounterKind::Fade),
     ];
     KINDS.iter().find(|(w, _)| c.word(w)).map(|(_, k)| *k)
 }
@@ -5694,6 +5703,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("bloodthirst ", Keyword::Bloodthirst),
         ("annihilator ", Keyword::Annihilator),
         ("mobilize ", Keyword::Mobilize),
+        ("fading ", Keyword::Fading),
+        ("afflict ", Keyword::Afflict),
+        ("renown ", Keyword::Renown),
     ] {
         let mut probe = *c;
         if probe.lit(w)
@@ -5711,6 +5723,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.word("daybound") {
         return Some(Keyword::Daybound);
+    }
+    if c.word("training") {
+        return Some(Keyword::Training);
     }
     if c.word("nightbound") {
         return Some(Keyword::Nightbound);
@@ -5996,6 +6011,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             this: true,
             ..ObjectFilter::default()
         }));
+    }
+    if s == "~ becomes monstrous" {
+        return Some(Trigger::BecomesMonstrous);
     }
     // "when this Class becomes level 2" (CR 716.2a).
     if let Some(n) = s

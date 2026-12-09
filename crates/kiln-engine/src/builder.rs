@@ -340,6 +340,7 @@ impl GameBuilder {
             cast_last_turn: Vec::new(),
             last_active: None,
             day_night: None,
+            designations: Vec::new(),
             combat_damaged: 0,
             damaged: 0,
             combat_damage_by: Vec::new(),

@@ -330,6 +330,9 @@ pub struct Game {
     pub(crate) last_active: Option<PlayerId>,
     /// Day (`Some(true)`), night (`Some(false)`) or neither (CR 731.1).
     pub(crate) day_night: Option<bool>,
+    /// Renowned and monstrous permanents (CR 702.112b, 701.37b); a permanent
+    /// that leaves is a new object without them (CR 400.7).
+    pub(crate) designations: Vec<(ObjectId, kiln_cards::ir::Designation)>,
     /// Bitmask of players dealt combat damage this turn (tracked only when
     /// the pool has triggers).
     pub(crate) combat_damaged: u8,
@@ -574,6 +577,7 @@ impl Game {
             cast_last_turn: Vec::new(),
             last_active: None,
             day_night: None,
+            designations: Vec::new(),
             combat_damaged: 0,
             damaged: 0,
             combat_damage_by: Vec::new(),
@@ -1019,6 +1023,9 @@ impl Game {
         if let Some(d) = self.day_night {
             d.hash(&mut h);
             self.last_active.hash(&mut h);
+        }
+        if !self.designations.is_empty() {
+            self.designations.hash(&mut h);
         }
         if !self.cast_this_turn.is_empty() {
             self.cast_this_turn.hash(&mut h);
@@ -1612,6 +1619,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.designations.is_empty() {
+            self.designations.retain(|x| x.0 != id);
         }
         if !self.bought_back.is_empty() {
             self.bought_back.retain(|x| *x != id);

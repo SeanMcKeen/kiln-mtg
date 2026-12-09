@@ -574,6 +574,17 @@ impl CardDef {
         for n in vanishings {
             abilities.extend(vanishing(n));
         }
+        // CR 702.32a: fading's replacement and upkeep trigger.
+        let fadings: Vec<u32> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Fading(n)) => Some(*n),
+                _ => None,
+            })
+            .collect();
+        for n in fadings {
+            abilities.extend(fading(n));
+        }
         // CR 702.45a: bushido N; CR 702.25a: flanking.
         let extra: Vec<Ability> = abilities
             .iter()
@@ -643,6 +654,9 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Encore(cost)) => Some(encore(cost.clone())),
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
                 Ability::Keyword(ir::Keyword::Mobilize(n)) => Some(mobilize(*n)),
+                Ability::Keyword(ir::Keyword::Afflict(n)) => Some(afflict(*n)),
+                Ability::Keyword(ir::Keyword::Training) => Some(training()),
+                Ability::Keyword(ir::Keyword::Renown(n)) => Some(renown(*n)),
                 Ability::Keyword(ir::Keyword::Evolve) => Some(evolve()),
                 Ability::Keyword(ir::Keyword::Mentor) => Some(mentor()),
                 Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
@@ -2627,6 +2641,116 @@ fn afterlife(n: u32) -> Ability {
             None,
         ),
     )
+}
+
+/// CR 702.32a: "This permanent enters with N fade counters on it" and "At
+/// the beginning of your upkeep, remove a fade counter from this permanent.
+/// If you can't, sacrifice the permanent."
+fn fading(n: u32) -> Vec<Ability> {
+    let this = || ir::ObjectSet::One(ir::ObjectRef::This);
+    vec![
+        Ability::Replacement(ir::ReplacementAbility {
+            event: ir::ReplaceEvent::WouldEnter(this_filter()),
+            instead: ir::Effect::EntersWithCounters {
+                counter: ir::CounterKind::Fade,
+                amount: Quantity::Fixed(i64::from(n)),
+            },
+            condition: None,
+        }),
+        triggered(
+            ir::Trigger::BeginningOf {
+                step: ir::StepName::Upkeep,
+                whose: ir::PlayerRel::You,
+            },
+            ir::Effect::If {
+                condition: ir::Condition::AtLeast(
+                    Quantity::Expr(ir::QuantityExpr::CountersOn {
+                        what: ir::ObjectRef::This,
+                        counter: ir::CounterKind::Fade,
+                    }),
+                    Quantity::Fixed(1),
+                ),
+                then: Box::new(ir::Effect::RemoveCounters {
+                    what: this(),
+                    counter: ir::CounterKind::Fade,
+                    amount: Quantity::Fixed(1),
+                }),
+                otherwise: Some(Box::new(ir::Effect::Sacrifice {
+                    who: ir::PlayerRef::You,
+                    what: this(),
+                })),
+            },
+        ),
+    ]
+}
+
+/// CR 702.130a: "Whenever this creature becomes blocked, defending player
+/// loses N life."
+fn afflict(n: u32) -> Ability {
+    triggered(
+        ir::Trigger::BecomesBlocked(this_filter()),
+        ir::Effect::LoseLife {
+            who: ir::PlayerRef::Defending,
+            amount: Quantity::Fixed(i64::from(n)),
+        },
+    )
+}
+
+/// CR 702.149a: "Whenever this creature and at least one other creature
+/// with power greater than this creature's power attack, put a +1/+1
+/// counter on this creature."
+fn training() -> Ability {
+    // Attackers are declared at once (CR 508.1): the other creature is
+    // looked for once they all are, as it resolves.
+    triggered(
+        ir::Trigger::Attacks(this_filter()),
+        ir::Effect::If {
+            condition: ir::Condition::AtLeast(
+                Quantity::Expr(ir::QuantityExpr::Count(ir::ObjectFilter {
+                    types: vec!["creature".into()],
+                    attacking: true,
+                    other: true,
+                    power_greater_than_this: true,
+                    ..ir::ObjectFilter::default()
+                })),
+                Quantity::Fixed(1),
+            ),
+            then: Box::new(ir::Effect::PutCounters {
+                what: ir::ObjectSet::One(ir::ObjectRef::This),
+                counter: ir::CounterKind::PlusOne,
+                amount: Quantity::Fixed(1),
+            }),
+            otherwise: None,
+        },
+    )
+}
+
+/// CR 702.112a: "When this creature deals combat damage to a player, if it
+/// isn't renowned, put N +1/+1 counters on it and it becomes renowned."
+fn renown(n: u32) -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: false,
+            what: this_filter(),
+            to: ir::PlayerRel::Any,
+        },
+        condition: Some(ir::Condition::Not(Box::new(ir::Condition::Designated(
+            ir::Designation::Renowned,
+        )))),
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::PutCounters {
+                what: ir::ObjectSet::One(ir::ObjectRef::This),
+                counter: ir::CounterKind::PlusOne,
+                amount: Quantity::Fixed(i64::from(n)),
+            },
+            ir::Effect::Designate(ir::Designation::Renowned),
+        ]),
+    })
 }
 
 /// CR 702.181a: "Whenever this creature attacks, create N 1/1 red Warrior

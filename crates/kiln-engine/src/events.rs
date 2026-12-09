@@ -286,6 +286,10 @@ pub enum Event {
         object: ObjectId,
         level: u32,
     },
+    /// A permanent became monstrous (CR 701.37a).
+    BecameMonstrous {
+        object: ObjectId,
+    },
     /// A permanent was tapped for mana (CR 106.12); `produced` is the mana it made.
     TappedForMana {
         player: PlayerId,
@@ -364,6 +368,7 @@ impl Event {
             Event::WonByEffect { .. } => "104.2b",
             Event::CountersPut { .. } | Event::CountersRemoved { .. } => "122.1",
             Event::ClassLevel { .. } => "716.2a",
+            Event::BecameMonstrous { .. } => "701.37a",
             Event::TokenCreated { .. } => "111.2",
             Event::TappedForMana { .. } => "106.12",
             Event::Triggered { .. } => "603.2",

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Topan Freeblade: renown 1 — combat damage to a player puts a +1/+1 counter on it (it becomes renowned)"
+cr: ["702.112a", "702.112b"]
+verifies: [Topan Freeblade]
+players:
+  - battlefield: [Topan Freeblade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Topan Freeblade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { Topan Freeblade: { "+1/+1": 1 } }

@@ -144,6 +144,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Mobilize(_)
                 | kiln_cards::ir::Keyword::Evolve
                 | kiln_cards::ir::Keyword::Daybound
+                | kiln_cards::ir::Keyword::Fading(_)
+                | kiln_cards::ir::Keyword::Afflict(_)
+                | kiln_cards::ir::Keyword::Training
+                | kiln_cards::ir::Keyword::Renown(_)
                 | kiln_cards::ir::Keyword::Nightbound
                 | kiln_cards::ir::Keyword::Mentor
                 | kiln_cards::ir::Keyword::Fabricate(_)
@@ -642,6 +646,8 @@ fn effect(e: &Effect) -> Check {
         | Effect::CastForMadness
         | Effect::ForetellThis
         | Effect::Ninjutsu => Ok(()),
+        Effect::Monstrosity(q) => quantity(q),
+        Effect::Designate(_) => Ok(()),
         Effect::MustAttack { what, player: p } => {
             set(what)?;
             player(p)
@@ -905,6 +911,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
         T::Cycled
         | T::BecomesClassLevel(_)
+        | T::BecomesMonstrous
         | T::TurnedFaceUp(_)
         | T::Enters(_)
         | T::TapsForMana { .. }
@@ -1070,7 +1077,7 @@ fn condition(c: &Condition) -> Check {
         }
         Condition::Not(c) => condition(c),
         Condition::AnyOf(cs) => cs.iter().try_for_each(condition),
-        Condition::SpellsCastLastTurn(_) => Ok(()),
+        Condition::SpellsCastLastTurn(_) | Condition::Designated(_) => Ok(()),
         Condition::All(cs) => cs.iter().try_for_each(condition),
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn

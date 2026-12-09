@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blastoderm: fading — at its controller's upkeep a fade counter is removed"
+cr: ["702.32a"]
+verifies: [Blastoderm]
+players:
+  - battlefield: [{ card: Blastoderm, counters: { fade: 1 } }]
+    library: [Island, Island]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Blastoderm] }
+  counters: { Blastoderm: {} }

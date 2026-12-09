@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Nessian Asp: monstrosity 4 puts four +1/+1 counters on it once; a second activation does nothing (it's already monstrous)"
+cr: ["701.37a", "701.37b"]
+verifies: [Nessian Asp]
+players:
+  - battlefield: [Nessian Asp, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Nessian Asp ability 2
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { counters: { Nessian Asp: { "+1/+1": 4 } } }
+  - choose: Activate Nessian Asp ability 2
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  counters: { Nessian Asp: { "+1/+1": 4 } }
+  pt: { Nessian Asp: [8, 9] }

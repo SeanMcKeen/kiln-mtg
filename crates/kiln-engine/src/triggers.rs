@@ -1131,6 +1131,9 @@ impl Game {
             {
                 Some(seen(Some(source), None))
             }
+            (Trigger::BecomesMonstrous, Event::BecameMonstrous { object }) if *object == source => {
+                Some(seen(Some(source), None))
+            }
             // CR 702.63a: the last counter of a kind came off this.
             (
                 Trigger::LastCounterRemoved(k),

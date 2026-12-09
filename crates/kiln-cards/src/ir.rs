@@ -222,6 +222,18 @@ pub enum Keyword {
     /// Mobilize N (CR 702.181a): attacking makes N tapped and attacking 1/1
     /// red Warriors, sacrificed at the next end step.
     Mobilize(u32),
+    /// Fading N (CR 702.32a): enters with N fade counters; at your upkeep,
+    /// remove one, or sacrifice it if you can't.
+    Fading(u32),
+    /// Afflict N (CR 702.130a): becoming blocked makes the defending player
+    /// lose N life.
+    Afflict(u32),
+    /// Training (CR 702.149a): attacking with a creature of greater power
+    /// puts a +1/+1 counter on it.
+    Training,
+    /// Renown N (CR 702.112a): combat damage to a player, if not renowned,
+    /// puts N +1/+1 counters on it and it becomes renowned.
+    Renown(u32),
     /// Daybound (CR 702.145b): a front face that transforms as it becomes
     /// night (and enters transformed at night).
     Daybound,
@@ -516,6 +528,8 @@ pub enum Trigger {
     LastCounterRemoved(CounterKind),
     /// "When this Class becomes level N" (CR 716.2a): its level became N.
     BecomesClassLevel(u32),
+    /// "When ~ becomes monstrous" (CR 701.37a).
+    BecomesMonstrous,
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,
@@ -1843,6 +1857,11 @@ pub enum Effect {
         what: ObjectSet,
         player: PlayerRef,
     },
+    /// "Monstrosity N" (CR 701.37a): if this isn't monstrous, N +1/+1
+    /// counters on it and it becomes monstrous.
+    Monstrosity(Quantity),
+    /// This permanent gains a designation (renown, CR 702.112a).
+    Designate(Designation),
     /// "[objects] lose [keyword] until end of turn" (layer 6, CR 613.1f).
     LoseKeyword {
         what: ObjectSet,
@@ -2200,6 +2219,19 @@ pub enum CounterKind {
     /// untapped instead has one removed.
     #[serde(rename = "stun")]
     Stun,
+    /// Fading (CR 702.32a).
+    #[serde(rename = "fade")]
+    Fade,
+}
+
+/// A designation a permanent keeps until it leaves the battlefield.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Designation {
+    /// CR 702.112b.
+    Renowned,
+    /// CR 701.37b.
+    Monstrous,
 }
 
 impl CounterKind {
@@ -2505,6 +2537,9 @@ pub struct ObjectFilter {
     /// "with power less than this creature's power" (mentor, CR 702.134a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub power_less_than_this: bool,
+    /// "with power greater than this creature's power" (training, CR 702.149a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub power_greater_than_this: bool,
     /// "with mana value X or less", as `max_power_x`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_mana_value_x: bool,
@@ -2777,6 +2812,8 @@ pub enum Condition {
     Not(Box<Condition>),
     /// Any of these holds ("… and/or …"; evolve, CR 702.100a).
     AnyOf(Vec<Condition>),
+    /// This permanent has the designation (CR 702.112b, 701.37b).
+    Designated(Designation),
     /// "a player cast N or more spells last turn" (werewolves); "no spells
     /// were cast last turn" is its negation with N = 1.
     SpellsCastLastTurn(u32),

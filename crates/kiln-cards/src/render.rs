@@ -890,6 +890,10 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Afterlife(n) => format!("afterlife {n}"),
         Keyword::Mobilize(n) => format!("mobilize {n}"),
         Keyword::Evolve => "evolve".into(),
+        Keyword::Fading(n) => format!("fading {n}"),
+        Keyword::Afflict(n) => format!("afflict {n}"),
+        Keyword::Training => "training".into(),
+        Keyword::Renown(n) => format!("renown {n}"),
         Keyword::Daybound => "daybound".into(),
         Keyword::Nightbound => "nightbound".into(),
         Keyword::Mentor => "mentor".into(),
@@ -2712,6 +2716,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             target_phrase(t, *b)
         ),
         Effect::Transform(ObjectSet::One(ObjectRef::This)) => "transform ~".into(),
+        Effect::Monstrosity(n) => format!("monstrosity {}", qty(n)),
         Effect::Explore(what) => {
             let s = objects(what, t);
             format!("{s} explores")
@@ -3355,6 +3360,7 @@ fn trigger_raw(tr: &Trigger) -> String {
             )
         }
         Trigger::BecomesClassLevel(n) => format!("when ~ becomes level {n}"),
+        Trigger::BecomesMonstrous => "when ~ becomes monstrous".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::LeavesBattlefield(b)] if a.this && b.this) => {
             "when ~ enters or leaves the battlefield".into()
         }
