@@ -7113,6 +7113,16 @@ fn static_line(line: &str) -> Option<Ability> {
         "each player can't cast more than one noncreature spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn));
         }
+        "if a land is tapped for two or more mana, it produces {c} instead of any other type and amount" =>
+        {
+            return fixed(StaticEffect::Rule(
+                RuleMod::LandsTappedForTwoMakeOneColorless,
+            ));
+        }
+        "each spell a player casts costs {1} more to cast for each other spell that player has cast this turn" =>
+        {
+            return fixed(StaticEffect::Rule(RuleMod::CostMorePerOtherSpellThisTurn));
+        }
         "permanent cards in graveyards can't enter the battlefield" => {
             return fixed(StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter));
         }

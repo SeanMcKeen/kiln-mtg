@@ -676,9 +676,20 @@ impl Game {
         if !self.pool.has_rule_statics() {
             return 0;
         }
+        // Damping Sphere: {1} for each other spell this player cast this turn.
+        let others = || {
+            u32::try_from(
+                self.cast_this_turn
+                    .iter()
+                    .filter(|r| r.player == caster && r.object != card)
+                    .count(),
+            )
+            .unwrap_or(u32::MAX)
+        };
         self.active_rule_statics()
             .iter()
             .filter_map(|(source, controller, e)| match e {
+                StaticEffect::Rule(ir::RuleMod::CostMorePerOtherSpellThisTurn) => Some(others()),
                 StaticEffect::CostIncrease { spells, amount }
                     if !(spells.not_on_controllers_turn && caster == self.turn.active)
                         && self.spell_matches_for_caster(
@@ -694,6 +705,34 @@ impl Game {
                 _ => None,
             })
             .sum()
+    }
+
+    /// Damping Sphere (CR 106.12b, 614.1a): what one activation of a mana
+    /// ability of `source` makes, given what it would make (`bag`).
+    /// `tapped`: the ability's cost includes {T}.
+    pub(crate) fn damped_mana(
+        &self,
+        source: ObjectId,
+        tapped: bool,
+        bag: crate::card::ManaBag,
+    ) -> crate::card::ManaBag {
+        if tapped
+            && bag.iter().map(|n| u32::from(*n)).sum::<u32>() >= 2
+            && self.pool.has_rule_statics()
+            && self
+                .chars(source)
+                .is_some_and(|c| c.is(kiln_types::CardType::Land))
+            && self.active_rule_statics().iter().any(|(_, _, e)| {
+                matches!(
+                    e,
+                    StaticEffect::Rule(ir::RuleMod::LandsTappedForTwoMakeOneColorless)
+                )
+            })
+        {
+            [0, 0, 0, 0, 0, 1]
+        } else {
+            bag
+        }
     }
 
     /// Grafdigger's Cage: creature card `id` in a graveyard or library can't

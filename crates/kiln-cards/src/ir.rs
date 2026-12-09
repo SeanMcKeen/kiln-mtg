@@ -976,6 +976,12 @@ pub enum RuleMod {
     /// "Permanent cards in graveyards can't enter the battlefield" (Soulless
     /// Jailer).
     GraveyardPermanentsCantEnter,
+    /// "If a land is tapped for two or more mana, it produces {C} instead of
+    /// any other type and amount" (Damping Sphere; CR 106.12b, 614.1a).
+    LandsTappedForTwoMakeOneColorless,
+    /// "Each spell a player casts costs {1} more to cast for each other spell
+    /// that player has cast this turn" (Damping Sphere; CR 601.2f).
+    CostMorePerOtherSpellThisTurn,
     /// "Players can't cast noncreature spells from graveyards or exile"
     /// (Soulless Jailer).
     NoNoncreatureFromGraveyardOrExile,

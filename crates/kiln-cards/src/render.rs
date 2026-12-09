@@ -4248,6 +4248,12 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
             "each player can't cast more than one spell each turn".into()
         }
+        StaticEffect::Rule(RuleMod::LandsTappedForTwoMakeOneColorless) => {
+            "if a land is tapped for two or more mana, it produces {c} instead of any other type and amount".into()
+        }
+        StaticEffect::Rule(RuleMod::CostMorePerOtherSpellThisTurn) => {
+            "each spell a player casts costs {1} more to cast for each other spell that player has cast this turn".into()
+        }
         StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter) => {
             "permanent cards in graveyards can't enter the battlefield".into()
         }

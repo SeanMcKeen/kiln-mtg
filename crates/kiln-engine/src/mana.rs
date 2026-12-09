@@ -611,15 +611,36 @@ impl Game {
         source: ObjectId,
         p: PlayerId,
     ) -> SmallVec<[crate::card::ManaBag; 1]> {
-        if !m.dynamic {
-            return m.bags.clone();
-        }
-        let mut out: SmallVec<[crate::card::ManaBag; 1]> = SmallVec::new();
-        if let Some(kiln_cards::ir::Ability::Activated(x)) =
-            self.def(r.def).abilities.get(usize::from(r.ability))
+        let tapped = || {
+            matches!(
+                self.def(r.def).abilities.get(usize::from(r.ability)),
+                Some(kiln_cards::ir::Ability::Activated(x))
+                    if x.cost.iter().any(|c| matches!(c, kiln_cards::ir::CostPart::Tap))
+            )
+        };
+        let mut out: SmallVec<[crate::card::ManaBag; 1]> = if m.dynamic {
+            let mut out = SmallVec::new();
+            if let Some(kiln_cards::ir::Ability::Activated(x)) =
+                self.def(r.def).abilities.get(usize::from(r.ability))
+            {
+                let ctx = EffectCtx::new(r, source, p);
+                out.extend(self.mana_effect_bags(&x.effect, &ctx));
+            }
+            out
+        } else {
+            m.bags.clone()
+        };
+        // Damping Sphere (CR 106.12b): a land tapped for two or more makes {C}.
+        if out
+            .iter()
+            .any(|b| b.iter().map(|n| u32::from(*n)).sum::<u32>() >= 2)
+            && tapped()
         {
-            let ctx = EffectCtx::new(r, source, p);
-            out.extend(self.mana_effect_bags(&x.effect, &ctx));
+            for b in &mut out {
+                *b = self.damped_mana(source, true, *b);
+            }
+        } else if !m.dynamic {
+            return out;
         }
         out.sort_unstable();
         out.dedup();

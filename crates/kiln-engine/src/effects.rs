@@ -2136,6 +2136,21 @@ impl Game {
                     }
                     (None, _) => mana_bags(mana),
                 };
+                // Damping Sphere (CR 106.12b): a land tapped for two or more
+                // mana makes {C} instead (a planned bag is already damped).
+                let mut options = options;
+                if t.ctx.forced_mana.is_none() && t.ctx.tapped_for_mana {
+                    let mut changed = false;
+                    for b in &mut options {
+                        let d = self.damped_mana(t.ctx.source, true, *b);
+                        changed |= d != *b;
+                        *b = d;
+                    }
+                    if changed {
+                        options.sort_unstable();
+                        options.dedup();
+                    }
+                }
                 match options.as_slice() {
                     [] => {}
                     [only] => self.mana_added(&t.ctx, who, only),
