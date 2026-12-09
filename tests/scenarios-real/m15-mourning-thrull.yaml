@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mourning Thrull: whenever it deals damage, you gain that much life"
+cr: ["603.2", "120.3"]
+verifies: [Mourning Thrull]
+players:
+  - battlefield: [Mourning Thrull]
+    life: 10
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mourning Thrull attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 11, P2: 19 }

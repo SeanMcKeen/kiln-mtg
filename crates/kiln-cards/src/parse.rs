@@ -1614,6 +1614,8 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         }
     };
     let many = up_to.is_some_and(|n| n > 1);
+    // "up to two other target creatures" (support, CR 701.41a).
+    let other_word = many && c.lit("other ") && c.s.starts_with("target ");
     if c.lit("any target") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Any,
@@ -1629,7 +1631,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         ctx.exact = None;
         return None;
     }
-    let mut other = save.s.starts_with("another");
+    let mut other = save.s.starts_with("another") || other_word;
     // A spell's "another target permanent": a different one from its
     // earlier target (Hidden Strings).
     if other && ctx.spell && !ctx.targets.is_empty() {
@@ -1730,6 +1732,18 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         *c = probe;
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Object(f),
+            up_to,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }));
+    }
+    // "target activated or triggered ability" (Stifle; CR 113.1b, 605.3b:
+    // never a mana ability).
+    if c.lit("activated or triggered ability") {
+        return Some(ctx.add(TargetSpec {
+            what: TargetKind::Ability,
             up_to,
             when: None,
             different_from: None,
@@ -3588,8 +3602,8 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
-    // "~ connives" (CR 701.50a).
-    if c.lit("~ connives") {
+    // "~ connives" (CR 701.50a); "when ~ enters, it connives".
+    if c.lit("~ connives") || (ctx.targets.is_empty() && !ctx.about_other && c.lit("it connives")) {
         return Some(crate::ir::connive(ObjectRef::This));
     }
     if c.lit("note the type of mana spent to pay this activation cost") {
@@ -4118,6 +4132,33 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             },
         });
     }
+    // "support 2" (CR 701.41a): a +1/+1 counter on each of up to N other
+    // target creatures ("other" excludes nothing for a spell).
+    let mut p = *c;
+    if p.lit("support ")
+        && let Some(n) = p.number().and_then(|n| u32::try_from(n).ok())
+        && n >= 2
+        && p.done()
+    {
+        *c = p;
+        let t = ctx.add(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                types: vec!["creature".into()],
+                other: true,
+                ..ObjectFilter::default()
+            }),
+            up_to: Some(n),
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::PutCounters {
+            what: ObjectSet::One(ObjectRef::Target(t)),
+            counter: CounterKind::PlusOne,
+            amount: Quantity::Fixed(1),
+        });
+    }
     if c.lit("put ") {
         let amount = c.number()?;
         c.lit(" ");
@@ -4125,7 +4166,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         if !(c.lit(" counters on ") || c.lit(" counter on ")) {
             return None;
         }
+        // "on each of up to two target creatures" (support, CR 701.41a).
+        let each_of = c.lit("each of ");
         let what = objects(c, ctx)?;
+        if each_of && !matches!(what, ObjectSet::One(ObjectRef::Target(_))) {
+            return None;
+        }
         return Some(Effect::PutCounters {
             what,
             counter,
@@ -6185,6 +6231,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         ])
     } else if c.lit("~ becomes blocked") {
         Trigger::BecomesBlocked(this)
+    } else if c.lit("~ deals damage") && c.done() {
+        // "whenever ~ deals damage, you gain that much life" (CR 120.3).
+        Trigger::DealsDamage(this)
     } else if c.lit("~ becomes tapped") {
         // CR 701.26a.
         Trigger::BecomesTapped(this)

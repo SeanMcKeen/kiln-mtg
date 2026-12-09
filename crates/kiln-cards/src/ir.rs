@@ -538,6 +538,9 @@ pub enum Trigger {
     BecomesMonstrous,
     /// "When ~ exploits a creature" (CR 702.110b).
     Exploits,
+    /// "Whenever [object] deals damage" (combat or not, to anything; CR
+    /// 120.3); "that much" is the amount.
+    DealsDamage(ObjectFilter),
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,

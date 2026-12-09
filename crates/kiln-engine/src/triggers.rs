@@ -908,6 +908,31 @@ impl Game {
                     amount: Some(*amount),
                 })
             }
+            // "Whenever ~ deals damage" (CR 120.3): any damage event from it.
+            (
+                Trigger::DealsDamage(f),
+                Event::Damage {
+                    source: from,
+                    amount,
+                    ..
+                },
+            ) if *amount > 0
+                && (if f.this {
+                    *from == source
+                } else {
+                    self.matches_filter(*from, f, you, Some(source))
+                }) =>
+            {
+                Some(TriggerInfo {
+                    became: None,
+                    object: Some(*from),
+                    player: None,
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: Some(*amount),
+                })
+            }
             (Trigger::TurnedFaceUp(f), Event::TurnedFaceUp { object }) => (if f.this {
                 *object == source
             } else {

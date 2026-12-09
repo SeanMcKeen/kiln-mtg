@@ -922,6 +922,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BecomesClassLevel(_)
         | T::BecomesMonstrous
         | T::Exploits
+        | T::DealsDamage(_)
         | T::TurnedFaceUp(_)
         | T::Enters(_)
         | T::TapsForMana { .. }

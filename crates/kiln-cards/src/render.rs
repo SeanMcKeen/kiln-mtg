@@ -205,6 +205,16 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // "support 2" (CR 701.41a) reads as its definition.
+    if let Some(pos) = lower.find("support ")
+        && let Some(d) = lower[pos + 8..].chars().next().filter(char::is_ascii_digit)
+        && (lower[pos + 9..].is_empty() || lower[pos + 9..].starts_with('.'))
+    {
+        lower.replace_range(
+            pos..pos + 9,
+            &format!("put a +1/+1 counter on each of up to {d} other target creatures"),
+        );
+    }
     // "~ gets +1/+1 until end of turn and deals 1 damage …": the subject
     // carries to the second verb.
     if let Some(g) = lower.find("~ gets ")
@@ -1609,6 +1619,12 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         }
         TargetKind::Player(PlayerRel::Opponent) => "target opponent".to_owned(),
         TargetKind::Player(_) => "target player".to_owned(),
+        // "up to two other target creatures" (support, CR 701.41a).
+        TargetKind::Object(f) if f.other && many => {
+            let mut g = f.clone();
+            g.other = false;
+            format!("other target {}", filter_phrase(&g, true))
+        }
         TargetKind::Object(f) if f.other => {
             let mut g = f.clone();
             g.other = false;
@@ -2499,6 +2515,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             match what {
                 // "on each creature you control".
                 ObjectSet::All(f) => each_phrase(f),
+                // "on each of up to two target creatures" (support).
+                ObjectSet::One(ObjectRef::Target(i))
+                    if t.get(usize::from(*i)).is_some_and(|s| s.up_to.is_some_and(|n| n > 1)) =>
+                {
+                    format!("each of {}", objects(what, t))
+                }
                 other => objects(other, t),
             }
         ),
@@ -3404,6 +3426,7 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::BecomesClassLevel(n) => format!("when ~ becomes level {n}"),
         Trigger::BecomesMonstrous => "when ~ becomes monstrous".into(),
         Trigger::Exploits => "when ~ exploits a creature".into(),
+        Trigger::DealsDamage(f) if f.this => "whenever ~ deals damage".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::LeavesBattlefield(b)] if a.this && b.this) => {
             "when ~ enters or leaves the battlefield".into()
         }
