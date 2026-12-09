@@ -852,6 +852,11 @@ pub enum RuleMod {
     /// "You may cast this card from exile" (Eternal Scourge; it works in
     /// exile, CR 113.6f).
     MayCastFromExile,
+    /// "You may cast this card from your graveyard" (CR 601.3: a permission
+    /// that works in the graveyard, CR 113.6).
+    MayCastFromGraveyard,
+    /// "You may cast this card from your graveyard or from exile" (Squee).
+    MayCastFromGraveyardOrExile,
     /// "This spell can't be countered" (a static ability that functions on the stack, CR 101.2).
     CantBeCountered,
     /// "Creatures entering don't cause abilities to trigger" (Torpor Orb).

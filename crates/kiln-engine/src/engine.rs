@@ -3560,7 +3560,11 @@ impl Game {
             .iter()
             .any(|x| x.card == id && x.player == p)
             || (self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p))
-                && self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard))
+                && (self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard)
+                    // "You may cast this card from your graveyard" (CR 601.3).
+                    || self
+                        .obj_def(id)
+                        .is_some_and(crate::card::CardDef::castable_from_graveyard)))
     }
 
     /// Whether `p` may play land card `id` by an effect's permission ("you

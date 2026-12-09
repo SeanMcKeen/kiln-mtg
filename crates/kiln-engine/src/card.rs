@@ -928,7 +928,17 @@ impl CardDef {
     pub fn castable_from_exile(&self) -> bool {
         self.abilities.iter().any(|a| {
             matches!(a, Ability::Static(s)
-                if s.effect == ir::StaticEffect::Rule(ir::RuleMod::MayCastFromExile))
+                if s.effect == ir::StaticEffect::Rule(ir::RuleMod::MayCastFromExile)
+                    || s.effect == ir::StaticEffect::Rule(ir::RuleMod::MayCastFromGraveyardOrExile))
+        })
+    }
+
+    /// "You may cast this card from your graveyard" (CR 601.3).
+    pub fn castable_from_graveyard(&self) -> bool {
+        self.abilities.iter().any(|a| {
+            matches!(a, Ability::Static(s)
+                if s.effect == ir::StaticEffect::Rule(ir::RuleMod::MayCastFromGraveyard)
+                    || s.effect == ir::StaticEffect::Rule(ir::RuleMod::MayCastFromGraveyardOrExile))
         })
     }
 

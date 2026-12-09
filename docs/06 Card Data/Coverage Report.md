@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1149 | 11534 | 19433 | 3.6% | 39.5% |
+| All legal cards | 32116 | 1150 | 11538 | 19428 | 3.6% | 39.5% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
 | EDHREC top 1000 | 992 | 482 | 276 | 234 | 48.6% | 76.4% |
-| EDHREC top 5000 | 4989 | 850 | 1452 | 2687 | 17.0% | 46.1% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 695 | 12 | 238 | 73.5% | 74.8% |
-| Decklist corpus: appearances | 2941 | 2669 | 12 | 260 | 90.8% | 91.2% |
+| EDHREC top 5000 | 4989 | 851 | 1452 | 2686 | 17.1% | 46.2% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 696 | 12 | 237 | 73.7% | 74.9% |
+| Decklist corpus: appearances | 2941 | 2670 | 12 | 259 | 90.8% | 91.2% |
 
 ## Decklist corpus: decks
 
@@ -49,8 +49,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
 | 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
 | 28-zirda.txt | 99 | 85 | 1 | 13 | 85.9% | Arena of Glory, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, +6 more |
+| 11-etali.txt | 98 | 81 | 1 | 16 | 82.7% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +9 more |
 | 17-ob-nixilis.txt | 98 | 81 | 2 | 15 | 82.7% | Black Mage's Rod, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, Lindblum, Industrial Regency // Mage Siege, +9 more |
-| 11-etali.txt | 98 | 80 | 1 | 17 | 81.6% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +10 more |
 | 23-arcum-dagsson.txt | 95 | 77 | 1 | 17 | 81.1% | Arcum Dagsson, Blinkmoth Nexus, Cephalid Coliseum, Chromatic Orrery, Encroaching Mycosynth, Hall of the Bandit Lord, K-9, Mark I, Lavaspur Boots, +10 more |
 | 24-krrik.txt | 86 | 68 | 0 | 18 | 79.1% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Corpse Dance, Dance of the Dead, Exhume, Fleshwrither, +10 more |
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
@@ -65,7 +65,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 65 | 1300 | 1799 | 2.1% | 43.1% |
+| Flying | 3164 | 65 | 1302 | 1797 | 2.1% | 43.2% |
 | Enchant | 1241 | 14 | 375 | 852 | 1.1% | 31.3% |
 | Trample | 994 | 12 | 326 | 656 | 1.2% | 34.0% |
 | Vigilance | 727 | 15 | 249 | 463 | 2.1% | 36.3% |
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 25579 | no parser template |
+| 25567 | no parser template |
 | 83 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

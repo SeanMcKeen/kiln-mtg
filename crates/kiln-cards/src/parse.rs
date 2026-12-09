@@ -3451,7 +3451,13 @@ fn clause_with_and(clause: &str, ctx: &mut Ctx) -> Option<Effect> {
     // "you draw two cards and lose 2 life": split once on " and " with the subject carried over.
     let (a, b) = clause.split_once(" and ")?;
     let first = clause_full(&mut Cur::new(a), ctx)?;
-    let subject = if a.starts_with("you ") { "you " } else { "" };
+    let subject = if a.starts_with("you ") {
+        "you "
+    } else if a.starts_with("~ gets ") && b.starts_with("deals ") {
+        "~ "
+    } else {
+        ""
+    };
     let second = clause_full(&mut Cur::new(&format!("{subject}{b}")), ctx)?;
     Some(Effect::Seq(vec![first, second]))
 }
@@ -6761,6 +6767,25 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower),
             condition: None,
         }));
+    }
+    // "you may cast ~ from your graveyard (or from exile)" (CR 601.3).
+    for (text, rule) in [
+        (
+            "you may cast ~ from your graveyard",
+            RuleMod::MayCastFromGraveyard,
+        ),
+        ("you may cast ~ from exile", RuleMod::MayCastFromExile),
+        (
+            "you may cast ~ from your graveyard or from exile",
+            RuleMod::MayCastFromGraveyardOrExile,
+        ),
+    ] {
+        if l == text {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(rule),
+                condition: None,
+            }));
+        }
     }
     // "you have hexproof" / "you have shroud" (CR 702.11c, 702.18a).
     for (text, rule) in [

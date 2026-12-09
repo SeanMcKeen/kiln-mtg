@@ -199,6 +199,13 @@ pub fn canonical(text: &str) -> Vec<String> {
     ] {
         lower = lower.replace(from, to);
     }
+    // "~ gets +1/+1 until end of turn and deals 1 damage …": the subject
+    // carries to the second verb.
+    if let Some(g) = lower.find("~ gets ")
+        && let Some(d) = lower[g..].find(" and deals ")
+    {
+        lower.insert_str(g + d + " and ".len(), "~ ");
+    }
     // A granted keyword in quotes: "have \"ward—pay 2 life.\"".
     if let Some(pos) = lower.find(" have \"ward")
         && let Some(end) = lower[pos..].find(".\"")
@@ -4061,6 +4068,13 @@ fn static_effect(s: &StaticEffect) -> String {
         }
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtLeast(n)) => {
             format!("~ can't be blocked by creatures with power {n} or greater")
+        }
+        StaticEffect::Rule(RuleMod::MayCastFromGraveyard) => {
+            "you may cast ~ from your graveyard".into()
+        }
+        StaticEffect::Rule(RuleMod::MayCastFromExile) => "you may cast ~ from exile".into(),
+        StaticEffect::Rule(RuleMod::MayCastFromGraveyardOrExile) => {
+            "you may cast ~ from your graveyard or from exile".into()
         }
         StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower) => {
             "creatures with power less than ~'s power can't block it".into()

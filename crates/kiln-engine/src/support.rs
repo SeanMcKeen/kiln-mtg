@@ -104,9 +104,15 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Improvise
                 | kiln_cards::ir::Keyword::Devoid,
             ) => {}
-            // Works in exile (CR 113.6f); checked while offering casts.
+            // Works in exile or the graveyard (CR 113.6f); checked while
+            // offering casts.
             Ability::Static(StaticAbility {
-                effect: StaticEffect::Rule(RuleMod::MayCastFromExile),
+                effect:
+                    StaticEffect::Rule(
+                        RuleMod::MayCastFromExile
+                        | RuleMod::MayCastFromGraveyard
+                        | RuleMod::MayCastFromGraveyardOrExile,
+                    ),
                 condition: None,
             }) => {}
             // CR 702.5, 702.6: attachment (equip is added as an activated ability).
