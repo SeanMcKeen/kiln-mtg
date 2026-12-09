@@ -202,6 +202,7 @@ fn modal_trigger(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usiz
         effect,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
     });
     if lint
         && let Ability::Triggered(t) = &a
@@ -5844,6 +5845,7 @@ fn evoke(line: &str) -> Option<Vec<Ability>> {
             },
             resolves_anyway: false,
             once_each_turn: false,
+            one_or_more: false,
         }),
     ])
 }
@@ -6447,9 +6449,16 @@ fn triggered(line: &str) -> Option<Ability> {
             // each turn", one trigger per event is the same as one per batch.
             // "deal combat damage to a player" is a true batch trigger (once
             // per player per combat damage step, CR 510.2).
-            if body[..split].starts_with("one or more ")
+            // Without it, "die", "leave" and "attack" are once per batch of
+            // simultaneous events (CR 603.2c); others aren't supported yet.
+            let batch = body[..split].starts_with("one or more ")
                 && !once
-                && !body[..split].contains(" deal combat damage to ")
+                && !body[..split].contains(" deal combat damage to ");
+            if batch
+                && !matches!(
+                    trigger,
+                    Trigger::Dies(_) | Trigger::LeavesBattlefield(_) | Trigger::Attacks(_)
+                )
             {
                 return None;
             }
@@ -6489,6 +6498,7 @@ fn triggered(line: &str) -> Option<Ability> {
                 effect,
                 resolves_anyway: false,
                 once_each_turn: once,
+                one_or_more: batch,
             }));
         }
         start = split + 2;

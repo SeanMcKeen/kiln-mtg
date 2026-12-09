@@ -444,6 +444,10 @@ pub struct TriggeredAbility {
     /// triggers, its source's later matching events that turn are ignored.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub once_each_turn: bool,
+    /// "Whenever one or more [objects] die / attack": once for each event,
+    /// however many objects it involves (CR 603.2c).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub one_or_more: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vengeful Townsfolk: two other creatures dying at once trigger it once (CR 603.2c)"
+cr: ["603.2c", "704.5f", "603.10a"]
+verifies: [Vengeful Townsfolk]
+players:
+  - battlefield: [Vengeful Townsfolk, Grizzly Bears, Memnite, Swamp, Swamp, Swamp]
+    hand: [Toxic Deluge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Toxic Deluge
+  - choose: Choose 2
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }
+  zones: { P1.graveyard: [Grizzly Bears, Memnite, Toxic Deluge] }
+  counters: { Vengeful Townsfolk: { "+1/+1": 1 } }
+  pt: { Vengeful Townsfolk: [2, 2] }

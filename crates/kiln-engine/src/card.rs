@@ -1294,6 +1294,7 @@ fn storm() -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::CopySpell {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
@@ -1780,6 +1781,7 @@ fn monarch_def() -> Result<CardDef, Unsupported> {
             effect,
             resolves_anyway: false,
             once_each_turn: false,
+            one_or_more: false,
         })
     };
     let mut d = CardDef::new(
@@ -2052,6 +2054,7 @@ fn soulbond() -> [Ability; 2] {
         ]),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
     });
     let joined = ir::Ability::Triggered(ir::TriggeredAbility {
         trigger: ir::Trigger::Enters(ir::ObjectFilter {
@@ -2070,6 +2073,7 @@ fn soulbond() -> [Ability; 2] {
         )))),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
     });
     [mate, joined]
 }
@@ -2091,6 +2095,7 @@ fn prowess() -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Pump {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
@@ -2135,6 +2140,7 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
         )),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::RemoveCounters {
             what: this(),
@@ -2147,6 +2153,7 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Sacrifice {
             who: ir::PlayerRef::You,
@@ -2171,6 +2178,7 @@ fn bushido(n: u32) -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Pump {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
@@ -2191,6 +2199,7 @@ fn flanking() -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Pump {
             what: ir::ObjectSet::One(ir::ObjectRef::Triggering),
@@ -2222,6 +2231,7 @@ fn cascade() -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Seq(vec![
             ir::Effect::CascadeExile {
@@ -2258,6 +2268,7 @@ fn return_with_counter(counter: ir::CounterKind) -> Ability {
         condition: Some(ir::Condition::HadNoCounters(counter)),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::ReturnWithCounter {
             // CR 400.7e: the card it became in the graveyard.
@@ -2278,6 +2289,7 @@ fn annihilator_trigger(n: u32) -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Sacrifice {
             who: ir::PlayerRef::Triggering,
@@ -2303,6 +2315,7 @@ fn exalted_trigger() -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Pump {
             what: ir::ObjectSet::One(ir::ObjectRef::Triggering),
@@ -2356,6 +2369,7 @@ fn triggered(trigger: ir::Trigger, effect: ir::Effect) -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect,
     })
@@ -2499,6 +2513,7 @@ fn partner_with(name: &str) -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: vec![ir::TargetSpec {
             what: ir::TargetKind::Player(ir::PlayerRel::Any),
             up_to: None,
@@ -2668,6 +2683,7 @@ fn evolve() -> Ability {
         ])),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::PutCounters {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
@@ -2685,6 +2701,7 @@ fn mentor() -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: vec![ir::TargetSpec {
             what: ir::TargetKind::Object(ir::ObjectFilter {
                 types: vec!["creature".into()],
@@ -2813,6 +2830,7 @@ fn modular(n: u32) -> [Ability; 2] {
             condition: None,
             resolves_anyway: false,
             once_each_turn: false,
+            one_or_more: false,
             targets: vec![ir::TargetSpec {
                 what: ir::TargetKind::Object(ir::ObjectFilter {
                     // An artifact creature: both types.
@@ -2849,6 +2867,7 @@ fn offspring() -> Ability {
         condition: Some(ir::Condition::Kicked),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::CreateTokenCopy {
             of: ir::ObjectSet::One(ir::ObjectRef::This),
@@ -2870,6 +2889,7 @@ fn soulshift(n: u32) -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: vec![ir::TargetSpec {
             what: ir::TargetKind::Object(ir::ObjectFilter {
                 subtypes: vec!["Spirit".into()],
@@ -2904,6 +2924,7 @@ fn echo(cost: Vec<CostPart>) -> Ability {
         condition: Some(ir::Condition::CameUnderControlSinceLastUpkeep),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Unless {
             payer: ir::PlayerRef::You,
@@ -3035,6 +3056,7 @@ fn siege() -> Ability {
         ]),
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
     })
 }
 
@@ -3053,6 +3075,7 @@ fn ward(cost: Vec<CostPart>) -> Ability {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Unless {
             payer: ir::PlayerRef::Triggering,
@@ -3091,6 +3114,7 @@ fn cumulative_upkeep(cost: &[CostPart]) -> Result<Ability, String> {
         condition: None,
         resolves_anyway: false,
         once_each_turn: false,
+        one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::Seq(vec![
             ir::Effect::PutCounters {
@@ -4127,6 +4151,7 @@ mod tests {
             },
             resolves_anyway: false,
             once_each_turn: false,
+            one_or_more: false,
         });
         assert!(CardDef::new(saga, vec![chapter]).is_ok());
         // Unattached Equipment does nothing, so it stays supported.

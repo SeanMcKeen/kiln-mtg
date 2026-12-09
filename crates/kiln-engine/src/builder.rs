@@ -320,6 +320,7 @@ impl GameBuilder {
             counters,
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
+            batch_fired: Vec::new(),
             loops: crate::loops::LoopTracker::default(),
             tokens_off_field: Vec::new(),
             any_color_spells: Vec::new(),

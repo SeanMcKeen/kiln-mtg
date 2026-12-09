@@ -256,6 +256,9 @@ pub struct Game {
     /// Permanents leaving the battlefield in the current simultaneous batch
     /// (CR 603.10a look-back). Empty except while a batch moves.
     pub(crate) leaving_batch: Vec<(ObjectId, DefId, PlayerId)>,
+    /// "One or more" triggers that fired in the current leaving batch
+    /// (CR 603.2c).
+    pub(crate) batch_fired: Vec<(ObjectId, u8)>,
     /// Loop detection (CR 732); not hashed, like the event log.
     pub(crate) loops: crate::loops::LoopTracker,
     /// Objects an ability of a permanent exiled and remembered, linked to
@@ -545,6 +548,7 @@ impl Game {
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
+            batch_fired: Vec::new(),
             loops: crate::loops::LoopTracker::default(),
             tokens_off_field: Vec::new(),
             any_color_spells: Vec::new(),

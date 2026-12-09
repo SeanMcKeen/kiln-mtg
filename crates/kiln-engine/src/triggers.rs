@@ -563,6 +563,25 @@ impl Game {
         }
         let found = self.additional_triggers(found);
         for p in found {
+            // "Whenever one or more …": once for each event (CR 603.2c) —
+            // a batch of simultaneous departures, or one declaration of
+            // attackers.
+            if p.delayed.is_none() && self.triggers_once_per_batch(p.source_def, p.ability) {
+                let key = (p.source, p.ability);
+                if !self.leaving_batch.is_empty() {
+                    if self.batch_fired.contains(&key) {
+                        continue;
+                    }
+                    self.batch_fired.push(key);
+                } else if matches!(e, Event::AttackerDeclared { .. })
+                    && self
+                        .pending_triggers
+                        .iter()
+                        .any(|q| q.delayed.is_none() && (q.source, q.ability) == key)
+                {
+                    continue;
+                }
+            }
             // "This ability triggers only once each turn."
             if p.delayed.is_none() && self.triggers_once_each_turn(p.source_def, p.ability) {
                 if self.triggered_this_turn.contains(&(p.source, p.ability)) {
@@ -585,6 +604,16 @@ impl Game {
                 self.pending_triggers.push(p);
             }
         }
+    }
+
+    fn triggers_once_per_batch(&self, def: DefId, ability: u8) -> bool {
+        matches!(
+            self.def(def).abilities.get(usize::from(ability)),
+            Some(Ability::Triggered(TriggeredAbility {
+                one_or_more: true,
+                ..
+            }))
+        )
     }
 
     fn triggers_once_each_turn(&self, def: DefId, ability: u8) -> bool {
@@ -1204,6 +1233,7 @@ impl Game {
         if !self.pool.has_triggers() {
             return;
         }
+        self.batch_fired.clear();
         self.leaving_batch = ids
             .iter()
             .filter_map(|id| {
@@ -1215,6 +1245,7 @@ impl Game {
 
     pub(crate) fn end_leaving(&mut self) {
         self.leaving_batch.clear();
+        self.batch_fired.clear();
     }
 
     // ---- putting triggers on the stack (CR 603.3) --------------------------
