@@ -2244,6 +2244,10 @@ pub enum CounterKind {
     /// Fading (CR 702.32a).
     #[serde(rename = "fade")]
     Fade,
+    /// CR 122.1c: damage to it is prevented, and its destruction by an
+    /// effect replaced, by removing one.
+    #[serde(rename = "shield")]
+    Shield,
 }
 
 /// A designation a permanent keeps until it leaves the battlefield.

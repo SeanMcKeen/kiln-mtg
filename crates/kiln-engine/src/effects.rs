@@ -5079,8 +5079,15 @@ impl Game {
         };
         if o.zone != ZoneId::Battlefield
             || self.keywords(id).has(crate::card::Keywords::INDESTRUCTIBLE)
-            || (!no_regen && self.try_regenerate(id))
         {
+            return false;
+        }
+        // CR 122.1c: destruction by an effect removes a shield counter instead.
+        if self.counters_on(id, kiln_cards::ir::CounterKind::Shield) > 0 {
+            self.remove_counters(id, kiln_cards::ir::CounterKind::Shield, 1);
+            return false;
+        }
+        if !no_regen && self.try_regenerate(id) {
             return false;
         }
         self.log(Event::Destroyed { object: id });

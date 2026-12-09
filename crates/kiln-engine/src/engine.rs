@@ -4606,6 +4606,16 @@ impl Game {
                 }
             }
             Target::Object(id) => {
+                // CR 122.1c: a shield counter prevents the damage and is removed.
+                if !self.unpreventable && self.counters_on(id, ir::CounterKind::Shield) > 0 {
+                    self.remove_counters(id, ir::CounterKind::Shield, 1);
+                    self.log(Event::DamagePrevented {
+                        source,
+                        target,
+                        amount,
+                    });
+                    return;
+                }
                 // CR 615.1a: "prevent all damage that would be dealt to it".
                 if !self.unpreventable
                     && self.pool.has_rule_statics()
