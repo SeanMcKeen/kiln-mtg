@@ -1423,6 +1423,12 @@ fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.owner == PlayerRel::You && f.zone.is_none() && f.controller == PlayerRel::Any {
         words.push("you own".into());
     }
+    if f.controller_triggering {
+        words.push("that player controls".into());
+    }
+    if f.controller_defending {
+        words.push("defending player controls".into());
+    }
     if f.chosen_color {
         words.push("of the chosen color".into());
     }

@@ -1671,6 +1671,21 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             probe = alt;
         }
         f.other |= other;
+        // "target creature that player controls" (in a trigger naming a
+        // player), "target creature defending player controls".
+        if f.controller == PlayerRel::Any {
+            if ctx.trigger
+                && !ctx
+                    .targets
+                    .iter()
+                    .any(|t| matches!(t.what, TargetKind::Player(_)))
+                && probe.lit(" that player controls")
+            {
+                f.controller_triggering = true;
+            } else if probe.lit(" defending player controls") {
+                f.controller_defending = true;
+            }
+        }
         // "target creature card with power X or less" (Ruthless Technomancer).
         if probe.lit(" with power x or less") {
             f.max_power_x = true;

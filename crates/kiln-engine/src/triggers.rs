@@ -1397,7 +1397,21 @@ impl Game {
                     || self
                         .legal_targets(&s.what, pt.controller, Some(pt.source), Some(src))
                         .iter()
-                        .any(|t| self.within_x(&s.what, *t, x))
+                        .any(|t| {
+                            self.within_x(&s.what, *t, x)
+                                && match (&s.what, t) {
+                                    (
+                                        kiln_cards::ir::TargetKind::Object(f),
+                                        crate::state::Target::Object(id),
+                                    ) => self.controlled_by_named(
+                                        *id,
+                                        f,
+                                        Some(pt.source),
+                                        pt.info.player,
+                                    ),
+                                    _ => true,
+                                }
+                        })
             }),
         };
         if !satisfiable {

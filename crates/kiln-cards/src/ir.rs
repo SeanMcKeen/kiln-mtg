@@ -2556,6 +2556,14 @@ pub struct ObjectFilter {
     /// "with power greater than this creature's power" (training, CR 702.149a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub power_greater_than_this: bool,
+    /// "[target creature] that player controls" in a trigger: controlled by
+    /// the player the trigger names (the player dealt damage, …).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub controller_triggering: bool,
+    /// "[target creature] defending player controls": controlled by the
+    /// source attacker's defending player (CR 506.2).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub controller_defending: bool,
     /// "with mana value X or less", as `max_power_x`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_mana_value_x: bool,

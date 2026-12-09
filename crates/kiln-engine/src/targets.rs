@@ -302,6 +302,13 @@ impl Game {
         {
             return false;
         }
+        // "that player controls" / "defending player controls": unknown
+        // before the trigger or attack exists, so unchecked then.
+        if (f.controller_triggering || f.controller_defending)
+            && !self.controlled_by_named(id, f, this, None)
+        {
+            return false;
+        }
         // "with power greater than this creature's power" (training).
         if f.power_greater_than_this
             && let Some(src) = this
@@ -366,6 +373,46 @@ impl Game {
                 .into_iter()
                 .any(|(_, a)| a == &kiln_cards::ir::Ability::Keyword(k.clone())),
         }
+    }
+
+    /// For `controller_triggering` / `controller_defending`: whether `id` is
+    /// controlled by the player the trigger names (`trig`, else from the
+    /// trigger on the stack) or by `this` attacker's defending player.
+    pub(crate) fn controlled_by_named(
+        &self,
+        id: ObjectId,
+        f: &ObjectFilter,
+        this: Option<ObjectId>,
+        trig: Option<PlayerId>,
+    ) -> bool {
+        let Some(o) = self.obj(id) else {
+            return false;
+        };
+        if f.controller_triggering {
+            let p = trig.or_else(|| {
+                let this = this?;
+                self.stack
+                    .iter()
+                    .rev()
+                    .find(|s| s.object == this && s.trigger.is_some())
+                    .and_then(|s| s.trigger.as_ref().and_then(|i| i.player))
+            });
+            if p.is_some_and(|p| o.controller != p) {
+                return false;
+            }
+        }
+        if f.controller_defending {
+            let p = this.and_then(|a| {
+                self.combat
+                    .as_ref()
+                    .and_then(|c| c.attacker(a))
+                    .map(|x| x.defending)
+            });
+            if p.is_some_and(|p| o.controller != p) {
+                return false;
+            }
+        }
+        true
     }
 
     /// Whether target `t` fits a "with power / mana value X or less" bound

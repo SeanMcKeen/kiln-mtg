@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1150 | 11538 | 19428 | 3.6% | 39.5% |
+| All legal cards | 32116 | 1152 | 11571 | 19393 | 3.6% | 39.6% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
 | EDHREC top 1000 | 992 | 482 | 276 | 234 | 48.6% | 76.4% |
-| EDHREC top 5000 | 4989 | 851 | 1452 | 2686 | 17.1% | 46.2% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 696 | 12 | 237 | 73.7% | 74.9% |
-| Decklist corpus: appearances | 2941 | 2670 | 12 | 259 | 90.8% | 91.2% |
+| EDHREC top 5000 | 4989 | 851 | 1457 | 2681 | 17.1% | 46.3% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 697 | 12 | 236 | 73.8% | 75.0% |
+| Decklist corpus: appearances | 2941 | 2671 | 12 | 258 | 90.8% | 91.2% |
 
 ## Decklist corpus: decks
 
@@ -57,7 +57,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 15-tayam.txt | 100 | 81 | 1 | 18 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 81 | 0 | 19 | 81.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +11 more |
 | 27-cabbage-merchant.txt | 96 | 71 | 4 | 21 | 74.0% | Academy Manufactor, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Collective Resistance, Damping Sphere, Defend the Rider, Ecological Appreciation, +17 more |
-| 12-magda.txt | 92 | 64 | 1 | 27 | 69.6% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +20 more |
+| 12-magda.txt | 92 | 65 | 1 | 26 | 70.7% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +19 more |
 | 22-lumra.txt | 94 | 66 | 1 | 27 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
 | 21-winota.txt | 95 | 65 | 0 | 30 | 68.4% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +22 more |
 
@@ -65,20 +65,20 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 65 | 1302 | 1797 | 2.1% | 43.2% |
-| Enchant | 1241 | 14 | 375 | 852 | 1.1% | 31.3% |
+| Flying | 3164 | 66 | 1307 | 1791 | 2.1% | 43.4% |
+| Enchant | 1241 | 14 | 376 | 851 | 1.1% | 31.4% |
 | Trample | 994 | 12 | 326 | 656 | 1.2% | 34.0% |
 | Vigilance | 727 | 15 | 249 | 463 | 2.1% | 36.3% |
 | Haste | 640 | 14 | 253 | 373 | 2.2% | 41.7% |
-| Flash | 608 | 36 | 233 | 339 | 5.9% | 44.2% |
-| Equip | 601 | 11 | 177 | 413 | 1.8% | 31.3% |
+| Flash | 608 | 36 | 234 | 338 | 5.9% | 44.4% |
+| Equip | 601 | 11 | 182 | 408 | 1.8% | 32.1% |
 | Mill | 581 | 14 | 130 | 437 | 2.4% | 24.8% |
 | Scry | 425 | 9 | 198 | 218 | 2.1% | 48.7% |
 | Reach | 424 | 11 | 190 | 223 | 2.6% | 47.4% |
-| Transform | 424 | 9 | 72 | 343 | 2.1% | 19.1% |
+| Transform | 424 | 9 | 73 | 342 | 2.1% | 19.3% |
 | Cycling | 394 | 14 | 273 | 107 | 3.6% | 72.8% |
 | Menace | 382 | 10 | 104 | 268 | 2.6% | 29.8% |
-| First strike | 375 | 8 | 157 | 210 | 2.1% | 44.0% |
+| First strike | 375 | 8 | 158 | 209 | 2.1% | 44.3% |
 | Lifelink | 362 | 7 | 132 | 223 | 1.9% | 38.4% |
 | Treasure | 350 | 29 | 102 | 219 | 8.3% | 37.4% |
 | Deathtouch | 329 | 6 | 133 | 190 | 1.8% | 42.2% |
@@ -91,19 +91,19 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Ward | 192 | 7 | 49 | 136 | 3.6% | 29.2% |
 | Landfall | 185 | 5 | 94 | 86 | 2.7% | 53.5% |
 | Crew | 181 | 4 | 70 | 107 | 2.2% | 40.9% |
-| Morph | 153 | 1 | 91 | 61 | 0.7% | 60.1% |
+| Morph | 153 | 1 | 95 | 57 | 0.7% | 62.7% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
-| Fight | 143 | 3 | 47 | 93 | 2.1% | 35.0% |
+| Fight | 143 | 3 | 48 | 92 | 2.1% | 35.7% |
 | Investigate | 134 | 2 | 55 | 77 | 1.5% | 42.5% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 25567 | no parser template |
+| 25521 | no parser template |
 | 83 | renderer lint mismatch |
 | 19 | multi-face layouts |
-| 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
+| 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 15 | predefined token the engine doesn't define yet |
 | 12 | mana cost {X} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 9 | mana cost {S} with snow or non-tournament symbols |

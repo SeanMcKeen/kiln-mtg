@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Spark Mage: after combat damage to a player, it may deal 1 damage to target creature that player controls (not another opponent's)"
+cr: ["603.2", "510.3a"]
+verifies: [Spark Mage]
+players:
+  - battlefield: [Spark Mage]
+  - battlefield: [Memnite]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spark Mage attacks P2
+  - pass_all
+  - { player: P2, choose: "Memnite doesn't block" }
+  - pass_all
+  - check: { decision: { player: P1, options: ["Target Memnite (P2)"] } }
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 19 }
+  zones: { P2.graveyard: [Memnite], P3.battlefield: [Ornithopter] }

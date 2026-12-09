@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hellkite Whelp: whenever it attacks, 1 damage to target creature defending player controls (only the attacked player's creatures)"
+cr: ["506.2", "508.1"]
+verifies: [Hellkite Whelp]
+players:
+  - battlefield: [Hellkite Whelp]
+  - battlefield: [Ornithopter]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hellkite Whelp attacks P3
+  - check: { decision: { player: P1, options: ["Target Memnite (P3)"] } }
+  - choose: "Target Memnite (P3)"
+  - pass_all
+  - check: { zones: { P3.graveyard: [Memnite], P2.battlefield: [Ornithopter] } }
