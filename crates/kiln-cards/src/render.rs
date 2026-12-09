@@ -459,6 +459,17 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
     if !keywords.is_empty() {
         lines.push(keywords.join(", "));
     }
+    // "…, and its activated abilities can't be activated" (Arrest).
+    let mut i = 1;
+    while i < lines.len() {
+        if let Some(rest) = lines[i].strip_prefix('\u{1}') {
+            let rest = rest.to_owned();
+            lines[i - 1] = format!("{}, and {rest}", lines[i - 1]);
+            lines.remove(i);
+        } else {
+            i += 1;
+        }
+    }
     // "~ enters tapped with two depletion counters on it": one line.
     let mut i = 0;
     while i + 1 < lines.len() {
@@ -573,13 +584,26 @@ fn ability(a: &Ability) -> String {
                     &x.effect,
                     Effect::Move {
                         what: ObjectSet::One(ObjectRef::This),
-                        to: Destination::Hand,
+                        to: Destination::Hand
+                            | Destination::Battlefield
+                            | Destination::BattlefieldTapped,
                         ..
                     }
                 ) =>
         {
+            let to = match &x.effect {
+                Effect::Move {
+                    to: Destination::Battlefield,
+                    ..
+                } => "the battlefield",
+                Effect::Move {
+                    to: Destination::BattlefieldTapped,
+                    ..
+                } => "the battlefield tapped",
+                _ => "your hand",
+            };
             format!(
-                "{}: return ~ from your graveyard to your hand{}",
+                "{}: return ~ from your graveyard to {to}{}",
                 costs(&x.cost),
                 if x.timing == Timing::Sorcery {
                     ". activate only as a sorcery"
@@ -4136,6 +4160,19 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtLeast(n)) => {
             format!("~ can't be blocked by creatures with power {n} or greater")
         }
+        // Merged onto the line before it by `render_abilities` (Arrest).
+        StaticEffect::CantActivate {
+            who: PlayerRel::Any,
+            sources,
+            except_mana,
+        } if sources.attached => format!(
+            "\u{1}its activated abilities can't be activated{}",
+            if *except_mana {
+                " unless they're mana abilities"
+            } else {
+                ""
+            }
+        ),
         StaticEffect::Rule(RuleMod::MayCastFromGraveyard) => {
             "you may cast ~ from your graveyard".into()
         }

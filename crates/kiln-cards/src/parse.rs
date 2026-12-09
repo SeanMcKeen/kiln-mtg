@@ -850,6 +850,36 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     {
         return Some(LineIr::Abilities(vec![tapped, counters]));
     }
+    // "enchanted creature can't attack or block, and its activated abilities
+    // can't be activated" (Arrest; CR 602.5): two static abilities.
+    for (tail, except_mana) in [
+        (", and its activated abilities can't be activated", false),
+        (
+            ", and its activated abilities can't be activated unless they're mana abilities",
+            true,
+        ),
+    ] {
+        if let Some(head) = line.trim_end_matches('.').strip_suffix(tail)
+            && head.starts_with("enchanted ")
+            && let Some(first) = static_line(head)
+        {
+            let mut c = Cur::new(head);
+            let (sources, false) = filter(&mut c)? else {
+                return None;
+            };
+            return Some(LineIr::Abilities(vec![
+                first,
+                Ability::Static(StaticAbility {
+                    effect: StaticEffect::CantActivate {
+                        who: PlayerRel::Any,
+                        sources,
+                        except_mana,
+                    },
+                    condition: None,
+                }),
+            ]));
+        }
+    }
     if line.trim_end_matches('.') == "~ can't attack or block" {
         return Some(LineIr::Abilities(vec![
             Ability::Keyword(Keyword::CantAttack),
@@ -2127,11 +2157,16 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 },
             })
         } else if c.lit("pay ") {
-            let n = c.number()?;
+            // "pay x life": X is announced (CR 107.3a; Toxic Deluge).
+            let q = if c.lit("x") {
+                Quantity::Expr(QuantityExpr::X)
+            } else {
+                Quantity::Fixed(c.number()?)
+            };
             if !c.lit(" life") {
                 return None;
             }
-            CostPart::PayLife(Quantity::Fixed(n))
+            CostPart::PayLife(q)
         } else if c.lit("discard your hand") {
             CostPart::Discard(DiscardSpec::Hand)
         } else if c.lit("discard ~") {
@@ -2143,13 +2178,18 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 },
             })
         } else if c.lit("discard ") {
-            let n = c.number()?;
+            // "discard x cards": X is announced (CR 107.3a).
+            let q = if c.lit("x") {
+                Quantity::Expr(QuantityExpr::X)
+            } else {
+                Quantity::Fixed(c.number()?)
+            };
             // " cards" first: " card" is its prefix.
             if !(c.lit(" cards") || c.lit(" card")) {
                 return None;
             }
             CostPart::Discard(DiscardSpec::Chosen {
-                count: Quantity::Fixed(n),
+                count: q,
                 filter: ObjectFilter::default(),
             })
         } else {
@@ -6083,11 +6123,18 @@ fn activated(line: &str) -> Option<Ability> {
     let exiles_self = cost.contains(&CostPart::ExileSelf);
     let (effect, zone) = if exiles_self {
         (effect_text(&text, &mut ctx)?, Some(ZoneName::Graveyard))
-    } else if text == "return ~ from your graveyard to your hand" {
+    } else if let Some(to) = match text.as_str() {
+        "return ~ from your graveyard to your hand" => Some(Destination::Hand),
+        "return ~ from your graveyard to the battlefield" => Some(Destination::Battlefield),
+        "return ~ from your graveyard to the battlefield tapped" => {
+            Some(Destination::BattlefieldTapped)
+        }
+        _ => None,
+    } {
         (
             Effect::Move {
                 what: ObjectSet::One(ObjectRef::This),
-                to: Destination::Hand,
+                to,
                 under_owners: false,
             },
             Some(ZoneName::Graveyard),
@@ -7922,6 +7969,25 @@ fn free_cast_condition(text: &str) -> Option<Condition> {
 /// What "for each" counts: "creature you control", "card in your hand",
 /// "charge counter on ~".
 fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
+    // "creature card in your graveyard", "instant and sorcery card in your
+    // graveyard" (CR 601.2f cost reductions; any of the types).
+    if let Some(head) = c.s.strip_suffix(" card in your graveyard") {
+        let head = head.replace(" and ", " or ");
+        let mut p = Cur::new(&head);
+        let f = if head.is_empty() {
+            Some(ObjectFilter::default())
+        } else {
+            filter(&mut p)
+                .filter(|(_, plural)| !plural && p.done())
+                .map(|x| x.0)
+        };
+        if let Some(mut f) = f {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            c.s = &c.s[c.s.len()..];
+            return Some(QuantityExpr::Count(f));
+        }
+    }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
     }
