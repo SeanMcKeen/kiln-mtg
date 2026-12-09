@@ -15,14 +15,14 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1163 | 11870 | 19083 | 3.6% | 40.6% |
+| All legal cards | 32116 | 1165 | 11870 | 19081 | 3.6% | 40.6% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
 | EDHREC top 1000 | 992 | 483 | 276 | 233 | 48.7% | 76.5% |
-| EDHREC top 5000 | 4989 | 853 | 1468 | 2668 | 17.1% | 46.5% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 697 | 13 | 235 | 73.8% | 75.1% |
-| Decklist corpus: appearances | 2941 | 2671 | 13 | 257 | 90.8% | 91.3% |
+| EDHREC top 5000 | 4989 | 855 | 1468 | 2666 | 17.1% | 46.6% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 699 | 13 | 233 | 74.0% | 75.3% |
+| Decklist corpus: appearances | 2941 | 2675 | 13 | 253 | 91.0% | 91.4% |
 
 ## Decklist corpus: decks
 
@@ -47,7 +47,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 08-dargo-tymna.txt | 100 | 97 | 0 | 3 | 97.0% | Ajani, Nacatl Pariah // Ajani, Nacatl Avenger, Altar of the Wretched // Wretched Bonemass, Dargo, the Shipwrecker |
 | 29-inalla.txt | 100 | 94 | 0 | 6 | 94.0% | Finale of Promise, Hoarding Broodlord, Inalla, Archmage Ritualist, Ripples of Undeath, Saw in Half, Shallow Grave |
-| 26-brigid.txt | 98 | 88 | 0 | 10 | 89.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Giver of Runes, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, +2 more |
+| 26-brigid.txt | 98 | 89 | 0 | 9 | 90.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, Vivien on the Hunt, +1 more |
 | 28-zirda.txt | 99 | 85 | 1 | 13 | 85.9% | Arena of Glory, Cogwork Assembler, Damping Sphere, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, +6 more |
 | 11-etali.txt | 98 | 81 | 1 | 16 | 82.7% | Chandra, Flameshaper, Cream of the Crop, Cursed Mirror, Eldrazi Confluence, Electroduplicate, Etali, Primal Conqueror // Etali, Primal Sickness, Fury, Geosurge, +9 more |
 | 17-ob-nixilis.txt | 98 | 81 | 2 | 15 | 82.7% | Black Mage's Rod, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Kederekt Parasite, Lindblum, Industrial Regency // Mage Siege, +9 more |
@@ -56,10 +56,10 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 09-ral.txt | 98 | 79 | 0 | 19 | 80.6% | Bonus Round, Command Performance, Electro, Assaulting Battery, Highway Robbery, Invoke Calamity, Mind's Desire, Opera Love Song, Quiet Speculation, +11 more |
 | 15-tayam.txt | 100 | 81 | 2 | 17 | 81.0% | Abigale, Eloquent First-Year, Armored Scrapgorger, Aven Interrupter, Basking Broodscale, Birthing Ritual, Dawnhand Dissident, Emperor of Bones, Icatian Moneychanger, +11 more |
 | 25-rowan-scion-of-war.txt | 100 | 81 | 0 | 19 | 81.0% | Agadeem's Awakening // Agadeem, the Undercrypt, Coveted Prize, Demonic Bargain, Grim Servant, Illicit Shipment, Increasing Ambition, K'rrik, Son of Yawgmoth, Leather Armor, +11 more |
-| 27-cabbage-merchant.txt | 96 | 71 | 4 | 21 | 74.0% | Academy Manufactor, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Collective Resistance, Damping Sphere, Defend the Rider, Ecological Appreciation, +17 more |
+| 27-cabbage-merchant.txt | 96 | 72 | 4 | 20 | 75.0% | Academy Manufactor, Bouncer's Beatdown, Bridgeworks Battle // Tanglespan Bridgeworks, Chancellor of the Tangle, Collective Resistance, Damping Sphere, Defend the Rider, Ecological Appreciation, +16 more |
 | 12-magda.txt | 92 | 65 | 1 | 26 | 70.7% | Adaptive Automaton, Bottle-Cap Blast, Clown Car, Cursed Mirror, Damping Sphere, Dead // Gone, Dwarven Armorer, Dwarven Scorcher, +19 more |
+| 21-winota.txt | 95 | 67 | 0 | 28 | 70.5% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +20 more |
 | 22-lumra.txt | 94 | 66 | 1 | 27 | 70.2% | Arid Archway, Ashaya, Soul of the Wild, Ba Sing Se, Blossoming Tortoise, Burgeoning, Castle Garenbrig, Echoing Deeps, Eden, Seat of the Sanctum, +20 more |
-| 21-winota.txt | 95 | 65 | 0 | 30 | 68.4% | Aether Vial, Angrath's Marauders, Arena of Glory, Auratouched Mage, Aven Interrupter, Boromir, Warden of the Tower, Breath of Fury, Clarion Conqueror, +22 more |
 
 ## By keyword
 
@@ -100,7 +100,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 25055 | no parser template |
+| 25052 | no parser template |
 | 88 | renderer lint mismatch |
 | 20 | multi-face layouts |
 | 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
@@ -130,11 +130,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Portal to Phyrexia | unsupported | 2 |  | 1070 | no parser template |
 | K'rrik, Son of Yawgmoth | unsupported | 2 |  | 1080 | no parser template |
 | Wandering Archaic // Explore the Vastlands | unsupported | 2 |  | 1298 | no parser template |
-| Giver of Runes | unsupported | 2 |  | 1383 | no parser template |
 | Hoarding Broodlord | unsupported | 2 |  | 1720 | no parser template |
 | Aven Interrupter | unsupported | 2 |  | 1931 | no parser template |
 | Rionya, Fire Dancer | unsupported | 2 |  | 2789 | no parser template |
-| Soulless Jailer | unsupported | 2 |  | 3314 | no parser template |
 | Metalworker | unsupported | 2 |  | 3895 | no parser template |
 | _____ Goblin | unsupported | 2 |  | 6735 | no parser template |
 | Shallow Grave | unsupported | 2 |  | 10143 | no parser template |
@@ -170,3 +168,5 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Agadeem's Awakening // Agadeem, the Undercrypt | unsupported | 1 |  | 966 | no parser template |
 | Sokenzan, Crucible of Defiance | unsupported | 1 |  | 991 | no parser template |
 | Razorkin Needlehead | parsed | 1 |  | 1006 |  |
+| Combat Celebrant | unsupported | 1 |  | 1010 | no parser template |
+| Necromancy | unsupported | 1 |  | 1034 | no parser template |

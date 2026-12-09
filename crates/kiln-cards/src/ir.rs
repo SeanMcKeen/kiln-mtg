@@ -973,6 +973,12 @@ pub enum RuleMod {
     /// battlefield. Players can't cast spells from graveyards or libraries."
     /// (Grafdigger's Cage).
     GraveyardLibraryLock,
+    /// "Permanent cards in graveyards can't enter the battlefield" (Soulless
+    /// Jailer).
+    GraveyardPermanentsCantEnter,
+    /// "Players can't cast noncreature spells from graveyards or exile"
+    /// (Soulless Jailer).
+    NoNoncreatureFromGraveyardOrExile,
     /// "If an opponent would search a library, that player searches the top
     /// four cards of that library instead" (Aven Mindcensor).
     OpponentsSearchTopFour,
@@ -2298,6 +2304,8 @@ pub enum ChoiceSpec {
     CreatureType,
     /// A color other than this one (WUBRG letter; Thriving lands).
     ColorOtherThan(String),
+    /// Colorless or a color (Giver of Runes); colorless is stored as 5.
+    ColorOrColorless,
 }
 
 /// Mana produced by an effect (CR 106).

@@ -426,6 +426,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands
                     | kiln_cards::ir::RuleMod::AnyColorForCreatureAbilities
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
+                    | kiln_cards::ir::RuleMod::GraveyardPermanentsCantEnter
+                    | kiln_cards::ir::RuleMod::NoNoncreatureFromGraveyardOrExile
                     | kiln_cards::ir::RuleMod::OpponentsSearchTopFour
                     | kiln_cards::ir::RuleMod::PlayFromTopPayingLife
                     | kiln_cards::ir::RuleMod::PlayFromTop { .. }

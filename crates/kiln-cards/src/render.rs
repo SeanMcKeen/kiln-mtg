@@ -867,6 +867,7 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::CardName => "a card name",
                 ChoiceSpec::Number { .. } => "<number>",
                 ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
+                ChoiceSpec::ColorOrColorless => "colorless or a color",
             }
         ),
     }
@@ -2053,13 +2054,24 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Seq(v)
             if matches!(v.as_slice(), [
-                Effect::Choose { what: crate::ir::ChoiceSpec::Color, store: a },
+                Effect::Choose { what: crate::ir::ChoiceSpec::Color | crate::ir::ChoiceSpec::ColorOrColorless, store: a },
                 Effect::ProtectionFromChosenColor { store: b, .. },
             ] if a == b) =>
         {
+            let from = if matches!(
+                &v[0],
+                Effect::Choose {
+                    what: crate::ir::ChoiceSpec::ColorOrColorless,
+                    ..
+                }
+            ) {
+                "colorless or from the color of your choice"
+            } else {
+                "the color of your choice"
+            };
             match &v[1] {
                 Effect::ProtectionFromChosenColor { what, .. } => format!(
-                    "{} gains protection from the color of your choice until end of turn",
+                    "{} gains protection from {from} until end of turn",
                     objects(what, t)
                 ),
                 _ => String::new(),
@@ -4235,6 +4247,12 @@ fn static_effect(s: &StaticEffect) -> String {
         ),
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
             "each player can't cast more than one spell each turn".into()
+        }
+        StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter) => {
+            "permanent cards in graveyards can't enter the battlefield".into()
+        }
+        StaticEffect::Rule(RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+            "players can't cast noncreature spells from graveyards or exile".into()
         }
         StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn) => {
             "each player can't cast more than one noncreature spell each turn".into()

@@ -1718,6 +1718,7 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
                 for c in kiln_types::Color::ALL {
                     out.push(protection_from_color(c));
                 }
+                out.push(protection_from_colorless());
             }
             _ => {}
         });
@@ -1742,6 +1743,14 @@ pub(crate) fn is_flag_keyword(k: &ir::Keyword) -> bool {
 pub(crate) fn protection_from_color(c: kiln_types::Color) -> Ability {
     Ability::Keyword(ir::Keyword::Protection(ir::ObjectFilter {
         color: Some(c.letter().to_string()),
+        ..ir::ObjectFilter::default()
+    }))
+}
+
+/// Protection from colorless (Giver of Runes; CR 105.2c, 702.16a).
+pub(crate) fn protection_from_colorless() -> Ability {
+    Ability::Keyword(ir::Keyword::Protection(ir::ObjectFilter {
+        colorless: true,
         ..ir::ObjectFilter::default()
     }))
 }

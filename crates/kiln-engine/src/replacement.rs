@@ -411,6 +411,13 @@ impl Game {
                         zone,
                         Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_))
                     ),
+                    StaticEffect::Rule(ir::RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+                        !self.is_creature_card(card)
+                            && matches!(
+                                zone,
+                                Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Exile)
+                            )
+                    }
                     _ => false,
                 };
                 let what = match e {
@@ -431,6 +438,9 @@ impl Game {
                     }
                     StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => {
                         "players can't cast spells from graveyards or libraries"
+                    }
+                    StaticEffect::Rule(ir::RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+                        "players can't cast noncreature spells from graveyards or exile"
                     }
                     _ => "it says this player can't cast this spell now",
                 };
@@ -559,6 +569,13 @@ impl Game {
                     zone,
                     Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_))
                 ),
+                StaticEffect::Rule(ir::RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+                    self.is_creature_card(card)
+                        || !matches!(
+                            zone,
+                            Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Exile)
+                        )
+                }
                 _ => true,
             })
     }
@@ -680,22 +697,40 @@ impl Game {
     }
 
     /// Grafdigger's Cage: creature card `id` in a graveyard or library can't
-    /// enter the battlefield.
+    /// enter the battlefield. Soulless Jailer: no permanent card in a
+    /// graveyard can.
     pub(crate) fn entering_prohibited(&self, id: ObjectId) -> bool {
-        self.pool.has_rule_statics()
-            && self.obj(id).is_some_and(|o| {
-                matches!(
-                    o.zone,
-                    crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_)
-                )
-            })
-            && self
-                .chars(id)
-                .is_some_and(|c| c.is(kiln_types::CardType::Creature))
-            && self
-                .active_rule_statics()
-                .iter()
-                .any(|(_, _, e)| matches!(e, StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock)))
+        if !self.pool.has_rule_statics() {
+            return false;
+        }
+        let Some(zone) = self.obj(id).map(|o| o.zone) else {
+            return false;
+        };
+        let graveyard = matches!(zone, crate::state::ZoneId::Graveyard(_));
+        if !graveyard && !matches!(zone, crate::state::ZoneId::Library(_)) {
+            return false;
+        }
+        let creature = self
+            .chars(id)
+            .is_some_and(|c| c.is(kiln_types::CardType::Creature));
+        // CR 110.4a: artifact, creature, enchantment, land, planeswalker, battle.
+        let permanent = self.chars(id).is_some_and(|c| {
+            [
+                kiln_types::CardType::Artifact,
+                kiln_types::CardType::Creature,
+                kiln_types::CardType::Enchantment,
+                kiln_types::CardType::Land,
+                kiln_types::CardType::Planeswalker,
+                kiln_types::CardType::Battle,
+            ]
+            .into_iter()
+            .any(|t| c.is(t))
+        });
+        self.active_rule_statics().iter().any(|(_, _, e)| match e {
+            StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => creature,
+            StaticEffect::Rule(ir::RuleMod::GraveyardPermanentsCantEnter) => graveyard && permanent,
+            _ => false,
+        })
     }
 
     /// "[who] can't activate abilities of [sources]": whether `p` may

@@ -189,10 +189,13 @@ pub enum DecisionKind {
         choices: Vec<String>,
         extra: bool,
     },
-    /// Choose a color (CR 105.1).
+    /// Choose a color (CR 105.1); with `colorless`, a last option
+    /// "colorless" follows the colors (Giver of Runes, CR 105.2c).
     ChooseColor {
         source: ObjectId,
         colors: Vec<Color>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        colorless: bool,
     },
     /// CR 601.2b, 700.2: the next mode of a modal spell; `modes[0]` is
     /// `None` (done) once enough modes are chosen.
@@ -406,7 +409,9 @@ impl PendingDecision {
             DecisionKind::ChooseNumber { min, max, .. } => {
                 usize::try_from(max - min + 1).unwrap_or(0)
             }
-            DecisionKind::ChooseColor { colors, .. } => colors.len(),
+            DecisionKind::ChooseColor {
+                colors, colorless, ..
+            } => colors.len() + usize::from(*colorless),
             DecisionKind::ChoosePlayer { players, .. } => players.len(),
             DecisionKind::ChooseFace { faces, .. } => faces.len(),
             DecisionKind::ChooseCreatureType { types, .. } => types.len(),

@@ -4932,13 +4932,24 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mark = ctx.targets.len();
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
-        && (probe.lit(" gains protection from the color of your choice until end of turn")
-            || probe.lit(" gain protection from the color of your choice until end of turn"))
+        && let Some(spec) = if probe
+            .lit(" gains protection from the color of your choice until end of turn")
+            || probe.lit(" gain protection from the color of your choice until end of turn")
+        {
+            Some(ChoiceSpec::Color)
+        } else if probe.lit(
+            " gains protection from colorless or from the color of your choice until end of turn",
+        ) {
+            // Giver of Runes (CR 702.16a, 105.2c).
+            Some(ChoiceSpec::ColorOrColorless)
+        } else {
+            None
+        }
     {
         *c = probe;
         return Some(Effect::Seq(vec![
             Effect::Choose {
-                what: ChoiceSpec::Color,
+                what: spec,
                 store: "protection_color".into(),
             },
             Effect::ProtectionFromChosenColor {
@@ -7101,6 +7112,14 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "each player can't cast more than one noncreature spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn));
+        }
+        "permanent cards in graveyards can't enter the battlefield" => {
+            return fixed(StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter));
+        }
+        "players can't cast noncreature spells from graveyards or exile" => {
+            return fixed(StaticEffect::Rule(
+                RuleMod::NoNoncreatureFromGraveyardOrExile,
+            ));
         }
         "you control enchanted creature" => {
             return fixed(StaticEffect::Rule(RuleMod::ControlEnchanted));

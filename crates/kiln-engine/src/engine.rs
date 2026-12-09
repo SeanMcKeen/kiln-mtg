@@ -2589,6 +2589,12 @@ impl Game {
             ir::ChoiceSpec::Color => DecisionKind::ChooseColor {
                 source: id,
                 colors: kiln_types::Color::ALL.to_vec(),
+                colorless: false,
+            },
+            ir::ChoiceSpec::ColorOrColorless => DecisionKind::ChooseColor {
+                source: id,
+                colors: kiln_types::Color::ALL.to_vec(),
+                colorless: true,
             },
             ir::ChoiceSpec::ColorOtherThan(l) => DecisionKind::ChooseColor {
                 source: id,
@@ -2597,6 +2603,7 @@ impl Game {
                     .copied()
                     .filter(|c| !l.starts_with(c.letter()))
                     .collect(),
+                colorless: false,
             },
             ir::ChoiceSpec::Number { min, max } => DecisionKind::ChooseNumber {
                 source: id,
@@ -2673,12 +2680,14 @@ impl Game {
             return;
         }
         let (id, value) = match kind {
-            DecisionKind::ChooseColor { source, colors } => (
+            DecisionKind::ChooseColor { source, colors, .. } => (
                 *source,
-                kiln_types::Color::ALL
-                    .iter()
-                    .position(|c| *c == colors[option])
-                    .map_or(0, |i| i as i64),
+                colors.get(option).map_or(5, |c| {
+                    kiln_types::Color::ALL
+                        .iter()
+                        .position(|x| x == c)
+                        .map_or(0, |i| i as i64)
+                }),
             ),
             DecisionKind::ChooseNumber { source, min, .. } => {
                 (*source, min + i64::try_from(option).unwrap_or(0))

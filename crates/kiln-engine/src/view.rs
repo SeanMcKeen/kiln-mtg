@@ -466,7 +466,10 @@ impl Game {
             DecisionKind::ChooseNumber { min, .. } => {
                 format!("Choose {}", min + i64::try_from(i).unwrap_or(0))
             }
-            DecisionKind::ChooseColor { colors, .. } => format!("Choose {:?}", colors[i]),
+            DecisionKind::ChooseColor { colors, .. } => match colors.get(i) {
+                Some(c) => format!("Choose {c:?}"),
+                None => "Choose colorless".to_owned(),
+            },
             DecisionKind::OrderTriggers { triggers } => {
                 let (_, def, ability) = triggers[i];
                 format!(

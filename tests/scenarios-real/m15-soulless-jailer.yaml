@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Soulless Jailer: noncreature spells can't be cast from graveyards (no flashback), and permanent cards in graveyards can't enter the battlefield"
+cr: ["110.4a", "101.2", "702.34a"]
+verifies: [Soulless Jailer]
+players:
+  - battlefield: [Swamp, Swamp, Mountain, Mountain, Mountain]
+    graveyard: [Reassembling Skeleton, Faithless Looting]
+  - battlefield: [Soulless Jailer]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options: ["Pass", "Activate Reassembling Skeleton ability 1", "Tap Swamp for {B}", "Tap Swamp for {B}", "Tap Mountain for {R}", "Tap Mountain for {R}", "Tap Mountain for {R}"] } }
+  - choose: Activate Reassembling Skeleton ability 1
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Reassembling Skeleton, Faithless Looting], P1.battlefield: [Swamp, Swamp, Mountain, Mountain, Mountain] }

@@ -1004,11 +1004,17 @@ impl Game {
                         set_var(&mut t.ctx, store, n);
                         n.to_string()
                     }
-                    DecisionKind::ChooseColor { colors, .. } => {
-                        let c = colors[option];
-                        set_var(&mut t.ctx, store, color_index(c));
-                        format!("{c:?}")
-                    }
+                    DecisionKind::ChooseColor { colors, .. } => match colors.get(option) {
+                        Some(&c) => {
+                            set_var(&mut t.ctx, store, color_index(c));
+                            format!("{c:?}")
+                        }
+                        // The "colorless" option (CR 105.2c).
+                        None => {
+                            set_var(&mut t.ctx, store, 5);
+                            "Colorless".to_owned()
+                        }
+                    },
                     DecisionKind::ChoosePlayer { players, .. } => {
                         let p = players[option];
                         set_var(&mut t.ctx, store, i64::from(p.0));
@@ -1443,6 +1449,12 @@ impl Game {
                     ChoiceSpec::Color => DecisionKind::ChooseColor {
                         source,
                         colors: Color::ALL.to_vec(),
+                        colorless: false,
+                    },
+                    ChoiceSpec::ColorOrColorless => DecisionKind::ChooseColor {
+                        source,
+                        colors: Color::ALL.to_vec(),
+                        colorless: true,
                     },
                     ChoiceSpec::ColorOtherThan(l) => DecisionKind::ChooseColor {
                         source,
@@ -1451,6 +1463,7 @@ impl Game {
                             .copied()
                             .filter(|c| !l.starts_with(c.letter()))
                             .collect(),
+                        colorless: false,
                     },
                     ChoiceSpec::Number { min, max } => DecisionKind::ChooseNumber {
                         source,
@@ -3316,8 +3329,13 @@ impl Game {
                     .iter()
                     .find(|(k, _)| k == store)
                     .map_or(0, |x| x.1);
-                let color = kiln_types::Color::ALL[usize::try_from(i).unwrap_or(0).min(4)];
-                let ability = crate::card::protection_from_color(color);
+                // 5 is "colorless" (Giver of Runes; CR 105.2c).
+                let ability = if i == 5 {
+                    crate::card::protection_from_colorless()
+                } else {
+                    let color = kiln_types::Color::ALL[usize::try_from(i).unwrap_or(0).min(4)];
+                    crate::card::protection_from_color(color)
+                };
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)
                     .into_iter()
