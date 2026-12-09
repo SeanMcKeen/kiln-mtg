@@ -467,6 +467,36 @@ impl Game {
                 }
             }
         }
+        // "When ~ exploits a creature" after it sacrificed itself to its own
+        // exploit (CR 702.110b, 603.10a: it looks back).
+        if let Event::Exploited {
+            object,
+            def,
+            controller,
+        } = *e
+            && !self.on_battlefield(object)
+        {
+            for (ability, t) in self.triggered(def) {
+                if t.trigger == Trigger::Exploits {
+                    found.push(PendingTrigger {
+                        source: object,
+                        source_def: def,
+                        ability,
+                        controller,
+                        info: TriggerInfo {
+                            became: None,
+                            object: Some(object),
+                            player: None,
+                            lki: None,
+                            mana: None,
+                            stack_ability: None,
+                            amount: None,
+                        },
+                        delayed: None,
+                    });
+                }
+            }
+        }
         // "When you cast this spell" works on the stack (CR 702.40a: storm).
         if let Event::SpellCast {
             player,
@@ -1132,6 +1162,9 @@ impl Game {
                 Some(seen(Some(source), None))
             }
             (Trigger::BecomesMonstrous, Event::BecameMonstrous { object }) if *object == source => {
+                Some(seen(Some(source), None))
+            }
+            (Trigger::Exploits, Event::Exploited { object, .. }) if *object == source => {
                 Some(seen(Some(source), None))
             }
             // CR 702.63a: the last counter of a kind came off this.

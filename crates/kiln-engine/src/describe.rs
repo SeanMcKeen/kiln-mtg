@@ -214,6 +214,9 @@ impl Game {
                     format!("{} became level {level}", name(object))
                 }
                 Event::BecameMonstrous { object } => format!("{} became monstrous", name(object)),
+                Event::Exploited { object, .. } => {
+                    format!("{} exploited a creature", name(object))
+                }
                 Event::CountersRemoved {
                     object,
                     counter,

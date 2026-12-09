@@ -290,6 +290,13 @@ pub enum Event {
     BecameMonstrous {
         object: ObjectId,
     },
+    /// A creature exploited a creature (CR 702.110b); `def` and
+    /// `controller` for one that sacrificed itself.
+    Exploited {
+        object: ObjectId,
+        def: DefId,
+        controller: PlayerId,
+    },
     /// A permanent was tapped for mana (CR 106.12); `produced` is the mana it made.
     TappedForMana {
         player: PlayerId,
@@ -369,6 +376,7 @@ impl Event {
             Event::CountersPut { .. } | Event::CountersRemoved { .. } => "122.1",
             Event::ClassLevel { .. } => "716.2a",
             Event::BecameMonstrous { .. } => "701.37a",
+            Event::Exploited { .. } => "702.110b",
             Event::TokenCreated { .. } => "111.2",
             Event::TappedForMana { .. } => "106.12",
             Event::Triggered { .. } => "603.2",

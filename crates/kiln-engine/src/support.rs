@@ -147,6 +147,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Fading(_)
                 | kiln_cards::ir::Keyword::Afflict(_)
                 | kiln_cards::ir::Keyword::Training
+                | kiln_cards::ir::Keyword::Exploit
+                | kiln_cards::ir::Keyword::Melee
                 | kiln_cards::ir::Keyword::Renown(_)
                 | kiln_cards::ir::Keyword::Nightbound
                 | kiln_cards::ir::Keyword::Mentor
@@ -647,7 +649,7 @@ fn effect(e: &Effect) -> Check {
         | Effect::ForetellThis
         | Effect::Ninjutsu => Ok(()),
         Effect::Monstrosity(q) => quantity(q),
-        Effect::Designate(_) => Ok(()),
+        Effect::Designate(_) | Effect::Exploited => Ok(()),
         Effect::MustAttack { what, player: p } => {
             set(what)?;
             player(p)
@@ -912,6 +914,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         T::Cycled
         | T::BecomesClassLevel(_)
         | T::BecomesMonstrous
+        | T::Exploits
         | T::TurnedFaceUp(_)
         | T::Enters(_)
         | T::TapsForMana { .. }
@@ -1024,6 +1027,7 @@ fn quantity(q: &Quantity) -> Check {
             }
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
+            | QuantityExpr::OpponentsAttackedThisCombat
             | QuantityExpr::X
             | QuantityExpr::Count(_)
             | QuantityExpr::Devotion(_)

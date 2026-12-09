@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sidisi's Faithful: exploit — it may sacrifice itself as it enters; its \"when ~ exploits a creature\" still triggers (it looks back) and bounces target creature"
+cr: ["702.110a", "702.110b", "603.10a"]
+verifies: ["Sidisi's Faithful"]
+players:
+  - battlefield: [Island]
+    hand: ["Sidisi's Faithful"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sidisi's Faithful"
+  - choose: Pay with Island
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Sidisi's Faithful"], P2.hand: [Grizzly Bears], P2.battlefield: [] }

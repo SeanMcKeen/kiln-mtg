@@ -228,6 +228,12 @@ pub enum Keyword {
     /// Afflict N (CR 702.130a): becoming blocked makes the defending player
     /// lose N life.
     Afflict(u32),
+    /// Exploit (CR 702.110a): "When this creature enters, you may sacrifice
+    /// a creature."
+    Exploit,
+    /// Melee (CR 702.121a): attacking, it gets +1/+1 for each opponent you
+    /// attacked with a creature this combat.
+    Melee,
     /// Training (CR 702.149a): attacking with a creature of greater power
     /// puts a +1/+1 counter on it.
     Training,
@@ -530,6 +536,8 @@ pub enum Trigger {
     BecomesClassLevel(u32),
     /// "When ~ becomes monstrous" (CR 701.37a).
     BecomesMonstrous,
+    /// "When ~ exploits a creature" (CR 702.110b).
+    Exploits,
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,
@@ -1862,6 +1870,9 @@ pub enum Effect {
     Monstrosity(Quantity),
     /// This permanent gains a designation (renown, CR 702.112a).
     Designate(Designation),
+    /// This creature exploited a creature (CR 702.110b): its "when ~
+    /// exploits a creature" abilities trigger.
+    Exploited,
     /// "[objects] lose [keyword] until end of turn" (layer 6, CR 613.1f).
     LoseKeyword {
         what: ObjectSet,
@@ -2662,6 +2673,9 @@ pub enum QuantityExpr {
     },
     /// "That much": the amount from the trigger event (life gained or lost).
     TriggeringAmount,
+    /// Opponents its controller attacked with a creature this combat (melee,
+    /// CR 702.121a; a planeswalker's controller counts, CR 506.2).
+    OpponentsAttackedThisCombat,
     /// Spells [players] cast this turn, of a color if given (Veil of Summer).
     SpellsCastThisTurn {
         by: PlayerRel,

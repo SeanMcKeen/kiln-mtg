@@ -893,6 +893,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Fading(n) => format!("fading {n}"),
         Keyword::Afflict(n) => format!("afflict {n}"),
         Keyword::Training => "training".into(),
+        Keyword::Exploit => "exploit".into(),
+        Keyword::Melee => "melee".into(),
         Keyword::Renown(n) => format!("renown {n}"),
         Keyword::Daybound => "daybound".into(),
         Keyword::Nightbound => "nightbound".into(),
@@ -3361,6 +3363,7 @@ fn trigger_raw(tr: &Trigger) -> String {
         }
         Trigger::BecomesClassLevel(n) => format!("when ~ becomes level {n}"),
         Trigger::BecomesMonstrous => "when ~ becomes monstrous".into(),
+        Trigger::Exploits => "when ~ exploits a creature".into(),
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::LeavesBattlefield(b)] if a.this && b.this) => {
             "when ~ enters or leaves the battlefield".into()
         }

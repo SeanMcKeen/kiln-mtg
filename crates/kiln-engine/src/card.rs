@@ -656,6 +656,8 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Mobilize(n)) => Some(mobilize(*n)),
                 Ability::Keyword(ir::Keyword::Afflict(n)) => Some(afflict(*n)),
                 Ability::Keyword(ir::Keyword::Training) => Some(training()),
+                Ability::Keyword(ir::Keyword::Exploit) => Some(exploit()),
+                Ability::Keyword(ir::Keyword::Melee) => Some(melee()),
                 Ability::Keyword(ir::Keyword::Renown(n)) => Some(renown(*n)),
                 Ability::Keyword(ir::Keyword::Evolve) => Some(evolve()),
                 Ability::Keyword(ir::Keyword::Mentor) => Some(mentor()),
@@ -2682,6 +2684,46 @@ fn fading(n: u32) -> Vec<Ability> {
             },
         ),
     ]
+}
+
+/// CR 702.121a: "Whenever this creature attacks, it gets +1/+1 until end
+/// of turn for each opponent you attacked with a creature this combat"
+/// (counted as it resolves, every attacker declared by then).
+fn melee() -> Ability {
+    let n = || Quantity::Expr(ir::QuantityExpr::OpponentsAttackedThisCombat);
+    triggered(
+        ir::Trigger::Attacks(this_filter()),
+        ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            power: n(),
+            toughness: n(),
+        },
+    )
+}
+
+/// CR 702.110a-b: "When this creature enters, you may sacrifice a
+/// creature"; sacrificing one as it resolves is exploiting it.
+fn exploit() -> Ability {
+    triggered(
+        ir::Trigger::Enters(this_filter()),
+        ir::Effect::IfDoes {
+            who: ir::PlayerRef::You,
+            action: Box::new(ir::Effect::Sacrifice {
+                who: ir::PlayerRef::You,
+                what: ir::ObjectSet::ChosenFrom {
+                    who: ir::PlayerRef::You,
+                    zone: ir::ZoneName::Battlefield,
+                    filter: ir::ObjectFilter {
+                        types: vec!["creature".into()],
+                        ..ir::ObjectFilter::default()
+                    },
+                    count: Quantity::Fixed(1),
+                },
+            }),
+            then: Box::new(ir::Effect::Exploited),
+            otherwise: None,
+        },
+    )
 }
 
 /// CR 702.130a: "Whenever this creature becomes blocked, defending player

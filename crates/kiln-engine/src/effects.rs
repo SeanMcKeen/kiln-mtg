@@ -1701,6 +1701,13 @@ impl Game {
                     self.log(Event::BecameMonstrous { object: id });
                 }
             }
+            Effect::Exploited => {
+                self.log(Event::Exploited {
+                    object: t.ctx.source,
+                    def: t.ctx.ability.def,
+                    controller: t.ctx.controller,
+                });
+            }
             Effect::Designate(d) => {
                 let id = t.ctx.source;
                 if self.on_battlefield_now(id) && !self.designations.contains(&(id, *d)) {
@@ -4146,6 +4153,20 @@ impl Game {
                 }
                 // Rejected by `support::check` until combat history is tracked (M4).
                 QuantityExpr::TriggeringAmount => i64::from(ctx.triggering_amount.unwrap_or(0)),
+                QuantityExpr::OpponentsAttackedThisCombat => {
+                    let mut seen: SmallVec<[PlayerId; 4]> = SmallVec::new();
+                    for a in self.combat.iter().flat_map(|c| c.attackers.iter()) {
+                        if a.defending != ctx.controller
+                            && self
+                                .obj(a.object)
+                                .is_some_and(|o| o.controller == ctx.controller)
+                            && !seen.contains(&a.defending)
+                        {
+                            seen.push(a.defending);
+                        }
+                    }
+                    i64::try_from(seen.len()).unwrap_or(0)
+                }
                 QuantityExpr::SpellsCastThisTurn { by, color, types } => i64::try_from(
                     self.cast_this_turn
                         .iter()

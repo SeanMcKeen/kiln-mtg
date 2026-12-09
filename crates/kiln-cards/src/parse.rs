@@ -5727,6 +5727,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.word("training") {
         return Some(Keyword::Training);
     }
+    if c.word("exploit") {
+        return Some(Keyword::Exploit);
+    }
+    if c.word("melee") {
+        return Some(Keyword::Melee);
+    }
     if c.word("nightbound") {
         return Some(Keyword::Nightbound);
     }
@@ -6014,6 +6020,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     }
     if s == "~ becomes monstrous" {
         return Some(Trigger::BecomesMonstrous);
+    }
+    if s == "~ exploits a creature" {
+        return Some(Trigger::Exploits);
     }
     // "when this Class becomes level 2" (CR 716.2a).
     if let Some(n) = s
