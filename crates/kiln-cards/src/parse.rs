@@ -5709,6 +5709,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.word("evolve") {
         return Some(Keyword::Evolve);
     }
+    if c.word("daybound") {
+        return Some(Keyword::Daybound);
+    }
+    if c.word("nightbound") {
+        return Some(Keyword::Nightbound);
+    }
     if c.word("mentor") {
         return Some(Keyword::Mentor);
     }

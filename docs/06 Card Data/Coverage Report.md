@@ -15,7 +15,7 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1141 | 11456 | 19519 | 3.6% | 39.2% |
+| All legal cards | 32116 | 1142 | 11475 | 19499 | 3.6% | 39.3% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
 | EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
@@ -67,40 +67,40 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 |---|---|---|---|---|---|---|
 | Flying | 3164 | 63 | 1294 | 1807 | 2.0% | 42.9% |
 | Enchant | 1241 | 14 | 375 | 852 | 1.1% | 31.3% |
-| Trample | 994 | 12 | 321 | 661 | 1.2% | 33.5% |
-| Vigilance | 727 | 14 | 245 | 468 | 1.9% | 35.6% |
+| Trample | 994 | 12 | 323 | 659 | 1.2% | 33.7% |
+| Vigilance | 727 | 14 | 246 | 467 | 1.9% | 35.8% |
 | Haste | 640 | 14 | 252 | 374 | 2.2% | 41.6% |
 | Flash | 608 | 36 | 231 | 341 | 5.9% | 43.9% |
 | Equip | 601 | 11 | 176 | 414 | 1.8% | 31.1% |
 | Mill | 581 | 14 | 130 | 437 | 2.4% | 24.8% |
 | Scry | 425 | 9 | 197 | 219 | 2.1% | 48.5% |
-| Reach | 424 | 9 | 189 | 226 | 2.1% | 46.7% |
-| Transform | 424 | 8 | 53 | 363 | 1.9% | 14.4% |
+| Reach | 424 | 10 | 189 | 225 | 2.4% | 46.9% |
+| Transform | 424 | 9 | 72 | 343 | 2.1% | 19.1% |
 | Cycling | 394 | 14 | 273 | 107 | 3.6% | 72.8% |
-| Menace | 382 | 10 | 100 | 272 | 2.6% | 28.8% |
+| Menace | 382 | 10 | 102 | 270 | 2.6% | 29.3% |
 | First strike | 375 | 8 | 154 | 213 | 2.1% | 43.2% |
 | Lifelink | 362 | 7 | 131 | 224 | 1.9% | 38.1% |
 | Treasure | 350 | 29 | 102 | 219 | 8.3% | 37.4% |
 | Deathtouch | 329 | 6 | 128 | 195 | 1.8% | 40.7% |
-| Defender | 308 | 3 | 142 | 163 | 1.0% | 47.1% |
+| Defender | 308 | 3 | 143 | 162 | 1.0% | 47.4% |
 | Regenerate | 271 | 3 | 172 | 96 | 1.1% | 64.6% |
 | Surveil | 252 | 13 | 92 | 147 | 5.2% | 41.7% |
 | Kicker | 226 | 6 | 89 | 131 | 2.7% | 42.0% |
 | Flashback | 215 | 9 | 91 | 115 | 4.2% | 46.5% |
 | Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
-| Ward | 192 | 7 | 48 | 137 | 3.6% | 28.6% |
+| Ward | 192 | 7 | 49 | 136 | 3.6% | 29.2% |
 | Landfall | 185 | 5 | 94 | 86 | 2.7% | 53.5% |
 | Crew | 181 | 4 | 70 | 107 | 2.2% | 40.9% |
 | Morph | 153 | 1 | 91 | 61 | 0.7% | 60.1% |
 | Food | 150 | 6 | 51 | 93 | 4.0% | 38.0% |
-| Fight | 143 | 3 | 46 | 94 | 2.1% | 34.3% |
+| Fight | 143 | 3 | 47 | 93 | 2.1% | 35.0% |
 | Investigate | 134 | 2 | 55 | 77 | 1.5% | 42.5% |
 
 ## Most common unsupported reasons
 
 | Cards | Reason |
 |---|---|
-| 25814 | no parser template |
+| 25744 | no parser template |
 | 82 | renderer lint mismatch |
 | 19 | multi-face layouts |
 | 15 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |

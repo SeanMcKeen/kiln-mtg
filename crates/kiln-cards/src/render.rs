@@ -890,6 +890,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Afterlife(n) => format!("afterlife {n}"),
         Keyword::Mobilize(n) => format!("mobilize {n}"),
         Keyword::Evolve => "evolve".into(),
+        Keyword::Daybound => "daybound".into(),
+        Keyword::Nightbound => "nightbound".into(),
         Keyword::Mentor => "mentor".into(),
         Keyword::Bloodthirst(n) => format!("bloodthirst {n}"),
         Keyword::Annihilator(n) => format!("annihilator {n}"),

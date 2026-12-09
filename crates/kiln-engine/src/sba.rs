@@ -255,6 +255,76 @@ impl Game {
             .collect()
     }
 
+    /// CR 731.2: as the untap step's second part, day becomes night if the
+    /// previous turn's active player cast no spells that turn, and night
+    /// becomes day if they cast two or more.
+    pub(crate) fn day_night_check(&mut self) {
+        let Some(d) = self.day_night else {
+            return;
+        };
+        let cast = self
+            .last_active
+            .and_then(|p| self.cast_last_turn.iter().find(|(q, _)| *q == p))
+            .map_or(0, |x| x.1);
+        if d && cast == 0 {
+            self.day_night = Some(false);
+        } else if !d && cast >= 2 {
+            self.day_night = Some(true);
+        }
+        self.day_night_sync();
+    }
+
+    /// CR 702.145c-d, f-g: with a daybound permanent and neither, it becomes
+    /// day; with only nightbound ones, night. Then daybound front faces at
+    /// night and nightbound back faces by day transform, at once.
+    pub(crate) fn day_night_sync(&mut self) {
+        use kiln_cards::ir::Keyword as K;
+        let has = |g: &Self, id: ObjectId, k: &K| g.has_keyword_ability(id, k);
+        let field: Vec<ObjectId> = self.battlefield.clone();
+        if self.day_night.is_none() {
+            if field.iter().any(|id| has(self, *id, &K::Daybound)) {
+                self.day_night = Some(true);
+            } else if field.iter().any(|id| has(self, *id, &K::Nightbound)) {
+                self.day_night = Some(false);
+            }
+        }
+        let Some(day) = self.day_night else {
+            return;
+        };
+        let mut changed = false;
+        for id in field {
+            let flip = if day {
+                has(self, id, &K::Nightbound)
+            } else {
+                has(self, id, &K::Daybound)
+            };
+            let Some(def) = self.obj(id).map(|o| o.def) else {
+                continue;
+            };
+            let d = self.def(def);
+            let to = if day { d.front } else { d.back };
+            if flip
+                && let Some(to) = to
+                && let Some(o) = self.objects.get_mut(id)
+            {
+                // CR 712.18: the same object.
+                o.def = to;
+                changed = true;
+            }
+        }
+        if changed {
+            self.bump_layers();
+        }
+    }
+
+    pub(crate) fn has_daybound(&self, def: crate::card::DefId) -> bool {
+        self.def(def)
+            .abilities
+            .contains(&kiln_cards::ir::Ability::Keyword(
+                kiln_cards::ir::Keyword::Daybound,
+            ))
+    }
+
     pub(crate) fn sba_pending(&self) -> bool {
         if self.stale_attached_control() {
             return true;
@@ -267,6 +337,9 @@ impl Game {
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
+        if self.pool.has_day_night() {
+            self.day_night_sync();
+        }
         // An Aura's control effect ends once it isn't attached (Steal Enchantment).
         self.end_stale_attached_control();
         // CR 610.3a: cards exiled "until this leaves the battlefield" return

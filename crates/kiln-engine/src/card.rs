@@ -1601,6 +1601,9 @@ pub struct CardPool {
     /// Some definition has echo: each player's previous turn is recorded.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_echo: bool,
+    /// Whether any card has daybound or nightbound (CR 731).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_day_night: bool,
     /// Whether some characteristic-changing static depends on combat or
     /// tapped status ("as long as it's attacking", "attacking creatures you
     /// control have …"); then attacking, leaving combat and tapping
@@ -3504,6 +3507,12 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Echo(_))));
+        self.has_day_night |= def.abilities.iter().any(|a| {
+            matches!(
+                a,
+                Ability::Keyword(ir::Keyword::Daybound | ir::Keyword::Nightbound)
+            )
+        });
         self.tracks_left_counters |= def.abilities.iter().any(|a| {
             matches!(
                 a,
@@ -3626,6 +3635,11 @@ impl CardPool {
     /// Whether some definition has echo (CR 702.30a).
     pub fn tracks_echo(&self) -> bool {
         self.tracks_echo
+    }
+
+    /// Whether any card has daybound or nightbound (CR 731).
+    pub fn has_day_night(&self) -> bool {
+        self.has_day_night
     }
 
     /// Whether games track mana from artifacts; see the field.

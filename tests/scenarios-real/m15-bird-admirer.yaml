@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "Bird Admirer: daybound — it becomes day; night after a turn without spells (it transforms); a copy cast at night enters transformed; day again after two spells (both transform back)"
+cr: ["731.2a", "731.2b", "702.145b", "702.145d", "702.145f"]
+verifies: ["Bird Admirer // Wing Shredder"]
+players:
+  - battlefield: ["Bird Admirer // Wing Shredder", Forest, Forest, Forest]
+    hand: ["Bird Admirer // Wing Shredder", Memnite]
+    library: [Island, Island]
+  - library: [Island, Island]
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep, zones: { P1.battlefield: [Wing Shredder, Forest, Forest, Forest] } }
+  - pass_all
+  - pass_all
+  - check: { step: precombat_main }
+  - choose: Cast Bird Admirer
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Wing Shredder, Forest, Forest, Forest, Wing Shredder] } }
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Wing Shredder doesn't attack
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  zones: { P1.battlefield: [Bird Admirer, Forest, Forest, Forest, Bird Admirer, Memnite] }

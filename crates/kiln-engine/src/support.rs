@@ -143,6 +143,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Encore(_)
                 | kiln_cards::ir::Keyword::Mobilize(_)
                 | kiln_cards::ir::Keyword::Evolve
+                | kiln_cards::ir::Keyword::Daybound
+                | kiln_cards::ir::Keyword::Nightbound
                 | kiln_cards::ir::Keyword::Mentor
                 | kiln_cards::ir::Keyword::Fabricate(_)
                 | kiln_cards::ir::Keyword::LivingWeapon

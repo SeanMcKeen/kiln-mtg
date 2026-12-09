@@ -222,6 +222,11 @@ pub enum Keyword {
     /// Mobilize N (CR 702.181a): attacking makes N tapped and attacking 1/1
     /// red Warriors, sacrificed at the next end step.
     Mobilize(u32),
+    /// Daybound (CR 702.145b): a front face that transforms as it becomes
+    /// night (and enters transformed at night).
+    Daybound,
+    /// Nightbound (CR 702.145e): a back face that transforms as it becomes day.
+    Nightbound,
     /// Evolve (CR 702.100a): a bigger creature entering under your control
     /// puts a +1/+1 counter on this.
     Evolve,

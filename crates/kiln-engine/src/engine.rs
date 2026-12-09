@@ -326,6 +326,10 @@ pub struct Game {
     pub(crate) cast_this_turn: Vec<crate::state::CastRecord>,
     /// Spells each player cast last turn (werewolves), by player.
     pub(crate) cast_last_turn: Vec<(PlayerId, u32)>,
+    /// The previous turn's active player (CR 731.2).
+    pub(crate) last_active: Option<PlayerId>,
+    /// Day (`Some(true)`), night (`Some(false)`) or neither (CR 731.1).
+    pub(crate) day_night: Option<bool>,
     /// Bitmask of players dealt combat damage this turn (tracked only when
     /// the pool has triggers).
     pub(crate) combat_damaged: u8,
@@ -568,6 +572,8 @@ impl Game {
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             cast_last_turn: Vec::new(),
+            last_active: None,
+            day_night: None,
             combat_damaged: 0,
             damaged: 0,
             combat_damage_by: Vec::new(),
@@ -1009,6 +1015,10 @@ impl Game {
         }
         if !self.cast_last_turn.is_empty() {
             self.cast_last_turn.hash(&mut h);
+        }
+        if let Some(d) = self.day_night {
+            d.hash(&mut h);
+            self.last_active.hash(&mut h);
         }
         if !self.cast_this_turn.is_empty() {
             self.cast_this_turn.hash(&mut h);
@@ -1566,7 +1576,13 @@ impl Game {
             }
             None => old.def,
         };
-        let def = if matches!(to, ZoneId::Stack | ZoneId::Battlefield) {
+        let def = if to == ZoneId::Battlefield
+            && old.zone != ZoneId::Battlefield
+            && self.day_night == Some(false)
+            && self.has_daybound(base)
+        {
+            self.def(base).back.unwrap_or(base)
+        } else if matches!(to, ZoneId::Stack | ZoneId::Battlefield) {
             base
         } else {
             let d = self.def(base);
@@ -2867,6 +2883,7 @@ impl Game {
             return;
         }
         self.turn.number += 1;
+        self.last_active = Some(self.turn.active);
         self.turn.active = next;
         // CR 614.10b: a skipped untap step doesn't happen at all.
         self.turn.step = if skip_untap {
@@ -3086,6 +3103,9 @@ impl Game {
                 self.phase_in(active);
                 for id in phasing {
                     self.phase_out(id);
+                }
+                if self.pool.has_day_night() {
+                    self.day_night_check();
                 }
                 // CR 502.3: untap all permanents the active player controls. No priority (CR 117.3a).
                 self.tasks.push(Task::EndStep);

@@ -2801,6 +2801,13 @@ impl Game {
                     if id == t.ctx.source && t.ctx.ability.def == other {
                         continue;
                     }
+                    // CR 702.145b, e: only by day and night.
+                    if self.pool.has_day_night()
+                        && (self.has_keyword_ability(id, &kiln_cards::ir::Keyword::Daybound)
+                            || self.has_keyword_ability(id, &kiln_cards::ir::Keyword::Nightbound))
+                    {
+                        continue;
+                    }
                     // CR 701.27d: never into an instant or sorcery face.
                     let od = self.def(other);
                     if od.is(kiln_types::CardType::Instant) || od.is(kiln_types::CardType::Sorcery)
