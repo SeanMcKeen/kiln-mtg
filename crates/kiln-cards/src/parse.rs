@@ -2365,6 +2365,34 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = reflexive(text, ctx) {
         return Some(e);
     }
+    // "mill five cards, then put any number of creature cards milled this
+    // way into your hand" (Vivien on the Hunt; CR 701.13a).
+    if let Some(rest) = text.strip_prefix("mill ")
+        && let Some((n, rest)) = rest.split_once(" cards, then put any number of ")
+        && let Some(n) = Cur::new(n).number()
+        && let Some(noun) = rest.strip_suffix(" milled this way into your hand")
+    {
+        let mut c = Cur::new(noun);
+        if let Some((mut f, true)) = filter(&mut c)
+            && c.done()
+            && f.remembered.is_none()
+        {
+            f.remembered = Some("milled".into());
+            return Some(Effect::Seq(vec![
+                Effect::Mill {
+                    who: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                    remember: Some("milled".into()),
+                },
+                Effect::MoveAnyNumber {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Graveyard,
+                    filter: f,
+                    to: Destination::Hand,
+                },
+            ]));
+        }
+    }
     // "mill three cards. then you may pay {1} and 3 life. if you do, put a
     // card from among those cards into your hand" (Ripples of Undeath).
     if let Some(rest) = text.strip_prefix("mill ")

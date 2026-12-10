@@ -561,6 +561,15 @@ fn effect(e: &Effect) -> Check {
             quantity(count)
         }
         Effect::MayCastOneThisTurn(what) => set(what),
+        Effect::MoveAnyNumber { who, zone, .. } => {
+            if !matches!(
+                zone,
+                kiln_cards::ir::ZoneName::Graveyard | kiln_cards::ir::ZoneName::Hand
+            ) {
+                return Err("\"any number of\" cards from this zone".into());
+            }
+            player(who)
+        }
         Effect::ReturnWithTotalManaValue { .. } => Ok(()),
         Effect::DealDividedDamage { amount, .. } => quantity(amount),
         Effect::DamagePlayerOrPlaneswalker { who, amount } => {

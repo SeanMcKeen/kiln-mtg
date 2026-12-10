@@ -2022,6 +2022,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Effect::Seq(v) = e
         && let [
             Effect::Mill {
+                who: PlayerRef::You,
+                count: Quantity::Fixed(n),
+                remember: Some(m),
+            },
+            Effect::MoveAnyNumber {
+                who: PlayerRef::You,
+                zone: crate::ir::ZoneName::Graveyard,
+                filter,
+                to: Destination::Hand,
+            },
+        ] = v.as_slice()
+        && filter.remembered.as_ref() == Some(m)
+    {
+        let mut f = filter.clone();
+        f.remembered = None;
+        return format!(
+            "mill {n} cards, then put any number of {} milled this way into your hand",
+            card_phrase_n(&f, true)
+        );
+    }
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Mill {
                 count: Quantity::Fixed(n),
                 remember: Some(m),
                 ..

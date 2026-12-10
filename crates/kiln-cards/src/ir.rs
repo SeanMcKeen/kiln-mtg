@@ -1549,6 +1549,15 @@ pub enum Effect {
     /// "Until end of turn, you may cast a spell from among [cards]": one
     /// of them (Locke, Treasure Hunter).
     MayCastOneThisTurn(ObjectSet),
+    /// "Put any number of [filter] cards [from zone] into [destination]":
+    /// `who` picks zero or more of the matching cards (Vivien on the Hunt's
+    /// "creature cards milled this way").
+    MoveAnyNumber {
+        who: PlayerRef,
+        zone: ZoneName,
+        filter: ObjectFilter,
+        to: Destination,
+    },
     /// "Return up to [count] [filter] cards with total mana value [max] or
     /// less from your graveyard to the battlefield" (Lively Dirge).
     ReturnWithTotalManaValue {

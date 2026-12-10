@@ -2513,6 +2513,28 @@ impl Game {
                     });
                 }
             }
+            Effect::MoveAnyNumber {
+                who,
+                zone,
+                filter,
+                to,
+            } => {
+                let set = ObjectSet::ChosenFrom {
+                    who: who.clone(),
+                    zone: *zone,
+                    filter: filter.clone(),
+                    count: Quantity::Fixed(i64::from(u32::MAX)),
+                };
+                if let Some(p) = self.pick_for(t, &set, purpose_for(*to)) {
+                    // "Any number": zero or more of them.
+                    t.frames.push(Frame::Pick(Pick {
+                        min: 0,
+                        then: AfterPick::Place(*to),
+                        ..p
+                    }));
+                    return Flow::Continue;
+                }
+            }
             Effect::NextSpellUncounterable(who) => {
                 if let Some(p) = self.player_ref(&t.ctx, who) {
                     self.next_uncounterable.push(p);
