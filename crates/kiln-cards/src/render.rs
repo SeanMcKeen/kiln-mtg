@@ -1865,13 +1865,13 @@ fn verb(subject: &str, base: &str) -> String {
 #[inline(never)]
 fn becomes_creature_text(
     what: &ObjectSet,
-    [p, tough]: [i32; 2],
+    pt: &str,
     colors: Option<kiln_types::Colors>,
     add_subtypes: &[String],
     add_types: &[String],
     t: &[TargetSpec],
 ) -> String {
-    let mut words = vec![format!("{} becomes a {p}/{tough}", subject(what, t))];
+    let mut words = vec![format!("{} becomes a {pt}", subject(what, t))];
     if let Some(cs) = colors {
         // Oracle text orders a pair around the color wheel ("green and
         // white", "red and white", "green and blue"), not WUBRG.
@@ -3167,6 +3167,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             remove_types,
             permanent: false,
             colors: None,
+            x_pt: false,
         } if add_subtypes.is_empty() && remove_types.is_empty() && add_types.len() == 1 && !matches!(what, ObjectSet::One(ObjectRef::This)) => {
             let ty = &add_types[0];
             let article = if ty.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
@@ -3183,8 +3184,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             remove_types,
             permanent: false,
             colors,
+            x_pt,
         } if remove_types.is_empty() => {
-            becomes_creature_text(what, [*p, *tough], *colors, add_subtypes, add_types, t)
+            let pt = if *x_pt { "x/x".to_owned() } else { format!("{p}/{tough}") };
+            becomes_creature_text(what, &pt, *colors, add_subtypes, add_types, t)
         }
         Effect::Move {
             what,

@@ -1515,6 +1515,11 @@ pub enum Effect {
         /// parser and interpreter recurse through it).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         colors: Option<kiln_types::Colors>,
+        /// "Becomes an X/X …, where X is …": the base power and toughness
+        /// are the effect's X ([`Effect::WithX`]), counted once as it
+        /// resolves (CR 608.2h), not `base_pt`.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        x_pt: bool,
     },
     /// "[player] gets {E}{E}…" (energy counters, CR 107.14, 122.1).
     GainEnergy {

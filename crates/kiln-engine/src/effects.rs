@@ -1528,6 +1528,7 @@ impl Game {
             remove_types,
             permanent,
             colors,
+            x_pt,
         } = e
         else {
             return;
@@ -1551,7 +1552,14 @@ impl Game {
                     duration,
                 );
             }
-            if let Some([power, toughness]) = *base_pt {
+            // "An X/X …, where X is …": X was counted as the effect began.
+            let base_pt = if *x_pt {
+                let x = i32::try_from(ctx.x).unwrap_or(i32::MAX);
+                Some([x, x])
+            } else {
+                *base_pt
+            };
+            if let Some([power, toughness]) = base_pt {
                 self.add_effect(
                     affected.clone(),
                     crate::layers::LayerEffect::SetBasePt { power, toughness },

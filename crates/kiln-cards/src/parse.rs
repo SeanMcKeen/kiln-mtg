@@ -2661,7 +2661,17 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Seq(vec![attack, after]));
     }
     // A manland's "… until end of turn. It's still a land" is one clause.
-    if text.ends_with(". it's still a land") {
+    if let Some(head) = text.strip_suffix(". it's still a land") {
+        // "… until end of turn, where x is …. it's still a land".
+        if let Some((head, q)) = head.rsplit_once(", where x is ") {
+            let effect = clause_full(&mut Cur::new(&format!("{head}. it's still a land")), ctx)?;
+            let mut c = Cur::new(q);
+            let x = equal_qty(&mut c, ctx)?;
+            return c.done().then(|| Effect::WithX {
+                x,
+                effect: Box::new(effect),
+            });
+        }
         return clause_full(&mut Cur::new(text), ctx);
     }
     // "add one mana of any color. spend this mana only to cast a creature
@@ -3897,8 +3907,19 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mark = ctx.targets.len();
     let mut probe = *c;
     let prefixed = probe.lit("until end of turn, ");
+    // "becomes an x/x …, where x is …" (Destiny Spinner): read the body
+    // as "0/0 …" and take the base power and toughness from X.
+    let mut x_pt = false;
+    let mut body_text = String::new();
     if let Some(what) = objects(&mut probe, ctx)
         && (probe.lit(" becomes a ") || probe.lit(" becomes an "))
+        && let Some(mut body) = (if probe.lit("x/x ") {
+            x_pt = true;
+            body_text = format!("0/0 {}", probe.s);
+            Some(Cur::new(&body_text))
+        } else {
+            Some(probe)
+        })
         && let Some(TokenSpec::Creature {
             power,
             toughness,
@@ -3907,8 +3928,12 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             keywords,
             types,
             ..
-        }) = creature_token_body(&mut probe)
-        && (prefixed || probe.lit(" until end of turn"))
+        }) = creature_token_body(&mut body)
+        && let Some(rest) = probe.s.get(probe.s.len() - body.s.len()..)
+        && {
+            probe.s = rest;
+            prefixed || probe.lit(" until end of turn")
+        }
         && (matches!(what, ObjectSet::One(ObjectRef::This))
             || probe.s.starts_with(". it's still a land"))
     {
@@ -3928,6 +3953,7 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             } else {
                 Some(colors.parse().ok()?)
             },
+            x_pt,
         };
         if keywords.is_empty() {
             return Some(becomes);
@@ -4672,6 +4698,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             remove_types: Vec::new(),
             permanent: false,
             colors: None,
+            x_pt: false,
         });
     }
     ctx.targets.truncate(mark);
@@ -6755,6 +6782,7 @@ fn crew(line: &str) -> Option<Ability> {
                 remove_types: Vec::new(),
                 permanent: false,
                 colors: None,
+                x_pt: false,
             },
             timing: Timing::Any,
             once_per_turn: false,

@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Destiny Spinner: a land you control becomes an X/X Elemental creature with trample and haste until end of turn, X the enchantments you control as the ability resolves; it's still a land"
+cr: ["608.2h", "613.4b", "305.7", "702.10a"]
+verifies: [Destiny Spinner]
+players:
+  - battlefield: [Destiny Spinner, Sylvan Library, Forest, Forest, Forest, Forest]
+    hand: [Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Plains
+  - choose: Activate Destiny Spinner ability 2
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  # Two enchantments: Destiny Spinner (an enchantment creature) and Sylvan Library.
+  - check: { pt: { Plains: [2, 2] } }
+  - pass_all
+  - pass_all
+  # Haste: the Plains entered this turn and can still attack (CR 702.10a).
+  - choose: "Destiny Spinner doesn't attack"
+  - choose: "Plains attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.battlefield: [Destiny Spinner, Sylvan Library, Forest, Forest, Forest, Forest, Plains] }
