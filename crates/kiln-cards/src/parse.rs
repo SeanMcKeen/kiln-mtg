@@ -875,6 +875,11 @@ fn named_mid_sentence(line: &str, short: &str) -> bool {
 /// Lowercases and replaces self-references with `~`.
 pub fn normalize_line(line: &str, name: &str) -> String {
     let mut l = line.trim().to_lowercase();
+    // Reminder text stripped from mid-sentence leaves a space before the
+    // period: "you get {e}{e} (two energy counters)." (CR 207.2a).
+    if l.contains(" .") {
+        l = l.replace(" .", ".");
+    }
     let name_l = name.to_lowercase();
     for face in name_l.split(" // ") {
         if !face.is_empty() {
@@ -2561,6 +2566,57 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         return Some(e);
     }
     // "detain target creature an opponent controls" (CR 701.35a).
+    // Jolted Awake: "choose up to one target artifact or creature card in
+    // your graveyard. you get {e}{e}. then you may pay an amount of {e}
+    // equal to that card's mana value. if you do, return it from your
+    // graveyard to the battlefield" (CR 107.14, 122.1, 608.2c).
+    if let Some(rest) = text.strip_prefix("choose up to one target ")
+        && let Some((what, tail)) = rest.split_once(" card in your graveyard. you get ")
+        && let Some(energy) = tail.strip_suffix(". then you may pay an amount of {e} equal to that card's mana value. if you do, return it from your graveyard to the battlefield")
+        && energy.starts_with("{e}")
+        && energy.len() % 3 == 0
+        && energy.as_bytes().chunks(3).all(|ch| ch == b"{e}")
+    {
+        let mut c = Cur::new(what);
+        if let Some((mut f, false)) = filter(&mut c)
+            && c.done()
+            && f.zone.is_none()
+            && f.controller == PlayerRel::Any
+        {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            let t = ctx.add(TargetSpec {
+                what: TargetKind::Object(f),
+                up_to: Some(1),
+                when: None,
+                different_from: None,
+                count_x: false,
+                at_least: None,
+            });
+            let n = i64::try_from(energy.len() / 3).unwrap_or(0);
+            return Some(Effect::Seq(vec![
+                Effect::GainEnergy {
+                    who: PlayerRef::You,
+                    amount: Quantity::Fixed(n),
+                },
+                Effect::IfDoes {
+                    who: PlayerRef::You,
+                    action: Box::new(Effect::Pay {
+                        who: PlayerRef::You,
+                        cost: vec![CostPart::PayEnergy(Quantity::Expr(
+                            QuantityExpr::ManaValueOf(ObjectRef::Target(t)),
+                        ))],
+                    }),
+                    then: Box::new(Effect::Move {
+                        what: ObjectSet::One(ObjectRef::Target(t)),
+                        to: Destination::Battlefield,
+                        under_owners: false,
+                    }),
+                    otherwise: None,
+                },
+            ]));
+        }
+    }
     // Metalworker: "reveal any number of artifact cards in your hand. add
     // {c}{c} for each card revealed this way" (CR 701.20a, 605.1a).
     if let Some(rest) = text.strip_prefix("reveal any number of ")

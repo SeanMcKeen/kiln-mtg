@@ -2033,6 +2033,64 @@ fn others_create_text(e: &Effect, t: &[TargetSpec]) -> Option<String> {
     Some(format!("{who} {} {rest}", verb(&who, "create")))
 }
 
+/// "choose up to one target artifact or creature card in your graveyard.
+/// you get {e}{e}. then you may pay an amount of {e} equal to that card's
+/// mana value. if you do, return it from your graveyard to the battlefield".
+#[inline(never)]
+fn jolted_text(v: &[Effect], t: &[TargetSpec]) -> Option<String> {
+    let [
+        Effect::GainEnergy {
+            who: PlayerRef::You,
+            amount: Quantity::Fixed(n),
+        },
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action,
+            then,
+            otherwise: None,
+        },
+    ] = v
+    else {
+        return None;
+    };
+    let Effect::Pay {
+        who: PlayerRef::You,
+        cost,
+    } = &**action
+    else {
+        return None;
+    };
+    let [CostPart::PayEnergy(Quantity::Expr(QuantityExpr::ManaValueOf(ObjectRef::Target(i))))] =
+        cost.as_slice()
+    else {
+        return None;
+    };
+    if **then
+        != (Effect::Move {
+            what: ObjectSet::One(ObjectRef::Target(*i)),
+            to: Destination::Battlefield,
+            under_owners: false,
+        })
+    {
+        return None;
+    }
+    let spec = t.get(usize::from(*i))?;
+    let TargetKind::Object(f) = &spec.what else {
+        return None;
+    };
+    if spec.up_to != Some(1) || f.zone != Some(ZoneName::Graveyard) || f.owner != PlayerRel::You {
+        return None;
+    }
+    let mut g = f.clone();
+    g.zone = None;
+    g.owner = PlayerRel::Any;
+    let energy = "{e}".repeat(usize::try_from(*n).ok()?);
+    Some(format!(
+        "choose up to one target {} in your graveyard. you get {energy}. then you may pay an amount of {{e}} equal to that card's mana value. if you do, return it from your graveyard to the battlefield",
+        card_phrase(&g)
+    ))
+}
+
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
@@ -2296,6 +2354,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 ),
                 _ => String::new(),
             }
+        }
+        // Jolted Awake: energy, then a return paid with energy equal to the
+        // target card's mana value.
+        Effect::Seq(v)
+            if jolted_text(v, t).is_some() =>
+        {
+            jolted_text(v, t).unwrap_or_default()
         }
         // "you and target opponent each create a tapped powerstone token".
         Effect::Seq(v)
