@@ -169,6 +169,9 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Equip worthy [cost]": equip that targets only a worthy creature you
+    /// control: legendary, not a Villain, red and/or white (CR 702.6c, 700.16).
+    EquipWorthy(Vec<CostPart>),
     /// "Prowess" (CR 702.108a): whenever you cast a noncreature spell, this
     /// creature gets +1/+1 until end of turn.
     Prowess,
@@ -975,6 +978,9 @@ pub enum RuleMod {
         to_opponents: bool,
         factor: u32,
     },
+    /// "Double all damage equipped creature would deal" (Mjölnir; CR
+    /// 614.1a): damage from the creature this is attached to, times N.
+    AttachedDamageMultiplied(u32),
     /// "[This] can't attack unless defending player controls a [filter]"
     /// (CR 508.1c).
     CantAttackUnlessDefenderControls(ObjectFilter),

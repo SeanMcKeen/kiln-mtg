@@ -763,6 +763,15 @@ impl CardDef {
             })
             .collect();
         abilities.extend(equips.into_iter().map(equip));
+        // CR 702.6c, 700.16: "equip worthy" targets only a worthy creature.
+        let worthy: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::EquipWorthy(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        abilities.extend(worthy.into_iter().map(equip_worthy));
         // CR 702.151a: reconfigure is two activated abilities, as a sorcery;
         // CR 702.151b: while attached it isn't a creature.
         let reconfigures: Vec<Vec<CostPart>> = abilities
@@ -2037,6 +2046,24 @@ fn equip(cost: Vec<CostPart>) -> Ability {
         cost_reduction: None,
         x_min: None,
     })
+}
+
+/// "Equip worthy [cost]" (CR 702.6c): equip whose target is a worthy
+/// creature you control: legendary, not a Villain, and red and/or white
+/// (CR 700.16).
+fn equip_worthy(cost: Vec<CostPart>) -> Ability {
+    let mut a = equip(cost);
+    if let Ability::Activated(x) = &mut a
+        && let Some(ir::TargetSpec {
+            what: ir::TargetKind::Object(f),
+            ..
+        }) = x.targets.first_mut()
+    {
+        f.supertypes = vec!["legendary".into()];
+        f.not_subtypes = vec!["Villain".into()];
+        f.color = Some("RW".into());
+    }
+    a
 }
 
 /// CR 702.151a: "[Cost]: Attach this permanent to another target creature

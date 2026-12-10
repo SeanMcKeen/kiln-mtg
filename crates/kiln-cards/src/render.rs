@@ -1148,6 +1148,7 @@ fn keyword(k: &Keyword) -> String {
             color_word(f.color.as_deref().unwrap_or(""))
         ),
         Keyword::Equip(c) => format!("equip {}", costs(c)),
+        Keyword::EquipWorthy(c) => format!("equip worthy {}", costs(c)),
         Keyword::Vanishing(Some(n)) => format!("vanishing {n}"),
         Keyword::Vanishing(None) => "vanishing".into(),
         Keyword::Cipher => "cipher".into(),
@@ -4757,6 +4758,7 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::LifeGainMultiplied(2)) => "if you would gain life, you gain twice that much life instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: true, factor: 2 }) => "if a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: false, factor: 3 }) => "if a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead".into(),
+        StaticEffect::Rule(RuleMod::AttachedDamageMultiplied(2)) => "double all damage equipped creature would deal".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: true, to_opponents: false, factor: 2 }) => "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
         StaticEffect::GrantAbility { affected, ability } => format!(
             "{} have \"{}.\"",

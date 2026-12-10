@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mjölnir, Hammer of Thor: from the hand, {2}{R}, discard it: it deals 2 damage to each creature (Grizzly Bears dies, Thrasios survives)"
+cr: ["602.1", "118.3", "120.3"]
+verifies: ["Mjölnir, Hammer of Thor"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: ["Mjölnir, Hammer of Thor"]
+  - battlefield: [Grizzly Bears, "Thrasios, Triton Hero"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mjölnir, Hammer of Thor ability 4"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones:
+    P1.graveyard: ["Mjölnir, Hammer of Thor"]
+    P2.battlefield: ["Thrasios, Triton Hero"]
+    P2.graveyard: [Grizzly Bears]

@@ -4480,13 +4480,19 @@ impl Game {
         };
         self.active_rule_statics()
             .iter()
-            .filter_map(|(_, c, e)| match e {
+            .filter_map(|(s, c, e)| match e {
                 ir::StaticEffect::Rule(ir::RuleMod::DamageMultiplied {
                     any_source,
                     to_opponents,
                     factor,
                 }) if (*any_source || *c == you)
                     && (!*to_opponents || victim.is_some_and(|q| q != *c)) =>
+                {
+                    Some(*factor)
+                }
+                // Mjölnir: damage the equipped creature would deal (CR 614.1a).
+                ir::StaticEffect::Rule(ir::RuleMod::AttachedDamageMultiplied(factor))
+                    if self.is_attached_to(Some(*s), source) =>
                 {
                     Some(*factor)
                 }

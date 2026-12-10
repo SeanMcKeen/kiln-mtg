@@ -6939,7 +6939,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 24] = [
+    const COSTED: [(&str, CostKw); 25] = [
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -6961,6 +6961,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("warp ", Keyword::Warp),
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),
+        ("equip worthy ", Keyword::EquipWorthy),
         ("equip ", Keyword::Equip),
         ("reconfigure ", Keyword::Reconfigure),
         ("cycling ", Keyword::Cycling),
@@ -8137,6 +8138,14 @@ fn static_line(line: &str) -> Option<Ability> {
     if l == "you may choose not to untap ~ during your untap step" {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(RuleMod::MayChooseNotToUntap),
+            condition: None,
+        }));
+    }
+    // Mjölnir: a replacement effect on the equipped creature's damage (CR
+    // 614.1a).
+    if l == "double all damage equipped creature would deal" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::AttachedDamageMultiplied(2)),
             condition: None,
         }));
     }
