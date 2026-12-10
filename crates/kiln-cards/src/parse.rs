@@ -2130,6 +2130,15 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             // "discard a card or pay {5}" (Lightning Axe).
             c.lit("pay ");
             CostPart::Mana(c.mana()?)
+        } else if c.lit("put ") {
+            // "put a verse counter on ~" (Yisan; CR 118.3).
+            let n = u32::try_from(c.number()?).ok()?;
+            c.lit(" ");
+            let counter = counter_kind(&mut c)?;
+            if !(c.lit(" counter on ~") || c.lit(" counters on ~")) {
+                return None;
+            }
+            CostPart::PutCounters { counter, amount: n }
         } else if c.lit("remove ") {
             // "remove a depletion counter from ~" (CR 118.3).
             let n = u32::try_from(c.number()?).ok()?;
@@ -5901,6 +5910,17 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
 /// known information, CR 400.7j, 608.2h), "~'s power", "the number of cards
 /// in your hand", "your life total", "the number of creatures you control".
 fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
+    // "1 plus the sacrificed creature's mana value" (Vivien on the Hunt).
+    {
+        let mut p = *c;
+        if let Some(n) = p.number()
+            && p.lit(" plus ")
+            && let Some(q) = equal_qty(&mut p, ctx)
+        {
+            *c = p;
+            return Some(Quantity::Expr(QuantityExpr::Plus(Box::new(q), n)));
+        }
+    }
     let mut p = *c;
     let stat = |p: &mut Cur, o: ObjectRef| {
         if p.word("power") {
@@ -5955,6 +5975,22 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         QuantityExpr::CountersOn {
             what: ObjectRef::This,
             counter: CounterKind::PlusOne,
+        }
+    } else if let Some(counter) = {
+        // "the number of verse counters on ~" (Yisan).
+        let mut q = p;
+        q.lit("the number of ")
+            .then(|| counter_kind(&mut q))
+            .flatten()
+            .filter(|_| q.lit(" counters on ~"))
+            .map(|k| {
+                p = q;
+                k
+            })
+    } {
+        QuantityExpr::CountersOn {
+            what: ObjectRef::This,
+            counter,
         }
     } else if p.lit("the number of opponents you have") {
         QuantityExpr::Opponents
@@ -6112,13 +6148,38 @@ fn search(c: &mut Cur) -> Option<Effect> {
     let up_to = c.lit("up to ");
     let n = c.number()?;
     c.lit(" ");
-    let (f, plural) = filter(c)?;
+    let (mut f, plural) = filter(c)?;
     if plural != (n != 1) {
         return None;
     }
-    // "with mana value N or less" / "less than ~'s power".
+    // "a basic plains card or a creature card with mana value 1 or less"
+    // (Starfield Shepherd): either; the mana value bounds only the second.
+    if n == 1 {
+        let mut p = *c;
+        if (p.lit(" or a ") || p.lit(" or an "))
+            && let Some((mut g, false)) = filter(&mut p)
+        {
+            if p.lit(" with mana value ")
+                && let Some(m) = p.number()
+                && p.lit(" or less")
+            {
+                g.max_mana_value = u32::try_from(m).ok();
+            }
+            *c = p;
+            f = ObjectFilter {
+                any_of: vec![f, g],
+                ..ObjectFilter::default()
+            };
+        }
+    }
+    // "with mana value N or less" / "less than ~'s power" / "equal to [quantity]".
     let mut max_mana_value = None;
-    if c.lit(" with mana value less than ~'s power") {
+    let mut min_mana_value = None;
+    if c.lit(" with mana value equal to ") {
+        let q = equal_qty(c, &Ctx::default())?;
+        min_mana_value = Some(q.clone());
+        max_mana_value = Some(q);
+    } else if c.lit(" with mana value less than ~'s power") {
         max_mana_value = Some(Quantity::Expr(QuantityExpr::Plus(
             Box::new(Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::This))),
             -1,
@@ -6184,7 +6245,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         split: None,
         library: None,
         hold: false,
-        min_mana_value: None,
+        min_mana_value,
     })
 }
 
@@ -6843,6 +6904,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(this.clone()),
             Trigger::LeavesBattlefield(this),
         ])
+    } else if c.lit("~ enters or transforms into ~") {
+        // Brigid: entering, or transforming into this face (CR 701.27).
+        Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::TransformsIntoThis])
     } else if c.lit("~ enters or attacks") {
         // CR 603.2: either event.
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Attacks(this)])

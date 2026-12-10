@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Yisan: put a verse counter on it as a cost, then search for a creature card with mana value equal to its verse counters"
+cr: ["118.3", "701.23a"]
+verifies: ["Yisan, the Wanderer Bard"]
+players:
+  - battlefield: ["Yisan, the Wanderer Bard", Forest, Forest, Forest]
+    library: [Grizzly Bears, Llanowar Elves, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Yisan, the Wanderer Bard ability 1
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  # One verse counter: only the mana value 1 creature.
+  - check: { decision: { player: P1, options: ["Stop", "Find Llanowar Elves"] } }
+  - choose: Find Llanowar Elves
+expect:
+  zones: { P1.battlefield: ["Yisan, the Wanderer Bard", Forest, Forest, Forest, Llanowar Elves] }
+  counters: { "Yisan, the Wanderer Bard": { verse: 1 } }

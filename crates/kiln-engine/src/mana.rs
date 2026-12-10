@@ -826,7 +826,7 @@ impl Game {
             .any(|c| matches!(c, kiln_cards::ir::CostPart::Tap));
         let mut task = EffectTask::new(ctx);
         // Costs first (they go on top of the effect).
-        let cost = x.cost.clone();
+        let cost = self.krrik_costs(o.controller, &x.cost);
         task.push_costs(o.controller, &cost);
         self.tasks.push(Task::Effect(Box::new(task)));
     }

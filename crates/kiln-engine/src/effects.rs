@@ -833,7 +833,7 @@ impl Game {
                     (OptionalKind::PayUnless, Effect::Unless { payer, cost, .. }) => {
                         if yes {
                             let who = self.player_ref(&t.ctx, payer).unwrap_or(t.ctx.controller);
-                            t.frames.push(pay_frame(who, cost));
+                            t.frames.push(pay_frame(who, &self.krrik_costs(who, cost)));
                         } else {
                             t.frames.push(Frame::Run(with(&node, 0)));
                         }
@@ -1684,7 +1684,7 @@ impl Game {
                 if let Some(who) = self.player_ref(&t.ctx, who)
                     && self.can_pay(&t.ctx, who, cost)
                 {
-                    t.frames.push(pay_frame(who, cost));
+                    t.frames.push(pay_frame(who, &self.krrik_costs(who, cost)));
                 }
             }
             Effect::PreventAllCombatDamage => {
@@ -2889,6 +2889,7 @@ impl Game {
                         o.def = other;
                     }
                     self.bump_layers();
+                    self.log(Event::Transformed { object: id });
                 }
             }
             // CR 701.15a, 701.15d: goading again by the same player does nothing.
@@ -5440,6 +5441,24 @@ impl Game {
             .or_else(|| self.known(ctx, id))
     }
 
+    /// K'rrik: each {B} in `who`'s cost may be paid with 2 life, as {B/P}
+    /// (CR 107.4f). Applied once, as the payment starts.
+    pub(crate) fn krrik_costs(&self, who: PlayerId, cost: &[CostPart]) -> Vec<CostPart> {
+        if !cost
+            .iter()
+            .any(|c| matches!(c, CostPart::Mana(s) if s.contains("{B}")))
+            || !self.player_has_rule(who, kiln_cards::ir::PlayerRuleKind::BlackManaAsTwoLife)
+        {
+            return cost.to_vec();
+        }
+        cost.iter()
+            .map(|c| match c {
+                CostPart::Mana(s) => CostPart::Mana(s.replace("{B}", "{B/P}")),
+                other => other.clone(),
+            })
+            .collect()
+    }
+
     /// Records a sacrifice for "you've sacrificed this turn" (Dargo).
     pub(crate) fn note_sacrificed(
         &mut self,
@@ -7276,18 +7295,9 @@ impl Game {
         parts: Vec<CostPart>,
         next: u8,
     ) -> Flow {
-        let Some(mut part) = parts.get(usize::from(next)).cloned() else {
+        let Some(part) = parts.get(usize::from(next)).cloned() else {
             return Flow::Continue;
         };
-        // K'rrik: each {B} may be paid with 2 life (as {B/P}, CR 107.4f).
-        let mut parts = parts;
-        if let CostPart::Mana(s) = &part
-            && s.contains("{B}")
-            && self.player_has_rule(who, kiln_cards::ir::PlayerRuleKind::BlackManaAsTwoLife)
-        {
-            part = CostPart::Mana(s.replace("{B}", "{B/P}"));
-            parts[usize::from(next)] = part.clone();
-        }
         let except = taps_source(&parts).then_some(t.ctx.source);
         t.frames.push(Frame::Pay {
             who,

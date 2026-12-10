@@ -1043,6 +1043,17 @@ impl Game {
                 (self.attached_to(source) == Some(crate::state::Target::Player(*player)))
                     .then(|| seen(None, Some(*attacker)))
             }
+            (Trigger::TransformsIntoThis, Event::Transformed { object }) if *object == source => {
+                Some(TriggerInfo {
+                    became: None,
+                    object: Some(*object),
+                    player: None,
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: None,
+                })
+            }
             (Trigger::Sacrifices { by, what }, Event::Sacrificed { object }) => {
                 let o = *self.obj(*object)?;
                 let controller = o.controller;

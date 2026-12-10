@@ -541,6 +541,9 @@ pub enum Trigger {
     /// "Whenever [object] deals damage" (combat or not, to anything; CR
     /// 120.3); "that much" is the amount.
     DealsDamage(ObjectFilter),
+    /// "Whenever this creature transforms into [this face]" (CR 701.27):
+    /// the permanent transformed and now shows this ability's face.
+    TransformsIntoThis,
     /// "Whenever [player] casts [spell]".
     Cast {
         by: PlayerRel,

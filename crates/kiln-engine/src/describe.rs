@@ -185,6 +185,7 @@ impl Game {
                 }
                 Event::Destroyed { object } => format!("{} is destroyed", name(object)),
                 Event::Sacrificed { object } => format!("{} is sacrificed", name(object)),
+                Event::Transformed { object } => format!("{} transforms", name(object)),
                 Event::Countered { object } => format!("{} is countered", name(object)),
                 Event::Discarded { player, object } => {
                     format!("{player} discards {}", name(object))

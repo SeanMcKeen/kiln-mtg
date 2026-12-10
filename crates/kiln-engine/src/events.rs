@@ -261,6 +261,10 @@ pub enum Event {
     Sacrificed {
         object: ObjectId,
     },
+    /// `object` transformed (CR 701.27a).
+    Transformed {
+        object: ObjectId,
+    },
     /// `object` is the spell that was countered (CR 701.6a).
     Countered {
         object: ObjectId,
@@ -370,6 +374,7 @@ impl Event {
             Event::Scried { .. } => "701.22a",
             Event::Discarded { .. } => "701.9a",
             Event::Sacrificed { .. } => "701.21a",
+            Event::Transformed { .. } => "701.27a",
             Event::Countered { .. } => "701.6a",
             Event::Chose { .. } => "608.2d",
             Event::WonByEffect { .. } => "104.2b",

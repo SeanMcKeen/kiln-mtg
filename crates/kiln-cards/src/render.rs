@@ -1145,6 +1145,12 @@ fn costs(c: &[CostPart]) -> String {
                 if *count == 1 { "card" } else { "cards" }
             ),
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This)) => "sacrifice ~".into(),
+            CostPart::PutCounters { counter, amount } => format!(
+                "put {} {} {} on ~",
+                qty(&Quantity::Fixed(i64::from(*amount))),
+                counter_word(counter),
+                if *amount == 1 { "counter" } else { "counters" }
+            ),
             CostPart::RemoveCounters { counter, amount } => format!(
                 "remove {} {} {} from ~",
                 qty(&Quantity::Fixed(i64::from(*amount))),
@@ -1421,6 +1427,22 @@ fn spell_kinds(spells: &ObjectFilter) -> (String, String) {
         spell_adjectives(&g)
     };
     (adj, qualifier)
+}
+
+/// The quantity after "equal to" in a search (Yisan, Vivien on the Hunt).
+fn equal_phrase(q: &Quantity) -> String {
+    match q {
+        Quantity::Expr(QuantityExpr::CountersOn {
+            what: ObjectRef::This,
+            counter,
+        }) => format!("the number of {} counters on ~", counter_word(counter)),
+        Quantity::Expr(QuantityExpr::ManaValueOf(ObjectRef::Remembered(n)))
+            if n == "sacrificed" =>
+        {
+            "the sacrificed creature's mana value".into()
+        }
+        other => format!("<{other:?}>"),
+    }
 }
 
 fn number_word(n: u32) -> String {
@@ -3344,12 +3366,34 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to,
             reveal,
             max_mana_value,
+            min_mana_value,
             count,
             up_to,
             different_names,
             ..
         } => {
-            let mut what = card_phrase(filter);
+            let mut what = match filter.any_of.as_slice() {
+                // "a basic plains card or a creature card with mana value 1
+                // or less" (Starfield Shepherd).
+                [a, b]
+                    if b.max_mana_value.is_some()
+                        && *filter
+                            == ObjectFilter {
+                                any_of: filter.any_of.clone(),
+                                ..ObjectFilter::default()
+                            } =>
+                {
+                    let mut b2 = b.clone();
+                    let mv = b2.max_mana_value.take();
+                    format!(
+                        "{} or a {}{}",
+                        card_phrase(a),
+                        card_phrase(&b2),
+                        mv.map_or(String::new(), |m| format!(" with mana value {m} or less"))
+                    )
+                }
+                _ => card_phrase(filter),
+            };
             if let Quantity::Fixed(n) = count
                 && *n != 1
             {
@@ -3369,6 +3413,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     if matches!(**q, Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::This))) =>
                 {
                     what.push_str(" with mana value less than ~'s power");
+                }
+                Some(q) if Some(q) == min_mana_value.as_ref() => {
+                    let qs = match q {
+                        Quantity::Expr(QuantityExpr::Plus(inner, n)) => {
+                            format!("{n} plus {}", equal_phrase(inner))
+                        }
+                        other => equal_phrase(other),
+                    };
+                    what.push_str(&format!(" with mana value equal to {qs}"));
                 }
                 Some(other) => what.push_str(&format!(" <{other:?}>")),
             }
@@ -3736,6 +3789,9 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::Attacks(f) => format!("whenever a {} attacks", filter_phrase(f, false)),
         Trigger::Blocks(f) if f.this => "whenever ~ blocks".into(),
         Trigger::Blocks(f) => format!("whenever a {} blocks", filter_phrase(f, false)),
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::TransformsIntoThis] if a.this) => {
+            "whenever ~ enters or transforms into ~".into()
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Attacks(b)] if a.this && b.this) => {
             "whenever ~ enters or attacks".into()
         }
