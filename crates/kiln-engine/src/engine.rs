@@ -1495,6 +1495,7 @@ impl Game {
             free: false,
             owner_draws: false,
             after_turn: None,
+            exiled_with: None,
         });
         self.log(Event::CopyCreated {
             object: copy,
@@ -2383,6 +2384,7 @@ impl Game {
                                 free: false,
                                 owner_draws: false,
                                 after_turn: None,
+                                exiled_with: None,
                             });
                         }
                     } else if self.rebounding.contains(&object) && !self.copies.contains(&object) {

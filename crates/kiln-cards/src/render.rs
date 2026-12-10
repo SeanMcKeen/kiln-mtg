@@ -2423,6 +2423,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
             format!("{} connives", subject(&ObjectSet::One(o), t))
         }
+        // "exile the top card of your library. you may play it until you
+        // exile another card with ~" (Unstable Amulet).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(1) }, face_down: false, remember: Some(a) },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), until_another_exiled: true, .. },
+            ] if a == b) =>
+        {
+            "exile the top card of your library. you may play it until you exile another card with ~".into()
+        }
         // Impulse draw from any library, a counted number of cards, or
         // "until your next end step" (Rakdos, the Muscle).
         Effect::Seq(v)
@@ -3678,6 +3688,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             free: false,
             only: None,
             owner_draws: false,
+            until_another_exiled: false,
         } if name == "searched" => {
             "for as long as that card remains exiled, you may play it".into()
         }

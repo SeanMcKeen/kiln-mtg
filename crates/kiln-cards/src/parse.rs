@@ -3171,6 +3171,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 free: false,
                 only: None,
                 owner_draws: false,
+                until_another_exiled: false,
             });
             continue;
         }
@@ -3914,17 +3915,26 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         Some(t) => (t, true),
         None => (tail, false),
     };
-    let parsed =
-        if let Some(rest) = tail.strip_prefix("until the end of your next turn, you may play ") {
-            Some((rest, true, false))
-        } else if let Some(rest) = tail.strip_prefix("until your next end step, you may play ") {
-            Some((rest, false, true))
-        } else {
-            tail.strip_prefix("you may play ")
-                .and_then(|r| r.strip_suffix(" this turn"))
-                .or_else(|| tail.strip_prefix("until end of turn, you may play "))
-                .map(|r| (r, false, false))
-        };
+    // "you may play it until you exile another card with ~" (Unstable Amulet).
+    let (tail, until_another_exiled) = match tail
+        .strip_suffix(" until you exile another card with ~")
+        .and_then(|r| r.strip_prefix("you may play "))
+    {
+        Some(rest) if n == 1 => (rest, true),
+        _ => (tail, false),
+    };
+    let parsed = if until_another_exiled {
+        Some((tail, false, false))
+    } else if let Some(rest) = tail.strip_prefix("until the end of your next turn, you may play ") {
+        Some((rest, true, false))
+    } else if let Some(rest) = tail.strip_prefix("until your next end step, you may play ") {
+        Some((rest, false, true))
+    } else {
+        tail.strip_prefix("you may play ")
+            .and_then(|r| r.strip_suffix(" this turn"))
+            .or_else(|| tail.strip_prefix("until end of turn, you may play "))
+            .map(|r| (r, false, false))
+    };
     let Some((rest, until_next_turn, until_end_step)) = parsed else {
         ctx.targets.truncate(mark);
         return None;
@@ -3949,6 +3959,7 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             free: false,
             only: None,
             owner_draws: false,
+            until_another_exiled,
         },
     ]))
 }

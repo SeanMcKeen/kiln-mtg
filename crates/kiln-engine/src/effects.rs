@@ -2533,6 +2533,7 @@ impl Game {
                         free: false,
                         owner_draws: false,
                         after_turn: None,
+                        exiled_with: None,
                     });
                 }
             }
@@ -3861,6 +3862,7 @@ impl Game {
                         free: false,
                         owner_draws: false,
                         after_turn: None,
+                        exiled_with: None,
                     });
                 }
             }
@@ -3874,8 +3876,16 @@ impl Game {
                 free,
                 only,
                 owner_draws,
+                until_another_exiled,
             } => {
                 let turn = self.turn.number;
+                // Unstable Amulet: exiling another card with the source ends
+                // the permission for the card exiled with it before.
+                let exiled_with = until_another_exiled.then_some(t.ctx.source);
+                if exiled_with.is_some() {
+                    self.cast_permissions
+                        .retain(|x| x.exiled_with != exiled_with);
+                }
                 for id in self.set_now(&t.ctx, what) {
                     if only
                         .as_ref()
@@ -3888,13 +3898,17 @@ impl Game {
                         player: t.ctx.controller,
                         lands: *lands,
                         any_mana: *any_mana,
-                        this_turn: !*while_exiled && !*until_next_turn && !*until_end_step,
+                        this_turn: !*while_exiled
+                            && !*until_next_turn
+                            && !*until_end_step
+                            && !*until_another_exiled,
                         group: None,
                         next_turn_after: until_next_turn.then_some(turn),
                         until_end_step: *until_end_step,
                         free: *free,
                         owner_draws: *owner_draws,
                         after_turn: None,
+                        exiled_with,
                     });
                 }
             }
@@ -5836,6 +5850,7 @@ impl Game {
                 free: false,
                 owner_draws: false,
                 after_turn: Some(turn),
+                exiled_with: None,
             });
         }
     }

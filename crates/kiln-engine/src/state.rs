@@ -246,6 +246,9 @@ pub(crate) struct Permission {
     /// "After the current turn has ended" (warp, CR 702.185a): usable only
     /// in a later turn than this one.
     pub after_turn: Option<u32>,
+    /// "Until you exile another card with ~" (Unstable Amulet): the source
+    /// whose next such exile ends it.
+    pub exiled_with: Option<ObjectId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

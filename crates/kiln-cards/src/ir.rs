@@ -2127,6 +2127,10 @@ pub enum Effect {
         /// a card" (Apple of Eden).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         owner_draws: bool,
+        /// "You may play it until you exile another card with ~" (Unstable
+        /// Amulet): it ends when the source exiles another card this way.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_another_exiled: bool,
     },
     /// "[cards] gain flashback until end of turn. The flashback cost is equal
     /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
