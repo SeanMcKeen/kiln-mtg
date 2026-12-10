@@ -454,6 +454,8 @@ pub struct Game {
     pub(crate) suspend_haste: Vec<ObjectId>,
     /// Spells being cast from the top of a library with Bolas's Citadel.
     pub(crate) library_casts: Vec<ObjectId>,
+    /// Spells cast from exile (Hoarding Broodlord gives them convoke).
+    pub(crate) exile_casts: Vec<ObjectId>,
     /// Additional combat phases still to come this turn (CR 500.8; Najeela).
     pub(crate) extra_combats: u8,
     /// The monarch's designation object in the command zone (CR 725); the
@@ -634,6 +636,7 @@ impl Game {
             graveyard_casts: Vec::new(),
             drawn_this_turn: Vec::new(),
             library_casts: Vec::new(),
+            exile_casts: Vec::new(),
             extra_combats: 0,
             monarch: None,
             goaded: Vec::new(),
@@ -1183,6 +1186,9 @@ impl Game {
         }
         if !self.library_casts.is_empty() {
             self.library_casts.hash(&mut h);
+        }
+        if !self.exile_casts.is_empty() {
+            self.exile_casts.hash(&mut h);
         }
         if self.extra_combats > 0 {
             self.extra_combats.hash(&mut h);
@@ -1802,6 +1808,9 @@ impl Game {
         }
         if !self.library_casts.is_empty() {
             self.library_casts.retain(|x| *x != id);
+        }
+        if !self.exile_casts.is_empty() {
+            self.exile_casts.retain(|x| *x != id);
         }
         // CR 614.12: an "as this enters" choice goes with it onto the
         // battlefield; anything else forgets it (CR 400.7).

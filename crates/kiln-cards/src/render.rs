@@ -3368,6 +3368,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let dest = match to {
                 Destination::Battlefield => "put it onto the battlefield",
                 Destination::BattlefieldTapped => "put it onto the battlefield tapped",
+                Destination::ExileFaceDown => "exile it face down",
+                Destination::Exile => "exile it",
                 _ => "put it into your hand",
             };
             let many = !matches!(count, Quantity::Fixed(1));
@@ -3393,6 +3395,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 );
             }
             format!("search your library for {article}{what}{reveal}, {dest}")
+        }
+        // Hoarding Broodlord: the card a search exiled.
+        Effect::MayPlay {
+            what: ObjectSet::One(ObjectRef::Remembered(name)),
+            lands: true,
+            while_exiled: true,
+            any_mana: false,
+            until_next_turn: false,
+            until_end_step: false,
+            free: false,
+            only: None,
+            owner_draws: false,
+        } if name == "searched" => {
+            "for as long as that card remains exiled, you may play it".into()
         }
         Effect::CreateToken {
             token:
@@ -4512,6 +4528,9 @@ fn static_effect(s: &StaticEffect) -> String {
             ),
             _ => String::new(),
         },
+        StaticEffect::Rule(RuleMod::SpellsCastFromExileHaveConvoke) => {
+            "spells you cast from exile have convoke".into()
+        }
         StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter) => {
             "permanent cards in graveyards can't enter the battlefield".into()
         }

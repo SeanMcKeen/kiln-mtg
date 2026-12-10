@@ -2832,6 +2832,26 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             }
             None => sentence,
         };
+        // "For as long as that card remains exiled, you may play it"
+        // (Hoarding Broodlord): the card a search just exiled.
+        if sentence == "for as long as that card remains exiled, you may play it"
+            && effects.iter().any(|e| {
+                serde_json::to_string(e).is_ok_and(|j| j.contains(r#""remember":"searched""#))
+            })
+        {
+            effects.push(Effect::MayPlay {
+                what: ObjectSet::One(ObjectRef::Remembered("searched".into())),
+                lands: true,
+                any_mana: false,
+                while_exiled: true,
+                until_next_turn: false,
+                until_end_step: false,
+                free: false,
+                only: None,
+                owner_draws: false,
+            });
+            continue;
+        }
         // "Destroy all creatures. They can't be regenerated" (CR 701.19c).
         if sentence == "they can't be regenerated"
             || sentence == "it can't be regenerated"
@@ -6094,6 +6114,10 @@ fn search(c: &mut Cur) -> Option<Effect> {
         || (n > 1 && c.lit(", put them into your graveyard"))
     {
         Destination::Graveyard
+    } else if n == 1 && c.lit(", exile it face down") {
+        Destination::ExileFaceDown
+    } else if n == 1 && c.lit(", exile it") {
+        Destination::Exile
     } else if n == 1 && c.lit(", put it on top of your library") {
         // Read from "…, then shuffle and put that card on top" (Worldly
         // Tutor): the search shuffles, then the card goes on top.
@@ -6101,6 +6125,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
     } else {
         return None;
     };
+    let exiled = matches!(to, Destination::Exile | Destination::ExileFaceDown);
     Some(Effect::Search {
         who: PlayerRef::You,
         filter: f,
@@ -6110,7 +6135,8 @@ fn search(c: &mut Cur) -> Option<Effect> {
         max_mana_value,
         graveyard: false,
         rest_to: None,
-        remember: None,
+        // "for as long as that card remains exiled, you may play it".
+        remember: exiled.then(|| "searched".into()),
         up_to,
         different_names,
         split: None,
@@ -7649,6 +7675,9 @@ fn static_line(line: &str) -> Option<Ability> {
         "each spell a player casts costs {1} more to cast for each other spell that player has cast this turn" =>
         {
             return fixed(StaticEffect::Rule(RuleMod::CostMorePerOtherSpellThisTurn));
+        }
+        "spells you cast from exile have convoke" => {
+            return fixed(StaticEffect::Rule(RuleMod::SpellsCastFromExileHaveConvoke));
         }
         "permanent cards in graveyards can't enter the battlefield" => {
             return fixed(StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter));

@@ -1294,6 +1294,7 @@ impl Game {
         let from_library = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)));
+        let from_exile = self.obj(card).is_some_and(|o| o.zone == ZoneId::Exile);
         let foretold = self.foretold_castable(card, p);
         // CR 702.88a: rebound applies only to a spell cast from a hand.
         let rebound = self.obj(card).is_some_and(|o| {
@@ -1328,6 +1329,9 @@ impl Game {
         }
         if from_library {
             self.library_casts.push(spell);
+        }
+        if from_exile {
+            self.exile_casts.push(spell);
         }
         if rebound {
             self.rebounding.push(spell);
@@ -1386,7 +1390,11 @@ impl Game {
             return None;
         }
         let def = self.obj(card)?.def;
+        let from_exile = self.obj(card).is_some_and(|o| o.zone == ZoneId::Exile);
         let spell = self.move_object(card, ZoneId::Stack, true)?;
+        if from_exile {
+            self.exile_casts.push(spell);
+        }
         if let Some(o) = self.objects.get_mut(spell) {
             o.controller = p;
         }

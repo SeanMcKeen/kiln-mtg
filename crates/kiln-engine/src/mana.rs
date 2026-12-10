@@ -533,7 +533,23 @@ impl Game {
                     .contains(&kiln_cards::ir::Ability::Keyword(k))
             })
         };
-        let convoke = has(kiln_cards::ir::Keyword::Convoke);
+        // Hoarding Broodlord: "spells you cast from exile have convoke".
+        let convoke = has(kiln_cards::ir::Keyword::Convoke)
+            || spell.is_some_and(|s| {
+                // Being cast from exile, or judged castable there.
+                (self.exile_casts.contains(&s)
+                    || self.obj(s).is_some_and(|o| o.zone == crate::ZoneId::Exile))
+                    && self.pool.has_rule_statics()
+                    && self.active_rule_statics().iter().any(|(_, c, e)| {
+                        *c == p
+                            && matches!(
+                                e,
+                                kiln_cards::ir::StaticEffect::Rule(
+                                    kiln_cards::ir::RuleMod::SpellsCastFromExileHaveConvoke
+                                )
+                            )
+                    })
+            });
         // CR 702.126a: each artifact tapped pays for {1}.
         let improvise = has(kiln_cards::ir::Keyword::Improvise);
         // CR 702.66a: each card exiled from your graveyard pays for {1}.

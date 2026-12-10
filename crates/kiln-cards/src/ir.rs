@@ -984,6 +984,9 @@ pub enum RuleMod {
     /// "Permanent cards in graveyards can't enter the battlefield" (Soulless
     /// Jailer).
     GraveyardPermanentsCantEnter,
+    /// "Spells you cast from exile have convoke" (Hoarding Broodlord;
+    /// CR 702.51a).
+    SpellsCastFromExileHaveConvoke,
     /// "If a land is tapped for two or more mana, it produces {C} instead of
     /// any other type and amount" (Damping Sphere; CR 106.12b, 614.1a).
     LandsTappedForTwoMakeOneColorless,
