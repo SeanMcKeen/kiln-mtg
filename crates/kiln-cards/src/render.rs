@@ -19,6 +19,21 @@ use crate::parse::LineIr;
 /// "whenever" is folded into "when".
 pub fn canonical(text: &str) -> Vec<String> {
     let mut lower = text.to_lowercase();
+    // "each player returns all black and all red creature cards from their
+    // graveyard to the battlefield" (Balthor) is every such card in every
+    // graveyard returning under its owner's control.
+    if let Some(i) = lower.find("each player returns all ")
+        && let Some(j) = lower[i..]
+            .find(" cards from their graveyard to the battlefield")
+            .map(|j| i + j)
+    {
+        let mid = lower[i + "each player returns all ".len()..j].replace(" and all ", " or ");
+        lower = format!(
+            "{}return all {mid} cards from all graveyards to the battlefield under their owners' control{}",
+            &lower[..i],
+            &lower[j + " cards from their graveyard to the battlefield".len()..]
+        );
+    }
     // Phrasings with one meaning.
     for (from, to) in [
         // CR 700.4.
@@ -1196,6 +1211,7 @@ fn costs(c: &[CostPart]) -> String {
                 format!("tap {count} untapped {}", filter_phrase(what, true))
             }
             CostPart::ExileSelf => "exile ~ from your graveyard".into(),
+            CostPart::Exile { what, .. } if what.this => "exile ~".into(),
             CostPart::ReturnToHand { what, count: 1 } => {
                 format!(
                     "return a {} to its owner's hand",
@@ -2560,6 +2576,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 e @ Effect::Sacrifice { .. } => format!("{who} {}", sacrifices(e)),
                 Effect::Mill { count, .. } => {
                     format!("{who} mills {} {}", qty(count), plural_word("card", count))
+                }
+                Effect::Move {
+                    what:
+                        ObjectSet::ChosenFrom {
+                            zone: crate::ir::ZoneName::Graveyard,
+                            filter,
+                            count: Quantity::Fixed(1),
+                            ..
+                        },
+                    to: Destination::Battlefield,
+                    under_owners: true,
+                } => {
+                    let c = card_phrase(filter);
+                    let a = if c.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+                    format!("{who} puts {a} {c} from their graveyard onto the battlefield")
                 }
                 other => format!("<each {other:?}>"),
             }

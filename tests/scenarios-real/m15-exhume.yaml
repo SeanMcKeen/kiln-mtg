@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Exhume: each player in turn order chooses a creature card from their own graveyard; each enters under its owner's control"
+cr: ["101.4", "110.2"]
+verifies: [Exhume]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Exhume]
+    graveyard: [Grizzly Bears, Lightning Bolt]
+  - graveyard: [Llanowar Elves, Birds of Paradise]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Exhume
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - check: { decision: { player: P2, options: ["Put onto the battlefield Llanowar Elves", "Put onto the battlefield Birds of Paradise"] } }
+  - { player: P2, choose: "Put onto the battlefield Birds of Paradise" }
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Grizzly Bears]
+    P1.graveyard: [Lightning Bolt, Exhume]
+    P2.battlefield: [Birds of Paradise]
+    P2.graveyard: [Llanowar Elves]

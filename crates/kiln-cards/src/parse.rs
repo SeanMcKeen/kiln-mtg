@@ -794,11 +794,14 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             && short.len() > 2
         {
             l = replace_word(&l, short, "~");
-        } else if let Some((short, _)) = face.split_once(" of ")
+        } else if let Some((short, _)) =
+            face.split_once(" of ").or_else(|| face.split_once(" the "))
             && short.len() > 2
             && !short.contains(' ')
+            && short != "the"
         {
-            // "Loran of the Third Path" is "Loran" in its own text (CR 201.5).
+            // "Loran of the Third Path" is "Loran" in its own text and
+            // "Balthor the Defiled" is "Balthor" (CR 201.5).
             l = replace_word(&l, short, "~");
         }
     }
@@ -2170,6 +2173,15 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This))
         } else if c.lit("exile ~ from your graveyard") {
             CostPart::ExileSelf
+        } else if c.lit("exile ~") {
+            // Exiling the permanent itself (Balthor; CR 601.2h, 118.3).
+            CostPart::Exile {
+                what: ObjectFilter {
+                    this: true,
+                    ..ObjectFilter::default()
+                },
+                remember: "exiled_self".into(),
+            }
         } else if let Some(count) = graveyard_exile_cost(&mut c) {
             CostPart::ExileFromGraveyard {
                 count,
@@ -4503,6 +4515,51 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "each player returns all black and all red creature cards from their
+    // graveyard to the battlefield" (Balthor): one move of every such card
+    // in every graveyard, each under its owner's control (CR 101.4).
+    if let Some(rest) = c.s.strip_prefix("each player returns all ")
+        && let Some(i) = rest.find(" from their graveyard to the battlefield")
+    {
+        let phrase = rest[..i].replace(" and all ", " or ");
+        let mut fc = Cur::new(&phrase);
+        if let Some((mut f, true)) = filter(&mut fc)
+            && fc.s.is_empty()
+        {
+            f.zone = Some(ZoneName::Graveyard);
+            c.s = &rest[i + " from their graveyard to the battlefield".len()..];
+            return Some(Effect::Move {
+                what: ObjectSet::All(f),
+                to: Destination::Battlefield,
+                under_owners: true,
+            });
+        }
+    }
+    // "each player puts a creature card from their graveyard onto the
+    // battlefield" (Exhume): each player in turn order chooses one of their
+    // own cards (CR 101.4), which enters under their control.
+    let mut probe = *c;
+    if probe.lit("each player puts ")
+        && (probe.lit("a ") || probe.lit("an "))
+        && let Some((f, false)) = filter(&mut probe)
+        && f.zone.is_none()
+        && probe.lit(" from their graveyard onto the battlefield")
+    {
+        *c = probe;
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Any,
+            effect: Box::new(Effect::Move {
+                what: ObjectSet::ChosenFrom {
+                    who: PlayerRef::Each,
+                    zone: ZoneName::Graveyard,
+                    filter: f,
+                    count: Quantity::Fixed(1),
+                },
+                to: Destination::Battlefield,
+                under_owners: true,
+            }),
+        });
+    }
     // "put all creature cards from all graveyards onto the battlefield under
     // your control" (Rise of the Dark Realms), "… under their owners'
     // control" (Living Death's kin).
