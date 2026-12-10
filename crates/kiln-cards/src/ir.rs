@@ -2423,6 +2423,12 @@ pub enum ManaSpec {
         options: Vec<String>,
         times: Quantity,
     },
+    /// "X {G} or X {W}": [times] mana, all of one of these single symbols
+    /// (Brigid, Doun's Mind).
+    SameOfTimes {
+        options: Vec<String>,
+        times: Quantity,
+    },
     /// One mana of the color chosen as the source entered (Utopia Sprawl).
     ChosenColor(String),
     /// "{U} or one mana of the chosen color" (Thriving lands).

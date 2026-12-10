@@ -459,7 +459,7 @@ fn effect(e: &Effect) -> Check {
                     crate::card::mana_output(&ManaSpec::Fixed(mana.clone()))?;
                     quantity(times)
                 }
-                ManaSpec::OneOfTimes { times, .. } => {
+                ManaSpec::OneOfTimes { times, .. } | ManaSpec::SameOfTimes { times, .. } => {
                     crate::card::mana_output(mana)?;
                     quantity(times)
                 }

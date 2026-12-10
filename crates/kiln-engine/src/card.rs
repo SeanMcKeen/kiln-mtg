@@ -1113,7 +1113,8 @@ fn could_add_mana(e: &ir::Effect) -> bool {
     match e {
         E::AddMana { .. } => true,
         E::Seq(v) => v.iter().any(could_add_mana),
-        E::May(x) => could_add_mana(x),
+        // "Add X {G} or X {W}, where X is …" (Brigid, Doun's Mind).
+        E::May(x) | E::WithX { effect: x, .. } => could_add_mana(x),
         E::If {
             then, otherwise, ..
         } => could_add_mana(then) || otherwise.as_deref().is_some_and(could_add_mana),
@@ -1134,6 +1135,7 @@ fn choice_free(e: &ir::Effect) -> bool {
     use ir::{Effect as E, PlayerRef as P, Recipient as R};
     match e {
         E::AddMana { .. } => true,
+        E::WithX { effect, .. } => choice_free(effect),
         E::Seq(v) => v.iter().all(choice_free),
         E::If {
             then, otherwise, ..
@@ -1189,6 +1191,7 @@ pub(crate) fn is_dynamic_spec(spec: &ManaSpec) -> bool {
         | ManaSpec::FixedOrChosenColor { .. }
         | ManaSpec::NotedType(_)
         | ManaSpec::Times { .. }
+        | ManaSpec::SameOfTimes { .. }
         | ManaSpec::OneOfTimes { .. } => true,
         ManaSpec::AnyColor(q) | ManaSpec::AnyOneColor(q) | ManaSpec::Colorless(q) => variable(q),
         ManaSpec::Fixed(_) | ManaSpec::OneOf(_) | ManaSpec::TypeProducedByTrigger => false,
@@ -1206,6 +1209,10 @@ fn ability_mana_output(e: &ir::Effect) -> Result<ManaAlternatives, String> {
         // A placeholder: the game picks the branch (`ManaAbility::dynamic`).
         return Ok(smallvec::smallvec![SmallVec::from_elem(ANY_COLOR, 1)]);
     }
+    let e = match e {
+        E::WithX { effect, .. } => &**effect,
+        other => other,
+    };
     let adds: Vec<&ManaSpec> = match e {
         E::AddMana { mana, .. } => vec![mana],
         E::Seq(v) => v
@@ -1235,7 +1242,7 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         if let ManaSpec::Times { mana, .. } = spec {
             parse_mana_units(mana)?;
         }
-        if let ManaSpec::OneOfTimes { options, .. } = spec {
+        if let ManaSpec::OneOfTimes { options, .. } | ManaSpec::SameOfTimes { options, .. } = spec {
             for o in options {
                 if parse_mana_units(o)?.len() != 1 {
                     return Err(format!("{o:?} isn't one mana symbol"));
@@ -1271,6 +1278,7 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         | ManaSpec::FixedOrChosenColor { .. }
         | ManaSpec::NotedType(_)
         | ManaSpec::Times { .. }
+        | ManaSpec::SameOfTimes { .. }
         | ManaSpec::OneOfTimes { .. } => unreachable!("dynamic specs return above"),
         ManaSpec::TypeProducedByTrigger => {
             return Err("mana of the triggering permanent's type outside a trigger".into());

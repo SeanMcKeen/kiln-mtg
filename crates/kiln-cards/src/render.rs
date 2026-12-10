@@ -3652,6 +3652,14 @@ fn mana_phrase(m: &ManaSpec) -> String {
             format!("{} or one mana of the chosen color", fixed.to_lowercase())
         }
         ManaSpec::NotedType(_) => "one mana of ~'s last noted type".into(),
+        ManaSpec::SameOfTimes {
+            options,
+            times: Quantity::Expr(QuantityExpr::X),
+        } => options
+            .iter()
+            .map(|o| format!("x {}", o.to_lowercase()))
+            .collect::<Vec<_>>()
+            .join(" or "),
         ManaSpec::OneOfTimes {
             options,
             times: Quantity::Fixed(n),

@@ -2244,6 +2244,21 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
 }
 
 fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
+    // "x {g} or x {w}" (Brigid, Doun's Mind): all X of one of them.
+    {
+        let mut p = *c;
+        if p.lit("x ")
+            && let Some(a) = p.mana()
+            && p.lit(" or x ")
+            && let Some(b) = p.mana()
+        {
+            *c = p;
+            return Some(ManaSpec::SameOfTimes {
+                options: vec![a, b],
+                times: Quantity::Expr(QuantityExpr::X),
+            });
+        }
+    }
     if c.lit("one mana of the chosen color") {
         return Some(ManaSpec::ChosenColor("chosen_color".into()));
     }

@@ -4839,6 +4839,30 @@ impl Game {
                     vec![bag]
                 }
             }
+            // "X {G} or X {W}": all X of one of them.
+            ManaSpec::SameOfTimes { options, times } => {
+                let k = usize::from(n(times));
+                if k == 0 {
+                    return Vec::new();
+                }
+                let mut out = Vec::new();
+                for o in options {
+                    if let Ok(alts) = crate::card::mana_output(&ManaSpec::Fixed(o.clone()))
+                        && let Some(units) = alts.into_iter().next()
+                        && let Some(&u) = units.first()
+                    {
+                        out.extend(
+                            crate::card::expand_bags(&smallvec::smallvec![
+                                smallvec::SmallVec::from_elem(u, k)
+                            ])
+                            .into_vec(),
+                        );
+                    }
+                }
+                out.sort_unstable();
+                out.dedup();
+                out
+            }
             ManaSpec::OneOfTimes { options, times } => {
                 let k = usize::from(n(times));
                 let mask = options
@@ -4907,6 +4931,12 @@ impl Game {
                 .iter()
                 .flat_map(|x| self.mana_effect_bags(x, ctx))
                 .collect(),
+            // "where X is …": X first, then the mana.
+            Effect::WithX { x, effect } => {
+                let mut c = ctx.clone();
+                c.x = self.amount(ctx, x);
+                self.mana_effect_bags(effect, &c)
+            }
             Effect::If {
                 condition,
                 then,
