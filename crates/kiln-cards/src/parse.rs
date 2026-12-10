@@ -4777,6 +4777,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 },
             ]));
         }
+        // "~ deals 1 damage to each opponent and each creature and
+        // planeswalker they control" (End the Festivities; CR 120.2b).
+        if c.lit("each opponent and each creature and planeswalker they control") {
+            return Some(Effect::Seq(vec![
+                Effect::ForEachPlayer {
+                    players: PlayerRel::Opponent,
+                    effect: Box::new(Effect::DealDamage {
+                        to: Recipient::Player(PlayerRef::Each),
+                        amount: amount.clone(),
+                    }),
+                },
+                Effect::DealDamage {
+                    to: Recipient::Each(ObjectFilter {
+                        types: vec!["creature".into(), "planeswalker".into()],
+                        controller: PlayerRel::Opponent,
+                        ..ObjectFilter::default()
+                    }),
+                    amount,
+                },
+            ]));
+        }
         if c.lit("each opponent") {
             return Some(Effect::ForEachPlayer {
                 players: PlayerRel::Opponent,

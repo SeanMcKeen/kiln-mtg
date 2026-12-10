@@ -2385,6 +2385,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::ForEachPlayer { players: PlayerRel::Opponent, effect: inner }, Effect::DealDamage { to: Recipient::Each(f), .. }]
+                if f.types == ["creature", "planeswalker"] && f.controller == PlayerRel::Opponent
+                    && matches!(**inner, Effect::DealDamage { to: Recipient::Player(PlayerRef::Each), .. })) =>
+        {
+            match v.get(1) {
+                Some(Effect::DealDamage { amount, .. }) => format!(
+                    "~ deals {} damage to each opponent and each creature and planeswalker they control",
+                    qty(amount)
+                ),
+                _ => String::new(),
+            }
+        }
         // A manland with keywords: "becomes a 1/1 … creature with flying and
         // infect until end of turn. it's still a land".
         Effect::Seq(v)
