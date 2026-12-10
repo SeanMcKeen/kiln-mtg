@@ -2876,6 +2876,9 @@ pub enum QuantityExpr {
     /// The number of card types among cards in a player's graveyard
     /// (delirium; CR 205.2a).
     CardTypesInGraveyard(PlayerRef),
+    /// The number of graveyards with N or more cards in them (The Master of
+    /// Lake-town; one graveyard per player in the game, CR 404.1).
+    GraveyardsWithAtLeast(u32),
     /// The number of card types among [objects] ("for each card type among
     /// cards discarded this way", Kefka; CR 205.2a).
     CardTypesAmong(Box<ObjectSet>),

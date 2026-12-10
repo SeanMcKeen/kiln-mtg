@@ -3129,6 +3129,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Mill {
             who,
+            count: Quantity::Expr(QuantityExpr::TriggeringAmount),
+            remember: None,
+        } => format!(
+            "{} {} that many cards",
+            player(who, t),
+            verb(&player(who, t), "mill")
+        ),
+        Effect::Mill {
+            who,
             count,
             remember: None,
         } if equal_qty(count).is_some() => format!(
@@ -4250,6 +4259,9 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
     Some(match e {
         QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
+        QuantityExpr::GraveyardsWithAtLeast(n) => {
+            format!("graveyard with {} or more cards in it", number_word(*n))
+        }
         QuantityExpr::CountersOn {
             what: ObjectRef::This,
             counter,

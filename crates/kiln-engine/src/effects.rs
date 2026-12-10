@@ -4508,6 +4508,15 @@ impl Game {
                     }
                     i64::try_from(types.len()).unwrap_or(0)
                 }
+                QuantityExpr::GraveyardsWithAtLeast(n) => {
+                    let n = usize::try_from(*n).unwrap_or(usize::MAX);
+                    let count = self
+                        .players
+                        .iter()
+                        .filter(|pl| pl.in_game() && pl.graveyard.len() >= n)
+                        .count();
+                    i64::try_from(count).unwrap_or(0)
+                }
                 QuantityExpr::CardTypesInGraveyard(p) => self.player_ref(ctx, p).map_or(0, |p| {
                     let mut types: Vec<kiln_types::CardType> = Vec::new();
                     for &id in &self.player(p).graveyard {

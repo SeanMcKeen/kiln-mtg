@@ -6038,6 +6038,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 )))),
                 remember: None,
             })
+        } else if probe.lit(" mills that many cards") {
+            // "that player mills that many cards": the life lost (The Master
+            // of Lake-town; CR 701.17a).
+            Some(Effect::Mill {
+                who: who.clone(),
+                count: Quantity::Expr(QuantityExpr::TriggeringAmount),
+                remember: None,
+            })
         } else if probe.lit(" mills ") {
             let n = probe.number()?;
             (probe.lit(" cards") || probe.lit(" card")).then(|| Effect::Mill {
@@ -9035,6 +9043,15 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    // "graveyard with seven or more cards in it" (The Master of Lake-town).
+    let mut p = *c;
+    if p.lit("graveyard with ")
+        && let Some(n) = p.number()
+        && p.lit(" or more cards in it")
+    {
+        *c = p;
+        return Some(QuantityExpr::GraveyardsWithAtLeast(u32::try_from(n).ok()?));
     }
     let mut p = *c;
     if let Some(counter) = counter_kind(&mut p)
