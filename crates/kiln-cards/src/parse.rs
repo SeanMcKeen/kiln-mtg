@@ -2822,6 +2822,42 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             controller: None,
         });
     }
+    // "exile the top two cards of your library, then choose one of them.
+    // you may play that card this turn" (Party Thrasher; CR 601.2, 305.1).
+    let mut top = Cur::new(text);
+    if top.lit("exile the top ")
+        && let Some(n) = top.number().filter(|n| *n > 1)
+        && top.s
+            == " cards of your library, then choose one of them. you may play that card this turn"
+    {
+        return Some(Effect::Seq(vec![
+            Effect::Exile {
+                what: ObjectSet::TopOfLibrary {
+                    owner: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                },
+                face_down: false,
+                remember: Some("impulse".into()),
+            },
+            Effect::ChooseRemembered {
+                from: "impulse".into(),
+                count: 1,
+                remember: "chosen".into(),
+            },
+            Effect::MayPlay {
+                what: ObjectSet::One(ObjectRef::Remembered("chosen".into())),
+                lands: true,
+                any_mana: false,
+                while_exiled: false,
+                until_next_turn: false,
+                until_end_step: false,
+                free: false,
+                only: None,
+                owner_draws: false,
+                until_another_exiled: false,
+            },
+        ]));
+    }
     if let Some(e) = impulse(text, ctx) {
         return Some(e);
     }
@@ -8358,6 +8394,11 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "spells you cast from exile have convoke" => {
             return fixed(StaticEffect::Rule(RuleMod::SpellsCastFromExileHaveConvoke));
+        }
+        "noncreature spells you cast from exile have convoke" => {
+            return fixed(StaticEffect::Rule(
+                RuleMod::NoncreatureSpellsCastFromExileHaveConvoke,
+            ));
         }
         "permanent cards in graveyards can't enter the battlefield" => {
             return fixed(StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter));

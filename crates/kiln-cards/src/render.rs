@@ -2434,6 +2434,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
             format!("{} connives", subject(&ObjectSet::One(o), t))
         }
+        // "exile the top two cards of your library, then choose one of them.
+        // you may play that card this turn" (Party Thrasher).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(_) }, face_down: false, remember: Some(a) },
+                Effect::ChooseRemembered { from: b, count: 1, remember: c },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(d)), lands: true, any_mana: false, while_exiled: false, until_next_turn: false, until_end_step: false, free: false, only: None, owner_draws: false, until_another_exiled: false },
+            ] if a == b && c == d) =>
+        {
+            match v.first() {
+                Some(Effect::Exile { what: ObjectSet::TopOfLibrary { count: Quantity::Fixed(n), .. }, .. }) => format!(
+                    "exile the top {} cards of your library, then choose one of them. you may play that card this turn",
+                    number_word(u32::try_from(*n).unwrap_or(0))
+                ),
+                _ => String::new(),
+            }
+        }
         // "exile the top card of your library. you may play it until you
         // exile another card with ~" (Unstable Amulet).
         Effect::Seq(v)
@@ -4940,6 +4957,9 @@ fn static_effect(s: &StaticEffect) -> String {
         },
         StaticEffect::Rule(RuleMod::SpellsCastFromExileHaveConvoke) => {
             "spells you cast from exile have convoke".into()
+        }
+        StaticEffect::Rule(RuleMod::NoncreatureSpellsCastFromExileHaveConvoke) => {
+            "noncreature spells you cast from exile have convoke".into()
         }
         StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter) => {
             "permanent cards in graveyards can't enter the battlefield".into()

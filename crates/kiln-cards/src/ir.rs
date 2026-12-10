@@ -1028,6 +1028,9 @@ pub enum RuleMod {
     /// "Spells you cast from exile have convoke" (Hoarding Broodlord;
     /// CR 702.51a).
     SpellsCastFromExileHaveConvoke,
+    /// "Noncreature spells you cast from exile have convoke" (Party
+    /// Thrasher; CR 702.51a).
+    NoncreatureSpellsCastFromExileHaveConvoke,
     /// "If a land is tapped for two or more mana, it produces {C} instead of
     /// any other type and amount" (Damping Sphere; CR 106.12b, 614.1a).
     LandsTappedForTwoMakeOneColorless,
@@ -1841,6 +1844,14 @@ pub enum Effect {
         who: PlayerRef,
         filter: ObjectFilter,
         up_to: u32,
+        remember: String,
+    },
+    /// "Then choose one of them" (Party Thrasher): the controller chooses
+    /// `count` of the objects remembered as `from` (all of them if there
+    /// are no more), named `remember` for the rest of the effect.
+    ChooseRemembered {
+        from: String,
+        count: u32,
         remember: String,
     },
     /// "Flip a coin" (CR 705.1): `won` if the controller wins the flip,

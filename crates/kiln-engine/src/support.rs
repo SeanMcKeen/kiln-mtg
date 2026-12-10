@@ -709,6 +709,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Detain(what) => set(what),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
+        Effect::ChooseRemembered { .. } => Ok(()),
         Effect::ReturnTopOfGraveyard { .. }
         | Effect::CastAndExile { .. }
         | Effect::RandomNumber { .. }

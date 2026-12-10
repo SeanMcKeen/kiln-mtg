@@ -3376,6 +3376,36 @@ impl Game {
                     then: AfterPick::Remember(remember.clone()),
                 }));
             }
+            // Party Thrasher: "then choose one of them" (a forced pick when
+            // there's only one).
+            Effect::ChooseRemembered {
+                from,
+                count,
+                remember,
+            } => {
+                let candidates: Vec<ObjectId> = t
+                    .ctx
+                    .remembered
+                    .iter()
+                    .find(|(k, _)| k == from)
+                    .map(|(_, ids)| {
+                        ids.iter()
+                            .copied()
+                            .filter(|id| self.obj(*id).is_some())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let n = (*count).min(u32::try_from(candidates.len()).unwrap_or(u32::MAX));
+                t.frames.push(Frame::Pick(Pick {
+                    who: t.ctx.controller,
+                    purpose: CardPurpose::Choose,
+                    candidates,
+                    picked: Vec::new(),
+                    max: n,
+                    min: n,
+                    then: AfterPick::Remember(remember.clone()),
+                }));
+            }
             Effect::KeepOneOfEach {
                 who,
                 types,
