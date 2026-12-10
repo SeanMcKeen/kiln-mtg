@@ -3187,6 +3187,9 @@ pub enum CostPart {
     Untap,
     /// A loyalty cost: put (+N) or remove (−N) loyalty counters (CR 606.4).
     Loyalty(i32),
+    /// A "−X" loyalty cost: remove X loyalty counters, X chosen as it's
+    /// activated (CR 606.4, 107.3a).
+    LoyaltyX,
     PayLife(Quantity),
     Sacrifice(ObjectSet),
     Discard(DiscardSpec),

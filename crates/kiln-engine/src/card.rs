@@ -1135,7 +1135,10 @@ impl CardDef {
 pub fn is_mana_ability(a: &ActivatedAbility) -> bool {
     a.targets.is_empty()
         && could_add_mana(&a.effect)
-        && !a.cost.iter().any(|c| matches!(c, CostPart::Loyalty(_)))
+        && !a
+            .cost
+            .iter()
+            .any(|c| matches!(c, CostPart::Loyalty(_) | CostPart::LoyaltyX))
 }
 
 fn could_add_mana(e: &ir::Effect) -> bool {

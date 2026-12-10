@@ -157,7 +157,9 @@ const LOYALTY_USED: u8 = u8::MAX;
 
 /// Whether an activated ability is a loyalty ability (CR 606.4).
 fn is_loyalty(x: &ActivatedAbility) -> bool {
-    x.cost.iter().any(|c| matches!(c, CostPart::Loyalty(_)))
+    x.cost
+        .iter()
+        .any(|c| matches!(c, CostPart::Loyalty(_) | CostPart::LoyaltyX))
 }
 
 /// A spell's "N damage divided as you choose" (CR 601.2d): its target slot
@@ -466,6 +468,7 @@ fn cost_uses_x(parts: &[CostPart]) -> bool {
         matches!(
             p,
             CostPart::PayLife(Quantity::Expr(QuantityExpr::X))
+                | CostPart::LoyaltyX
                 | CostPart::Discard(DiscardSpec::Chosen {
                     count: Quantity::Expr(QuantityExpr::X),
                     ..

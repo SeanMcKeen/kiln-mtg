@@ -1251,6 +1251,7 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Loyalty(n) if *n > 0 => format!("+{n}"),
             CostPart::Loyalty(n) if *n < 0 => format!("−{}", n.unsigned_abs()),
             CostPart::Loyalty(_) => "0".into(),
+            CostPart::LoyaltyX => "−x".into(),
             // "Evoke—Exile a red card from your hand" (Fury).
             CostPart::ExileFromHand(f) => format!(
                 "exile a {} card from your hand",
@@ -3744,6 +3745,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 color_word(&cs.to_string())
             )
         }
+        // Tezzeret the Seeker's −5.
+        Effect::Become {
+            what: what @ ObjectSet::All(_),
+            base_pt: Some([p, tough]),
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: false,
+            colors: None,
+            x_pt: false,
+        } if add_subtypes.is_empty() && remove_types.is_empty() && add_types == &["artifact", "creature"] => format!(
+            "{} become artifact creatures with base power and toughness {p}/{tough} until end of turn",
+            objects(what, t)
+        ),
         Effect::Become {
             what,
             base_pt: Some([p, tough]),

@@ -5604,6 +5604,35 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "artifacts you control become artifact creatures with base power and
+    // toughness 5/5 until end of turn" (Tezzeret the Seeker; CR 613.1d,
+    // 613.4b).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what @ ObjectSet::All(_)) = objects(&mut probe, ctx)
+        && probe.lit(" become artifact creatures with base power and toughness ")
+        && let Some((p, t)) = probe.s.split_once('/').and_then(|(p, rest)| {
+            let t = rest.split(' ').next()?;
+            Some((p.parse::<i32>().ok()?, t.parse::<i32>().ok()?))
+        })
+    {
+        let len = format!("{p}/{t}").len();
+        probe.s = &probe.s[len..];
+        if probe.lit(" until end of turn") {
+            *c = probe;
+            return Some(Effect::Become {
+                what,
+                base_pt: Some([p, t]),
+                add_subtypes: Vec::new(),
+                add_types: vec!["artifact".into(), "creature".into()],
+                remove_types: Vec::new(),
+                permanent: false,
+                colors: None,
+                x_pt: false,
+            });
+        }
+    }
+    ctx.targets.truncate(mark);
     // "~ becomes a 2/2 Assembly-Worker artifact creature until end of turn.
     // It's still a land." (CR 305.7, 613.1d).
     if let Some(e) = becomes_creature(c, ctx) {
@@ -5753,9 +5782,15 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("tap ") {
         return objects(c, ctx).map(Effect::Tap);
     }
-    if c.lit("untap up to ") {
-        let n = u32::try_from(c.number()?).ok()?;
-        c.lit(" ");
+    // "untap up to two lands" (untargeted); "untap up to two target
+    // artifacts" is targeted (Tezzeret the Seeker), read below.
+    let mut probe = *c;
+    if probe.lit("untap up to ")
+        && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+        && probe.lit(" ")
+        && !probe.s.starts_with("target ")
+    {
+        *c = probe;
         let (filter, plural) = filter(c)?;
         return (plural == (n != 1)).then_some(Effect::UntapUpTo { filter, count: n });
     }
@@ -7818,6 +7853,7 @@ fn activated(line: &str) -> Option<Ability> {
     let (cost, rest) = line.split_once(": ")?;
     let cost = match loyalty_cost(cost) {
         Some(n) => vec![CostPart::Loyalty(n)],
+        None if cost == "−x" || cost == "-x" => vec![CostPart::LoyaltyX],
         None => cost_list(cost)?,
     };
     let mut text = rest.trim_end_matches('.').to_owned();

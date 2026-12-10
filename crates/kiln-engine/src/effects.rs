@@ -7641,6 +7641,11 @@ impl Game {
             CostPart::RemoveCounters { counter, amount } => {
                 self.counters_on(ctx.source, *counter) >= *amount
             }
+            // CR 606.4: X can't exceed the loyalty it has.
+            CostPart::LoyaltyX => {
+                i64::from(self.counters_on(ctx.source, kiln_cards::ir::CounterKind::Loyalty))
+                    >= i64::from(ctx.x)
+            }
             // CR 118.3: putting counters on itself can always be done.
             CostPart::PutCounters { .. } => true,
             CostPart::PayEnergy(q) => {
@@ -7897,6 +7902,11 @@ impl Game {
             }
             CostPart::RemoveCounters { counter, amount } => {
                 self.remove_counters(t.ctx.source, counter, amount);
+                Flow::Continue
+            }
+            CostPart::LoyaltyX => {
+                let x = t.ctx.x;
+                self.remove_counters(t.ctx.source, kiln_cards::ir::CounterKind::Loyalty, x);
                 Flow::Continue
             }
             CostPart::PutCounters { counter, amount } => {

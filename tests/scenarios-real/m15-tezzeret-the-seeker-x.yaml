@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Tezzeret the Seeker −X: X = 2 removes two loyalty and finds an artifact card with mana value 2 or less"
+cr: ["606.4", "107.3a", "701.23a"]
+verifies: [Tezzeret the Seeker]
+players:
+  - battlefield: [{ card: Tezzeret the Seeker, counters: { loyalty: 4 } }]
+    library: [Chromatic Lantern, Sol Ring, Arcane Signet, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Tezzeret the Seeker ability 2
+  # X can't exceed its loyalty (CR 606.4).
+  - check: { decision: { player: P1, options: [Choose 0, Choose 1, Choose 2, Choose 3, Choose 4] } }
+  - choose: Choose 2
+  - pass_all
+  # Mana value 2 or less: not Chromatic Lantern (3).
+  - check: { decision: { player: P1, options: [Stop, Find Sol Ring, Find Arcane Signet] } }
+  - choose: Find Arcane Signet
+expect:
+  zones: { P1.battlefield: [Tezzeret the Seeker, Arcane Signet] }
+  counters: { Tezzeret the Seeker: { loyalty: 2 } }
