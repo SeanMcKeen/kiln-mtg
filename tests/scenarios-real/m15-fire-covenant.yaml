@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Fire Covenant: pay X=4 life as an additional cost, then 4 damage divided among any number of target creatures (at most 4 targets; here 1 to Llanowar Elves and 3 to Tymna)"
+cr: ["601.2b", "601.2d", "107.3a", "119.4"]
+verifies: [Fire Covenant]
+players:
+  - battlefield: [Swamp, Mountain, Mountain]
+    hand: [Fire Covenant]
+  - battlefield: [Llanowar Elves, Tymna the Weaver, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fire Covenant
+  - check: { decision: { player: P1, kind: choose_number, options_include: [Choose 0, Choose 4, Choose 20] } }
+  - choose: Choose 4
+  - choose: "Target Llanowar Elves (P2)"
+  - choose: "Target Tymna the Weaver (P2)"
+  - choose: No more targets
+  - check: { decision: { player: P1, kind: choose_number, options: [Choose 1, Choose 2, Choose 3] } }
+  - choose: Choose 1
+  - choose: Pay with Swamp, Mountain, Mountain
+  - pass_all
+expect:
+  life: { P1: 16 }
+  zones:
+    P1.graveyard: [Fire Covenant]
+    P2.graveyard: [Llanowar Elves, Tymna the Weaver]
+    P2.battlefield: [Seedborn Muse]

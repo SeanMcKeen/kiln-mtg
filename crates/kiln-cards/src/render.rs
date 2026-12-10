@@ -1816,6 +1816,8 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         return format!("<target {i}>");
     };
     let up_to = match t.up_to {
+        // "any number of target creatures" (Fire Covenant).
+        Some(u32::MAX) => "any number of ".to_owned(),
         Some(1) => "up to one ".to_owned(),
         Some(2) if t.at_least == Some(1) => "one or two ".to_owned(),
         Some(n) if t.at_least == Some(n) => format!("{n} "),
@@ -3291,6 +3293,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 None => format!("prevent all damage that would be dealt to {who} this turn"),
             }
         }
+        Effect::DealDividedDamage { slot, amount } => format!(
+            "~ deals {} damage divided as you choose among {}",
+            qty(amount),
+            target_phrase(t, *slot)
+        ),
         Effect::DealDamageFrom {
             from: ObjectRef::Target(a),
             to: Recipient::Target(b),

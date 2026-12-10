@@ -4798,6 +4798,34 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "~ deals x damage divided as you choose among any number of target
+    // creatures" (Fire Covenant): the division is chosen as it's cast, at
+    // least 1 to each target, so there are at most that many (CR 601.2d).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("~ deals ")
+        && let Some(amount) = if probe.word("x") {
+            Some(Quantity::Expr(QuantityExpr::X))
+        } else {
+            probe.number().map(Quantity::Fixed)
+        }
+        && probe.lit(" damage divided as you choose among any number of target ")
+        && let Some((f, true)) = filter(&mut probe)
+        && f.zone.is_none()
+        && probe.done()
+    {
+        *c = probe;
+        let slot = ctx.add(TargetSpec {
+            what: TargetKind::Object(f),
+            up_to: Some(u32::MAX),
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::DealDividedDamage { slot, amount });
+    }
+    ctx.targets.truncate(mark);
     // "whenever a creature you control attacks, that creature deals 1 damage
     // to each opponent" (Ingris): the attacker is the source (CR 120.2b).
     let mut probe = *c;
