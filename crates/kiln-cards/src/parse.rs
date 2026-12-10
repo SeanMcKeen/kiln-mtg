@@ -8001,8 +8001,26 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
-    if l == "~ can be your commander" {
+    // "Companion—[condition]" functions outside the game (CR 702.139a).
+    if l == "~ can be your commander" || l.starts_with("companion — ") {
         return Some(Ability::Keyword(Keyword::Deckbuilding(l.into())));
+    }
+    // Zirda, the Dawnwaker (CR 601.2f, 602.2b; mana abilities aren't
+    // reduced, CR 605.1a).
+    if let Some(rest) = l.strip_prefix("abilities you activate that aren't mana abilities cost {")
+        && let Some((n, tail)) = rest.split_once('}')
+        && tail
+            == " less to activate. this effect can't reduce the mana in that cost to less than one mana"
+        && let Ok(amount) = n.parse::<u32>()
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::ActivationCostReduction {
+                affected: ObjectFilter::default(),
+                amount,
+                by_you: true,
+            },
+            condition: None,
+        }));
     }
     if l == "~ can't be blocked by more than one creature" {
         return Some(Ability::Static(StaticAbility {

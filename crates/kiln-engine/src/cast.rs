@@ -2337,7 +2337,7 @@ impl Game {
         }
         // Power Artifact: "cost {N} less to activate", leaving at least one mana.
         if ability.is_some() {
-            let cut = self.activation_cost_reduction(object);
+            let cut = self.activation_cost_reduction(object, caster);
             if cut > 0 {
                 reduce_keeping_one(&mut shape.symbols, cut);
             }

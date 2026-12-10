@@ -4893,6 +4893,13 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::CostReduction { spells, amount } if *spells == ObjectFilter::default() => {
             format!("spells cost {{{amount}}} less to cast")
         }
+        StaticEffect::ActivationCostReduction {
+            affected,
+            amount,
+            by_you: true,
+        } if *affected == ObjectFilter::default() => format!(
+            "abilities you activate that aren't mana abilities cost {{{amount}}} less to activate. this effect can't reduce the mana in that cost to less than one mana"
+        ),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,
             rule: PlayerRuleKind::CastAsThoughFlash,

@@ -850,7 +850,15 @@ pub enum StaticEffect {
     /// "Activated abilities of [objects] cost {N} less to activate. This
     /// effect can't reduce the mana in that cost to less than one mana"
     /// (Power Artifact; CR 601.2f, 602.2b).
-    ActivationCostReduction { affected: ObjectFilter, amount: u32 },
+    ActivationCostReduction {
+        affected: ObjectFilter,
+        amount: u32,
+        /// "Abilities you activate that aren't mana abilities" (Zirda, the
+        /// Dawnwaker): only abilities the static's controller activates, of
+        /// any source.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        by_you: bool,
+    },
     /// Named rule modifications.
     Rule(RuleMod),
 }
