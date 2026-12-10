@@ -1141,6 +1141,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::GiftPromised
         | Condition::TriggeringPlayersTurn
         | Condition::ThisTapped
+        | Condition::ThisEnteredThisTurn
         | Condition::ThisInCommandZoneOrOnBattlefield
         | Condition::ThisInGraveyard
         | Condition::InCombat

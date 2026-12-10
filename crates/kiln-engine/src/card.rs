@@ -3937,10 +3937,14 @@ impl CardPool {
         // "for each +1/+1 counter on it" after it died reads its last counters.
         self.tracks_left_counters |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"had_no_counters\"") || j.contains("\"counters_on\""));
+        // Power-up (CR 702.193a) and "if ~ entered this turn" read which
+        // permanents entered this turn.
         self.tracks_power_up |= def
             .abilities
             .iter()
-            .any(|a| matches!(a, Ability::Activated(x) if x.power_up));
+            .any(|a| matches!(a, Ability::Activated(x) if x.power_up))
+            || serde_json::to_string(&def.abilities)
+                .is_ok_and(|j| j.contains("\"this_entered_this_turn\""));
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id

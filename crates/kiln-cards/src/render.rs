@@ -4125,7 +4125,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             attacking,
             tapped,
             ..
-        } if (abilities.is_empty() || keywords.is_empty()) && (*tapped || !*attacking) => {
+        } if *tapped || !*attacking => {
             // "… for each +1/+1 counter on ~", "… for each creature you control".
             let (count, for_each) = match count {
                 Quantity::Expr(QuantityExpr::CountersOn {
@@ -4165,16 +4165,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             if let Some(n) = name {
                 words.push(format!("named {}", n.to_lowercase()));
             }
-            if !abilities.is_empty() {
-                words.push(format!(
-                    "with \"{}.\"",
-                    crate::render::render_line(&crate::parse::LineIr::Abilities(abilities.clone()))
-                ));
-            }
+            // "with toxic 1 and \"this token can't block.\"" (Mirrex).
             if !keywords.is_empty() {
                 words.push(format!(
                     "with {}",
                     keywords.iter().map(keyword).collect::<Vec<_>>().join(" and ")
+                ));
+            }
+            if !abilities.is_empty() {
+                words.push(format!(
+                    "{} \"{}.\"",
+                    if keywords.is_empty() { "with" } else { "and" },
+                    crate::render::render_line(&crate::parse::LineIr::Abilities(abilities.clone()))
                 ));
             }
             let attacking = if !*attacking {
@@ -4912,6 +4914,7 @@ fn activation_phrase(c: &Condition) -> String {
         }
         Condition::ControlCommander => "you control your commander".into(),
         Condition::ThisTapped => "~ is tapped".into(),
+        Condition::ThisEnteredThisTurn => "~ entered this turn".into(),
         Condition::ThisInCommandZoneOrOnBattlefield => {
             "~ is in the command zone or on the battlefield".into()
         }

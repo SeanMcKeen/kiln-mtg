@@ -8544,7 +8544,9 @@ fn quoted_token_ability(inner: &str) -> Option<Ability> {
     if text.contains('"') {
         return None;
     }
-    triggered(&text).or_else(|| activated(&text))
+    triggered(&text)
+        .or_else(|| activated(&text))
+        .or_else(|| static_line(&text))
 }
 
 /// "Lands you control have \"{T}: Add one mana of any color.\"" (Chromatic
@@ -9833,6 +9835,17 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
     } else {
         Vec::new()
     };
+    // "… token with toxic 1 and \"this token can't block.\"" (Mirrex).
+    let mut probe = *c;
+    if token.is_some()
+        && !keywords.is_empty()
+        && probe.lit(" and \"")
+        && let Some(end) = probe.s.find('"')
+        && let Some(LineIr::Abilities(a)) = parse_line(probe.s[..end].trim_end_matches('.'), false)
+    {
+        abilities = a;
+        c.s = &probe.s[end + 1..];
+    }
     Some(TokenSpec::Creature {
         power,
         toughness,
@@ -10057,6 +10070,7 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     match text {
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
         "~ is tapped" => return Some(Condition::ThisTapped),
+        "~ entered this turn" => return Some(Condition::ThisEnteredThisTurn),
         "~ is in the command zone or on the battlefield" => {
             return Some(Condition::ThisInCommandZoneOrOnBattlefield);
         }

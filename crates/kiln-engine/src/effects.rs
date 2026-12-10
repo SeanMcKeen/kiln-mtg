@@ -4816,6 +4816,7 @@ impl Game {
                 self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n
             }
             Condition::ThisTapped => self.obj(ctx.source).is_some_and(|o| o.tapped),
+            Condition::ThisEnteredThisTurn => self.entered_this_turn.contains(&ctx.source),
             Condition::ThisInCommandZoneOrOnBattlefield => self
                 .obj(ctx.source)
                 .is_some_and(|o| matches!(o.zone, ZoneId::Battlefield | ZoneId::Command)),

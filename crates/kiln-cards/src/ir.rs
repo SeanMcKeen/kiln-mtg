@@ -3104,6 +3104,8 @@ pub enum Condition {
     TriggeringFirstTappedThisTurn,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
+    /// "Activate only if ~ entered this turn" (Mirrex).
+    ThisEnteredThisTurn,
     /// "If an opponent was dealt damage this turn" (bloodthirst, CR 702.54a).
     OpponentDealtDamageThisTurn,
     /// This permanent is face down (CR 708).
