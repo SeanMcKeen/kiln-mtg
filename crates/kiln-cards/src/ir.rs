@@ -272,6 +272,9 @@ pub enum Keyword {
     /// Rebound (CR 702.88a): cast from the hand, it's exiled as it resolves
     /// and may be cast free at its controller's next upkeep.
     Rebound,
+    /// "You may cast this card as though it had flash" (Necromancy): a
+    /// permission of the card itself, not the flash keyword (CR 601.3b).
+    MayCastAsThoughFlash,
     /// Echo [cost] (CR 702.30a).
     Echo(Vec<CostPart>),
     /// Delve (CR 702.66a): exiling a card from your graveyard pays {1}.
@@ -716,6 +719,8 @@ pub enum StepName {
     Main,
     BeginningOfCombat,
     End,
+    /// "At the beginning of the next cleanup step" (CR 514.3a).
+    Cleanup,
 }
 
 // ---- static effects ----------------------------------------------------------
@@ -1797,6 +1802,10 @@ pub enum Effect {
     /// "Attach this to [object]" (CR 701.3).
     Attach {
         to: ObjectRef,
+        /// The Aura may enchant only that object from now on (Necromancy's
+        /// "enchant creature put onto the battlefield with Necromancy").
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        bound: bool,
     },
     /// "Return enchanted creature card to the battlefield under your control
     /// and attach this to it" (Animate Dead).
@@ -3017,6 +3026,10 @@ pub enum Condition {
     /// "if you cast it": this permanent entered as a resolving spell its
     /// controller cast (The One Ring; CR 601.2, 608.3).
     WasCast,
+    /// "If you cast it any time a sorcery couldn't have been cast"
+    /// (Necromancy; CR 307.1): recorded for cards with
+    /// [`Keyword::MayCastAsThoughFlash`].
+    CastWhenSorceryCouldnt,
     /// "if it's [filter]": the object in a target slot (Pyroblast: "if it's blue").
     TargetMatches {
         target: u8,

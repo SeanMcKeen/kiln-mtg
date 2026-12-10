@@ -166,6 +166,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Fabricate(_)
                 | kiln_cards::ir::Keyword::LivingWeapon
                 | kiln_cards::ir::Keyword::Rebound
+                | kiln_cards::ir::Keyword::MayCastAsThoughFlash
                 | kiln_cards::ir::Keyword::Delve
                 | kiln_cards::ir::Keyword::Soulshift(_)
                 | kiln_cards::ir::Keyword::Suspend { .. }
@@ -640,7 +641,7 @@ fn effect(e: &Effect) -> Check {
             object(b)?;
             otherwise.as_deref().map_or(Ok(()), effect)
         }
-        Effect::Attach { to } => object(to),
+        Effect::Attach { to, .. } => object(to),
         Effect::PhaseOut { what } => set(what),
         Effect::TurnFaceUp { .. } | Effect::NoteManaSpent(_) => Ok(()),
         Effect::GainActivatedAbilitiesOf { what, from } => {
@@ -1137,6 +1138,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::ThisAttacking
         | Condition::UnusedThisTurn
         | Condition::Kicked
+        | Condition::CastWhenSorceryCouldnt
         | Condition::WasCast
         | Condition::TriggeringPlayerMostLife
         | Condition::TriggeringMatches(_)

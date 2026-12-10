@@ -2026,6 +2026,7 @@ fn equip(cost: Vec<CostPart>) -> Ability {
         }],
         effect: ir::Effect::Attach {
             to: ir::ObjectRef::Target(0),
+            bound: false,
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
@@ -3232,6 +3233,7 @@ fn living_weapon() -> Ability {
             ),
             ir::Effect::Attach {
                 to: ir::ObjectRef::Remembered("germ".into()),
+                bound: false,
             },
         ]),
     )

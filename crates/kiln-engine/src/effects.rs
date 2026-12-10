@@ -3097,9 +3097,9 @@ impl Game {
                     }
                 }
             }
-            Effect::Attach { to } => {
+            Effect::Attach { to, bound } => {
                 if let Some(&host) = self.object_refs(&t.ctx, to).first() {
-                    self.attach_source(t.ctx.source, host);
+                    self.attach_source(t.ctx.source, host, *bound);
                 }
             }
             Effect::ReturnAttached => t.frames.push(Frame::ReturnAttached { tapped: false }),
@@ -4714,6 +4714,7 @@ impl Game {
             Condition::AtLeast(a, b) => self.quantity(ctx, a) >= self.quantity(ctx, b),
             // Recorded when the ability adds mana (see `mana_added`).
             Condition::Kicked => self.kicked.contains(&ctx.source),
+            Condition::CastWhenSorceryCouldnt => self.instant_cast.contains(&ctx.source),
             Condition::AnyOf(cs) => cs.iter().any(|c| self.condition(ctx, c)),
             Condition::Designated(d) => self.designations.contains(&(ctx.source, *d)),
             Condition::SpellsCastLastTurn(n) => self.cast_last_turn.iter().any(|(_, k)| k >= n),

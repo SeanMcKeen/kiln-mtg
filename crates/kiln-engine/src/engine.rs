@@ -365,6 +365,10 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Spells, then the permanents they became, cast when a sorcery couldn't
+    /// have been (CR 307.1), for cards that ask
+    /// ([`Condition::CastWhenSorceryCouldnt`](kiln_cards::ir::Condition)).
+    pub(crate) instant_cast: Vec<ObjectId>,
     /// Spells on the stack whose buyback was paid (CR 702.27a).
     pub(crate) bought_back: Vec<ObjectId>,
     /// Unearthed permanents: exiled if they would leave (CR 702.84a).
@@ -607,6 +611,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            instant_cast: Vec::new(),
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),
@@ -1133,6 +1138,9 @@ impl Game {
         }
         if !self.left_blocks.is_empty() {
             self.left_blocks.hash(&mut h);
+        }
+        if !self.instant_cast.is_empty() {
+            self.instant_cast.hash(&mut h);
         }
         if !self.kicked.is_empty() {
             self.kicked.hash(&mut h);
@@ -1668,6 +1676,9 @@ impl Game {
         self.commander_moved(id, Some(new), to);
         if !self.uncounterable.is_empty() {
             self.uncounterable.retain(|x| *x != id);
+        }
+        if !self.instant_cast.is_empty() {
+            self.instant_cast.retain(|x| *x != id);
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
@@ -4194,6 +4205,7 @@ impl Game {
                     let (controller, x) = (item.controller, item.x);
                     // CR 702.33d: "if it was kicked" for the permanent too.
                     let kicked = self.kicked.contains(&item.object);
+                    let instant_cast = self.instant_cast.contains(&item.object);
                     let evoked = match item.cost {
                         crate::decision::CastCost::Alternative(i) => def
                             .spell()
@@ -4208,6 +4220,9 @@ impl Game {
                             }
                             if kicked && !g.kicked.contains(&new) {
                                 g.kicked.push(new);
+                            }
+                            if instant_cast && !g.instant_cast.contains(&new) {
+                                g.instant_cast.push(new);
                             }
                             // "If you cast it" (a copy of a spell wasn't cast, CR 707.10).
                             if g.pool.tracks_cast() && !g.copies.contains(&item.object) {

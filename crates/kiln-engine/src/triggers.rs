@@ -288,6 +288,7 @@ pub(crate) fn step_is(s: StepName, step: Step) -> bool {
             | (StepName::PostcombatMain, Step::PostcombatMain)
             | (StepName::BeginningOfCombat, Step::BeginCombat)
             | (StepName::End, Step::End)
+            | (StepName::Cleanup, Step::Cleanup)
     )
 }
 

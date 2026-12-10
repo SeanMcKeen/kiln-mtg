@@ -192,7 +192,7 @@ impl Game {
     }
 
     /// Effect::Attach: attach the source to `host` if it can be (CR 701.3b).
-    pub(crate) fn attach_source(&mut self, source: ObjectId, host: ObjectId) {
+    pub(crate) fn attach_source(&mut self, source: ObjectId, host: ObjectId, bound: bool) {
         if self
             .obj(source)
             .is_none_or(|o| o.zone != ZoneId::Battlefield)
@@ -214,7 +214,7 @@ impl Game {
         {
             return;
         }
-        self.attach(source, Target::Object(host), false);
+        self.attach(source, Target::Object(host), bound);
     }
 
     /// Animate Dead: the card the source enchants returns to the battlefield

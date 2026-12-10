@@ -1077,6 +1077,9 @@ impl Game {
             || filtered_flash
             || def.is(CardType::Instant)
             || def.keywords.has(Keywords::FLASH)
+            || def.abilities.contains(&kiln_cards::ir::Ability::Keyword(
+                kiln_cards::ir::Keyword::MayCastAsThoughFlash,
+            ))
             || self.player_has_rule(p, R::CastAsThoughFlash)
             || (!def.is(CardType::Creature)
                 && self.player_has_rule(p, R::CastNoncreatureAsThoughFlash))
@@ -1327,9 +1330,16 @@ impl Game {
         });
         // Cast at instant speed only through "as though it had flash if it
         // targets [filter]": its target must match (CR 601.3).
+        let sorcery_timing =
+            self.turn.active == p && self.turn.step.is_main() && self.stack.is_empty();
+        // "If you cast it any time a sorcery couldn't have been cast" (CR 307.1).
+        let instant_cast = !sorcery_timing
+            && self.obj_def(card).is_some_and(|d| {
+                d.abilities.contains(&kiln_cards::ir::Ability::Keyword(
+                    kiln_cards::ir::Keyword::MayCastAsThoughFlash,
+                ))
+            });
         let restricted = {
-            let sorcery_timing =
-                self.turn.active == p && self.turn.step.is_main() && self.stack.is_empty();
             !sorcery_timing
                 && self.obj_def(card).is_some_and(|d| {
                     !self.cast_any_time_always(p, d, card) && self.conditional_flash_ok(p, d, card)
@@ -1340,6 +1350,9 @@ impl Game {
         };
         if restricted {
             self.flash_restricted.push(spell);
+        }
+        if instant_cast {
+            self.instant_cast.push(spell);
         }
         // Mistrise Village: the next spell this player casts this turn.
         if let Some(i) = self.next_uncounterable.iter().position(|q| *q == p) {

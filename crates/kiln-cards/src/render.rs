@@ -1114,6 +1114,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Fabricate(n) => format!("fabricate {n}"),
         Keyword::LivingWeapon => "living weapon".into(),
         Keyword::Rebound => "rebound".into(),
+        Keyword::MayCastAsThoughFlash => "you may cast ~ as though it had flash".into(),
         Keyword::Delve => "delve".into(),
         Keyword::Soulshift(n) => format!("soulshift {n}"),
         Keyword::Madness(c) => format!("madness {}", costs(c)),
@@ -3508,6 +3509,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         ),
         Effect::Attach {
             to: ObjectRef::Target(i),
+            bound: false,
         } => format!("attach ~ to {}", target_phrase(t, *i)),
         Effect::ChangeATargetTo {
             what: ObjectRef::Target(i),
@@ -4279,6 +4281,7 @@ fn trigger_raw(tr: &Trigger) -> String {
                 StepName::PostcombatMain => "postcombat main phase",
                 StepName::Main => "main phase",
                 StepName::BeginningOfCombat => "combat",
+                StepName::Cleanup => "the next cleanup step",
             };
             format!("at the beginning of {w} {s}")
         }

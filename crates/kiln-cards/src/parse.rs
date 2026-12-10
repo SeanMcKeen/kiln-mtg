@@ -5012,6 +5012,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let t = target(c, ctx)?;
         return Some(Effect::Attach {
             to: ObjectRef::Target(t),
+            bound: false,
         });
     }
     // "sacrifice that token at the beginning of the next end step": what
