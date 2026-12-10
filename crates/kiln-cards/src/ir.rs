@@ -226,6 +226,10 @@ pub enum Keyword {
     /// Embalm [cost] (CR 702.128a): from the graveyard, as a sorcery, exile
     /// it for a token copy that's white, a Zombie and has no mana cost.
     Embalm(Vec<CostPart>),
+    /// Transfigure [cost] (CR 702.71a): as a sorcery, [cost] and sacrifice
+    /// it to search for a creature card with the same mana value and put it
+    /// onto the battlefield.
+    Transfigure(Vec<CostPart>),
     /// Eternalize [cost] (CR 702.129a): as embalm, but the copy is black
     /// and 4/4.
     Eternalize(Vec<CostPart>),

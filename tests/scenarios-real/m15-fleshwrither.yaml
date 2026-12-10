@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fleshwrither: transfigure ({1}{B}{B}, sacrifice it, as a sorcery): search for a creature card with its mana value (4) and put it onto the battlefield"
+cr: ["702.71a", "608.2h", "701.23a"]
+verifies: [Fleshwrither]
+players:
+  - battlefield: [Fleshwrither, Swamp, Swamp, Swamp]
+    library: [Grizzly Bears, Solemn Simulacrum]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Fleshwrither ability 2
+  - choose: Pay with Swamp, Swamp, Swamp
+  - check: { zones: { P1.graveyard: [Fleshwrither] } }
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Solemn Simulacrum], options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Solemn Simulacrum
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Solemn Simulacrum], P1.library: [Grizzly Bears] }

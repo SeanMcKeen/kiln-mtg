@@ -653,6 +653,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Unearth(cost)) => Some(unearth(cost.clone())),
                 Ability::Keyword(ir::Keyword::Encore(cost)) => Some(encore(cost.clone())),
                 Ability::Keyword(ir::Keyword::Embalm(cost)) => Some(embalm(cost.clone(), false)),
+                Ability::Keyword(ir::Keyword::Transfigure(cost)) => Some(transfigure(cost.clone())),
                 Ability::Keyword(ir::Keyword::Eternalize(cost)) => Some(embalm(cost.clone(), true)),
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
                 Ability::Keyword(ir::Keyword::Mobilize(n)) => Some(mobilize(*n)),
@@ -2535,6 +2536,46 @@ fn embalm(mut cost: Vec<CostPart>, eternalize: bool) -> Ability {
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
+        cost_reduction: None,
+        x_min: None,
+    })
+}
+
+/// CR 702.71a: "[Cost], Sacrifice this permanent: Search your library for a
+/// creature card with the same mana value as this permanent and put it onto
+/// the battlefield. Then shuffle your library. Activate only as a sorcery."
+/// The mana value is the sacrificed permanent's last known one (CR 608.2h).
+fn transfigure(mut cost: Vec<CostPart>) -> Ability {
+    cost.push(CostPart::Sacrifice(ir::ObjectSet::One(ir::ObjectRef::This)));
+    let mv = ir::Quantity::Expr(ir::QuantityExpr::ManaValueOf(ir::ObjectRef::This));
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Search {
+            who: ir::PlayerRef::You,
+            filter: ir::ObjectFilter {
+                types: vec!["creature".into()],
+                ..ir::ObjectFilter::default()
+            },
+            count: ir::Quantity::Fixed(1),
+            to: ir::Destination::Battlefield,
+            reveal: false,
+            max_mana_value: Some(mv.clone()),
+            graveyard: false,
+            rest_to: None,
+            remember: None,
+            up_to: false,
+            different_names: false,
+            min_mana_value: Some(mv),
+            hold: false,
+            split: None,
+            library: None,
+        },
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: None,
         cost_reduction: None,
         x_min: None,
     })
