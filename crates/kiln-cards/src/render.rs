@@ -2611,6 +2611,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
             _ => String::new(),
         },
+        Effect::May(x)
+            if let Effect::WithX { x: q, effect: look } = &**x
+                && let Effect::LookAtTop {
+                    count: Quantity::Expr(QuantityExpr::X),
+                    take: Some(crate::ir::TakeSpec { up_to, to: Destination::TopOfLibrary, .. }),
+                    ..
+                } = &**look
+                && let Some(q) = equal_qty(q) =>
+        {
+            format!(
+                "you may look at the top x cards of your library, where x is {q}. if you do, put {up_to} of them on top of your library and the rest on the bottom of your library in any order"
+            )
+        }
         Effect::May(x) => format!("you may {}", effect(x, t)),
         Effect::Detain(o) => format!("detain {}", objects(o, t)),
         Effect::CostMoreUntilYourNextTurn { spells, amount }
@@ -2872,6 +2885,26 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             take: None,
             rest: crate::ir::RestOrder::TopAnyOrder,
         } => format!("look at the top card of {}'s library", target_phrase(t, *i)),
+        // "look at the top three cards of your library. put one of them on
+        // top of your library and the rest on the bottom of your library in
+        // any order"; with "you may …, where x is …. if you do," (Cream of
+        // the Crop).
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
+                    up_to,
+                    to: Destination::TopOfLibrary,
+                    exactly: true,
+                    remember: None,
+                    filter,
+                }),
+            rest: crate::ir::RestOrder::BottomAnyOrder,
+        } if *filter == ObjectFilter::default() => format!(
+            "look at the top {} cards of your library. put {up_to} of them on top of your library and the rest on the bottom of your library in any order",
+            qty(count)
+        ),
         Effect::If {
             condition: Condition::Not(c),
             then,

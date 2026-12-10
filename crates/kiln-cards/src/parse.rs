@@ -2494,6 +2494,27 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    // "you may look at the top x cards of your library, where x is that
+    // creature's power. if you do, put one of those cards on top of your
+    // library and the rest on the bottom of your library in any order"
+    // (Cream of the Crop): X is fixed as it resolves (CR 608.2h).
+    if let Some(rest) =
+        text.strip_prefix("you may look at the top x cards of your library, where x is ")
+        && let Some((q, put)) = rest.split_once(". if you do, put ")
+        && let Some(look @ Effect::LookAtTop { .. }) = look_put_rest(&format!(
+            "look at the top x cards of your library. put {put}"
+        ))
+    {
+        let mut c = Cur::new(q);
+        let x = equal_qty(&mut c, ctx)?;
+        if !c.done() {
+            return None;
+        }
+        return Some(Effect::May(Box::new(Effect::WithX {
+            x,
+            effect: Box::new(look),
+        })));
+    }
     if let Some(e) = reflexive(text, ctx) {
         return Some(e);
     }
@@ -4435,6 +4456,28 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         return None;
     }
     let m = u32::try_from(c.number()?).ok()?;
+    // "put one of them on top of your library and the rest on the bottom of
+    // your library in any order" (Cream of the Crop).
+    if (c.lit(" of them on top of your library and the rest on the bottom of your library in ")
+        || c.lit(
+            " of those cards on top of your library and the rest on the bottom of your library in ",
+        ))
+        && c.lit("any order")
+        && c.done()
+    {
+        return Some(Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take: Some(TakeSpec {
+                filter: ObjectFilter::default(),
+                up_to: m,
+                to: Destination::TopOfLibrary,
+                remember: None,
+                exactly: true,
+            }),
+            rest: RestOrder::BottomAnyOrder,
+        });
+    }
     // "put one of them into your hand and the other on the bottom of your
     // library" (Sleight of Hand): one card left, so no order to choose.
     if c.lit(" of them into your hand and the other on the bottom of your library") {
