@@ -1977,6 +1977,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         };
     }
+    // Finale of Promise.
+    if let Effect::Seq(v) = e
+        && let [Effect::May(a), Effect::May(_), Effect::If { .. }] = v.as_slice()
+        && matches!(&**a, Effect::CastAndExile { .. })
+    {
+        return "you may cast up to one target instant card and/or up to one target sorcery card from your graveyard each with mana value x or less without paying their mana costs. if a spell cast this way would be put into your graveyard, exile it instead. if x is 10 or more, copy each of those spells twice. you may choose new targets for the copies".into();
+    }
     // Saw in Half.
     if let Effect::Seq(v) = e
         && let [Effect::Destroy(_), Effect::If { then, .. }] = v.as_slice()

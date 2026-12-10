@@ -445,6 +445,9 @@ pub struct Game {
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
     /// Spells cast with flashback: exiled when they leave the stack (CR 702.34a).
     pub(crate) flashback: Vec<ObjectId>,
+    /// Spells exiled instead of being put into a graveyard ("if a spell cast
+    /// this way would be put into your graveyard, exile it instead").
+    pub(crate) exile_if_graveyard: Vec<ObjectId>,
     /// Objects a spell's cost moved, by name, with last known information:
     /// its effects can find them (CR 400.7j). (spell, name, object).
     pub(crate) cost_paid: Vec<(ObjectId, String, crate::effects::Lki)>,
@@ -636,6 +639,7 @@ impl Game {
             graveyard_casts: Vec::new(),
             drawn_this_turn: Vec::new(),
             library_casts: Vec::new(),
+            exile_if_graveyard: Vec::new(),
             exile_casts: Vec::new(),
             extra_combats: 0,
             monarch: None,
@@ -1190,6 +1194,9 @@ impl Game {
         if !self.exile_casts.is_empty() {
             self.exile_casts.hash(&mut h);
         }
+        if !self.exile_if_graveyard.is_empty() {
+            self.exile_if_graveyard.hash(&mut h);
+        }
         if self.extra_combats > 0 {
             self.extra_combats.hash(&mut h);
         }
@@ -1535,6 +1542,16 @@ impl Game {
         } else {
             to
         };
+        // "If a spell cast this way would be put into your graveyard, exile
+        // it instead" (Finale of Promise; CR 614.1a).
+        let to = if old.zone == ZoneId::Stack
+            && matches!(to, ZoneId::Graveyard(_))
+            && self.exile_if_graveyard.contains(&id)
+        {
+            ZoneId::Exile
+        } else {
+            to
+        };
         // CR 702.84a: an unearthed permanent is exiled instead of leaving
         // the battlefield any other way.
         let to = if old.zone == ZoneId::Battlefield && self.unearthed.contains(&id) {
@@ -1811,6 +1828,9 @@ impl Game {
         }
         if !self.exile_casts.is_empty() {
             self.exile_casts.retain(|x| *x != id);
+        }
+        if !self.exile_if_graveyard.is_empty() && to != ZoneId::Stack {
+            self.exile_if_graveyard.retain(|x| *x != id);
         }
         // CR 614.12: an "as this enters" choice goes with it onto the
         // battlefield; anything else forgets it (CR 400.7).

@@ -1621,7 +1621,7 @@ impl Game {
             }
             // "You may cast it" isn't asked when it can't be cast (CR 601.2c).
             Effect::May(x)
-                if matches!(&**x, Effect::Cast { what, .. }
+                if matches!(&**x, Effect::Cast { what, .. } | Effect::CastAndExile { what, .. }
                     if !self
                         .cast_candidates(&t.ctx, what)
                         .iter()
@@ -3104,6 +3104,25 @@ impl Game {
                     {
                         x.def = o.def;
                     }
+                }
+            }
+            Effect::CastAndExile { what, remember } => {
+                let p = t.ctx.controller;
+                if let Some(&id) = self.set_now(&t.ctx, what).first()
+                    && let Some(task) = self.cast_during_resolution(p, id)
+                {
+                    if let crate::engine::Task::Cast(c) = &task {
+                        let spell = c.spell;
+                        self.exile_if_graveyard.push(spell);
+                        match t.ctx.remembered.iter_mut().find(|(k, _)| k == remember) {
+                            Some((_, v)) => v.push(spell),
+                            None => t
+                                .ctx
+                                .remembered
+                                .push((remember.clone(), SmallVec::from_elem(spell, 1))),
+                        }
+                    }
+                    return Flow::Yield(Box::new(task));
                 }
             }
             Effect::AsPlayer { who, .. } => {

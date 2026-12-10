@@ -2392,6 +2392,48 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             ]));
         }
     }
+    // Finale of Promise (CR 608.2g, 107.3a).
+    if text
+        == "you may cast up to one target instant card and/or up to one target sorcery card from your graveyard each with mana value x or less without paying their mana costs. if a spell cast this way would be put into your graveyard, exile it instead. if x is 10 or more, copy each of those spells twice. you may choose new targets for the copies"
+    {
+        let first = u8::try_from(ctx.targets.len()).ok()?;
+        for kind in ["instant", "sorcery"] {
+            ctx.targets.push(TargetSpec {
+                what: TargetKind::Object(ObjectFilter {
+                    types: vec![kind.into()],
+                    zone: Some(ZoneName::Graveyard),
+                    owner: PlayerRel::You,
+                    max_mana_value_x: true,
+                    ..ObjectFilter::default()
+                }),
+                up_to: Some(1),
+                when: None,
+                different_from: None,
+                count_x: false,
+                at_least: None,
+            });
+        }
+        let cast = |t: u8| {
+            Effect::May(Box::new(Effect::CastAndExile {
+                what: ObjectSet::One(ObjectRef::Target(t)),
+                remember: "finale".into(),
+            }))
+        };
+        return Some(Effect::Seq(vec![
+            cast(first),
+            cast(first + 1),
+            Effect::If {
+                condition: Condition::AtLeast(Quantity::Expr(QuantityExpr::X), Quantity::Fixed(10)),
+                then: Box::new(Effect::CopySpell {
+                    what: ObjectSet::One(ObjectRef::Remembered("finale".into())),
+                    new_targets: true,
+                    count: Some(Quantity::Fixed(2)),
+                    controller: None,
+                }),
+                otherwise: None,
+            },
+        ]));
+    }
     // Saw in Half (CR 707.9b; "dies this way": it went to a graveyard).
     if text
         == "destroy target creature. if that creature dies this way, its controller creates two tokens that are copies of that creature, except their power is half that creature's power and their toughness is half that creature's toughness. round up each time"

@@ -693,6 +693,7 @@ fn effect(e: &Effect) -> Check {
         Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
         Effect::ReturnTopOfGraveyard { .. }
+        | Effect::CastAndExile { .. }
         | Effect::RandomNumber { .. }
         | Effect::ExileUntil { .. } => Ok(()),
         Effect::AsPlayer { who, effect: x } => {

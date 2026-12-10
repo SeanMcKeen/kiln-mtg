@@ -392,6 +392,7 @@ impl GameBuilder {
             graveyard_casts: Vec::new(),
             drawn_this_turn: Vec::new(),
             library_casts: Vec::new(),
+            exile_if_graveyard: Vec::new(),
             exile_casts: Vec::new(),
             extra_combats: 0,
             monarch: None,

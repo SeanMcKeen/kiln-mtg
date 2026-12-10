@@ -1790,6 +1790,13 @@ pub enum Effect {
     /// "Return [objects] to the battlefield transformed under [their
     /// owners'] control" (CR 712.14a): back face up.
     ReturnTransformed(ObjectSet),
+    /// "Cast [object] without paying its mana cost. If a spell cast this way
+    /// would be put into your graveyard, exile it instead" (Finale of
+    /// Promise; CR 608.2g, 614.1a): the spell is remembered as `remember`.
+    CastAndExile {
+        what: ObjectSet,
+        remember: String,
+    },
     /// "[player] [does something]": the effect runs with that player as
     /// "you" ("its controller mills …. They may cast that card", Tibalt's
     /// Trickery).

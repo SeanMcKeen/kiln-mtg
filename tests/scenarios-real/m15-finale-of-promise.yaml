@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Finale of Promise: cast an instant with mana value X or less from your graveyard free; it's exiled instead of returning to the graveyard"
+cr: ["608.2g", "107.3a", "614.1a"]
+verifies: [Finale of Promise]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Finale of Promise]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Finale of Promise
+  - choose: Choose 1
+  - choose: Target Lightning Bolt
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: "Yes"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: [Finale of Promise], P1.hand: [] }
