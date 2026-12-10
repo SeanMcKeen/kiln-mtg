@@ -2341,6 +2341,94 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = reflexive(text, ctx) {
         return Some(e);
     }
+    // Tibalt's Trickery (CR 701.6a, 706.1).
+    if text
+        == "counter target spell. choose 1, 2, or 3 at random. its controller mills that many cards, then exiles cards from the top of their library until they exile a nonland card with a different name than that spell. they may cast that card without paying its mana cost. then they put the exiled cards on the bottom of their library in a random order"
+    {
+        let t = ctx.targets.len();
+        ctx.targets.push(TargetSpec {
+            what: TargetKind::Spell(ObjectFilter::default()),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        let t = u8::try_from(t).ok()?;
+        let hit = || ObjectSet::One(ObjectRef::Remembered("trickery_hit".into()));
+        return Some(Effect::Seq(vec![
+            Effect::Counter(ObjectSet::One(ObjectRef::Target(t))),
+            Effect::RandomNumber {
+                min: 1,
+                max: 3,
+                store: "trickery".into(),
+            },
+            Effect::AsPlayer {
+                who: PlayerRef::ControllerOf(ObjectRef::Target(t)),
+                effect: Box::new(Effect::Seq(vec![
+                    Effect::Mill {
+                        who: PlayerRef::You,
+                        count: Quantity::Expr(QuantityExpr::Var("trickery".into())),
+                        remember: None,
+                    },
+                    Effect::ExileUntil {
+                        until: ObjectFilter {
+                            not_types: vec!["land".into()],
+                            ..ObjectFilter::default()
+                        },
+                        named_differently_from: Some(ObjectRef::Target(t)),
+                        hit: "trickery_hit".into(),
+                        all: "trickery_all".into(),
+                    },
+                    Effect::If {
+                        condition: Condition::RememberedMatches {
+                            name: "trickery_hit".into(),
+                            filter: ObjectFilter::default(),
+                        },
+                        then: Box::new(Effect::May(Box::new(Effect::Cast {
+                            what: hit(),
+                            without_paying: true,
+                        }))),
+                        otherwise: None,
+                    },
+                    Effect::BottomRandom(ObjectSet::One(ObjectRef::Remembered(
+                        "trickery_all".into(),
+                    ))),
+                ])),
+            },
+        ]));
+    }
+    // Shallow Grave, Corpse Dance (CR 603.7a: the delayed exile).
+    if text
+        == "return the top creature card of your graveyard to the battlefield. that creature gains haste until end of turn. exile it at the beginning of the next end step"
+    {
+        let it = || ObjectSet::One(ObjectRef::Remembered("returned".into()));
+        return Some(Effect::Seq(vec![
+            Effect::ReturnTopOfGraveyard {
+                filter: ObjectFilter {
+                    types: vec!["creature".into()],
+                    ..ObjectFilter::default()
+                },
+                remember: "returned".into(),
+            },
+            Effect::GainKeyword {
+                what: it(),
+                keyword: Keyword::Haste,
+            },
+            Effect::Delayed {
+                at: Trigger::BeginningOf {
+                    step: StepName::End,
+                    whose: PlayerRel::Any,
+                },
+                effect: Box::new(Effect::Exile {
+                    what: it(),
+                    face_down: false,
+                    remember: None,
+                }),
+                about: None,
+            },
+        ]));
+    }
     // "copy target instant or sorcery spell. you may choose new targets for
     // the copy" (CR 707.10c).
     if let Some(head) = text.strip_suffix(". you may choose new targets for the copy")

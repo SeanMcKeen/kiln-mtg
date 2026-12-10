@@ -173,6 +173,8 @@ pub(crate) enum Frame {
         next: u8,
         outer: Option<PlayerId>,
     },
+    /// Restore the effect's controller after an [`Effect::AsPlayer`] body.
+    Controller(PlayerId),
     /// Ask `who` a yes/no question about the node at `node` (May, IfDoes, Unless).
     Ask {
         who: PlayerId,
@@ -640,6 +642,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
         | Effect::ForEachPlayer { effect: x, .. }
         | Effect::WhileSourceTapped { effect: x, .. }
         | Effect::WithX { effect: x, .. }
+        | Effect::AsPlayer { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => (i == 0).then_some(&**x),
         Effect::IfDoes {
             action,
@@ -1346,6 +1349,10 @@ impl Game {
                 } else {
                     t.ctx.each = outer;
                 }
+                Flow::Continue
+            }
+            Frame::Controller(p) => {
+                t.ctx.controller = p;
                 Flow::Continue
             }
             Frame::Ask { who, kind, node } => {
@@ -3097,6 +3104,68 @@ impl Game {
                     {
                         x.def = o.def;
                     }
+                }
+            }
+            Effect::AsPlayer { who, .. } => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    t.frames.push(Frame::Controller(t.ctx.controller));
+                    t.ctx.controller = p;
+                    t.frames.push(Frame::Run(with(path, 0)));
+                }
+            }
+            Effect::RandomNumber { min, max, store } => {
+                let span = u64::try_from(max - min + 1).unwrap_or(1).max(1);
+                let n = min + i64::try_from(self.rng.below(span)).unwrap_or(0);
+                set_var(&mut t.ctx, store.clone(), n);
+            }
+            Effect::ExileUntil {
+                until,
+                named_differently_from,
+                hit,
+                all,
+            } => {
+                let p = t.ctx.controller;
+                let avoid = named_differently_from
+                    .as_ref()
+                    .and_then(|r| self.object_ref(&t.ctx, r))
+                    .and_then(|id| self.known(&t.ctx, id))
+                    .map(|k| self.def(k.def).name.clone());
+                let mut exiled: SmallVec<[ObjectId; 2]> = SmallVec::new();
+                let mut found: SmallVec<[ObjectId; 2]> = SmallVec::new();
+                while let Some(&top) = self.player(p).library.last() {
+                    let is_hit = self.matches_card(&t.ctx, top, until)
+                        && self
+                            .obj(top)
+                            .is_some_and(|o| avoid.as_ref() != Some(&self.def(o.def).name));
+                    let Some(new) = self.fx_move(&mut t.ctx, top, ZoneId::Exile, true) else {
+                        break;
+                    };
+                    exiled.push(new);
+                    if is_hit {
+                        found.push(new);
+                        break;
+                    }
+                }
+                t.ctx.remembered.retain(|(k, _)| k != hit && k != all);
+                t.ctx.remembered.push((hit.clone(), found));
+                t.ctx.remembered.push((all.clone(), exiled));
+            }
+            Effect::ReturnTopOfGraveyard { filter, remember } => {
+                let p = t.ctx.controller;
+                // The top of a graveyard is the end of its list.
+                if let Some(id) = self
+                    .player(p)
+                    .graveyard
+                    .iter()
+                    .rev()
+                    .copied()
+                    .find(|id| self.matches_card(&t.ctx, *id, filter))
+                {
+                    t.ctx.remembered.retain(|(k, _)| k != remember);
+                    t.ctx
+                        .remembered
+                        .push((remember.clone(), SmallVec::from_elem(id, 1)));
+                    self.place(&mut t.ctx, id, Destination::Battlefield, p);
                 }
             }
             Effect::CostLessUntilYourNextTurn { spells, amount } => {

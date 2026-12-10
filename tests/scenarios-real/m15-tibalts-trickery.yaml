@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Tibalt's Trickery: counter the spell; its controller mills 1-3 at random, exiles until a nonland card with a different name, and may cast it free"
+cr: ["701.6a", "706.1", "701.13a"]
+verifies: ["Tibalt's Trickery"]
+players:
+  # The first library card is the top: four Islands (1-3 are milled), a second
+  # Grizzly Bears (the same name: passed over), then Ornithopter.
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Island, Island, Island, Island, Grizzly Bears, Ornithopter, Memnite]
+  - battlefield: [Mountain, Mountain]
+    hand: ["Tibalt's Trickery"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - choose: Pass
+  - { player: P2, choose: "Cast Tibalt's Trickery" }
+  - { player: P2, choose: "Target Grizzly Bears" }
+  - { player: P2, choose: "Pay with Mountain, Mountain" }
+  - pass_all
+  # Grizzly Bears' controller (P1) decides, not the Trickery's caster.
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Ornithopter], P2.graveyard: ["Tibalt's Trickery"] }

@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Shallow Grave: the top creature card of your graveyard returns with haste and is exiled at the next end step"
+cr: ["603.7a", "702.10a"]
+verifies: [Shallow Grave]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Shallow Grave]
+    # The last card is the top: the Bolt is above the Bears, Memnite below.
+    graveyard: [Memnite, Grizzly Bears, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shallow Grave
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Swamp, Swamp, Grizzly Bears], P1.graveyard: [Memnite, Lightning Bolt, Shallow Grave] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 18 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Swamp, Swamp], P1.graveyard: [Memnite, Lightning Bolt, Shallow Grave] } }

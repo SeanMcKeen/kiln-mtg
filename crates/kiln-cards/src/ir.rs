@@ -1779,6 +1779,36 @@ pub enum Effect {
     /// "Return [objects] to the battlefield transformed under [their
     /// owners'] control" (CR 712.14a): back face up.
     ReturnTransformed(ObjectSet),
+    /// "[player] [does something]": the effect runs with that player as
+    /// "you" ("its controller mills …. They may cast that card", Tibalt's
+    /// Trickery).
+    AsPlayer {
+        who: PlayerRef,
+        effect: Box<Effect>,
+    },
+    /// "Choose 1, 2, or 3 at random" (CR 706): stored as `store`.
+    RandomNumber {
+        min: i64,
+        max: i64,
+        store: String,
+    },
+    /// "Exile cards from the top of your library until you exile a [card]"
+    /// (a nonland card "with a different name than [object]"): the card
+    /// found is remembered as `hit`, every exiled card as `all`.
+    ExileUntil {
+        until: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        named_differently_from: Option<ObjectRef>,
+        hit: String,
+        all: String,
+    },
+    /// "Return the top creature card of your graveyard to the battlefield"
+    /// (Shallow Grave, Corpse Dance): the topmost matching card, remembered
+    /// as `remember` for "that creature" and "it" after.
+    ReturnTopOfGraveyard {
+        filter: ObjectFilter,
+        remember: String,
+    },
     /// "[player] chooses an artifact, a creature, … from among the
     /// [nonland] permanents they control": one permanent of each card type,
     /// if they control one (a permanent of several types may be chosen for
@@ -3128,6 +3158,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
         | Effect::ForEachPlayer { effect: x, .. }
         | Effect::WhileSourceTapped { effect: x, .. }
         | Effect::WithX { effect: x, .. }
+        | Effect::AsPlayer { effect: x, .. }
         | Effect::Delayed { effect: x, .. } => vec![x],
         Effect::FlipCoin { won, lost } => vec![won, lost],
         Effect::IfDoes {

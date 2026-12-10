@@ -1977,6 +1977,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         };
     }
+    // Tibalt's Trickery.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Counter(_),
+            Effect::RandomNumber { min: 1, max: 3, .. },
+            Effect::AsPlayer { .. },
+        ] = v.as_slice()
+    {
+        return "counter target spell. choose 1, 2, or 3 at random. its controller mills that many cards, then exiles cards from the top of their library until they exile a nonland card with a different name than that spell. they may cast that card without paying its mana cost. then they put the exiled cards on the bottom of their library in a random order".into();
+    }
+    // Shallow Grave, Corpse Dance.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::ReturnTopOfGraveyard { filter, .. },
+            Effect::GainKeyword { .. },
+            Effect::Delayed { .. },
+        ] = v.as_slice()
+        && filter.types == ["creature"]
+    {
+        return "return the top creature card of your graveyard to the battlefield. that creature gains haste until end of turn. exile it at the beginning of the next end step".into();
+    }
     // A reflexive trigger after an effect (CR 603.12).
     if let Effect::Seq(v) = e
         && let [first, Effect::Reflexive(a)] = v.as_slice()

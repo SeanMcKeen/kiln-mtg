@@ -692,6 +692,13 @@ fn effect(e: &Effect) -> Check {
         Effect::ReturnTransformed(s) => set(s),
         Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
+        Effect::ReturnTopOfGraveyard { .. }
+        | Effect::RandomNumber { .. }
+        | Effect::ExileUntil { .. } => Ok(()),
+        Effect::AsPlayer { who, effect: x } => {
+            player(who)?;
+            effect(x)
+        }
         Effect::CastTransformed(s) | Effect::Pair(s) => set(s),
         Effect::UntapUpTo { .. } => Ok(()),
         Effect::GainAbility { what, ability, .. } => {
