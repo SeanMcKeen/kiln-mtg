@@ -1479,6 +1479,7 @@ impl Game {
             until_end_step: false,
             free: false,
             owner_draws: false,
+            after_turn: None,
         });
         self.log(Event::CopyCreated {
             object: copy,
@@ -2366,6 +2367,7 @@ impl Game {
                                 until_end_step: false,
                                 free: false,
                                 owner_draws: false,
+                                after_turn: None,
                             });
                         }
                     } else if self.rebounding.contains(&object) && !self.copies.contains(&object) {
@@ -3606,11 +3608,19 @@ impl Game {
         faces
     }
 
+    /// The cast permissions usable now: not those for after this turn
+    /// (warp, CR 702.185a).
+    pub(crate) fn live_permissions(&self) -> impl Iterator<Item = &crate::state::Permission> {
+        let turn = self.turn.number;
+        self.cast_permissions
+            .iter()
+            .filter(move |x| x.after_turn.is_none_or(|t| turn > t))
+    }
+
     /// Whether `p` may cast card `id` by an effect's permission, including
     /// "you may cast spells from your graveyard" (Yawgmoth's Will).
     pub(crate) fn cast_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
-        self.cast_permissions
-            .iter()
+        self.live_permissions()
             .any(|x| x.card == id && x.player == p)
             || (self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p))
                 && (self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard)
@@ -3623,8 +3633,7 @@ impl Game {
     /// Whether `p` may play land card `id` by an effect's permission ("you
     /// may play that card"; a permission to cast doesn't cover lands, CR 305.1).
     pub(crate) fn play_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
-        self.cast_permissions
-            .iter()
+        self.live_permissions()
             .any(|x| x.card == id && x.player == p && x.lands)
             || (self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p))
                 && (self.has_player_rule(p, ir::PlayerRuleKind::PlayFromGraveyard)
@@ -3633,8 +3642,7 @@ impl Game {
 
     /// Whether a permission lets mana of any type pay for `id` (Mnemonic Betrayal).
     pub(crate) fn any_mana_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
-        self.cast_permissions
-            .iter()
+        self.live_permissions()
             .any(|x| x.card == id && x.player == p && x.any_mana)
     }
 
@@ -4215,6 +4223,26 @@ impl Game {
                                 )),
                                 crate::layers::Duration::Permanent,
                             );
+                        }
+                        // CR 702.185a, 608.3g: warped, it's exiled at the
+                        // beginning of the next end step.
+                        if item.cost == crate::decision::CastCost::Warp {
+                            self.delayed.push(crate::triggers::DelayedTrigger {
+                                trigger: ir::Trigger::BeginningOf {
+                                    step: ir::StepName::End,
+                                    whose: ir::PlayerRel::Any,
+                                },
+                                path: SmallVec::new(),
+                                ctx: EffectCtx::new(
+                                    AbilityRef {
+                                        def: def_id,
+                                        ability: crate::effects::WARP_EXILE,
+                                    },
+                                    new,
+                                    controller,
+                                ),
+                                object: None,
+                            });
                         }
                         // CR 702.109a: dashed, it has haste and returns to its
                         // owner's hand at the beginning of the next end step.

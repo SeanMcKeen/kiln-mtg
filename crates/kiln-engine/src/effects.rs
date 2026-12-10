@@ -437,6 +437,17 @@ static MADNESS_CAST_EFFECT: std::sync::LazyLock<Effect> =
             under_owners: false,
         })),
     });
+/// Warp's delayed "exile the permanent this spell becomes at the beginning
+/// of the next end step. Its owner may cast this card after the current
+/// turn has ended for as long as it remains exiled" (CR 702.185a).
+pub(crate) const WARP_EXILE: u8 = 247;
+static WARP_EXILE_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::new(|| {
+    Effect::Escape(kiln_cards::ir::Escape {
+        function: "warp_exile".into(),
+        text: "exile this permanent; its owner may cast it after this turn while it remains exiled"
+            .into(),
+    })
+});
 /// Unearth's delayed "exile it at the beginning of the next end step" (CR 702.84a).
 pub(crate) const UNEARTH_EXILE: u8 = 250;
 static UNEARTH_EXILE_EFFECT: Effect = Effect::Exile {
@@ -484,6 +495,9 @@ static SUSPEND_CAST_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::n
 pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     if a.ability == DASH_RETURN {
         return Some(&DASH_RETURN_EFFECT);
+    }
+    if a.ability == WARP_EXILE {
+        return Some(&WARP_EXILE_EFFECT);
     }
     if a.ability == SUSPEND_UPKEEP {
         return Some(&SUSPEND_UPKEEP_EFFECT);
@@ -2518,6 +2532,7 @@ impl Game {
                         until_end_step: false,
                         free: false,
                         owner_draws: false,
+                        after_turn: None,
                     });
                 }
             }
@@ -3830,6 +3845,7 @@ impl Game {
                         until_end_step: false,
                         free: false,
                         owner_draws: false,
+                        after_turn: None,
                     });
                 }
             }
@@ -3863,6 +3879,7 @@ impl Game {
                         until_end_step: *until_end_step,
                         free: *free,
                         owner_draws: *owner_draws,
+                        after_turn: None,
                     });
                 }
             }
@@ -5755,6 +5772,36 @@ impl Game {
 
     /// After suspend's free cast: a creature spell cast this way gains
     /// haste (CR 702.62a).
+    /// CR 702.185a: exile the warped permanent (if it's still the same
+    /// object, CR 400.7); its owner may cast the card from exile once this
+    /// turn has ended, for as long as it remains exiled.
+    pub(crate) fn warp_exile(&mut self, t: &mut EffectTask) {
+        let id = t.ctx.source;
+        if !self.on_battlefield_now(id) {
+            return;
+        }
+        let owner = self.obj(id).map(|o| o.owner);
+        let turn = self.turn.number;
+        if let Some(owner) = owner
+            && let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Exile, true)
+            && self.obj(new).is_some_and(|o| o.zone == ZoneId::Exile)
+        {
+            self.cast_permissions.push(crate::state::Permission {
+                card: new,
+                player: owner,
+                lands: false,
+                any_mana: false,
+                this_turn: false,
+                group: None,
+                next_turn_after: None,
+                until_end_step: false,
+                free: false,
+                owner_draws: false,
+                after_turn: Some(turn),
+            });
+        }
+    }
+
     pub(crate) fn suspend_haste(&mut self, _t: &mut EffectTask) {
         if let Some(item) = self.stack.last()
             && item.is_spell()

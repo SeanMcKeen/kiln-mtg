@@ -128,6 +128,10 @@ pub enum Keyword {
     /// CR 702.109: an alternative cost; the permanent gains haste and
     /// returns to its owner's hand at the beginning of the next end step.
     Dash(Vec<CostPart>),
+    /// Warp [cost] (CR 702.185a): an alternative cost from its owner's
+    /// hand; the permanent is exiled at the beginning of the next end step,
+    /// and its owner may cast it from exile after that turn.
+    Warp(Vec<CostPart>),
     /// CR 702.124h
     Partner,
     /// CR 702.124j

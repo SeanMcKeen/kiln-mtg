@@ -3910,7 +3910,7 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "becomes an x/x …, where x is …" (Destiny Spinner): read the body
     // as "0/0 …" and take the base power and toughness from X.
     let mut x_pt = false;
-    let mut body_text = String::new();
+    let body_text: String;
     if let Some(what) = objects(&mut probe, ctx)
         && (probe.lit(" becomes a ") || probe.lit(" becomes an "))
         && let Some(mut body) = (if probe.lit("x/x ") {
@@ -6439,7 +6439,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 22] = [
+    const COSTED: [(&str, CostKw); 23] = [
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -6457,6 +6457,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("eternalize ", Keyword::Eternalize),
         ("buyback ", Keyword::Buyback),
         ("dash ", Keyword::Dash),
+        ("warp ", Keyword::Warp),
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),
         ("equip ", Keyword::Equip),

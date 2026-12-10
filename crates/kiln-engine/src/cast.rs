@@ -370,6 +370,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 118.9: no mana cost (and so X is 0, CR 107.3b); additional costs remain.
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
+        CastCost::Warp => add(def.warp_cost()?, &mut symbols),
         CastCost::Surge => add(def.surge_cost()?, &mut symbols),
         CastCost::FaceDown => add(&[CostPart::Mana("{3}".into())], &mut symbols),
         CastCost::Madness => add(def.madness_cost()?, &mut symbols),
@@ -676,8 +677,7 @@ impl Game {
         // CR 118.9: cast through a "without paying" permission.
         if self.free_casts.contains(&ctx.source)
             || self
-                .cast_permissions
-                .iter()
+                .live_permissions()
                 .any(|x| x.card == ctx.source && x.player == p && x.free)
         {
             // CR 107.3b: X is 0, so "with mana value X or less" needs a
@@ -730,6 +730,10 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.185a: "cast this card from your hand" for its warp cost.
+            if def.warp_cost().is_some() && self.cast_from_hand(ctx.source) {
+                candidates.push(CastCost::Warp);
             }
             // CR 702.37a, 702.37c, 702.168b: face down for {3}, from any zone
             // it could be cast from.
@@ -1272,6 +1276,22 @@ impl Game {
 
     // ---- the procedure ------------------------------------------------------
 
+    /// Whether card `id` is in a hand, or is a spell being cast from one:
+    /// on the stack, it came from no other zone the cast records.
+    pub(crate) fn cast_from_hand(&self, id: ObjectId) -> bool {
+        match self.obj(id).map(|o| o.zone) {
+            Some(ZoneId::Hand(_)) => true,
+            Some(ZoneId::Stack) => {
+                !self.library_casts.contains(&id)
+                    && !self.exile_casts.contains(&id)
+                    && !self.graveyard_casts.iter().any(|(s, _)| *s == id)
+                    && !self.cmd.taxed.iter().any(|(s, _)| *s == id)
+                    && !self.copies.contains(&id)
+            }
+            _ => false,
+        }
+    }
+
     /// CR 601.2a: move the card to the stack and start the procedure.
     pub(crate) fn begin_cast(&mut self, p: PlayerId, card: ObjectId) {
         self.turn.priority = Some(p);
@@ -1288,8 +1308,7 @@ impl Game {
             .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)));
         let permitted = self.cast_permitted(card, p);
         let free = self
-            .cast_permissions
-            .iter()
+            .live_permissions()
             .any(|x| x.card == card && x.player == p && x.free);
         let from_library = self
             .obj(card)
@@ -2465,8 +2484,7 @@ impl Game {
             && (self.any_color_spells.contains(&object)
                 || self.exile_permission(object).is_some_and(|(_, any)| any)
                 || self
-                    .cast_permissions
-                    .iter()
+                    .live_permissions()
                     .any(|x| x.card == object && x.any_mana)))
             || (ability.is_some() && self.any_color_for_creature_ability(object, caster));
         // Quicksilver Elemental: blue mana as though it were any color, for

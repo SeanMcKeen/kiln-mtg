@@ -243,6 +243,9 @@ pub(crate) struct Permission {
     pub free: bool,
     /// Its owner draws a card when it's played or cast this way (Apple of Eden).
     pub owner_draws: bool,
+    /// "After the current turn has ended" (warp, CR 702.185a): usable only
+    /// in a later turn than this one.
+    pub after_turn: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

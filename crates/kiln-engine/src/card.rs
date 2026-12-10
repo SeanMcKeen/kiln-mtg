@@ -1013,6 +1013,14 @@ impl CardDef {
         })
     }
 
+    /// Its warp cost (CR 702.185a), if it has one.
+    pub fn warp_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Warp(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     pub fn dash_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Dash(c)) => Some(c.as_slice()),

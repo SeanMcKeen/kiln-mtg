@@ -1,0 +1,41 @@
+scenario: kiln-scenario/1
+name: "Starfield Shepherd: cast from hand for its warp cost, it's exiled at the beginning of the next end step and its owner may cast it from exile after that turn; it finds a basic Plains or a creature card with mana value 1 or less"
+cr: ["702.185a", "608.3g", "701.23a"]
+verifies: [Starfield Shepherd]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains]
+    hand: [Starfield Shepherd]
+    library: [Grizzly Bears, Ornithopter, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Starfield Shepherd
+  - check: { decision: { player: P1, options_include: ["Pay the warp cost"] } }
+  - choose: Pay the warp cost
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Find Ornithopter", "Find Plains"] } }
+  - choose: Find Ornithopter
+  - check: { zones: { P1.hand: [Ornithopter], P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Starfield Shepherd] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end }
+  # The delayed trigger (CR 608.3g) resolves: the permanent is exiled.
+  - pass_all
+  - check: { zones: { exile: [Starfield Shepherd], P1.battlefield: [Plains, Plains, Plains, Plains, Plains] } }
+  - pass_all
+  - check: { step: upkeep }
+  # P2's turn, then P1's next turn: castable from exile only now.
+  - pass: 20
+  - check: { step: precombat_main, decision: { player: P1, options_include: ["Cast Starfield Shepherd"] } }
+  - choose: Cast Starfield Shepherd
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: Find Plains
+expect:
+  zones: { P1.hand: [Ornithopter, Grizzly Bears, Plains], P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Starfield Shepherd], exile: [] }

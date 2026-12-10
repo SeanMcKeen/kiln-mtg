@@ -259,6 +259,8 @@ pub enum CastCost {
     WithoutPaying,
     /// The dash cost (CR 702.109a).
     Dash,
+    /// The warp cost, from its owner's hand (CR 702.185a).
+    Warp,
     /// The surge cost (CR 702.117a).
     Surge,
     /// Face down as a 2/2 for {3} (morph, disguise; CR 702.37c, 708.4).
