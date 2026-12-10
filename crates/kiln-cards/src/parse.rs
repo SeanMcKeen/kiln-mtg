@@ -2893,7 +2893,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         if !c.done() {
             return None;
         }
-        return match clause_full(&mut Cur::new(head), ctx)? {
+        // "add x mana of any one color, where x is …" (Metamorphosis).
+        let first = if head.contains(", where x is ") {
+            where_x(head, ctx)?
+        } else {
+            clause_full(&mut Cur::new(head), ctx)?
+        };
+        return match first {
             Effect::AddMana {
                 mana,
                 spend_only_on: None,
