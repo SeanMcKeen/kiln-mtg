@@ -2561,6 +2561,33 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         return Some(e);
     }
     // "detain target creature an opponent controls" (CR 701.35a).
+    // Metalworker: "reveal any number of artifact cards in your hand. add
+    // {c}{c} for each card revealed this way" (CR 701.20a, 605.1a).
+    if let Some(rest) = text.strip_prefix("reveal any number of ")
+        && let Some((what, tail)) = rest.split_once(" cards in your hand. add ")
+        && let Some(mana) = tail.strip_suffix(" for each card revealed this way")
+        && mana.starts_with('{')
+        && !mana.contains(' ')
+    {
+        let mut c = Cur::new(what);
+        if let Some((filter, false)) = filter(&mut c)
+            && c.done()
+            && filter.zone.is_none()
+            && filter.controller == PlayerRel::Any
+        {
+            return Some(Effect::AddMana {
+                mana: ManaSpec::PerRevealed {
+                    mana: mana.to_uppercase(),
+                    filter,
+                },
+                spend_only_on: None,
+                for_abilities: false,
+                uncounterable: false,
+                to: None,
+                keep_until_end_of_turn: false,
+            });
+        }
+    }
     // Nykthos: a mana ability (CR 605.1a) whose color is chosen as it
     // resolves and whose amount is the devotion to it (CR 700.5).
     if text

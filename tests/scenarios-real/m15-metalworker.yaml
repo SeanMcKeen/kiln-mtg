@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Metalworker: {T}: reveal any number of artifact cards in your hand (two of three cards here) and add {C}{C} for each"
+cr: ["701.20a", "605.1a", "106.4"]
+verifies: [Metalworker]
+players:
+  - battlefield: [Metalworker]
+    hand: [Sol Ring, Silence, Moonsilver Key]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Metalworker for mana
+  - check: { decision: { player: P1, options: ["Add {C}{C}{C}{C}", "Add {C}{C}"] } }
+  - choose: "Add {C}{C}{C}{C}"
+expect:
+  pool: { P1: "{C}{C}{C}{C}" }
+  tapped: { Metalworker: true }
+  zones: { P1.hand: [Sol Ring, Silence, Moonsilver Key] }

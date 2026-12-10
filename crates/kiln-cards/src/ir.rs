@@ -2494,6 +2494,10 @@ pub enum ManaSpec {
     /// "Choose a color. Add an amount of mana of that color equal to your
     /// devotion to that color" (Nykthos; CR 700.5).
     DevotionOfChosen,
+    /// "Reveal any number of [filter] cards in your hand. Add [mana] for
+    /// each card revealed this way" (Metalworker): one option per number
+    /// of cards revealed, from one to all of them (CR 701.20a, 605.1a).
+    PerRevealed { mana: String, filter: ObjectFilter },
 }
 
 // ---- references, filters, quantities ----------------------------------------

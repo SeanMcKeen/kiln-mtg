@@ -1204,6 +1204,7 @@ pub(crate) fn is_dynamic_spec(spec: &ManaSpec) -> bool {
         | ManaSpec::Times { .. }
         | ManaSpec::SameOfTimes { .. }
         | ManaSpec::DevotionOfChosen
+        | ManaSpec::PerRevealed { .. }
         | ManaSpec::OneOfTimes { .. } => true,
         ManaSpec::AnyColor(q) | ManaSpec::AnyOneColor(q) | ManaSpec::Colorless(q) => variable(q),
         ManaSpec::Fixed(_) | ManaSpec::OneOf(_) | ManaSpec::TypeProducedByTrigger => false,
@@ -1292,6 +1293,7 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         | ManaSpec::Times { .. }
         | ManaSpec::SameOfTimes { .. }
         | ManaSpec::DevotionOfChosen
+        | ManaSpec::PerRevealed { .. }
         | ManaSpec::OneOfTimes { .. } => unreachable!("dynamic specs return above"),
         ManaSpec::TypeProducedByTrigger => {
             return Err("mana of the triggering permanent's type outside a trigger".into());

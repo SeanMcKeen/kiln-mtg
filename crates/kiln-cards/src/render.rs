@@ -3154,6 +3154,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             ..
         } => "choose a color. add an amount of mana of that color equal to your devotion to that color"
             .into(),
+        Effect::AddMana {
+            mana: ManaSpec::PerRevealed { mana, filter },
+            ..
+        } => format!(
+            "reveal any number of {} in your hand. add {} for each card revealed this way",
+            card_phrase_n(filter, true),
+            mana.to_lowercase()
+        ),
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
@@ -3874,6 +3882,11 @@ fn mana_phrase(m: &ManaSpec) -> String {
         ManaSpec::DevotionOfChosen => {
             "an amount of mana of the chosen color equal to your devotion to it".into()
         }
+        ManaSpec::PerRevealed { mana, filter } => format!(
+            "{} for each {} revealed",
+            mana.to_lowercase(),
+            card_phrase(filter)
+        ),
         ManaSpec::SameOfTimes {
             options,
             times: Quantity::Expr(QuantityExpr::X),

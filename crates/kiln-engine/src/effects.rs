@@ -4924,6 +4924,34 @@ impl Game {
                 }
                 out
             }
+            // Metalworker: the player reveals any number of the matching
+            // cards in their hand (CR 701.20a); each number revealed is an
+            // option. Which cards are revealed changes only what the other
+            // players know, so the option is the number.
+            ManaSpec::PerRevealed { mana, filter } => {
+                let k = self
+                    .player(ctx.controller)
+                    .hand
+                    .iter()
+                    .filter(|id| self.matches_card(ctx, **id, filter))
+                    .count();
+                let Some(unit) = crate::card::mana_output(&ManaSpec::Fixed(mana.clone()))
+                    .ok()
+                    .and_then(|alts| alts.into_iter().next())
+                else {
+                    return Vec::new();
+                };
+                let mut out = Vec::new();
+                for times in (1..=k).rev() {
+                    let mut bag = [0u8; 6];
+                    for t in ManaType::ALL {
+                        let per = unit.iter().filter(|u| **u == t.bit()).count();
+                        bag[t.index()] = u8::try_from(per.saturating_mul(times)).unwrap_or(u8::MAX);
+                    }
+                    out.push(bag);
+                }
+                out
+            }
             // "X {G} or X {W}": all X of one of them.
             ManaSpec::SameOfTimes { options, times } => {
                 let k = usize::from(n(times));
