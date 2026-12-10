@@ -1250,7 +1250,43 @@ impl Game {
             if let Part::Static(StaticEffect::GrantActivatedAbilitiesOf { from, .. }) = part {
                 let this = l.source.map(|(s, _)| s);
                 let mut refs: SmallVec<[AbilityRef; 4]> = SmallVec::new();
+                // "all creature cards in all graveyards" (Necrotic Ooze): the
+                // cards' printed activated abilities, in turn order.
+                if from.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                    let mut cards = from.clone();
+                    cards.zone = None;
+                    for p in &self.players {
+                        for &card in &p.graveyard {
+                            let Some(o) = self.obj(card) else { continue };
+                            if !crate::triggers::card_matches(
+                                self,
+                                self.def(o.def),
+                                o.owner,
+                                &cards,
+                                l.controller,
+                            ) {
+                                continue;
+                            }
+                            for (i, a) in self.def(o.def).printed_abilities().iter().enumerate() {
+                                if matches!(a, Ability::Activated(_))
+                                    && let Ok(ability) = u8::try_from(i)
+                                {
+                                    let r = AbilityRef {
+                                        def: o.def,
+                                        ability,
+                                    };
+                                    if !refs.contains(&r) {
+                                        refs.push(r);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 for (id, c) in board.ids.iter().zip(&board.chars) {
+                    if from.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                        break;
+                    }
                     if !self.chars_match(c, *id, from, l.controller, this) {
                         continue;
                     }
