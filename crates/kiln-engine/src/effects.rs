@@ -3747,7 +3747,9 @@ impl Game {
                 except,
                 remember,
                 controller,
+                count,
             } => {
+                let n = count.as_ref().map_or(1, |q| self.amount(&t.ctx, q));
                 // "its controller creates …": as the object last existed on
                 // the battlefield (Saw in Half).
                 let you = match controller {
@@ -3786,10 +3788,13 @@ impl Game {
                     } else {
                         self.copy_values_with(id, except, granter)
                     };
-                    if let Some(cv) = cv
-                        && let Some(token) = self.create_token_copy(cv, you)
-                    {
-                        made.push(token);
+                    // CR 707.2: each token copies the same values.
+                    if let Some(cv) = cv {
+                        for _ in 0..n {
+                            if let Some(token) = self.create_token_copy(cv.clone(), you) {
+                                made.push(token);
+                            }
+                        }
                     }
                 }
                 if let Some(name) = remember {

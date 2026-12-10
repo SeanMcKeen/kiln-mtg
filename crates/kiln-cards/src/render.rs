@@ -39,6 +39,16 @@ pub fn canonical(text: &str) -> Vec<String> {
     if lower.contains("create a token that's a copy of ") {
         lower = lower.replace(". it gains haste", ". the token gains haste");
     }
+    // "Create x tokens that are copies of …. They gain haste. Exile them …"
+    // (Rionya): "they" and "them" are the tokens.
+    if lower.contains(" tokens that are copies of ") {
+        lower = lower
+            .replace(". they gain haste", ". the token gains haste")
+            .replace(
+                ". exile them at the beginning of the next end step",
+                ". exile it at the beginning of the next end step",
+            );
+    }
     // A sentence ending in a quoted ability: `draw a card." sacrifice it`.
     lower = lower.replace(".\". ", ".\" ").replace(
         ".\" sacrifice that token at the beginning of the next end step",
@@ -1456,6 +1466,14 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             counter: CounterKind::PlusOne,
         } => Some("the number of +1/+1 counters on ~".into()),
         QuantityExpr::Opponents => Some("the number of opponents you have".into()),
+        QuantityExpr::SpellsCastThisTurn {
+            by: PlayerRel::You,
+            color: None,
+            types,
+        } if types == &["instant", "sorcery"] => {
+            Some("the number of instant and sorcery spells you've cast this turn".into())
+        }
+        QuantityExpr::Plus(q, n) if *n > 0 => Some(format!("{n} plus {}", equal_qty(q)?)),
         QuantityExpr::GreatestPower {
             filter: f,
             except: None,
@@ -3436,6 +3454,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what: crate::ir::ChoiceSpec::CreatureType,
             ..
         } => "choose a creature type".into(),
+        // "create x tokens that are copies of …" (Rionya).
+        Effect::CreateTokenCopy {
+            of,
+            except,
+            count: Some(n),
+            remember: _,
+            controller: None,
+        } if *except == crate::ir::CopyExcept::default() => {
+            format!("create {} tokens that are copies of {}", qty(n), objects(of, t))
+        }
         Effect::CreateTokenCopy { of, except, .. }
             if *except
                 == crate::ir::CopyExcept {

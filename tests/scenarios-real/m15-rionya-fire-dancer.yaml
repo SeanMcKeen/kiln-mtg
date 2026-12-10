@@ -1,0 +1,34 @@
+scenario: kiln-scenario/1
+name: "Rionya: at the beginning of combat, X token copies (one plus the instant and sorcery spells cast this turn) that gain haste and are exiled at the next end step"
+cr: ["707.2", "507.1", "603.7a", "611.2a", "302.6"]
+verifies: ["Rionya, Fire Dancer"]
+players:
+  - battlefield: [{ card: "Rionya, Fire Dancer", sick: true }, { card: Grizzly Bears, sick: true }, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { life: { P2: 17 } }
+  # Beginning of combat: one plus one spell, two tokens.
+  - pass_all
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - check:
+      zones: { P1.battlefield: ["Rionya, Fire Dancer", Grizzly Bears, Grizzly Bears, Grizzly Bears, Mountain] }
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end, life: { P2: 13 } }
+  - pass_all
+expect:
+  life: { P2: 13 }
+  zones: { P1.battlefield: ["Rionya, Fire Dancer", Grizzly Bears, Mountain], P1.graveyard: [Lightning Bolt], exile: [] }

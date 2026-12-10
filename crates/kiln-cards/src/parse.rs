@@ -2665,6 +2665,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         });
         let t = u8::try_from(t).ok()?;
         let copy = || Effect::CreateTokenCopy {
+            count: None,
             of: ObjectSet::One(ObjectRef::Target(t)),
             except: crate::ir::CopyExcept {
                 half_pt: true,
@@ -3183,12 +3184,14 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         serde_json::to_string(e).is_ok_and(|j| j.contains(r#"{"remembered":"token"}"#))
     };
     if let Some(i) = effects.iter().position(refers) {
-        match effects[..i].iter_mut().rev().find(|e| {
-            matches!(
-                e,
-                Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
-            )
-        }) {
+        match effects[..i]
+            .iter_mut()
+            .rev()
+            .find(|e| creates_token(e))
+            .map(|e| match e {
+                Effect::WithX { effect, .. } => &mut **effect,
+                e => e,
+            }) {
             Some(
                 Effect::CreateToken { remember, .. } | Effect::CreateTokenCopy { remember, .. },
             ) => *remember = Some("token".into()),
@@ -3691,22 +3694,26 @@ fn tutor_to_top(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effect>> {
 /// after a token creation: "it" is the token (Kiki-Jiki, Flameshadow
 /// Conjuring), read as "that token".
 fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
-    if !matches!(
-        effects.last(),
-        Some(
-            Effect::CreateToken { .. }
-                | Effect::CreateTokenCopy { .. }
-                | Effect::GainKeywordForever { .. }
-        )
-    ) && !granted_to_token(effects.last())
-        || !effects.iter().any(|e| {
-            matches!(
-                e,
-                Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
-            )
-        })
+    if !matches!(effects.last(), Some(Effect::GainKeywordForever { .. }))
+        && !effects.last().is_some_and(creates_token)
+        && !granted_to_token(effects.last())
+        || !effects.iter().any(creates_token)
     {
         return None;
+    }
+    // "create x tokens that are copies of …. They gain haste. Exile them at
+    // the beginning of the next end step" (Rionya): "they" and "them" are
+    // the tokens.
+    if effects.iter().any(|e| {
+        matches!(e, Effect::WithX { effect, .. }
+            if matches!(**effect, Effect::CreateTokenCopy { count: Some(_), .. }))
+    }) {
+        if sentence == "they gain haste" {
+            return Some("those tokens gain haste".into());
+        }
+        if sentence == "exile them at the beginning of the next end step" {
+            return Some("exile those tokens at the beginning of the next end step".into());
+        }
     }
     // "It gains haste [until end of turn]" right after a token copy is
     // created (Molten Duplication, Orthion): "it" is the token, not the
@@ -3729,6 +3736,15 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
         }
     }
     None
+}
+
+/// A token creation: "create …", or "create x tokens …, where x is …".
+fn creates_token(e: &Effect) -> bool {
+    match e {
+        Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. } => true,
+        Effect::WithX { effect, .. } => matches!(**effect, Effect::CreateTokenCopy { .. }),
+        _ => false,
+    }
 }
 
 /// "that token gains haste [until end of turn] [and \"…\"]": a grant to the
@@ -5283,6 +5299,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     // "create a token that's a copy of target creature you control[, except
     // it isn't legendary]" (CR 707.2, 707.9b, 111.10).
+    // "create x tokens that are copies of another target creature you
+    // control" (Rionya; X from "where x is …", CR 707.2).
+    let mut probe = *c;
+    if probe.lit("create ") {
+        let count = if probe.lit("x") {
+            Some(Quantity::Expr(QuantityExpr::X))
+        } else {
+            probe.number().filter(|n| *n > 1).map(Quantity::Fixed)
+        };
+        if let Some(count) = count
+            && probe.lit(" tokens that are copies of ")
+        {
+            *c = probe;
+            let of = objects(c, ctx)?;
+            return Some(Effect::CreateTokenCopy {
+                of,
+                except: crate::ir::CopyExcept::default(),
+                remember: None,
+                controller: None,
+                count: Some(count),
+            });
+        }
+    }
     if c.lit("create a token that's a copy of ") {
         let of = objects(c, ctx)?;
         // CR 707.9a, 707.9b: the exceptions become copiable values.
@@ -5318,6 +5357,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }
         }
         return Some(Effect::CreateTokenCopy {
+            count: None,
             controller: None,
             of,
             except: crate::ir::CopyExcept {
@@ -6436,6 +6476,13 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         QuantityExpr::CountersOn {
             what: ObjectRef::This,
             counter,
+        }
+    } else if p.lit("the number of instant and sorcery spells you've cast this turn") {
+        // Rionya (CR 601.2i: a spell is cast once its casting completes).
+        QuantityExpr::SpellsCastThisTurn {
+            by: PlayerRel::You,
+            color: None,
+            types: vec!["instant".into(), "sorcery".into()],
         }
     } else if p.lit("the number of opponents you have") {
         QuantityExpr::Opponents

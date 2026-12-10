@@ -2063,6 +2063,10 @@ pub enum Effect {
         /// "its controller creates …": who gets the token (default you).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         controller: Option<PlayerRef>,
+        /// "create X tokens that are copies of …" (Rionya): how many of
+        /// each; one if omitted.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<Quantity>,
     },
     /// "Copy [spell]. You may choose new targets for the copy" (CR 707.10, 707.10c).
     CopySpell {

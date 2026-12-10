@@ -2507,6 +2507,7 @@ fn encore(mut cost: Vec<CostPart>) -> Ability {
             players: ir::PlayerRel::Opponent,
             effect: Box::new(ir::Effect::Seq(vec![
                 ir::Effect::CreateTokenCopy {
+                    count: None,
                     controller: None,
                     of: ir::ObjectSet::One(ir::ObjectRef::This),
                     except: ir::CopyExcept::default(),
@@ -2553,6 +2554,7 @@ fn embalm(mut cost: Vec<CostPart>, eternalize: bool) -> Ability {
         cost,
         targets: Vec::new(),
         effect: ir::Effect::CreateTokenCopy {
+            count: None,
             controller: None,
             of: ir::ObjectSet::One(ir::ObjectRef::This),
             except: ir::CopyExcept {
@@ -3184,6 +3186,7 @@ fn offspring() -> Ability {
         one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::CreateTokenCopy {
+            count: None,
             controller: None,
             of: ir::ObjectSet::One(ir::ObjectRef::This),
             except: ir::CopyExcept {

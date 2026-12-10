@@ -503,8 +503,11 @@ fn effect(e: &Effect) -> Check {
                     return Err(format!("unknown card type {w}"));
                 }
             }
-            if let Effect::CreateTokenCopy { of, .. } = e {
+            if let Effect::CreateTokenCopy { of, count, .. } = e {
                 set(of)?;
+                if let Some(q) = count {
+                    quantity(q)?;
+                }
             }
             Ok(())
         }
