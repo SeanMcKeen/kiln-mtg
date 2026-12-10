@@ -4864,6 +4864,32 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             to: ObjectRef::This,
         });
     }
+    // "that creature is black and is a nightmare in addition to its other
+    // creature types" (Chainer): for as long as it's on the battlefield
+    // (layers 4 and 5, CR 205.1b, 105.3, 611.2a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" is ")
+        && let Some(i) = COLORS.iter().position(|(w, _)| probe.word(w))
+        && (probe.lit(" and is a ") || probe.lit(" and is an "))
+        && let Some((sub, false)) = creature_type(&mut probe)
+        && probe.lit(" in addition to its other creature types")
+        && let Ok(colors) = COLORS[i].1.parse()
+    {
+        *c = probe;
+        return Some(Effect::Become {
+            what,
+            base_pt: None,
+            add_subtypes: vec![sub],
+            add_types: Vec::new(),
+            remove_types: Vec::new(),
+            permanent: true,
+            colors: Some(colors),
+            x_pt: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "target nonland permanent becomes an artifact in addition to its other
     // types until end of turn" (CR 205.1b).
     let mark = ctx.targets.len();

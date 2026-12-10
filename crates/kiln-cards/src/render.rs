@@ -3277,6 +3277,24 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Become {
             what,
+            base_pt: None,
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: true,
+            colors: Some(cs),
+            x_pt: false,
+        } if add_types.is_empty() && remove_types.is_empty() && add_subtypes.len() == 1 && cs.to_string().len() == 1 => {
+            let sub = add_subtypes[0].to_lowercase();
+            let article = if sub.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+            format!(
+                "{} is {} and is {article} {sub} in addition to its other creature types",
+                objects(what, t),
+                color_word(&cs.to_string())
+            )
+        }
+        Effect::Become {
+            what,
             base_pt: Some([p, tough]),
             add_subtypes,
             add_types,

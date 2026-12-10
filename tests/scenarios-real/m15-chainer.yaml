@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Chainer, Dementia Master: the reanimated creature is a black Nightmare for as long as it's on the battlefield (so it gets +1/+1); when Chainer leaves, all Nightmares are exiled"
+cr: ["205.1b", "105.3", "611.2a", "400.7j"]
+verifies: ["Chainer, Dementia Master"]
+players:
+  - battlefield: ["Chainer, Dementia Master", Swamp, Swamp, Swamp]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chainer, Dementia Master ability 2"
+  - choose: Target Llanowar Elves
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - check: { zones: { P1.battlefield: ["Chainer, Dementia Master", Swamp, Swamp, Swamp, Llanowar Elves] }, pt: { Llanowar Elves: [2, 2] } }
+  - choose: Pass
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target Chainer, Dementia Master (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones:
+    P1.battlefield: [Swamp, Swamp, Swamp]
+    P1.graveyard: ["Chainer, Dementia Master"]
+    exile: [Llanowar Elves]
