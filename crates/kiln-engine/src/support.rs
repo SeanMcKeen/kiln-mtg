@@ -703,7 +703,10 @@ fn effect(e: &Effect) -> Check {
             effect(lost)
         }
         Effect::ReturnTransformed(s) => set(s),
-        Effect::CostLessUntilYourNextTurn { .. } => Ok(()),
+        Effect::CostLessUntilYourNextTurn { .. } | Effect::CostMoreUntilYourNextTurn { .. } => {
+            Ok(())
+        }
+        Effect::Detain(what) => set(what),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
         Effect::ReturnTopOfGraveyard { .. }
         | Effect::CastAndExile { .. }

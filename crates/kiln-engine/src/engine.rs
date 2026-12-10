@@ -409,6 +409,13 @@ pub struct Game {
     /// "Until your next turn, [spells] cost {N} less": (player, source,
     /// spells, amount), ended as that player's next turn begins.
     pub(crate) temp_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
+    /// "Until your next turn, [spells] cost {N} more" (Tax Collector):
+    /// (player, source, spells relative to that player, amount), ended as
+    /// that player's next turn begins.
+    pub(crate) temp_increases: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
+    /// Detained permanents (CR 701.35a): (the detaining player, permanent),
+    /// ended as that player's next turn begins.
+    pub(crate) detained: Vec<(PlayerId, ObjectId)>,
     /// Spells being cast through a "without paying" permission (CR 118.9).
     pub(crate) free_casts: Vec<ObjectId>,
     /// Power-up abilities activated, for good (CR 702.193a).
@@ -618,6 +625,8 @@ impl Game {
             encoded: Vec::new(),
             regen_shields: Vec::new(),
             temp_reductions: Vec::new(),
+            temp_increases: Vec::new(),
+            detained: Vec::new(),
             free_casts: Vec::new(),
             activated_ever: Vec::new(),
             entered_this_turn: Vec::new(),
@@ -1103,6 +1112,12 @@ impl Game {
         }
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.hash(&mut h);
+        }
+        if !self.temp_increases.is_empty() {
+            self.temp_increases.hash(&mut h);
+        }
+        if !self.detained.is_empty() {
+            self.detained.hash(&mut h);
         }
         if !self.free_casts.is_empty() {
             self.free_casts.hash(&mut h);
@@ -2969,6 +2984,12 @@ impl Game {
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.retain(|x| x.0 != next);
         }
+        if !self.temp_increases.is_empty() {
+            self.temp_increases.retain(|x| x.0 != next);
+        }
+        if !self.detained.is_empty() {
+            self.detained.retain(|x| x.0 != next);
+        }
         self.player_mut(next).turns_taken += 1;
         for p in &mut self.players {
             p.lands_played = 0;
@@ -3606,6 +3627,11 @@ impl Game {
             }
         }
         faces
+    }
+
+    /// Whether `id` is detained (CR 701.35a).
+    pub(crate) fn is_detained(&self, id: ObjectId) -> bool {
+        self.detained.iter().any(|(_, o)| *o == id)
     }
 
     /// The cast permissions usable now: not those for after this turn

@@ -95,6 +95,7 @@ impl Game {
                         && (kw.has(Keywords::HASTE) || !self.is_summoning_sick(id))
                         && !kw.has(Keywords::DEFENDER)
                         && !kw.has(Keywords::CANT_ATTACK)
+                        && !self.is_detained(id)
                 })
                 .collect()
         } else {
@@ -396,6 +397,7 @@ impl Game {
     ) -> bool {
         use kiln_types::{CardType, Color, Colors};
         if b.has(Keywords::CANT_BLOCK)
+            || self.is_detained(blocker)
             || (b.has(Keywords::CAN_BLOCK_ONLY_FLYING) && !a.has(Keywords::FLYING))
             || a.has(Keywords::SHADOW) != b.has(Keywords::SHADOW)
             || (a.has(Keywords::HORSEMANSHIP) && !b.has(Keywords::HORSEMANSHIP))

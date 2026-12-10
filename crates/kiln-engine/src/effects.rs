@@ -3242,6 +3242,21 @@ impl Game {
                     *amount,
                 ));
             }
+            // CR 701.35a: until this player's next turn.
+            Effect::Detain(what) => {
+                let ids: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                for id in ids {
+                    self.detained.push((t.ctx.controller, id));
+                }
+            }
+            Effect::CostMoreUntilYourNextTurn { spells, amount } => {
+                self.temp_increases
+                    .push((t.ctx.controller, t.ctx.source, spells.clone(), *amount));
+            }
             // CR 701.44a: the explorer's controller reveals their top card: a
             // land goes to their hand; otherwise a +1/+1 counter on the
             // explorer, and they may put the card into their graveyard.

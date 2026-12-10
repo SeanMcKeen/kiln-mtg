@@ -1878,6 +1878,17 @@ pub enum Effect {
         spells: ObjectFilter,
         amount: u32,
     },
+    /// "Until your next turn, [spells] your opponents cast cost {N} more to
+    /// cast" (Tax Collector; CR 601.2f, 611.2b): generic mana. The filter's
+    /// controller relation is to the effect's controller.
+    CostMoreUntilYourNextTurn {
+        spells: ObjectFilter,
+        amount: u32,
+    },
+    /// "Detain [objects]" (CR 701.35a): until the effect controller's next
+    /// turn, they can't attack or block and their activated abilities can't
+    /// be activated.
+    Detain(ObjectSet),
     /// Records that this ability did its once-each-turn action (The
     /// Sensational She-Hulk: "Do this only once each turn").
     MarkDoneThisTurn,

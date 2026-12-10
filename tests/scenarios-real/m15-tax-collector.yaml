@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Tax Collector, Tax: until its controller's next turn, spells opponents cast cost {1} more"
+cr: ["700.2", "601.2f", "611.2b"]
+verifies: [Tax Collector]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Tax Collector]
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tax Collector
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - check: { decision: { player: P1 } }
+  - choose: Mode 1
+  - pass_all
+  - choose: Pass
+  # P2 has priority with the trigger resolved: Lightning Bolt now costs {1}{R}.
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target P1" }
+  - check: { decision: { player: P2, options: ["Pay with Mountain, Mountain", "Pay manually"] } }
+  - { player: P2, choose: "Pay with Mountain, Mountain" }
+  - pass_all
+expect:
+  life: { P1: 17 }

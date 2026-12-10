@@ -2411,6 +2411,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             _ => String::new(),
         },
         Effect::May(x) => format!("you may {}", effect(x, t)),
+        Effect::Detain(o) => format!("detain {}", objects(o, t)),
+        Effect::CostMoreUntilYourNextTurn { spells, amount }
+        | Effect::CostLessUntilYourNextTurn { spells, amount } => {
+            let mut g = spells.clone();
+            let rel = g.controller;
+            g.controller = PlayerRel::Any;
+            let adj = spell_adjectives(&g);
+            let sep = if adj.is_empty() { "" } else { " " };
+            let (who, dir) = match (e, rel) {
+                (Effect::CostMoreUntilYourNextTurn { .. }, PlayerRel::Opponent) => {
+                    ("your opponents", "more")
+                }
+                (Effect::CostLessUntilYourNextTurn { .. }, PlayerRel::You) => ("you", "less"),
+                _ => return format!("<{e:?}>"),
+            };
+            format!("until your next turn, {adj}{sep}spells {who} cast cost {{{amount}}} {dir} to cast")
+        }
         Effect::WithX { x, effect: e } => {
             format!("{}, where x is {}", effect(e, t), equal_qty(x).unwrap_or_default())
         }

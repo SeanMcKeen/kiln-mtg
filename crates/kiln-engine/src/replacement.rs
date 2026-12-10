@@ -673,8 +673,17 @@ impl Game {
     /// CR 601.2f: generic mana added to the cost of spell `card` by cost
     /// increases (Thalia).
     pub(crate) fn cost_increase(&self, card: ObjectId, caster: PlayerId) -> u32 {
+        // "Until your next turn" increases (Tax Collector; CR 611.2b).
+        let temp: u32 = self
+            .temp_increases
+            .iter()
+            .filter(|(p, source, spells, _)| {
+                self.spell_matches_for_caster(card, spells, *p, *source, caster)
+            })
+            .map(|x| x.3)
+            .sum();
         if !self.pool.has_rule_statics() {
-            return 0;
+            return temp;
         }
         // Damping Sphere: {1} for each other spell this player cast this turn.
         let others = || {
@@ -686,7 +695,8 @@ impl Game {
             )
             .unwrap_or(u32::MAX)
         };
-        self.active_rule_statics()
+        temp + self
+            .active_rule_statics()
             .iter()
             .filter_map(|(source, controller, e)| match e {
                 StaticEffect::Rule(ir::RuleMod::CostMorePerOtherSpellThisTurn) => Some(others()),
@@ -704,7 +714,7 @@ impl Game {
                 }
                 _ => None,
             })
-            .sum()
+            .sum::<u32>()
     }
 
     /// Damping Sphere (CR 106.12b, 614.1a): what one activation of a mana
@@ -777,7 +787,7 @@ impl Game {
     /// unless the effect excepts them).
     pub(crate) fn activation_allowed(&self, p: PlayerId, object: ObjectId, mana: bool) -> bool {
         // Trickbind: its activated abilities can't be activated this turn.
-        if self.no_activations_eot.contains(&object) {
+        if self.no_activations_eot.contains(&object) || self.is_detained(object) {
             return false;
         }
         self.active_rule_statics()

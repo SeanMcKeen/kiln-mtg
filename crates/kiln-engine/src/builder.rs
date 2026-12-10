@@ -371,6 +371,8 @@ impl GameBuilder {
             encoded: Vec::new(),
             regen_shields: Vec::new(),
             temp_reductions: Vec::new(),
+            temp_increases: Vec::new(),
+            detained: Vec::new(),
             free_casts: Vec::new(),
             activated_ever: Vec::new(),
             entered_this_turn: Vec::new(),

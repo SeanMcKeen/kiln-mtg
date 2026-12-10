@@ -655,6 +655,54 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     out
 }
 
+/// "Until your next turn, [noncreature] spells your opponents cast cost {1}
+/// more to cast", "… spells you cast cost {1} less to cast" (CR 601.2f,
+/// 611.2b). Its own frame, outside the recursive effect parser's.
+#[inline(never)]
+fn temp_cost_change(text: &str) -> Option<Effect> {
+    let rest = text.strip_prefix("until your next turn, ")?;
+    for (mid, rel, more) in [
+        (
+            " spells your opponents cast cost {",
+            PlayerRel::Opponent,
+            true,
+        ),
+        (" spells you cast cost {", PlayerRel::You, false),
+    ] {
+        let padded = format!(" {rest}");
+        let Some((spells, tail)) = padded.split_once(mid) else {
+            continue;
+        };
+        let suffix = if more {
+            "} more to cast"
+        } else {
+            "} less to cast"
+        };
+        let amount = tail.strip_suffix(suffix)?.parse::<u32>().ok()?;
+        let spells = spells.trim();
+        let mut f = if spells.is_empty() {
+            ObjectFilter::default()
+        } else {
+            let probe_text = format!("{spells} spell");
+            let mut c = Cur::new(&probe_text);
+            let (f, false) = filter(&mut c)? else {
+                return None;
+            };
+            if c.s != " spell" || f.controller != PlayerRel::Any {
+                return None;
+            }
+            f
+        };
+        f.controller = rel;
+        return Some(if more {
+            Effect::CostMoreUntilYourNextTurn { spells: f, amount }
+        } else {
+            Effect::CostLessUntilYourNextTurn { spells: f, amount }
+        });
+    }
+    None
+}
+
 /// "[effect], where x is that creature's power": its own frame, as the
 /// recursive effect parser's frames stay small (debug stacks).
 #[inline(never)]
@@ -2364,6 +2412,21 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     if let Some(e) = reflexive(text, ctx) {
         return Some(e);
+    }
+    if let Some(e) = temp_cost_change(text) {
+        return Some(e);
+    }
+    // "detain target creature an opponent controls" (CR 701.35a).
+    if text.starts_with("detain ") {
+        let mut c = Cur::new(text);
+        c.lit("detain ");
+        let mark = ctx.targets.len();
+        if let Some(what) = objects(&mut c, ctx)
+            && c.done()
+        {
+            return Some(Effect::Detain(what));
+        }
+        ctx.targets.truncate(mark);
     }
     // "mill five cards, then put any number of creature cards milled this
     // way into your hand" (Vivien on the Hunt; CR 701.13a).

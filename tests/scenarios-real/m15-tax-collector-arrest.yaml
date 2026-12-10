@@ -1,0 +1,40 @@
+scenario: kiln-scenario/1
+name: "Tax Collector, Arrest: the detained creature can't block and its activated abilities (mana abilities too) can't be activated until its detainer's next turn"
+cr: ["700.2", "701.35a", "605.1a"]
+verifies: [Tax Collector]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears]
+    hand: [Tax Collector]
+  - battlefield: [Llanowar Elves, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tax Collector
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: Mode 2
+  - choose: "Target Llanowar Elves (P2)"
+  - pass_all
+  - choose: Pass
+  - check: { decision: { player: P2, options_exclude: ["Tap Llanowar Elves for {G}"] } }
+  - { player: P2, choose: Pass }
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options: ["Ornithopter doesn't block", "Ornithopter blocks Grizzly Bears (P1)"] } }
+  - { player: P2, choose: "Ornithopter doesn't block" }
+  - pass: 10
+  - check: { step: upkeep }
+  - pass: 4
+  # Still detained during P2's turn.
+  - check: { step: precombat_main, decision: { player: P2, options_exclude: ["Tap Llanowar Elves for {G}"] } }
+  - pass: 4
+  # It can't attack either.
+  - check: { decision: { player: P2, options: ["Ornithopter doesn't attack", "Ornithopter attacks P1"] } }
+  - { player: P2, choose: "Ornithopter doesn't attack" }
+  - pass: 12
+  # P1's next turn: the detention has ended (CR 701.35a).
+  - check: { step: precombat_main }
+  - choose: Pass
+  - check: { decision: { player: P2, options_include: ["Tap Llanowar Elves for {G}"] } }
+expect:
+  life: { P2: 18 }
