@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Corpse Dance with buyback: the top creature card of your graveyard returns with haste; the spell returns to hand"
+cr: ["702.27a", "603.7a"]
+verifies: [Corpse Dance]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Corpse Dance]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Corpse Dance
+  - choose: Pay buyback
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Grizzly Bears], P1.hand: [Corpse Dance], P1.graveyard: [] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Razorkin Needlehead: whenever an opponent draws a card, it deals 1 damage to them"
+cr: ["603.2", "504.1"]
+verifies: [Razorkin Needlehead]
+players:
+  - battlefield: [Razorkin Needlehead]
+  - library: [Island, Island]
+turn: { number: 3, active: P2, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

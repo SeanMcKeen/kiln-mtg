@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Weathered Wayfarer: search for a land, only if an opponent controls more lands"
+cr: ["602.5b", "701.23a"]
+verifies: [Weathered Wayfarer]
+players:
+  - battlefield: [Weathered Wayfarer, Plains]
+    library: [Forest, Island]
+  - battlefield: [Swamp, Swamp, Swamp]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Weathered Wayfarer ability 1
+  - choose: Pay with Plains
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Find Forest", "Find Island"] } }
+  - choose: Find Forest
+expect:
+  zones: { P1.hand: [Forest], P1.battlefield: [Weathered Wayfarer, Plains] }

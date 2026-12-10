@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Lavaspur Boots: equipped creature gets +1/+0 and has haste"
+cr: ["301.5", "702.10a"]
+verifies: [Lavaspur Boots]
+players:
+  - battlefield: [Lavaspur Boots, { card: Grizzly Bears, sick: true }, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Lavaspur Boots ability 3
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

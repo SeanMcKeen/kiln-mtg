@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kederekt Parasite: with a red permanent, whenever an opponent draws, it may deal 1 damage to them"
+cr: ["603.4", "504.1"]
+verifies: [Kederekt Parasite]
+players:
+  - battlefield: [Kederekt Parasite, "Ragavan, Nimble Pilferer"]
+  - library: [Island, Island]
+turn: { number: 3, active: P2, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P2: 19 }
