@@ -708,6 +708,7 @@ fn effect(e: &Effect) -> Check {
             Ok(())
         }
         Effect::Detain(what) => set(what),
+        Effect::RememberCardTypes { of, .. } => object(of),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
         Effect::ReturnTopOfGraveyard { .. }
         | Effect::CastAndExile { .. }

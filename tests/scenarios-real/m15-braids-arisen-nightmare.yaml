@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Braids, Arisen Nightmare: sacrifice a creature at your end step; an opponent who sacrifices a creature is spared; one who can't loses 2 life and you draw"
+cr: ["205.2a", "701.21a", "513.1"]
+verifies: ["Braids, Arisen Nightmare"]
+players:
+  - battlefield: ["Braids, Arisen Nightmare", Grizzly Bears, Swamp]
+    library: [Island, Island]
+  - battlefield: [Llanowar Elves, Forest]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - check: { step: end }
+  - pass_all
+  - choose: "Yes"
+  # Any of the five types: Braids, the Bears or the Swamp.
+  - check: { decision: { player: P1, options: ["Sacrifice Braids, Arisen Nightmare (P1)", "Sacrifice Grizzly Bears (P1)", "Sacrifice Swamp (P1)"] } }
+  - choose: Sacrifice Grizzly Bears (P1)
+  # P2 can sacrifice Llanowar Elves (a creature); not the Forest.
+  - { player: P2, choose: "Yes" }
+expect:
+  life: { P1: 20, P2: 20, P3: 18 }
+  zones:
+    P1.graveyard: [Grizzly Bears]
+    P1.hand: [Island]
+    P2.battlefield: [Forest]
+    P2.graveyard: [Llanowar Elves]
+    P3.battlefield: [Island]

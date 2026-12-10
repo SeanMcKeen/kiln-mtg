@@ -2505,6 +2505,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         },
         Effect::May(x) => format!("you may {}", effect(x, t)),
         Effect::Detain(o) => format!("detain {}", objects(o, t)),
+        Effect::RememberCardTypes { of, .. } => {
+            format!("note the card types of {}", objects(&ObjectSet::One(of.clone()), t))
+        }
         Effect::CostMoreUntilYourNextTurn { spells, amount }
         | Effect::CostLessUntilYourNextTurn { spells, amount } => {
             let mut g = spells.clone();

@@ -1893,6 +1893,13 @@ pub enum Effect {
     /// turn, they can't attack or block and their activated abilities can't
     /// be activated.
     Detain(ObjectSet),
+    /// Notes the card types of [object] under `store`, for a later "that
+    /// shares a card type with it" (Braids, Arisen Nightmare; CR 205.2a).
+    /// Later sacrifices in the same effect don't change what was noted.
+    RememberCardTypes {
+        of: ObjectRef,
+        store: String,
+    },
     /// Records that this ability did its once-each-turn action (The
     /// Sensational She-Hulk: "Do this only once each turn").
     MarkDoneThisTurn,
@@ -2761,6 +2768,10 @@ pub struct ObjectFilter {
     /// name (Ripples of Undeath).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remembered: Option<String>,
+    /// "that shares a card type with it": shares a card type with those
+    /// noted under this name by [`Effect::RememberCardTypes`] (CR 205.2a).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub card_type_in: Option<String>,
     /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub single_target: bool,

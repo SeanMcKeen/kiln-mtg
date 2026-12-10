@@ -3253,6 +3253,14 @@ impl Game {
                     self.detained.push((t.ctx.controller, id));
                 }
             }
+            // A card-type mask, one bit per type in `CardType::ALL`.
+            Effect::RememberCardTypes { of, store } => {
+                let mut mask = 0i64;
+                for id in self.object_refs(&t.ctx, of) {
+                    mask |= self.card_type_mask(id);
+                }
+                set_var(&mut t.ctx, store.clone(), mask);
+            }
             Effect::CostMoreUntilYourNextTurn { spells, amount } => {
                 self.temp_increases
                     .push((t.ctx.controller, t.ctx.source, spells.clone(), *amount));
@@ -5091,7 +5099,30 @@ impl Game {
     }
 
     /// A card filter with names resolved from the context (`named` refers to a chosen name).
+    /// The card types `id` has, one bit per type in `CardType::ALL`.
+    fn card_type_mask(&self, id: ObjectId) -> i64 {
+        let Some(c) = self.chars(id) else { return 0 };
+        let mut mask = 0i64;
+        for (i, t) in kiln_types::CardType::ALL.iter().enumerate() {
+            if c.type_line().card_types.contains(t) {
+                mask |= 1 << i;
+            }
+        }
+        mask
+    }
+
     fn matches_card(&self, ctx: &EffectCtx, id: ObjectId, f: &ObjectFilter) -> bool {
+        // "shares a card type with it" (CR 205.2a).
+        if let Some(store) = &f.card_type_in {
+            let noted = ctx
+                .vars
+                .iter()
+                .find(|(k, _)| k == store)
+                .map_or(0, |(_, v)| *v);
+            if noted & self.card_type_mask(id) == 0 {
+                return false;
+            }
+        }
         if let Some(store) = &f.named {
             let def = self.obj(id).map(|o| o.def);
             match ctx.names.iter().find(|(k, _)| k == store) {

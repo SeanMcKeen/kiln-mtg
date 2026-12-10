@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Braids, Arisen Nightmare: after a land is sacrificed, an opponent may sacrifice only a land (it shares a card type with it); declining costs 2 life and draws you a card"
+cr: ["205.2a", "701.21a"]
+verifies: ["Braids, Arisen Nightmare"]
+players:
+  - battlefield: ["Braids, Arisen Nightmare", Swamp]
+    library: [Island, Island]
+  - battlefield: [Llanowar Elves, Forest, Mountain]
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Sacrifice Swamp (P1)
+  - { player: P2, choose: "Yes" }
+  - check: { decision: { player: P2, options: ["Sacrifice Forest (P2)", "Sacrifice Mountain (P2)"] } }
+  - { player: P2, choose: Sacrifice Mountain (P2) }
+expect:
+  life: { P2: 20 }
+  zones:
+    P1.hand: []
+    P2.battlefield: [Llanowar Elves, Forest]
+    P2.graveyard: [Mountain]
