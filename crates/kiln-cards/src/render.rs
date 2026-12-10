@@ -3972,6 +3972,13 @@ fn trigger_raw(tr: &Trigger) -> String {
                 filter_phrase(what, false)
             )
         }
+        Trigger::Activates { by, loyalty: true } => {
+            let s = rel_subject(*by);
+            format!(
+                "whenever {s} {} a loyalty ability",
+                if s == "you" { "activate" } else { "activates" }
+            )
+        }
         Trigger::PlaysLand { by, other } => {
             let s = rel_subject(*by);
             format!(

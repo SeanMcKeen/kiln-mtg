@@ -863,14 +863,16 @@ impl Game {
                         == 2))
                 .then(|| seen(Some(*object), Some(*player))),
             (
-                Trigger::Activates { by },
+                Trigger::Activates { by, loyalty },
                 Event::AbilityActivated {
                     player,
                     source: activated,
+                    def,
                     ability,
-                    ..
                 },
-            ) => self.player_rel(*by, you, *player).then(|| TriggerInfo {
+            ) => (self.player_rel(*by, you, *player)
+                && (!*loyalty || crate::cast::is_loyalty_ability(self.def(*def), *ability)))
+            .then(|| TriggerInfo {
                 became: None,
                 stack_ability: Some(*ability),
                 ..seen(Some(*activated), Some(*player))

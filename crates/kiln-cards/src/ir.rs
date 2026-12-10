@@ -688,6 +688,9 @@ pub enum Trigger {
     /// (CR 602.2b; mana abilities don't use the stack, CR 605.3a).
     Activates {
         by: PlayerRel,
+        /// "activates a loyalty ability" (CR 606.4; Gideon the Oathless).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        loyalty: bool,
     },
     /// "When/Whenever [player] plays [another] land" (CR 305.1: playing a
     /// land is a special action, not casting; City of Traitors).

@@ -7433,6 +7433,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 return None;
             }
             Trigger::TapsForMana { by, what }
+        } else if c.s == "activate a loyalty ability" || c.s == "activates a loyalty ability" {
+            // CR 606.4: a loyalty ability's cost has a loyalty symbol.
+            c.s = "";
+            Trigger::Activates { by, loyalty: true }
         } else if c.s == "play a land" || c.s == "plays a land" {
             // CR 305.1: playing a land (a special action, not putting one
             // onto the battlefield).
