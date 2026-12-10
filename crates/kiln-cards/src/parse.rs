@@ -2437,6 +2437,20 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         return Some(e);
     }
     // "detain target creature an opponent controls" (CR 701.35a).
+    // Nykthos: a mana ability (CR 605.1a) whose color is chosen as it
+    // resolves and whose amount is the devotion to it (CR 700.5).
+    if text
+        == "choose a color. add an amount of mana of that color equal to your devotion to that color"
+    {
+        return Some(Effect::AddMana {
+            mana: ManaSpec::DevotionOfChosen,
+            spend_only_on: None,
+            for_abilities: false,
+            uncounterable: false,
+            to: None,
+            keep_until_end_of_turn: false,
+        });
+    }
     if text.starts_with("detain ") {
         let mut c = Cur::new(text);
         c.lit("detain ");

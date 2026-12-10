@@ -2479,6 +2479,9 @@ pub enum ManaSpec {
     NotedType(String),
     /// One mana of each color among [objects] (Bloom Tender's vivid).
     EachColorAmong(ObjectFilter),
+    /// "Choose a color. Add an amount of mana of that color equal to your
+    /// devotion to that color" (Nykthos; CR 700.5).
+    DevotionOfChosen,
 }
 
 // ---- references, filters, quantities ----------------------------------------

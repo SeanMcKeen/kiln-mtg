@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nykthos, Shrine to Nyx: choose a color and add mana of it equal to your devotion to it (Chainer {3}{B}{B} and Zulaport Cutthroat {1}{B}: black 3; Ragavan {R}: red 1)"
+cr: ["700.5", "605.1a", "106.4"]
+verifies: ["Nykthos, Shrine to Nyx"]
+players:
+  - battlefield: ["Nykthos, Shrine to Nyx", "Chainer, Dementia Master", Zulaport Cutthroat, "Ragavan, Nimble Pilferer", Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nykthos, Shrine to Nyx for mana"
+  - choose: Pay with Plains, Plains
+  - check: { decision: { player: P1, options: ["Add {B}{B}{B}", "Add {R}"] } }
+  - choose: "Add {B}{B}{B}"
+expect:
+  pool: { P1: "{B}{B}{B}" }

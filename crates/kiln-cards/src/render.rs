@@ -3092,6 +3092,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Some(PlayerRef::Triggering),
             ..
         } => format!("that player adds {}", mana_phrase(mana)),
+        Effect::AddMana {
+            mana: ManaSpec::DevotionOfChosen,
+            ..
+        } => "choose a color. add an amount of mana of that color equal to your devotion to that color"
+            .into(),
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
@@ -3807,6 +3812,9 @@ fn mana_phrase(m: &ManaSpec) -> String {
             format!("{} or one mana of the chosen color", fixed.to_lowercase())
         }
         ManaSpec::NotedType(_) => "one mana of ~'s last noted type".into(),
+        ManaSpec::DevotionOfChosen => {
+            "an amount of mana of the chosen color equal to your devotion to it".into()
+        }
         ManaSpec::SameOfTimes {
             options,
             times: Quantity::Expr(QuantityExpr::X),

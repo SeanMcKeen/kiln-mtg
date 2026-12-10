@@ -4910,6 +4910,20 @@ impl Game {
                     vec![bag]
                 }
             }
+            // Nykthos: a color, and as much of it as your devotion to it
+            // (CR 700.5). A color with no devotion adds nothing.
+            ManaSpec::DevotionOfChosen => {
+                let mut out = Vec::new();
+                for c in Color::ALL {
+                    let k = self.devotion(ctx.controller, &c.letter().to_string());
+                    if k > 0 {
+                        let mut bag = [0u8; 6];
+                        bag[ManaType::of_color(c).index()] = u8::try_from(k).unwrap_or(u8::MAX);
+                        out.push(bag);
+                    }
+                }
+                out
+            }
             // "X {G} or X {W}": all X of one of them.
             ManaSpec::SameOfTimes { options, times } => {
                 let k = usize::from(n(times));
