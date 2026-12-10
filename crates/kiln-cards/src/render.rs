@@ -4437,6 +4437,10 @@ fn static_effect(s: &StaticEffect) -> String {
             "~'s power is equal to the number of {}",
             filter_phrase(f, true)
         ),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::BlackManaAsTwoLife,
+        } => "for each {b} in a cost, you may pay 2 life rather than pay that mana".into(),
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
             "each player can't cast more than one spell each turn".into()
         }

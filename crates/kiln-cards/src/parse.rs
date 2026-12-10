@@ -7535,6 +7535,12 @@ fn static_line(line: &str) -> Option<Ability> {
                 rule: PlayerRuleKind::AdditionalLands(2),
             });
         }
+        "for each {b} in a cost, you may pay 2 life rather than pay that mana" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::BlackManaAsTwoLife,
+            });
+        }
         "each player can't cast more than one spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneSpellEachTurn));
         }

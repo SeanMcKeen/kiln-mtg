@@ -2197,6 +2197,27 @@ impl Game {
         object: ObjectId,
         caster: PlayerId,
     ) -> Option<CostShape> {
+        let mut shape = self.spell_shape_inner(def, ability, cost, object, caster)?;
+        // K'rrik: each {B} in the cost may be paid with 2 life instead, as
+        // though it were {B/P} (CR 107.4f).
+        if self.player_has_rule(caster, kiln_cards::ir::PlayerRuleKind::BlackManaAsTwoLife) {
+            for s in &mut shape.symbols {
+                if *s == ManaSymbol::Colored(kiln_types::Color::Black) {
+                    *s = ManaSymbol::Phyrexian(kiln_types::Color::Black);
+                }
+            }
+        }
+        Some(shape)
+    }
+
+    fn spell_shape_inner(
+        &self,
+        def: &CardDef,
+        ability: Option<u8>,
+        cost: CastCost,
+        object: ObjectId,
+        caster: PlayerId,
+    ) -> Option<CostShape> {
         // CR 708.4: a face-down spell has only the face-down 2/2's
         // characteristics, so its cost is judged as that object: the card's
         // own additional costs and reductions, and other effects keyed to

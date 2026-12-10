@@ -7211,9 +7211,18 @@ impl Game {
         parts: Vec<CostPart>,
         next: u8,
     ) -> Flow {
-        let Some(part) = parts.get(usize::from(next)).cloned() else {
+        let Some(mut part) = parts.get(usize::from(next)).cloned() else {
             return Flow::Continue;
         };
+        // K'rrik: each {B} may be paid with 2 life (as {B/P}, CR 107.4f).
+        let mut parts = parts;
+        if let CostPart::Mana(s) = &part
+            && s.contains("{B}")
+            && self.player_has_rule(who, kiln_cards::ir::PlayerRuleKind::BlackManaAsTwoLife)
+        {
+            part = CostPart::Mana(s.replace("{B}", "{B/P}"));
+            parts[usize::from(next)] = part.clone();
+        }
         let except = taps_source(&parts).then_some(t.ctx.source);
         t.frames.push(Frame::Pay {
             who,

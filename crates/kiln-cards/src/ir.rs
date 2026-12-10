@@ -1107,6 +1107,9 @@ fn is_one(n: &u32) -> bool {
 pub enum PlayerRuleKind {
     /// "your life total can't change".
     LifeCantChange,
+    /// "For each {B} in a cost, you may pay 2 life rather than pay that
+    /// mana" (K'rrik, Son of Yawgmoth): each {B} pays like {B/P}.
+    BlackManaAsTwoLife,
     /// "You may play [N] additional land[s] on each of your turns" (CR 305.2).
     AdditionalLands(u32),
     /// "you gain protection from everything" (CR 702.16j).
