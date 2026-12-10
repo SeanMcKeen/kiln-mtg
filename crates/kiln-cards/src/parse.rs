@@ -1628,6 +1628,14 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         f.not_supertypes.push("legendary".into());
         *c = probe;
     }
+    // "each with power greater than its base power" (Kutzil; CR 208.4).
+    let mut probe = *c;
+    if probe.lit(" each with power greater than its base power")
+        || probe.lit(" with power greater than its base power")
+    {
+        f.power_above_base = true;
+        *c = probe;
+    }
     // "with power 4 or greater" (CR 208.1).
     let mut probe = *c;
     if probe.lit(" with power ")
@@ -7380,7 +7388,12 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 Trigger::Dies(f)
             } else if c.lit(" enter") {
                 Trigger::Enters(f)
-            } else if c.lit(" deal combat damage to a player") {
+            } else if c.lit(" deal combat damage to a player")
+                // "one or more creatures … each with power greater than its
+                // base power deals combat damage" (Kutzil): "each" takes
+                // the singular verb.
+                || (f.power_above_base && c.lit(" deals combat damage to a player"))
+            {
                 // Once for each player dealt combat damage by them in a
                 // combat damage step (CR 510.2, 603.2c).
                 Trigger::CombatDamageToPlayer {
@@ -7531,7 +7544,8 @@ fn triggered(line: &str) -> Option<Ability> {
             // simultaneous events (CR 603.2c); others aren't supported yet.
             let batch = body[..split].starts_with("one or more ")
                 && !once
-                && !body[..split].contains(" deal combat damage to ");
+                && !body[..split].contains(" deal combat damage to ")
+                && !body[..split].contains(" deals combat damage to ");
             if batch
                 && !matches!(
                     trigger,

@@ -181,6 +181,8 @@ pub(crate) struct Characteristics {
     pub keywords: Keywords,
     pub power: Option<i32>,
     pub toughness: Option<i32>,
+    /// Power after layer 7b, before 7c's modifications (CR 208.4, 613.4).
+    pub base_power: Option<i32>,
     pub controller: PlayerId,
 }
 
@@ -614,6 +616,7 @@ impl Game {
             keywords: def.keywords,
             power: def.power,
             toughness: def.toughness,
+            base_power: def.power,
             controller: o.controller,
         })
     }
@@ -820,6 +823,12 @@ impl Game {
                 self.apply_parts(&mut board, &live[pick], layer, &set);
                 live[pick].set = Some(set);
                 done.push(pick);
+            }
+            // CR 208.4: base power is what layers 1-7b made it.
+            if layer == 72 {
+                for c in &mut board.chars {
+                    c.base_power = c.power;
+                }
             }
             if layer == 73 {
                 for (i, id) in board.ids.iter().enumerate() {
@@ -1885,6 +1894,15 @@ impl Game {
 
     pub(crate) fn toughness(&self, id: ObjectId) -> i32 {
         self.pt(id, false)
+    }
+
+    /// Base power (CR 208.4): after layers 1-7b, without 7c's changes.
+    pub(crate) fn base_power(&self, id: ObjectId) -> i32 {
+        match self.chars(id) {
+            None => 0,
+            Some(Chars::Printed { def, .. }) => def.power.unwrap_or(0),
+            Some(c @ Chars::Computed(..)) => c.computed().and_then(|c| c.base_power).unwrap_or(0),
+        }
     }
 
     /// Power or toughness; printed values still get counters (layer 7c) on

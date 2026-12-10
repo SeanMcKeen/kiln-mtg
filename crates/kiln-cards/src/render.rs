@@ -1636,6 +1636,13 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if let Some(m) = mana_value_suffix(f) {
         words.push(m);
     }
+    if f.power_above_base {
+        words.push(if plural {
+            "each with power greater than its base power".into()
+        } else {
+            "with power greater than its base power".into()
+        });
+    }
     match (f.min_power, f.max_power) {
         (Some(n), None) => words.push(format!("with power {n} or greater")),
         (None, Some(n)) => words.push(format!("with power {n} or less")),
@@ -4000,8 +4007,13 @@ fn trigger_raw(tr: &Trigger) -> String {
             what,
             to: to @ (PlayerRel::Any | PlayerRel::Opponent),
         } if !what.this && !what.attached => format!(
-            "whenever one or more {} deal combat damage to {}",
+            "whenever one or more {} {} combat damage to {}",
             filter_phrase(what, true),
+            if what.power_above_base {
+                "deals"
+            } else {
+                "deal"
+            },
             if *to == PlayerRel::Any {
                 "a player"
             } else {

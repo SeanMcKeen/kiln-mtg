@@ -2772,6 +2772,9 @@ pub struct ObjectFilter {
     /// "with power N or less" (CR 208.1; Imperial Recruiter).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_power: Option<i32>,
+    /// "with power greater than its base power" (Kutzil; CR 208.4).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub power_above_base: bool,
     /// "with power N or greater" (CR 208.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_power: Option<i32>,
