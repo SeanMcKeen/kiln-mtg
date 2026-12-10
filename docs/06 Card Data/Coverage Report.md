@@ -15,18 +15,18 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Slice | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| All legal cards | 32116 | 1191 | 11911 | 19014 | 3.7% | 40.8% |
+| All legal cards | 32116 | 1199 | 11977 | 18940 | 3.7% | 41.0% |
 | Game Changers | 53 | 45 | 0 | 8 | 84.9% | 84.9% |
 | EDHREC top 100 | 95 | 92 | 0 | 3 | 96.8% | 96.8% |
-| EDHREC top 500 | 495 | 318 | 110 | 67 | 64.2% | 86.5% |
-| EDHREC top 1000 | 992 | 489 | 275 | 228 | 49.3% | 77.0% |
-| EDHREC top 5000 | 4989 | 872 | 1468 | 2649 | 17.5% | 46.9% |
-| Decklist corpus: distinct cards (30 lists) | 945 | 724 | 4 | 217 | 76.6% | 77.0% |
-| Decklist corpus: appearances | 2941 | 2709 | 4 | 228 | 92.1% | 92.2% |
+| EDHREC top 500 | 495 | 319 | 111 | 65 | 64.4% | 86.9% |
+| EDHREC top 1000 | 992 | 490 | 276 | 226 | 49.4% | 77.2% |
+| EDHREC top 5000 | 4989 | 876 | 1475 | 2638 | 17.6% | 47.1% |
+| Decklist corpus: distinct cards (30 lists) | 945 | 732 | 4 | 209 | 77.5% | 77.9% |
+| Decklist corpus: appearances | 2941 | 2717 | 4 | 220 | 92.4% | 92.5% |
 
 ## Decklist corpus: decks
 
-17 of 30 decks fully verified. Closest to fully verified first; counts are non-basic card copies.
+18 of 30 decks fully verified. Closest to fully verified first; counts are non-basic card copies.
 
 | Deck | Cards | Verified | Parsed | Unsupported | Verified % | Not verified yet |
 |---|---|---|---|---|---|---|
@@ -45,9 +45,9 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | 18-kefka.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 19-tivit.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 20-malcolm-vial-smasher.txt | 100 | 100 | 0 | 0 | 100.0% |  |
+| 26-brigid.txt | 98 | 98 | 0 | 0 | 100.0% |  |
 | 29-inalla.txt | 100 | 100 | 0 | 0 | 100.0% |  |
 | 30-glarb.txt | 100 | 100 | 0 | 0 | 100.0% |  |
-| 26-brigid.txt | 98 | 90 | 0 | 8 | 91.8% | Brigid, Clachan's Heart // Brigid, Doun's Mind, Destiny Spinner, Kutzil, Malamet Exemplar, Meticulous Excavation, Starfield Shepherd, Tax Collector, Timeless Witness, Vivien on the Hunt |
 | 24-krrik.txt | 86 | 73 | 0 | 13 | 84.9% | Asmodeus the Archfiend, Balthor the Defiled, Braids, Arisen Nightmare, Chainer, Dementia Master, Dance of the Dead, Exhume, Fleshwrither, Insatiable Avarice, +5 more |
 | 28-zirda.txt | 99 | 86 | 1 | 12 | 86.9% | Arena of Glory, Cogwork Assembler, Goblin Welder, Jolted Awake, Kozilek's Command, Metalworker, Mjölnir, Hammer of Thor, Moonsilver Key, +5 more |
 | 17-ob-nixilis.txt | 98 | 84 | 0 | 14 | 85.7% | Black Mage's Rod, End the Festivities, Fire Covenant, Gandalf, Goblins' Bane // Flameshape, Gideon the Oathless, Ingris Stingerquill, Lindblum, Industrial Regency // Mage Siege, Ob Nixilis, Captive Kingpin, +6 more |
@@ -65,31 +65,31 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Keyword | Cards | Verified | Parsed | Unsupported | Verified % | Runnable % |
 |---|---|---|---|---|---|---|
-| Flying | 3164 | 69 | 1344 | 1751 | 2.2% | 44.7% |
-| Enchant | 1241 | 15 | 441 | 785 | 1.2% | 36.7% |
-| Trample | 994 | 13 | 333 | 648 | 1.3% | 34.8% |
-| Vigilance | 727 | 15 | 259 | 453 | 2.1% | 37.7% |
-| Haste | 640 | 14 | 258 | 368 | 2.2% | 42.5% |
+| Flying | 3164 | 70 | 1357 | 1737 | 2.2% | 45.1% |
+| Enchant | 1241 | 15 | 442 | 784 | 1.2% | 36.8% |
+| Trample | 994 | 13 | 334 | 647 | 1.3% | 34.9% |
+| Vigilance | 727 | 15 | 263 | 449 | 2.1% | 38.2% |
+| Haste | 640 | 14 | 260 | 366 | 2.2% | 42.8% |
 | Flash | 608 | 36 | 242 | 330 | 5.9% | 45.7% |
 | Equip | 601 | 12 | 183 | 406 | 2.0% | 32.4% |
-| Mill | 581 | 18 | 138 | 425 | 3.1% | 26.9% |
+| Mill | 581 | 19 | 138 | 424 | 3.3% | 27.0% |
 | Scry | 425 | 10 | 208 | 207 | 2.4% | 51.3% |
-| Reach | 424 | 11 | 194 | 219 | 2.6% | 48.3% |
-| Transform | 424 | 11 | 82 | 331 | 2.6% | 21.9% |
-| Cycling | 394 | 15 | 276 | 103 | 3.8% | 73.9% |
+| Reach | 424 | 11 | 195 | 218 | 2.6% | 48.6% |
+| Transform | 424 | 12 | 82 | 330 | 2.8% | 22.2% |
+| Cycling | 394 | 15 | 278 | 101 | 3.8% | 74.4% |
 | Menace | 382 | 10 | 109 | 263 | 2.6% | 31.2% |
 | First strike | 375 | 8 | 164 | 203 | 2.1% | 45.9% |
-| Lifelink | 362 | 8 | 137 | 217 | 2.2% | 40.1% |
+| Lifelink | 362 | 8 | 140 | 214 | 2.2% | 40.9% |
 | Treasure | 350 | 31 | 100 | 219 | 8.9% | 37.4% |
 | Deathtouch | 329 | 6 | 135 | 188 | 1.8% | 42.9% |
 | Defender | 308 | 3 | 144 | 161 | 1.0% | 47.7% |
 | Regenerate | 271 | 3 | 177 | 91 | 1.1% | 66.4% |
-| Surveil | 252 | 13 | 96 | 143 | 5.2% | 43.3% |
+| Surveil | 252 | 13 | 97 | 142 | 5.2% | 43.7% |
 | Kicker | 226 | 6 | 89 | 131 | 2.7% | 42.0% |
 | Flashback | 215 | 9 | 93 | 113 | 4.2% | 47.4% |
-| Protection | 193 | 4 | 106 | 83 | 2.1% | 57.0% |
+| Protection | 193 | 4 | 107 | 82 | 2.1% | 57.5% |
 | Ward | 192 | 7 | 51 | 134 | 3.6% | 30.2% |
-| Landfall | 185 | 5 | 94 | 86 | 2.7% | 53.5% |
+| Landfall | 185 | 5 | 96 | 84 | 2.7% | 54.6% |
 | Crew | 181 | 4 | 72 | 105 | 2.2% | 42.0% |
 | Morph | 153 | 1 | 96 | 56 | 0.7% | 63.4% |
 | Food | 150 | 7 | 50 | 93 | 4.7% | 38.0% |
@@ -100,8 +100,8 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 
 | Cards | Reason |
 |---|---|
-| 24904 | no parser template |
-| 112 | renderer lint mismatch |
+| 24802 | no parser template |
+| 113 | renderer lint mismatch |
 | 20 | multi-face layouts |
 | 16 | mana cost {E}{E} needs hybrid/Phyrexian/X payment (M3 B3) |
 | 15 | predefined token the engine doesn't define yet |
@@ -137,7 +137,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Academy Manufactor | unsupported | 1 |  | 263 | no parser template |
 | Braids, Arisen Nightmare | unsupported | 1 |  | 298 | no parser template |
 | Eiganjo, Seat of the Empire | unsupported | 1 |  | 377 | no parser template |
-| Kutzil, Malamet Exemplar | unsupported | 1 |  | 396 | no parser template |
 | Plaza of Heroes | unsupported | 1 |  | 469 | no parser template |
 | Maskwood Nexus | unsupported | 1 |  | 492 | no parser template |
 | Oracle of Mul Daya | unsupported | 1 |  | 509 | no parser template |
@@ -159,7 +158,6 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Sokenzan, Crucible of Defiance | unsupported | 1 |  | 991 | no parser template |
 | Combat Celebrant | unsupported | 1 |  | 1010 | no parser template |
 | Necromancy | unsupported | 1 |  | 1034 | no parser template |
-| Destiny Spinner | unsupported | 1 |  | 1041 | no parser template |
 | Ocelot Pride | unsupported | 1 |  | 1097 | no parser template |
 | Skrelv, Defector Mite | unsupported | 1 |  | 1126 | no parser template |
 | Luminous Broodmoth | unsupported | 1 |  | 1162 | no parser template |
@@ -170,3 +168,5 @@ Verified cards have a rules scenario proving their behaviour; parsed cards run f
 | Skyclave Apparition | unsupported | 1 |  | 1239 | no parser template |
 | Chromatic Orrery | unsupported | 1 |  | 1255 | no parser template |
 | Electro, Assaulting Battery | unsupported | 1 |  | 1257 | no parser template |
+| Lethal Scheme | unsupported | 1 |  | 1265 | no parser template |
+| Rosie Cotton of South Lane | unsupported | 1 |  | 1278 | no parser template |
