@@ -126,9 +126,54 @@ fn modal_header(line: &str) -> Option<(u32, Option<u32>)> {
 /// 700.2). Returns the spell line and how many lines it used; `None` if any
 /// mode doesn't parse (or, with `lint`, doesn't render back).
 fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)> {
+    if lines[i].trim_end() == "spree" {
+        return spree_spell(lines, i, lint);
+    }
     let (min, max) = modal_header(&lines[i])?;
     let (targets, effect, used) = modal_modes(lines, i, min, max, lint)?;
     Some((LineIr::Spell(targets, effect), used))
+}
+
+/// A spree spell: "Spree" and its "+ [cost] — [effect]" modes (CR
+/// 702.172a): choose one or more modes, paying each chosen mode's cost as an
+/// additional cost.
+fn spree_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)> {
+    let mut ctx = Ctx::default();
+    let mut modes = Vec::new();
+    let mut mode_costs = Vec::new();
+    let mut j = i + 1;
+    while let Some(body) = lines.get(j).and_then(|l| l.strip_prefix("+ ")) {
+        let (cost_text, text) = body.split_once(" — ")?;
+        let cost = cost_list(cost_text)?;
+        let text = text.trim_end_matches('.');
+        let e = effect_text(text, &mut ctx)?;
+        if lint
+            && !(crate::render::matches(&crate::render::render_effect(&e, &ctx.targets), text)
+                && crate::render::matches(&crate::render::render_costs(&cost), cost_text))
+        {
+            return None;
+        }
+        modes.push(e);
+        mode_costs.push(cost);
+        j += 1;
+    }
+    if modes.len() < 2 {
+        return None;
+    }
+    let max = u32::try_from(modes.len()).ok()?;
+    Some((
+        LineIr::Spell(
+            ctx.targets,
+            Effect::Modal {
+                min: 1,
+                max,
+                modes,
+                max_if: None,
+                mode_costs,
+            },
+        ),
+        j - i,
+    ))
 }
 
 /// The "• " mode lines after the header at `lines[i]`, as one modal effect
