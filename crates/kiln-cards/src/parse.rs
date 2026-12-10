@@ -2977,6 +2977,34 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             otherwise: None,
         });
     }
+    // "discard a card. if you do, draw a card" (Shadow of the Goblin): the
+    // draw needs a card discarded (CR 608.2c).
+    if let Some((action, then)) = text.split_once(". if you do, ")
+        && action.starts_with("discard ")
+    {
+        let mark = ctx.targets.len();
+        if let Some(
+            discard @ Effect::Discard {
+                who: PlayerRef::You,
+                ..
+            },
+        ) = clause_full(&mut Cur::new(action), ctx)
+            && let Some(then) = effect_text(then, ctx)
+        {
+            return Some(Effect::Seq(vec![
+                discard,
+                Effect::If {
+                    condition: Condition::RememberedMatches {
+                        name: "discarded".into(),
+                        filter: ObjectFilter::default(),
+                    },
+                    then: Box::new(then),
+                    otherwise: None,
+                },
+            ]));
+        }
+        ctx.targets.truncate(mark);
+    }
     // "reveal the top card of your library and put that card into your
     // hand[. you lose life equal to its mana value]" (Dark Confidant; CR
     // 701.20a). The life loss reads the card before it moves: nothing

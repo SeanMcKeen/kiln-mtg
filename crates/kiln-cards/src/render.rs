@@ -2385,6 +2385,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "discard a card. if you do, draw a card".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Discard { .. }, Effect::If { condition: Condition::RememberedMatches { name, filter }, otherwise: None, .. }]
+                if name == "discarded" && *filter == ObjectFilter::default()) =>
+        {
+            match v.as_slice() {
+                [d, Effect::If { then, .. }] => {
+                    format!("{}. if you do, {}", effect(d, t), effect(then, t))
+                }
+                _ => String::new(),
+            }
+        }
         Effect::Seq(v)
             if matches!(v.as_slice(), [Effect::ForEachPlayer { players: PlayerRel::Opponent, effect: inner }, Effect::DealDamage { to: Recipient::Each(f), .. }]
                 if f.types == ["creature", "planeswalker"] && f.controller == PlayerRel::Opponent
