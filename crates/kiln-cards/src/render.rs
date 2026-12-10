@@ -906,6 +906,34 @@ fn ability(a: &Ability) -> String {
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
+            (
+                ReplaceEvent::WouldEnter(f),
+                Effect::If {
+                    then,
+                    otherwise: Some(_),
+                    ..
+                },
+            ) if f.this
+                && matches!(&**then, Effect::Seq(v) if matches!(v.first(), Some(Effect::Sacrifice { .. }))) =>
+            {
+                let Effect::Seq(v) = &**then else {
+                    unreachable!()
+                };
+                let Some(Effect::Sacrifice {
+                    what: ObjectSet::ChosenFrom { filter, count, .. },
+                    ..
+                }) = v.first()
+                else {
+                    unreachable!()
+                };
+                let mut g = filter.clone();
+                g.controller = PlayerRel::Any;
+                format!(
+                    "if ~ would enter, sacrifice {} {} instead. if you do, put ~ onto the battlefield. if you don't, put it into its owner's graveyard",
+                    qty(count),
+                    filter_phrase(&g, *count != Quantity::Fixed(1))
+                )
+            }
             (ReplaceEvent::WouldEnter(f), Effect::EntersTapped) if f.this => match &r.condition {
                 None => "~ enters tapped".into(),
                 Some(c) => format!("~ enters tapped unless {}", unless_phrase(c)),

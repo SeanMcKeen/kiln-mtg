@@ -8436,6 +8436,52 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         return None;
     }
+    // "If ~ would enter, sacrifice two untapped lands instead. If you do, put
+    // ~ onto the battlefield. If you don't, put it into its owner's
+    // graveyard" (Scorched Ruins, Lotus Vale; CR 614.1c, 614.12): the
+    // sacrifice isn't optional, so it enters if and only if you can.
+    if let Some(rest) = l.strip_prefix("if ~ would enter, sacrifice ")
+        && let Some(what) = rest.strip_suffix(
+            " instead. if you do, put ~ onto the battlefield. if you don't, put it into its owner's graveyard",
+        )
+    {
+        let mut c = Cur::new(what);
+        let n = c.number()?;
+        c.lit(" ");
+        let (mut f, plural) = filter(&mut c)?;
+        if plural != (n != 1) || !c.done() || f.zone.is_some() || f.controller != PlayerRel::Any {
+            return None;
+        }
+        f.controller = PlayerRel::You;
+        let into = |to| Effect::Move {
+            what: ObjectSet::One(ObjectRef::This),
+            to,
+            under_owners: false,
+        };
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldEnter(this),
+            instead: Effect::If {
+                condition: Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::Count(f.clone())),
+                    Quantity::Fixed(n),
+                ),
+                then: Box::new(Effect::Seq(vec![
+                    Effect::Sacrifice {
+                        who: PlayerRef::You,
+                        what: ObjectSet::ChosenFrom {
+                            who: PlayerRef::You,
+                            zone: ZoneName::Battlefield,
+                            filter: f,
+                            count: Quantity::Fixed(n),
+                        },
+                    },
+                    into(Destination::Battlefield),
+                ])),
+                otherwise: Some(Box::new(into(Destination::Graveyard))),
+            },
+            condition: None,
+        }));
+    }
     // "As this land enters, you may pay 2 life. If you don't, it enters
     // tapped" (CR 614.12).
     // "As this land enters, you may reveal a Mountain or Forest card from

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Scorched Ruins: with fewer than two untapped lands it can't be sacrificed for, so it goes to its owner's graveyard"
+cr: ["614.1c", "614.12"]
+verifies: [Scorched Ruins]
+players:
+  - battlefield: [Swamp, { card: Forest, tapped: true }]
+    hand: [Scorched Ruins]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Scorched Ruins
+expect:
+  zones: { P1.battlefield: [Swamp, Forest], P1.graveyard: [Scorched Ruins], P1.hand: [] }
