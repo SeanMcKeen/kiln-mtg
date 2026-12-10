@@ -2591,6 +2591,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         }
         Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: inner,
+        } if matches!(&**inner, Effect::DealDamageFrom { from: ObjectRef::Triggering, to: Recipient::Player(PlayerRef::Each), .. }) => {
+            match &**inner {
+                Effect::DealDamageFrom { amount, .. } => {
+                    format!("that creature deals {} damage to each opponent", qty(amount))
+                }
+                _ => String::new(),
+            }
+        }
+        Effect::ForEachPlayer {
             players,
             effect: inner,
         } => {
@@ -3700,7 +3711,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     colors,
                     subtypes,
                     keywords,
-                    name: None,
+                    name,
                     types,
                     abilities,
                 },
@@ -3709,7 +3720,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             attacking,
             tapped,
             ..
-        } if abilities.is_empty() && (*tapped || !*attacking) => {
+        } if (abilities.is_empty() || keywords.is_empty()) && (*tapped || !*attacking) => {
             // "… for each +1/+1 counter on ~", "… for each creature you control".
             let (count, for_each) = match count {
                 Quantity::Expr(QuantityExpr::CountersOn {
@@ -3746,6 +3757,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             ];
             words.extend(types.iter().cloned());
             words.push(format!("creature {}", plural_word("token", count)));
+            if let Some(n) = name {
+                words.push(format!("named {}", n.to_lowercase()));
+            }
+            if !abilities.is_empty() {
+                words.push(format!(
+                    "with \"{}.\"",
+                    crate::render::render_line(&crate::parse::LineIr::Abilities(abilities.clone()))
+                ));
+            }
             if !keywords.is_empty() {
                 words.push(format!(
                     "with {}",

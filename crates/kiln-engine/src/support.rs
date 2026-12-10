@@ -682,7 +682,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
-            if !matches!(to, Recipient::Target(_)) {
+            if !matches!(to, Recipient::Target(_) | Recipient::Player(_)) {
                 return Err("damage from another object to a non-target".into());
             }
             quantity(amount)

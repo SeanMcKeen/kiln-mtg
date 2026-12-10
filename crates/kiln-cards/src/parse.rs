@@ -908,6 +908,7 @@ pub fn normalize_line(line: &str, name: &str) -> String {
         "this equipment",
         "this aura",
         "this class",
+        "this token",
     ] {
         l = l.replace(this, "~");
     }
@@ -4797,6 +4798,24 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "whenever a creature you control attacks, that creature deals 1 damage
+    // to each opponent" (Ingris): the attacker is the source (CR 120.2b).
+    let mut probe = *c;
+    if ctx.trigger
+        && probe.lit("that creature deals ")
+        && let Some(n) = probe.number()
+        && probe.lit(" damage to each opponent")
+    {
+        *c = probe;
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: Box::new(Effect::DealDamageFrom {
+                from: ObjectRef::Triggering,
+                to: Recipient::Player(PlayerRef::Each),
+                amount: Quantity::Fixed(n),
+            }),
+        });
+    }
     if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
         let amount = if c.lit("damage equal to ") {
             let q = equal_qty(c, ctx)?;
@@ -9102,7 +9121,42 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
             }
         }
     }
-    let keywords = if c.lit(" with ") {
+    // "… token named cadet" (Ingris; CR 111.4): the rest of the clause.
+    let mut name = None;
+    if token.is_some()
+        && let Some(rest) = c.s.strip_prefix(" named ")
+    {
+        let len = rest.find(['.', ',', '"']).unwrap_or(rest.len());
+        let n = &rest[..len];
+        if n.is_empty() || n.contains(" with ") || n.contains(" and ") {
+            return None;
+        }
+        name = Some(
+            n.split(' ')
+                .map(|w| {
+                    let mut ch = w.chars();
+                    ch.next()
+                        .map(|f| f.to_uppercase().chain(ch).collect::<String>())
+                        .unwrap_or_default()
+                })
+                .collect::<Vec<_>>()
+                .join(" "),
+        );
+        c.s = &rest[len..];
+    }
+    // "… token with \"whenever you cast a noncreature spell, this token
+    // deals 1 damage to each opponent.\"" (Mage Siege; CR 111.4, 113.1).
+    let mut abilities = Vec::new();
+    let mut probe = *c;
+    if token.is_some()
+        && probe.lit(" with \"")
+        && let Some(end) = probe.s.find('"')
+        && let Some(LineIr::Abilities(a)) = parse_line(probe.s[..end].trim_end_matches('.'), false)
+    {
+        abilities = a;
+        c.s = &probe.s[end + 1..];
+    }
+    let keywords = if abilities.is_empty() && c.lit(" with ") {
         keyword_list(c)?
     } else {
         Vec::new()
@@ -9113,9 +9167,9 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
         colors,
         subtypes,
         keywords,
-        name: None,
+        name,
         types,
-        abilities: Vec::new(),
+        abilities,
     })
 }
 
