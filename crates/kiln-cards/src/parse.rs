@@ -827,6 +827,20 @@ fn remove_bracketed(text: &str) -> String {
         .join("\n")
 }
 
+/// Whether `line` names `short` (lowercase) capitalized and not at the start
+/// of a sentence: a proper name ("Exile Balthor"), not a word ("Turn").
+fn named_mid_sentence(line: &str, short: &str) -> bool {
+    let mut chars = short.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    let cap: String = first.to_uppercase().chain(chars).collect();
+    line.match_indices(&cap).any(|(i, _)| {
+        let before = line[..i].trim_end();
+        !before.is_empty() && !before.ends_with(['.', ':', '—', '•', '"'])
+    })
+}
+
 /// Lowercases and replaces self-references with `~`.
 pub fn normalize_line(line: &str, name: &str) -> String {
     let mut l = line.trim().to_lowercase();
@@ -839,14 +853,19 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             && short.len() > 2
         {
             l = replace_word(&l, short, "~");
-        } else if let Some((short, _)) =
-            face.split_once(" of ").or_else(|| face.split_once(" the "))
+        } else if let Some((short, _)) = face.split_once(" of ")
             && short.len() > 2
             && !short.contains(' ')
-            && short != "the"
         {
-            // "Loran of the Third Path" is "Loran" in its own text and
-            // "Balthor the Defiled" is "Balthor" (CR 201.5).
+            // "Loran of the Third Path" is "Loran" in its own text (CR 201.5).
+            l = replace_word(&l, short, "~");
+        } else if let Some((short, _)) = face.split_once(" the ")
+            && short.len() > 2
+            && !short.contains(' ')
+            && named_mid_sentence(line, short)
+        {
+            // "Balthor the Defiled" is "Balthor" (CR 201.5), but "Turn the
+            // Tide" isn't "turn": only a capitalized name inside a sentence.
             l = replace_word(&l, short, "~");
         }
     }
