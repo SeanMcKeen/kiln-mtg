@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Thran Spider: when it enters, you and target opponent each create a tapped Powerstone token"
+cr: ["111.2", "111.10h", "603.3d"]
+verifies: [Thran Spider]
+players:
+  - battlefield: [Sol Ring, Plains]
+    hand: [Thran Spider]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thran Spider
+  - choose: "Pay with Sol Ring, Plains"
+  - pass_all
+  - check: { decision: { player: P1, options: ["Target P2", "Target P3"] } }
+  - choose: Target P3
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Thran Spider, Sol Ring, Plains, Powerstone]
+    P2.battlefield: []
+    P3.battlefield: [Powerstone]
+  tapped: { "Powerstone": true, "Powerstone#2": true }

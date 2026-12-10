@@ -1149,6 +1149,7 @@ fn keyword(k: &Keyword) -> String {
             color_word(f.color.as_deref().unwrap_or(""))
         ),
         Keyword::Equip(c) => format!("equip {}", costs(c)),
+        Keyword::EquipWorthy(c) => format!("equip worthy {}", costs(c)),
         Keyword::Vanishing(Some(n)) => format!("vanishing {n}"),
         Keyword::Vanishing(None) => "vanishing".into(),
         Keyword::Cipher => "cipher".into(),
@@ -1712,6 +1713,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if let Some(n) = f.max_toughness {
         words.push(format!("with toughness {n} or less"));
     }
+    if f.with_mana_ability {
+        words.push("with a mana ability".into());
+    }
     words.join(" ")
 }
 
@@ -1766,6 +1770,9 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     if g.with_keyword.len() == 1 {
         after.push(format!("with {}", keyword(&g.with_keyword[0])));
         g.with_keyword.clear();
+    }
+    if std::mem::take(&mut g.with_mana_ability) {
+        after.push("with a mana ability".into());
     }
     let mut a = filter_phrase(&g, false);
     // "all artifact and enchantment cards".
@@ -2026,6 +2033,64 @@ fn others_create_text(e: &Effect, t: &[TargetSpec]) -> Option<String> {
     let rest = mine.strip_prefix("create ")?;
     let who = player(controller, t);
     Some(format!("{who} {} {rest}", verb(&who, "create")))
+}
+
+/// "choose up to one target artifact or creature card in your graveyard.
+/// you get {e}{e}. then you may pay an amount of {e} equal to that card's
+/// mana value. if you do, return it from your graveyard to the battlefield".
+#[inline(never)]
+fn jolted_text(v: &[Effect], t: &[TargetSpec]) -> Option<String> {
+    let [
+        Effect::GainEnergy {
+            who: PlayerRef::You,
+            amount: Quantity::Fixed(n),
+        },
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action,
+            then,
+            otherwise: None,
+        },
+    ] = v
+    else {
+        return None;
+    };
+    let Effect::Pay {
+        who: PlayerRef::You,
+        cost,
+    } = &**action
+    else {
+        return None;
+    };
+    let [CostPart::PayEnergy(Quantity::Expr(QuantityExpr::ManaValueOf(ObjectRef::Target(i))))] =
+        cost.as_slice()
+    else {
+        return None;
+    };
+    if **then
+        != (Effect::Move {
+            what: ObjectSet::One(ObjectRef::Target(*i)),
+            to: Destination::Battlefield,
+            under_owners: false,
+        })
+    {
+        return None;
+    }
+    let spec = t.get(usize::from(*i))?;
+    let TargetKind::Object(f) = &spec.what else {
+        return None;
+    };
+    if spec.up_to != Some(1) || f.zone != Some(ZoneName::Graveyard) || f.owner != PlayerRel::You {
+        return None;
+    }
+    let mut g = f.clone();
+    g.zone = None;
+    g.owner = PlayerRel::Any;
+    let energy = "{e}".repeat(usize::try_from(*n).ok()?);
+    Some(format!(
+        "choose up to one target {} in your graveyard. you get {energy}. then you may pay an amount of {{e}} equal to that card's mana value. if you do, return it from your graveyard to the battlefield",
+        card_phrase(&g)
+    ))
 }
 
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
@@ -2291,6 +2356,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 ),
                 _ => String::new(),
             }
+        }
+        // Jolted Awake: energy, then a return paid with energy equal to the
+        // target card's mana value.
+        Effect::Seq(v)
+            if jolted_text(v, t).is_some() =>
+        {
+            jolted_text(v, t).unwrap_or_default()
+        }
+        // "you and target opponent each create a tapped powerstone token".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::CreateToken { token: a, count: n, tapped: x, controller: PlayerRef::You, attacking: false, remember: None }, Effect::CreateToken { token: b, count: m, tapped: y, controller: PlayerRef::Target(_), attacking: false, remember: None }] if a == b && n == m && x == y) =>
+        {
+            let mine = effect(&v[0], t);
+            let who = match &v[1] {
+                Effect::CreateToken {
+                    controller: PlayerRef::Target(i),
+                    ..
+                } => target_phrase(t, *i),
+                _ => String::new(),
+            };
+            format!("you and {who} each {mine}")
         }
         // "you draw two cards and you lose 2 life".
         Effect::Seq(v)
@@ -2949,6 +3035,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what: DiscardSpec::Chosen { count, .. },
         } => format!("discard {} {}", qty(count), plural_word("card", count)),
         Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Random(count),
+        } => format!(
+            "discard {} {} at random",
+            qty(count),
+            plural_word("card", count)
+        ),
+        Effect::Discard {
             who,
             what: DiscardSpec::Chosen { count, .. },
         } => format!(
@@ -3130,6 +3224,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             ..
         } => "choose a color. add an amount of mana of that color equal to your devotion to that color"
             .into(),
+        Effect::AddMana {
+            mana: ManaSpec::PerRevealed { mana, filter },
+            ..
+        } => format!(
+            "reveal any number of {} in your hand. add {} for each card revealed this way",
+            card_phrase_n(filter, true),
+            mana.to_lowercase()
+        ),
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
@@ -3566,8 +3668,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let mut what = match filter.any_of.as_slice() {
                 // "a basic plains card or a creature card with mana value 1
                 // or less" (Starfield Shepherd).
+                // "an artifact card with a mana ability or a basic land
+                // card" (Moonsilver Key).
                 [a, b]
-                    if b.max_mana_value.is_some()
+                    if (b.max_mana_value.is_some() || a.with_mana_ability)
                         && *filter
                             == ObjectFilter {
                                 any_of: filter.any_of.clone(),
@@ -3849,6 +3953,11 @@ fn mana_phrase(m: &ManaSpec) -> String {
         ManaSpec::DevotionOfChosen => {
             "an amount of mana of the chosen color equal to your devotion to it".into()
         }
+        ManaSpec::PerRevealed { mana, filter } => format!(
+            "{} for each {} revealed",
+            mana.to_lowercase(),
+            card_phrase(filter)
+        ),
         ManaSpec::SameOfTimes {
             options,
             times: Quantity::Expr(QuantityExpr::X),
@@ -4322,6 +4431,10 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::GiftPromised => "the gift was promised".into(),
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
         Condition::YouAreMonarch => "you're the monarch".into(),
+        // "an artifact card was discarded this way".
+        Condition::RememberedMatches { name, filter } if name == "discarded" => {
+            format!("a {} was discarded this way", card_phrase(filter))
+        }
         // "it has unearth": a keyword filter on the last target.
         Condition::TargetMatches { filter, .. }
             if filter.with_keyword.len() == 1
@@ -4651,6 +4764,7 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::LifeGainMultiplied(2)) => "if you would gain life, you gain twice that much life instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: true, factor: 2 }) => "if a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: false, factor: 3 }) => "if a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead".into(),
+        StaticEffect::Rule(RuleMod::AttachedDamageMultiplied(2)) => "double all damage equipped creature would deal".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: true, to_opponents: false, factor: 2 }) => "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
         StaticEffect::GrantAbility { affected, ability } => format!(
             "{} have \"{}.\"",
@@ -4865,6 +4979,13 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::CostReduction { spells, amount } if *spells == ObjectFilter::default() => {
             format!("spells cost {{{amount}}} less to cast")
         }
+        StaticEffect::ActivationCostReduction {
+            affected,
+            amount,
+            by_you: true,
+        } if *affected == ObjectFilter::default() => format!(
+            "abilities you activate that aren't mana abilities cost {{{amount}}} less to activate. this effect can't reduce the mana in that cost to less than one mana"
+        ),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,
             rule: PlayerRuleKind::CastAsThoughFlash,

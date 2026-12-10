@@ -172,6 +172,10 @@ impl Game {
         {
             return false;
         }
+        // "with a mana ability" (CR 605.1a).
+        if f.with_mana_ability && self.mana_ability_count(id) == 0 {
+            return false;
+        }
         // "of the chosen color": the color `this` chose as it entered.
         if f.chosen_color {
             let chosen = this

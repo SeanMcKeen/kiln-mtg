@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Zirda, the Dawnwaker: abilities you activate that aren't mana abilities cost {2} less, never below one mana (Basalt Monolith's untap costs {1}, Cogwork Assembler's {7} costs {5}); an opponent's abilities aren't reduced"
+cr: ["601.2f", "602.2b", "605.1a", "702.139a"]
+verifies: ["Zirda, the Dawnwaker"]
+players:
+  - battlefield: ["Zirda, the Dawnwaker", Basalt Monolith, Cogwork Assembler]
+  - battlefield: [{ card: Basalt Monolith, tapped: true }, Plains, Plains]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Basalt Monolith for {C}{C}{C}
+  - choose: Activate Basalt Monolith ability 3
+  - choose: Pay with 1 from pool
+  - pass_all
+  - choose: Tap Basalt Monolith for {C}{C}{C}
+  - check: { pool: { P1: "{C}{C}{C}{C}{C}" } }
+  - choose: Activate Cogwork Assembler ability 1
+  - choose: Target Basalt Monolith (P1)
+  - choose: Pay with 5 from pool
+  - pass_all
+  - check: { pool: { P1: "" }, zones: { P1.battlefield: ["Zirda, the Dawnwaker", Basalt Monolith, Basalt Monolith, Cogwork Assembler] } }
+  # Zirda's own {1}, {T} stays {1}: the copy's {C}{C}{C} leaves {C}{C}.
+  - choose: Tap Basalt Monolith for {C}{C}{C}
+  - choose: "Activate Zirda, the Dawnwaker ability 3"
+  - choose: Target Cogwork Assembler (P1)
+  - choose: Pay with 1 from pool
+  - check: { pool: { P1: "{C}{C}" } }
+  - pass_all
+  # P2's untap still costs {3}: two Plains can't pay it.
+  - pass: 1
+  - check: { decision: { player: P2, options_exclude: ["Activate Basalt Monolith ability 3"] } }

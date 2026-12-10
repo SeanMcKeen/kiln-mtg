@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Jolted Awake: two energy can't pay for Basalt Monolith's mana value 3, so there's no choice to pay and the card stays; the energy is kept"
+cr: ["107.14", "608.2c"]
+verifies: [Jolted Awake]
+players:
+  - battlefield: [Plains]
+    hand: [Jolted Awake]
+    graveyard: [Grizzly Bears, Basalt Monolith]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Jolted Awake
+  - choose: Target Basalt Monolith
+  - choose: Pay with Plains
+  - pass_all
+expect:
+  energy: { P1: 2 }
+  zones:
+    P1.battlefield: [Plains]
+    P1.graveyard: [Grizzly Bears, Basalt Monolith, Jolted Awake]

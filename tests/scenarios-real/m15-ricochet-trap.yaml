@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Ricochet Trap: an opponent cast a blue spell this turn, so it costs {R}; it changes the target of a spell with a single target (Pongify now hits its caster's creature)"
+cr: ["118.9", "115.7a", "115.10a"]
+verifies: [Ricochet Trap]
+players:
+  - battlefield: [Island, Shimmer Myr]
+    hand: [Pongify]
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Ricochet Trap]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pongify
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Island
+  - pass: 1
+  - { player: P2, choose: Cast Ricochet Trap }
+  - choose: Target Pongify
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { decision: { player: P2, kind: change_target, options_exclude: ["Keep target Grizzly Bears (P2)"] } }
+  - choose: Change the target to Shimmer Myr (P1)
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Island, Ape Token]
+    P2.battlefield: [Mountain, Grizzly Bears]
+    P2.graveyard: [Ricochet Trap]

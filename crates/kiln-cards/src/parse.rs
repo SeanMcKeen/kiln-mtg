@@ -275,6 +275,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let has_cleave = text.lines().any(|l| l.trim().starts_with("Cleave {"));
     let mut bestow: Option<Vec<CostPart>> = None;
     let mut free_if: Option<Condition> = None;
+    let mut cond_alt: Vec<crate::ir::AltCost> = Vec::new();
     let all: Vec<String> = text
         .lines()
         .map(|raw| {
@@ -329,6 +330,34 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             .and_then(free_cast_condition)
         {
             free_if = Some(cond);
+            out.lines.push((line, true));
+            continue;
+        }
+        // "If an opponent cast a blue spell this turn, you may pay {R}
+        // rather than pay this spell's mana cost" (Ricochet Trap; a
+        // conditional alternative cost, CR 118.9).
+        if let Some(rest) = line.strip_prefix("if an opponent cast a ")
+            && let Some((color, tail)) = rest.split_once(" spell this turn, you may pay ")
+            && let Some((_, letter)) = COLORS.iter().find(|(w, _)| *w == color)
+            && let Some(cost) = tail
+                .strip_suffix(" rather than pay ~'s mana cost.")
+                .and_then(cost_list)
+            && cost.iter().all(|p| matches!(p, CostPart::Mana(_)))
+        {
+            cond_alt.push(crate::ir::AltCost {
+                cost,
+                condition: Some(Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::SpellsCastThisTurn {
+                        by: PlayerRel::Opponent,
+                        color: Some((*letter).to_owned()),
+                        types: Vec::new(),
+                    }),
+                    Quantity::Fixed(1),
+                )),
+                effect: None,
+                evoke: false,
+                bestow: false,
+            });
             out.lines.push((line, true));
             continue;
         }
@@ -577,6 +606,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             || !alt_costs.is_empty()
             || bestow.is_some()
             || free_if.is_some()
+            || !cond_alt.is_empty()
             || !extra_costs.is_empty()
             || !cost_options.is_empty())
     {
@@ -627,6 +657,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     bestow: false,
                 });
             }
+            s.alternative_costs.append(&mut cond_alt);
             if let Some(cond) = free_if {
                 s.alternative_costs.push(crate::ir::AltCost {
                     cost: Vec::new(),
@@ -844,6 +875,11 @@ fn named_mid_sentence(line: &str, short: &str) -> bool {
 /// Lowercases and replaces self-references with `~`.
 pub fn normalize_line(line: &str, name: &str) -> String {
     let mut l = line.trim().to_lowercase();
+    // Reminder text stripped from mid-sentence leaves a space before the
+    // period: "you get {e}{e} (two energy counters)." (CR 207.2a).
+    if l.contains(" .") {
+        l = l.replace(" .", ".");
+    }
     let name_l = name.to_lowercase();
     for face in name_l.split(" // ") {
         if !face.is_empty() {
@@ -891,6 +927,31 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             l = rest.to_owned();
             break;
         }
+    }
+    // A flavor word before an activated ability ("magical tinkering — {w},
+    // {t}, …"; CR 207.2d) has no rules meaning. Keywords written "[keyword]
+    // — [cost]: [effect]" (boast, exhaust, power-up, …; CR 702.142a,
+    // 702.177a, 702.193a) and "solved —" (CR 719.3c) keep theirs.
+    if let Some((head, rest)) = l.split_once(" — ")
+        && rest.starts_with('{')
+        && rest.contains(": ")
+        && !head.is_empty()
+        && head
+            .chars()
+            .all(|ch| ch.is_ascii_lowercase() || " ',-".contains(ch))
+        && ![
+            "boast",
+            "exhaust",
+            "forecast",
+            "power-up",
+            "max speed",
+            "visit",
+            "solved",
+            "vivid",
+        ]
+        .contains(&head)
+    {
+        l = rest.to_owned();
     }
     // "draw an additional card" (The Immortal Sun) is drawing a card.
     if l.contains("draw an additional card") {
@@ -1745,6 +1806,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             *c = probe;
         }
     }
+    // "an artifact card with a mana ability" (Moonsilver Key; CR 605.1a).
+    if c.lit(" with a mana ability") {
+        f.with_mana_ability = true;
+    }
     // "with toughness 2 or less" (CR 208.1).
     let mut probe = *c;
     if probe.lit(" with toughness ")
@@ -2501,6 +2566,84 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         return Some(e);
     }
     // "detain target creature an opponent controls" (CR 701.35a).
+    // Jolted Awake: "choose up to one target artifact or creature card in
+    // your graveyard. you get {e}{e}. then you may pay an amount of {e}
+    // equal to that card's mana value. if you do, return it from your
+    // graveyard to the battlefield" (CR 107.14, 122.1, 608.2c).
+    if let Some(rest) = text.strip_prefix("choose up to one target ")
+        && let Some((what, tail)) = rest.split_once(" card in your graveyard. you get ")
+        && let Some(energy) = tail.strip_suffix(". then you may pay an amount of {e} equal to that card's mana value. if you do, return it from your graveyard to the battlefield")
+        && energy.starts_with("{e}")
+        && energy.len() % 3 == 0
+        && energy.as_bytes().chunks(3).all(|ch| ch == b"{e}")
+    {
+        let mut c = Cur::new(what);
+        if let Some((mut f, false)) = filter(&mut c)
+            && c.done()
+            && f.zone.is_none()
+            && f.controller == PlayerRel::Any
+        {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            let t = ctx.add(TargetSpec {
+                what: TargetKind::Object(f),
+                up_to: Some(1),
+                when: None,
+                different_from: None,
+                count_x: false,
+                at_least: None,
+            });
+            let n = i64::try_from(energy.len() / 3).unwrap_or(0);
+            return Some(Effect::Seq(vec![
+                Effect::GainEnergy {
+                    who: PlayerRef::You,
+                    amount: Quantity::Fixed(n),
+                },
+                Effect::IfDoes {
+                    who: PlayerRef::You,
+                    action: Box::new(Effect::Pay {
+                        who: PlayerRef::You,
+                        cost: vec![CostPart::PayEnergy(Quantity::Expr(
+                            QuantityExpr::ManaValueOf(ObjectRef::Target(t)),
+                        ))],
+                    }),
+                    then: Box::new(Effect::Move {
+                        what: ObjectSet::One(ObjectRef::Target(t)),
+                        to: Destination::Battlefield,
+                        under_owners: false,
+                    }),
+                    otherwise: None,
+                },
+            ]));
+        }
+    }
+    // Metalworker: "reveal any number of artifact cards in your hand. add
+    // {c}{c} for each card revealed this way" (CR 701.20a, 605.1a).
+    if let Some(rest) = text.strip_prefix("reveal any number of ")
+        && let Some((what, tail)) = rest.split_once(" cards in your hand. add ")
+        && let Some(mana) = tail.strip_suffix(" for each card revealed this way")
+        && mana.starts_with('{')
+        && !mana.contains(' ')
+    {
+        let mut c = Cur::new(what);
+        if let Some((filter, false)) = filter(&mut c)
+            && c.done()
+            && filter.zone.is_none()
+            && filter.controller == PlayerRel::Any
+        {
+            return Some(Effect::AddMana {
+                mana: ManaSpec::PerRevealed {
+                    mana: mana.to_uppercase(),
+                    filter,
+                },
+                spend_only_on: None,
+                for_abilities: false,
+                uncounterable: false,
+                to: None,
+                keep_until_end_of_turn: false,
+            });
+        }
+    }
     // Nykthos: a mana ability (CR 605.1a) whose color is chosen as it
     // resolves and whose amount is the devotion to it (CR 700.5).
     if text
@@ -3082,6 +3225,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                         | Condition::Bargained
                         | Condition::GiftPromised
                         | Condition::CastFromGraveyard
+                        | Condition::RememberedMatches { .. }
                 ))
         {
             conditional_sentence(cond, rest, ctx, &mut effects)?;
@@ -3143,7 +3287,18 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             continue;
         }
         for clause in sentence.split(", then ") {
-            effects.push(clause_with_and(clause.trim_start_matches("then "), ctx)?);
+            let clause = clause.trim_start_matches("then ");
+            // "search …, put it into your hand, shuffle, then discard a card
+            // at random" (Reckless Handling; CR 701.24a).
+            if let Some(head) = clause
+                .strip_suffix(", shuffle")
+                .filter(|h| h.starts_with("search your library for "))
+            {
+                effects.push(clause_with_and(head, ctx)?);
+                effects.push(Effect::Shuffle(PlayerRef::You));
+                continue;
+            }
+            effects.push(clause_with_and(clause, ctx)?);
         }
     }
     // A later "that token" names the tokens the last creation made.
@@ -3406,6 +3561,22 @@ fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
                         with_keyword: vec![k],
                         ..ObjectFilter::default()
                     },
+                });
+            }
+            // "if an artifact card was discarded this way" (Reckless
+            // Handling): any card the effect's discard put away matches.
+            if let Some(what) = cond
+                .strip_prefix("a ")
+                .or_else(|| cond.strip_prefix("an "))
+                .and_then(|r| r.strip_suffix(" card was discarded this way"))
+            {
+                let mut c = Cur::new(what);
+                let (filter, false) = filter(&mut c)? else {
+                    return None;
+                };
+                return c.done().then_some(Condition::RememberedMatches {
+                    name: "discarded".into(),
+                    filter,
                 });
             }
             // "if five or more mana was spent to cast that spell" (opus).
@@ -5059,6 +5230,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("discard ") {
         let n = draw_amount(c)?;
+        // "discard a card at random" (CR 701.9b).
+        if c.lit(" at random") {
+            return Some(Effect::Discard {
+                who: PlayerRef::You,
+                what: DiscardSpec::Random(Quantity::Fixed(n)),
+            });
+        }
         return Some(Effect::Discard {
             who: PlayerRef::You,
             what: DiscardSpec::Chosen {
@@ -5393,6 +5571,32 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         ]));
     }
     ctx.targets.truncate(mark);
+    // "you and target opponent each create a tapped powerstone token"
+    // (Thran Spider; CR 111.2: each creates and controls its own token).
+    let mut probe = *c;
+    if probe.lit("you and ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit(" each create ")
+        && let Some(theirs) = others_create(probe.s, &PlayerRef::Target(t), ctx)
+        && let Effect::CreateToken {
+            token,
+            count,
+            tapped,
+            ..
+        } = &theirs
+    {
+        let mine = Effect::CreateToken {
+            token: token.clone(),
+            count: count.clone(),
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: *tapped,
+            remember: None,
+        };
+        c.s = "";
+        return Some(Effect::Seq(vec![mine, theirs]));
+    }
+    ctx.targets.truncate(mark);
     // "you may play an additional land this turn" (Explore; CR 305.2).
     if c.lit("you may play an additional land this turn") {
         return Some(Effect::PlayerRule {
@@ -5683,7 +5887,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 remember: None,
             });
         }
-        let name = ["treasure", "clue", "food", "blood", "gold"]
+        let name = ["treasure", "clue", "food", "blood", "gold", "powerstone"]
             .iter()
             .find(|t| c.word(t))?;
         // " tokens" first: " token" is its prefix.
@@ -6736,7 +6940,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 24] = [
+    const COSTED: [(&str, CostKw); 25] = [
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -6758,6 +6962,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("warp ", Keyword::Warp),
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),
+        ("equip worthy ", Keyword::EquipWorthy),
         ("equip ", Keyword::Equip),
         ("reconfigure ", Keyword::Reconfigure),
         ("cycling ", Keyword::Cycling),
@@ -7937,8 +8142,34 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
-    if l == "~ can be your commander" {
+    // Mjölnir: a replacement effect on the equipped creature's damage (CR
+    // 614.1a).
+    if l == "double all damage equipped creature would deal" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::AttachedDamageMultiplied(2)),
+            condition: None,
+        }));
+    }
+    // "Companion—[condition]" functions outside the game (CR 702.139a).
+    if l == "~ can be your commander" || l.starts_with("companion — ") {
         return Some(Ability::Keyword(Keyword::Deckbuilding(l.into())));
+    }
+    // Zirda, the Dawnwaker (CR 601.2f, 602.2b; mana abilities aren't
+    // reduced, CR 605.1a).
+    if let Some(rest) = l.strip_prefix("abilities you activate that aren't mana abilities cost {")
+        && let Some((n, tail)) = rest.split_once('}')
+        && tail
+            == " less to activate. this effect can't reduce the mana in that cost to less than one mana"
+        && let Ok(amount) = n.parse::<u32>()
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::ActivationCostReduction {
+                affected: ObjectFilter::default(),
+                amount,
+                by_you: true,
+            },
+            condition: None,
+        }));
     }
     if l == "~ can't be blocked by more than one creature" {
         return Some(Ability::Static(StaticAbility {

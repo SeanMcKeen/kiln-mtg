@@ -763,6 +763,15 @@ impl CardDef {
             })
             .collect();
         abilities.extend(equips.into_iter().map(equip));
+        // CR 702.6c, 700.16: "equip worthy" targets only a worthy creature.
+        let worthy: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::EquipWorthy(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        abilities.extend(worthy.into_iter().map(equip_worthy));
         // CR 702.151a: reconfigure is two activated abilities, as a sorcery;
         // CR 702.151b: while attached it isn't a creature.
         let reconfigures: Vec<Vec<CostPart>> = abilities
@@ -1204,6 +1213,7 @@ pub(crate) fn is_dynamic_spec(spec: &ManaSpec) -> bool {
         | ManaSpec::Times { .. }
         | ManaSpec::SameOfTimes { .. }
         | ManaSpec::DevotionOfChosen
+        | ManaSpec::PerRevealed { .. }
         | ManaSpec::OneOfTimes { .. } => true,
         ManaSpec::AnyColor(q) | ManaSpec::AnyOneColor(q) | ManaSpec::Colorless(q) => variable(q),
         ManaSpec::Fixed(_) | ManaSpec::OneOf(_) | ManaSpec::TypeProducedByTrigger => false,
@@ -1292,6 +1302,7 @@ pub(crate) fn mana_output(spec: &ManaSpec) -> Result<ManaAlternatives, String> {
         | ManaSpec::Times { .. }
         | ManaSpec::SameOfTimes { .. }
         | ManaSpec::DevotionOfChosen
+        | ManaSpec::PerRevealed { .. }
         | ManaSpec::OneOfTimes { .. } => unreachable!("dynamic specs return above"),
         ManaSpec::TypeProducedByTrigger => {
             return Err("mana of the triggering permanent's type outside a trigger".into());
@@ -2036,6 +2047,24 @@ fn equip(cost: Vec<CostPart>) -> Ability {
         cost_reduction: None,
         x_min: None,
     })
+}
+
+/// "Equip worthy [cost]" (CR 702.6c): equip whose target is a worthy
+/// creature you control: legendary, not a Villain, and red and/or white
+/// (CR 700.16).
+fn equip_worthy(cost: Vec<CostPart>) -> Ability {
+    let mut a = equip(cost);
+    if let Ability::Activated(x) = &mut a
+        && let Some(ir::TargetSpec {
+            what: ir::TargetKind::Object(f),
+            ..
+        }) = x.targets.first_mut()
+    {
+        f.supertypes = vec!["legendary".into()];
+        f.not_subtypes = vec!["Villain".into()];
+        f.color = Some("RW".into());
+    }
+    a
 }
 
 /// CR 702.151a: "[Cost]: Attach this permanent to another target creature
@@ -3472,6 +3501,24 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                     ir::Effect::GainLife {
                         who: ir::PlayerRef::You,
                         amount: Quantity::Fixed(3),
+                    },
+                ),
+                // CR 111.10h: the mana can't be spent to cast a nonartifact
+                // spell (a restriction on spells only, so the filter is in
+                // the stack zone; abilities may spend it).
+                "Powerstone" => activated(
+                    vec![CostPart::Tap],
+                    ir::Effect::AddMana {
+                        mana: ManaSpec::Colorless(Quantity::Fixed(1)),
+                        spend_only_on: Some(ir::ObjectFilter {
+                            types: vec!["artifact".into()],
+                            zone: Some(ir::ZoneName::Stack),
+                            ..ir::ObjectFilter::default()
+                        }),
+                        for_abilities: false,
+                        uncounterable: false,
+                        to: None,
+                        keep_until_end_of_turn: false,
                     },
                 ),
                 // CR 111.10f

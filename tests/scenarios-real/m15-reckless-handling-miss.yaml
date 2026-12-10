@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Reckless Handling: no artifact card is found and the random discard takes the only card in hand, a nonartifact card: no damage"
+cr: ["701.23a", "701.9b", "608.2c"]
+verifies: [Reckless Handling]
+players:
+  - battlefield: [Sacred Foundry, Sol Ring]
+    hand: [Reckless Handling, Silence]
+    library: [Plains, Grand Abolisher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Reckless Handling
+  - choose: "Pay with Sacred Foundry, Sol Ring"
+  - pass_all
+expect:
+  zones:
+    P1.hand: []
+    P1.graveyard: [Reckless Handling, Silence]
+  life: { P1: 20, P2: 20 }

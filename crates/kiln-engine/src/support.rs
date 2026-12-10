@@ -121,6 +121,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Enchant(_)
                 | kiln_cards::ir::Keyword::Equip(_)
+                | kiln_cards::ir::Keyword::EquipWorthy(_)
                 | kiln_cards::ir::Keyword::Reconfigure(_)
                 | kiln_cards::ir::Keyword::Splice { .. }
                 | kiln_cards::ir::Keyword::Cipher

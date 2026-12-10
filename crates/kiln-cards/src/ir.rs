@@ -169,6 +169,9 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Equip worthy [cost]": equip that targets only a worthy creature you
+    /// control: legendary, not a Villain, red and/or white (CR 702.6c, 700.16).
+    EquipWorthy(Vec<CostPart>),
     /// "Prowess" (CR 702.108a): whenever you cast a noncreature spell, this
     /// creature gets +1/+1 until end of turn.
     Prowess,
@@ -855,7 +858,15 @@ pub enum StaticEffect {
     /// "Activated abilities of [objects] cost {N} less to activate. This
     /// effect can't reduce the mana in that cost to less than one mana"
     /// (Power Artifact; CR 601.2f, 602.2b).
-    ActivationCostReduction { affected: ObjectFilter, amount: u32 },
+    ActivationCostReduction {
+        affected: ObjectFilter,
+        amount: u32,
+        /// "Abilities you activate that aren't mana abilities" (Zirda, the
+        /// Dawnwaker): only abilities the static's controller activates, of
+        /// any source.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        by_you: bool,
+    },
     /// Named rule modifications.
     Rule(RuleMod),
 }
@@ -972,6 +983,9 @@ pub enum RuleMod {
         to_opponents: bool,
         factor: u32,
     },
+    /// "Double all damage equipped creature would deal" (Mjölnir; CR
+    /// 614.1a): damage from the creature this is attached to, times N.
+    AttachedDamageMultiplied(u32),
     /// "[This] can't attack unless defending player controls a [filter]"
     /// (CR 508.1c).
     CantAttackUnlessDefenderControls(ObjectFilter),
@@ -2504,6 +2518,10 @@ pub enum ManaSpec {
     /// "Choose a color. Add an amount of mana of that color equal to your
     /// devotion to that color" (Nykthos; CR 700.5).
     DevotionOfChosen,
+    /// "Reveal any number of [filter] cards in your hand. Add [mana] for
+    /// each card revealed this way" (Metalworker): one option per number
+    /// of cards revealed, from one to all of them (CR 701.20a, 605.1a).
+    PerRevealed { mana: String, filter: ObjectFilter },
 }
 
 // ---- references, filters, quantities ----------------------------------------
@@ -2833,6 +2851,9 @@ pub struct ObjectFilter {
     /// "with a +1/+1 counter on it" (Agatha's Soul Cauldron).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub with_counter: Option<CounterKind>,
+    /// "with a mana ability" (Moonsilver Key; CR 605.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub with_mana_ability: bool,
 }
 
 /// Numbers (CR 107.1).

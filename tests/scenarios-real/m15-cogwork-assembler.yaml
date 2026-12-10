@@ -1,0 +1,34 @@
+scenario: kiln-scenario/1
+name: "Cogwork Assembler: {7}: a token copy of target artifact that gains haste (the copied Shimmer Myr attacks at once) and is exiled at the beginning of the next end step"
+cr: ["707.9a", "111.10", "702.10a", "603.7a", "302.6"]
+verifies: [Cogwork Assembler]
+players:
+  - battlefield: [Cogwork Assembler, { card: Shimmer Myr, sick: true }, Sol Ring, Sol Ring, Sol Ring, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cogwork Assembler ability 1"
+  - choose: Target Shimmer Myr (P1)
+  - choose: "Pay with Sol Ring, Sol Ring, Sol Ring, Plains"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Cogwork Assembler, Shimmer Myr, Shimmer Myr, Sol Ring, Sol Ring, Sol Ring, Plains] } }
+  - pass_all
+  - pass_all
+  # The token copy has haste: it can attack the turn it was created; the
+  # summoning-sick original can't (CR 302.6).
+  - choose: "Cogwork Assembler doesn't attack"
+  - check: { decision: { player: P1, options: ["Shimmer Myr doesn't attack", "Shimmer Myr attacks P2"] } }
+  - choose: "Shimmer Myr attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 18 } }
+  - pass_all
+  - check: { step: end }
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Cogwork Assembler, Shimmer Myr, Sol Ring, Sol Ring, Sol Ring, Plains]
+    exile: []

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Moonsilver Key: {1}, {T}, sacrifice it: search for an artifact card with a mana ability or a basic land card (not an artifact without one, nor a nonbasic land)"
+cr: ["605.1a", "701.23a", "205.4c"]
+verifies: [Moonsilver Key]
+players:
+  - battlefield: [Moonsilver Key, Plains]
+    library: [Esper Sentinel, Sacred Foundry, Talisman of Conviction, Silence, Plains, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Moonsilver Key ability 1"
+  - choose: Pay with Plains
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Find Talisman of Conviction", "Find Plains", "Find Sol Ring"] } }
+  - choose: Find Talisman of Conviction
+expect:
+  zones:
+    P1.hand: [Talisman of Conviction]
+    P1.graveyard: [Moonsilver Key]
+    P1.battlefield: [Plains]

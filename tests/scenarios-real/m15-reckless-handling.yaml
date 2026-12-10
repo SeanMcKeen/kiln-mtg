@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Reckless Handling: search for an artifact card into your hand, shuffle, then discard a card at random; the only card in hand is the artifact, so it's discarded and each opponent is dealt 2 damage"
+cr: ["701.23a", "701.24a", "701.9b", "608.2c"]
+verifies: [Reckless Handling]
+players:
+  - battlefield: [Sacred Foundry, Sol Ring]
+    hand: [Reckless Handling]
+    library: [Silence, Talisman of Conviction, Plains, Sol Ring]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Reckless Handling
+  - choose: "Pay with Sacred Foundry, Sol Ring"
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Find Talisman of Conviction", "Find Sol Ring"] } }
+  - choose: Find Sol Ring
+expect:
+  zones:
+    P1.hand: []
+    P1.graveyard: [Reckless Handling, Sol Ring]
+  life: { P1: 20, P2: 18, P3: 18 }

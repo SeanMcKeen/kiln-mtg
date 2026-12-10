@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Oswald Fiddlebender: \"activate only as a sorcery\": not in the beginning of combat step"
+cr: ["602.5d", "307.1"]
+verifies: [Oswald Fiddlebender]
+players:
+  - battlefield: [Oswald Fiddlebender, Plains, Sol Ring]
+    library: [Talisman of Conviction]
+  - {}
+turn: { number: 3, active: P1, step: beginning_of_combat }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Activate Oswald Fiddlebender ability 1"] } }

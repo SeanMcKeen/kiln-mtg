@@ -475,11 +475,7 @@ impl Game {
                         || (m.restricted
                             && spell.is_some_and(|s| {
                                 self.restriction_of(*r).is_some_and(|(f, for_abilities)| {
-                                    let ability = self.obj(s).is_some_and(|o| {
-                                        o.zone == crate::state::ZoneId::Battlefield
-                                    });
-                                    ability == for_abilities
-                                        && self.matches_filter(s, &f, p, Some(id))
+                                    self.spend_allowed(&f, for_abilities, s, p, Some(id))
                                 })
                             }))
                 })
@@ -526,6 +522,9 @@ impl Game {
         spell: Option<ObjectId>,
     ) -> Vec<Source> {
         let mut out = self.mana_sources_paying(p, except, spell);
+        // An ability's source (a permanent) may take restricted mana (CR
+        // 106.6); convoke, improvise and delve are for spells only.
+        let spell = spell.filter(|s| !self.on_battlefield(*s));
         let has = |k: kiln_cards::ir::Keyword| {
             spell.and_then(|s| self.obj(s)).is_some_and(|o| {
                 self.def(o.def)
@@ -967,13 +966,33 @@ impl Game {
     ) -> bool {
         match (spell, self.restriction_of(r.ability)) {
             (Some(s), Some((f, for_abilities))) => {
-                let ability = self
-                    .obj(s)
-                    .is_some_and(|o| o.zone == crate::state::ZoneId::Battlefield);
-                ability == for_abilities && self.matches_filter(s, &f, r.player, r.source)
+                self.spend_allowed(&f, for_abilities, s, r.player, r.source)
             }
             _ => false,
         }
+    }
+
+    /// Whether mana restricted to `f` (to ability sources if `for_abilities`)
+    /// may pay for `s`: a spell being cast, or a permanent whose ability is
+    /// being activated (CR 106.6).
+    fn spend_allowed(
+        &self,
+        f: &kiln_cards::ir::ObjectFilter,
+        for_abilities: bool,
+        s: ObjectId,
+        p: PlayerId,
+        source: Option<ObjectId>,
+    ) -> bool {
+        let ability = self
+            .obj(s)
+            .is_some_and(|o| o.zone == crate::state::ZoneId::Battlefield);
+        // A spell filter in the stack zone restricts spells only: "this mana
+        // can't be spent to cast a nonartifact spell" (Powerstone, CR
+        // 111.10h) may pay for any ability.
+        if ability && !for_abilities && f.zone == Some(kiln_cards::ir::ZoneName::Stack) {
+            return true;
+        }
+        ability == for_abilities && self.matches_filter(s, f, p, source)
     }
 
     /// The pool `p` can spend now: restricted mana counts only for a spell

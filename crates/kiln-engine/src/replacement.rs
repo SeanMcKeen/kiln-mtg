@@ -593,16 +593,21 @@ impl Game {
     }
 
     /// CR 601.2f: generic mana taken off the activation costs of `source`'s
-    /// abilities (Power Artifact).
-    pub(crate) fn activation_cost_reduction(&self, source: ObjectId) -> u32 {
+    /// abilities activated by `activator` (Power Artifact; Zirda: "abilities
+    /// you activate").
+    pub(crate) fn activation_cost_reduction(&self, source: ObjectId, activator: PlayerId) -> u32 {
         if !self.pool.has_rule_statics() {
             return 0;
         }
         self.active_rule_statics()
             .iter()
             .filter_map(|(s, controller, e)| match e {
-                StaticEffect::ActivationCostReduction { affected, amount }
-                    if self.matches_filter(source, affected, *controller, Some(*s)) =>
+                StaticEffect::ActivationCostReduction {
+                    affected,
+                    amount,
+                    by_you,
+                } if (!*by_you || *controller == activator)
+                    && self.matches_filter(source, affected, *controller, Some(*s)) =>
                 {
                     Some(*amount)
                 }
