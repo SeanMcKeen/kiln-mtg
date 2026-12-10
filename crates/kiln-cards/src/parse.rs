@@ -2583,6 +2583,112 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
 
 // ---- effects -------------------------------------------------------------------
 
+/// Whole-text templates kept out of [`effect_text`] so its stack frame
+/// stays small: Cream of the Crop, Etali, Primal Conqueror and Primal
+/// Sickness, Chandra, Flameshaper's +2.
+#[inline(never)]
+fn whole_text_templates(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "you may look at the top x cards of your library, where x is that
+    // creature's power. if you do, put one of those cards on top of your
+    // library and the rest on the bottom of your library in any order"
+    // (Cream of the Crop): X is fixed as it resolves (CR 608.2h).
+    if let Some(rest) =
+        text.strip_prefix("you may look at the top x cards of your library, where x is ")
+        && let Some((q, put)) = rest.split_once(". if you do, put ")
+        && let Some(look @ Effect::LookAtTop { .. }) = look_put_rest(&format!(
+            "look at the top x cards of your library. put {put}"
+        ))
+    {
+        let mut c = Cur::new(q);
+        let x = equal_qty(&mut c, ctx)?;
+        if !c.done() {
+            return None;
+        }
+        return Some(Effect::May(Box::new(Effect::WithX {
+            x,
+            effect: Box::new(look),
+        })));
+    }
+    // "each player exiles cards from the top of their library until they
+    // exile a nonland card. you may cast any number of spells from among the
+    // nonland cards exiled this way without paying their mana costs" (Etali,
+    // Primal Conqueror; APNAP order, CR 101.4).
+    if text
+        == "each player exiles cards from the top of their library until they exile a nonland card. you may cast any number of spells from among the nonland cards exiled this way without paying their mana costs"
+    {
+        return Some(Effect::Seq(vec![
+            Effect::ForEachPlayer {
+                players: PlayerRel::Any,
+                effect: Box::new(Effect::AsPlayer {
+                    who: PlayerRef::Each,
+                    effect: Box::new(Effect::ExileUntil {
+                        until: ObjectFilter {
+                            not_types: vec!["land".into()],
+                            ..ObjectFilter::default()
+                        },
+                        named_differently_from: None,
+                        hit: "exiled_hit".into(),
+                        all: "exiled_all".into(),
+                    }),
+                }),
+            },
+            Effect::CastAnyNumberFree(ObjectSet::One(ObjectRef::Remembered("exiled_hit".into()))),
+        ]));
+    }
+    // "they get that many poison counters" after combat damage to a player
+    // (Etali, Primal Sickness; CR 122.1f).
+    if ctx.trigger
+        && (text == "they get that many poison counters"
+            || text == "that player gets that many poison counters")
+    {
+        return Some(Effect::GetPoison {
+            who: PlayerRef::Triggering,
+            count: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        });
+    }
+    // "exile the top three cards of your library. choose one. you may play
+    // that card this turn" (Chandra, Flameshaper), after other sentences.
+    if let Some(head) =
+        text.strip_suffix(" cards of your library. choose one. you may play that card this turn")
+        && let Some((before, n)) = head.rsplit_once("exile the top ")
+        && (before.is_empty() || before.ends_with(". "))
+        && let Some(n) = Cur::new(n).number().filter(|n| *n > 1)
+    {
+        let pick = Effect::Seq(vec![
+            Effect::Exile {
+                what: ObjectSet::TopOfLibrary {
+                    owner: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                },
+                face_down: false,
+                remember: Some("impulse".into()),
+            },
+            Effect::ChooseOneOf {
+                what: ObjectSet::One(ObjectRef::Remembered("impulse".into())),
+                remember: "chosen".into(),
+            },
+            Effect::MayPlay {
+                what: ObjectSet::One(ObjectRef::Remembered("chosen".into())),
+                lands: true,
+                any_mana: false,
+                while_exiled: false,
+                until_next_turn: false,
+                until_end_step: false,
+                free: false,
+                only: None,
+                owner_draws: false,
+                until_another_exiled: false,
+            },
+        ]);
+        if before.is_empty() {
+            return Some(pick);
+        }
+        let first = effect_text(before.trim_end_matches(". "), ctx)?;
+        return Some(Effect::Seq(vec![first, pick]));
+    }
+    None
+}
+
 /// One or more sentences of effect text.
 fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     let text = text.trim().trim_end_matches('.');
@@ -2687,6 +2793,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             to: None,
             keep_until_end_of_turn: false,
         });
+    }
+    if let Some(e) = whole_text_templates(text, ctx) {
+        return Some(e);
     }
     if text.starts_with("detain ") {
         let mut c = Cur::new(text);
@@ -2838,6 +2947,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         });
         let t = u8::try_from(t).ok()?;
         let copy = || Effect::CreateTokenCopy {
+            count: None,
             of: ObjectSet::One(ObjectRef::Target(t)),
             except: crate::ir::CopyExcept {
                 half_pt: true,
@@ -3062,7 +3172,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         if !c.done() {
             return None;
         }
-        return match clause_full(&mut Cur::new(head), ctx)? {
+        // "add x mana of any one color, where x is …" (Metamorphosis).
+        let first = if head.contains(", where x is ") {
+            where_x(head, ctx)?
+        } else {
+            clause_full(&mut Cur::new(head), ctx)?
+        };
+        return match first {
             Effect::AddMana {
                 mana,
                 spend_only_on: None,
@@ -3275,7 +3391,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         _ => {}
     }
     let mut effects: Vec<Effect> = Vec::new();
-    for sentence in text.split(". ") {
+    // "It gains haste and \"When this token dies, draw a card.\" Sacrifice
+    // it …" (Jaxis): the quote's closing period ends the sentence.
+    let sentences = text.split(". ").flat_map(|s| {
+        match s
+            .starts_with("it gains haste and \"")
+            .then(|| s.split_once(".\" "))
+            .flatten()
+        {
+            Some((a, b)) => vec![&s[..=a.len() + 1], b],
+            None => vec![s],
+        }
+    });
+    for sentence in sentences {
         // "search your library for a creature card, reveal it, then shuffle
         // and put that card on top" (Worldly Tutor; CR 701.24a): one search.
         if let Some(e) = tutor_to_top(sentence, ctx) {
@@ -3335,6 +3463,26 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             }
             None => sentence,
         };
+        // "that token gains haste and \"when this token dies, draw a card.\""
+        // (Jaxis): no duration, so both last (CR 611.2a).
+        if let Some(inner) = sentence
+            .strip_prefix("that token gains haste and \"")
+            .and_then(|r| r.strip_suffix('"'))
+        {
+            let token = ObjectSet::One(ObjectRef::Remembered("token".into()));
+            effects.push(Effect::Seq(vec![
+                Effect::GainKeywordForever {
+                    what: token.clone(),
+                    keyword: Keyword::Haste,
+                },
+                Effect::GainAbility {
+                    what: token,
+                    ability: Box::new(quoted_token_ability(inner)?),
+                    permanent: true,
+                },
+            ]));
+            continue;
+        }
         // "For as long as that card remains exiled, you may play it"
         // (Hoarding Broodlord): the card a search just exiled.
         if sentence == "for as long as that card remains exiled, you may play it"
@@ -3401,12 +3549,14 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         serde_json::to_string(e).is_ok_and(|j| j.contains(r#"{"remembered":"token"}"#))
     };
     if let Some(i) = effects.iter().position(refers) {
-        match effects[..i].iter_mut().rev().find(|e| {
-            matches!(
-                e,
-                Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
-            )
-        }) {
+        match effects[..i]
+            .iter_mut()
+            .rev()
+            .find(|e| creates_token(e))
+            .map(|e| match e {
+                Effect::WithX { effect, .. } => &mut **effect,
+                e => e,
+            }) {
             Some(
                 Effect::CreateToken { remember, .. } | Effect::CreateTokenCopy { remember, .. },
             ) => *remember = Some("token".into()),
@@ -3925,20 +4075,35 @@ fn tutor_to_top(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effect>> {
 /// after a token creation: "it" is the token (Kiki-Jiki, Flameshadow
 /// Conjuring), read as "that token".
 fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
-    if !matches!(
-        effects.last(),
-        Some(
-            Effect::CreateToken { .. }
-                | Effect::CreateTokenCopy { .. }
-                | Effect::GainKeywordForever { .. }
-        )
-    ) || !effects.iter().any(|e| {
-        matches!(
-            e,
-            Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
-        )
-    }) {
+    if !matches!(effects.last(), Some(Effect::GainKeywordForever { .. }))
+        && !effects.last().is_some_and(creates_token)
+        && !granted_to_token(effects.last())
+        || !effects.iter().any(creates_token)
+    {
         return None;
+    }
+    // "create x tokens that are copies of …. They gain haste. Exile them at
+    // the beginning of the next end step" (Rionya): "they" and "them" are
+    // the tokens.
+    if effects.iter().any(|e| {
+        matches!(e, Effect::WithX { effect, .. }
+            if matches!(**effect, Effect::CreateTokenCopy { count: Some(_), .. }))
+    }) {
+        if sentence == "they gain haste" {
+            return Some("those tokens gain haste".into());
+        }
+        if sentence == "exile them at the beginning of the next end step" {
+            return Some("exile those tokens at the beginning of the next end step".into());
+        }
+    }
+    // "It gains haste [until end of turn]" right after a token copy is
+    // created (Molten Duplication, Orthion): "it" is the token, not the
+    // copied creature (CR 111.10, 707.2).
+    if matches!(effects.last(), Some(Effect::CreateTokenCopy { .. }))
+        && let Some(rest) = sentence.strip_prefix("it gains haste")
+        && (rest.is_empty() || rest == " until end of turn" || rest.starts_with(" and \""))
+    {
+        return Some(format!("that token gains haste{rest}"));
     }
     for verb in ["exile", "sacrifice"] {
         if let Some(rest) = sentence
@@ -3952,6 +4117,65 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
         }
     }
     None
+}
+
+/// "[~ deals N damage divided as you choose among any number of] targets /
+/// target creatures [and/or planeswalkers]": up to N targets, each dealt at
+/// least 1 (CR 601.2d), the division announced as it's cast or put on the
+/// stack (CR 603.3d).
+fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64) -> Option<Effect> {
+    let what = if c.lit("targets") {
+        TargetKind::Any
+    } else if c.lit("target creatures and/or planeswalkers") {
+        TargetKind::Object(ObjectFilter {
+            types: vec!["creature".into(), "planeswalker".into()],
+            ..ObjectFilter::default()
+        })
+    } else if c.lit("target creatures") {
+        TargetKind::Object(ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        })
+    } else {
+        return None;
+    };
+    let slot = u8::try_from(ctx.targets.len()).ok()?;
+    ctx.targets.push(TargetSpec {
+        what,
+        up_to: Some(u32::try_from(n).ok()?),
+        when: None,
+        different_from: None,
+        count_x: false,
+        at_least: Some(1),
+    });
+    Some(Effect::DealDividedDamage {
+        slot,
+        amount: Quantity::Fixed(n),
+    })
+}
+
+/// A token creation: "create …", or "create x tokens …, where x is …".
+fn creates_token(e: &Effect) -> bool {
+    match e {
+        Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. } => true,
+        Effect::WithX { effect, .. } => matches!(**effect, Effect::CreateTokenCopy { .. }),
+        _ => false,
+    }
+}
+
+/// "that token gains haste [until end of turn] [and \"…\"]": a grant to the
+/// token just created.
+fn granted_to_token(e: Option<&Effect>) -> bool {
+    let token =
+        |w: &ObjectSet| matches!(w, ObjectSet::One(ObjectRef::Remembered(n)) if n == "token");
+    match e {
+        Some(Effect::GainKeyword { what, .. }) => token(what),
+        Some(Effect::Seq(v)) => matches!(v.first(), Some(Effect::GainKeywordForever { what, .. }) if token(what))
+            && v.iter().skip(1).all(
+                |e| matches!(e, Effect::GainAbility { what, permanent: true, .. } if token(what)),
+            ),
+        _ => false,
+    }
 }
 
 /// "gain control of target creature for as long as ~ remains tapped",
@@ -4557,6 +4781,28 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         return None;
     }
     let m = u32::try_from(c.number()?).ok()?;
+    // "put one of them on top of your library and the rest on the bottom of
+    // your library in any order" (Cream of the Crop).
+    if (c.lit(" of them on top of your library and the rest on the bottom of your library in ")
+        || c.lit(
+            " of those cards on top of your library and the rest on the bottom of your library in ",
+        ))
+        && c.lit("any order")
+        && c.done()
+    {
+        return Some(Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take: Some(TakeSpec {
+                filter: ObjectFilter::default(),
+                up_to: m,
+                to: Destination::TopOfLibrary,
+                remember: None,
+                exactly: true,
+            }),
+            rest: RestOrder::BottomAnyOrder,
+        });
+    }
     // "put one of them into your hand and the other on the bottom of your
     // library" (Sleight of Hand): one card left, so no order to choose.
     if c.lit(" of them into your hand and the other on the bottom of your library") {
@@ -5065,6 +5311,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             } else {
                 Quantity::Fixed(c.number()?)
             };
+            // "~ deals 8 damage divided as you choose among any number of
+            // target creatures and/or planeswalkers" (CR 601.2d).
+            if let Quantity::Fixed(n) = q
+                && c.lit(" damage divided as you choose among any number of ")
+            {
+                return divided_damage(c, ctx, n);
+            }
             if !c.lit(" damage to ") {
                 return None;
             }
@@ -5576,6 +5829,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     // "create a token that's a copy of target creature you control[, except
     // it isn't legendary]" (CR 707.2, 707.9b, 111.10).
+    // "create x tokens that are copies of another target creature you
+    // control" (Rionya; X from "where x is …", CR 707.2).
+    let mut probe = *c;
+    if probe.lit("create ") {
+        let count = if probe.lit("x") {
+            Some(Quantity::Expr(QuantityExpr::X))
+        } else {
+            probe.number().filter(|n| *n > 1).map(Quantity::Fixed)
+        };
+        if let Some(count) = count
+            && probe.lit(" tokens that are copies of ")
+        {
+            *c = probe;
+            let of = objects(c, ctx)?;
+            return Some(Effect::CreateTokenCopy {
+                of,
+                except: crate::ir::CopyExcept::default(),
+                remember: None,
+                controller: None,
+                count: Some(count),
+            });
+        }
+    }
     if c.lit("create a token that's a copy of ") {
         let of = objects(c, ctx)?;
         // CR 707.9a, 707.9b: the exceptions become copiable values.
@@ -5583,16 +5859,41 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             || c.lit(", except the token isn't legendary")
             || c.lit(", except it's not legendary");
         let haste = !not_legendary && c.lit(", except it has haste");
+        let mut abilities = if haste {
+            vec![Ability::Keyword(Keyword::Haste)]
+        } else {
+            Vec::new()
+        };
+        // "except it has haste and \"at the beginning of the end step,
+        // sacrifice this token.\"" (Electroduplicate; CR 707.9a): a quoted
+        // ability the copy has, with "this token" the token itself.
+        if haste && let Some(rest) = c.s.strip_prefix(" and \"") {
+            let (inner, after) = rest.split_once('"')?;
+            abilities.push(quoted_token_ability(inner)?);
+            c.s = after;
+        }
+        // "except it's an artifact in addition to its other types" (Molten
+        // Duplication; CR 707.9b).
+        let mut types = Vec::new();
+        if !not_legendary && !haste {
+            let mut probe = *c;
+            if (probe.lit(", except it's an ") || probe.lit(", except it's a "))
+                && let Some((word, rest)) = probe.s.split_once(' ')
+                && matches!(word, "artifact" | "enchantment")
+                && let Some(rest) = rest.strip_prefix("in addition to its other types")
+            {
+                types.push(word.to_owned());
+                c.s = rest;
+            }
+        }
         return Some(Effect::CreateTokenCopy {
+            count: None,
             controller: None,
             of,
             except: crate::ir::CopyExcept {
                 not_legendary,
-                abilities: if haste {
-                    vec![Ability::Keyword(Keyword::Haste)]
-                } else {
-                    Vec::new()
-                },
+                abilities,
+                types,
                 ..crate::ir::CopyExcept::default()
             },
             remember: None,
@@ -6733,6 +7034,13 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
             what: ObjectRef::This,
             counter,
         }
+    } else if p.lit("the number of instant and sorcery spells you've cast this turn") {
+        // Rionya (CR 601.2i: a spell is cast once its casting completes).
+        QuantityExpr::SpellsCastThisTurn {
+            by: PlayerRel::You,
+            color: None,
+            types: vec!["instant".into(), "sorcery".into()],
+        }
     } else if p.lit("the number of opponents you have") {
         QuantityExpr::Opponents
     } else if p.lit("the number of cards in your hand") {
@@ -7113,7 +7421,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 25] = [
+    const COSTED: [(&str, CostKw); 26] = [
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -7133,6 +7441,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("buyback ", Keyword::Buyback),
         ("dash ", Keyword::Dash),
         ("warp ", Keyword::Warp),
+        ("blitz ", Keyword::Blitz),
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),
         ("equip worthy ", Keyword::EquipWorthy),
@@ -7328,9 +7637,13 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
 /// "Evoke [cost]" (CR 702.74a): an alternative cost, and "When this
 /// permanent enters, if its evoke cost was paid, its controller sacrifices it".
 fn evoke(line: &str) -> Option<Vec<Ability>> {
-    let rest = line.trim_end_matches('.').strip_prefix("evoke ")?;
+    let l = line.trim_end_matches('.');
+    let rest = l
+        .strip_prefix("evoke ")
+        .or_else(|| l.strip_prefix("evoke").filter(|r| r.starts_with('—')))?;
     let cost = if let Some(r) = rest.strip_prefix('—') {
-        cost_list(r)?
+        // "Evoke—Exile a red card from your hand" (Fury).
+        cost_list(r).or_else(|| alt_cost_text(r).map(|p| vec![p]))?
     } else {
         let mut c = Cur::new(rest);
         let m = c.mana()?;
@@ -8202,6 +8515,18 @@ fn triggered(line: &str) -> Option<Ability> {
         start = split + 2;
     }
     None
+}
+
+/// A token's quoted ability ("at the beginning of the end step, sacrifice
+/// this token.", "when this token dies, draw a card."): "this token" is the
+/// object that has it, read as `~`.
+#[inline(never)]
+fn quoted_token_ability(inner: &str) -> Option<Ability> {
+    let text = inner.trim_end_matches('.').replace("this token", "~");
+    if text.contains('"') {
+        return None;
+    }
+    triggered(&text).or_else(|| activated(&text))
 }
 
 /// "Lands you control have \"{T}: Add one mana of any color.\"" (Chromatic

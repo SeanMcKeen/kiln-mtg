@@ -165,7 +165,13 @@ fn is_loyalty(x: &ActivatedAbility) -> bool {
 fn divided_spec(def: &CardDef, ability: Option<u8>) -> Option<(u8, Quantity)> {
     let effect = match ability {
         None => &def.spell()?.effect,
-        Some(i) => &activated(def, i)?.effect,
+        // A triggered ability's division is announced as it's put on the
+        // stack (CR 603.3d).
+        Some(i) => match def.abilities.get(usize::from(i))? {
+            Ability::Activated(x) => &x.effect,
+            Ability::Triggered(x) => &x.effect,
+            _ => return None,
+        },
     };
     let mut found = None;
     effect.walk(&mut |e| {
@@ -377,6 +383,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
         CastCost::Warp => add(def.warp_cost()?, &mut symbols),
+        CastCost::Blitz => add(def.blitz_cost()?, &mut symbols),
         CastCost::Surge => add(def.surge_cost()?, &mut symbols),
         CastCost::FaceDown => add(&[CostPart::Mana("{3}".into())], &mut symbols),
         CastCost::Madness => add(def.madness_cost()?, &mut symbols),
@@ -733,6 +740,11 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.152a: "you may cast this card by paying [cost] rather
+            // than its mana cost".
+            if def.blitz_cost().is_some() {
+                candidates.push(CastCost::Blitz);
             }
             // CR 702.185a: "cast this card from your hand" for its warp cost.
             if def.warp_cost().is_some() && self.cast_from_hand(ctx.source) {

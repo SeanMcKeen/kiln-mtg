@@ -97,6 +97,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Dash(c)) => cast_cost(c)?,
             // CR 702.185a: an alternative cost from the hand.
             Ability::Keyword(kiln_cards::ir::Keyword::Warp(c)) => cast_cost(c)?,
+            Ability::Keyword(kiln_cards::ir::Keyword::Blitz(c)) => cast_cost(c)?,
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Flashback(c) | kiln_cards::ir::Keyword::Harmonize(c),
             ) => cast_cost(c)?,
@@ -504,8 +505,11 @@ fn effect(e: &Effect) -> Check {
                     return Err(format!("unknown card type {w}"));
                 }
             }
-            if let Effect::CreateTokenCopy { of, .. } = e {
+            if let Effect::CreateTokenCopy { of, count, .. } = e {
                 set(of)?;
+                if let Some(q) = count {
+                    quantity(q)?;
+                }
             }
             Ok(())
         }
@@ -714,6 +718,7 @@ fn effect(e: &Effect) -> Check {
         Effect::RememberCardTypes { of, .. } => object(of),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
         Effect::ChooseRemembered { .. } => Ok(()),
+        Effect::ChooseOneOf { what, .. } | Effect::CastAnyNumberFree(what) => set(what),
         Effect::ReturnTopOfGraveyard { .. }
         | Effect::CastAndExile { .. }
         | Effect::RandomNumber { .. }

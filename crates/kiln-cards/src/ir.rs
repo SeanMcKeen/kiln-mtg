@@ -132,6 +132,11 @@ pub enum Keyword {
     /// hand; the permanent is exiled at the beginning of the next end step,
     /// and its owner may cast it from exile after that turn.
     Warp(Vec<CostPart>),
+    /// Blitz [cost] (CR 702.152a): an alternative cost; while its blitz cost
+    /// was paid, the permanent has haste and "When this permanent is put
+    /// into a graveyard from the battlefield, draw a card", and it's
+    /// sacrificed at the beginning of the next end step.
+    Blitz(Vec<CostPart>),
     /// CR 702.124h
     Partner,
     /// CR 702.124j
@@ -1879,6 +1884,18 @@ pub enum Effect {
         count: u32,
         remember: String,
     },
+    /// "You may cast any number of spells from among [cards] without paying
+    /// their mana costs" (Etali, Primal Conqueror): one at a time, during
+    /// the resolution, until its controller stops (CR 608.2g, 118.9).
+    CastAnyNumberFree(ObjectSet),
+    /// "Choose one [of them]": its controller chooses exactly one of these
+    /// objects, named `remember` for the rest of the effect (Chandra,
+    /// Flameshaper: "Exile the top three cards of your library. Choose one.
+    /// You may play that card this turn"; CR 608.2d).
+    ChooseOneOf {
+        what: ObjectSet,
+        remember: String,
+    },
     /// "Flip a coin" (CR 705.1): `won` if the controller wins the flip,
     /// otherwise `lost`.
     FlipCoin {
@@ -2125,6 +2142,10 @@ pub enum Effect {
         /// "its controller creates …": who gets the token (default you).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         controller: Option<PlayerRef>,
+        /// "create X tokens that are copies of …" (Rionya): how many of
+        /// each; one if omitted.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<Quantity>,
     },
     /// "Copy [spell]. You may choose new targets for the copy" (CR 707.10, 707.10c).
     CopySpell {

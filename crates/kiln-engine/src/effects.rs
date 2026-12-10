@@ -402,6 +402,16 @@ static DASH_RETURN_EFFECT: Effect = Effect::Move {
     under_owners: false,
 };
 
+/// The ability index of a blitzed permanent's delayed "sacrifice the
+/// permanent this spell becomes at the beginning of the next end step"
+/// (CR 702.152a).
+pub(crate) const BLITZ_SACRIFICE: u8 = 241;
+
+static BLITZ_SACRIFICE_EFFECT: Effect = Effect::Sacrifice {
+    who: PlayerRef::You,
+    what: ObjectSet::One(ObjectRef::This),
+};
+
 /// Suspend's upkeep trigger and last-counter trigger (CR 702.62a), as
 /// pseudo abilities of the suspended card.
 pub(crate) const SUSPEND_UPKEEP: u8 = 254;
@@ -498,6 +508,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == WARP_EXILE {
         return Some(&WARP_EXILE_EFFECT);
+    }
+    if a.ability == BLITZ_SACRIFICE {
+        return Some(&BLITZ_SACRIFICE_EFFECT);
     }
     if a.ability == SUSPEND_UPKEEP {
         return Some(&SUSPEND_UPKEEP_EFFECT);
@@ -3213,9 +3226,13 @@ impl Game {
                         break;
                     }
                 }
-                t.ctx.remembered.retain(|(k, _)| k != hit && k != all);
-                t.ctx.remembered.push((hit.clone(), found));
-                t.ctx.remembered.push((all.clone(), exiled));
+                // "Each player exiles …" adds to what the others exiled.
+                for (name, ids) in [(hit, found), (all, exiled)] {
+                    match t.ctx.remembered.iter_mut().find(|(k, _)| k == name) {
+                        Some((_, v)) => v.extend(ids),
+                        None => t.ctx.remembered.push((name.clone(), ids)),
+                    }
+                }
             }
             Effect::ReturnTopOfGraveyard { filter, remember } => {
                 let p = t.ctx.controller;
@@ -3412,6 +3429,20 @@ impl Game {
                     picked: Vec::new(),
                     max: n,
                     min: n,
+                    then: AfterPick::Remember(remember.clone()),
+                }));
+            }
+            Effect::ChooseOneOf { what, remember } => {
+                // CR 608.2d: chosen as it resolves; exactly one if any.
+                let candidates: Vec<ObjectId> = self.set_now(&t.ctx, what).into_iter().collect();
+                let max = u32::from(!candidates.is_empty());
+                t.frames.push(Frame::Pick(Pick {
+                    who: t.ctx.controller,
+                    purpose: CardPurpose::Choose,
+                    candidates,
+                    picked: Vec::new(),
+                    max,
+                    min: max,
                     then: AfterPick::Remember(remember.clone()),
                 }));
             }
@@ -3774,7 +3805,9 @@ impl Game {
                 except,
                 remember,
                 controller,
+                count,
             } => {
+                let n = count.as_ref().map_or(1, |q| self.amount(&t.ctx, q));
                 // "its controller creates …": as the object last existed on
                 // the battlefield (Saw in Half).
                 let you = match controller {
@@ -3813,10 +3846,13 @@ impl Game {
                     } else {
                         self.copy_values_with(id, except, granter)
                     };
-                    if let Some(cv) = cv
-                        && let Some(token) = self.create_token_copy(cv, you)
-                    {
-                        made.push(token);
+                    // CR 707.2: each token copies the same values.
+                    if let Some(cv) = cv {
+                        for _ in 0..n {
+                            if let Some(token) = self.create_token_copy(cv.clone(), you) {
+                                made.push(token);
+                            }
+                        }
                     }
                 }
                 if let Some(name) = remember {
@@ -4082,6 +4118,50 @@ impl Game {
                         1,
                         AfterPick::Remember("cast_choice".into()),
                     )));
+                }
+            }
+            Effect::CastAnyNumberFree(what) => {
+                // One spell at a time, then this node again (CR 608.2g):
+                // its controller stops by choosing none.
+                let p = t.ctx.controller;
+                if let Some(i) = t
+                    .ctx
+                    .remembered
+                    .iter()
+                    .position(|(k, _)| k == "cast_any_choice")
+                {
+                    let (_, ids) = t.ctx.remembered.remove(i);
+                    if let Some(&id) = ids.first()
+                        && let Some(task) = self.cast_during_resolution(p, id)
+                    {
+                        t.frames.push(Frame::Run(path.clone()));
+                        return Flow::Yield(Box::new(task));
+                    }
+                    return Flow::Continue;
+                }
+                let candidates: Vec<ObjectId> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| {
+                        self.obj(*id).is_some_and(|o| o.zone == ZoneId::Exile)
+                            && self.can_cast_resolving(
+                                p,
+                                *id,
+                                crate::decision::CastCost::WithoutPaying,
+                            )
+                    })
+                    .collect();
+                if !candidates.is_empty() {
+                    t.frames.push(Frame::Run(path.clone()));
+                    t.frames.push(Frame::Pick(Pick {
+                        who: p,
+                        purpose: CardPurpose::Choose,
+                        candidates,
+                        picked: Vec::new(),
+                        max: 1,
+                        min: 0,
+                        then: AfterPick::Remember("cast_any_choice".into()),
+                    }));
                 }
             }
             Effect::Cast { what, .. } => {

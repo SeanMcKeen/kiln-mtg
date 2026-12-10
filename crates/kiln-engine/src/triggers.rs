@@ -476,6 +476,32 @@ impl Game {
                         });
                     }
                 }
+                // Abilities an effect gave it (layer 6) look back too.
+                let grants: SmallVec<[AbilityRef; 2]> = self
+                    .leave_grants
+                    .iter()
+                    .filter(|(x, _)| *x == source)
+                    .map(|(_, r)| *r)
+                    .collect();
+                for r in grants {
+                    let Some(Ability::Triggered(t)) =
+                        self.def(r.def).abilities.get(usize::from(r.ability))
+                    else {
+                        continue;
+                    };
+                    if let Some(info) = self.trigger_hit(&t.trigger, source, scontroller, e)
+                        && self.intervening_if(t, source, r.def, r.ability, scontroller, info)
+                    {
+                        found.push(PendingTrigger {
+                            source,
+                            source_def: r.def,
+                            ability: r.ability,
+                            controller: scontroller,
+                            info,
+                            delayed: None,
+                        });
+                    }
+                }
             }
         }
         // "When you cycle this card" triggers from the graveyard (CR 702.29c,
@@ -1191,7 +1217,7 @@ impl Game {
                     source: by,
                     target: crate::state::Target::Player(p),
                     combat: true,
-                    ..
+                    amount,
                 },
             ) => {
                 let ok = if f.this {
@@ -1199,7 +1225,11 @@ impl Game {
                 } else {
                     self.matches_filter(*by, f, you, Some(source))
                 };
-                ok.then(|| seen(Some(*by), Some(*p)))
+                // "that many" is the damage dealt (Etali, Primal Sickness).
+                ok.then(|| TriggerInfo {
+                    amount: Some(*amount),
+                    ..seen(Some(*by), Some(*p))
+                })
             }
             (
                 Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f),
@@ -1380,6 +1410,38 @@ impl Game {
                 (o.zone == ZoneId::Battlefield).then_some((*id, o.def, o.controller))
             })
             .collect();
+    }
+
+    /// Records the leaves-the-battlefield triggered abilities effects gave
+    /// `id` (not its own, `own`'s), as it leaves the battlefield: they look
+    /// back like printed ones (CR 603.10a). Earlier records outside the
+    /// current batch are dropped.
+    pub(crate) fn snapshot_leave_grants(&mut self, id: ObjectId, own: DefId) {
+        if !self.leave_grants.is_empty() {
+            let batch = &self.leaving_batch;
+            self.leave_grants
+                .retain(|(x, _)| batch.iter().any(|(b, _, _)| b == x));
+        }
+        if !self.pool.has_triggers() {
+            return;
+        }
+        let grants: SmallVec<[AbilityRef; 2]> = self
+            .triggered_of(id)
+            .into_iter()
+            .filter(|(r, t)| {
+                r.def != own
+                    && matches!(
+                        t.trigger,
+                        Trigger::Dies(_)
+                            | Trigger::LeavesBattlefield(_)
+                            | Trigger::Exiled(_)
+                            | Trigger::AnyOf(_)
+                    )
+            })
+            .map(|(r, _)| r)
+            .collect();
+        self.leave_grants
+            .extend(grants.into_iter().map(|r| (id, r)));
     }
 
     pub(crate) fn end_leaving(&mut self) {

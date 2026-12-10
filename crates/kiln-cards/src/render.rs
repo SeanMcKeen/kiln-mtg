@@ -34,6 +34,26 @@ pub fn canonical(text: &str) -> Vec<String> {
             &lower[j + " cards from their graveyard to the battlefield".len()..]
         );
     }
+    // "Create a token that's a copy of …. It gains haste": "it" is the token
+    // (CR 111.10), which the renderer names "that token".
+    if lower.contains("create a token that's a copy of ") {
+        lower = lower.replace(". it gains haste", ". the token gains haste");
+    }
+    // "Create x tokens that are copies of …. They gain haste. Exile them …"
+    // (Rionya): "they" and "them" are the tokens.
+    if lower.contains(" tokens that are copies of ") {
+        lower = lower
+            .replace(". they gain haste", ". the token gains haste")
+            .replace(
+                ". exile them at the beginning of the next end step",
+                ". exile it at the beginning of the next end step",
+            );
+    }
+    // A sentence ending in a quoted ability: `draw a card." sacrifice it`.
+    lower = lower.replace(".\". ", ".\" ").replace(
+        ".\" sacrifice that token at the beginning of the next end step",
+        ".\" sacrifice it at the beginning of the next end step",
+    );
     // Phrasings with one meaning.
     for (from, to) in [
         // CR 700.4.
@@ -79,6 +99,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (", they lose ", ", that player loses "),
+        (", they get ", ", that player gets "),
         (", they draw ", ", that player draws "),
         (", they discard ", ", that player discards "),
         (", they mill ", ", that player mills "),
@@ -565,6 +586,21 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
         }
     }
     lines.join("\n")
+}
+
+/// "a" or "an" before a word.
+fn article(word: &str) -> &'static str {
+    if word.starts_with(['a', 'e', 'i', 'o', 'u']) {
+        "an"
+    } else {
+        "a"
+    }
+}
+
+/// A token's quoted ability: "\"when ~ dies, draw a card.\""; the
+/// source text's "this token" is normalized to `~` too.
+fn quoted_token_ability(a: &Ability) -> String {
+    format!("\"{}.\"", ability(a).trim_end_matches('.'))
 }
 
 fn ability(a: &Ability) -> String {
@@ -1067,6 +1103,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
         Keyword::Warp(c) => format!("warp {}", costs(c)),
+        Keyword::Blitz(c) => format!("blitz {}", costs(c)),
         Keyword::Surge(c) => format!("surge {}", costs(c)),
         Keyword::Scavenge(c) => format!("scavenge {}", costs(c)),
         Keyword::Phasing => "phasing".into(),
@@ -1214,6 +1251,11 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Loyalty(n) if *n > 0 => format!("+{n}"),
             CostPart::Loyalty(n) if *n < 0 => format!("−{}", n.unsigned_abs()),
             CostPart::Loyalty(_) => "0".into(),
+            // "Evoke—Exile a red card from your hand" (Fury).
+            CostPart::ExileFromHand(f) => format!(
+                "exile a {} card from your hand",
+                filter_phrase(f, false).replace(" permanent", "")
+            ),
             CostPart::ExileFromGraveyard {
                 count,
                 other: false,
@@ -1440,6 +1482,14 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             counter: CounterKind::PlusOne,
         } => Some("the number of +1/+1 counters on ~".into()),
         QuantityExpr::Opponents => Some("the number of opponents you have".into()),
+        QuantityExpr::SpellsCastThisTurn {
+            by: PlayerRel::You,
+            color: None,
+            types,
+        } if types == &["instant", "sorcery"] => {
+            Some("the number of instant and sorcery spells you've cast this turn".into())
+        }
+        QuantityExpr::Plus(q, n) if *n > 0 => Some(format!("{n} plus {}", equal_qty(q)?)),
         QuantityExpr::GreatestPower {
             filter: f,
             except: None,
@@ -2549,6 +2599,71 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         {
             "exile the top card of your library. you may play it until you exile another card with ~".into()
         }
+        // Etali, Primal Conqueror.
+        Effect::Seq(v)
+            if let [
+                Effect::ForEachPlayer {
+                    players: PlayerRel::Any,
+                    effect: each,
+                },
+                Effect::CastAnyNumberFree(ObjectSet::One(ObjectRef::Remembered(b))),
+            ] = v.as_slice()
+                && let Effect::AsPlayer {
+                    who: PlayerRef::Each,
+                    effect: x,
+                } = &**each
+                && let Effect::ExileUntil {
+                    until,
+                    named_differently_from: None,
+                    hit,
+                    ..
+                } = &**x
+                && hit == b
+                && until.not_types == ["land"] =>
+        {
+            "each player exiles cards from the top of their library until they exile a nonland card. you may cast any number of spells from among the nonland cards exiled this way without paying their mana costs".into()
+        }
+        Effect::GetPoison {
+            who: PlayerRef::Triggering,
+            count: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        } => "that player gets that many poison counters".into(),
+        // "exile the top three cards of your library. choose one. you may
+        // play that card this turn" (Chandra, Flameshaper).
+        Effect::Seq(v)
+            if let [
+                Effect::Exile {
+                    what:
+                        ObjectSet::TopOfLibrary {
+                            owner: PlayerRef::You,
+                            count: Quantity::Fixed(n),
+                        },
+                    face_down: false,
+                    remember: Some(a),
+                },
+                Effect::ChooseOneOf {
+                    what: ObjectSet::One(ObjectRef::Remembered(b)),
+                    remember: c,
+                },
+                Effect::MayPlay {
+                    what: ObjectSet::One(ObjectRef::Remembered(d)),
+                    lands: true,
+                    any_mana: false,
+                    while_exiled: false,
+                    until_next_turn: false,
+                    until_end_step: false,
+                    free: false,
+                    only: None,
+                    owner_draws: false,
+                    until_another_exiled: false,
+                },
+            ] = v.as_slice()
+                && a == b
+                && c == d =>
+        {
+            format!(
+                "exile the top {n} cards of your library. choose one. you may play that card this turn"
+            )
+        }
         // Impulse draw from any library, a counted number of cards, or
         // "until your next end step" (Rakdos, the Muscle).
         Effect::Seq(v)
@@ -2615,6 +2730,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         }
         // A target already named is "it" afterwards ("… untap it").
+        // "that token gains haste and \"when this token dies, draw a card.\"" (Jaxis).
+        Effect::Seq(v)
+            if let [
+                Effect::GainKeywordForever {
+                    what,
+                    keyword: Keyword::Haste,
+                },
+                Effect::GainAbility {
+                    what: w2,
+                    ability,
+                    permanent: true,
+                },
+            ] = v.as_slice()
+                && what == w2 =>
+        {
+            format!(
+                "{} gain haste and {}",
+                subject(what, t),
+                quoted_token_ability(ability)
+            )
+        }
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
             let mut parts = Vec::new();
@@ -2654,6 +2790,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
             _ => String::new(),
         },
+        Effect::May(x)
+            if let Effect::WithX { x: q, effect: look } = &**x
+                && let Effect::LookAtTop {
+                    count: Quantity::Expr(QuantityExpr::X),
+                    take: Some(crate::ir::TakeSpec { up_to, to: Destination::TopOfLibrary, .. }),
+                    ..
+                } = &**look
+                && let Some(q) = equal_qty(q) =>
+        {
+            format!(
+                "you may look at the top x cards of your library, where x is {q}. if you do, put {up_to} of them on top of your library and the rest on the bottom of your library in any order"
+            )
+        }
         Effect::May(x) => format!("you may {}", effect(x, t)),
         Effect::Detain(o) => format!("detain {}", objects(o, t)),
         Effect::RememberCardTypes { of, .. } => {
@@ -2929,6 +3078,26 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             take: None,
             rest: crate::ir::RestOrder::TopAnyOrder,
         } => format!("look at the top card of {}'s library", target_phrase(t, *i)),
+        // "look at the top three cards of your library. put one of them on
+        // top of your library and the rest on the bottom of your library in
+        // any order"; with "you may …, where x is …. if you do," (Cream of
+        // the Crop).
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
+                    up_to,
+                    to: Destination::TopOfLibrary,
+                    exactly: true,
+                    remember: None,
+                    filter,
+                }),
+            rest: crate::ir::RestOrder::BottomAnyOrder,
+        } if *filter == ObjectFilter::default() => format!(
+            "look at the top {} cards of your library. put {up_to} of them on top of your library and the rest on the bottom of your library in any order",
+            qty(count)
+        ),
         Effect::If {
             condition: Condition::Not(c),
             then,
@@ -3417,6 +3586,36 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 None => format!("prevent all damage that would be dealt to {who} this turn"),
             }
         }
+        // "~ deals 8 damage divided as you choose among any number of target
+        // creatures and/or planeswalkers" (CR 601.2d).
+        Effect::DealDividedDamage {
+            slot,
+            amount: Quantity::Fixed(n),
+        } if let Some(spec) = t.get(usize::from(*slot))
+            && spec.at_least == Some(1)
+            && spec.up_to == u32::try_from(*n).ok() =>
+        {
+            let among = match &spec.what {
+                TargetKind::Any => "targets".to_owned(),
+                TargetKind::Object(f)
+                    if *f
+                        == ObjectFilter {
+                            types: f.types.clone(),
+                            ..ObjectFilter::default()
+                        } =>
+                {
+                    match f.types.as_slice() {
+                        [a] if a == "creature" => "target creatures".to_owned(),
+                        [a, b] if a == "creature" && b == "planeswalker" => {
+                            "target creatures and/or planeswalkers".to_owned()
+                        }
+                        _ => return format!("<{e:?}>"),
+                    }
+                }
+                _ => return format!("<{e:?}>"),
+            };
+            format!("~ deals {n} damage divided as you choose among any number of {among}")
+        }
         Effect::DealDividedDamage { slot, amount } => format!(
             "~ deals {} damage divided as you choose among {}",
             qty(amount),
@@ -3573,6 +3772,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what: crate::ir::ChoiceSpec::CreatureType,
             ..
         } => "choose a creature type".into(),
+        // "create x tokens that are copies of …" (Rionya).
+        Effect::CreateTokenCopy {
+            of,
+            except,
+            count: Some(n),
+            remember: _,
+            controller: None,
+        } if *except == crate::ir::CopyExcept::default() => {
+            format!("create {} tokens that are copies of {}", qty(n), objects(of, t))
+        }
         Effect::CreateTokenCopy { of, except, .. }
             if *except
                 == crate::ir::CopyExcept {
@@ -3594,6 +3803,36 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 } else {
                     ", except it has haste"
                 }
+            )
+        }
+        // "…, except it has haste and \"[ability]\"" (Electroduplicate).
+        Effect::CreateTokenCopy { of, except, .. }
+            if *except
+                == crate::ir::CopyExcept {
+                    abilities: except.abilities.clone(),
+                    ..crate::ir::CopyExcept::default()
+                }
+                && let [Ability::Keyword(Keyword::Haste), quoted] = except.abilities.as_slice() =>
+        {
+            format!(
+                "create a token that's a copy of {}, except it has haste and {}",
+                objects(of, t),
+                quoted_token_ability(quoted)
+            )
+        }
+        // "…, except it's an artifact in addition to its other types".
+        Effect::CreateTokenCopy { of, except, .. }
+            if *except
+                == crate::ir::CopyExcept {
+                    types: except.types.clone(),
+                    ..crate::ir::CopyExcept::default()
+                }
+                && let [ty] = except.types.as_slice() =>
+        {
+            format!(
+                "create a token that's a copy of {}, except it's {} {ty} in addition to its other types",
+                objects(of, t),
+                article(ty)
             )
         }
         Effect::AdditionalCombatPhase => {
