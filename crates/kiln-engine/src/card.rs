@@ -1616,6 +1616,10 @@ pub struct CardPool {
     /// `remembered: became`); only then do triggers record it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_became: bool,
+    /// Whether some triggered ability works from its card's graveyard
+    /// (Vivi's Persistence; CR 113.6m); only then are graveyards scanned.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_graveyard_triggers: bool,
     /// Whether some filter asks for "the creature it's blocking"; only then
     /// do games remember the blocks of blockers that left.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -3794,6 +3798,9 @@ impl CardPool {
                 Ability::Keyword(ir::Keyword::Undying | ir::Keyword::Persist)
             )
         });
+        self.has_graveyard_triggers |= def.abilities.iter().any(|a| {
+            matches!(a, Ability::Triggered(t) if t.condition == Some(ir::Condition::ThisInGraveyard))
+        });
         self.tracks_echo |= def
             .abilities
             .iter()
@@ -3886,6 +3893,11 @@ impl CardPool {
     /// Whether triggers record the object their object became; see the field.
     pub fn tracks_became(&self) -> bool {
         self.tracks_became
+    }
+
+    /// Whether graveyards are scanned for triggers; see the field.
+    pub fn has_graveyard_triggers(&self) -> bool {
+        self.has_graveyard_triggers
     }
 
     /// Whether games remember the blocks of blockers that left; see the field.

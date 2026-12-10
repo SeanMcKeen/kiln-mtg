@@ -763,6 +763,8 @@ fn ability(a: &Ability) -> String {
                 {
                     "if no mana was spent to cast it, ".into()
                 }
+                // The effect says "from your graveyard" (CR 113.6m).
+                Some(Condition::ThisInGraveyard) => String::new(),
                 // An intervening "if" (CR 603.4).
                 Some(c) => format!("if {}, ", activation_phrase(c)),
             };
@@ -775,7 +777,14 @@ fn ability(a: &Ability) -> String {
                 } else {
                     trigger(&t.trigger)
                 },
-                effect(&t.effect, &t.targets),
+                if t.condition == Some(Condition::ThisInGraveyard) {
+                    effect(&t.effect, &t.targets).replace(
+                        "return ~ to its owner's hand",
+                        "return ~ from your graveyard to your hand",
+                    )
+                } else {
+                    effect(&t.effect, &t.targets)
+                },
                 if t.once_each_turn && !first_attack {
                     ". this ability triggers only once each turn"
                 } else {
@@ -4102,6 +4111,9 @@ fn trigger_raw(tr: &Trigger) -> String {
         }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Attacks(b)] if a.this && b.this) => {
             "whenever ~ enters or attacks".into()
+        }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Attacks(b)] if a.commander && a.owner == PlayerRel::You && a == b) => {
+            "whenever your commander enters or attacks".into()
         }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()

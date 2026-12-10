@@ -2763,6 +2763,10 @@ pub struct ObjectFilter {
     /// "a double-faced card" (CR 712.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
+    /// "your commander": a card designated a commander (CR 903.3, 903.3d),
+    /// with `owner` saying whose.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub commander: bool,
     /// "attached to [this]" (Kellan: "each Aura and Equipment attached to"
     /// it; CR 301.5, 303.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -2984,6 +2988,11 @@ pub enum Condition {
     /// "if ~ is in the command zone or on the battlefield" (eminence,
     /// Inalla): such a triggered ability also works from the command zone.
     ThisInCommandZoneOrOnBattlefield,
+    /// A triggered ability whose effect returns this card "from your
+    /// graveyard" (Vivi's Persistence) works only while the card is in its
+    /// owner's graveyard (CR 113.6m). The effect's wording carries it, so
+    /// it renders as no "if" clause.
+    ThisInGraveyard,
     /// "Activate only during combat" (the combat phase, CR 506.1).
     InCombat,
     /// "if this creature is attacking" (declared as an attacker, CR 508.1).

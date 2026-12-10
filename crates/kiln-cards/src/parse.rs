@@ -7408,6 +7408,14 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ enters or transforms into ~") {
         // Brigid: entering, or transforming into this face (CR 701.27).
         Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::TransformsIntoThis])
+    } else if c.lit("your commander enters or attacks") {
+        // CR 903.3d: a commander you own entering or attacking.
+        let f = ObjectFilter {
+            commander: true,
+            owner: PlayerRel::You,
+            ..ObjectFilter::default()
+        };
+        Trigger::AnyOf(vec![Trigger::Enters(f.clone()), Trigger::Attacks(f)])
     } else if c.lit("~ enters or attacks") {
         // CR 603.2: either event.
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Attacks(this)])
@@ -7878,6 +7886,25 @@ fn triggered(line: &str) -> Option<Ability> {
                 condition = Some(c);
                 rest = after;
             }
+            // "you may pay {2}. if you do, return ~ from your graveyard to
+            // your hand" (Vivi's Persistence): the ability works only from
+            // the graveyard (CR 113.6m).
+            let from_graveyard;
+            let rest = if condition.is_none()
+                && rest
+                    .trim_end_matches(".")
+                    .ends_with("return ~ from your graveyard to your hand")
+                && rest.matches('~').count() == 1
+            {
+                condition = Some(Condition::ThisInGraveyard);
+                from_graveyard = rest.replace(
+                    "return ~ from your graveyard to your hand",
+                    "return ~ to its owner's hand",
+                );
+                from_graveyard.as_str()
+            } else {
+                rest
+            };
             let mut effect = effect_text(rest, &mut ctx)?;
             // "whenever a creature an opponent controls dies, its controller
             // …": "its" is the triggering object's.

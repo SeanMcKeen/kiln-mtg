@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Vivi's Persistence: from the graveyard, whenever your commander enters or attacks you may pay {2} to return it to your hand (declined as Rograkh enters, paid as Kraum attacks)"
+cr: ["113.6m", "903.3d", "603.2", "508.1"]
+verifies: ["Vivi's Persistence"]
+players:
+  - battlefield: [Mountain, Mountain]
+    graveyard: ["Vivi's Persistence"]
+    commanders: [{ card: "Kraum, Ludevic's Opus", zone: battlefield }, "Rograkh, Son of Rohgahh"]
+  - commanders: [{ card: "Thrasios, Triton Hero", zone: battlefield }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rograkh, Son of Rohgahh"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Mountain, Mountain, "Kraum, Ludevic's Opus", "Rograkh, Son of Rohgahh"] } }
+  - pass_all
+  - choose: "No"
+  - check: { zones: { P1.graveyard: ["Vivi's Persistence"] } }
+  - pass_all
+  - pass_all
+  - choose: "Kraum, Ludevic's Opus attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Mountain, Mountain
+expect:
+  zones:
+    P1.hand: ["Vivi's Persistence"]
+    P1.graveyard: []

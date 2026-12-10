@@ -4691,6 +4691,9 @@ impl Game {
             Condition::ThisInCommandZoneOrOnBattlefield => self
                 .obj(ctx.source)
                 .is_some_and(|o| matches!(o.zone, ZoneId::Battlefield | ZoneId::Command)),
+            Condition::ThisInGraveyard => self
+                .obj(ctx.source)
+                .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_))),
             Condition::InCombat => {
                 use crate::state::Step;
                 matches!(

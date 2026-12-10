@@ -408,6 +408,33 @@ impl Game {
                 }
             }
         }
+        // CR 113.6m: an ability that returns its card "from your graveyard"
+        // triggers there; the card's owner controls it.
+        if self.pool.has_graveyard_triggers() {
+            for p in 0..self.players.len() {
+                let owner = PlayerId(u8::try_from(p).unwrap_or(u8::MAX));
+                for &source in &self.player(owner).graveyard {
+                    let Some(o) = self.obj(source) else { continue };
+                    for (ability, t) in self.triggered(o.def) {
+                        if t.condition != Some(kiln_cards::ir::Condition::ThisInGraveyard) {
+                            continue;
+                        }
+                        if let Some(info) = self.trigger_hit(&t.trigger, source, owner, e)
+                            && self.intervening_if(t, source, o.def, ability, owner, info)
+                        {
+                            found.push(PendingTrigger {
+                                source,
+                                source_def: o.def,
+                                ability,
+                                controller: owner,
+                                info,
+                                delayed: None,
+                            });
+                        }
+                    }
+                }
+            }
+        }
         // CR 603.10a: leaves-the-battlefield abilities "look back": the
         // permanent that just left, and every permanent leaving in the same
         // simultaneous batch, still see the event.

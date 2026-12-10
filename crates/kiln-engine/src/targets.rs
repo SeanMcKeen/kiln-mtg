@@ -239,6 +239,10 @@ impl Game {
         if f.unpaired && self.partner(id).is_some() {
             return false;
         }
+        // "your commander" (CR 903.3d).
+        if f.commander && !self.is_commander(id) {
+            return false;
+        }
         if f.paired_with_this
             && !this.is_some_and(|s| self.partner(s).is_some_and(|p| id == s || id == p))
         {
