@@ -218,11 +218,14 @@ impl Game {
         }
         if !f.with_keyword.is_empty() {
             let kw = self.keywords(id);
-            if !f
-                .with_keyword
-                .iter()
-                .any(|k| Keywords::of_ir(k).is_some_and(|b| kw.has(b)))
-            {
+            if !f.with_keyword.iter().any(|k| match Keywords::of_ir(k) {
+                Some(b) => kw.has(b),
+                // A keyword with a cost ("it has unearth"): any of that kind.
+                None => self.abilities_of(id).into_iter().any(|(_, a)| {
+                    matches!(a, kiln_cards::ir::Ability::Keyword(x)
+                        if std::mem::discriminant(x) == std::mem::discriminant(k))
+                }),
+            }) {
                 return false;
             }
         }

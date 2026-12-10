@@ -407,6 +407,20 @@ pub fn canonical(text: &str) -> Vec<String> {
             }
         }
     }
+    // "if [condition], instead [effect]" reads as "if [condition], [effect]
+    // instead" (CR 608.2c; both orders appear in Oracle text).
+    if lower.contains(", instead ") {
+        lower = lower
+            .split(". ")
+            .map(|s| match s.split_once(", instead ") {
+                Some((head, body)) if s.starts_with("if ") => {
+                    format!("{head}, {} instead", body.trim_end_matches('.'))
+                }
+                _ => s.to_owned(),
+            })
+            .collect::<Vec<_>>()
+            .join(". ");
+    }
     let cleaned: String = lower
         .chars()
         .map(|c| {
@@ -706,9 +720,14 @@ fn ability(a: &Ability) -> String {
             if x.once_per_turn {
                 s.push_str(". activate only once each turn");
             }
-            if let Some(c) = &x.condition {
-                s.push_str(". activate only if ");
-                s.push_str(&activation_phrase(c));
+            match &x.condition {
+                // CR 602.5b.
+                Some(Condition::YourTurn) => s.push_str(". activate only during your turn"),
+                Some(c) => {
+                    s.push_str(". activate only if ");
+                    s.push_str(&activation_phrase(c));
+                }
+                None => {}
             }
             if x.x_min == Some(1) {
                 s.push_str(". x can't be 0");
@@ -2022,6 +2041,28 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         return "destroy target creature. if that creature dies this way, its controller creates two tokens that are copies of that creature, except their power is half that creature's power and their toughness is half that creature's toughness. round up each time".into();
     }
     // Ripples of Undeath.
+    // "exile it, then return that card to its owner's hand".
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Exile {
+                what,
+                face_down: false,
+                remember: Some(m),
+            },
+            Effect::Move {
+                what: ObjectSet::One(ObjectRef::Remembered(m2)),
+                to: Destination::Hand,
+                under_owners: false,
+            },
+        ] = v.as_slice()
+        && m == "exiled_to_hand"
+        && m2 == m
+    {
+        return format!(
+            "exile {}, then return that card to its owner's hand",
+            objects(what, t)
+        );
+    }
     if let Effect::Seq(v) = e
         && let [
             Effect::Mill {
@@ -3672,7 +3713,10 @@ fn replace_phrase(s: &str, p: &str, with: &str) -> String {
         let next_word = after.split_whitespace().next().unwrap_or("");
         let whole = before.chars().next_back().is_none_or(|c| c == ' ')
             && !matches!(prev_word, "another" | "one" | "other")
-            && after.chars().next().is_none_or(|c| c == ' ' || c == '.')
+            && after
+                .chars()
+                .next()
+                .is_none_or(|c| c == ' ' || c == '.' || c == ',')
             && !LONGER.contains(&next_word);
         out.push_str(before);
         out.push_str(if whole { with } else { p });
@@ -4162,6 +4206,18 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::GiftPromised => "the gift was promised".into(),
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
         Condition::YouAreMonarch => "you're the monarch".into(),
+        // "it has unearth": a keyword filter on the last target.
+        Condition::TargetMatches { filter, .. }
+            if filter.with_keyword.len() == 1
+                && *filter
+                    == ObjectFilter {
+                        with_keyword: filter.with_keyword.clone(),
+                        ..ObjectFilter::default()
+                    } =>
+        {
+            let k = keyword(&filter.with_keyword[0]);
+            format!("it has {}", k.split(" {").next().unwrap_or(&k))
+        }
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::ManaSpentToCast(ObjectRef::Triggering)),
             Quantity::Fixed(n),

@@ -3297,6 +3297,19 @@ fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
         "~ was cast from a graveyard" => Condition::CastFromGraveyard,
         "you're the monarch" => Condition::YouAreMonarch,
         _ => {
+            // "if it has unearth" (Meticulous Excavation): the last target
+            // has that keyword ability.
+            if let Some(word) = cond.strip_prefix("it has ")
+                && let Some(k) = keyword_named(word)
+            {
+                return Some(Condition::TargetMatches {
+                    target: ctx.last()?,
+                    filter: ObjectFilter {
+                        with_keyword: vec![k],
+                        ..ObjectFilter::default()
+                    },
+                });
+            }
             // "if five or more mana was spent to cast that spell" (opus).
             if ctx.trigger
                 && let Some(rest) = cond.strip_suffix(" or more mana was spent to cast that spell")
@@ -3310,6 +3323,20 @@ fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
             return activation_condition(cond);
         }
     })
+}
+
+/// A keyword ability named without its cost ("unearth"): a costed keyword
+/// gets a placeholder `{0}` cost (filters match keywords by kind).
+pub(crate) fn keyword_named(word: &str) -> Option<Keyword> {
+    let mut c = Cur::new(word);
+    if let Some(k) = keyword(&mut c)
+        && c.done()
+    {
+        return Some(k);
+    }
+    let costed = format!("{word} {{0}}");
+    let mut c = Cur::new(&costed);
+    keyword(&mut c).filter(|_| c.done())
 }
 
 /// "if [condition], [effect]": the effect only if the condition holds; with
@@ -3861,6 +3888,35 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
                     && c.done()
                 {
                     return Some(Effect::Flicker(what));
+                }
+                ctx.targets.truncate(mark);
+            }
+        }
+        // "exile it, then return that card to its owner's hand" (Meticulous
+        // Excavation: an unearthed permanent is exiled before it would
+        // otherwise leave, CR 702.84a, then the card returns from exile).
+        for tail in [
+            ", then return that card to its owner's hand",
+            ", then return it to its owner's hand",
+        ] {
+            if let Some(head) = rest.strip_suffix(tail) {
+                let mark = ctx.targets.len();
+                let mut c = Cur::new(head);
+                if let Some(what) = objects(&mut c, ctx)
+                    && c.done()
+                {
+                    return Some(Effect::Seq(vec![
+                        Effect::Exile {
+                            what,
+                            face_down: false,
+                            remember: Some("exiled_to_hand".into()),
+                        },
+                        Effect::Move {
+                            what: ObjectSet::One(ObjectRef::Remembered("exiled_to_hand".into())),
+                            to: Destination::Hand,
+                            under_owners: false,
+                        },
+                    ]));
                 }
                 ctx.targets.truncate(mark);
             }
@@ -6894,6 +6950,13 @@ fn activated(line: &str) -> Option<Ability> {
         let cond = text[pos + ". activate only if ".len()..].to_owned();
         condition = Some(activation_condition(&cond)?);
         text.truncate(pos);
+    }
+    // "activate only during your turn" (CR 602.5b).
+    if condition.is_none()
+        && let Some(stripped) = text.strip_suffix(". activate only during your turn")
+    {
+        text = stripped.to_owned();
+        condition = Some(Condition::YourTurn);
     }
     for (suffix, t, o) in [
         (". activate only as a sorcery", Timing::Sorcery, false),
