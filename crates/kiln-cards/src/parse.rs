@@ -2515,6 +2515,45 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             keep_until_end_of_turn: false,
         });
     }
+    // "exile the top three cards of your library. choose one. you may play
+    // that card this turn" (Chandra, Flameshaper), after other sentences.
+    if let Some(head) =
+        text.strip_suffix(" cards of your library. choose one. you may play that card this turn")
+        && let Some((before, n)) = head.rsplit_once("exile the top ")
+        && (before.is_empty() || before.ends_with(". "))
+        && let Some(n) = Cur::new(n).number().filter(|n| *n > 1)
+    {
+        let pick = Effect::Seq(vec![
+            Effect::Exile {
+                what: ObjectSet::TopOfLibrary {
+                    owner: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                },
+                face_down: false,
+                remember: Some("impulse".into()),
+            },
+            Effect::ChooseOneOf {
+                what: ObjectSet::One(ObjectRef::Remembered("impulse".into())),
+                remember: "chosen".into(),
+            },
+            Effect::MayPlay {
+                what: ObjectSet::One(ObjectRef::Remembered("chosen".into())),
+                lands: true,
+                any_mana: false,
+                while_exiled: false,
+                until_next_turn: false,
+                until_end_step: false,
+                free: false,
+                only: None,
+                owner_draws: false,
+            },
+        ]);
+        if before.is_empty() {
+            return Some(pick);
+        }
+        let first = effect_text(before.trim_end_matches(". "), ctx)?;
+        return Some(Effect::Seq(vec![first, pick]));
+    }
     if text.starts_with("detain ") {
         let mut c = Cur::new(text);
         c.lit("detain ");
@@ -3738,6 +3777,41 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
     None
 }
 
+/// "[~ deals N damage divided as you choose among any number of] targets /
+/// target creatures [and/or planeswalkers]": up to N targets, each dealt at
+/// least 1 (CR 601.2d), the division announced as it's cast or put on the
+/// stack (CR 603.3d).
+fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64) -> Option<Effect> {
+    let what = if c.lit("targets") {
+        TargetKind::Any
+    } else if c.lit("target creatures and/or planeswalkers") {
+        TargetKind::Object(ObjectFilter {
+            types: vec!["creature".into(), "planeswalker".into()],
+            ..ObjectFilter::default()
+        })
+    } else if c.lit("target creatures") {
+        TargetKind::Object(ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        })
+    } else {
+        return None;
+    };
+    let slot = u8::try_from(ctx.targets.len()).ok()?;
+    ctx.targets.push(TargetSpec {
+        what,
+        up_to: Some(u32::try_from(n).ok()?),
+        when: None,
+        different_from: None,
+        count_x: false,
+        at_least: Some(1),
+    });
+    Some(Effect::DealDividedDamage {
+        slot,
+        amount: Quantity::Fixed(n),
+    })
+}
+
 /// A token creation: "create …", or "create x tokens …, where x is …".
 fn creates_token(e: &Effect) -> bool {
     match e {
@@ -4817,6 +4891,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             } else {
                 Quantity::Fixed(c.number()?)
             };
+            // "~ deals 8 damage divided as you choose among any number of
+            // target creatures and/or planeswalkers" (CR 601.2d).
+            if let Quantity::Fixed(n) = q
+                && c.lit(" damage divided as you choose among any number of ")
+            {
+                return divided_damage(c, ctx, n);
+            }
             if !c.lit(" damage to ") {
                 return None;
             }
@@ -7079,9 +7160,13 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
 /// "Evoke [cost]" (CR 702.74a): an alternative cost, and "When this
 /// permanent enters, if its evoke cost was paid, its controller sacrifices it".
 fn evoke(line: &str) -> Option<Vec<Ability>> {
-    let rest = line.trim_end_matches('.').strip_prefix("evoke ")?;
+    let l = line.trim_end_matches('.');
+    let rest = l
+        .strip_prefix("evoke ")
+        .or_else(|| l.strip_prefix("evoke").filter(|r| r.starts_with('—')))?;
     let cost = if let Some(r) = rest.strip_prefix('—') {
-        cost_list(r)?
+        // "Evoke—Exile a red card from your hand" (Fury).
+        cost_list(r).or_else(|| alt_cost_text(r).map(|p| vec![p]))?
     } else {
         let mut c = Cur::new(rest);
         let m = c.mana()?;

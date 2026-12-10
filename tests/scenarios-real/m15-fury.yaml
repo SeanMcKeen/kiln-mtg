@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Fury: evoked by exiling a red card; its enters trigger divides 4 damage among target creatures as it's put on the stack; then it's sacrificed"
+cr: ["702.74a", "603.3d", "601.2d", "118.9"]
+verifies: [Fury]
+players:
+  - hand: [Fury, Lightning Bolt]
+  - battlefield: [Grizzly Bears, Llanowar Elves, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fury
+  - pass_all
+  - choose: Put Fury ability 2 on the stack
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Llanowar Elves (P2)"
+  - choose: No more targets
+  - check: { decision: { player: P1, kind: choose_number, options: [Choose 1, Choose 2, Choose 3] } }
+  - choose: Choose 3
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Lightning Bolt], P1.graveyard: [Fury], P2.graveyard: [Grizzly Bears, Llanowar Elves], P2.battlefield: [Seedborn Muse] }

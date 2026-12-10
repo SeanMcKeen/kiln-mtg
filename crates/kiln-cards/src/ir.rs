@@ -1824,6 +1824,14 @@ pub enum Effect {
         up_to: u32,
         remember: String,
     },
+    /// "Choose one [of them]": its controller chooses exactly one of these
+    /// objects, named `remember` for the rest of the effect (Chandra,
+    /// Flameshaper: "Exile the top three cards of your library. Choose one.
+    /// You may play that card this turn"; CR 608.2d).
+    ChooseOneOf {
+        what: ObjectSet,
+        remember: String,
+    },
     /// "Flip a coin" (CR 705.1): `won` if the controller wins the flip,
     /// otherwise `lost`.
     FlipCoin {

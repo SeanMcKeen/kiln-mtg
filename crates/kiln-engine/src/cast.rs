@@ -165,7 +165,13 @@ fn is_loyalty(x: &ActivatedAbility) -> bool {
 fn divided_spec(def: &CardDef, ability: Option<u8>) -> Option<(u8, Quantity)> {
     let effect = match ability {
         None => &def.spell()?.effect,
-        Some(i) => &activated(def, i)?.effect,
+        // A triggered ability's division is announced as it's put on the
+        // stack (CR 603.3d).
+        Some(i) => match def.abilities.get(usize::from(i))? {
+            Ability::Activated(x) => &x.effect,
+            Ability::Triggered(x) => &x.effect,
+            _ => return None,
+        },
     };
     let mut found = None;
     effect.walk(&mut |e| {

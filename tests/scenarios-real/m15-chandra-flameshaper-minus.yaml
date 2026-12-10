@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Chandra, Flameshaper −4: 8 damage divided as you choose among any number of target creatures and/or planeswalkers"
+cr: ["601.2d", "602.2b", "606.3"]
+verifies: ["Chandra, Flameshaper"]
+players:
+  - battlefield: [{ card: "Chandra, Flameshaper", counters: { loyalty: 5 } }]
+  - battlefield: [Grizzly Bears, Seedborn Muse, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chandra, Flameshaper ability 3"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Seedborn Muse (P2)"
+  - choose: No more targets
+  - check: { decision: { player: P1, kind: choose_number, options: [Choose 1, Choose 2, Choose 3, Choose 4, Choose 5, Choose 6, Choose 7] } }
+  - choose: Choose 2
+  - pass_all
+expect:
+  counters: { "Chandra, Flameshaper": { loyalty: 1 } }
+  zones: { P2.graveyard: [Grizzly Bears, Seedborn Muse], P2.battlefield: [Llanowar Elves] }

@@ -713,6 +713,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Detain(what) => set(what),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
+        Effect::ChooseOneOf { what, .. } => set(what),
         Effect::ReturnTopOfGraveyard { .. }
         | Effect::CastAndExile { .. }
         | Effect::RandomNumber { .. }

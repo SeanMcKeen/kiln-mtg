@@ -3388,6 +3388,20 @@ impl Game {
                     then: AfterPick::Remember(remember.clone()),
                 }));
             }
+            Effect::ChooseOneOf { what, remember } => {
+                // CR 608.2d: chosen as it resolves; exactly one if any.
+                let candidates: Vec<ObjectId> = self.set_now(&t.ctx, what).into_iter().collect();
+                let max = u32::from(!candidates.is_empty());
+                t.frames.push(Frame::Pick(Pick {
+                    who: t.ctx.controller,
+                    purpose: CardPurpose::Choose,
+                    candidates,
+                    picked: Vec::new(),
+                    max,
+                    min: max,
+                    then: AfterPick::Remember(remember.clone()),
+                }));
+            }
             Effect::KeepOneOfEach {
                 who,
                 types,

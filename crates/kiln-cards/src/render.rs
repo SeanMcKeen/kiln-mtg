@@ -1240,6 +1240,11 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Loyalty(n) if *n > 0 => format!("+{n}"),
             CostPart::Loyalty(n) if *n < 0 => format!("−{}", n.unsigned_abs()),
             CostPart::Loyalty(_) => "0".into(),
+            // "Evoke—Exile a red card from your hand" (Fury).
+            CostPart::ExileFromHand(f) => format!(
+                "exile a {} card from your hand",
+                filter_phrase(f, false).replace(" permanent", "")
+            ),
             CostPart::ExileFromGraveyard {
                 count,
                 other: false,
@@ -2444,6 +2449,42 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
             format!("{} connives", subject(&ObjectSet::One(o), t))
         }
+        // "exile the top three cards of your library. choose one. you may
+        // play that card this turn" (Chandra, Flameshaper).
+        Effect::Seq(v)
+            if let [
+                Effect::Exile {
+                    what:
+                        ObjectSet::TopOfLibrary {
+                            owner: PlayerRef::You,
+                            count: Quantity::Fixed(n),
+                        },
+                    face_down: false,
+                    remember: Some(a),
+                },
+                Effect::ChooseOneOf {
+                    what: ObjectSet::One(ObjectRef::Remembered(b)),
+                    remember: c,
+                },
+                Effect::MayPlay {
+                    what: ObjectSet::One(ObjectRef::Remembered(d)),
+                    lands: true,
+                    any_mana: false,
+                    while_exiled: false,
+                    until_next_turn: false,
+                    until_end_step: false,
+                    free: false,
+                    only: None,
+                    owner_draws: false,
+                },
+            ] = v.as_slice()
+                && a == b
+                && c == d =>
+        {
+            format!(
+                "exile the top {n} cards of your library. choose one. you may play that card this turn"
+            )
+        }
         // Impulse draw from any library, a counted number of cards, or
         // "until your next end step" (Rakdos, the Muscle).
         Effect::Seq(v)
@@ -3454,6 +3495,36 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what: crate::ir::ChoiceSpec::CreatureType,
             ..
         } => "choose a creature type".into(),
+        // "~ deals 8 damage divided as you choose among any number of target
+        // creatures and/or planeswalkers" (CR 601.2d).
+        Effect::DealDividedDamage {
+            slot,
+            amount: Quantity::Fixed(n),
+        } if let Some(spec) = t.get(usize::from(*slot))
+            && spec.at_least == Some(1)
+            && spec.up_to == u32::try_from(*n).ok() =>
+        {
+            let among = match &spec.what {
+                TargetKind::Any => "targets".to_owned(),
+                TargetKind::Object(f)
+                    if *f
+                        == ObjectFilter {
+                            types: f.types.clone(),
+                            ..ObjectFilter::default()
+                        } =>
+                {
+                    match f.types.as_slice() {
+                        [a] if a == "creature" => "target creatures".to_owned(),
+                        [a, b] if a == "creature" && b == "planeswalker" => {
+                            "target creatures and/or planeswalkers".to_owned()
+                        }
+                        _ => return format!("<{e:?}>"),
+                    }
+                }
+                _ => return format!("<{e:?}>"),
+            };
+            format!("~ deals {n} damage divided as you choose among any number of {among}")
+        }
         // "create x tokens that are copies of …" (Rionya).
         Effect::CreateTokenCopy {
             of,

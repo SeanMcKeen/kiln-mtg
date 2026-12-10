@@ -1121,10 +1121,12 @@ impl CardDef {
     }
 }
 
-/// CR 605.1a: an activated ability is a mana ability if it has no targets and
-/// could add mana (loyalty abilities aren't in the IR yet).
+/// CR 605.1a: an activated ability is a mana ability if it has no targets,
+/// could add mana, and isn't a loyalty ability (Chandra, Flameshaper's +2).
 pub fn is_mana_ability(a: &ActivatedAbility) -> bool {
-    a.targets.is_empty() && could_add_mana(&a.effect)
+    a.targets.is_empty()
+        && could_add_mana(&a.effect)
+        && !a.cost.iter().any(|c| matches!(c, CostPart::Loyalty(_)))
 }
 
 fn could_add_mana(e: &ir::Effect) -> bool {

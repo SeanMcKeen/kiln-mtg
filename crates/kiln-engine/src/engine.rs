@@ -1756,7 +1756,9 @@ impl Game {
         if !self.cost_choice.is_empty() {
             self.cost_choice.retain(|(x, _)| *x != id);
         }
-        if !self.divisions.is_empty() {
+        // A permanent's triggered or activated ability keeps its division on
+        // the stack after the permanent leaves (CR 113.7a, 603.3d).
+        if !self.divisions.is_empty() && old.zone != ZoneId::Battlefield {
             self.divisions.retain(|(x, _)| *x != id);
         }
         if !self.flash_restricted.is_empty() {

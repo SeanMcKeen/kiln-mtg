@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Chandra, Flameshaper +2: add {R}{R}{R}, exile the top three cards, choose one; only that card may be played this turn"
+cr: ["606.3", "605.1a", "608.2d", "601.2"]
+verifies: ["Chandra, Flameshaper"]
+players:
+  - battlefield: [{ card: "Chandra, Flameshaper", counters: { loyalty: 6 } }]
+    library: [Lightning Bolt, Abrade, Mountain, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chandra, Flameshaper ability 1"
+  - pass_all
+  - choose: Choose Lightning Bolt
+  - check:
+      pool: { P1: "{R}{R}{R}" }
+      counters: { "Chandra, Flameshaper": { loyalty: 8 } }
+      decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt], options_exclude: [Cast Abrade, Play Mountain] }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with 1 from pool
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: [Lightning Bolt], exile: [Abrade, Mountain], P1.library: [Forest] }
