@@ -2367,7 +2367,8 @@ impl Game {
                         Vec::new()
                     };
                     // CR 715.3d: an Adventure is exiled instead, and may then
-                    // be cast (as the creature) while it stays exiled.
+                    // be played (cast as the creature, or played as the land:
+                    // Lindblum) while it stays exiled.
                     let adventure = !self.copies.contains(&object)
                         && self.def(o.def).front.is_some_and(|f| self.def(f).adventure);
                     if adventure {
@@ -2375,7 +2376,7 @@ impl Game {
                             self.cast_permissions.push(crate::state::Permission {
                                 card: new,
                                 player: o.controller,
-                                lands: false,
+                                lands: true,
                                 any_mana: false,
                                 this_turn: false,
                                 group: None,

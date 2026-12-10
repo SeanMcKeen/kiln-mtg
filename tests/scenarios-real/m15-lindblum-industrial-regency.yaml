@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Lindblum, Industrial Regency // Mage Siege: the Adventure makes a 0/1 Wizard whose noncreature-spell trigger pings each opponent; the card is then played from exile as a land that enters tapped"
+cr: ["715.3d", "111.4", "305.1", "603.2", "614.1c"]
+verifies: ["Lindblum, Industrial Regency"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: ["Lindblum, Industrial Regency", Lightning Bolt]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lindblum, Industrial Regency"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check: { zones: { exile: ["Lindblum, Industrial Regency"], P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Wizard Token] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 16, P3: 19 } }
+  - choose: "Play Lindblum, Industrial Regency"
+expect:
+  tapped: { "Lindblum, Industrial Regency": true }
+  zones:
+    exile: []
+    P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Wizard Token, "Lindblum, Industrial Regency"]
