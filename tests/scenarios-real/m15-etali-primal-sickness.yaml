@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Etali: {9}{G/P} transforms it as a sorcery (2 life for {G/P}); Etali, Primal Sickness's combat damage to a player gives that many poison counters"
+cr: ["107.4f", "701.27a", "510.2", "122.1f", "704.5c"]
+verifies: ["Etali, Primal Conqueror // Etali, Primal Sickness"]
+players:
+  - battlefield: ["Etali, Primal Conqueror // Etali, Primal Sickness", Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Etali, Primal Conqueror ability 3"
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - check: { life: { P1: 18 } }
+  - pass_all
+  - pass_all
+  - choose: "Etali, Primal Sickness attacks P2"
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 9 } }
+  - pass_all
+expect:
+  poison: { P2: 11 }
+  result: win P1

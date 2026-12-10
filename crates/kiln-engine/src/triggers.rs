@@ -1156,7 +1156,7 @@ impl Game {
                     source: by,
                     target: crate::state::Target::Player(p),
                     combat: true,
-                    ..
+                    amount,
                 },
             ) => {
                 let ok = if f.this {
@@ -1164,7 +1164,11 @@ impl Game {
                 } else {
                     self.matches_filter(*by, f, you, Some(source))
                 };
-                ok.then(|| seen(Some(*by), Some(*p)))
+                // "that many" is the damage dealt (Etali, Primal Sickness).
+                ok.then(|| TriggerInfo {
+                    amount: Some(*amount),
+                    ..seen(Some(*by), Some(*p))
+                })
             }
             (
                 Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f),

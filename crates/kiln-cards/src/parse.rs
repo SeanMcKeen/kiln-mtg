@@ -2488,12 +2488,11 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
 
 // ---- effects -------------------------------------------------------------------
 
-/// One or more sentences of effect text.
-fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
-    let text = text.trim().trim_end_matches('.');
-    if let Some(e) = look_put_rest(text) {
-        return Some(e);
-    }
+/// Whole-text templates kept out of [`effect_text`] so its stack frame
+/// stays small: Cream of the Crop, Etali, Primal Conqueror and Primal
+/// Sickness, Chandra, Flameshaper's +2.
+#[inline(never)]
+fn whole_text_templates(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     // "you may look at the top x cards of your library, where x is that
     // creature's power. if you do, put one of those cards on top of your
     // library and the rest on the bottom of your library in any order"
@@ -2515,25 +2514,41 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             effect: Box::new(look),
         })));
     }
-    if let Some(e) = reflexive(text, ctx) {
-        return Some(e);
-    }
-    if let Some(e) = temp_cost_change(text) {
-        return Some(e);
-    }
-    // "detain target creature an opponent controls" (CR 701.35a).
-    // Nykthos: a mana ability (CR 605.1a) whose color is chosen as it
-    // resolves and whose amount is the devotion to it (CR 700.5).
+    // "each player exiles cards from the top of their library until they
+    // exile a nonland card. you may cast any number of spells from among the
+    // nonland cards exiled this way without paying their mana costs" (Etali,
+    // Primal Conqueror; APNAP order, CR 101.4).
     if text
-        == "choose a color. add an amount of mana of that color equal to your devotion to that color"
+        == "each player exiles cards from the top of their library until they exile a nonland card. you may cast any number of spells from among the nonland cards exiled this way without paying their mana costs"
     {
-        return Some(Effect::AddMana {
-            mana: ManaSpec::DevotionOfChosen,
-            spend_only_on: None,
-            for_abilities: false,
-            uncounterable: false,
-            to: None,
-            keep_until_end_of_turn: false,
+        return Some(Effect::Seq(vec![
+            Effect::ForEachPlayer {
+                players: PlayerRel::Any,
+                effect: Box::new(Effect::AsPlayer {
+                    who: PlayerRef::Each,
+                    effect: Box::new(Effect::ExileUntil {
+                        until: ObjectFilter {
+                            not_types: vec!["land".into()],
+                            ..ObjectFilter::default()
+                        },
+                        named_differently_from: None,
+                        hit: "exiled_hit".into(),
+                        all: "exiled_all".into(),
+                    }),
+                }),
+            },
+            Effect::CastAnyNumberFree(ObjectSet::One(ObjectRef::Remembered("exiled_hit".into()))),
+        ]));
+    }
+    // "they get that many poison counters" after combat damage to a player
+    // (Etali, Primal Sickness; CR 122.1f).
+    if ctx.trigger
+        && (text == "they get that many poison counters"
+            || text == "that player gets that many poison counters")
+    {
+        return Some(Effect::GetPoison {
+            who: PlayerRef::Triggering,
+            count: Quantity::Expr(QuantityExpr::TriggeringAmount),
         });
     }
     // "exile the top three cards of your library. choose one. you may play
@@ -2574,6 +2589,39 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         let first = effect_text(before.trim_end_matches(". "), ctx)?;
         return Some(Effect::Seq(vec![first, pick]));
+    }
+    None
+}
+
+/// One or more sentences of effect text.
+fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    let text = text.trim().trim_end_matches('.');
+    if let Some(e) = look_put_rest(text) {
+        return Some(e);
+    }
+    if let Some(e) = reflexive(text, ctx) {
+        return Some(e);
+    }
+    if let Some(e) = temp_cost_change(text) {
+        return Some(e);
+    }
+    // "detain target creature an opponent controls" (CR 701.35a).
+    // Nykthos: a mana ability (CR 605.1a) whose color is chosen as it
+    // resolves and whose amount is the devotion to it (CR 700.5).
+    if text
+        == "choose a color. add an amount of mana of that color equal to your devotion to that color"
+    {
+        return Some(Effect::AddMana {
+            mana: ManaSpec::DevotionOfChosen,
+            spend_only_on: None,
+            for_abilities: false,
+            uncounterable: false,
+            to: None,
+            keep_until_end_of_turn: false,
+        });
+    }
+    if let Some(e) = whole_text_templates(text, ctx) {
+        return Some(e);
     }
     if text.starts_with("detain ") {
         let mut c = Cur::new(text);

@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Etali, Primal Conqueror: each player exiles cards from the top until a nonland card; its controller casts any number of those free, one at a time"
+cr: ["101.4", "608.2g", "118.9", "603.2"]
+verifies: ["Etali, Primal Conqueror // Etali, Primal Sickness"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Etali, Primal Conqueror // Etali, Primal Sickness"]
+    library: [Forest, Lightning Bolt, Plains]
+  - library: [Grizzly Bears, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Etali, Primal Conqueror"
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - pass_all
+  - check: { zones: { exile: [Forest, Lightning Bolt, Grizzly Bears] } }
+  - choose: Choose Lightning Bolt
+  - choose: Target P2
+  - choose: Choose Grizzly Bears
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones:
+    exile: [Forest]
+    P1.battlefield: ["Etali, Primal Conqueror", Grizzly Bears, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    P1.graveyard: [Lightning Bolt]
+    P1.library: [Plains]
+    P2.library: [Island]

@@ -99,6 +99,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (", they lose ", ", that player loses "),
+        (", they get ", ", that player gets "),
         (", they draw ", ", that player draws "),
         (", they discard ", ", that player discards "),
         (", they mill ", ", that player mills "),
@@ -2449,6 +2450,34 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
             format!("{} connives", subject(&ObjectSet::One(o), t))
         }
+        // Etali, Primal Conqueror.
+        Effect::Seq(v)
+            if let [
+                Effect::ForEachPlayer {
+                    players: PlayerRel::Any,
+                    effect: each,
+                },
+                Effect::CastAnyNumberFree(ObjectSet::One(ObjectRef::Remembered(b))),
+            ] = v.as_slice()
+                && let Effect::AsPlayer {
+                    who: PlayerRef::Each,
+                    effect: x,
+                } = &**each
+                && let Effect::ExileUntil {
+                    until,
+                    named_differently_from: None,
+                    hit,
+                    ..
+                } = &**x
+                && hit == b
+                && until.not_types == ["land"] =>
+        {
+            "each player exiles cards from the top of their library until they exile a nonland card. you may cast any number of spells from among the nonland cards exiled this way without paying their mana costs".into()
+        }
+        Effect::GetPoison {
+            who: PlayerRef::Triggering,
+            count: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        } => "that player gets that many poison counters".into(),
         // "exile the top three cards of your library. choose one. you may
         // play that card this turn" (Chandra, Flameshaper).
         Effect::Seq(v)

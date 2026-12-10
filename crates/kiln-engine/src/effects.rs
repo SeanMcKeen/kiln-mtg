@@ -3224,9 +3224,13 @@ impl Game {
                         break;
                     }
                 }
-                t.ctx.remembered.retain(|(k, _)| k != hit && k != all);
-                t.ctx.remembered.push((hit.clone(), found));
-                t.ctx.remembered.push((all.clone(), exiled));
+                // "Each player exiles …" adds to what the others exiled.
+                for (name, ids) in [(hit, found), (all, exiled)] {
+                    match t.ctx.remembered.iter_mut().find(|(k, _)| k == name) {
+                        Some((_, v)) => v.extend(ids),
+                        None => t.ctx.remembered.push((name.clone(), ids)),
+                    }
+                }
             }
             Effect::ReturnTopOfGraveyard { filter, remember } => {
                 let p = t.ctx.controller;
@@ -4061,6 +4065,50 @@ impl Game {
                         1,
                         AfterPick::Remember("cast_choice".into()),
                     )));
+                }
+            }
+            Effect::CastAnyNumberFree(what) => {
+                // One spell at a time, then this node again (CR 608.2g):
+                // its controller stops by choosing none.
+                let p = t.ctx.controller;
+                if let Some(i) = t
+                    .ctx
+                    .remembered
+                    .iter()
+                    .position(|(k, _)| k == "cast_any_choice")
+                {
+                    let (_, ids) = t.ctx.remembered.remove(i);
+                    if let Some(&id) = ids.first()
+                        && let Some(task) = self.cast_during_resolution(p, id)
+                    {
+                        t.frames.push(Frame::Run(path.clone()));
+                        return Flow::Yield(Box::new(task));
+                    }
+                    return Flow::Continue;
+                }
+                let candidates: Vec<ObjectId> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| {
+                        self.obj(*id).is_some_and(|o| o.zone == ZoneId::Exile)
+                            && self.can_cast_resolving(
+                                p,
+                                *id,
+                                crate::decision::CastCost::WithoutPaying,
+                            )
+                    })
+                    .collect();
+                if !candidates.is_empty() {
+                    t.frames.push(Frame::Run(path.clone()));
+                    t.frames.push(Frame::Pick(Pick {
+                        who: p,
+                        purpose: CardPurpose::Choose,
+                        candidates,
+                        picked: Vec::new(),
+                        max: 1,
+                        min: 0,
+                        then: AfterPick::Remember("cast_any_choice".into()),
+                    }));
                 }
             }
             Effect::Cast { what, .. } => {

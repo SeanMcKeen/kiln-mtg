@@ -1824,6 +1824,10 @@ pub enum Effect {
         up_to: u32,
         remember: String,
     },
+    /// "You may cast any number of spells from among [cards] without paying
+    /// their mana costs" (Etali, Primal Conqueror): one at a time, during
+    /// the resolution, until its controller stops (CR 608.2g, 118.9).
+    CastAnyNumberFree(ObjectSet),
     /// "Choose one [of them]": its controller chooses exactly one of these
     /// objects, named `remember` for the rest of the effect (Chandra,
     /// Flameshaper: "Exile the top three cards of your library. Choose one.
