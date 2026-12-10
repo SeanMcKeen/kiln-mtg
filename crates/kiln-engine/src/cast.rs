@@ -272,6 +272,12 @@ pub(crate) fn ability_works_in(x: &ActivatedAbility, zone: ZoneId) -> bool {
     }
 }
 
+/// Whether activated ability `i` of a definition is a loyalty ability
+/// (CR 606.4; Gideon the Oathless's trigger).
+pub(crate) fn is_loyalty_ability(def: &CardDef, i: u8) -> bool {
+    activated(def, i).is_some_and(is_loyalty)
+}
+
 fn activated(def: &CardDef, i: u8) -> Option<&ActivatedAbility> {
     match def.abilities.get(usize::from(i))? {
         Ability::Activated(x) => Some(x),

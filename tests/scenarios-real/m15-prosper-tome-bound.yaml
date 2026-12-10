@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Prosper, Tome-Bound: at the end step it exiles the top card, playable until the end of the next turn; casting it from exile makes a Treasure, casting from hand doesn't"
+cr: ["207.2d", "305.1", "601.2i", "603.2", "111.10a"]
+verifies: ["Prosper, Tome-Bound"]
+players:
+  - battlefield: ["Prosper, Tome-Bound", Mountain, Mountain]
+    hand: [Lightning Bolt]
+    library: [Lightning Bolt, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { life: { P2: 17 }, zones: { P1.battlefield: ["Prosper, Tome-Bound", Mountain, Mountain] } }
+  - pass_all
+  - check: { step: end }
+  - pass_all
+  - check: { zones: { exile: [Lightning Bolt] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones:
+    P1.battlefield: ["Prosper, Tome-Bound", Mountain, Mountain, Treasure]
+    P1.graveyard: [Lightning Bolt, Lightning Bolt]
+    exile: []

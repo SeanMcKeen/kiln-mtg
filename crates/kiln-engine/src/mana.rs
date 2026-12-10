@@ -540,13 +540,18 @@ impl Game {
                     || self.obj(s).is_some_and(|o| o.zone == crate::ZoneId::Exile))
                     && self.pool.has_rule_statics()
                     && self.active_rule_statics().iter().any(|(_, c, e)| {
-                        *c == p
-                            && matches!(
-                                e,
-                                kiln_cards::ir::StaticEffect::Rule(
-                                    kiln_cards::ir::RuleMod::SpellsCastFromExileHaveConvoke
-                                )
-                            )
+                        *c == p && match e {
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::SpellsCastFromExileHaveConvoke,
+                            ) => true,
+                            // Party Thrasher: only noncreature spells.
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::NoncreatureSpellsCastFromExileHaveConvoke,
+                            ) => self.obj(s).is_some_and(|o| {
+                                !self.def(o.def).is(kiln_types::CardType::Creature)
+                            }),
+                            _ => false,
+                        }
                     })
             });
         // CR 702.126a: each artifact tapped pays for {1}.

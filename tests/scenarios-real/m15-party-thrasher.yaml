@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Party Thrasher: at the first main phase, discard a card to exile the top two and choose one to play this turn; the chosen Lightning Bolt is cast from exile with convoke (tapping Party Thrasher), the other card (a land) can't be played"
+cr: ["505.1", "608.2c", "601.2", "702.51a"]
+verifies: [Party Thrasher]
+players:
+  - battlefield: [Party Thrasher]
+    hand: [Island]
+    library: [Swamp, Mountain, Lightning Bolt, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Discard Island
+  - choose: Choose Lightning Bolt
+  - check: { zones: { exile: [Mountain, Lightning Bolt], P1.graveyard: [Island] }, decision: { player: P1, options_include: [Cast Lightning Bolt], options_exclude: [Play Mountain] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Party Thrasher
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Party Thrasher: true }
+  zones:
+    exile: [Mountain]
+    P1.graveyard: [Island, Lightning Bolt]

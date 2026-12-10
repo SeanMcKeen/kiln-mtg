@@ -694,6 +694,9 @@ pub enum Trigger {
     /// (CR 602.2b; mana abilities don't use the stack, CR 605.3a).
     Activates {
         by: PlayerRel,
+        /// "activates a loyalty ability" (CR 606.4; Gideon the Oathless).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        loyalty: bool,
     },
     /// "When/Whenever [player] plays [another] land" (CR 305.1: playing a
     /// land is a special action, not casting; City of Traitors).
@@ -703,12 +706,33 @@ pub enum Trigger {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         other: bool,
     },
+    /// "Whenever [player] plays a card from exile" (Prosper), "plays a land
+    /// or casts a spell from anywhere other than their hand" (Shadow of the
+    /// Goblin), "casts a spell from anywhere other than their hand"
+    /// (Unstable Amulet): playing a card is playing a land or casting a
+    /// spell (CR 305.1, 601.2i).
+    Plays {
+        by: PlayerRel,
+        lands: bool,
+        spells: bool,
+        from: PlayedFrom,
+    },
     /// A Saga's chapter N (CR 714.2b): "When one or more lore counters are
     /// put onto this Saga, if the number of lore counters on it was less
     /// than N and became at least N".
     Chapter(u32),
     /// Several trigger conditions for one ability ("When ~ enters and whenever …").
     AnyOf(Vec<Trigger>),
+}
+
+/// Where a played card came from, for [`Trigger::Plays`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum PlayedFrom {
+    /// "from exile".
+    Exile,
+    /// "from anywhere other than [their] hand".
+    NotHand,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1023,6 +1047,9 @@ pub enum RuleMod {
     /// "Spells you cast from exile have convoke" (Hoarding Broodlord;
     /// CR 702.51a).
     SpellsCastFromExileHaveConvoke,
+    /// "Noncreature spells you cast from exile have convoke" (Party
+    /// Thrasher; CR 702.51a).
+    NoncreatureSpellsCastFromExileHaveConvoke,
     /// "If a land is tapped for two or more mana, it produces {C} instead of
     /// any other type and amount" (Damping Sphere; CR 106.12b, 614.1a).
     LandsTappedForTwoMakeOneColorless,
@@ -1844,6 +1871,14 @@ pub enum Effect {
         up_to: u32,
         remember: String,
     },
+    /// "Then choose one of them" (Party Thrasher): the controller chooses
+    /// `count` of the objects remembered as `from` (all of them if there
+    /// are no more), named `remember` for the rest of the effect.
+    ChooseRemembered {
+        from: String,
+        count: u32,
+        remember: String,
+    },
     /// "Flip a coin" (CR 705.1): `won` if the controller wins the flip,
     /// otherwise `lost`.
     FlipCoin {
@@ -2135,6 +2170,10 @@ pub enum Effect {
         /// a card" (Apple of Eden).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         owner_draws: bool,
+        /// "You may play it until you exile another card with ~" (Unstable
+        /// Amulet): it ends when the source exiles another card this way.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_another_exiled: bool,
     },
     /// "[cards] gain flashback until end of turn. The flashback cost is equal
     /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
@@ -2774,6 +2813,10 @@ pub struct ObjectFilter {
     /// "a double-faced card" (CR 712.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
+    /// "your commander": a card designated a commander (CR 903.3, 903.3d),
+    /// with `owner` saying whose.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub commander: bool,
     /// "attached to [this]" (Kellan: "each Aura and Equipment attached to"
     /// it; CR 301.5, 303.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -3005,6 +3048,11 @@ pub enum Condition {
     /// "if ~ is in the command zone or on the battlefield" (eminence,
     /// Inalla): such a triggered ability also works from the command zone.
     ThisInCommandZoneOrOnBattlefield,
+    /// A triggered ability whose effect returns this card "from your
+    /// graveyard" (Vivi's Persistence) works only while the card is in its
+    /// owner's graveyard (CR 113.6m). The effect's wording carries it, so
+    /// it renders as no "if" clause.
+    ThisInGraveyard,
     /// "Activate only during combat" (the combat phase, CR 506.1).
     InCombat,
     /// "if this creature is attacking" (declared as an attacker, CR 508.1).

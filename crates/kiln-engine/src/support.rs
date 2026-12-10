@@ -684,7 +684,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::DealDamageFrom { from, to, amount } => {
             object(from)?;
-            if !matches!(to, Recipient::Target(_)) {
+            if !matches!(to, Recipient::Target(_) | Recipient::Player(_)) {
                 return Err("damage from another object to a non-target".into());
             }
             quantity(amount)
@@ -713,6 +713,7 @@ fn effect(e: &Effect) -> Check {
         Effect::Detain(what) => set(what),
         Effect::RememberCardTypes { of, .. } => object(of),
         Effect::ChoosePermanents { who, .. } | Effect::KeepOneOfEach { who, .. } => player(who),
+        Effect::ChooseRemembered { .. } => Ok(()),
         Effect::ReturnTopOfGraveyard { .. }
         | Effect::CastAndExile { .. }
         | Effect::RandomNumber { .. }
@@ -985,6 +986,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::NoncombatDamageToOpponent { .. }
         | T::Searches { .. }
         | T::PlaysLand { .. }
+        | T::Plays { .. }
         | T::CombatDamageToPlayer { .. }
         | T::Chapter(_)
         | T::Activates { .. }
@@ -1135,6 +1137,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::TriggeringPlayersTurn
         | Condition::ThisTapped
         | Condition::ThisInCommandZoneOrOnBattlefield
+        | Condition::ThisInGraveyard
         | Condition::InCombat
         | Condition::ThisAttacking
         | Condition::UnusedThisTurn

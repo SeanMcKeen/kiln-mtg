@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Ingris Stingerquill: {4} makes a 2/2 Wizard Soldier named Cadet and gives haste; each attacking creature deals 1 damage to each opponent, as the source"
+cr: ["111.4", "508.1", "603.2", "120.2b", "702.10b"]
+verifies: [Ingris Stingerquill]
+players:
+  - battlefield: [Ingris Stingerquill, Swamp, Swamp, Swamp, Swamp]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ingris Stingerquill ability 3
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - check: { zones: { P1.battlefield: [Ingris Stingerquill, Swamp, Swamp, Swamp, Swamp, Cadet] } }
+  - pass_all
+  - pass_all
+  - choose: Ingris Stingerquill attacks P2
+  - choose: Cadet attacks P3
+  - choose: Put Ingris Stingerquill ability 2 on the stack
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 18, P3: 18 } }
+expect:
+  life: { P1: 20, P2: 18, P3: 18 }

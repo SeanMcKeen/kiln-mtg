@@ -100,7 +100,9 @@ impl Game {
                     zone(*from),
                     zone(*to)
                 ),
-                Event::LandPlayed { player, object } => format!("{player} plays {}", name(object)),
+                Event::LandPlayed { player, object, .. } => {
+                    format!("{player} plays {}", name(object))
+                }
                 Event::CoinFlipped { player, won } => {
                     format!(
                         "{player} {} a coin flip",

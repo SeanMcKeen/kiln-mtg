@@ -763,6 +763,8 @@ fn ability(a: &Ability) -> String {
                 {
                     "if no mana was spent to cast it, ".into()
                 }
+                // The effect says "from your graveyard" (CR 113.6m).
+                Some(Condition::ThisInGraveyard) => String::new(),
                 // An intervening "if" (CR 603.4).
                 Some(c) => format!("if {}, ", activation_phrase(c)),
             };
@@ -775,7 +777,14 @@ fn ability(a: &Ability) -> String {
                 } else {
                     trigger(&t.trigger)
                 },
-                effect(&t.effect, &t.targets),
+                if t.condition == Some(Condition::ThisInGraveyard) {
+                    effect(&t.effect, &t.targets).replace(
+                        "return ~ to its owner's hand",
+                        "return ~ from your graveyard to your hand",
+                    )
+                } else {
+                    effect(&t.effect, &t.targets)
+                },
                 if t.once_each_turn && !first_attack {
                     ". this ability triggers only once each turn"
                 } else {
@@ -1816,6 +1825,8 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         return format!("<target {i}>");
     };
     let up_to = match t.up_to {
+        // "any number of target creatures" (Fire Covenant).
+        Some(u32::MAX) => "any number of ".to_owned(),
         Some(1) => "up to one ".to_owned(),
         Some(2) if t.at_least == Some(1) => "one or two ".to_owned(),
         Some(n) if t.at_least == Some(n) => format!("{n} "),
@@ -2473,6 +2484,31 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "discard a card. if you do, draw a card".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Discard { .. }, Effect::If { condition: Condition::RememberedMatches { name, filter }, otherwise: None, .. }]
+                if name == "discarded" && *filter == ObjectFilter::default()) =>
+        {
+            match v.as_slice() {
+                [d, Effect::If { then, .. }] => {
+                    format!("{}. if you do, {}", effect(d, t), effect(then, t))
+                }
+                _ => String::new(),
+            }
+        }
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::ForEachPlayer { players: PlayerRel::Opponent, effect: inner }, Effect::DealDamage { to: Recipient::Each(f), .. }]
+                if f.types == ["creature", "planeswalker"] && f.controller == PlayerRel::Opponent
+                    && matches!(**inner, Effect::DealDamage { to: Recipient::Player(PlayerRef::Each), .. })) =>
+        {
+            match v.get(1) {
+                Some(Effect::DealDamage { amount, .. }) => format!(
+                    "~ deals {} damage to each opponent and each creature and planeswalker they control",
+                    qty(amount)
+                ),
+                _ => String::new(),
+            }
+        }
         // A manland with keywords: "becomes a 1/1 … creature with flying and
         // infect until end of turn. it's still a land".
         Effect::Seq(v)
@@ -2485,6 +2521,33 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Seq(_) if crate::ir::connive_subject(e).is_some() => {
             let o = crate::ir::connive_subject(e).cloned().unwrap_or(ObjectRef::This);
             format!("{} connives", subject(&ObjectSet::One(o), t))
+        }
+        // "exile the top two cards of your library, then choose one of them.
+        // you may play that card this turn" (Party Thrasher).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(_) }, face_down: false, remember: Some(a) },
+                Effect::ChooseRemembered { from: b, count: 1, remember: c },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(d)), lands: true, any_mana: false, while_exiled: false, until_next_turn: false, until_end_step: false, free: false, only: None, owner_draws: false, until_another_exiled: false },
+            ] if a == b && c == d) =>
+        {
+            match v.first() {
+                Some(Effect::Exile { what: ObjectSet::TopOfLibrary { count: Quantity::Fixed(n), .. }, .. }) => format!(
+                    "exile the top {} cards of your library, then choose one of them. you may play that card this turn",
+                    number_word(u32::try_from(*n).unwrap_or(0))
+                ),
+                _ => String::new(),
+            }
+        }
+        // "exile the top card of your library. you may play it until you
+        // exile another card with ~" (Unstable Amulet).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(1) }, face_down: false, remember: Some(a) },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), until_another_exiled: true, .. },
+            ] if a == b) =>
+        {
+            "exile the top card of your library. you may play it until you exile another card with ~".into()
         }
         // Impulse draw from any library, a counted number of cards, or
         // "until your next end step" (Rakdos, the Muscle).
@@ -2644,6 +2707,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             match equal_qty(amount) {
                 Some(q) => format!("~ deals damage equal to {q} to {to}"),
                 None => format!("~ deals {} damage to {to}", qty(amount)),
+            }
+        }
+        Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: inner,
+        } if matches!(&**inner, Effect::DealDamageFrom { from: ObjectRef::Triggering, to: Recipient::Player(PlayerRef::Each), .. }) => {
+            match &**inner {
+                Effect::DealDamageFrom { amount, .. } => {
+                    format!("that creature deals {} damage to each opponent", qty(amount))
+                }
+                _ => String::new(),
             }
         }
         Effect::ForEachPlayer {
@@ -3343,6 +3417,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 None => format!("prevent all damage that would be dealt to {who} this turn"),
             }
         }
+        Effect::DealDividedDamage { slot, amount } => format!(
+            "~ deals {} damage divided as you choose among {}",
+            qty(amount),
+            target_phrase(t, *slot)
+        ),
         Effect::DealDamageFrom {
             from: ObjectRef::Target(a),
             to: Recipient::Target(b),
@@ -3763,6 +3842,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             free: false,
             only: None,
             owner_draws: false,
+            until_another_exiled: false,
         } if name == "searched" => {
             "for as long as that card remains exiled, you may play it".into()
         }
@@ -3774,7 +3854,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     colors,
                     subtypes,
                     keywords,
-                    name: None,
+                    name,
                     types,
                     abilities,
                 },
@@ -3783,7 +3863,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             attacking,
             tapped,
             ..
-        } if abilities.is_empty() && (*tapped || !*attacking) => {
+        } if (abilities.is_empty() || keywords.is_empty()) && (*tapped || !*attacking) => {
             // "… for each +1/+1 counter on ~", "… for each creature you control".
             let (count, for_each) = match count {
                 Quantity::Expr(QuantityExpr::CountersOn {
@@ -3820,6 +3900,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             ];
             words.extend(types.iter().cloned());
             words.push(format!("creature {}", plural_word("token", count)));
+            if let Some(n) = name {
+                words.push(format!("named {}", n.to_lowercase()));
+            }
+            if !abilities.is_empty() {
+                words.push(format!(
+                    "with \"{}.\"",
+                    crate::render::render_line(&crate::parse::LineIr::Abilities(abilities.clone()))
+                ));
+            }
             if !keywords.is_empty() {
                 words.push(format!(
                     "with {}",
@@ -4074,6 +4163,58 @@ fn trigger_raw(tr: &Trigger) -> String {
                 filter_phrase(what, false)
             )
         }
+        Trigger::Activates { by, loyalty: true } => {
+            let s = rel_subject(*by);
+            format!(
+                "whenever {s} {} a loyalty ability",
+                if s == "you" { "activate" } else { "activates" }
+            )
+        }
+        Trigger::Plays {
+            by,
+            lands,
+            spells,
+            from,
+        } => {
+            let s = rel_subject(*by);
+            let you = s == "you";
+            let what = match (lands, spells) {
+                (true, true) if *from == crate::ir::PlayedFrom::Exile => {
+                    if you {
+                        "play a card"
+                    } else {
+                        "plays a card"
+                    }
+                }
+                (true, true) => {
+                    if you {
+                        "play a land or cast a spell"
+                    } else {
+                        "plays a land or casts a spell"
+                    }
+                }
+                (true, false) => {
+                    if you {
+                        "play a land"
+                    } else {
+                        "plays a land"
+                    }
+                }
+                _ => {
+                    if you {
+                        "cast a spell"
+                    } else {
+                        "casts a spell"
+                    }
+                }
+            };
+            let whence = match from {
+                crate::ir::PlayedFrom::Exile => "from exile",
+                crate::ir::PlayedFrom::NotHand if you => "from anywhere other than your hand",
+                crate::ir::PlayedFrom::NotHand => "from anywhere other than their hand",
+            };
+            format!("whenever {s} {what} {whence}")
+        }
         Trigger::PlaysLand { by, other } => {
             let s = rel_subject(*by);
             format!(
@@ -4109,6 +4250,9 @@ fn trigger_raw(tr: &Trigger) -> String {
         }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Attacks(b)] if a.this && b.this) => {
             "whenever ~ enters or attacks".into()
+        }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::Attacks(b)] if a.commander && a.owner == PlayerRel::You && a == b) => {
+            "whenever your commander enters or attacks".into()
         }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
@@ -4934,6 +5078,9 @@ fn static_effect(s: &StaticEffect) -> String {
         },
         StaticEffect::Rule(RuleMod::SpellsCastFromExileHaveConvoke) => {
             "spells you cast from exile have convoke".into()
+        }
+        StaticEffect::Rule(RuleMod::NoncreatureSpellsCastFromExileHaveConvoke) => {
+            "noncreature spells you cast from exile have convoke".into()
         }
         StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter) => {
             "permanent cards in graveyards can't enter the battlefield".into()

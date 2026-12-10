@@ -872,6 +872,31 @@ fn named_mid_sentence(line: &str, short: &str) -> bool {
     })
 }
 
+/// Whether `line` (as printed) starts with a flavor word before a triggered
+/// ability: "Mystic Arcanum — At the beginning of …" (CR 207.2d: no rules
+/// meaning). Only title-case words before " — " and a trigger word after:
+/// a Saga's chapter numbers ("II — When") and a Case's "Solved — " (CR
+/// 719.3c) aren't flavor words.
+fn flavor_word(line: &str) -> bool {
+    let Some((name, rest)) = line.trim().split_once(" — ") else {
+        return false;
+    };
+    let minor = [
+        "of", "the", "a", "an", "and", "to", "in", "on", "for", "with",
+    ];
+    let words: Vec<&str> = name.split(' ').collect();
+    words.len() <= 5
+        && name != "Solved"
+        && name.chars().any(char::is_lowercase)
+        && !name.contains(['{', '}', ':', '•', '"', '(', ')', '—'])
+        && words
+            .iter()
+            .all(|w| minor.contains(w) || w.starts_with(char::is_uppercase))
+        && ["When ", "Whenever ", "At "]
+            .iter()
+            .any(|t| rest.starts_with(t))
+}
+
 /// Lowercases and replaces self-references with `~`.
 pub fn normalize_line(line: &str, name: &str) -> String {
     let mut l = line.trim().to_lowercase();
@@ -919,14 +944,19 @@ pub fn normalize_line(line: &str, name: &str) -> String {
         "this equipment",
         "this aura",
         "this class",
+        "this token",
     ] {
         l = l.replace(this, "~");
     }
-    for w in ABILITY_WORDS {
-        if let Some(rest) = l.strip_prefix(w).and_then(|r| r.strip_prefix(" — ")) {
-            l = rest.to_owned();
-            break;
-        }
+    let ability_word = ABILITY_WORDS
+        .iter()
+        .find_map(|w| l.strip_prefix(w).and_then(|r| r.strip_prefix(" — ")));
+    if let Some(rest) = ability_word {
+        l = rest.to_owned();
+    } else if flavor_word(line)
+        && let Some((_, rest)) = l.split_once(" — ")
+    {
+        l = rest.to_owned();
     }
     // A flavor word before an activated ability ("magical tinkering — {w},
     // {t}, …"; CR 207.2d) has no rules meaning. Keywords written "[keyword]
@@ -2935,6 +2965,42 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             controller: None,
         });
     }
+    // "exile the top two cards of your library, then choose one of them.
+    // you may play that card this turn" (Party Thrasher; CR 601.2, 305.1).
+    let mut top = Cur::new(text);
+    if top.lit("exile the top ")
+        && let Some(n) = top.number().filter(|n| *n > 1)
+        && top.s
+            == " cards of your library, then choose one of them. you may play that card this turn"
+    {
+        return Some(Effect::Seq(vec![
+            Effect::Exile {
+                what: ObjectSet::TopOfLibrary {
+                    owner: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                },
+                face_down: false,
+                remember: Some("impulse".into()),
+            },
+            Effect::ChooseRemembered {
+                from: "impulse".into(),
+                count: 1,
+                remember: "chosen".into(),
+            },
+            Effect::MayPlay {
+                what: ObjectSet::One(ObjectRef::Remembered("chosen".into())),
+                lands: true,
+                any_mana: false,
+                while_exiled: false,
+                until_next_turn: false,
+                until_end_step: false,
+                free: false,
+                only: None,
+                owner_draws: false,
+                until_another_exiled: false,
+            },
+        ]));
+    }
     if let Some(e) = impulse(text, ctx) {
         return Some(e);
     }
@@ -3090,6 +3156,34 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             then: Box::new(then),
             otherwise: None,
         });
+    }
+    // "discard a card. if you do, draw a card" (Shadow of the Goblin): the
+    // draw needs a card discarded (CR 608.2c).
+    if let Some((action, then)) = text.split_once(". if you do, ")
+        && action.starts_with("discard ")
+    {
+        let mark = ctx.targets.len();
+        if let Some(
+            discard @ Effect::Discard {
+                who: PlayerRef::You,
+                ..
+            },
+        ) = clause_full(&mut Cur::new(action), ctx)
+            && let Some(then) = effect_text(then, ctx)
+        {
+            return Some(Effect::Seq(vec![
+                discard,
+                Effect::If {
+                    condition: Condition::RememberedMatches {
+                        name: "discarded".into(),
+                        filter: ObjectFilter::default(),
+                    },
+                    then: Box::new(then),
+                    otherwise: None,
+                },
+            ]));
+        }
+        ctx.targets.truncate(mark);
     }
     // "reveal the top card of your library and put that card into your
     // hand[. you lose life equal to its mana value]" (Dark Confidant; CR
@@ -3258,6 +3352,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 free: false,
                 only: None,
                 owner_draws: false,
+                until_another_exiled: false,
             });
             continue;
         }
@@ -4028,17 +4123,26 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         Some(t) => (t, true),
         None => (tail, false),
     };
-    let parsed =
-        if let Some(rest) = tail.strip_prefix("until the end of your next turn, you may play ") {
-            Some((rest, true, false))
-        } else if let Some(rest) = tail.strip_prefix("until your next end step, you may play ") {
-            Some((rest, false, true))
-        } else {
-            tail.strip_prefix("you may play ")
-                .and_then(|r| r.strip_suffix(" this turn"))
-                .or_else(|| tail.strip_prefix("until end of turn, you may play "))
-                .map(|r| (r, false, false))
-        };
+    // "you may play it until you exile another card with ~" (Unstable Amulet).
+    let (tail, until_another_exiled) = match tail
+        .strip_suffix(" until you exile another card with ~")
+        .and_then(|r| r.strip_prefix("you may play "))
+    {
+        Some(rest) if n == 1 => (rest, true),
+        _ => (tail, false),
+    };
+    let parsed = if until_another_exiled {
+        Some((tail, false, false))
+    } else if let Some(rest) = tail.strip_prefix("until the end of your next turn, you may play ") {
+        Some((rest, true, false))
+    } else if let Some(rest) = tail.strip_prefix("until your next end step, you may play ") {
+        Some((rest, false, true))
+    } else {
+        tail.strip_prefix("you may play ")
+            .and_then(|r| r.strip_suffix(" this turn"))
+            .or_else(|| tail.strip_prefix("until end of turn, you may play "))
+            .map(|r| (r, false, false))
+    };
     let Some((rest, until_next_turn, until_end_step)) = parsed else {
         ctx.targets.truncate(mark);
         return None;
@@ -4063,6 +4167,7 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             free: false,
             only: None,
             owner_draws: false,
+            until_another_exiled,
         },
     ]))
 }
@@ -4900,6 +5005,52 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "~ deals x damage divided as you choose among any number of target
+    // creatures" (Fire Covenant): the division is chosen as it's cast, at
+    // least 1 to each target, so there are at most that many (CR 601.2d).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("~ deals ")
+        && let Some(amount) = if probe.word("x") {
+            Some(Quantity::Expr(QuantityExpr::X))
+        } else {
+            probe.number().map(Quantity::Fixed)
+        }
+        && probe.lit(" damage divided as you choose among any number of target ")
+        && let Some((f, true)) = filter(&mut probe)
+        && f.zone.is_none()
+        && probe.done()
+    {
+        *c = probe;
+        let slot = ctx.add(TargetSpec {
+            what: TargetKind::Object(f),
+            up_to: Some(u32::MAX),
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::DealDividedDamage { slot, amount });
+    }
+    ctx.targets.truncate(mark);
+    // "whenever a creature you control attacks, that creature deals 1 damage
+    // to each opponent" (Ingris): the attacker is the source (CR 120.2b).
+    let mut probe = *c;
+    if ctx.trigger
+        && probe.lit("that creature deals ")
+        && let Some(n) = probe.number()
+        && probe.lit(" damage to each opponent")
+    {
+        *c = probe;
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Opponent,
+            effect: Box::new(Effect::DealDamageFrom {
+                from: ObjectRef::Triggering,
+                to: Recipient::Player(PlayerRef::Each),
+                amount: Quantity::Fixed(n),
+            }),
+        });
+    }
     if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
         let amount = if c.lit("damage equal to ") {
             let q = equal_qty(c, ctx)?;
@@ -4945,6 +5096,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                         to: Recipient::Player(PlayerRef::Each),
                         amount: amount.clone(),
                     }),
+                },
+            ]));
+        }
+        // "~ deals 1 damage to each opponent and each creature and
+        // planeswalker they control" (End the Festivities; CR 120.2b).
+        if c.lit("each opponent and each creature and planeswalker they control") {
+            return Some(Effect::Seq(vec![
+                Effect::ForEachPlayer {
+                    players: PlayerRel::Opponent,
+                    effect: Box::new(Effect::DealDamage {
+                        to: Recipient::Player(PlayerRef::Each),
+                        amount: amount.clone(),
+                    }),
+                },
+                Effect::DealDamage {
+                    to: Recipient::Each(ObjectFilter {
+                        types: vec!["creature".into(), "planeswalker".into()],
+                        controller: PlayerRel::Opponent,
+                        ..ObjectFilter::default()
+                    }),
+                    amount,
                 },
             ]));
         }
@@ -7412,6 +7584,24 @@ fn activated(line: &str) -> Option<Ability> {
 /// "whenever ~ attacks for the first time each turn".
 const FIRST_ATTACK: &str = "~ attacks for the first time each turn";
 
+/// "play a card from exile", "cast a spell from anywhere other than your
+/// hand" and their third-person forms (after the player): whether lands
+/// and spells count, and from where (CR 305.1, 601.2i).
+fn played_from(s: &str) -> Option<(bool, bool, crate::ir::PlayedFrom)> {
+    use crate::ir::PlayedFrom;
+    Some(match s {
+        "play a card from exile" | "plays a card from exile" => (true, true, PlayedFrom::Exile),
+        "play a land or cast a spell from anywhere other than your hand"
+        | "plays a land or casts a spell from anywhere other than their hand" => {
+            (true, true, PlayedFrom::NotHand)
+        }
+        "cast a spell from anywhere other than your hand"
+        | "casts a spell from anywhere other than their hand" => (false, true, PlayedFrom::NotHand),
+        "cast a spell from exile" | "casts a spell from exile" => (false, true, PlayedFrom::Exile),
+        _ => return None,
+    })
+}
+
 fn trigger_phrase(s: &str) -> Option<Trigger> {
     if s == FIRST_ATTACK {
         return Some(Trigger::Attacks(ObjectFilter {
@@ -7489,6 +7679,14 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ enters or transforms into ~") {
         // Brigid: entering, or transforming into this face (CR 701.27).
         Trigger::AnyOf(vec![Trigger::Enters(this), Trigger::TransformsIntoThis])
+    } else if c.lit("your commander enters or attacks") {
+        // CR 903.3d: a commander you own entering or attacking.
+        let f = ObjectFilter {
+            commander: true,
+            owner: PlayerRel::You,
+            ..ObjectFilter::default()
+        };
+        Trigger::AnyOf(vec![Trigger::Enters(f.clone()), Trigger::Attacks(f)])
     } else if c.lit("~ enters or attacks") {
         // CR 603.2: either event.
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Attacks(this)])
@@ -7619,6 +7817,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 return None;
             }
             Trigger::TapsForMana { by, what }
+        } else if c.s == "activate a loyalty ability" || c.s == "activates a loyalty ability" {
+            // CR 606.4: a loyalty ability's cost has a loyalty symbol.
+            c.s = "";
+            Trigger::Activates { by, loyalty: true }
         } else if c.s == "play a land" || c.s == "plays a land" {
             // CR 305.1: playing a land (a special action, not putting one
             // onto the battlefield).
@@ -7646,6 +7848,14 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 by,
                 with,
                 at_least: n,
+            }
+        } else if let Some((lands, spells, from)) = played_from(c.s) {
+            c.s = "";
+            Trigger::Plays {
+                by,
+                lands,
+                spells,
+                from,
             }
         } else if c.lit("casts their second spell each turn")
             || c.lit("cast your second spell each turn")
@@ -7947,6 +8157,25 @@ fn triggered(line: &str) -> Option<Ability> {
                 condition = Some(c);
                 rest = after;
             }
+            // "you may pay {2}. if you do, return ~ from your graveyard to
+            // your hand" (Vivi's Persistence): the ability works only from
+            // the graveyard (CR 113.6m).
+            let from_graveyard;
+            let rest = if condition.is_none()
+                && rest
+                    .trim_end_matches(".")
+                    .ends_with("return ~ from your graveyard to your hand")
+                && rest.matches('~').count() == 1
+            {
+                condition = Some(Condition::ThisInGraveyard);
+                from_graveyard = rest.replace(
+                    "return ~ from your graveyard to your hand",
+                    "return ~ to its owner's hand",
+                );
+                from_graveyard.as_str()
+            } else {
+                rest
+            };
             let mut effect = effect_text(rest, &mut ctx)?;
             // "whenever a creature an opponent controls dies, its controller
             // …": "its" is the triggering object's.
@@ -8398,6 +8627,11 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "spells you cast from exile have convoke" => {
             return fixed(StaticEffect::Rule(RuleMod::SpellsCastFromExileHaveConvoke));
+        }
+        "noncreature spells you cast from exile have convoke" => {
+            return fixed(StaticEffect::Rule(
+                RuleMod::NoncreatureSpellsCastFromExileHaveConvoke,
+            ));
         }
         "permanent cards in graveyards can't enter the battlefield" => {
             return fixed(StaticEffect::Rule(RuleMod::GraveyardPermanentsCantEnter));
@@ -9216,7 +9450,42 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
             }
         }
     }
-    let keywords = if c.lit(" with ") {
+    // "… token named cadet" (Ingris; CR 111.4): the rest of the clause.
+    let mut name = None;
+    if token.is_some()
+        && let Some(rest) = c.s.strip_prefix(" named ")
+    {
+        let len = rest.find(['.', ',', '"']).unwrap_or(rest.len());
+        let n = &rest[..len];
+        if n.is_empty() || n.contains(" with ") || n.contains(" and ") {
+            return None;
+        }
+        name = Some(
+            n.split(' ')
+                .map(|w| {
+                    let mut ch = w.chars();
+                    ch.next()
+                        .map(|f| f.to_uppercase().chain(ch).collect::<String>())
+                        .unwrap_or_default()
+                })
+                .collect::<Vec<_>>()
+                .join(" "),
+        );
+        c.s = &rest[len..];
+    }
+    // "… token with \"whenever you cast a noncreature spell, this token
+    // deals 1 damage to each opponent.\"" (Mage Siege; CR 111.4, 113.1).
+    let mut abilities = Vec::new();
+    let mut probe = *c;
+    if token.is_some()
+        && probe.lit(" with \"")
+        && let Some(end) = probe.s.find('"')
+        && let Some(LineIr::Abilities(a)) = parse_line(probe.s[..end].trim_end_matches('.'), false)
+    {
+        abilities = a;
+        c.s = &probe.s[end + 1..];
+    }
+    let keywords = if abilities.is_empty() && c.lit(" with ") {
         keyword_list(c)?
     } else {
         Vec::new()
@@ -9227,9 +9496,9 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
         colors,
         subtypes,
         keywords,
-        name: None,
+        name,
         types,
-        abilities: Vec::new(),
+        abilities,
     })
 }
 

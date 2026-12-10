@@ -2533,6 +2533,7 @@ impl Game {
                         free: false,
                         owner_draws: false,
                         after_turn: None,
+                        exiled_with: None,
                     });
                 }
             }
@@ -3384,6 +3385,36 @@ impl Game {
                     then: AfterPick::Remember(remember.clone()),
                 }));
             }
+            // Party Thrasher: "then choose one of them" (a forced pick when
+            // there's only one).
+            Effect::ChooseRemembered {
+                from,
+                count,
+                remember,
+            } => {
+                let candidates: Vec<ObjectId> = t
+                    .ctx
+                    .remembered
+                    .iter()
+                    .find(|(k, _)| k == from)
+                    .map(|(_, ids)| {
+                        ids.iter()
+                            .copied()
+                            .filter(|id| self.obj(*id).is_some())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let n = (*count).min(u32::try_from(candidates.len()).unwrap_or(u32::MAX));
+                t.frames.push(Frame::Pick(Pick {
+                    who: t.ctx.controller,
+                    purpose: CardPurpose::Choose,
+                    candidates,
+                    picked: Vec::new(),
+                    max: n,
+                    min: n,
+                    then: AfterPick::Remember(remember.clone()),
+                }));
+            }
             Effect::KeepOneOfEach {
                 who,
                 types,
@@ -3870,6 +3901,7 @@ impl Game {
                         free: false,
                         owner_draws: false,
                         after_turn: None,
+                        exiled_with: None,
                     });
                 }
             }
@@ -3883,8 +3915,16 @@ impl Game {
                 free,
                 only,
                 owner_draws,
+                until_another_exiled,
             } => {
                 let turn = self.turn.number;
+                // Unstable Amulet: exiling another card with the source ends
+                // the permission for the card exiled with it before.
+                let exiled_with = until_another_exiled.then_some(t.ctx.source);
+                if exiled_with.is_some() {
+                    self.cast_permissions
+                        .retain(|x| x.exiled_with != exiled_with);
+                }
                 for id in self.set_now(&t.ctx, what) {
                     if only
                         .as_ref()
@@ -3897,13 +3937,17 @@ impl Game {
                         player: t.ctx.controller,
                         lands: *lands,
                         any_mana: *any_mana,
-                        this_turn: !*while_exiled && !*until_next_turn && !*until_end_step,
+                        this_turn: !*while_exiled
+                            && !*until_next_turn
+                            && !*until_end_step
+                            && !*until_another_exiled,
                         group: None,
                         next_turn_after: until_next_turn.then_some(turn),
                         until_end_step: *until_end_step,
                         free: *free,
                         owner_draws: *owner_draws,
                         after_turn: None,
+                        exiled_with,
                     });
                 }
             }
@@ -4695,6 +4739,9 @@ impl Game {
             Condition::ThisInCommandZoneOrOnBattlefield => self
                 .obj(ctx.source)
                 .is_some_and(|o| matches!(o.zone, ZoneId::Battlefield | ZoneId::Command)),
+            Condition::ThisInGraveyard => self
+                .obj(ctx.source)
+                .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_))),
             Condition::InCombat => {
                 use crate::state::Step;
                 matches!(
@@ -5910,6 +5957,7 @@ impl Game {
                 free: false,
                 owner_draws: false,
                 after_turn: Some(turn),
+                exiled_with: None,
             });
         }
     }
