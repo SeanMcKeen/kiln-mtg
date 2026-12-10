@@ -1,0 +1,18 @@
+card: Blinkmoth Nexus
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      # "Becomes a 1/1 Blinkmoth artifact creature with flying until end of
+      # turn. It's still a land" (CR 205.1b, 611.2a).
+      - activated:
+          cost: [{ mana: "{1}" }]
+          effect:
+            seq:
+              - become: { what: { one: this }, base_pt: [1, 1], add_types: [artifact, creature], add_subtypes: [Blinkmoth] }
+              - gain_ability: { what: { one: this }, ability: { keyword: flying } }
+      # "Target Blinkmoth creature": the creature type appears on no type
+      # line, so the parser's type list lacks it (CR 205.3m).
+      - activated:
+          cost: [{ mana: "{1}" }, tap]
+          targets: [{ what: { object: { types: [creature], subtypes: [Blinkmoth] } } }]
+          effect: { pump: { what: { one: { target: 0 } }, power: 1, toughness: 1 } }

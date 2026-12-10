@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Blinkmoth Nexus becomes a 1/1 flying Blinkmoth artifact creature land until end of turn; its last ability pumps it (only Blinkmoth creatures are targets)"
+cr: ["205.1b", "205.3m", "611.2a"]
+verifies: [Blinkmoth Nexus]
+players:
+  - battlefield: [Blinkmoth Nexus, Grizzly Bears, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Blinkmoth Nexus ability 2
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { pt: { Blinkmoth Nexus: [1, 1] } }
+  # Only a Blinkmoth creature is a legal target: the animated Nexus, not the Bears.
+  - choose: Activate Blinkmoth Nexus ability 3
+  - check: { decision: { player: P1, options: ["Target Blinkmoth Nexus (P1)"] } }
+  - choose: Target Blinkmoth Nexus (P1)
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  pt: { Blinkmoth Nexus: [2, 2] }
