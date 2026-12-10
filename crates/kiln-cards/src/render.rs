@@ -4820,6 +4820,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
     Some(match e {
         QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
+        QuantityExpr::ColorsAmong(f) => format!("color among {}", filter_phrase(f, true)),
         QuantityExpr::GraveyardsWithAtLeast(n) => {
             format!("graveyard with {} or more cards in it", number_word(*n))
         }
@@ -5181,6 +5182,9 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(affected, !affected.attached),
             crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]))
         ),
+        StaticEffect::Rule(RuleMod::SpendManaAsAnyColor) => {
+            "you may spend mana as though it were mana of any color".into()
+        }
         StaticEffect::Rule(RuleMod::BlueAsAnyColorForOwnAbilities) => "you may spend blue mana as though it were mana of any color to pay the activation costs of ~'s abilities".into(),
         StaticEffect::CantCast {
             who: PlayerRel::Opponent,

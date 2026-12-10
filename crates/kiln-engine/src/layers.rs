@@ -438,6 +438,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
                     | kiln_cards::ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands
                     | kiln_cards::ir::RuleMod::AnyColorForCreatureAbilities
+                    | kiln_cards::ir::RuleMod::SpendManaAsAnyColor
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
                     | kiln_cards::ir::RuleMod::GraveyardPermanentsCantEnter
                     | kiln_cards::ir::RuleMod::SpellsCastFromExileHaveConvoke

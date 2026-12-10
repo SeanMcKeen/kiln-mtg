@@ -8673,6 +8673,12 @@ fn static_line(line: &str) -> Option<Ability> {
     {
         return Some(a);
     }
+    if l == "you may spend mana as though it were mana of any color" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::SpendManaAsAnyColor),
+            condition: None,
+        }));
+    }
     if l == "you may spend blue mana as though it were mana of any color to pay the activation costs of ~'s abilities"
     {
         return Some(Ability::Static(StaticAbility {
@@ -10026,6 +10032,15 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    // "color among permanents you control" (Chromatic Orrery; CR 105.2).
+    let mut p = *c;
+    if p.lit("color among ")
+        && let Some((f, true)) = filter(&mut p)
+        && f.zone.is_none()
+    {
+        *c = p;
+        return Some(QuantityExpr::ColorsAmong(f));
     }
     // "graveyard with seven or more cards in it" (The Master of Lake-town).
     let mut p = *c;

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Chromatic Orrery: black mana pays Lightning Bolt's {R}; {5},{T} draws a card for each color among your permanents (green and red: two)"
+cr: ["609.4b", "105.2"]
+verifies: [Chromatic Orrery]
+players:
+  - battlefield: [Chromatic Orrery, Llanowar Elves, "Ragavan, Nimble Pilferer", Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { life: { P2: 17 } }
+  - choose: Activate Chromatic Orrery ability 3
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes, Test Wastes], P1.graveyard: [Lightning Bolt] }

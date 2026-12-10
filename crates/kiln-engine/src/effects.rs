@@ -4689,6 +4689,22 @@ impl Game {
                         .max()
                         .unwrap_or(0)
                 }
+                // CR 105.2: the distinct colors among the matching permanents.
+                QuantityExpr::ColorsAmong(f) => {
+                    let all = self
+                        .battlefield
+                        .iter()
+                        .filter(|id| self.matches_filter(**id, f, ctx.controller, Some(ctx.source)))
+                        .filter_map(|id| self.chars(*id).map(|c| c.colors()))
+                        .fold(kiln_types::Colors::COLORLESS, kiln_types::Colors::union);
+                    i64::try_from(
+                        kiln_types::Color::ALL
+                            .iter()
+                            .filter(|x| all.contains(**x))
+                            .count(),
+                    )
+                    .unwrap_or(0)
+                }
                 QuantityExpr::ColorsOf(r) => self.object_refs(ctx, r).first().map_or(0, |id| {
                     let colors = self
                         .chars(*id)

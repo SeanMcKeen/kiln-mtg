@@ -2514,7 +2514,18 @@ impl Game {
                 || self
                     .live_permissions()
                     .any(|x| x.card == object && x.any_mana)))
-            || (ability.is_some() && self.any_color_for_creature_ability(object, caster));
+            || (ability.is_some() && self.any_color_for_creature_ability(object, caster))
+            // Chromatic Orrery (CR 609.4b).
+            || (self.pool.has_rule_statics()
+                && self.active_rule_statics().iter().any(|(_, c, e)| {
+                    *c == caster
+                        && matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::SpendManaAsAnyColor
+                            )
+                        )
+                }));
         // Quicksilver Elemental: blue mana as though it were any color, for
         // this object's own abilities: each colored symbol may take blue.
         if ability.is_some()

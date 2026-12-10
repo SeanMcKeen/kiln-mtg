@@ -1037,6 +1037,9 @@ pub enum RuleMod {
     /// "You may spend mana as though it were mana of any color to activate
     /// abilities of creatures you control" (Agatha's Soul Cauldron).
     AnyColorForCreatureAbilities,
+    /// "You may spend mana as though it were mana of any color" (Chromatic
+    /// Orrery): for every cost its controller pays (CR 609.4b).
+    SpendManaAsAnyColor,
     /// "Each opponent can't cast noncreature spells with mana value greater
     /// than the number of lands that player controls" (Lavinia, Azorius
     /// Renegade). X counts at its chosen value (CR 202.3e), so the engine
@@ -3038,6 +3041,9 @@ pub enum QuantityExpr {
     /// The number of colors of an object (CR 105.2; Crystal: "the number of
     /// colors that spell is").
     ColorsOf(ObjectRef),
+    /// "for each color among [objects]" (Chromatic Orrery): the distinct
+    /// colors of the permanents that match (CR 105.2).
+    ColorsAmong(ObjectFilter),
     /// How much mana of one type was spent to cast it ("if {R}{R} was spent
     /// to cast it", Vibrance; CR 601.2h, 400.7d): `mana` is one symbol.
     ManaSpentOf {
