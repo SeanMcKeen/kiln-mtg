@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Oswald Fiddlebender: {W}, {T}, sacrifice an artifact (Sol Ring, mana value 1): search for an artifact card with mana value 2 and put it onto the battlefield, as a sorcery"
+cr: ["207.2d", "608.2h", "701.23a", "602.5d"]
+verifies: [Oswald Fiddlebender]
+players:
+  - battlefield: [Oswald Fiddlebender, Plains, Sol Ring, Basalt Monolith]
+    library: [Esper Sentinel, Talisman of Conviction, Basalt Monolith, Moonsilver Key, Silence]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Oswald Fiddlebender ability 1"
+  - choose: Pay with Plains
+  - choose: Sacrifice Sol Ring (P1)
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Find Talisman of Conviction", "Find Moonsilver Key"] } }
+  - choose: Find Talisman of Conviction
+expect:
+  zones:
+    P1.battlefield: [Oswald Fiddlebender, Plains, Basalt Monolith, Talisman of Conviction]
+    P1.graveyard: [Sol Ring]

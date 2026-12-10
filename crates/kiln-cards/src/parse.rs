@@ -892,6 +892,31 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             break;
         }
     }
+    // A flavor word before an activated ability ("magical tinkering — {w},
+    // {t}, …"; CR 207.2d) has no rules meaning. Keywords written "[keyword]
+    // — [cost]: [effect]" (boast, exhaust, power-up, …; CR 702.142a,
+    // 702.177a, 702.193a) and "solved —" (CR 719.3c) keep theirs.
+    if let Some((head, rest)) = l.split_once(" — ")
+        && rest.starts_with('{')
+        && rest.contains(": ")
+        && !head.is_empty()
+        && head
+            .chars()
+            .all(|ch| ch.is_ascii_lowercase() || " ',-".contains(ch))
+        && ![
+            "boast",
+            "exhaust",
+            "forecast",
+            "power-up",
+            "max speed",
+            "visit",
+            "solved",
+            "vivid",
+        ]
+        .contains(&head)
+    {
+        l = rest.to_owned();
+    }
     // "draw an additional card" (The Immortal Sun) is drawing a card.
     if l.contains("draw an additional card") {
         l = l.replace("draw an additional card", "draw a card");
