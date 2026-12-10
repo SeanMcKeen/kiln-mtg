@@ -3541,6 +3541,24 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 effects.push(Effect::Shuffle(PlayerRef::You));
                 continue;
             }
+            // "target player draws three cards, then discards three cards"
+            // (Cephalid Coliseum): the drawing player discards (CR 701.9a).
+            if let Some(rest) = clause.strip_prefix("discards ")
+                && let Some(Effect::Draw { who, .. }) = effects.last()
+                && *who != PlayerRef::You
+            {
+                let who = who.clone();
+                let mut c = Cur::new(rest);
+                let n = draw_amount(&mut c).filter(|_| c.s.is_empty())?;
+                effects.push(Effect::Discard {
+                    who,
+                    what: DiscardSpec::Chosen {
+                        count: Quantity::Fixed(n),
+                        filter: ObjectFilter::default(),
+                    },
+                });
+                continue;
+            }
             effects.push(clause_with_and(clause, ctx)?);
         }
     }

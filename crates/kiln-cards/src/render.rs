@@ -2751,6 +2751,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 quoted_token_ability(ability)
             )
         }
+        // "target player draws three cards, then discards three cards".
+        Effect::Seq(v)
+            if let [
+                Effect::Draw { who, amount: d },
+                Effect::Discard {
+                    who: w2,
+                    what: DiscardSpec::Chosen { count, filter },
+                },
+            ] = v.as_slice()
+                && who == w2
+                && *who != PlayerRef::You
+                && *filter == ObjectFilter::default() =>
+        {
+            let s = player(who, t);
+            format!(
+                "{s} {} {} {}, then discards {} {}",
+                verb(&s, "draw"),
+                qty(d),
+                plural_word("card", d),
+                qty(count),
+                plural_word("card", count)
+            )
+        }
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
             let mut parts = Vec::new();
