@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Saw in Half: destroy the creature; its controller gets two token copies with half its last power and toughness, rounded up"
+cr: ["707.9b", "608.2h", "701.8a"]
+verifies: [Saw in Half]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Saw in Half]
+  # A 3/3 (a +1/+1 counter): its halves are 2/2.
+  - battlefield: [{ card: Grizzly Bears, counters: { +1/+1: 1 } }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Saw in Half
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears, Grizzly Bears], P2.graveyard: [Grizzly Bears], P1.graveyard: [Saw in Half] }
+  pt: { Grizzly Bears: [2, 2], "Grizzly Bears#2": [2, 2] }

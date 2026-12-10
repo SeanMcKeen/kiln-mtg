@@ -2453,6 +2453,7 @@ fn encore(mut cost: Vec<CostPart>) -> Ability {
             players: ir::PlayerRel::Opponent,
             effect: Box::new(ir::Effect::Seq(vec![
                 ir::Effect::CreateTokenCopy {
+                    controller: None,
                     of: ir::ObjectSet::One(ir::ObjectRef::This),
                     except: ir::CopyExcept::default(),
                     remember: Some("encore".into()),
@@ -3058,6 +3059,7 @@ fn offspring() -> Ability {
         one_or_more: false,
         targets: Vec::new(),
         effect: ir::Effect::CreateTokenCopy {
+            controller: None,
             of: ir::ObjectSet::One(ir::ObjectRef::This),
             except: ir::CopyExcept {
                 base_pt: Some([1, 1]),

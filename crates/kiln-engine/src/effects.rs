@@ -3165,7 +3165,8 @@ impl Game {
                     t.ctx
                         .remembered
                         .push((remember.clone(), SmallVec::from_elem(id, 1)));
-                    self.place(&mut t.ctx, id, Destination::Battlefield, p);
+                    // CR 614.12: an "as it enters" choice is asked first.
+                    self.place_or_defer(t, id, Destination::Battlefield, p);
                 }
             }
             Effect::CostLessUntilYourNextTurn { spells, amount } => {
@@ -3652,8 +3653,18 @@ impl Game {
                 of,
                 except,
                 remember,
+                controller,
             } => {
-                let you = t.ctx.controller;
+                // "its controller creates …": as the object last existed on
+                // the battlefield (Saw in Half).
+                let you = match controller {
+                    Some(PlayerRef::ControllerOf(r)) => self
+                        .object_ref(&t.ctx, r)
+                        .and_then(|id| self.battlefield_lki(&t.ctx, id))
+                        .map_or(t.ctx.controller, |k| k.controller),
+                    Some(r) => self.player_ref(&t.ctx, r).unwrap_or(t.ctx.controller),
+                    None => t.ctx.controller,
+                };
                 let granter = t.ctx.ability.def;
                 let mut made: SmallVec<[ObjectId; 2]> = SmallVec::new();
                 // "a copy of this card" after a cost exiled it (encore): the
@@ -3668,6 +3679,17 @@ impl Game {
                 for id in ids {
                     let cv = if printed {
                         self.printed_copy_values(t.ctx.ability.def, except, granter)
+                    } else if except.half_pt {
+                        // CR 707.9b: half its last power and toughness,
+                        // rounded up (Saw in Half).
+                        let half = self.battlefield_lki(&t.ctx, id).map(|k| {
+                            [(k.power + 1).div_euclid(2), (k.toughness + 1).div_euclid(2)]
+                        });
+                        let e = kiln_cards::ir::CopyExcept {
+                            base_pt: half.or(except.base_pt),
+                            ..except.clone()
+                        };
+                        self.copy_values_with(id, &e, granter)
                     } else {
                         self.copy_values_with(id, except, granter)
                     };
@@ -5381,6 +5403,22 @@ impl Game {
                 item.paid.0.push((name.to_owned(), k));
             }
         }
+    }
+
+    /// `id` as it last existed on the battlefield: itself if it's there,
+    /// otherwise this effect's last-known information about the same card
+    /// (CR 608.2h; a creature it destroyed).
+    fn battlefield_lki(&self, ctx: &EffectCtx, id: ObjectId) -> Option<Lki> {
+        let o = self.obj(id)?;
+        if o.zone == ZoneId::Battlefield {
+            return self.known(ctx, id);
+        }
+        ctx.lki
+            .iter()
+            .rev()
+            .find(|k| k.zone == ZoneId::Battlefield && k.def == o.def && k.owner == o.owner)
+            .copied()
+            .or_else(|| self.known(ctx, id))
     }
 
     /// Records a sacrifice for "you've sacrificed this turn" (Dargo).

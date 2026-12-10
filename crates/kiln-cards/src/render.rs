@@ -1977,6 +1977,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         };
     }
+    // Saw in Half.
+    if let Effect::Seq(v) = e
+        && let [Effect::Destroy(_), Effect::If { then, .. }] = v.as_slice()
+        && let Effect::Seq(w) = &**then
+        && let [
+            Effect::CreateTokenCopy { except, .. },
+            Effect::CreateTokenCopy { .. },
+        ] = w.as_slice()
+        && except.half_pt
+    {
+        return "destroy target creature. if that creature dies this way, its controller creates two tokens that are copies of that creature, except their power is half that creature's power and their toughness is half that creature's toughness. round up each time".into();
+    }
     // Ripples of Undeath.
     if let Effect::Seq(v) = e
         && let [
@@ -4613,8 +4625,23 @@ mod tests {
         assert!(matches(&r, &line), "{line:?}\n rendered {r:?}");
     }
 
+    /// Runs `f` on a thread with a large stack (the parser recurses deeply
+    /// in debug builds).
+    fn big(f: fn()) {
+        std::thread::Builder::new()
+            .stack_size(64 << 20)
+            .spawn(f)
+            .expect("spawn")
+            .join()
+            .expect("test thread");
+    }
+
     #[test]
     fn parsed_lines_round_trip() {
+        big(parsed_lines_round_trip_body);
+    }
+
+    fn parsed_lines_round_trip_body() {
         round_trip(
             "Lightning Bolt deals 3 damage to any target.",
             "Lightning Bolt",

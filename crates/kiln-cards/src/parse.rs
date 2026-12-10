@@ -2392,6 +2392,47 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             ]));
         }
     }
+    // Saw in Half (CR 707.9b; "dies this way": it went to a graveyard).
+    if text
+        == "destroy target creature. if that creature dies this way, its controller creates two tokens that are copies of that creature, except their power is half that creature's power and their toughness is half that creature's toughness. round up each time"
+    {
+        let t = ctx.targets.len();
+        ctx.targets.push(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        let t = u8::try_from(t).ok()?;
+        let copy = || Effect::CreateTokenCopy {
+            of: ObjectSet::One(ObjectRef::Target(t)),
+            except: crate::ir::CopyExcept {
+                half_pt: true,
+                ..crate::ir::CopyExcept::default()
+            },
+            remember: None,
+            controller: Some(PlayerRef::ControllerOf(ObjectRef::Target(t))),
+        };
+        return Some(Effect::Seq(vec![
+            Effect::Destroy(ObjectSet::One(ObjectRef::Target(t))),
+            Effect::If {
+                condition: Condition::TargetMatches {
+                    target: t,
+                    filter: ObjectFilter {
+                        zone: Some(ZoneName::Graveyard),
+                        ..ObjectFilter::default()
+                    },
+                },
+                then: Box::new(Effect::Seq(vec![copy(), copy()])),
+                otherwise: None,
+            },
+        ]));
+    }
     // Tibalt's Trickery (CR 701.6a, 706.1).
     if text
         == "counter target spell. choose 1, 2, or 3 at random. its controller mills that many cards, then exiles cards from the top of their library until they exile a nonland card with a different name than that spell. they may cast that card without paying its mana cost. then they put the exiled cards on the bottom of their library in a random order"
@@ -4763,6 +4804,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             || c.lit(", except it's not legendary");
         let haste = !not_legendary && c.lit(", except it has haste");
         return Some(Effect::CreateTokenCopy {
+            controller: None,
             of,
             except: crate::ir::CopyExcept {
                 not_legendary,
@@ -9658,11 +9700,7 @@ Cycling {2}",
     }
 
     fn unsupported_lines_are_reported_body() {
-        let p = parse_face(
-            "At the beginning of your first main phase, mill three cards. Then you may pay {1} and 3 life. If you do, put a card from among those cards into your hand.",
-            "X",
-            false,
-        );
+        let p = parse_face("Spells you cast from exile have convoke.", "X", false);
         assert!(!p.complete());
     }
 }

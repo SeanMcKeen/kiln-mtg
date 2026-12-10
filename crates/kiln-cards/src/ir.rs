@@ -1060,6 +1060,11 @@ pub struct CopyExcept {
     /// (Spark Double). Not a copiable value (CR 707.9).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub counters: Vec<TypedCounter>,
+    /// "except their power is half that creature's power and their
+    /// toughness is half that creature's toughness. Round up each time"
+    /// (Saw in Half; CR 707.9b): from the creature as it last existed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub half_pt: bool,
     /// "except it's 1/1" (The Jolly Balloon Man; CR 707.9b).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base_pt: Option<[i32; 2]>,
@@ -1991,6 +1996,9 @@ pub enum Effect {
         except: CopyExcept,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         remember: Option<String>,
+        /// "its controller creates …": who gets the token (default you).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        controller: Option<PlayerRef>,
     },
     /// "Copy [spell]. You may choose new targets for the copy" (CR 707.10, 707.10c).
     CopySpell {
