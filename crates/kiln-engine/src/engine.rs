@@ -3555,12 +3555,17 @@ impl Game {
     /// CR 305.1: `p` plays land `id` (its face already chosen).
     pub(crate) fn play_land(&mut self, p: PlayerId, id: ObjectId) {
         self.player_mut(p).lands_played += 1;
+        let from = self
+            .obj(id)
+            .map(|o| o.zone)
+            .filter(|z| !matches!(z, ZoneId::Hand(_)));
         // CR 614.1a, 614.12: an "as this enters" choice replaces the
         // move (shock lands); the replacement's effect puts it there.
         if self.replace_entering(id, p, &[]) {
             self.log(Event::LandPlayed {
                 player: p,
                 object: id,
+                from,
             });
         } else if let Some(new) = self.move_object(id, ZoneId::Battlefield, true) {
             // The player who plays it controls it (it may be another's card).
@@ -3568,6 +3573,7 @@ impl Game {
             self.log(Event::LandPlayed {
                 player: p,
                 object: new,
+                from,
             });
         }
     }

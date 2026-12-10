@@ -58,6 +58,10 @@ pub enum Event {
     LandPlayed {
         player: PlayerId,
         object: ObjectId,
+        /// The zone it was played from, if not a hand (Prosper's "play a
+        /// card from exile"; CR 305.1).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<ZoneId>,
     },
     /// A player flipped a coin (CR 705.1).
     CoinFlipped {

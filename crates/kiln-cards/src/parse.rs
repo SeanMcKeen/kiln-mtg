@@ -841,6 +841,31 @@ fn named_mid_sentence(line: &str, short: &str) -> bool {
     })
 }
 
+/// Whether `line` (as printed) starts with a flavor word before a triggered
+/// ability: "Mystic Arcanum — At the beginning of …" (CR 207.2d: no rules
+/// meaning). Only title-case words before " — " and a trigger word after:
+/// a Saga's chapter numbers ("II — When") and a Case's "Solved — " (CR
+/// 719.3c) aren't flavor words.
+fn flavor_word(line: &str) -> bool {
+    let Some((name, rest)) = line.trim().split_once(" — ") else {
+        return false;
+    };
+    let minor = [
+        "of", "the", "a", "an", "and", "to", "in", "on", "for", "with",
+    ];
+    let words: Vec<&str> = name.split(' ').collect();
+    words.len() <= 5
+        && name != "Solved"
+        && name.chars().any(char::is_lowercase)
+        && !name.contains(['{', '}', ':', '•', '"', '(', ')', '—'])
+        && words
+            .iter()
+            .all(|w| minor.contains(w) || w.starts_with(char::is_uppercase))
+        && ["When ", "Whenever ", "At "]
+            .iter()
+            .any(|t| rest.starts_with(t))
+}
+
 /// Lowercases and replaces self-references with `~`.
 pub fn normalize_line(line: &str, name: &str) -> String {
     let mut l = line.trim().to_lowercase();
@@ -886,11 +911,15 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     ] {
         l = l.replace(this, "~");
     }
-    for w in ABILITY_WORDS {
-        if let Some(rest) = l.strip_prefix(w).and_then(|r| r.strip_prefix(" — ")) {
-            l = rest.to_owned();
-            break;
-        }
+    let ability_word = ABILITY_WORDS
+        .iter()
+        .find_map(|w| l.strip_prefix(w).and_then(|r| r.strip_prefix(" — ")));
+    if let Some(rest) = ability_word {
+        l = rest.to_owned();
+    } else if flavor_word(line)
+        && let Some((_, rest)) = l.split_once(" — ")
+    {
+        l = rest.to_owned();
     }
     // "draw an additional card" (The Immortal Sun) is drawing a card.
     if l.contains("draw an additional card") {
@@ -7226,6 +7255,24 @@ fn activated(line: &str) -> Option<Ability> {
 /// "whenever ~ attacks for the first time each turn".
 const FIRST_ATTACK: &str = "~ attacks for the first time each turn";
 
+/// "play a card from exile", "cast a spell from anywhere other than your
+/// hand" and their third-person forms (after the player): whether lands
+/// and spells count, and from where (CR 305.1, 601.2i).
+fn played_from(s: &str) -> Option<(bool, bool, crate::ir::PlayedFrom)> {
+    use crate::ir::PlayedFrom;
+    Some(match s {
+        "play a card from exile" | "plays a card from exile" => (true, true, PlayedFrom::Exile),
+        "play a land or cast a spell from anywhere other than your hand"
+        | "plays a land or casts a spell from anywhere other than their hand" => {
+            (true, true, PlayedFrom::NotHand)
+        }
+        "cast a spell from anywhere other than your hand"
+        | "casts a spell from anywhere other than their hand" => (false, true, PlayedFrom::NotHand),
+        "cast a spell from exile" | "casts a spell from exile" => (false, true, PlayedFrom::Exile),
+        _ => return None,
+    })
+}
+
 fn trigger_phrase(s: &str) -> Option<Trigger> {
     if s == FIRST_ATTACK {
         return Some(Trigger::Attacks(ObjectFilter {
@@ -7464,6 +7511,14 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 by,
                 with,
                 at_least: n,
+            }
+        } else if let Some((lands, spells, from)) = played_from(c.s) {
+            c.s = "";
+            Trigger::Plays {
+                by,
+                lands,
+                spells,
+                from,
             }
         } else if c.lit("casts their second spell each turn")
             || c.lit("cast your second spell each turn")

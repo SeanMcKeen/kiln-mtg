@@ -3979,6 +3979,51 @@ fn trigger_raw(tr: &Trigger) -> String {
                 if s == "you" { "activate" } else { "activates" }
             )
         }
+        Trigger::Plays {
+            by,
+            lands,
+            spells,
+            from,
+        } => {
+            let s = rel_subject(*by);
+            let you = s == "you";
+            let what = match (lands, spells) {
+                (true, true) if *from == crate::ir::PlayedFrom::Exile => {
+                    if you {
+                        "play a card"
+                    } else {
+                        "plays a card"
+                    }
+                }
+                (true, true) => {
+                    if you {
+                        "play a land or cast a spell"
+                    } else {
+                        "plays a land or casts a spell"
+                    }
+                }
+                (true, false) => {
+                    if you {
+                        "play a land"
+                    } else {
+                        "plays a land"
+                    }
+                }
+                _ => {
+                    if you {
+                        "cast a spell"
+                    } else {
+                        "casts a spell"
+                    }
+                }
+            };
+            let whence = match from {
+                crate::ir::PlayedFrom::Exile => "from exile",
+                crate::ir::PlayedFrom::NotHand if you => "from anywhere other than your hand",
+                crate::ir::PlayedFrom::NotHand => "from anywhere other than their hand",
+            };
+            format!("whenever {s} {what} {whence}")
+        }
         Trigger::PlaysLand { by, other } => {
             let s = rel_subject(*by);
             format!(

@@ -981,6 +981,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::NoncombatDamageToOpponent { .. }
         | T::Searches { .. }
         | T::PlaysLand { .. }
+        | T::Plays { .. }
         | T::CombatDamageToPlayer { .. }
         | T::Chapter(_)
         | T::Activates { .. }

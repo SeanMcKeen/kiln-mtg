@@ -9,7 +9,7 @@
 //! ordering their own (CR 603.3b). The rest of putting a trigger on the stack
 //! (targets, CR 603.3d) reuses the cast procedure.
 
-use kiln_cards::ir::{Ability, ObjectFilter, StepName, Trigger, TriggeredAbility};
+use kiln_cards::ir::{Ability, ObjectFilter, PlayedFrom, StepName, Trigger, TriggeredAbility};
 use kiln_types::{CardType, Color, ObjectId, PlayerId, Supertype};
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
@@ -887,7 +887,38 @@ impl Game {
                     .then(|| seen(None, Some(active)))
             }
             // CR 305.1: playing a land, not putting one onto the battlefield.
-            (Trigger::PlaysLand { by, other }, Event::LandPlayed { player, object }) => {
+            // Prosper, Shadow of the Goblin: where the land or spell came
+            // from (CR 305.1, 601.2i); a spell on the stack knows its origin.
+            (
+                Trigger::Plays {
+                    by,
+                    lands: true,
+                    from,
+                    ..
+                },
+                Event::LandPlayed {
+                    player,
+                    object,
+                    from: Some(zone),
+                },
+            ) => (self.player_rel(*by, you, *player)
+                && (*from == PlayedFrom::NotHand || *zone == ZoneId::Exile))
+                .then(|| seen(Some(*object), Some(*player))),
+            (
+                Trigger::Plays {
+                    by,
+                    spells: true,
+                    from,
+                    ..
+                },
+                Event::SpellCast { player, object, .. },
+            ) => (self.player_rel(*by, you, *player)
+                && match from {
+                    PlayedFrom::Exile => self.exile_casts.contains(object),
+                    PlayedFrom::NotHand => !self.cast_from_hand(*object),
+                })
+            .then(|| seen(Some(*object), Some(*player))),
+            (Trigger::PlaysLand { by, other }, Event::LandPlayed { player, object, .. }) => {
                 (self.player_rel(*by, you, *player) && !(*other && *object == source))
                     .then(|| seen(Some(*object), Some(*player)))
             }

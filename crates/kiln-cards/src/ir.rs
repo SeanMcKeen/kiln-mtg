@@ -700,12 +700,33 @@ pub enum Trigger {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         other: bool,
     },
+    /// "Whenever [player] plays a card from exile" (Prosper), "plays a land
+    /// or casts a spell from anywhere other than their hand" (Shadow of the
+    /// Goblin), "casts a spell from anywhere other than their hand"
+    /// (Unstable Amulet): playing a card is playing a land or casting a
+    /// spell (CR 305.1, 601.2i).
+    Plays {
+        by: PlayerRel,
+        lands: bool,
+        spells: bool,
+        from: PlayedFrom,
+    },
     /// A Saga's chapter N (CR 714.2b): "When one or more lore counters are
     /// put onto this Saga, if the number of lore counters on it was less
     /// than N and became at least N".
     Chapter(u32),
     /// Several trigger conditions for one ability ("When ~ enters and whenever …").
     AnyOf(Vec<Trigger>),
+}
+
+/// Where a played card came from, for [`Trigger::Plays`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum PlayedFrom {
+    /// "from exile".
+    Exile,
+    /// "from anywhere other than [their] hand".
+    NotHand,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

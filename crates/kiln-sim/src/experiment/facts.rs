@@ -121,7 +121,7 @@ pub fn extract(
                     inter[seat].counterspells += 1;
                 }
             }
-            Event::LandPlayed { player, object } => {
+            Event::LandPlayed { player, object, .. } => {
                 let seat = player.0 as usize;
                 mana[seat].lands_played += 1;
                 if active == Some(seat) {
