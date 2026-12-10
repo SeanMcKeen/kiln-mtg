@@ -34,6 +34,11 @@ pub fn canonical(text: &str) -> Vec<String> {
             &lower[j + " cards from their graveyard to the battlefield".len()..]
         );
     }
+    // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
+    // long as it's untapped".
+    if let Some(rest) = lower.strip_prefix("as long as ~ is untapped, ") {
+        lower = format!("{} as long as it's untapped", rest.trim_end_matches('.'));
+    }
     // "Create a token that's a copy of …. It gains haste": "it" is the token
     // (CR 111.10), which the renderer names "that token".
     if lower.contains("create a token that's a copy of ") {

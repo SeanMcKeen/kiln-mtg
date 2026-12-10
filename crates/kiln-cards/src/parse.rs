@@ -892,7 +892,7 @@ fn flavor_word(line: &str) -> bool {
         && words
             .iter()
             .all(|w| minor.contains(w) || w.starts_with(char::is_uppercase))
-        && ["When ", "Whenever ", "At "]
+        && ["When ", "Whenever ", "At ", "As long as "]
             .iter()
             .any(|t| rest.starts_with(t))
 }
