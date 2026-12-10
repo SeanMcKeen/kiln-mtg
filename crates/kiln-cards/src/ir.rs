@@ -2857,6 +2857,9 @@ pub enum QuantityExpr {
     Var(String),
     /// How many objects are remembered under a name ("draw that many").
     NumberRemembered(String),
+    /// How many cards linked to this source under a name are still in exile
+    /// ("cards exiled with Asmodeus", CR 607.2a).
+    LinkedInExile(String),
     Plus(Box<Quantity>, i64),
     /// A quantity times a number ("4 life for each creature you control").
     Times(Box<Quantity>, i64),

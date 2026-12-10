@@ -4402,6 +4402,15 @@ impl Game {
                     .map(|(_, v)| *v)
                     .or_else(|| self.object_var(ctx.source, name))
                     .unwrap_or(0),
+                QuantityExpr::LinkedInExile(name) => self
+                    .linked
+                    .iter()
+                    .filter(|(s, k, _)| *s == ctx.source && k == name)
+                    .flat_map(|(_, _, v)| v.iter())
+                    .filter(|id| self.obj(**id).is_some_and(|o| o.zone == ZoneId::Exile))
+                    .count()
+                    .try_into()
+                    .unwrap_or(0),
                 QuantityExpr::NumberRemembered(name) => ctx
                     .remembered
                     .iter()

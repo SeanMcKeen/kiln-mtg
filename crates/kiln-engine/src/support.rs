@@ -1072,6 +1072,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::Devotion(_)
             | QuantityExpr::MostDiscardedThisWay
             | QuantityExpr::GraveyardsWithAtLeast(_)
+            | QuantityExpr::LinkedInExile(_)
             | QuantityExpr::SpellsCastThisTurn { .. }
             | QuantityExpr::MostSpellsCastByAnOpponent
             | QuantityExpr::LifeOf(_)
