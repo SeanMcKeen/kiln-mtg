@@ -90,6 +90,12 @@ pub(crate) struct CopyValues {
 pub(crate) struct CopyExtra {
     pub base_pt: Option<(i32, i32)>,
     pub add_colors: Option<Colors>,
+    /// Its colors are exactly these ("except it's black").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_colors: Option<Colors>,
+    /// "It has no mana cost" (its mana value is 0, CR 202.3a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_mana_cost: bool,
 }
 
 impl CopyExtra {
@@ -103,6 +109,8 @@ impl std::hash::Hash for CopyExtra {
         if !self.is_none() {
             self.base_pt.hash(state);
             self.add_colors.map(|c| format!("{c:?}")).hash(state);
+            self.set_colors.map(|c| format!("{c:?}")).hash(state);
+            self.no_mana_cost.hash(state);
         }
     }
 }
@@ -665,6 +673,9 @@ impl Game {
         }
         c.power = def.power;
         c.toughness = def.toughness;
+        if let Some(set) = cv.extra.set_colors {
+            c.colors = set;
+        }
         if let Some(add) = cv.extra.add_colors {
             c.colors = c.colors.union(add);
         }

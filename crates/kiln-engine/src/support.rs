@@ -147,6 +147,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
                 | kiln_cards::ir::Keyword::Encore(_)
+                | kiln_cards::ir::Keyword::Embalm(_)
+                | kiln_cards::ir::Keyword::Eternalize(_)
                 | kiln_cards::ir::Keyword::Mobilize(_)
                 | kiln_cards::ir::Keyword::Evolve
                 | kiln_cards::ir::Keyword::Daybound

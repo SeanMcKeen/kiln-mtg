@@ -219,6 +219,12 @@ pub enum Keyword {
     /// Encore [cost] (CR 702.141a): from the graveyard, a hasty token copy
     /// attacking each opponent, sacrificed at the next end step.
     Encore(Vec<CostPart>),
+    /// Embalm [cost] (CR 702.128a): from the graveyard, as a sorcery, exile
+    /// it for a token copy that's white, a Zombie and has no mana cost.
+    Embalm(Vec<CostPart>),
+    /// Eternalize [cost] (CR 702.129a): as embalm, but the copy is black
+    /// and 4/4.
+    Eternalize(Vec<CostPart>),
     /// Mobilize N (CR 702.181a): attacking makes N tapped and attacking 1/1
     /// red Warriors, sacrificed at the next end step.
     Mobilize(u32),
@@ -1077,6 +1083,13 @@ pub struct CopyExcept {
     /// "… red … in addition to its other colors" (color letters).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub add_colors: Option<String>,
+    /// "except it's black" (color letters): the copy's colors are exactly
+    /// these (CR 707.9b; embalm, eternalize).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub colors: Option<String>,
+    /// "it has no mana cost" (CR 707.9b; its mana value is 0, CR 202.3a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_mana_cost: bool,
 }
 
 /// A player choosing among the cards a search found (Intuition).

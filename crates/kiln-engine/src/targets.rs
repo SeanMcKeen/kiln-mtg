@@ -353,7 +353,16 @@ impl Game {
     pub(crate) fn mana_value_of(&self, id: ObjectId) -> u32 {
         let Some(o) = self.obj(id) else { return 0 };
         // A copy has the copied mana cost (CR 707.2).
-        let def = self.def(self.chars(id).map_or(o.def, |c| c.def_id()));
+        let copied = self.chars(id).map_or(o.def, |c| c.def_id());
+        // "It has no mana cost" (CR 707.9b, 202.3a): a copy exception.
+        if copied != o.def
+            && self
+                .copiable_values(id)
+                .is_some_and(|cv| cv.extra.no_mana_cost)
+        {
+            return 0;
+        }
+        let def = self.def(copied);
         let mut mv = def.mana_value();
         if o.zone == ZoneId::Stack
             && let Some(item) = self.stack.iter().find(|s| s.is_spell() && s.object == id)

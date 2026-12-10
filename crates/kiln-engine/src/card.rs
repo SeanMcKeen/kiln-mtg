@@ -652,6 +652,8 @@ impl CardDef {
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Unearth(cost)) => Some(unearth(cost.clone())),
                 Ability::Keyword(ir::Keyword::Encore(cost)) => Some(encore(cost.clone())),
+                Ability::Keyword(ir::Keyword::Embalm(cost)) => Some(embalm(cost.clone(), false)),
+                Ability::Keyword(ir::Keyword::Eternalize(cost)) => Some(embalm(cost.clone(), true)),
                 Ability::Keyword(ir::Keyword::Afterlife(n)) => Some(afterlife(*n)),
                 Ability::Keyword(ir::Keyword::Mobilize(n)) => Some(mobilize(*n)),
                 Ability::Keyword(ir::Keyword::Afflict(n)) => Some(afflict(*n)),
@@ -2486,6 +2488,37 @@ fn encore(mut cost: Vec<CostPart>) -> Ability {
                     about: None,
                 },
             ])),
+        },
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Graveyard),
+        cost_reduction: None,
+        x_min: None,
+    })
+}
+
+/// CR 702.128a, 702.129a: "[Cost], Exile this card from your graveyard:
+/// Create a token that's a copy of this card, except it's white (black and
+/// 4/4 for eternalize), it has no mana cost, and it's a Zombie in addition
+/// to its other types. Activate only as a sorcery."
+fn embalm(mut cost: Vec<CostPart>, eternalize: bool) -> Ability {
+    cost.push(CostPart::ExileSelf);
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::CreateTokenCopy {
+            controller: None,
+            of: ir::ObjectSet::One(ir::ObjectRef::This),
+            except: ir::CopyExcept {
+                subtypes: vec!["Zombie".into()],
+                colors: Some(if eternalize { "B" } else { "W" }.into()),
+                base_pt: eternalize.then_some([4, 4]),
+                no_mana_cost: true,
+                ..ir::CopyExcept::default()
+            },
+            remember: None,
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,

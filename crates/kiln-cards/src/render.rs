@@ -1031,6 +1031,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Bushido(n) => format!("bushido {n}"),
         Keyword::Unearth(c) => format!("unearth {}", costs(c)),
         Keyword::Encore(c) => format!("encore {}", costs(c)),
+        Keyword::Embalm(c) => format!("embalm {}", costs(c)),
+        Keyword::Eternalize(c) => format!("eternalize {}", costs(c)),
         Keyword::Afterlife(n) => format!("afterlife {n}"),
         Keyword::Mobilize(n) => format!("mobilize {n}"),
         Keyword::Evolve => "evolve".into(),

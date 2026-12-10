@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Timeless Witness: eternalize exiles it from the graveyard as a sorcery for a 4/4 black Zombie token copy with no mana cost, whose enters trigger returns a card from the graveyard"
+cr: ["702.129a", "707.9b", "603.6a"]
+verifies: [Timeless Witness]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+    graveyard: [Timeless Witness, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Timeless Witness ability 3
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Timeless Witness], exile: [Timeless Witness] } }
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  pt: { Timeless Witness: [4, 4] }
+  zones: { P1.hand: [Lightning Bolt], P1.graveyard: [] }

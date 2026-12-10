@@ -6231,6 +6231,14 @@ impl Game {
             }
             cv.extra.add_colors = Some(add);
         }
+        if let Some(letters) = &except.colors {
+            let mut set = kiln_types::Colors::COLORLESS;
+            for c in letters.chars().filter_map(Color::from_letter) {
+                set.insert(c);
+            }
+            cv.extra.set_colors = Some(set);
+        }
+        cv.extra.no_mana_cost |= except.no_mana_cost;
         if except.only_types {
             cv.only_types = true;
             cv.types = except
