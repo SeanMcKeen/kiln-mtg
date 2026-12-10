@@ -5983,10 +5983,7 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
             .then(|| counter_kind(&mut q))
             .flatten()
             .filter(|_| q.lit(" counters on ~"))
-            .map(|k| {
-                p = q;
-                k
-            })
+            .inspect(|_| p = q)
     } {
         QuantityExpr::CountersOn {
             what: ObjectRef::This,
