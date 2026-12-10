@@ -2341,6 +2341,57 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = reflexive(text, ctx) {
         return Some(e);
     }
+    // "mill three cards. then you may pay {1} and 3 life. if you do, put a
+    // card from among those cards into your hand" (Ripples of Undeath).
+    if let Some(rest) = text.strip_prefix("mill ")
+        && let Some((n, rest)) = rest.split_once(" cards. then you may pay ")
+        && let Some(n) = Cur::new(n).number()
+        && let Some(cost) =
+            rest.strip_suffix(". if you do, put a card from among those cards into your hand")
+    {
+        let parts: Option<Vec<CostPart>> = cost
+            .split(" and ")
+            .map(|p| {
+                if p.starts_with('{') {
+                    cost_list(p).filter(|c| c.iter().all(|x| matches!(x, CostPart::Mana(_))))
+                } else {
+                    cost_list(&format!("pay {p}"))
+                        .filter(|c| matches!(c.as_slice(), [CostPart::PayLife(_)]))
+                }
+            })
+            .collect::<Option<Vec<_>>>()
+            .map(|v| v.into_iter().flatten().collect());
+        if let Some(cost) = parts {
+            return Some(Effect::Seq(vec![
+                Effect::Mill {
+                    who: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                    remember: Some("milled".into()),
+                },
+                Effect::IfDoes {
+                    who: PlayerRef::You,
+                    action: Box::new(Effect::Pay {
+                        who: PlayerRef::You,
+                        cost,
+                    }),
+                    then: Box::new(Effect::Move {
+                        what: ObjectSet::ChosenFrom {
+                            who: PlayerRef::You,
+                            zone: ZoneName::Graveyard,
+                            filter: ObjectFilter {
+                                remembered: Some("milled".into()),
+                                ..ObjectFilter::default()
+                            },
+                            count: Quantity::Fixed(1),
+                        },
+                        to: Destination::Hand,
+                        under_owners: false,
+                    }),
+                    otherwise: None,
+                },
+            ]));
+        }
+    }
     // Tibalt's Trickery (CR 701.6a, 706.1).
     if text
         == "counter target spell. choose 1, 2, or 3 at random. its controller mills that many cards, then exiles cards from the top of their library until they exile a nonland card with a different name than that spell. they may cast that card without paying its mana cost. then they put the exiled cards on the bottom of their library in a random order"
@@ -9589,6 +9640,107 @@ Cycling {2}",
                 vec![CostPart::Loyalty(0)]
             ]
         );
+    }
+
+    #[test]
+    fn zz_probe() {
+        set_creature_types(
+            std::fs::read_to_string(std::env::var("KTYPES").unwrap())
+                .unwrap()
+                .lines()
+                .map(String::from)
+                .collect::<Vec<_>>(),
+        );
+        let p = parse_face_checked(
+            "at the beginning of your first main phase, mill three cards.",
+            "CARDNAME",
+            false,
+        );
+        for (l, ok) in &p.lines {
+            if !ok {
+                eprintln!(
+                    "UNPARSED {l}\n   => {}",
+                    parse_line(l, false)
+                        .map(|ir| crate::render::render_line(&ir))
+                        .unwrap_or_default()
+                );
+            }
+        }
+        let p = parse_face_checked(
+            "at the beginning of your precombat main phase, mill three cards.",
+            "CARDNAME",
+            false,
+        );
+        for (l, ok) in &p.lines {
+            if !ok {
+                eprintln!(
+                    "UNPARSED {l}\n   => {}",
+                    parse_line(l, false)
+                        .map(|ir| crate::render::render_line(&ir))
+                        .unwrap_or_default()
+                );
+            }
+        }
+        let p = parse_face_checked(
+            "at the beginning of your upkeep, mill three cards. then you may pay {1} and 3 life. if you do, draw a card.",
+            "CARDNAME",
+            false,
+        );
+        for (l, ok) in &p.lines {
+            if !ok {
+                eprintln!(
+                    "UNPARSED {l}\n   => {}",
+                    parse_line(l, false)
+                        .map(|ir| crate::render::render_line(&ir))
+                        .unwrap_or_default()
+                );
+            }
+        }
+        let p = parse_face_checked(
+            "at the beginning of your upkeep, you may pay {1} and 3 life. if you do, draw a card.",
+            "CARDNAME",
+            false,
+        );
+        for (l, ok) in &p.lines {
+            if !ok {
+                eprintln!(
+                    "UNPARSED {l}\n   => {}",
+                    parse_line(l, false)
+                        .map(|ir| crate::render::render_line(&ir))
+                        .unwrap_or_default()
+                );
+            }
+        }
+        let p = parse_face_checked(
+            "at the beginning of your upkeep, mill three cards. you may put a card from among them into your hand.",
+            "CARDNAME",
+            false,
+        );
+        for (l, ok) in &p.lines {
+            if !ok {
+                eprintln!(
+                    "UNPARSED {l}\n   => {}",
+                    parse_line(l, false)
+                        .map(|ir| crate::render::render_line(&ir))
+                        .unwrap_or_default()
+                );
+            }
+        }
+        let p = parse_face_checked(
+            "at the beginning of your upkeep, mill three cards. then you may pay {1}. if you do, put a card from among those cards into your hand.",
+            "CARDNAME",
+            false,
+        );
+        for (l, ok) in &p.lines {
+            if !ok {
+                eprintln!(
+                    "UNPARSED {l}\n   => {}",
+                    parse_line(l, false)
+                        .map(|ir| crate::render::render_line(&ir))
+                        .unwrap_or_default()
+                );
+            }
+        }
     }
 
     #[test]

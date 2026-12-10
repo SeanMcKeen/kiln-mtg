@@ -2681,6 +2681,10 @@ pub struct ObjectFilter {
     /// "the rest": not among the objects remembered under this name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub not_remembered: Option<String>,
+    /// "from among those cards": among the objects remembered under this
+    /// name (Ripples of Undeath).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remembered: Option<String>,
     /// "a spell (or ability) with a single target" (Misdirection; CR 115.10a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub single_target: bool,

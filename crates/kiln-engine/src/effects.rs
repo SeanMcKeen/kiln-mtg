@@ -4960,6 +4960,14 @@ impl Game {
         {
             return false;
         }
+        if let Some(name) = &f.remembered
+            && !ctx
+                .remembered
+                .iter()
+                .any(|(k, v)| k == name && v.contains(&id))
+        {
+            return false;
+        }
         let mut f2 = f.clone();
         f2.named = None;
         f2.zone = None;

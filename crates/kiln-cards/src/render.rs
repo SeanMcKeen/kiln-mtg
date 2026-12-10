@@ -1977,6 +1977,43 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         };
     }
+    // Ripples of Undeath.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Mill {
+                count: Quantity::Fixed(n),
+                remember: Some(m),
+                ..
+            },
+            Effect::IfDoes {
+                action,
+                then,
+                otherwise: None,
+                ..
+            },
+        ] = v.as_slice()
+        && m == "milled"
+        && let Effect::Pay { cost, .. } = &**action
+        && matches!(
+            &**then,
+            Effect::Move {
+                to: Destination::Hand,
+                ..
+            }
+        )
+    {
+        let parts: Vec<String> = cost
+            .iter()
+            .map(|c| match c {
+                CostPart::PayLife(Quantity::Fixed(l)) => format!("{l} life"),
+                other => costs(std::slice::from_ref(other)),
+            })
+            .collect();
+        return format!(
+            "mill {n} cards. then you may pay {}. if you do, put a card from among those cards into your hand",
+            parts.join(" and ")
+        );
+    }
     // Tibalt's Trickery.
     if let Effect::Seq(v) = e
         && let [
