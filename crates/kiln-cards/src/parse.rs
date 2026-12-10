@@ -3038,7 +3038,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         _ => {}
     }
     let mut effects: Vec<Effect> = Vec::new();
-    for sentence in text.split(". ") {
+    // "It gains haste and \"When this token dies, draw a card.\" Sacrifice
+    // it …" (Jaxis): the quote's closing period ends the sentence.
+    let sentences = text.split(". ").flat_map(|s| {
+        match s
+            .starts_with("it gains haste and \"")
+            .then(|| s.split_once(".\" "))
+            .flatten()
+        {
+            Some((a, b)) => vec![&s[..=a.len() + 1], b],
+            None => vec![s],
+        }
+    });
+    for sentence in sentences {
         // "search your library for a creature card, reveal it, then shuffle
         // and put that card on top" (Worldly Tutor; CR 701.24a): one search.
         if let Some(e) = tutor_to_top(sentence, ctx) {
@@ -3097,6 +3109,26 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             }
             None => sentence,
         };
+        // "that token gains haste and \"when this token dies, draw a card.\""
+        // (Jaxis): no duration, so both last (CR 611.2a).
+        if let Some(inner) = sentence
+            .strip_prefix("that token gains haste and \"")
+            .and_then(|r| r.strip_suffix('"'))
+        {
+            let token = ObjectSet::One(ObjectRef::Remembered("token".into()));
+            effects.push(Effect::Seq(vec![
+                Effect::GainKeywordForever {
+                    what: token.clone(),
+                    keyword: Keyword::Haste,
+                },
+                Effect::GainAbility {
+                    what: token,
+                    ability: Box::new(quoted_token_ability(inner)?),
+                    permanent: true,
+                },
+            ]));
+            continue;
+        }
         // "For as long as that card remains exiled, you may play it"
         // (Hoarding Broodlord): the card a search just exiled.
         if sentence == "for as long as that card remains exiled, you may play it"
@@ -3666,13 +3698,24 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
                 | Effect::CreateTokenCopy { .. }
                 | Effect::GainKeywordForever { .. }
         )
-    ) || !effects.iter().any(|e| {
-        matches!(
-            e,
-            Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
-        )
-    }) {
+    ) && !granted_to_token(effects.last())
+        || !effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::CreateToken { .. } | Effect::CreateTokenCopy { .. }
+            )
+        })
+    {
         return None;
+    }
+    // "It gains haste [until end of turn]" right after a token copy is
+    // created (Molten Duplication, Orthion): "it" is the token, not the
+    // copied creature (CR 111.10, 707.2).
+    if matches!(effects.last(), Some(Effect::CreateTokenCopy { .. }))
+        && let Some(rest) = sentence.strip_prefix("it gains haste")
+        && (rest.is_empty() || rest == " until end of turn" || rest.starts_with(" and \""))
+    {
+        return Some(format!("that token gains haste{rest}"));
     }
     for verb in ["exile", "sacrifice"] {
         if let Some(rest) = sentence
@@ -3686,6 +3729,21 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
         }
     }
     None
+}
+
+/// "that token gains haste [until end of turn] [and \"…\"]": a grant to the
+/// token just created.
+fn granted_to_token(e: Option<&Effect>) -> bool {
+    let token =
+        |w: &ObjectSet| matches!(w, ObjectSet::One(ObjectRef::Remembered(n)) if n == "token");
+    match e {
+        Some(Effect::GainKeyword { what, .. }) => token(what),
+        Some(Effect::Seq(v)) => matches!(v.first(), Some(Effect::GainKeywordForever { what, .. }) if token(what))
+            && v.iter().skip(1).all(
+                |e| matches!(e, Effect::GainAbility { what, permanent: true, .. } if token(what)),
+            ),
+        _ => false,
+    }
 }
 
 /// "gain control of target creature for as long as ~ remains tapped",
@@ -5232,16 +5290,40 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             || c.lit(", except the token isn't legendary")
             || c.lit(", except it's not legendary");
         let haste = !not_legendary && c.lit(", except it has haste");
+        let mut abilities = if haste {
+            vec![Ability::Keyword(Keyword::Haste)]
+        } else {
+            Vec::new()
+        };
+        // "except it has haste and \"at the beginning of the end step,
+        // sacrifice this token.\"" (Electroduplicate; CR 707.9a): a quoted
+        // ability the copy has, with "this token" the token itself.
+        if haste && let Some(rest) = c.s.strip_prefix(" and \"") {
+            let (inner, after) = rest.split_once('"')?;
+            abilities.push(quoted_token_ability(inner)?);
+            c.s = after;
+        }
+        // "except it's an artifact in addition to its other types" (Molten
+        // Duplication; CR 707.9b).
+        let mut types = Vec::new();
+        if !not_legendary && !haste {
+            let mut probe = *c;
+            if (probe.lit(", except it's an ") || probe.lit(", except it's a "))
+                && let Some((word, rest)) = probe.s.split_once(' ')
+                && matches!(word, "artifact" | "enchantment")
+                && let Some(rest) = rest.strip_prefix("in addition to its other types")
+            {
+                types.push(word.to_owned());
+                c.s = rest;
+            }
+        }
         return Some(Effect::CreateTokenCopy {
             controller: None,
             of,
             except: crate::ir::CopyExcept {
                 not_legendary,
-                abilities: if haste {
-                    vec![Ability::Keyword(Keyword::Haste)]
-                } else {
-                    Vec::new()
-                },
+                abilities,
+                types,
                 ..crate::ir::CopyExcept::default()
             },
             remember: None,
@@ -7766,6 +7848,18 @@ fn triggered(line: &str) -> Option<Ability> {
         start = split + 2;
     }
     None
+}
+
+/// A token's quoted ability ("at the beginning of the end step, sacrifice
+/// this token.", "when this token dies, draw a card."): "this token" is the
+/// object that has it, read as `~`.
+#[inline(never)]
+fn quoted_token_ability(inner: &str) -> Option<Ability> {
+    let text = inner.trim_end_matches('.').replace("this token", "~");
+    if text.contains('"') {
+        return None;
+    }
+    triggered(&text).or_else(|| activated(&text))
 }
 
 /// "Lands you control have \"{T}: Add one mana of any color.\"" (Chromatic

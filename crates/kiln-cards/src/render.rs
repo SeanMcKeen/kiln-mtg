@@ -34,6 +34,16 @@ pub fn canonical(text: &str) -> Vec<String> {
             &lower[j + " cards from their graveyard to the battlefield".len()..]
         );
     }
+    // "Create a token that's a copy of …. It gains haste": "it" is the token
+    // (CR 111.10), which the renderer names "that token".
+    if lower.contains("create a token that's a copy of ") {
+        lower = lower.replace(". it gains haste", ". the token gains haste");
+    }
+    // A sentence ending in a quoted ability: `draw a card." sacrifice it`.
+    lower = lower.replace(".\". ", ".\" ").replace(
+        ".\" sacrifice that token at the beginning of the next end step",
+        ".\" sacrifice it at the beginning of the next end step",
+    );
     // Phrasings with one meaning.
     for (from, to) in [
         // CR 700.4.
@@ -565,6 +575,23 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
         }
     }
     lines.join("\n")
+}
+
+/// "a" or "an" before a word.
+fn article(word: &str) -> &'static str {
+    if word.starts_with(['a', 'e', 'i', 'o', 'u']) {
+        "an"
+    } else {
+        "a"
+    }
+}
+
+/// A token's quoted ability: "\"when this token dies, draw a card.\"".
+fn quoted_token_ability(a: &Ability) -> String {
+    format!(
+        "\"{}.\"",
+        ability(a).trim_end_matches('.').replace('~', "this token")
+    )
 }
 
 fn ability(a: &Ability) -> String {
@@ -2464,6 +2491,27 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         }
         // A target already named is "it" afterwards ("… untap it").
+        // "that token gains haste and \"when this token dies, draw a card.\"" (Jaxis).
+        Effect::Seq(v)
+            if let [
+                Effect::GainKeywordForever {
+                    what,
+                    keyword: Keyword::Haste,
+                },
+                Effect::GainAbility {
+                    what: w2,
+                    ability,
+                    permanent: true,
+                },
+            ] = v.as_slice()
+                && what == w2 =>
+        {
+            format!(
+                "{} gain haste and {}",
+                subject(what, t),
+                quoted_token_ability(ability)
+            )
+        }
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
             let mut parts = Vec::new();
@@ -3408,6 +3456,36 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 } else {
                     ", except it has haste"
                 }
+            )
+        }
+        // "…, except it has haste and \"[ability]\"" (Electroduplicate).
+        Effect::CreateTokenCopy { of, except, .. }
+            if *except
+                == crate::ir::CopyExcept {
+                    abilities: except.abilities.clone(),
+                    ..crate::ir::CopyExcept::default()
+                }
+                && let [Ability::Keyword(Keyword::Haste), quoted] = except.abilities.as_slice() =>
+        {
+            format!(
+                "create a token that's a copy of {}, except it has haste and {}",
+                objects(of, t),
+                quoted_token_ability(quoted)
+            )
+        }
+        // "…, except it's an artifact in addition to its other types".
+        Effect::CreateTokenCopy { of, except, .. }
+            if *except
+                == crate::ir::CopyExcept {
+                    types: except.types.clone(),
+                    ..crate::ir::CopyExcept::default()
+                }
+                && let [ty] = except.types.as_slice() =>
+        {
+            format!(
+                "create a token that's a copy of {}, except it's {} {ty} in addition to its other types",
+                objects(of, t),
+                article(ty)
             )
         }
         Effect::AdditionalCombatPhase => {

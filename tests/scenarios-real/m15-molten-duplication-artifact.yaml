@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Molten Duplication: the token copy of a creature is an artifact in addition to its other types (Abrade can destroy it, not the original)"
+cr: ["707.9b", "205.1b"]
+verifies: [Molten Duplication]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Mountain, Mountain, Mountain]
+    hand: [Molten Duplication, Abrade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Molten Duplication
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - choose: Cast Abrade
+  - choose: Mode 2
+  - check: { decision: { player: P1, kind: choose_target, options: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Mountain, Mountain, Mountain], P1.graveyard: [Molten Duplication, Abrade] }

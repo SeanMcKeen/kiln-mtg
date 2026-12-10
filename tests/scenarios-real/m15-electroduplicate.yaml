@@ -1,0 +1,39 @@
+scenario: kiln-scenario/1
+name: "Electroduplicate: a hasty token copy with \"at the beginning of the end step, sacrifice this token\"; flashback makes another; both are sacrificed at the end step"
+cr: ["707.9a", "707.2", "302.6", "702.34a", "603.2"]
+verifies: [Electroduplicate]
+players:
+  - battlefield: [{ card: Grizzly Bears, sick: true }, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Electroduplicate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Electroduplicate
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  # Only the token has haste.
+  - check: { decision: { player: P1, kind: declare_attacker, options: ["Grizzly Bears doesn't attack", "Grizzly Bears attacks P2"] } }
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 18 } }
+  # Flashback from the graveyard: another token copy.
+  - choose: Cast Electroduplicate
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - check:
+      zones: { P1.battlefield: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain], exile: [Electroduplicate] }
+  - pass_all
+  - check: { step: end }
+  # Each token's own trigger (granted by the copy effect, CR 707.9a).
+  - choose: Put Electroduplicate ability 4 on the stack
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain], P1.graveyard: [], exile: [Electroduplicate] }
