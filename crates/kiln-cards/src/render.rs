@@ -1711,6 +1711,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if let Some(n) = f.max_toughness {
         words.push(format!("with toughness {n} or less"));
     }
+    if f.with_mana_ability {
+        words.push("with a mana ability".into());
+    }
     words.join(" ")
 }
 
@@ -1765,6 +1768,9 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     if g.with_keyword.len() == 1 {
         after.push(format!("with {}", keyword(&g.with_keyword[0])));
         g.with_keyword.clear();
+    }
+    if std::mem::take(&mut g.with_mana_ability) {
+        after.push("with a mana ability".into());
     }
     let mut a = filter_phrase(&g, false);
     // "all artifact and enchantment cards".
@@ -2290,6 +2296,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 ),
                 _ => String::new(),
             }
+        }
+        // "you and target opponent each create a tapped powerstone token".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::CreateToken { token: a, count: n, tapped: x, controller: PlayerRef::You, attacking: false, remember: None }, Effect::CreateToken { token: b, count: m, tapped: y, controller: PlayerRef::Target(_), attacking: false, remember: None }] if a == b && n == m && x == y) =>
+        {
+            let mine = effect(&v[0], t);
+            let who = match &v[1] {
+                Effect::CreateToken {
+                    controller: PlayerRef::Target(i),
+                    ..
+                } => target_phrase(t, *i),
+                _ => String::new(),
+            };
+            format!("you and {who} each {mine}")
         }
         // "you draw two cards and you lose 2 life".
         Effect::Seq(v)
@@ -2945,6 +2965,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what: DiscardSpec::Chosen { count, .. },
         } => format!("discard {} {}", qty(count), plural_word("card", count)),
         Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Random(count),
+        } => format!(
+            "discard {} {} at random",
+            qty(count),
+            plural_word("card", count)
+        ),
+        Effect::Discard {
             who,
             what: DiscardSpec::Chosen { count, .. },
         } => format!(
@@ -3561,8 +3589,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let mut what = match filter.any_of.as_slice() {
                 // "a basic plains card or a creature card with mana value 1
                 // or less" (Starfield Shepherd).
+                // "an artifact card with a mana ability or a basic land
+                // card" (Moonsilver Key).
                 [a, b]
-                    if b.max_mana_value.is_some()
+                    if (b.max_mana_value.is_some() || a.with_mana_ability)
                         && *filter
                             == ObjectFilter {
                                 any_of: filter.any_of.clone(),
@@ -4316,6 +4346,10 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::GiftPromised => "the gift was promised".into(),
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
         Condition::YouAreMonarch => "you're the monarch".into(),
+        // "an artifact card was discarded this way".
+        Condition::RememberedMatches { name, filter } if name == "discarded" => {
+            format!("a {} was discarded this way", card_phrase(filter))
+        }
         // "it has unearth": a keyword filter on the last target.
         Condition::TargetMatches { filter, .. }
             if filter.with_keyword.len() == 1

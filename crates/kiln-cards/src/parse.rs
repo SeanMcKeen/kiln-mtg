@@ -1745,6 +1745,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             *c = probe;
         }
     }
+    // "an artifact card with a mana ability" (Moonsilver Key; CR 605.1a).
+    if c.lit(" with a mana ability") {
+        f.with_mana_ability = true;
+    }
     // "with toughness 2 or less" (CR 208.1).
     let mut probe = *c;
     if probe.lit(" with toughness ")
@@ -3082,6 +3086,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                         | Condition::Bargained
                         | Condition::GiftPromised
                         | Condition::CastFromGraveyard
+                        | Condition::RememberedMatches { .. }
                 ))
         {
             conditional_sentence(cond, rest, ctx, &mut effects)?;
@@ -3143,7 +3148,18 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             continue;
         }
         for clause in sentence.split(", then ") {
-            effects.push(clause_with_and(clause.trim_start_matches("then "), ctx)?);
+            let clause = clause.trim_start_matches("then ");
+            // "search …, put it into your hand, shuffle, then discard a card
+            // at random" (Reckless Handling; CR 701.24a).
+            if let Some(head) = clause
+                .strip_suffix(", shuffle")
+                .filter(|h| h.starts_with("search your library for "))
+            {
+                effects.push(clause_with_and(head, ctx)?);
+                effects.push(Effect::Shuffle(PlayerRef::You));
+                continue;
+            }
+            effects.push(clause_with_and(clause, ctx)?);
         }
     }
     // A later "that token" names the tokens the last creation made.
@@ -3406,6 +3422,22 @@ fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
                         with_keyword: vec![k],
                         ..ObjectFilter::default()
                     },
+                });
+            }
+            // "if an artifact card was discarded this way" (Reckless
+            // Handling): any card the effect's discard put away matches.
+            if let Some(what) = cond
+                .strip_prefix("a ")
+                .or_else(|| cond.strip_prefix("an "))
+                .and_then(|r| r.strip_suffix(" card was discarded this way"))
+            {
+                let mut c = Cur::new(what);
+                let (filter, false) = filter(&mut c)? else {
+                    return None;
+                };
+                return c.done().then_some(Condition::RememberedMatches {
+                    name: "discarded".into(),
+                    filter,
                 });
             }
             // "if five or more mana was spent to cast that spell" (opus).
@@ -5058,6 +5090,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("discard ") {
         let n = draw_amount(c)?;
+        // "discard a card at random" (CR 701.9b).
+        if c.lit(" at random") {
+            return Some(Effect::Discard {
+                who: PlayerRef::You,
+                what: DiscardSpec::Random(Quantity::Fixed(n)),
+            });
+        }
         return Some(Effect::Discard {
             who: PlayerRef::You,
             what: DiscardSpec::Chosen {
@@ -5392,6 +5431,32 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         ]));
     }
     ctx.targets.truncate(mark);
+    // "you and target opponent each create a tapped powerstone token"
+    // (Thran Spider; CR 111.2: each creates and controls its own token).
+    let mut probe = *c;
+    if probe.lit("you and ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit(" each create ")
+        && let Some(theirs) = others_create(probe.s, &PlayerRef::Target(t), ctx)
+        && let Effect::CreateToken {
+            token,
+            count,
+            tapped,
+            ..
+        } = &theirs
+    {
+        let mine = Effect::CreateToken {
+            token: token.clone(),
+            count: count.clone(),
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: *tapped,
+            remember: None,
+        };
+        c.s = "";
+        return Some(Effect::Seq(vec![mine, theirs]));
+    }
+    ctx.targets.truncate(mark);
     // "you may play an additional land this turn" (Explore; CR 305.2).
     if c.lit("you may play an additional land this turn") {
         return Some(Effect::PlayerRule {
@@ -5682,7 +5747,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 remember: None,
             });
         }
-        let name = ["treasure", "clue", "food", "blood", "gold"]
+        let name = ["treasure", "clue", "food", "blood", "gold", "powerstone"]
             .iter()
             .find(|t| c.word(t))?;
         // " tokens" first: " token" is its prefix.

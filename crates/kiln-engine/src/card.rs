@@ -3472,6 +3472,24 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         amount: Quantity::Fixed(3),
                     },
                 ),
+                // CR 111.10h: the mana can't be spent to cast a nonartifact
+                // spell (a restriction on spells only, so the filter is in
+                // the stack zone; abilities may spend it).
+                "Powerstone" => activated(
+                    vec![CostPart::Tap],
+                    ir::Effect::AddMana {
+                        mana: ManaSpec::Colorless(Quantity::Fixed(1)),
+                        spend_only_on: Some(ir::ObjectFilter {
+                            types: vec!["artifact".into()],
+                            zone: Some(ir::ZoneName::Stack),
+                            ..ir::ObjectFilter::default()
+                        }),
+                        for_abilities: false,
+                        uncounterable: false,
+                        to: None,
+                        keep_until_end_of_turn: false,
+                    },
+                ),
                 // CR 111.10f
                 "Clue" => activated(
                     vec![CostPart::Mana("{2}".into()), sacrifice_this()],

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Thran Spider's {7}: look at the top four, reveal an artifact card into your hand, the rest on the bottom in a random order; Powerstone mana pays for the ability and for an artifact spell but not for a nonartifact spell"
+cr: ["111.10h", "106.6", "401.4"]
+verifies: [Thran Spider]
+players:
+  - battlefield: [Thran Spider, Powerstone, Powerstone, Powerstone, Powerstone, Powerstone, Powerstone, Powerstone, Plains]
+    hand: [Smothering Tithe, Sol Ring]
+    library: [Silence, Talisman of Conviction, Plains, Sol Ring, Grand Abolisher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Smothering Tithe ({3}{W}) would need Powerstone mana for a nonartifact spell.
+  - check: { decision: { player: P1, options_include: ["Cast Sol Ring", "Activate Thran Spider ability 3"], options_exclude: ["Cast Smothering Tithe"] } }
+  - choose: "Activate Thran Spider ability 3"
+  - choose: "Pay with Powerstone, Powerstone, Powerstone, Powerstone, Powerstone, Powerstone, Powerstone"
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Take Talisman of Conviction", "Take Sol Ring"] } }
+  - choose: Take Sol Ring
+expect:
+  zones:
+    P1.hand: [Smothering Tithe, Sol Ring, Sol Ring]
+    P1.library: [Grand Abolisher, Silence, Talisman of Conviction, Plains]
+  library_top: { P1: [Grand Abolisher] }

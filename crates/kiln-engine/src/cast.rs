@@ -550,7 +550,7 @@ impl Game {
         let pays_for = (shape.spell || self.on_battlefield(ctx.source)).then_some(ctx.source);
         let pool = self.usable_pool(p, pays_for);
         let except = except.or(shape.tap);
-        let sources = self.mana_sources_for(p, except, shape.spell.then_some(ctx.source));
+        let sources = self.mana_sources_for(p, except, pays_for);
         let life = self.player(p).life;
         // Try every completion of the open symbols (a spell has only a few).
         let mut choice = vec![0usize; open.len()];
@@ -598,11 +598,8 @@ impl Game {
         }
         let pays_for = (shape.spell || self.on_battlefield(ctx.source)).then_some(ctx.source);
         let pool = self.usable_pool(p, pays_for).total();
-        let sources = u32::try_from(
-            self.mana_sources_for(p, except, shape.spell.then_some(ctx.source))
-                .len(),
-        )
-        .unwrap_or(u32::MAX);
+        let sources =
+            u32::try_from(self.mana_sources_for(p, except, pays_for).len()).unwrap_or(u32::MAX);
         let cap = if cost_uses_x(&shape.other) {
             1_000
         } else {
@@ -2098,7 +2095,7 @@ impl Game {
                 let plans = enumerate_plans(
                     &req,
                     &self.usable_pool(t.caster, pays_for),
-                    &self.mana_sources_for(t.caster, except, spell),
+                    &self.mana_sources_for(t.caster, except, pays_for),
                 );
                 self.tasks.push(Task::Cast(t));
                 self.decide(
@@ -2854,7 +2851,7 @@ impl Game {
             .is_some_and(|i| i.ability.is_none())
             .then_some(t.spell)
             .or(spell);
-        let sources = self.mana_sources_for(t.payer, t.except, plan_spell);
+        let sources = self.mana_sources_for(t.payer, t.except, plan_spell.or(pays_for));
         let mut steps = Vec::new();
         for m in ManaType::ALL {
             if pool.get(m) == 0 {

@@ -2811,6 +2811,9 @@ pub struct ObjectFilter {
     /// "with a +1/+1 counter on it" (Agatha's Soul Cauldron).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub with_counter: Option<CounterKind>,
+    /// "with a mana ability" (Moonsilver Key; CR 605.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub with_mana_ability: bool,
 }
 
 /// Numbers (CR 107.1).
