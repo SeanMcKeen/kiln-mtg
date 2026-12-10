@@ -1023,6 +1023,7 @@ fn counter_word(k: &CounterKind) -> String {
     match k {
         CounterKind::PlusOne => "+1/+1".into(),
         CounterKind::MinusOne => "-1/-1".into(),
+        CounterKind::MinusZeroOne => "-0/-1".into(),
         k if k.keyword().is_some() => k.keyword().map(|kw| keyword(&kw)).unwrap_or_default(),
         other => format!("{other:?}").to_lowercase(),
     }

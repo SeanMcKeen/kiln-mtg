@@ -833,11 +833,11 @@ impl Game {
             }
             if layer == 73 {
                 for (i, id) in board.ids.iter().enumerate() {
-                    let d = self.counter_pt(*id);
-                    if d != 0 {
+                    let (dp, dt) = self.counter_pt(*id);
+                    if (dp, dt) != (0, 0) {
                         let c = &mut board.chars[i];
-                        c.power = c.power.map(|p| p + d);
-                        c.toughness = c.toughness.map(|t| t + d);
+                        c.power = c.power.map(|p| p + dp);
+                        c.toughness = c.toughness.map(|t| t + dt);
                         board.touched[i] = true;
                     }
                 }
@@ -1950,7 +1950,12 @@ impl Game {
             Some(Chars::Printed { def, .. }) => {
                 let printed = if power { def.power } else { def.toughness };
                 let on_field = self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield);
-                printed.unwrap_or(0) + if on_field { self.counter_pt(id) } else { 0 }
+                let (dp, dt) = if on_field {
+                    self.counter_pt(id)
+                } else {
+                    (0, 0)
+                };
+                printed.unwrap_or(0) + if power { dp } else { dt }
             }
             Some(c @ Chars::Computed(..)) => c
                 .computed()

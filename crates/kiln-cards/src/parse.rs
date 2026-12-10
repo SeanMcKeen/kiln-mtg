@@ -6422,7 +6422,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 50] = [
+    const KINDS: [(&str, CounterKind); 51] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -6438,6 +6438,7 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("depletion", CounterKind::Depletion),
         ("+1/+1", CounterKind::PlusOne),
         ("-1/-1", CounterKind::MinusOne),
+        ("-0/-1", CounterKind::MinusZeroOne),
         ("charge", CounterKind::Charge),
         ("loyalty", CounterKind::Loyalty),
         ("time", CounterKind::Time),

@@ -2297,6 +2297,9 @@ pub enum CounterKind {
     PlusOne,
     #[serde(rename = "-1/-1")]
     MinusOne,
+    /// Subtracts 1 from toughness only (Shield Sphere; CR 122.1a).
+    #[serde(rename = "-0/-1")]
+    MinusZeroOne,
     #[serde(rename = "charge")]
     Charge,
     #[serde(rename = "loyalty")]

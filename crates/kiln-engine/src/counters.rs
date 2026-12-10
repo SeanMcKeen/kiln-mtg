@@ -147,14 +147,17 @@ impl Game {
                 .any(|(o, k, n)| *o == id && *k == kind && *n > 0)
     }
 
-    /// Net power/toughness change from +1/+1 and -1/-1 counters (layer 7c, CR 613.4c).
-    pub(crate) fn counter_pt(&self, id: ObjectId) -> i32 {
+    /// Net (power, toughness) change from +1/+1, -1/-1 and -0/-1 counters
+    /// (layer 7c, CR 613.4c, 122.1a).
+    pub(crate) fn counter_pt(&self, id: ObjectId) -> (i32, i32) {
         if self.counters.is_empty() {
-            return 0;
+            return (0, 0);
         }
         let plus = i64::from(self.counters_on(id, CounterKind::PlusOne));
         let minus = i64::from(self.counters_on(id, CounterKind::MinusOne));
-        i32::try_from(plus - minus).unwrap_or(0)
+        let minus_t = i64::from(self.counters_on(id, CounterKind::MinusZeroOne));
+        let p = i32::try_from(plus - minus).unwrap_or(0);
+        (p, i32::try_from(plus - minus - minus_t).unwrap_or(0))
     }
 
     /// CR 111.2: creates `n` tokens owned and controlled by `owner`, on the battlefield.
