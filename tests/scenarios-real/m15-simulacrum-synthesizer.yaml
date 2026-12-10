@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Simulacrum Synthesizer: another artifact with mana value 3 or greater entering makes a 0/0 Construct that gets +1/+1 per artifact (5/5 with five artifacts, itself included); Sol Ring makes none"
+cr: ["603.2", "111.4", "613.4c"]
+verifies: [Simulacrum Synthesizer]
+players:
+  - battlefield: [Simulacrum Synthesizer, Mox Diamond, Island, Island, Island, Island]
+    hand: [Sol Ring, Chromatic Lantern]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: Pay with Island
+  - pass_all
+  - check: { zones: { P1.battlefield: [Simulacrum Synthesizer, Mox Diamond, Sol Ring, Island, Island, Island, Island] } }
+  - choose: Cast Chromatic Lantern
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Simulacrum Synthesizer, Mox Diamond, Sol Ring, Chromatic Lantern, Construct Token, Island, Island, Island, Island] }
+  pt: { Construct Token: [5, 5] }

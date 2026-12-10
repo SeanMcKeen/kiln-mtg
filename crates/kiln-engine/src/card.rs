@@ -3600,7 +3600,17 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
             let name = name
                 .clone()
                 .unwrap_or_else(|| format!("{subtypes_text} Token"));
-            let mut type_words: Vec<String> = types.clone();
+            // The IR's type words are lowercase ("artifact"); a type line
+            // names them capitalized ("Artifact Creature — Construct").
+            let mut type_words: Vec<String> = types
+                .iter()
+                .map(|t| {
+                    let mut ch = t.chars();
+                    ch.next()
+                        .map(|f| f.to_uppercase().chain(ch).collect())
+                        .unwrap_or_default()
+                })
+                .collect();
             type_words.push("Creature".into());
             let mut ch = synthetic(
                 &name,
