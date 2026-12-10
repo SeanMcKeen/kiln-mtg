@@ -257,7 +257,7 @@ pub(crate) enum Frame {
     },
     /// Return the card this Aura enchants (Animate Dead), after any
     /// "as this enters, choose" (CR 614.12).
-    ReturnAttached,
+    ReturnAttached { tapped: bool },
 }
 
 /// Picking cards one at a time.
@@ -790,7 +790,7 @@ impl Game {
             return;
         }
         // CR 614.12: likewise for "as this enters, choose".
-        if matches!(frame, Frame::Place { .. } | Frame::ReturnAttached)
+        if matches!(frame, Frame::Place { .. } | Frame::ReturnAttached { .. })
             && matches!(
                 kind,
                 DecisionKind::ChooseColor { .. }
@@ -1380,7 +1380,7 @@ impl Game {
                 Flow::Continue
             }
             Frame::Pay { who, parts, next } => self.pay_step(t, who, parts, next),
-            Frame::ReturnAttached => {
+            Frame::ReturnAttached { tapped } => {
                 let controller = t.ctx.controller;
                 // CR 614.12: "as this enters, choose" before it's put onto the battlefield.
                 if let Some(Target::Object(card)) = self.attached_to(t.ctx.source)
@@ -1389,10 +1389,10 @@ impl Game {
                         .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)))
                     && let Some((p, kind)) = self.entering_question(card, controller)
                 {
-                    t.frames.push(Frame::ReturnAttached);
+                    t.frames.push(Frame::ReturnAttached { tapped });
                     return Flow::Decide(p, kind, "614.12");
                 }
-                self.return_attached(t.ctx.source, controller);
+                self.return_attached(t.ctx.source, controller, tapped);
                 Flow::Continue
             }
             Frame::Place { ids, to, who } => {
@@ -3102,7 +3102,8 @@ impl Game {
                     self.attach_source(t.ctx.source, host);
                 }
             }
-            Effect::ReturnAttached => t.frames.push(Frame::ReturnAttached),
+            Effect::ReturnAttached => t.frames.push(Frame::ReturnAttached { tapped: false }),
+            Effect::ReturnAttachedTapped => t.frames.push(Frame::ReturnAttached { tapped: true }),
             // CR 705.1: the controller flips; the result is random.
             Effect::FlipCoin { .. } => {
                 let won = self.rng.index(2) == 0;
@@ -4721,6 +4722,10 @@ impl Game {
                     .map_or(1, |x| x.1)
                     >= *n
             }
+            Condition::ActivePlayerControlsAttached => matches!(
+                self.attached_to(ctx.source),
+                Some(Target::Object(h)) if self.obj(h).is_some_and(|o| o.controller == self.turn.active)
+            ),
             Condition::AttachedToMatches(f) => matches!(
                 self.attached_to(ctx.source),
                 Some(Target::Object(h)) if self.matches_filter(h, f, ctx.controller, Some(ctx.source))

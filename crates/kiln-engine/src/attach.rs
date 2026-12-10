@@ -218,8 +218,9 @@ impl Game {
     }
 
     /// Animate Dead: the card the source enchants returns to the battlefield
-    /// under `controller`'s control, and the source is attached to it.
-    pub(crate) fn return_attached(&mut self, source: ObjectId, controller: PlayerId) {
+    /// under `controller`'s control (tapped for Dance of the Dead), and the
+    /// source is attached to it.
+    pub(crate) fn return_attached(&mut self, source: ObjectId, controller: PlayerId, tapped: bool) {
         if self
             .obj(source)
             .is_none_or(|o| o.zone != ZoneId::Battlefield)
@@ -237,7 +238,16 @@ impl Game {
         {
             return;
         }
-        if let Some(new) = self.move_object(card, ZoneId::Battlefield, true) {
+        let counters = self.entering_counters(card, ZoneId::Battlefield);
+        // CR 110.5b: it enters tapped if the effect says so (not tapped after
+        // entering, so nothing sees it become tapped).
+        let entered = self.move_object_with(card, ZoneId::Battlefield, true, |g, new| {
+            if tapped && let Some(n) = g.objects.get_mut(new) {
+                n.tapped = true;
+            }
+            g.add_entering_counters(new, counters.as_ref());
+        });
+        if let Some(new) = entered {
             self.set_controller(new, controller);
             self.attach(source, Target::Object(new), true);
         }

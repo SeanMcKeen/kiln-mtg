@@ -1801,6 +1801,8 @@ pub enum Effect {
     /// "Return enchanted creature card to the battlefield under your control
     /// and attach this to it" (Animate Dead).
     ReturnAttached,
+    /// [`Effect::ReturnAttached`], tapped (Dance of the Dead).
+    ReturnAttachedTapped,
     /// "Unattach this" (CR 701.3d; reconfigure).
     Unattach,
     /// "Pair this creature with [object]" (soulbond, CR 702.95a, 702.95c).
@@ -2985,6 +2987,10 @@ pub enum Condition {
     /// "if this permanent is attached to a creature you control" (Springheart
     /// Nantuko): what it's attached to matches.
     AttachedToMatches(ObjectFilter),
+    /// It's the turn of the controller of what this is attached to ("at the
+    /// beginning of the upkeep of enchanted creature's controller", Dance of
+    /// the Dead).
+    ActivePlayerControlsAttached,
     /// "Do this only once each turn": this ability hasn't done it this turn
     /// (see [`Effect::MarkDoneThisTurn`]).
     NotDoneThisTurn,

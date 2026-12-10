@@ -693,6 +693,7 @@ fn effect(e: &Effect) -> Check {
             quantity(count)
         }
         Effect::ReturnAttached
+        | Effect::ReturnAttachedTapped
         | Effect::Unattach
         | Effect::MarkDoneThisTurn
         | Effect::Proliferate
@@ -1142,6 +1143,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::NotDoneThisTurn
         | Condition::TriggeringFirstTappedThisTurn
         | Condition::AttachedToMatches(_)
+        | Condition::ActivePlayerControlsAttached
         | Condition::ClassLevelAtLeast(_)
         | Condition::ThisUnpaired
         | Condition::CastFromGraveyard
