@@ -1084,6 +1084,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
         Keyword::Warp(c) => format!("warp {}", costs(c)),
+        Keyword::Blitz(c) => format!("blitz {}", costs(c)),
         Keyword::Surge(c) => format!("surge {}", costs(c)),
         Keyword::Scavenge(c) => format!("scavenge {}", costs(c)),
         Keyword::Phasing => "phasing".into(),

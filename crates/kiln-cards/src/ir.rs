@@ -132,6 +132,11 @@ pub enum Keyword {
     /// hand; the permanent is exiled at the beginning of the next end step,
     /// and its owner may cast it from exile after that turn.
     Warp(Vec<CostPart>),
+    /// Blitz [cost] (CR 702.152a): an alternative cost; while its blitz cost
+    /// was paid, the permanent has haste and "When this permanent is put
+    /// into a graveyard from the battlefield, draw a card", and it's
+    /// sacrificed at the beginning of the next end step.
+    Blitz(Vec<CostPart>),
     /// CR 702.124h
     Partner,
     /// CR 702.124j

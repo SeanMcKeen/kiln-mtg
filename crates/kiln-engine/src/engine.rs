@@ -256,6 +256,10 @@ pub struct Game {
     /// Permanents leaving the battlefield in the current simultaneous batch
     /// (CR 603.10a look-back). Empty except while a batch moves.
     pub(crate) leaving_batch: Vec<(ObjectId, DefId, PlayerId)>,
+    /// Leaves-the-battlefield triggered abilities an effect gave a permanent
+    /// (layer 6, e.g. "it gains \"When this token dies, draw a card\""), as
+    /// it left: they look back too (CR 603.10a). Kept for the current batch.
+    pub(crate) leave_grants: Vec<(ObjectId, AbilityRef)>,
     /// "One or more" triggers that fired in the current leaving batch
     /// (CR 603.2c).
     pub(crate) batch_fired: Vec<(ObjectId, u8)>,
@@ -574,6 +578,7 @@ impl Game {
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
+            leave_grants: Vec::new(),
             batch_fired: Vec::new(),
             loops: crate::loops::LoopTracker::default(),
             tokens_off_field: Vec::new(),
@@ -1582,6 +1587,9 @@ impl Game {
         let noncreature = old.zone == ZoneId::Battlefield
             && self.def(lki_def).is(CardType::Creature)
             && !self.is_creature(id);
+        if old.zone == ZoneId::Battlefield {
+            self.snapshot_leave_grants(id, lki_def);
+        }
         self.detach(id, old.zone);
         if old.zone == ZoneId::Exile && !self.face_down.is_empty() {
             self.face_down.retain(|x| *x != id);
@@ -4263,6 +4271,42 @@ impl Game {
                                     AbilityRef {
                                         def: def_id,
                                         ability: crate::effects::WARP_EXILE,
+                                    },
+                                    new,
+                                    controller,
+                                ),
+                                object: None,
+                            });
+                        }
+                        // CR 702.152a: blitzed, it has haste and "When this
+                        // permanent is put into a graveyard from the
+                        // battlefield, draw a card", and it's sacrificed at
+                        // the beginning of the next end step.
+                        if item.cost == crate::decision::CastCost::Blitz {
+                            self.add_effect(
+                                SmallVec::from_elem(new, 1),
+                                crate::layers::LayerEffect::GrantKeyword(Box::new(
+                                    ir::Keyword::Haste,
+                                )),
+                                crate::layers::Duration::Permanent,
+                            );
+                            if let Some(gid) = self.pool.granted(&crate::card::blitz_draw()) {
+                                self.add_effect(
+                                    SmallVec::from_elem(new, 1),
+                                    crate::layers::LayerEffect::GrantAbilities(gid),
+                                    crate::layers::Duration::Permanent,
+                                );
+                            }
+                            self.delayed.push(crate::triggers::DelayedTrigger {
+                                trigger: ir::Trigger::BeginningOf {
+                                    step: ir::StepName::End,
+                                    whose: ir::PlayerRel::Any,
+                                },
+                                path: SmallVec::new(),
+                                ctx: EffectCtx::new(
+                                    AbilityRef {
+                                        def: def_id,
+                                        ability: crate::effects::BLITZ_SACRIFICE,
                                     },
                                     new,
                                     controller,

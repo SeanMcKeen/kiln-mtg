@@ -97,6 +97,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Dash(c)) => cast_cost(c)?,
             // CR 702.185a: an alternative cost from the hand.
             Ability::Keyword(kiln_cards::ir::Keyword::Warp(c)) => cast_cost(c)?,
+            Ability::Keyword(kiln_cards::ir::Keyword::Blitz(c)) => cast_cost(c)?,
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Flashback(c) | kiln_cards::ir::Keyword::Harmonize(c),
             ) => cast_cost(c)?,

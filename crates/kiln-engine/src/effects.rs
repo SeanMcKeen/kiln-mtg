@@ -402,6 +402,16 @@ static DASH_RETURN_EFFECT: Effect = Effect::Move {
     under_owners: false,
 };
 
+/// The ability index of a blitzed permanent's delayed "sacrifice the
+/// permanent this spell becomes at the beginning of the next end step"
+/// (CR 702.152a).
+pub(crate) const BLITZ_SACRIFICE: u8 = 241;
+
+static BLITZ_SACRIFICE_EFFECT: Effect = Effect::Sacrifice {
+    who: PlayerRef::You,
+    what: ObjectSet::One(ObjectRef::This),
+};
+
 /// Suspend's upkeep trigger and last-counter trigger (CR 702.62a), as
 /// pseudo abilities of the suspended card.
 pub(crate) const SUSPEND_UPKEEP: u8 = 254;
@@ -498,6 +508,9 @@ pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     }
     if a.ability == WARP_EXILE {
         return Some(&WARP_EXILE_EFFECT);
+    }
+    if a.ability == BLITZ_SACRIFICE {
+        return Some(&BLITZ_SACRIFICE_EFFECT);
     }
     if a.ability == SUSPEND_UPKEEP {
         return Some(&SUSPEND_UPKEEP_EFFECT);

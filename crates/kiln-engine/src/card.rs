@@ -1022,6 +1022,14 @@ impl CardDef {
         })
     }
 
+    /// Its blitz cost (CR 702.152a), if it has one.
+    pub fn blitz_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Blitz(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     pub fn dash_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Dash(c)) => Some(c.as_slice()),
@@ -1699,6 +1707,27 @@ pub struct CardPool {
     changelings: Vec<DefId>,
 }
 
+/// Blitz's "When this permanent is put into a graveyard from the
+/// battlefield, draw a card" (CR 702.152a), granted while its blitz cost
+/// was paid.
+pub(crate) fn blitz_draw() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Dies(ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        }),
+        condition: None,
+        targets: Vec::new(),
+        effect: ir::Effect::Draw {
+            who: ir::PlayerRef::You,
+            amount: ir::Quantity::Fixed(1),
+        },
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+    })
+}
+
 /// The abilities these abilities grant to other objects (layer 6).
 fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
     fn statics(e: &ir::StaticEffect, out: &mut Vec<Ability>) {
@@ -1716,6 +1745,10 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
         let root = match a {
             Ability::Static(s) => {
                 statics(&s.effect, &mut out);
+                continue;
+            }
+            Ability::Keyword(ir::Keyword::Blitz(_)) => {
+                out.push(blitz_draw());
                 continue;
             }
             Ability::Spell(s) => &s.effect,
