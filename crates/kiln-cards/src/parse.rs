@@ -275,6 +275,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let has_cleave = text.lines().any(|l| l.trim().starts_with("Cleave {"));
     let mut bestow: Option<Vec<CostPart>> = None;
     let mut free_if: Option<Condition> = None;
+    let mut cond_alt: Vec<crate::ir::AltCost> = Vec::new();
     let all: Vec<String> = text
         .lines()
         .map(|raw| {
@@ -329,6 +330,34 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             .and_then(free_cast_condition)
         {
             free_if = Some(cond);
+            out.lines.push((line, true));
+            continue;
+        }
+        // "If an opponent cast a blue spell this turn, you may pay {R}
+        // rather than pay this spell's mana cost" (Ricochet Trap; a
+        // conditional alternative cost, CR 118.9).
+        if let Some(rest) = line.strip_prefix("if an opponent cast a ")
+            && let Some((color, tail)) = rest.split_once(" spell this turn, you may pay ")
+            && let Some((_, letter)) = COLORS.iter().find(|(w, _)| *w == color)
+            && let Some(cost) = tail
+                .strip_suffix(" rather than pay ~'s mana cost.")
+                .and_then(cost_list)
+            && cost.iter().all(|p| matches!(p, CostPart::Mana(_)))
+        {
+            cond_alt.push(crate::ir::AltCost {
+                cost,
+                condition: Some(Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::SpellsCastThisTurn {
+                        by: PlayerRel::Opponent,
+                        color: Some((*letter).to_owned()),
+                        types: Vec::new(),
+                    }),
+                    Quantity::Fixed(1),
+                )),
+                effect: None,
+                evoke: false,
+                bestow: false,
+            });
             out.lines.push((line, true));
             continue;
         }
@@ -577,6 +606,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             || !alt_costs.is_empty()
             || bestow.is_some()
             || free_if.is_some()
+            || !cond_alt.is_empty()
             || !extra_costs.is_empty()
             || !cost_options.is_empty())
     {
@@ -627,6 +657,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     bestow: false,
                 });
             }
+            s.alternative_costs.append(&mut cond_alt);
             if let Some(cond) = free_if {
                 s.alternative_costs.push(crate::ir::AltCost {
                     cost: Vec::new(),

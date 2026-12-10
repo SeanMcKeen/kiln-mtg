@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ricochet Trap: no opponent cast a blue spell this turn (Lightning Bolt is red), so the {R} alternative cost isn't available and one Mountain can't cast it"
+cr: ["118.9", "601.2f"]
+verifies: [Ricochet Trap]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Mountain]
+    hand: [Ricochet Trap]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - check: { decision: { player: P2, options_exclude: ["Cast Ricochet Trap"] } }
