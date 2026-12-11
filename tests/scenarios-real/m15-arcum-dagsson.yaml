@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Arcum Dagsson: the target artifact creature's controller sacrifices it and may search for a noncreature artifact card (not Ornithopter), putting it onto the battlefield"
+cr: ["701.21a", "701.23a", "602.2"]
+verifies: [Arcum Dagsson]
+players:
+  - battlefield: [Arcum Dagsson, Memnite]
+    library: [Ornithopter, Sol Ring, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Arcum Dagsson ability 1
+  - choose: "Target Memnite (P1)"
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options: ["Stop", "Find Sol Ring"] } }
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.battlefield: [Arcum Dagsson, Sol Ring], P1.graveyard: [Memnite] }
+  tapped: { Arcum Dagsson: true }

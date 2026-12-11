@@ -4563,27 +4563,36 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
             }
         }
     }
-    if let Some(rest) = s
-        .strip_prefix("its controller may search their library for a basic land card, put it onto the battlefield")
-        .or_else(|| {
-            s.strip_prefix("that player may search their library for a basic land card, put it onto the battlefield")
-        })
+    // "its controller may search their library for a basic land card, put it
+    // onto the battlefield, then shuffle" (Path to Exile); "that player may
+    // search their library for a noncreature artifact card, …" (Arcum
+    // Dagsson; CR 701.23a).
+    if let Some((card, rest)) = s
+        .strip_prefix("its controller may search their library for ")
+        .or_else(|| s.strip_prefix("that player may search their library for "))
+        .and_then(|r| r.split_once(" card, put it onto the battlefield"))
     {
         let to = match rest {
             ", then shuffle" => Destination::Battlefield,
             " tapped, then shuffle" => Destination::BattlefieldTapped,
             _ => return None,
         };
+        let mut c = Cur::new(card);
+        if !(c.lit("a ") || c.lit("an ")) {
+            return None;
+        }
+        let (filter, false) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || filter.zone.is_some() || filter.controller != PlayerRel::Any {
+            return None;
+        }
         let who = PlayerRef::ControllerOf(ObjectRef::Target(ctx.last()?));
         return Some(Effect::IfDoes {
             who: who.clone(),
             action: Box::new(Effect::Search {
                 who: who.clone(),
-                filter: ObjectFilter {
-                    types: vec!["land".into()],
-                    supertypes: vec!["basic".into()],
-                    ..ObjectFilter::default()
-                },
+                filter,
                 count: Quantity::Fixed(1),
                 to,
                 reveal: false,
@@ -5711,6 +5720,21 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             bound: false,
         });
     }
+    // "target artifact creature's controller sacrifices it" (Arcum Dagsson;
+    // CR 701.21a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.s.starts_with("target ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit("'s controller sacrifices it")
+    {
+        *c = probe;
+        return Some(Effect::Sacrifice {
+            who: PlayerRef::ControllerOf(ObjectRef::Target(t)),
+            what: ObjectSet::One(ObjectRef::Target(t)),
+        });
+    }
+    ctx.targets.truncate(mark);
     // "sacrifice that token at the beginning of the next end step": what
     // the effect created (Kiki-Jiki).
     if c.lit("sacrifice that token") || c.lit("sacrifice those tokens") {

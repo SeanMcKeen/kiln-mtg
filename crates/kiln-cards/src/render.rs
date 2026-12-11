@@ -3309,6 +3309,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             who: PlayerRef::You,
             what,
         } => format!("sacrifice {}", objects(what, t)),
+        // "target artifact creature's controller sacrifices it" (Arcum Dagsson).
+        Effect::Sacrifice {
+            who: PlayerRef::ControllerOf(ObjectRef::Target(i)),
+            what: what @ ObjectSet::One(ObjectRef::Target(j)),
+        } if i == j => format!("{}'s controller sacrifices it", objects(what, t)),
         Effect::Sacrifice { who, .. } if !sacrifices(e).is_empty() => {
             format!("{} {}", player(who, t), sacrifices(e))
         }
@@ -3946,13 +3951,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             then,
             otherwise: None,
         } if matches!(&**then, Effect::Shuffle(w) if w == who)
-            && matches!(&**action, Effect::Search { who: w, count: Quantity::Fixed(1), to: Destination::Battlefield | Destination::BattlefieldTapped, reveal: false, filter, .. }
-                if w == who && filter.types == ["land"] && filter.supertypes == ["basic"]) =>
+            && matches!(&**action, Effect::Search { who: w, count: Quantity::Fixed(1), to: Destination::Battlefield | Destination::BattlefieldTapped, reveal: false, .. }
+                if w == who) =>
         {
-            let tapped = matches!(&**action, Effect::Search { to: Destination::BattlefieldTapped, .. });
+            let Effect::Search { filter, to, .. } = &**action else {
+                unreachable!()
+            };
+            let what = card_phrase(filter);
+            let article = if what.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
             format!(
-                "its controller may search their library for a basic land card, put it onto the battlefield{}, then shuffle",
-                if tapped { " tapped" } else { "" }
+                "its controller may search their library for {article} {what}, put it onto the battlefield{}, then shuffle",
+                if *to == Destination::BattlefieldTapped { " tapped" } else { "" }
             )
         }
         Effect::ExtraTurn {
