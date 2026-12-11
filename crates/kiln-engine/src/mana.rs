@@ -973,6 +973,8 @@ impl Game {
             (Some(s), Some((f, for_abilities))) => {
                 self.spend_allowed(&f, for_abilities, s, r.player, r.source)
             }
+            // Only a rider (Hall of the Bandit Lord): spendable on anything.
+            (_, None) => true,
             _ => false,
         }
     }
@@ -1032,6 +1034,7 @@ impl Game {
             if r.player == p && r.mana == t && self.restriction_allows(r, spell) {
                 let take = r.amount.min(left);
                 let rider = r.uncounterable;
+                let haste = self.haste_rider(r.ability);
                 left -= take;
                 self.restricted[i].amount -= take;
                 if self.restricted[i].amount == 0 {
@@ -1045,10 +1048,30 @@ impl Game {
                 {
                     self.uncounterable.push(s);
                 }
+                // "If that mana is spent on a creature spell, it gains haste"
+                // (CR 106.6).
+                if haste
+                    && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
+                    && self
+                        .chars(s)
+                        .is_some_and(|c| c.is(kiln_types::CardType::Creature))
+                    && !self.haste_spells.contains(&s)
+                {
+                    self.haste_spells.push(s);
+                }
             } else {
                 i += 1;
             }
         }
+    }
+
+    /// Whether mana made by `ability` carries Hall of the Bandit Lord's rider.
+    fn haste_rider(&self, ability: AbilityRef) -> bool {
+        let mut found = false;
+        if let Some(e) = crate::effects::root(&self.pool, ability) {
+            e.walk(&mut |x| found |= matches!(x, kiln_cards::ir::Effect::HasteIfSpentOnCreature));
+        }
+        found
     }
 
     /// Whether `id` is a spell now being cast (not an ability, not resolving).

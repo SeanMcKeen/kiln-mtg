@@ -1926,6 +1926,18 @@ impl Game {
             .then(|| (self.power(id), self.toughness(id)))
     }
 
+    /// A permanent's current subtypes after the layers (CR 205.3, 613.1d).
+    /// For judge tools and tests.
+    pub fn subtypes(&self, id: ObjectId) -> Vec<String> {
+        self.chars(id).map_or_else(Vec::new, |c| {
+            c.type_line()
+                .subtypes
+                .iter()
+                .map(|s| s.as_str().to_string())
+                .collect()
+        })
+    }
+
     /// Effective power (0 if it has none).
     pub(crate) fn power(&self, id: ObjectId) -> i32 {
         self.pt(id, true)

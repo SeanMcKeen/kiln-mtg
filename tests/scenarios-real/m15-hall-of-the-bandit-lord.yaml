@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hall of the Bandit Lord: its {C} spent on a creature spell gives that creature haste; a creature paid for with other mana has none"
+cr: ["106.6", "702.10b", "302.6"]
+verifies: [Hall of the Bandit Lord]
+players:
+  - battlefield: [Hall of the Bandit Lord, Forest, Forest]
+    hand: [Grizzly Bears, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hall of the Bandit Lord for {C}"
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, 1 from pool
+  - pass_all
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Forest
+  - pass_all
+  - check: { life: { P1: 17 } }
+  - pass: 4
+  # Only the Bears may attack: Llanowar Elves (paid with a Forest) has no haste.
+  - check: { decision: { player: P1, options: ["Grizzly Bears doesn't attack", "Grizzly Bears attacks P2"] } }

@@ -1983,6 +1983,10 @@ pub enum Effect {
     /// Records that this ability did its once-each-turn action (The
     /// Sensational She-Hulk: "Do this only once each turn").
     MarkDoneThisTurn,
+    /// After an `AddMana`: "if that mana is spent on a creature spell, it
+    /// gains haste" (Hall of the Bandit Lord; CR 106.6). Does nothing as it
+    /// resolves; the mana carries the rider.
+    HasteIfSpentOnCreature,
     /// "Gain control of [objects]" (layer 2, CR 613.1b), until end of turn or for good.
     /// CR 701.34a: choose any number of permanents and/or players with
     /// counters; each gets one more counter of each kind it has.

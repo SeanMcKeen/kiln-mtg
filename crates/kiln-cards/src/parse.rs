@@ -3154,6 +3154,15 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         return clause_full(&mut Cur::new(text), ctx);
     }
+    // "add {c}. if that mana is spent on a creature spell, it gains haste"
+    // (Hall of the Bandit Lord; CR 106.6).
+    if let Some(head) =
+        text.strip_suffix(". if that mana is spent on a creature spell, it gains haste")
+        && head.starts_with("add ")
+        && let Some(add @ Effect::AddMana { .. }) = clause_full(&mut Cur::new(head), ctx)
+    {
+        return Some(Effect::Seq(vec![add, Effect::HasteIfSpentOnCreature]));
+    }
     // "add one mana of any color. spend this mana only to cast a creature
     // spell" (CR 106.6).
     if let Some((head, spells)) = text.split_once(". spend this mana only to cast ")
@@ -5254,6 +5263,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "the owner of target nonland permanent puts it on their choice of the
+    // top or bottom of their library" (Moonsnare Prototype; CR 401.4): the
+    // owner chooses the bottom, or else it goes on top.
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("the owner of ")
+        && let Some(what @ ObjectSet::One(ObjectRef::Target(t))) = objects(&mut probe, ctx)
+        && probe.lit(" puts it on their choice of the top or bottom of their library")
+    {
+        *c = probe;
+        let to = |to| Effect::Move {
+            what: what.clone(),
+            to,
+            under_owners: false,
+        };
+        return Some(Effect::IfDoes {
+            who: PlayerRef::OwnerOf(ObjectRef::Target(t)),
+            action: Box::new(to(Destination::BottomOfLibrary)),
+            then: Box::new(Effect::Seq(Vec::new())),
+            otherwise: Some(Box::new(to(Destination::TopOfLibrary))),
+        });
+    }
+    ctx.targets.truncate(mark);
     // "put target creature on top of its owner's library" (CR 401.4).
     let mark = ctx.targets.len();
     let mut probe = *c;
@@ -5582,6 +5614,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "… onto the battlefield under your control. It's a Phyrexian in
+    // addition to its other types" (Portal to Phyrexia): the target, for as
+    // long as it's on the battlefield (CR 205.1b, 611.2a).
+    let mut probe = *c;
+    if (probe.lit("it's a ") || probe.lit("it's an "))
+        && let Some(t) = ctx.last()
+        && let Some((sub, false)) = creature_type(&mut probe)
+        && probe.lit(" in addition to its other types")
+    {
+        *c = probe;
+        return Some(Effect::Become {
+            what: ObjectSet::One(ObjectRef::Target(t)),
+            base_pt: None,
+            add_subtypes: vec![sub],
+            add_types: Vec::new(),
+            remove_types: Vec::new(),
+            permanent: true,
+            colors: None,
+            x_pt: false,
+        });
+    }
     // "target nonland permanent becomes an artifact in addition to its other
     // types until end of turn" (CR 205.1b).
     let mark = ctx.targets.len();

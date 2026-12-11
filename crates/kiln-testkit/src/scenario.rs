@@ -200,6 +200,10 @@ pub struct Expect {
     /// for a noncreature, for the first permanent with that name.
     #[serde(default)]
     pub pt: BTreeMap<String, Option<[i32; 2]>>,
+    /// Card name → subtypes it must have now, after the layers (CR 205.3),
+    /// for the first permanent with that name.
+    #[serde(default)]
+    pub subtypes: BTreeMap<String, Vec<String>>,
     /// Player → commander name → combat damage it has dealt them (CR 903.10a).
     #[serde(default)]
     pub commander_damage: BTreeMap<String, BTreeMap<String, u32>>,
@@ -707,6 +711,17 @@ fn check_expect(game: &Game, e: &Expect, at: &str) -> Result<(), ScenarioError> 
         if have != *want {
             return Err(fail(format!(
                 "{name} has power/toughness {have:?}, expected {want:?}"
+            )));
+        }
+    }
+    for (name, want) in &e.subtypes {
+        let Some(id) = permanent_named(game, name) else {
+            return Err(fail(format!("no permanent named {name:?}")));
+        };
+        let have = game.subtypes(id);
+        if let Some(missing) = want.iter().find(|w| !have.contains(w)) {
+            return Err(fail(format!(
+                "{name} has subtypes {have:?}, missing {missing:?}"
             )));
         }
     }

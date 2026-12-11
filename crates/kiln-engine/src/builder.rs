@@ -355,6 +355,7 @@ impl GameBuilder {
             unasked_entering: 0,
             kicked: Vec::new(),
             instant_cast: Vec::new(),
+            haste_spells: Vec::new(),
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),

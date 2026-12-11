@@ -373,6 +373,9 @@ pub struct Game {
     /// have been (CR 307.1), for cards that ask
     /// ([`Condition::CastWhenSorceryCouldnt`](kiln_cards::ir::Condition)).
     pub(crate) instant_cast: Vec<ObjectId>,
+    /// Creature spells paid for with Hall of the Bandit Lord's mana: the
+    /// permanent gains haste (CR 106.6).
+    pub(crate) haste_spells: Vec<ObjectId>,
     /// Spells on the stack whose buyback was paid (CR 702.27a).
     pub(crate) bought_back: Vec<ObjectId>,
     /// Unearthed permanents: exiled if they would leave (CR 702.84a).
@@ -617,6 +620,7 @@ impl Game {
             unasked_entering: 0,
             kicked: Vec::new(),
             instant_cast: Vec::new(),
+            haste_spells: Vec::new(),
             bought_back: Vec::new(),
             unearthed: Vec::new(),
             rebounding: Vec::new(),
@@ -1146,6 +1150,9 @@ impl Game {
         }
         if !self.instant_cast.is_empty() {
             self.instant_cast.hash(&mut h);
+        }
+        if !self.haste_spells.is_empty() {
+            self.haste_spells.hash(&mut h);
         }
         if !self.kicked.is_empty() {
             self.kicked.hash(&mut h);
@@ -1688,6 +1695,11 @@ impl Game {
         }
         if !self.instant_cast.is_empty() {
             self.instant_cast.retain(|x| *x != id);
+        }
+        // The spell leaves the stack: its rider applies to the permanent only.
+        let hasty = !self.haste_spells.is_empty() && self.haste_spells.contains(&id);
+        if hasty {
+            self.haste_spells.retain(|x| *x != id);
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
@@ -4225,6 +4237,7 @@ impl Game {
                     // CR 702.33d: "if it was kicked" for the permanent too.
                     let kicked = self.kicked.contains(&item.object);
                     let instant_cast = self.instant_cast.contains(&item.object);
+                    let hasty = self.haste_spells.contains(&item.object);
                     let evoked = match item.cost {
                         crate::decision::CastCost::Alternative(i) => def
                             .spell()
@@ -4303,6 +4316,16 @@ impl Game {
                                 ),
                                 object: None,
                             });
+                        }
+                        // Hall of the Bandit Lord's mana: "it gains haste" (CR 106.6).
+                        if hasty {
+                            self.add_effect(
+                                SmallVec::from_elem(new, 1),
+                                crate::layers::LayerEffect::GrantKeyword(Box::new(
+                                    ir::Keyword::Haste,
+                                )),
+                                crate::layers::Duration::Permanent,
+                            );
                         }
                         // CR 702.152a: blitzed, it has haste and "When this
                         // permanent is put into a graveyard from the

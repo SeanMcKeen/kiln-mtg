@@ -702,6 +702,7 @@ fn effect(e: &Effect) -> Check {
         | Effect::ReturnAttachedTapped
         | Effect::Unattach
         | Effect::MarkDoneThisTurn
+        | Effect::HasteIfSpentOnCreature
         | Effect::Proliferate
         | Effect::Adapt(_)
         | Effect::Unearthed

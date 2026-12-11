@@ -3563,6 +3563,7 @@ impl Game {
                     });
                 }
             }
+            Effect::HasteIfSpentOnCreature => {}
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {
@@ -6863,6 +6864,10 @@ impl Game {
                 } = x
                 {
                     restricted = Some(*uncounterable);
+                }
+                // A rider without a restriction is tracked the same way.
+                if matches!(x, Effect::HasteIfSpentOnCreature) && restricted.is_none() {
+                    restricted = Some(false);
                 }
             });
         }

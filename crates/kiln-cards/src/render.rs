@@ -2757,6 +2757,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 quoted_token_ability(ability)
             )
         }
+        // Hall of the Bandit Lord's mana rider.
+        Effect::Seq(v)
+            if let [add @ Effect::AddMana { .. }, Effect::HasteIfSpentOnCreature] = v.as_slice() =>
+        {
+            format!(
+                "{}. if that mana is spent on a creature spell, it gains haste",
+                effect(add, t)
+            )
+        }
         // "target player draws three cards, then discards three cards".
         Effect::Seq(v)
             if let [
@@ -3750,6 +3759,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 color_word(&cs.to_string())
             )
         }
+        // "it's a Phyrexian in addition to its other types" (Portal to Phyrexia).
+        Effect::Become {
+            what: ObjectSet::One(ObjectRef::Target(_)),
+            base_pt: None,
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: true,
+            colors: None,
+            x_pt: false,
+        } if add_subtypes.len() == 1 && add_types.is_empty() && remove_types.is_empty() => {
+            let sub = add_subtypes[0].to_lowercase();
+            let article = if sub.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+            format!("it's {article} {sub} in addition to its other types")
+        }
         // Tezzeret the Seeker's −5.
         Effect::Become {
             what: what @ ObjectSet::All(_),
@@ -3890,6 +3914,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             then,
             otherwise: None,
         } => format!("you may {}. if you do, {}", effect(action, t), effect(then, t)),
+        // Moonsnare Prototype: the owner chooses the top or the bottom.
+        Effect::IfDoes {
+            who: PlayerRef::OwnerOf(ObjectRef::Target(i)),
+            action,
+            then,
+            otherwise: Some(otherwise),
+        } if matches!(&**then, Effect::Seq(v) if v.is_empty())
+            && matches!(&**action, Effect::Move { what: ObjectSet::One(ObjectRef::Target(j)), to: Destination::BottomOfLibrary, .. } if j == i)
+            && matches!(&**otherwise, Effect::Move { what: ObjectSet::One(ObjectRef::Target(j)), to: Destination::TopOfLibrary, .. } if j == i) =>
+        {
+            format!(
+                "the owner of {} puts it on their choice of the top or bottom of their library",
+                objects(&ObjectSet::One(ObjectRef::Target(*i)), t)
+            )
+        }
         Effect::Pay {
             who: PlayerRef::You,
             cost,

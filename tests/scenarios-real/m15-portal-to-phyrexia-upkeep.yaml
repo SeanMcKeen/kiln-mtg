@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Portal to Phyrexia: at the beginning of your upkeep, a creature card from any graveyard enters under your control"
+cr: ["603.2", "205.1b"]
+verifies: [Portal to Phyrexia]
+players:
+  - battlefield: [Portal to Phyrexia]
+    graveyard: [Llanowar Elves]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: untap }
+script:
+  - check: { decision: { player: P1, options: ["Target Llanowar Elves", "Target Grizzly Bears"] } }
+  - choose: Target Grizzly Bears
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Portal to Phyrexia, Grizzly Bears], P2.graveyard: [] }
+  subtypes: { Grizzly Bears: [Bear, Phyrexian] }

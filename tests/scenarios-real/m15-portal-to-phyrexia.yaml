@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Portal to Phyrexia enters: each opponent sacrifices three creatures of their choice"
+cr: ["701.21a", "603.2"]
+verifies: [Portal to Phyrexia]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Island, Island, Island, Island]
+    hand: [Portal to Phyrexia]
+  - battlefield: [Grizzly Bears, Llanowar Elves, Memnite, "Ragavan, Nimble Pilferer"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Portal to Phyrexia
+  - choose: Pay with Island, Island, Island, Island, Island, Island, Island, Island, Island
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Grizzly Bears (P2)"
+  - choose: "Sacrifice Llanowar Elves (P2)"
+  - choose: "Sacrifice Memnite (P2)"
+expect:
+  zones: { P1.battlefield: [Portal to Phyrexia, Island, Island, Island, Island, Island, Island, Island, Island, Island], P2.battlefield: ["Ragavan, Nimble Pilferer"], P2.graveyard: [Grizzly Bears, Llanowar Elves, Memnite] }
