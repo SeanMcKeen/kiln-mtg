@@ -1249,6 +1249,7 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Mana(m) => m.to_lowercase(),
             CostPart::Tap => "{t}".into(),
             CostPart::Untap => "{q}".into(),
+            CostPart::Exert => "exert ~".into(),
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
             CostPart::PayEnergy(Quantity::Fixed(n)) => {
                 format!("pay {}", "{e}".repeat(usize::try_from(*n).unwrap_or(0)))
@@ -2759,12 +2760,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         // Hall of the Bandit Lord's mana rider.
         Effect::Seq(v)
-            if let [add @ Effect::AddMana { .. }, Effect::HasteIfSpentOnCreature] = v.as_slice() =>
+            if let [add @ Effect::AddMana { .. }, Effect::HasteIfSpentOnCreature { until_end_of_turn }] =
+                v.as_slice() =>
         {
-            format!(
-                "{}. if that mana is spent on a creature spell, it gains haste",
-                effect(add, t)
-            )
+            if *until_end_of_turn {
+                format!(
+                    "{}. if any of that mana is spent on a creature spell, it gains haste until end of turn",
+                    effect(add, t)
+                )
+            } else {
+                format!(
+                    "{}. if that mana is spent on a creature spell, it gains haste",
+                    effect(add, t)
+                )
+            }
         }
         // "target player draws three cards, then discards three cards".
         Effect::Seq(v)

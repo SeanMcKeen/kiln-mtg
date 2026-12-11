@@ -2326,6 +2326,8 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             CostPart::Tap
         } else if c.lit("{q}") {
             CostPart::Untap
+        } else if c.lit("exert ~") {
+            CostPart::Exert
         } else if let Some(m) = c.mana() {
             CostPart::Mana(m)
         } else if c.lit("sacrifice ~") {
@@ -3155,13 +3157,25 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         return clause_full(&mut Cur::new(text), ctx);
     }
     // "add {c}. if that mana is spent on a creature spell, it gains haste"
-    // (Hall of the Bandit Lord; CR 106.6).
-    if let Some(head) =
-        text.strip_suffix(". if that mana is spent on a creature spell, it gains haste")
+    // (Hall of the Bandit Lord); "add {r}{r}. if any of that mana is spent on
+    // a creature spell, it gains haste until end of turn" (Arena of Glory;
+    // CR 106.6).
+    if let Some((head, until_end_of_turn)) = text
+        .strip_suffix(". if that mana is spent on a creature spell, it gains haste")
+        .map(|h| (h, false))
+        .or_else(|| {
+            text.strip_suffix(
+                ". if any of that mana is spent on a creature spell, it gains haste until end of turn",
+            )
+            .map(|h| (h, true))
+        })
         && head.starts_with("add ")
         && let Some(add @ Effect::AddMana { .. }) = clause_full(&mut Cur::new(head), ctx)
     {
-        return Some(Effect::Seq(vec![add, Effect::HasteIfSpentOnCreature]));
+        return Some(Effect::Seq(vec![
+            add,
+            Effect::HasteIfSpentOnCreature { until_end_of_turn },
+        ]));
     }
     // "add one mana of any color. spend this mana only to cast a creature
     // spell" (CR 106.6).

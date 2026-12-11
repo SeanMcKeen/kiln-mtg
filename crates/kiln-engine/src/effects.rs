@@ -3563,7 +3563,7 @@ impl Game {
                     });
                 }
             }
-            Effect::HasteIfSpentOnCreature => {}
+            Effect::HasteIfSpentOnCreature { .. } => {}
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {
@@ -6866,7 +6866,7 @@ impl Game {
                     restricted = Some(*uncounterable);
                 }
                 // A rider without a restriction is tracked the same way.
-                if matches!(x, Effect::HasteIfSpentOnCreature) && restricted.is_none() {
+                if matches!(x, Effect::HasteIfSpentOnCreature { .. }) && restricted.is_none() {
                     restricted = Some(false);
                 }
             });
@@ -7567,6 +7567,10 @@ impl Game {
             }
             CostPart::Tap => self.obj(ctx.source).is_some_and(|o| !o.tapped),
             CostPart::Untap => self.obj(ctx.source).is_some_and(|o| o.tapped),
+            // CR 701.43a: a permanent can always be exerted.
+            CostPart::Exert => self
+                .obj(ctx.source)
+                .is_some_and(|o| o.zone == ZoneId::Battlefield),
             CostPart::Loyalty(n) => {
                 *n >= 0
                     || i64::from(self.counters_on(ctx.source, kiln_cards::ir::CounterKind::Loyalty))
@@ -7757,6 +7761,13 @@ impl Game {
             }
             CostPart::Untap => {
                 self.untap(t.ctx.source);
+                Flow::Continue
+            }
+            // CR 701.43a: it won't untap during its controller's next untap step.
+            CostPart::Exert => {
+                if !self.skip_untap.contains(&t.ctx.source) {
+                    self.skip_untap.push(t.ctx.source);
+                }
                 Flow::Continue
             }
             CostPart::Loyalty(n) => {

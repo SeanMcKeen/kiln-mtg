@@ -1984,9 +1984,13 @@ pub enum Effect {
     /// Sensational She-Hulk: "Do this only once each turn").
     MarkDoneThisTurn,
     /// After an `AddMana`: "if that mana is spent on a creature spell, it
-    /// gains haste" (Hall of the Bandit Lord; CR 106.6). Does nothing as it
-    /// resolves; the mana carries the rider.
-    HasteIfSpentOnCreature,
+    /// gains haste" (Hall of the Bandit Lord; CR 106.6), "… until end of
+    /// turn" (Arena of Glory). Does nothing as it resolves; the mana carries
+    /// the rider.
+    HasteIfSpentOnCreature {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_end_of_turn: bool,
+    },
     /// "Gain control of [objects]" (layer 2, CR 613.1b), until end of turn or for good.
     /// CR 701.34a: choose any number of permanents and/or players with
     /// counters; each gets one more counter of each kind it has.
@@ -3189,6 +3193,9 @@ pub enum CostPart {
     Tap,
     /// {Q} (CR 107.6).
     Untap,
+    /// "Exert ~": it won't untap during its controller's next untap step
+    /// (CR 701.43a).
+    Exert,
     /// A loyalty cost: put (+N) or remove (−N) loyalty counters (CR 606.4).
     Loyalty(i32),
     /// A "−X" loyalty cost: remove X loyalty counters, X chosen as it's

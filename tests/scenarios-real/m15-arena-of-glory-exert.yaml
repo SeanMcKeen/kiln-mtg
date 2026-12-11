@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Arena of Glory exerted: it doesn't untap during its controller's next untap step; the Mountain does"
+cr: ["701.43a", "502.3"]
+verifies: [Arena of Glory]
+players:
+  - battlefield: [Arena of Glory, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mountain for {R}"
+  - choose: "Activate Arena of Glory for {R}{R}"
+  - choose: Pay with 1 from pool
+  - pass: 28
+  - check: { step: upkeep, decision: { player: P1 } }
+expect:
+  tapped: { Arena of Glory: true, Mountain: false }

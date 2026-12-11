@@ -1050,14 +1050,14 @@ impl Game {
                 }
                 // "If that mana is spent on a creature spell, it gains haste"
                 // (CR 106.6).
-                if haste
+                if let Some(until_end_of_turn) = haste
                     && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
                     && self
                         .chars(s)
                         .is_some_and(|c| c.is(kiln_types::CardType::Creature))
-                    && !self.haste_spells.contains(&s)
+                    && !self.haste_spells.contains(&(s, until_end_of_turn))
                 {
-                    self.haste_spells.push(s);
+                    self.haste_spells.push((s, until_end_of_turn));
                 }
             } else {
                 i += 1;
@@ -1065,11 +1065,17 @@ impl Game {
         }
     }
 
-    /// Whether mana made by `ability` carries Hall of the Bandit Lord's rider.
-    fn haste_rider(&self, ability: AbilityRef) -> bool {
-        let mut found = false;
+    /// Whether mana made by `ability` carries a "gains haste" rider (Hall of
+    /// the Bandit Lord), and whether that haste lasts only until end of turn
+    /// (Arena of Glory).
+    fn haste_rider(&self, ability: AbilityRef) -> Option<bool> {
+        let mut found = None;
         if let Some(e) = crate::effects::root(&self.pool, ability) {
-            e.walk(&mut |x| found |= matches!(x, kiln_cards::ir::Effect::HasteIfSpentOnCreature));
+            e.walk(&mut |x| {
+                if let kiln_cards::ir::Effect::HasteIfSpentOnCreature { until_end_of_turn } = x {
+                    found = Some(*until_end_of_turn);
+                }
+            });
         }
         found
     }
