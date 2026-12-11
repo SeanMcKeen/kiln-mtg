@@ -1882,6 +1882,8 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         return format!("<target {i}>");
     };
     let up_to = match t.up_to {
+        // "up to x target cards" (Kozilek's Command).
+        Some(_) if t.count_x => "up to x ".to_owned(),
         // "any number of target creatures" (Fire Covenant).
         Some(u32::MAX) => "any number of ".to_owned(),
         Some(1) => "up to one ".to_owned(),
@@ -1901,11 +1903,14 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             g.other = false;
             let noun = card_phrase_n(&g, many);
             let whose = if f.owner == PlayerRel::You {
-                "your"
+                "your graveyard"
+            } else if many {
+                // "up to x target cards from graveyards" (Kozilek's Command).
+                "graveyards"
             } else {
-                "a"
+                "a graveyard"
             };
-            format!("{another}target {noun} from {whose} graveyard")
+            format!("{another}target {noun} from {whose}")
         }
         TargetKind::Player(PlayerRel::Opponent) => "target opponent".to_owned(),
         TargetKind::Player(_) => "target player".to_owned(),
@@ -2798,6 +2803,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 plural_word("card", count)
             )
         }
+        // "target player scries x, then draws a card" (Kozilek's Command).
+        Effect::Seq(v)
+            if let [scry @ Effect::Scry { who, .. }, Effect::Draw { who: w2, amount: d }] =
+                v.as_slice()
+                && who == w2
+                && *who != PlayerRef::You =>
+        {
+            let draws = if *d == Quantity::Fixed(1) {
+                "a card".to_string()
+            } else {
+                format!("{} {}", qty(d), plural_word("card", d))
+            };
+            format!("{}, then draws {draws}", effect(scry, t))
+        }
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
             let mut parts = Vec::new();
@@ -3529,6 +3548,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             mana.to_lowercase()
         ),
         Effect::AddMana { mana, .. } => format!("add {}", mana_phrase(mana)),
+        Effect::Scry {
+            who: who @ (PlayerRef::Target(_) | PlayerRef::ControllerOf(_)),
+            amount,
+        } => format!("{} scries {}", player(who, t), qty(amount)),
         Effect::Scry { amount, .. } => format!("scry {}", qty(amount)),
         Effect::Surveil {
             who: PlayerRef::You,

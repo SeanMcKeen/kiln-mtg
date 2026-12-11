@@ -1856,9 +1856,23 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
 
 /// "any target", "target creature you control", "target player", "up to one target …".
 fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
+    // "up to x target cards" (Kozilek's Command): at most X, X announced
+    // first (CR 601.2b-c).
+    let up_to_x = c.s.starts_with("up to x target ");
+    let slot = target_counted(c, ctx)?;
+    if up_to_x && let Some(s) = ctx.targets.get_mut(usize::from(slot)) {
+        s.count_x = true;
+    }
+    Some(slot)
+}
+
+fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     let save = *c;
     let up_to = if c.lit("up to one ") {
         Some(1)
+    } else if c.s.starts_with("up to x target ") {
+        c.lit("up to x ");
+        Some(u32::MAX - 1)
     } else if c.lit("up to ") {
         let n = u32::try_from(c.number()?).ok()?;
         if !c.lit(" ") || n < 2 {
@@ -1984,7 +1998,7 @@ fn target(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
             f.owner = PlayerRel::You;
-        } else if probe.lit(" from a graveyard") {
+        } else if probe.lit(" from a graveyard") || probe.lit(" from graveyards") {
             f.zone = Some(ZoneName::Graveyard);
         }
         if probe.lit(" spell") {
@@ -3579,6 +3593,21 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                         count: Quantity::Fixed(n),
                         filter: ObjectFilter::default(),
                     },
+                });
+                continue;
+            }
+            // "target player scries x, then draws a card" (Kozilek's
+            // Command): the scrying player draws (CR 701.22a).
+            if let Some(rest) = clause.strip_prefix("draws ")
+                && let Some(Effect::Scry { who, .. }) = effects.last()
+                && *who != PlayerRef::You
+            {
+                let who = who.clone();
+                let mut c = Cur::new(rest);
+                let n = draw_amount(&mut c).filter(|_| c.s.is_empty())?;
+                effects.push(Effect::Draw {
+                    who,
+                    amount: Quantity::Fixed(n),
                 });
                 continue;
             }
@@ -6955,6 +6984,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             })
         } else if probe.lit(" draws cards equal to ") || probe.lit(" draw cards equal to ") {
             equal_qty(&mut probe, ctx).map(|amount| Effect::Draw {
+                who: who.clone(),
+                amount,
+            })
+        } else if who != PlayerRef::You && probe.lit(" scries ") {
+            // "target player scries x" (Kozilek's Command; CR 701.22a).
+            if probe.word("x") {
+                Some(Quantity::Expr(QuantityExpr::X))
+            } else {
+                probe.number().map(Quantity::Fixed)
+            }
+            .map(|amount| Effect::Scry {
                 who: who.clone(),
                 amount,
             })

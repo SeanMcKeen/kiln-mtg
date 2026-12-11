@@ -1241,7 +1241,28 @@ impl Game {
             .and_then(|i| activated(def, i))
             .and_then(|a| a.x_min)
             .unwrap_or(0);
-        for spec in targets_of(def, ability) {
+        // A modal spell's modes are chosen before X (CR 601.2b): only the
+        // chosen modes' targets bound X, and before they're chosen a slot of
+        // some mode doesn't (another choice of modes may skip it).
+        let masks = def.mode_masks(ability);
+        let chosen = self.item(this).map(|i| i.modes.clone());
+        let in_play = |slot: usize| -> bool {
+            if masks.is_empty() {
+                return true;
+            }
+            let bit = 1u32 << slot;
+            match &chosen {
+                Some(modes) if !modes.is_empty() => modes
+                    .iter()
+                    .any(|m| masks.get(usize::from(*m)).is_some_and(|k| k & bit != 0)),
+                // Not chosen yet: only a slot every mode uses counts.
+                _ => masks.iter().all(|k| k & bit != 0),
+            }
+        };
+        for (slot, spec) in targets_of(def, ability).iter().enumerate() {
+            if !in_play(slot) {
+                continue;
+            }
             let kiln_cards::ir::TargetKind::Object(f) = &spec.what else {
                 continue;
             };
@@ -1875,7 +1896,11 @@ impl Game {
                     max = max.min(cap.saturating_sub(base) / xs);
                 }
                 // "X targets": no more than there are legal targets (CR 601.2c).
-                for spec in targets_of(def, item.ability).iter().filter(|s| s.count_x) {
+                // ("up to X targets" may have fewer.)
+                for spec in targets_of(def, item.ability)
+                    .iter()
+                    .filter(|s| s.count_x && s.up_to.is_none())
+                {
                     let n = self
                         .legal_targets(&spec.what, t.caster, Some(t.spell), Some(def))
                         .len();
@@ -1986,7 +2011,16 @@ impl Game {
                     .map(|(t, _)| *t)
                     .collect();
                 let (mut max, min) = if spec.count_x {
-                    (item.x as usize, item.x as usize)
+                    // "X targets" is exactly X; "up to X targets" any
+                    // number up to X (CR 601.2c).
+                    (
+                        item.x as usize,
+                        if spec.up_to.is_some() {
+                            0
+                        } else {
+                            item.x as usize
+                        },
+                    )
                 } else {
                     (
                         spec.up_to.unwrap_or(1) as usize,
