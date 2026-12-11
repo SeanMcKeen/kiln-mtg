@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Goblin Welder: target an artifact and an artifact card in its controller's graveyard; that player sacrifices the one and returns the other"
+cr: ["601.2c", "608.2b", "701.21a"]
+verifies: [Goblin Welder]
+players:
+  - battlefield: [Goblin Welder, Mind Stone]
+    graveyard: [Grizzly Bears]
+  - battlefield: [Sol Ring]
+    graveyard: [Chromatic Lantern, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Goblin Welder ability 1
+  # Mind Stone isn't offered: P1's graveyard has no artifact card.
+  - check: { decision: { player: P1, options: ["Target Sol Ring (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  # Only artifact cards in P2's graveyard.
+  - check: { decision: { player: P1, options: ["Target Chromatic Lantern", "Target Ornithopter"] } }
+  - choose: Target Chromatic Lantern
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Goblin Welder, Mind Stone], P2.battlefield: [Chromatic Lantern], P2.graveyard: [Ornithopter, Sol Ring] }
+  tapped: { Goblin Welder: true }

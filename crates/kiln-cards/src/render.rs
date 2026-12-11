@@ -2803,6 +2803,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 plural_word("card", count)
             )
         }
+        // Goblin Welder.
+        Effect::If {
+            condition: Condition::TargetsLegal(2),
+            then,
+            otherwise: None,
+        } if matches!(&**then, Effect::Seq(v) if matches!(v.as_slice(), [
+                Effect::Sacrifice { who: PlayerRef::ControllerOf(ObjectRef::Target(0)), what: ObjectSet::One(ObjectRef::Target(0)) },
+                Effect::Move { what: ObjectSet::One(ObjectRef::Target(1)), to: Destination::Battlefield, under_owners: true },
+            ]))
+            && matches!(t.get(1).map(|s| &s.what), Some(TargetKind::Object(f)) if f.owner_controls_target == Some(0)
+                && f.zone == Some(ZoneName::Graveyard) && f.types == ["artifact"])
+            && matches!(t.first().map(|s| &s.what), Some(TargetKind::Object(f)) if f.types == ["artifact"] && f.zone.is_none()) =>
+        {
+            "choose target artifact a player controls and target artifact card in that player's graveyard. if both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield".into()
+        }
         // "target player scries x, then draws a card" (Kozilek's Command).
         Effect::Seq(v)
             if let [scry @ Effect::Scry { who, .. }, Effect::Draw { who: w2, amount: d }] =

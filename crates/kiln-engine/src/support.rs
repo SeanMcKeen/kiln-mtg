@@ -1164,6 +1164,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::CastFromGraveyard
         | Condition::Evoked
         | Condition::TargetMatches { .. }
+        | Condition::TargetsLegal(_)
         | Condition::RememberedMatches { .. } => Ok(()),
     }
 }

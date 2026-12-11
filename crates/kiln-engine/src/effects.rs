@@ -4941,6 +4941,9 @@ impl Game {
                 self.graveyard_casts.iter().any(|(s, _)| *s == ctx.source)
             }
             Condition::Evoked => self.evoked.contains(&ctx.source),
+            Condition::TargetsLegal(n) => {
+                (0..usize::from(*n)).all(|i| ctx.targets.get(i).is_some_and(|s| !s.is_empty()))
+            }
             Condition::TargetMatches { target, filter } => ctx
                 .targets
                 .get(usize::from(*target))

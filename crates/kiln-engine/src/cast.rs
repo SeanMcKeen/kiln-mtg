@@ -294,6 +294,19 @@ fn activated(def: &CardDef, i: u8) -> Option<&ActivatedAbility> {
 }
 
 /// The target slots of the spell or ability (CR 601.2c, 602.2b).
+/// The target list `spec` belongs to, among `def`'s abilities and spell.
+fn sibling_targets<'a>(def: &'a CardDef, spec: &TargetSpec) -> Option<&'a [TargetSpec]> {
+    def.abilities
+        .iter()
+        .filter_map(|a| match a {
+            Ability::Activated(x) => Some(x.targets.as_slice()),
+            Ability::Triggered(t) => Some(t.targets.as_slice()),
+            _ => None,
+        })
+        .chain(def.spell().map(|s| s.targets.as_slice()))
+        .find(|l| l.iter().any(|x| std::ptr::eq(x, spec)))
+}
+
 pub(crate) fn targets_of(def: &CardDef, ability: Option<u8>) -> &[TargetSpec] {
     match ability {
         Some(i) => match def.abilities.get(usize::from(i)) {
@@ -638,6 +651,9 @@ impl Game {
         this: Option<ObjectId>,
         src: &CardDef,
     ) -> bool {
+        if !self.dependent_targets_ok(spec, p, this, src) {
+            return false;
+        }
         // A slot that must differ from another needs two candidates; "X
         // targets" can have X = 0.
         if spec.count_x {
@@ -647,6 +663,45 @@ impl Game {
         let need = spec.at_least.map_or(need, |n| n as usize);
         (spec.up_to.is_some() && spec.at_least.is_none())
             || self.legal_targets(&spec.what, p, this, Some(src)).len() >= need
+    }
+
+    /// "target artifact a player controls and target artifact card in that
+    /// player's graveyard" (Goblin Welder): when `spec` is in a list with a
+    /// slot owned by another slot's controller, some pair of candidates must
+    /// fit (CR 601.2c).
+    fn dependent_targets_ok(
+        &self,
+        spec: &TargetSpec,
+        p: PlayerId,
+        this: Option<ObjectId>,
+        src: &CardDef,
+    ) -> bool {
+        let Some(specs) = sibling_targets(src, spec) else {
+            return true;
+        };
+        specs.iter().all(|s| {
+            let kiln_cards::ir::TargetKind::Object(f) = &s.what else {
+                return true;
+            };
+            let Some(lead) = f.owner_controls_target.and_then(|k| specs.get(usize::from(k)))
+            else {
+                return true;
+            };
+            if s.up_to.is_some() {
+                return true;
+            }
+            let owners: Vec<PlayerId> = self
+                .legal_targets(&s.what, p, this, Some(src))
+                .iter()
+                .filter_map(|t| match t {
+                    Target::Object(id) => self.obj(*id).map(|o| o.owner),
+                    _ => None,
+                })
+                .collect();
+            self.legal_targets(&lead.what, p, this, Some(src))
+                .iter()
+                .any(|t| matches!(t, Target::Object(id) if self.obj(*id).is_some_and(|o| owners.contains(&o.controller))))
+        })
     }
 
     /// The modes of a modal spell (`ability` `None`) or modal triggered
@@ -2056,6 +2111,44 @@ impl Game {
                     .into_iter()
                     .filter(|c| !chosen.contains(c) && !other.contains(c))
                     .collect();
+                // "target artifact card in that player's graveyard" (Goblin
+                // Welder): owned by the controller of slot N's target; and a
+                // lead slot's target must leave such a card (CR 601.2c).
+                let specs = targets_of(def, item.ability);
+                if let kiln_cards::ir::TargetKind::Object(f) = &spec.what
+                    && let Some(k) = f.owner_controls_target
+                {
+                    let lead = item
+                        .targets
+                        .iter()
+                        .zip(&item.slots)
+                        .find(|(_, s)| **s == k)
+                        .and_then(|(t, _)| match t {
+                            Target::Object(id) => self.obj(*id).map(|o| o.controller),
+                            _ => None,
+                        });
+                    candidates.retain(|c| {
+                        matches!(c, Target::Object(id) if self.obj(*id).map(|o| o.owner) == lead)
+                    });
+                }
+                for later in specs.iter().skip(slot + 1) {
+                    if let kiln_cards::ir::TargetKind::Object(f) = &later.what
+                        && f.owner_controls_target == u8::try_from(slot).ok()
+                        && later.up_to.is_none()
+                    {
+                        let owners: Vec<PlayerId> = self
+                            .legal_targets(&later.what, t.caster, Some(t.spell), Some(def))
+                            .iter()
+                            .filter_map(|x| match x {
+                                Target::Object(id) => self.obj(*id).map(|o| o.owner),
+                                _ => None,
+                            })
+                            .collect();
+                        candidates.retain(|c| {
+                            matches!(c, Target::Object(id) if self.obj(*id).is_some_and(|o| owners.contains(&o.controller)))
+                        });
+                    }
+                }
                 if slot == 0
                     && self.flash_restricted.contains(&t.spell)
                     && let Some(f) = def.spell().and_then(|s| s.flash_if_targets.as_ref())

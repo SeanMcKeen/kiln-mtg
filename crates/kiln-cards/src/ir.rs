@@ -2737,6 +2737,10 @@ pub struct ObjectFilter {
     /// Only this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub this: bool,
+    /// A target owned by the controller of target slot N's target ("target
+    /// artifact card in that player's graveyard", Goblin Welder; CR 601.2c).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_controls_target: Option<u8>,
     /// The object the source is attached to ("enchanted creature",
     /// "equipped creature"; CR 303.4b, 301.5a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -3139,6 +3143,10 @@ pub enum Condition {
     /// (Necromancy; CR 307.1): recorded for cards with
     /// [`Keyword::MayCastAsThoughFlash`].
     CastWhenSorceryCouldnt,
+    /// "If both targets are still legal as this ability resolves" (Goblin
+    /// Welder): each of the first N target slots still has its target
+    /// (CR 608.2b).
+    TargetsLegal(u8),
     /// "if it's [filter]": the object in a target slot (Pyroblast: "if it's blue").
     TargetMatches {
         target: u8,

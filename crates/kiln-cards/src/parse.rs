@@ -3170,6 +3170,49 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         return clause_full(&mut Cur::new(text), ctx);
     }
+    // Goblin Welder: two targets, the second in the first one's
+    // controller's graveyard; nothing happens unless both are still legal,
+    // then the sacrifice and the return happen together (CR 608.2b). The
+    // sacrifice is done first in one step: nothing can act in between, and
+    // the returned artifact enters after the sacrificed one has left, as it
+    // would when both happen at once.
+    if text
+        == "choose target artifact a player controls and target artifact card in that player's graveyard. if both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield"
+    {
+        let artifact = ObjectFilter {
+            types: vec!["artifact".into()],
+            ..ObjectFilter::default()
+        };
+        let spec = |what| TargetSpec {
+            what: TargetKind::Object(what),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        };
+        let lead = ctx.add(spec(artifact.clone()));
+        let card = ctx.add(spec(ObjectFilter {
+            zone: Some(ZoneName::Graveyard),
+            owner_controls_target: Some(lead),
+            ..artifact
+        }));
+        return Some(Effect::If {
+            condition: Condition::TargetsLegal(2),
+            then: Box::new(Effect::Seq(vec![
+                Effect::Sacrifice {
+                    who: PlayerRef::ControllerOf(ObjectRef::Target(lead)),
+                    what: ObjectSet::One(ObjectRef::Target(lead)),
+                },
+                Effect::Move {
+                    what: ObjectSet::One(ObjectRef::Target(card)),
+                    to: Destination::Battlefield,
+                    under_owners: true,
+                },
+            ])),
+            otherwise: None,
+        });
+    }
     // "add {c}. if that mana is spent on a creature spell, it gains haste"
     // (Hall of the Bandit Lord); "add {r}{r}. if any of that mana is spent on
     // a creature spell, it gains haste until end of turn" (Arena of Glory;
