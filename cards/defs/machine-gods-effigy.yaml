@@ -1,0 +1,16 @@
+card: Machine God's Effigy
+faces:
+  - abilities:
+      # CR 614.1c, 707.9: an "enters as a copy" self-replacement; the copy is
+      # an artifact in addition to its other types and has the mana ability
+      # (CR 707.9a, 707.9b).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            enter_as_copy:
+              of: { types: [creature] }
+              except:
+                types: [artifact]
+                abilities:
+                  - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{U}" } } } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{U}" } } } }

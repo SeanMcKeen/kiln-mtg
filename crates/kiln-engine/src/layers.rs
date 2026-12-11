@@ -1938,6 +1938,18 @@ impl Game {
         })
     }
 
+    /// A permanent's current card types after the layers (CR 205.2, 613.1d),
+    /// e.g. `["Artifact", "Creature"]`. For judge tools and tests.
+    pub fn card_types(&self, id: ObjectId) -> Vec<String> {
+        self.chars(id).map_or_else(Vec::new, |c| {
+            c.type_line()
+                .card_types
+                .iter()
+                .map(|t| format!("{t:?}"))
+                .collect()
+        })
+    }
+
     /// Effective power (0 if it has none).
     pub(crate) fn power(&self, id: ObjectId) -> i32 {
         self.pt(id, true)

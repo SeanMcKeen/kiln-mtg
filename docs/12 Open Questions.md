@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [open-questions]
-updated: 2026-11-10
+updated: 2026-12-10
 ---
 
 # Open Questions
@@ -31,6 +31,7 @@ Each question has an owner note and a target milestone. Move a question to **Res
 | # | Question | Owner note | Target |
 |---|---|---|---|
 | Q53 | **Verifying every card.** A card is verified only with a hand-written, CR-cited scenario (ADR-0007). That suits the ~1,100 cards the cEDH meta needs ([[M15 Tournament Meta Decks]]), but the goal is all 32k Commander-legal cards. Is one scenario per card feasible at that scale? Or should a second trust tier exist: parser output that passes the renderer lint, a generated smoke scenario (cast it, resolve it, invariants hold) and fuzzing? Experiments would gate on the tier. Any such tier would be a new ADR next to ADR-0007. **Evidence (2026-11-10):** parser templates now cover 5,099 cards with no definition file. The renderer lint caught five real mis-parses ("another" dropped from triggers, sacrifice counts, "permanent spell", "its controller", a phantom target slot), and library fuzzing caught one engine bug. Generated real-card scenarios (one per template, ~90 so far) cost minutes per batch. This suggests one scenario per *template* plus lint and fuzz for the cards that template covers. | [[M15 Tournament Meta Decks]], [[ADR-0007 Card Definition Approach]] | after M15 |
+| Q55 | **Two Arcum Dagsson cards need engine features.** (a) *The Mycosynth Gardens*: "target … with mana value X" (exact) makes the legal X values a sparse set, but X is offered as a `ChooseNumber { min, max }` range (CR 107.3a, 601.2c), so legality by construction needs a decision with gaps (protocol, view and policies). (b) *Encroaching Mycosynth*: permanent spells and nonland permanent cards outside the battlefield become artifacts, but the layers only run on the battlefield (off it, objects use printed characteristics; CR 611.3, 613). Arcum's deck is 98/100 until both are built. | [[M15 Tournament Meta Decks]] | M15 |
 | Q23 | "Spell commander" (5 cards) isn't in the 2026-06-19 CR. M1 treats it as CR 903.3a "can be your commander" text. Revisit when the CR adds it. | [[Commander]], [[CR Update Process]] | next CR |
 | Q25 | **Where do real-card scenarios run?** Verified-card scenarios need characteristics (cost, type line, P/T) from the card DB, which isn't committed. M3 runs them only when `data/cache/current` or `KILN_CARD_DB` exists, so CI covers synthetic cards plus the real scenarios' CR citations (109 scenarios, 123 cards pass locally). Option: a CI job that downloads Scryfall bulk data at CI time, like the CR check does (nothing committed, but it adds network use and Scryfall's terms apply). **Recommendation:** do that once a repository with CI exists (Q3), caching the download per day. Until then, local runs only. | [[M3 Card Definitions v1]], [[Card Data Sources]] | with Q3 |
 
