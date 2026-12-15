@@ -366,6 +366,14 @@ pub(crate) enum AfterPick {
         order: RestOrder,
         remember: Option<String>,
     },
+    /// [`Effect::LookAtTopEach`]: the picks go to `to`, then the next take
+    /// chooses from the cards left (or the rest are put away).
+    TakeChain {
+        to: Destination,
+        next: Vec<kiln_cards::ir::TakeSpec>,
+        rest: Vec<ObjectId>,
+        order: RestOrder,
+    },
 }
 
 /// The result of one step.
@@ -2407,6 +2415,19 @@ impl Game {
                     }
                     None => self.order_rest(t, p, looked, *rest),
                 }
+            }
+            Effect::LookAtTopEach {
+                who,
+                count,
+                takes,
+                rest,
+            } => {
+                let Some(p) = self.player_ref(&t.ctx, who) else {
+                    return Flow::Continue;
+                };
+                let n = self.amount(&t.ctx, count);
+                let looked = self.top_cards(p, n);
+                self.take_next(t, p, takes.clone(), looked, *rest);
             }
             Effect::MoveCards {
                 who,
@@ -7466,6 +7487,19 @@ impl Game {
                     }
                 }
             }
+            AfterPick::TakeChain {
+                to,
+                next,
+                rest,
+                order,
+            } => {
+                let rest: Vec<ObjectId> =
+                    rest.into_iter().filter(|id| !picked.contains(id)).collect();
+                for id in picked {
+                    self.place_or_defer(t, id, to, who);
+                }
+                self.take_next(t, who, next, rest, order);
+            }
             AfterPick::Take {
                 to,
                 rest,
@@ -7498,6 +7532,45 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// The next take of a [`Effect::LookAtTopEach`] (CR 608.2c, in printed
+    /// order), or the rest put away once none is left.
+    fn take_next(
+        &mut self,
+        t: &mut EffectTask,
+        p: PlayerId,
+        mut takes: Vec<kiln_cards::ir::TakeSpec>,
+        looked: Vec<ObjectId>,
+        order: RestOrder,
+    ) {
+        if takes.is_empty() {
+            self.order_rest(t, p, looked, order);
+            return;
+        }
+        let take = takes.remove(0);
+        let candidates: Vec<ObjectId> = looked
+            .iter()
+            .copied()
+            .filter(|id| self.matches_card(&t.ctx, *id, &take.filter))
+            .collect();
+        let max = take
+            .up_to
+            .min(u32::try_from(candidates.len()).unwrap_or(u32::MAX));
+        t.frames.push(Frame::Pick(Pick {
+            who: p,
+            purpose: CardPurpose::Take,
+            candidates,
+            picked: Vec::new(),
+            max,
+            min: if take.exactly { max } else { 0 },
+            then: AfterPick::TakeChain {
+                to: take.to,
+                next: takes,
+                rest: looked,
+                order,
+            },
+        }));
     }
 
     /// Puts looked-at cards back per `order`.

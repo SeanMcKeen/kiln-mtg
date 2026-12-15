@@ -1543,6 +1543,16 @@ pub enum Effect {
         /// Where the rest go.
         rest: RestOrder,
     },
+    /// "Look at the top five cards of your library and may reveal a land
+    /// card and/or an instant or sorcery card from among them" (Explore the
+    /// Vastlands): one choice per take, in order, each from the cards still
+    /// looked at; then the rest go per `rest`.
+    LookAtTopEach {
+        who: PlayerRef,
+        count: Quantity,
+        takes: Vec<TakeSpec>,
+        rest: RestOrder,
+    },
     /// Move cards a player chooses from one of their zones (Brainstorm's put-back).
     MoveCards {
         who: PlayerRef,

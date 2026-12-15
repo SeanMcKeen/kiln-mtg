@@ -479,7 +479,9 @@ fn effect(e: &Effect) -> Check {
             player(who)?;
             quantity(count)
         }
-        Effect::LookAtTop { who, count, .. } | Effect::MoveCards { who, count, .. } => {
+        Effect::LookAtTop { who, count, .. }
+        | Effect::LookAtTopEach { who, count, .. }
+        | Effect::MoveCards { who, count, .. } => {
             player(who)?;
             quantity(count)
         }
