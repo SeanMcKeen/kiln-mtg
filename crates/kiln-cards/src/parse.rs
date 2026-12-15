@@ -7791,6 +7791,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.lit("living weapon") {
         return Some(Keyword::LivingWeapon);
     }
+    if c.lit("job select") {
+        return Some(Keyword::JobSelect);
+    }
     if c.word("evolve") {
         return Some(Keyword::Evolve);
     }
@@ -8827,6 +8830,52 @@ fn quoted_token_ability(inner: &str) -> Option<Ability> {
 /// parser directly) so the nested parse stays shallow.
 #[inline(never)]
 fn quoted_grant(l: &str) -> Option<Ability> {
+    // "equipped creature gets +1/+0, has \"whenever you cast a noncreature
+    // spell, ~ deals 1 damage to each opponent,\" and is a wizard in addition
+    // to its other types" (Black Mage's Rod; layers 4, 6 and 7c, CR 613.1).
+    if let Some(rest) = l.strip_prefix("equipped creature gets ")
+        && let Some((pt, rest)) = rest.split_once(", has \"")
+        && let Some((inner, sub)) = rest
+            .split_once(",\" and is a ")
+            .or_else(|| rest.split_once(",\" and is an "))
+        && let Some(sub) = sub.strip_suffix(" in addition to its other types")
+        && !inner.contains('"')
+    {
+        let mut c = Cur::new(pt);
+        let (power, toughness) = pt_mod(&mut c)?;
+        let mut s = Cur::new(sub);
+        let (sub, false) = creature_type(&mut s)? else {
+            return None;
+        };
+        if !c.done() || !s.done() {
+            return None;
+        }
+        let ability = triggered(inner).or_else(|| activated(inner))?;
+        let affected = ObjectFilter {
+            attached: true,
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        };
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Multi(vec![
+                StaticEffect::Pump {
+                    affected: affected.clone(),
+                    power,
+                    toughness,
+                },
+                StaticEffect::GrantAbility {
+                    affected: affected.clone(),
+                    ability: Box::new(ability),
+                },
+                StaticEffect::AddTypes {
+                    affected,
+                    types: Vec::new(),
+                    subtypes: vec![sub],
+                },
+            ]),
+            condition: None,
+        }));
+    }
     let (group, quoted) = l
         .split_once(" have \"")
         .or_else(|| l.split_once(" has \""))?;
@@ -8840,7 +8889,9 @@ fn quoted_grant(l: &str) -> Option<Ability> {
     if !(plural || f.attached) || !c.done() || f.zone.is_some() {
         return None;
     }
-    let ability = activated(inner)?;
+    // "equipped creature has \"whenever ~ attacks, draw a card.\"": in the
+    // granted ability, "~" is the creature that has it.
+    let ability = activated(inner).or_else(|| triggered(inner.trim_end_matches('.')))?;
     Some(Ability::Static(StaticAbility {
         effect: StaticEffect::GrantAbility {
             affected: f,

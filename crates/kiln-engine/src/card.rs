@@ -666,6 +666,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Mentor) => Some(mentor()),
                 Ability::Keyword(ir::Keyword::Fabricate(n)) => Some(fabricate(*n)),
                 Ability::Keyword(ir::Keyword::LivingWeapon) => Some(living_weapon()),
+                Ability::Keyword(ir::Keyword::JobSelect) => Some(job_select()),
                 Ability::Keyword(ir::Keyword::BattleCry) => Some(battle_cry()),
                 Ability::Keyword(ir::Keyword::Bloodthirst(n)) => Some(bloodthirst(*n)),
                 Ability::Keyword(ir::Keyword::Extort) => Some(extort()),
@@ -3307,6 +3308,25 @@ fn living_weapon() -> Ability {
             ),
             ir::Effect::Attach {
                 to: ir::ObjectRef::Remembered("germ".into()),
+                bound: false,
+            },
+        ]),
+    )
+}
+
+/// CR 702.182a: "When this Equipment enters, create a 1/1 colorless Hero
+/// creature token, then attach this Equipment to it."
+fn job_select() -> Ability {
+    triggered(
+        ir::Trigger::Enters(this_filter()),
+        ir::Effect::Seq(vec![
+            create(
+                token_creature(1, 1, "", &["Hero"], &[], Vec::new()),
+                1,
+                Some("hero".into()),
+            ),
+            ir::Effect::Attach {
+                to: ir::ObjectRef::Remembered("hero".into()),
                 bound: false,
             },
         ]),

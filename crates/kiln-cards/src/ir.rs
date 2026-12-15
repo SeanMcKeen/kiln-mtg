@@ -277,6 +277,9 @@ pub enum Keyword {
     Fabricate(u32),
     /// Living weapon (CR 702.92a): a 0/0 Germ to carry this Equipment.
     LivingWeapon,
+    /// Job select (CR 702.182a): a 1/1 colorless Hero to carry this
+    /// Equipment.
+    JobSelect,
     /// Rebound (CR 702.88a): cast from the hand, it's exiled as it resolves
     /// and may be cast free at its controller's next upkeep.
     Rebound,

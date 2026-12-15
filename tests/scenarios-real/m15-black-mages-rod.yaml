@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Black Mage's Rod: job select makes a 1/1 Hero carrying it; the Hero is a 2/1 Wizard and a noncreature spell deals 1 damage to each opponent"
+cr: ["702.182a", "613.1d", "613.1f", "613.4c"]
+verifies: ["Black Mage's Rod"]
+players:
+  - battlefield: [Swamp, Swamp, Mountain]
+    hand: ["Black Mage's Rod", Sol Ring]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Black Mage's Rod"
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  # Job select (CR 702.182a).
+  - pass_all
+  - check: { pt: { Hero Token: [2, 1] }, subtypes: { Hero Token: [Hero, Wizard] } }
+  - choose: Cast Sol Ring
+  - choose: Pay with Mountain
+  # The granted trigger resolves first, then Sol Ring.
+  - pass_all
+  - check: { life: { P2: 19, P3: 19 } }
+  - pass_all
+expect:
+  life: { P1: 20, P2: 19, P3: 19 }
+  zones: { P1.battlefield: [Swamp, Swamp, Mountain, "Black Mage's Rod", Hero Token, Sol Ring] }

@@ -167,6 +167,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Mentor
                 | kiln_cards::ir::Keyword::Fabricate(_)
                 | kiln_cards::ir::Keyword::LivingWeapon
+                | kiln_cards::ir::Keyword::JobSelect
                 | kiln_cards::ir::Keyword::Rebound
                 | kiln_cards::ir::Keyword::MayCastAsThoughFlash
                 | kiln_cards::ir::Keyword::Delve

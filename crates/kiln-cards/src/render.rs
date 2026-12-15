@@ -1165,6 +1165,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Annihilator(n) => format!("annihilator {n}"),
         Keyword::Fabricate(n) => format!("fabricate {n}"),
         Keyword::LivingWeapon => "living weapon".into(),
+        Keyword::JobSelect => "job select".into(),
         Keyword::Rebound => "rebound".into(),
         Keyword::MayCastAsThoughFlash => "you may cast ~ as though it had flash".into(),
         Keyword::Delve => "delve".into(),
@@ -5207,6 +5208,35 @@ fn static_effect(s: &StaticEffect) -> String {
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
         StaticEffect::Multi(v) => match v.as_slice() {
+            // Black Mage's Rod.
+            [
+                StaticEffect::Pump {
+                    affected,
+                    power,
+                    toughness,
+                },
+                StaticEffect::GrantAbility {
+                    affected: b,
+                    ability,
+                },
+                StaticEffect::AddTypes {
+                    affected: c,
+                    types,
+                    subtypes,
+                },
+            ] if affected == b && affected == c && types.is_empty() && subtypes.len() == 1 => {
+                let sub = subtypes[0].to_lowercase();
+                let article = if sub.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                    "an"
+                } else {
+                    "a"
+                };
+                format!(
+                    "{} gets {power:+}/{toughness:+}, has \"{},\" and is {article} {sub} in addition to its other types",
+                    filter_phrase(affected, false),
+                    crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]))
+                )
+            }
             [
                 StaticEffect::Pump {
                     affected,
