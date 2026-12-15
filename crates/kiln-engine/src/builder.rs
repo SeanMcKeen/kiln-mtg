@@ -362,6 +362,7 @@ impl GameBuilder {
             unearthed: Vec::new(),
             rebounding: Vec::new(),
             foretold: Vec::new(),
+            plotted: Vec::new(),
             returned_attackers: Vec::new(),
             skip_untap: Vec::new(),
             prevention: Vec::new(),

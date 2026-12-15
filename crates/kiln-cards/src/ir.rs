@@ -307,6 +307,9 @@ pub enum Keyword {
     Retrace,
     /// Foretell [cost] (CR 702.143a).
     Foretell(Vec<CostPart>),
+    /// Plot [cost] (CR 702.170a): a special action at sorcery timing exiles
+    /// it from the hand; cast without paying its mana cost on a later turn.
+    Plot(Vec<CostPart>),
     /// Ninjutsu [cost] (CR 702.49a).
     Ninjutsu(Vec<CostPart>),
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
@@ -894,7 +897,13 @@ pub enum StaticEffect {
         rule: PlayerRuleKind,
     },
     /// "[spells] cost {N} more to cast" (Thalia; CR 601.2f).
-    CostIncrease { spells: ObjectFilter, amount: u32 },
+    CostIncrease {
+        spells: ObjectFilter,
+        amount: u32,
+        /// "… cast from graveyards or from exile" (Aven Interrupter).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        from_graveyard_or_exile: bool,
+    },
     /// "[spells] cost {N} less to cast" (Grand Arbiter Augustin IV;
     /// CR 601.2f): generic mana only.
     CostReduction { spells: ObjectFilter, amount: u32 },
@@ -1576,6 +1585,8 @@ pub enum Effect {
     /// "Exile [object], then return it to the battlefield tapped under its
     /// owner's control" (Eldrazi Confluence; CR 400.7, 110.5b).
     FlickerTapped(ObjectSet),
+    /// "Exile [object]. It becomes plotted." (Aven Interrupter; CR 702.170c).
+    ExilePlotted(ObjectSet),
     /// "Exile [objects], then return that card / those cards to the
     /// battlefield under your control" (Cloudshift, Ghostly Flicker; CR 400.7).
     FlickerYours(ObjectSet),
@@ -2064,6 +2075,9 @@ pub enum Effect {
     /// Foretell's special action: exile this card from the hand face down
     /// (CR 702.143a).
     ForetellThis,
+    /// Plot's special action: exile this card from the hand; it becomes
+    /// plotted (CR 702.170a).
+    PlotThis,
     /// Ninjutsu's effect: put this card onto the battlefield tapped and
     /// attacking what the returned creature attacked (CR 702.49a, 702.49c).
     Ninjutsu,

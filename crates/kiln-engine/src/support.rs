@@ -177,6 +177,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Modular(_)
                 | kiln_cards::ir::Keyword::Retrace
                 | kiln_cards::ir::Keyword::Foretell(_)
+                | kiln_cards::ir::Keyword::Plot(_)
                 | kiln_cards::ir::Keyword::Ninjutsu(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
@@ -679,7 +680,9 @@ fn effect(e: &Effect) -> Check {
         | Effect::SuspendThis(_)
         | Effect::CastForMadness
         | Effect::ForetellThis
+        | Effect::PlotThis
         | Effect::Ninjutsu => Ok(()),
+        Effect::ExilePlotted(what) => set(what),
         Effect::Monstrosity(q) => quantity(q),
         Effect::Designate(_) | Effect::Exploited => Ok(()),
         Effect::ExileIfDiesThisTurn(what) => set(what),

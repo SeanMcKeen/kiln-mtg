@@ -3154,6 +3154,22 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             },
         ]));
     }
+    // "exile target spell. it becomes plotted." (Aven Interrupter;
+    // CR 702.170c).
+    if let Some(head) = text
+        .strip_suffix(". it becomes plotted.")
+        .or_else(|| text.strip_suffix(". it becomes plotted"))
+        && let Some(rest) = head.strip_prefix("exile ")
+    {
+        let mark = ctx.targets.len();
+        let mut c = Cur::new(rest);
+        if let Some(what @ ObjectSet::One(_)) = objects(&mut c, ctx)
+            && c.done()
+        {
+            return Some(Effect::ExilePlotted(what));
+        }
+        ctx.targets.truncate(mark);
+    }
     // Glimpse the Impossible: an impulse draw whose cards still exiled at
     // the next end step go to the graveyard, each making an Eldrazi Spawn
     // (CR 603.7a, 603.4).
@@ -3488,13 +3504,37 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         } else {
             None
         };
+        let mark = ctx.targets.len();
         let action = if let Some(cost) = paid {
             Effect::Pay {
                 who: PlayerRef::You,
                 cost,
             }
+        } else if let Some(a) = clause_full(&mut Cur::new(action), ctx) {
+            a
         } else {
-            clause_full(&mut Cur::new(action), ctx)?
+            // "you may discard a card or sacrifice a land. if you do, draw two
+            // cards" (Highway Robbery): either action, chosen as it resolves
+            // (CR 608.2c). Offered one after the other: the first, or if
+            // declined the second, each followed by the same result.
+            ctx.targets.truncate(mark);
+            let (a, b) = action.split_once(" or ")?;
+            let a = clause_full(&mut Cur::new(a), ctx)?;
+            let b = clause_full(&mut Cur::new(b), ctx)?;
+            ctx.sacrificed_fx |= matches!(a, Effect::Sacrifice { .. });
+            ctx.sacrificed_fx |= matches!(b, Effect::Sacrifice { .. });
+            let then = effect_text(then, ctx)?;
+            return Some(Effect::IfDoes {
+                who: PlayerRef::You,
+                action: Box::new(a),
+                then: Box::new(then.clone()),
+                otherwise: Some(Box::new(Effect::IfDoes {
+                    who: PlayerRef::You,
+                    action: Box::new(b),
+                    then: Box::new(then),
+                    otherwise: None,
+                })),
+            });
         };
         ctx.sacrificed_fx |= matches!(action, Effect::Sacrifice { .. });
         let then = effect_text(then, ctx)?;
@@ -7862,7 +7902,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 26] = [
+    const COSTED: [(&str, CostKw); 27] = [
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -7871,6 +7911,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("scavenge ", Keyword::Scavenge),
         ("ninjutsu ", Keyword::Ninjutsu),
         ("foretell ", Keyword::Foretell),
+        ("plot ", Keyword::Plot),
         ("offspring ", Keyword::Offspring),
         ("madness ", Keyword::Madness),
         ("echo ", Keyword::Echo),
@@ -9962,9 +10003,18 @@ fn static_line(line: &str) -> Option<Ability> {
     }
     // "spells your opponents cast cost {2} more to cast", "noncreature
     // spells cost {1} more to cast" (CR 601.2f).
-    for (mid, rel) in [
-        (" spells your opponents cast cost {", PlayerRel::Opponent),
-        (" spells cost {", PlayerRel::Any),
+    for (mid, rel, gy_exile) in [
+        (
+            " spells your opponents cast cost {",
+            PlayerRel::Opponent,
+            false,
+        ),
+        (
+            " spells your opponents cast from graveyards or from exile cost {",
+            PlayerRel::Opponent,
+            true,
+        ),
+        (" spells cost {", PlayerRel::Any, false),
     ] {
         let text = format!(" {l}");
         if let Some((spells, rest)) = text.split_once(mid)
@@ -9986,7 +10036,11 @@ fn static_line(line: &str) -> Option<Ability> {
                 f
             };
             f.controller = rel;
-            return fixed(StaticEffect::CostIncrease { spells: f, amount });
+            return fixed(StaticEffect::CostIncrease {
+                spells: f,
+                amount,
+                from_graveyard_or_exile: gy_exile,
+            });
         }
     }
     // "Creature spells you control can't be countered" (Rhythm of the Wild;

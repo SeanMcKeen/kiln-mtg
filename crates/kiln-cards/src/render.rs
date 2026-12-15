@@ -1174,6 +1174,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Modular(n) => format!("modular {n}"),
         Keyword::Retrace => "retrace".into(),
         Keyword::Foretell(c) => format!("foretell {}", costs(c)),
+        Keyword::Plot(c) => format!("plot {}", costs(c)),
         Keyword::Ninjutsu(c) => format!("ninjutsu {}", costs(c)),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
@@ -3717,6 +3718,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::SuspendThis(n) => format!("<suspend {n}>"),
         Effect::CastForMadness => "<cast for madness>".into(),
         Effect::ForetellThis => "<foretell>".into(),
+        Effect::PlotThis => "<plot>".into(),
+        Effect::ExilePlotted(what) => format!("exile {}. it becomes plotted", objects(what, t)),
         Effect::Ninjutsu => "<ninjutsu>".into(),
         Effect::PreventAllCombatDamage => {
             "prevent all combat damage that would be dealt this turn".into()
@@ -4025,6 +4028,24 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             then,
             otherwise: None,
         } => format!("you may {}. if you do, {}", effect(action, t), effect(then, t)),
+        // "you may [a] or [b]. if you do, [then]" (Highway Robbery).
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action: a,
+            then,
+            otherwise: Some(other),
+        } if matches!(&**other, Effect::IfDoes { who: PlayerRef::You, then: t2, otherwise: None, .. } if t2 == then) =>
+        {
+            let Effect::IfDoes { action: b, .. } = &**other else {
+                unreachable!()
+            };
+            format!(
+                "you may {} or {}. if you do, {}",
+                effect(a, t),
+                effect(b, t),
+                effect(then, t)
+            )
+        }
         // Moonsnare Prototype: the owner chooses the top or the bottom.
         Effect::IfDoes {
             who: PlayerRef::OwnerOf(ObjectRef::Target(i)),
@@ -5635,13 +5656,20 @@ fn static_effect(s: &StaticEffect) -> String {
             ),
             _ => "<prowl>".into(),
         },
-        StaticEffect::CostIncrease { spells, amount } => {
+        StaticEffect::CostIncrease {
+            spells,
+            amount,
+            from_graveyard_or_exile,
+        } => {
             let mut g = spells.clone();
             let rel = g.controller;
             g.controller = PlayerRel::Any;
             let adj = spell_adjectives(&g);
             let sep = if adj.is_empty() { "" } else { " " };
             match rel {
+                PlayerRel::Opponent if *from_graveyard_or_exile => format!(
+                    "{adj}{sep}spells your opponents cast from graveyards or from exile cost {{{amount}}} more to cast"
+                ),
                 PlayerRel::Opponent => {
                     format!("{adj}{sep}spells your opponents cast cost {{{amount}}} more to cast")
                 }

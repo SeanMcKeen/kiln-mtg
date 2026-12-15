@@ -746,6 +746,7 @@ impl Game {
         let mut candidates: Vec<CastCost> = Vec::new();
         // CR 118.9: cast through a "without paying" permission.
         if self.free_casts.contains(&ctx.source)
+            || self.plotted_castable(ctx.source, p)
             || self
                 .live_permissions()
                 .any(|x| x.card == ctx.source && x.player == p && x.free)
@@ -1454,9 +1455,11 @@ impl Game {
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)));
         let permitted = self.cast_permitted(card, p);
+        // CR 702.170d: a plotted card only without paying its mana cost.
         let free = self
             .live_permissions()
-            .any(|x| x.card == card && x.player == p && x.free);
+            .any(|x| x.card == card && x.player == p && x.free)
+            || self.plotted_castable(card, p);
         let from_library = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Library(_)));
@@ -1590,6 +1593,23 @@ impl Game {
     /// (timing permissions don't apply during resolution, CR 608.2g).
     pub(crate) fn can_cast_free(&self, p: PlayerId, id: ObjectId) -> bool {
         self.can_cast_resolving(p, id, CastCost::WithoutPaying)
+    }
+
+    /// CR 702.170d: `id` is `p`'s plotted card in exile, plotted before this
+    /// turn, and `p` could cast a sorcery now (their main phase, the stack
+    /// empty).
+    pub(crate) fn plotted_castable(&self, id: ObjectId, p: PlayerId) -> bool {
+        !self.plotted.is_empty()
+            && self.turn.active == p
+            && self.turn.step.is_main()
+            && self.stack.is_empty()
+            && self
+                .obj(id)
+                .is_some_and(|o| o.zone == ZoneId::Exile && o.owner == p)
+            && self
+                .plotted
+                .iter()
+                .any(|(x, t)| *x == id && *t < self.turn.number)
     }
 
     /// CR 702.143a: `id` is `p`'s foretold card in exile, foretold before

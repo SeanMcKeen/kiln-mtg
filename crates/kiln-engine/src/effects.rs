@@ -2106,6 +2106,33 @@ impl Game {
                     }
                 }
             }
+            // CR 702.170a: face up; it becomes plotted.
+            Effect::PlotThis => {
+                let id = t.ctx.source;
+                if self
+                    .obj(id)
+                    .is_some_and(|o| matches!(o.zone, ZoneId::Hand(_)))
+                {
+                    self.exile_all(&mut t.ctx, &[id], None, false);
+                    let new = t.ctx.source;
+                    if self.obj(new).is_some_and(|o| o.zone == ZoneId::Exile) {
+                        let turn = self.turn.number;
+                        self.plotted.push((new, turn));
+                    }
+                }
+            }
+            // CR 702.170c: an effect exiles a card (a spell here) and makes it
+            // plotted; its owner may cast it on a later turn (CR 702.170d).
+            Effect::ExilePlotted(set) => {
+                let turn = self.turn.number;
+                for id in self.set_now(&t.ctx, set) {
+                    if self.obj(id).is_some_and(|o| o.zone != ZoneId::Exile)
+                        && let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Exile, true)
+                    {
+                        self.plotted.push((new, turn));
+                    }
+                }
+            }
             Effect::SuspendThis(n) => {
                 let id = t.ctx.source;
                 if self

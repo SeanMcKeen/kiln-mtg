@@ -775,6 +775,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
                 Ability::Keyword(ir::Keyword::Foretell(_)) => Some(foretell()),
+                Ability::Keyword(ir::Keyword::Plot(c)) => Some(plot(c.clone())),
                 Ability::Keyword(ir::Keyword::Ninjutsu(cost)) => Some(ninjutsu(cost.clone())),
                 Ability::Keyword(ir::Keyword::Suspend { time, cost }) => {
                     // CR 116.2f: when its owner could begin to cast it.
@@ -3245,6 +3246,24 @@ fn ninjutsu(mut cost: Vec<CostPart>) -> Ability {
         targets: Vec::new(),
         effect: ir::Effect::Ninjutsu,
         timing: ir::Timing::Any,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+        x_min: None,
+    })
+}
+
+/// CR 702.170a-b: "Any time you have priority during your main phase while
+/// the stack is empty, you may exile this card from your hand and pay
+/// [cost]" (a special action, CR 116.2k).
+fn plot(cost: Vec<CostPart>) -> Ability {
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::PlotThis,
+        timing: ir::Timing::SpecialActionSorcery,
         once_per_turn: false,
         power_up: false,
         condition: None,

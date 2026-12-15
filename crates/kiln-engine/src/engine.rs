@@ -394,6 +394,8 @@ pub struct Game {
     /// Foretold cards in exile and the turn each was foretold: castable for
     /// their foretell cost on a later turn (CR 702.143a).
     pub(crate) foretold: Vec<(ObjectId, u32)>,
+    /// Plotted cards in exile and the turn each became plotted (CR 702.170d).
+    pub(crate) plotted: Vec<(ObjectId, u32)>,
     /// Permanents that don't untap during their controller's next untap
     /// step (CR 502.3).
     pub(crate) skip_untap: Vec<ObjectId>,
@@ -639,6 +641,7 @@ impl Game {
             unearthed: Vec::new(),
             rebounding: Vec::new(),
             foretold: Vec::new(),
+            plotted: Vec::new(),
             returned_attackers: Vec::new(),
             skip_untap: Vec::new(),
             prevention: Vec::new(),
@@ -1190,6 +1193,9 @@ impl Game {
         }
         if !self.foretold.is_empty() {
             self.foretold.hash(&mut h);
+        }
+        if !self.plotted.is_empty() {
+            self.plotted.hash(&mut h);
         }
         if !self.returned_attackers.is_empty() {
             self.returned_attackers.hash(&mut h);
@@ -1746,6 +1752,9 @@ impl Game {
         }
         if !self.foretold.is_empty() {
             self.foretold.retain(|x| x.0 != id);
+        }
+        if !self.plotted.is_empty() {
+            self.plotted.retain(|x| x.0 != id);
         }
         if !self.skip_untap.is_empty() {
             self.skip_untap.retain(|x| *x != id);
@@ -4034,7 +4043,8 @@ impl Game {
                     && self
                         .obj_def(id)
                         .is_some_and(crate::card::CardDef::castable_from_exile))
-                    || self.foretold_castable(id, p);
+                    || self.foretold_castable(id, p)
+                    || self.plotted_castable(id, p);
                 if self.exile_permission(id).is_none_or(|(q, _)| q != p)
                     && !self.cast_permitted(id, p)
                     && !own_permission

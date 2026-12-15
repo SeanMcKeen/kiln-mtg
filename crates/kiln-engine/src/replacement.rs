@@ -705,21 +705,34 @@ impl Game {
             .iter()
             .filter_map(|(source, controller, e)| match e {
                 StaticEffect::Rule(ir::RuleMod::CostMorePerOtherSpellThisTurn) => Some(others()),
-                StaticEffect::CostIncrease { spells, amount }
-                    if !(spells.not_on_controllers_turn && caster == self.turn.active)
-                        && self.spell_matches_for_caster(
-                            card,
-                            spells,
-                            *controller,
-                            *source,
-                            caster,
-                        ) =>
+                StaticEffect::CostIncrease {
+                    spells,
+                    amount,
+                    from_graveyard_or_exile,
+                } if !(spells.not_on_controllers_turn && caster == self.turn.active)
+                    && (!*from_graveyard_or_exile || self.cast_from_graveyard_or_exile(card))
+                    && self.spell_matches_for_caster(
+                        card,
+                        spells,
+                        *controller,
+                        *source,
+                        caster,
+                    ) =>
                 {
                     Some(*amount)
                 }
                 _ => None,
             })
             .sum::<u32>()
+    }
+
+    /// `card` is (or is being) cast from a graveyard or from exile: still
+    /// there, or a spell cast from there.
+    fn cast_from_graveyard_or_exile(&self, card: ObjectId) -> bool {
+        self.obj(card).is_some_and(|o| {
+            matches!(o.zone, crate::ZoneId::Graveyard(_)) || o.zone == crate::ZoneId::Exile
+        }) || self.exile_casts.contains(&card)
+            || self.graveyard_casts.iter().any(|(s, _)| *s == card)
     }
 
     /// Damping Sphere (CR 106.12b, 614.1a): what one activation of a mana
