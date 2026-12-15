@@ -3787,6 +3787,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Fight { a, b } => {
             format!("{} fights {}", objects(a, t), objects(b, t))
         }
+        Effect::FlickerTapped(what) => format!(
+            "exile {}, then return it to the battlefield tapped under its owner's control",
+            objects(what, t)
+        ),
         Effect::Flicker(what @ ObjectSet::One(_)) => format!(
             "exile {}, then return it to the battlefield under its owner's control",
             objects(what, t)

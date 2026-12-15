@@ -1325,6 +1325,9 @@ pub enum Effect {
         /// Spree (CR 702.172a): each chosen mode's additional cost, by mode.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         mode_costs: Vec<Vec<CostPart>>,
+        /// "You may choose the same mode more than once" (CR 700.2d).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        repeat: bool,
     },
     /// "You may [effect]" (the controller chooses at resolution, CR 608.2d).
     May(Box<Effect>),
@@ -1570,6 +1573,9 @@ pub enum Effect {
     /// "Exile [objects], then return those cards to the battlefield under
     /// their owners' control" (Displacer Kitten; new objects, CR 400.7).
     Flicker(ObjectSet),
+    /// "Exile [object], then return it to the battlefield tapped under its
+    /// owner's control" (Eldrazi Confluence; CR 400.7, 110.5b).
+    FlickerTapped(ObjectSet),
     /// "Exile [objects], then return that card / those cards to the
     /// battlefield under your control" (Cloudshift, Ghostly Flicker; CR 400.7).
     FlickerYours(ObjectSet),

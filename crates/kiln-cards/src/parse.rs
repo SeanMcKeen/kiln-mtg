@@ -122,12 +122,35 @@ fn modal_header(line: &str) -> Option<(u32, Option<u32>)> {
     }
 }
 
+/// "choose three. you may choose the same mode more than once.": the
+/// number of modes, any of them chosen more than once (CR 700.2d).
+fn repeat_header(line: &str) -> Option<u32> {
+    let n = line
+        .trim_end()
+        .strip_prefix("choose ")?
+        .strip_suffix(". you may choose the same mode more than once.")?;
+    match n {
+        "two" => Some(2),
+        "three" => Some(3),
+        "four" => Some(4),
+        _ => None,
+    }
+}
+
 /// A modal spell: the header at `lines[i]` and its "• " mode lines (CR
 /// 700.2). Returns the spell line and how many lines it used; `None` if any
 /// mode doesn't parse (or, with `lint`, doesn't render back).
 fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)> {
     if lines[i].trim_end() == "spree" {
         return spree_spell(lines, i, lint);
+    }
+    // "choose three. you may choose the same mode more than once." (CR 700.2d)
+    if let Some(n) = repeat_header(&lines[i]) {
+        let (targets, mut effect, used) = modal_modes(lines, i, n, Some(n), lint)?;
+        if let Effect::Modal { repeat, .. } = &mut effect {
+            *repeat = true;
+        }
+        return Some((LineIr::Spell(targets, effect), used));
     }
     let (min, max) = modal_header(&lines[i])?;
     let (targets, effect, used) = modal_modes(lines, i, min, max, lint)?;
@@ -170,6 +193,7 @@ fn spree_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)
                 modes,
                 max_if: None,
                 mode_costs,
+                repeat: false,
             },
         ),
         j - i,
@@ -223,6 +247,7 @@ fn modal_modes(
             modes,
             max_if: None,
             mode_costs: Vec::new(),
+            repeat: false,
         },
         j - i,
     ))
@@ -4761,6 +4786,20 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
     // "exile target creature you control, then return it to the battlefield
     // under its owner's control" (Ephemerate; CR 400.7).
     if let Some(rest) = s.strip_prefix("exile ") {
+        // "…, then return it to the battlefield tapped under its owner's
+        // control" (Eldrazi Confluence).
+        if let Some(head) = rest
+            .strip_suffix(", then return it to the battlefield tapped under its owner's control")
+        {
+            let mark = ctx.targets.len();
+            let mut c = Cur::new(head);
+            if let Some(what @ ObjectSet::One(_)) = objects(&mut c, ctx)
+                && c.done()
+            {
+                return Some(Effect::FlickerTapped(what));
+            }
+            ctx.targets.truncate(mark);
+        }
         for tail in [
             ", then return it to the battlefield under its owner's control",
             ", then return that card to the battlefield under its owner's control",

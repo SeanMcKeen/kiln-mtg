@@ -532,7 +532,9 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::ChangeTargets(r) | Effect::ChangeTarget(r) => object(r),
         Effect::EndTheTurn | Effect::CopyTriggeringAbility { .. } => Ok(()),
-        Effect::Flicker(what) | Effect::FlickerYours(what) => set(what),
+        Effect::Flicker(what) | Effect::FlickerYours(what) | Effect::FlickerTapped(what) => {
+            set(what)
+        }
         Effect::AdditionalCombatPhase => Ok(()),
         Effect::ControlNextTurn(who) | Effect::ControlNextTurnThenExtraTurn(who) => player(who),
         Effect::Vote { choices, .. } => {

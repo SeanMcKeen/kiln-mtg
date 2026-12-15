@@ -2473,8 +2473,13 @@ impl Game {
                 t.frames.clear();
                 self.end_the_turn();
             }
-            Effect::Flicker(set) | Effect::FlickerYours(set) => {
+            Effect::Flicker(set) | Effect::FlickerYours(set) | Effect::FlickerTapped(set) => {
                 let yours = matches!(e, Effect::FlickerYours(_));
+                let to = if matches!(e, Effect::FlickerTapped(_)) {
+                    Destination::BattlefieldTapped
+                } else {
+                    Destination::Battlefield
+                };
                 let mut back: Vec<(ObjectId, PlayerId)> = Vec::new();
                 for id in self.set_now(&t.ctx, set) {
                     if !self.on_battlefield_now(id) {
@@ -2493,7 +2498,7 @@ impl Game {
                 for (new, owner) in back.into_iter().rev() {
                     t.frames.push(Frame::Place {
                         ids: vec![new],
-                        to: Destination::Battlefield,
+                        to,
                         who: owner,
                     });
                 }

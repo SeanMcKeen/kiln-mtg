@@ -491,6 +491,102 @@ pub struct CardDef {
 }
 
 /// Bitmask of the target slots an effect refers to.
+/// [`ir::Effect::Modal`] with `repeat`: every multiset of `max` modes as one
+/// mode, its instances' target slots copied and renumbered (CR 700.2d).
+fn expand_repeated_modes(s: &mut ir::SpellAbility) {
+    let ir::Effect::Modal {
+        min,
+        max,
+        modes,
+        repeat: true,
+        ..
+    } = &s.effect
+    else {
+        return;
+    };
+    if min != max || modes.is_empty() {
+        return;
+    }
+    let (k, n) = (*max as usize, modes.len());
+    // Multisets of size k from 0..n, in nondecreasing order.
+    let mut combos: Vec<Vec<usize>> = Vec::new();
+    let mut cur = vec![0usize; k];
+    loop {
+        combos.push(cur.clone());
+        let Some(i) = (0..k).rev().find(|&i| cur[i] + 1 < n) else {
+            break;
+        };
+        cur[i] += 1;
+        let v = cur[i];
+        for x in &mut cur[i + 1..] {
+            *x = v;
+        }
+    }
+    let mut targets: Vec<ir::TargetSpec> = Vec::new();
+    let mut out = Vec::new();
+    for combo in combos {
+        let mut seq = Vec::new();
+        for &m in &combo {
+            let mask = target_slots(&modes[m]);
+            let mut map: Vec<(u64, u64)> = Vec::new();
+            for slot in 0..32u64 {
+                if mask & (1 << slot) != 0
+                    && let Some(spec) = s.targets.get(slot as usize)
+                {
+                    map.push((slot, targets.len() as u64));
+                    targets.push(spec.clone());
+                }
+            }
+            seq.push(remap_targets(&modes[m], &map));
+        }
+        out.push(if seq.len() == 1 {
+            seq.remove(0)
+        } else {
+            ir::Effect::Seq(seq)
+        });
+    }
+    s.targets = targets;
+    s.effect = ir::Effect::Modal {
+        min: 1,
+        max: 1,
+        modes: out,
+        max_if: None,
+        mode_costs: Vec::new(),
+        repeat: false,
+    };
+}
+
+/// `e` with each `{"target": n}` reference renumbered per `map`.
+fn remap_targets(e: &ir::Effect, map: &[(u64, u64)]) -> ir::Effect {
+    fn walk(v: &mut serde_json::Value, map: &[(u64, u64)]) {
+        match v {
+            serde_json::Value::Object(m) => {
+                if m.len() == 1
+                    && let Some(n) = m.get("target").and_then(serde_json::Value::as_u64)
+                    && let Some((_, to)) = map.iter().find(|(from, _)| *from == n)
+                {
+                    m.insert("target".into(), serde_json::Value::from(*to));
+                    return;
+                }
+                for x in m.values_mut() {
+                    walk(x, map);
+                }
+            }
+            serde_json::Value::Array(a) => {
+                for x in a {
+                    walk(x, map);
+                }
+            }
+            _ => {}
+        }
+    }
+    let Ok(mut v) = serde_json::to_value(e) else {
+        return e.clone();
+    };
+    walk(&mut v, map);
+    serde_json::from_value(v).unwrap_or_else(|_| e.clone())
+}
+
 pub(crate) fn target_slots(e: &ir::Effect) -> u32 {
     fn walk(v: &serde_json::Value, mask: &mut u32) {
         match v {
@@ -852,6 +948,15 @@ impl CardDef {
             }
         }
         abilities.extend(granted);
+        // CR 700.2d: a spell whose modes may repeat is treated as if each
+        // chosen mode appeared that many times in sequence: one mode per
+        // choice of N modes (in printed order), each instance with its own
+        // targets.
+        for a in &mut abilities {
+            if let Ability::Spell(s) = a {
+                expand_repeated_modes(s);
+            }
+        }
         let mut mode_slots = SmallVec::new();
         let mut trigger_mode_slots = SmallVec::new();
         for (i, a) in abilities.iter().enumerate().take(printed) {
