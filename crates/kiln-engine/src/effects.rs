@@ -4549,6 +4549,19 @@ impl Game {
                         .filter(|(id, o)| {
                             zone_matches(f.zone.unwrap_or(ZoneName::Battlefield), o.zone)
                                 && self.matches_filter(*id, f, ctx.controller, Some(ctx.source))
+                                // "for each card put into your graveyard this
+                                // way" (Glimpse the Impossible): the cards
+                                // this effect remembers.
+                                && f.remembered.as_ref().is_none_or(|name| {
+                                    ctx.remembered
+                                        .iter()
+                                        .any(|(k, v)| k == name && v.contains(id))
+                                })
+                                && f.not_remembered.as_ref().is_none_or(|name| {
+                                    !ctx.remembered
+                                        .iter()
+                                        .any(|(k, v)| k == name && v.contains(id))
+                                })
                         })
                         .count(),
                 )

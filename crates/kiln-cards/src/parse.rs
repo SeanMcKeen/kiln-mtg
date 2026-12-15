@@ -3129,6 +3129,39 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             },
         ]));
     }
+    // Glimpse the Impossible: an impulse draw whose cards still exiled at
+    // the next end step go to the graveyard, each making an Eldrazi Spawn
+    // (CR 603.7a, 603.4).
+    if let Some(head) = text.strip_suffix(GLIMPSE_TAIL)
+        && let Some(Effect::Seq(mut v)) = impulse(head, ctx)
+        && v.len() == 2
+        && let Some(mut token @ Effect::CreateToken { .. }) = effect_text(GLIMPSE_TOKEN, ctx)
+    {
+        let those = |zone| ObjectFilter {
+            remembered: Some("impulse".into()),
+            zone: Some(zone),
+            ..ObjectFilter::default()
+        };
+        if let Effect::CreateToken { count, .. } = &mut token {
+            *count = Quantity::Expr(QuantityExpr::Count(those(ZoneName::Graveyard)));
+        }
+        v.push(Effect::Delayed {
+            at: Trigger::BeginningOf {
+                step: StepName::End,
+                whose: PlayerRel::Any,
+            },
+            effect: Box::new(Effect::Seq(vec![
+                Effect::Move {
+                    what: ObjectSet::All(those(ZoneName::Exile)),
+                    to: Destination::Graveyard,
+                    under_owners: false,
+                },
+                token,
+            ])),
+            about: None,
+        });
+        return Some(Effect::Seq(v));
+    }
     if let Some(e) = impulse(text, ctx) {
         return Some(e);
     }
@@ -4604,6 +4637,12 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         },
     ]))
 }
+
+/// Glimpse the Impossible's delayed end-step sentence.
+pub(crate) const GLIMPSE_TAIL: &str = ". at the beginning of the next end step, if any of those cards remain exiled, put them into your graveyard, then create a 0/1 colorless eldrazi spawn creature token for each card put into your graveyard this way. those tokens have \"sacrifice ~: add {c}.\"";
+/// The token Glimpse the Impossible creates, in the "with" wording.
+const GLIMPSE_TOKEN: &str =
+    "create a 0/1 colorless eldrazi spawn creature token with \"sacrifice ~: add {c}.\"";
 
 /// Hellkite Courser's effect: "you may put a commander you own from the
 /// command zone onto the battlefield. It gains haste. Return it to the

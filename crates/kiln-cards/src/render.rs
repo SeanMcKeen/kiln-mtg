@@ -2805,6 +2805,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 plural_word("card", count)
             )
         }
+        // Glimpse the Impossible.
+        Effect::Seq(v)
+            if let [first @ .., Effect::Delayed { effect: d, about: None, .. }] = v.as_slice()
+                && first.len() == 2
+                && let Effect::Seq(dv) = &**d
+                && let [Effect::Move { to: Destination::Graveyard, .. }, Effect::CreateToken { .. }] = dv.as_slice() =>
+        {
+            format!(
+                "{}{}",
+                effect(&Effect::Seq(first.to_vec()), t),
+                crate::parse::GLIMPSE_TAIL
+            )
+        }
         // Hellkite Courser.
         Effect::May(_) if *e == crate::parse::hellkite_commander() => "you may put a commander you own from the command zone onto the battlefield. it gains haste. return it to the command zone at the beginning of the next end step".into(),
         // Flameshape.
