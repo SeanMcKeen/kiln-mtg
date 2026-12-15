@@ -234,6 +234,9 @@ pub struct Game {
     /// Triggered abilities that trigger only once each turn and already did
     /// (source, ability index).
     pub(crate) triggered_this_turn: Vec<(ObjectId, u8)>,
+    /// Batched life-loss triggers waiting for the simultaneous loss to end
+    /// ("one or more opponents each lose exactly 1 life", CR 603.2c).
+    pub(crate) life_batch: Vec<crate::triggers::PendingTrigger>,
     /// Mana spent to cast each spell on the stack (CR 601.2h), recorded only
     /// when the pool asks for it ([`CardPool::tracks_mana_spent`]).
     pub(crate) mana_spent: Vec<(ObjectId, u32)>,
@@ -570,6 +573,7 @@ impl Game {
             layer_cache: crate::layers::LayerCache::default(),
             activated_this_turn: Vec::new(),
             triggered_this_turn: Vec::new(),
+            life_batch: Vec::new(),
             mana_spent: Vec::new(),
             mana_spent_types: Vec::new(),
             cast_permanents: Vec::new(),
@@ -966,6 +970,9 @@ impl Game {
         self.timestamp.hash(&mut h);
         if !self.activated_this_turn.is_empty() {
             self.activated_this_turn.hash(&mut h);
+        }
+        if !self.life_batch.is_empty() {
+            self.life_batch.hash(&mut h);
         }
         if !self.triggered_this_turn.is_empty() {
             self.triggered_this_turn.hash(&mut h);

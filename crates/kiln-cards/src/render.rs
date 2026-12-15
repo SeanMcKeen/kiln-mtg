@@ -4684,7 +4684,11 @@ fn trigger_raw(tr: &Trigger) -> String {
                 filter_phrase(f, false)
             )
         }
-        Trigger::LosesLife { by } => {
+        Trigger::LosesLife {
+            by: PlayerRel::Opponent,
+            exactly: Some(n),
+        } => format!("whenever one or more opponents each lose exactly {n} life"),
+        Trigger::LosesLife { by, .. } => {
             let s = rel_subject(*by);
             format!("whenever {s} {} life", verb(s, "lose"))
         }

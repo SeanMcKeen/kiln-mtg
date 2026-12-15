@@ -608,9 +608,15 @@ pub enum Trigger {
     GainsLife {
         by: PlayerRel,
     },
-    /// "Whenever [player] loses life" (CR 119.3).
+    /// "Whenever [player] loses life" (CR 119.3). With `exactly` (and the
+    /// ability's `one_or_more`): "whenever one or more opponents each lose
+    /// exactly 1 life" (Ob Nixilis, Captive Kingpin), once for each batch of
+    /// simultaneous life loss in which every such player lost exactly that
+    /// much (CR 603.2c).
     LosesLife {
         by: PlayerRel,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        exactly: Option<u32>,
     },
     /// "Whenever [player] taps [object] for mana" (CR 605.1b).
     TapsForMana {

@@ -305,6 +305,7 @@ impl GameBuilder {
             layer_cache: crate::layers::LayerCache::default(),
             activated_this_turn: Vec::new(),
             triggered_this_turn: Vec::new(),
+            life_batch: Vec::new(),
             mana_spent: Vec::new(),
             mana_spent_types: Vec::new(),
             cast_permanents: Vec::new(),

@@ -3130,6 +3130,20 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = impulse(text, ctx) {
         return Some(e);
     }
+    // "put a +1/+1 counter on ~. exile the top card of your library. until
+    // your next end step, you may play that card" (Ob Nixilis, Captive
+    // Kingpin): a sentence before an impulse draw.
+    if let Some((head, rest)) = text.split_once(". ")
+        && rest.starts_with("exile the top ")
+    {
+        let mark = ctx.targets.len();
+        if let Some(first) = effect_text(head, ctx)
+            && let Some(second) = impulse(rest, ctx)
+        {
+            return Some(Effect::Seq(vec![first, second]));
+        }
+        ctx.targets.truncate(mark);
+    }
     // "Return target nonland permanent to its owner's hand. If you controlled
     // that permanent, draw a card": control is judged before it moves (it
     // can't change mid-resolution).
@@ -8144,6 +8158,18 @@ fn played_from(s: &str) -> Option<(bool, bool, crate::ir::PlayedFrom)> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    // "one or more opponents each lose exactly 1 life" (Ob Nixilis, Captive
+    // Kingpin; CR 603.2c).
+    if let Some(n) = s
+        .strip_prefix("one or more opponents each lose exactly ")
+        .and_then(|r| r.strip_suffix(" life"))
+        .and_then(|n| n.parse::<u32>().ok())
+    {
+        return Some(Trigger::LosesLife {
+            by: PlayerRel::Opponent,
+            exactly: Some(n),
+        });
+    }
     if s == FIRST_ATTACK {
         return Some(Trigger::Attacks(ObjectFilter {
             this: true,
@@ -8491,7 +8517,7 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         } else if c.lit("gains life") || c.lit("gain life") {
             Trigger::GainsLife { by }
         } else if c.lit("loses life") || c.lit("lose life") {
-            Trigger::LosesLife { by }
+            Trigger::LosesLife { by, exactly: None }
         } else {
             return None;
         }
@@ -8677,7 +8703,13 @@ fn triggered(line: &str) -> Option<Ability> {
             if batch
                 && !matches!(
                     trigger,
-                    Trigger::Dies(_) | Trigger::LeavesBattlefield(_) | Trigger::Attacks(_)
+                    Trigger::Dies(_)
+                        | Trigger::LeavesBattlefield(_)
+                        | Trigger::Attacks(_)
+                        | Trigger::LosesLife {
+                            exactly: Some(_),
+                            ..
+                        }
                 )
             {
                 return None;

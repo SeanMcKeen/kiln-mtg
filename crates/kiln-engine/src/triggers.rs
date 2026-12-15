@@ -653,6 +653,12 @@ impl Game {
         }
         let found = self.additional_triggers(found);
         for p in found {
+            // "Whenever one or more opponents each lose exactly 1 life": held
+            // until the simultaneous life loss is over (CR 603.2c).
+            if p.delayed.is_none() && self.batched_life_trigger(p.source_def, p.ability).is_some() {
+                self.life_batch.push(p);
+                continue;
+            }
             // "Whenever one or more …": once for each event (CR 603.2c) —
             // a batch of simultaneous departures, or one declaration of
             // attackers.
@@ -692,6 +698,64 @@ impl Game {
                     .push(Task::Effect(Box::new(EffectTask::new(ctx))));
             } else {
                 self.pending_triggers.push(p);
+            }
+        }
+    }
+
+    /// The amount of a "one or more opponents each lose exactly N life"
+    /// trigger (Ob Nixilis, Captive Kingpin).
+    fn batched_life_trigger(&self, def: DefId, ability: u8) -> Option<u32> {
+        match self.def(def).abilities.get(usize::from(ability)) {
+            Some(Ability::Triggered(TriggeredAbility {
+                trigger:
+                    Trigger::LosesLife {
+                        exactly: Some(n), ..
+                    },
+                one_or_more: true,
+                ..
+            })) => Some(*n),
+            _ => None,
+        }
+    }
+
+    /// The life lost since triggers last went on the stack is one batch of
+    /// simultaneous loss (one spell or ability resolving, one combat damage
+    /// step): each held trigger fires once if every player who lost life
+    /// lost exactly its amount (CR 603.2c, 603.3).
+    fn flush_life_batch(&mut self) {
+        if self.life_batch.is_empty() {
+            return;
+        }
+        let batch = std::mem::take(&mut self.life_batch);
+        let mut done: Vec<(ObjectId, u8)> = Vec::new();
+        for p in &batch {
+            let key = (p.source, p.ability);
+            if done.contains(&key) {
+                continue;
+            }
+            done.push(key);
+            let Some(n) = self.batched_life_trigger(p.source_def, p.ability) else {
+                continue;
+            };
+            let mut totals: Vec<(PlayerId, u32)> = Vec::new();
+            for q in batch.iter().filter(|q| (q.source, q.ability) == key) {
+                if let (Some(who), Some(a)) = (q.info.player, q.info.amount) {
+                    match totals.iter_mut().find(|(x, _)| *x == who) {
+                        Some(t) => t.1 = t.1.saturating_add(a),
+                        None => totals.push((who, a)),
+                    }
+                }
+            }
+            if !totals.is_empty() && totals.iter().all(|(_, a)| *a == n) {
+                let mut fired = p.clone();
+                fired.info.player = None;
+                self.log(Event::Triggered {
+                    source: fired.source,
+                    def: fired.source_def,
+                    ability: fired.ability,
+                    controller: fired.controller,
+                });
+                self.pending_triggers.push(fired);
             }
         }
     }
@@ -1350,7 +1414,7 @@ impl Game {
             }),
             // CR 119.9, 119.3
             (Trigger::GainsLife { by }, Event::LifeGained { player, amount })
-            | (Trigger::LosesLife { by }, Event::LifeLost { player, amount }) => {
+            | (Trigger::LosesLife { by, .. }, Event::LifeLost { player, amount }) => {
                 let kind_ok = matches!(
                     (trigger, e),
                     (Trigger::GainsLife { .. }, Event::LifeGained { .. })
@@ -1452,6 +1516,9 @@ impl Game {
     // ---- putting triggers on the stack (CR 603.3) --------------------------
 
     pub(crate) fn stack_triggers_step(&mut self, mut t: StackTriggersTask) {
+        if !t.started {
+            self.flush_life_batch();
+        }
         // CR 800.4d: abilities controlled by players who left don't go on the stack.
         self.pending_triggers
             .retain(|p| self.players[p.controller.0 as usize].in_game());
