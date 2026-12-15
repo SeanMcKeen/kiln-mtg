@@ -1328,12 +1328,13 @@ impl Game {
             let kiln_cards::ir::TargetKind::Object(f) = &spec.what else {
                 continue;
             };
-            if !(f.max_power_x || f.max_mana_value_x) || spec.up_to.is_some() {
+            if !(f.max_power_x || f.max_mana_value_x || f.mana_value_x) || spec.up_to.is_some() {
                 continue;
             }
             let mut g = f.clone();
             g.max_power_x = false;
             g.max_mana_value_x = false;
+            g.mana_value_x = false;
             let candidates = self.legal_targets(
                 &kiln_cards::ir::TargetKind::Object(g),
                 p,
@@ -1348,7 +1349,7 @@ impl Game {
                         if f.max_power_x {
                             v = v.max(i64::from(self.power(*id)));
                         }
-                        if f.max_mana_value_x {
+                        if f.max_mana_value_x || f.mana_value_x {
                             v = v.max(i64::from(self.mana_value_of(*id)));
                         }
                         Some(u32::try_from(v.max(0)).unwrap_or(0))
@@ -1360,6 +1361,48 @@ impl Game {
             floor = floor.max(least);
         }
         floor
+    }
+
+    /// The X values "target … with mana value X" allows: the mana values of
+    /// the legal targets of every such slot (CR 601.2c); `None` without one.
+    pub(crate) fn exact_xs(
+        &self,
+        def: &CardDef,
+        ability: Option<u8>,
+        p: PlayerId,
+        this: ObjectId,
+    ) -> Option<Vec<u32>> {
+        let mut out: Option<Vec<u32>> = None;
+        for spec in targets_of(def, ability) {
+            let kiln_cards::ir::TargetKind::Object(f) = &spec.what else {
+                continue;
+            };
+            if !f.mana_value_x || spec.up_to.is_some() {
+                continue;
+            }
+            let mut g = f.clone();
+            g.mana_value_x = false;
+            let mut mvs: Vec<u32> = self
+                .legal_targets(
+                    &kiln_cards::ir::TargetKind::Object(g),
+                    p,
+                    Some(this),
+                    Some(def),
+                )
+                .iter()
+                .filter_map(|t| match t {
+                    crate::state::Target::Object(id) => Some(self.mana_value_of(*id)),
+                    _ => None,
+                })
+                .collect();
+            mvs.sort_unstable();
+            mvs.dedup();
+            out = Some(match out {
+                None => mvs,
+                Some(prev) => prev.into_iter().filter(|x| mvs.contains(x)).collect(),
+            });
+        }
+        out
     }
 
     /// CR 602.2a: put the ability on the stack and start the activation procedure.
@@ -1977,6 +2020,17 @@ impl Game {
                 {
                     min = min.max(lo);
                 }
+                // "target … with mana value X": only an X some legal
+                // target has (CR 601.2c).
+                let only: Vec<i64> = self
+                    .exact_xs(def, item.ability, t.caster, t.spell)
+                    .map(|xs| {
+                        xs.into_iter()
+                            .filter(|x| (min..=max).contains(x))
+                            .map(i64::from)
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
@@ -1984,6 +2038,7 @@ impl Game {
                         source: t.spell,
                         min: i64::from(min.min(max)),
                         max: i64::from(max),
+                        only,
                     },
                     "107.3a",
                 );
@@ -2242,6 +2297,7 @@ impl Game {
                     DecisionKind::ChooseNumber {
                         source: t.spell,
                         min: 1,
+                        only: Vec::new(),
                         max: i64::from(max),
                     },
                     "601.2d",
@@ -2944,8 +3000,8 @@ impl Game {
                 self.advance(t, CastStage::X);
             }
             // CR 601.2d: one target's share of divided damage.
-            DecisionKind::ChooseNumber { min, .. } if t.stage == CastStage::Pay => {
-                let n = u32::try_from(min + i64::try_from(option).unwrap_or(0)).unwrap_or(1);
+            k @ DecisionKind::ChooseNumber { .. } if t.stage == CastStage::Pay => {
+                let n = u32::try_from(k.number_at(option)).unwrap_or(1);
                 let target = self
                     .stack
                     .iter()
@@ -2970,8 +3026,8 @@ impl Game {
                 }
                 self.tasks.push(Task::Cast(t));
             }
-            DecisionKind::ChooseNumber { min, .. } => {
-                let x = u32::try_from(min + i64::try_from(option).unwrap_or(0)).unwrap_or(0);
+            k @ DecisionKind::ChooseNumber { .. } => {
+                let x = u32::try_from(k.number_at(option)).unwrap_or(0);
                 if let Some(i) = self.item_mut(t.spell) {
                     i.x = x;
                 }

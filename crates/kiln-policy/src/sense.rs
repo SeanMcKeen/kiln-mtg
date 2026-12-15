@@ -144,7 +144,7 @@ pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Op
                 .map(|a| (a.is_none() && lethal).then_some(Folly::LethalUnblocked))
                 .collect()
         }
-        DecisionKind::ChooseNumber { source, min, .. } => {
+        k @ DecisionKind::ChooseNumber { source, .. } => {
             let life = view.player(view.me()).life;
             let pays_x_life = view
                 .card(*source)
@@ -159,7 +159,7 @@ pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Op
                 });
             (0..n)
                 .map(|i| {
-                    let x = *min + i64::try_from(i).unwrap_or(i64::MAX);
+                    let x = k.number_at(i);
                     (pays_x_life && x >= life).then_some(Folly::LosesGame)
                 })
                 .collect()

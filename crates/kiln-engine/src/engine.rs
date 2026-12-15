@@ -2726,6 +2726,7 @@ impl Game {
             ir::ChoiceSpec::Number { min, max } => DecisionKind::ChooseNumber {
                 source: id,
                 min: *min,
+                only: Vec::new(),
                 max: *max,
             },
             ir::ChoiceSpec::CreatureType => {
@@ -2807,9 +2808,7 @@ impl Game {
                         .map_or(0, |i| i as i64)
                 }),
             ),
-            DecisionKind::ChooseNumber { source, min, .. } => {
-                (*source, min + i64::try_from(option).unwrap_or(0))
-            }
+            k @ DecisionKind::ChooseNumber { source, .. } => (*source, k.number_at(option)),
             DecisionKind::ChooseCreatureType { source, .. } => {
                 (*source, i64::try_from(option).unwrap_or(0))
             }

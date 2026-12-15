@@ -463,9 +463,7 @@ impl Game {
                 Some(d) => format!("Name {}", self.def(d).name),
                 None => "Name a card not in this game".into(),
             },
-            DecisionKind::ChooseNumber { min, .. } => {
-                format!("Choose {}", min + i64::try_from(i).unwrap_or(0))
-            }
+            k @ DecisionKind::ChooseNumber { .. } => format!("Choose {}", k.number_at(i)),
             DecisionKind::ChooseColor { colors, .. } => match colors.get(i) {
                 Some(c) => format!("Choose {c:?}"),
                 None => "Choose colorless".to_owned(),

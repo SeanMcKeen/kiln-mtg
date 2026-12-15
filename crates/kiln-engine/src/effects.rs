@@ -1041,8 +1041,8 @@ impl Game {
                             |d| self.def(d).name.clone(),
                         )
                     }
-                    DecisionKind::ChooseNumber { min, .. } => {
-                        let n = min + i64::try_from(option).unwrap_or(0);
+                    k @ DecisionKind::ChooseNumber { .. } => {
+                        let n = k.number_at(option);
                         set_var(&mut t.ctx, store, n);
                         n.to_string()
                     }
@@ -1514,6 +1514,7 @@ impl Game {
                     ChoiceSpec::Number { min, max } => DecisionKind::ChooseNumber {
                         source,
                         min: *min,
+                        only: Vec::new(),
                         max: *max,
                     },
                     ChoiceSpec::Opponent => {
@@ -4058,7 +4059,11 @@ impl Game {
                     });
                 }
             }
-            Effect::BecomeCopy { what, of } => {
+            Effect::BecomeCopy {
+                what,
+                of,
+                permanent,
+            } => {
                 // CR 707.2: the copiable values of the object as it is now.
                 let cv = self
                     .set_now(&t.ctx, of)
@@ -4071,10 +4076,17 @@ impl Game {
                         .filter(|id| self.on_battlefield_now(*id))
                         .collect();
                     if !affected.is_empty() {
+                        // CR 611.2a: without a stated duration, it lasts
+                        // indefinitely.
+                        let d = if *permanent {
+                            crate::layers::Duration::Permanent
+                        } else {
+                            crate::layers::Duration::EndOfTurn
+                        };
                         self.add_effect(
                             affected,
                             crate::layers::LayerEffect::Copy(Box::new(cv)),
-                            self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
+                            self.dur(&t.ctx, d),
                         );
                     }
                 }

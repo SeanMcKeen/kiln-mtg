@@ -348,12 +348,13 @@ impl Game {
         // "with power X or less" (CR 107.3a): the X announced for the spell
         // or ability being put on the stack or resolving; unbounded before
         // it's announced.
-        if (f.max_power_x || f.max_mana_value_x)
+        if (f.max_power_x || f.max_mana_value_x || f.mana_value_x)
             && let Some(x) = self.announced_x(this)
         {
             let x = i64::from(x);
             if (f.max_power_x && i64::from(self.power(id)) > x)
                 || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x)
+                || (f.mana_value_x && i64::from(self.mana_value_of(id)) != x)
             {
                 return false;
             }
@@ -454,7 +455,8 @@ impl Game {
         };
         let x = i64::from(x);
         !((f.max_power_x && i64::from(self.power(id)) > x)
-            || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x))
+            || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x)
+            || (f.mana_value_x && i64::from(self.mana_value_of(id)) != x))
     }
 
     /// The X announced for the topmost stack item from `this` (the spell

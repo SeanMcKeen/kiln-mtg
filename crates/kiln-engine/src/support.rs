@@ -640,7 +640,7 @@ fn effect(e: &Effect) -> Check {
         Effect::MayCastThisTurn(what)
         | Effect::MayPlay { what, .. }
         | Effect::GainFlashback(what) => set(what),
-        Effect::BecomeCopy { what, of } => {
+        Effect::BecomeCopy { what, of, .. } => {
             set(what)?;
             set(of)
         }

@@ -152,11 +152,15 @@ pub enum DecisionKind {
         source: ObjectId,
         names: Vec<Option<DefId>>,
     },
-    /// Choose a number from `min` to `max` inclusive (option i = `min + i`).
+    /// Choose a number from `min` to `max` inclusive (option i = `min + i`),
+    /// or, if `only` isn't empty, one of those numbers (option i =
+    /// `only[i]`): "target … with mana value X" leaves gaps (CR 601.2c).
     ChooseNumber {
         source: ObjectId,
         min: i64,
         max: i64,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        only: Vec<i64>,
     },
     /// Which "[A] or [B]" additional cost to pay (CR 601.2b): option `i`
     /// is the spell's additional cost option `options[i]`.
@@ -389,6 +393,19 @@ pub struct PendingDecision {
     pub cr: CrRef,
 }
 
+impl DecisionKind {
+    /// The number option `i` of a [`DecisionKind::ChooseNumber`] means.
+    pub fn number_at(&self, i: usize) -> i64 {
+        match self {
+            DecisionKind::ChooseNumber { only, .. } if !only.is_empty() => {
+                only.get(i).copied().unwrap_or(0)
+            }
+            DecisionKind::ChooseNumber { min, .. } => min + i64::try_from(i).unwrap_or(0),
+            _ => 0,
+        }
+    }
+}
+
 impl PendingDecision {
     pub fn option_count(&self) -> usize {
         match &self.kind {
@@ -412,6 +429,7 @@ impl PendingDecision {
             DecisionKind::ChooseCard { cards, .. } => cards.len(),
             DecisionKind::ChooseMana { options, .. } => options.len(),
             DecisionKind::ChooseName { names, .. } => names.len(),
+            DecisionKind::ChooseNumber { only, .. } if !only.is_empty() => only.len(),
             DecisionKind::ChooseNumber { min, max, .. } => {
                 usize::try_from(max - min + 1).unwrap_or(0)
             }

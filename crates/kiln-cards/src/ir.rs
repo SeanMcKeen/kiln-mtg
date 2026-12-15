@@ -2183,6 +2183,10 @@ pub enum Effect {
     BecomeCopy {
         what: ObjectSet,
         of: ObjectSet,
+        /// No "until end of turn": the copy effect lasts indefinitely (The
+        /// Mycosynth Gardens; CR 611.2a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        permanent: bool,
     },
     /// "Create a token that's a copy of [object], except ..." (CR 707.9, 111.10).
     CreateTokenCopy {
@@ -2889,6 +2893,9 @@ pub struct ObjectFilter {
     /// "with mana value X or less", as `max_power_x`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_mana_value_x: bool,
+    /// "with mana value X" (The Mycosynth Gardens): exactly the X announced.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mana_value_x: bool,
     /// "with the chosen name": the card name the filter's source chose as it
     /// entered, stored under this name (Disruptor Flute; CR 201.4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
