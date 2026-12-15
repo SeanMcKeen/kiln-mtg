@@ -390,6 +390,7 @@ impl GameBuilder {
             bargained: Vec::new(),
             gifts: Vec::new(),
             kept_mana: Vec::new(),
+            keep_unspent: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),

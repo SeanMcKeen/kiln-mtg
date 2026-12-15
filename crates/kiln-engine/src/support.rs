@@ -703,6 +703,7 @@ fn effect(e: &Effect) -> Check {
         | Effect::Unattach
         | Effect::MarkDoneThisTurn
         | Effect::HasteIfSpentOnCreature { .. }
+        | Effect::KeepUnspentMana(_)
         | Effect::Proliferate
         | Effect::Adapt(_)
         | Effect::Unearthed

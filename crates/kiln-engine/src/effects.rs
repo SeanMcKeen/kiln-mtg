@@ -1807,7 +1807,26 @@ impl Game {
                         u32::try_from(px).unwrap_or(0),
                         u32::try_from(py).unwrap_or(0),
                     );
+                    // CR 120.4a, 120.6: the damage `y` is dealt beyond lethal
+                    // ("excess damage", The Last Agni Kai); from a
+                    // deathtouch source, 1 is lethal (CR 702.2c).
+                    let before = self.obj(y).map_or(0, |o| o.damage);
+                    let toughness = self.toughness(y);
+                    let deathtouch = self.keywords(x).has(crate::card::Keywords::DEATHTOUCH);
                     self.deal_damage(x, Target::Object(y), px, false);
+                    let dealt = self.obj(y).map_or(0, |o| o.damage).saturating_sub(before);
+                    let room = u32::try_from(i64::from(toughness) - i64::from(before)).unwrap_or(0);
+                    let lethal = if room == 0 {
+                        0
+                    } else if deathtouch {
+                        1
+                    } else {
+                        room
+                    };
+                    t.ctx.vars.retain(|(k, _)| k != "excess");
+                    t.ctx
+                        .vars
+                        .push(("excess".into(), i64::from(dealt.saturating_sub(lethal))));
                     self.deal_damage(y, Target::Object(x), py, false);
                 }
             }
@@ -3564,6 +3583,16 @@ impl Game {
                 }
             }
             Effect::HasteIfSpentOnCreature { .. } => {}
+            // CR 500.5: this player's unspent mana of that type stays as
+            // steps and phases end, until the turn ends.
+            Effect::KeepUnspentMana(sym) => {
+                if let Some(m) = ManaType::ALL.into_iter().find(|m| m.symbol() == sym) {
+                    let key = (t.ctx.controller, m);
+                    if !self.keep_unspent.contains(&key) {
+                        self.keep_unspent.push(key);
+                    }
+                }
+            }
             Effect::MarkDoneThisTurn => {
                 let key = (t.ctx.source, t.ctx.ability.ability);
                 if !self.done_this_turn.contains(&key) {

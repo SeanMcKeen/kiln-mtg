@@ -461,6 +461,9 @@ pub struct Game {
     /// Mana each player doesn't lose as steps end this turn (Birgi): at most
     /// this much of each type stays in the pool (CR 500.5).
     pub(crate) kept_mana: Vec<(PlayerId, [u32; 6])>,
+    /// Mana types a player doesn't lose as steps and phases end this turn
+    /// (The Last Agni Kai; CR 500.5).
+    pub(crate) keep_unspent: Vec<(PlayerId, crate::card::ManaType)>,
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
@@ -658,6 +661,7 @@ impl Game {
             bargained: Vec::new(),
             gifts: Vec::new(),
             kept_mana: Vec::new(),
+            keep_unspent: Vec::new(),
             escaping: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
@@ -1205,6 +1209,9 @@ impl Game {
         }
         if !self.gifts.is_empty() {
             self.gifts.hash(&mut h);
+        }
+        if !self.keep_unspent.is_empty() {
+            self.keep_unspent.hash(&mut h);
         }
         if !self.kept_mana.is_empty() {
             self.kept_mana.hash(&mut h);
@@ -3044,6 +3051,7 @@ impl Game {
         self.mana_spent.clear();
         self.mana_spent_types.clear();
         self.kept_mana.clear();
+        self.keep_unspent.clear();
         self.drew_in_draw_step = false;
         // "last turn" for the turn beginning (werewolves).
         let mut last: Vec<(PlayerId, u32)> = Vec::new();
@@ -3332,7 +3340,9 @@ impl Game {
 
     /// CR 500.5: as a step ends, mana pools empty; then the next step begins.
     fn end_step(&mut self) {
+        let keep = self.keep_unspent.clone();
         for p in &mut self.players {
+            let before = p.pool.0;
             // Mana an effect keeps until end of turn stays, spent last.
             let kept = self
                 .kept_mana
@@ -3347,6 +3357,9 @@ impl Game {
                     }
                 }
                 None => p.pool.clear(),
+            }
+            for (_, m) in keep.iter().filter(|(q, _)| *q == p.id) {
+                p.pool.0[m.index()] = before[m.index()];
             }
         }
         // Artifact mana kept (Birgi) is at most what stays in the pool.

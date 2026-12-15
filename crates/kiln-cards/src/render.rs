@@ -2803,6 +2803,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 plural_word("card", count)
             )
         }
+        // The Last Agni Kai.
+        Effect::Seq(v)
+            if let [fight @ Effect::Fight { .. }, Effect::AddMana { mana: ManaSpec::Times { mana, times: Quantity::Expr(QuantityExpr::Var(var)) }, .. }] =
+                v.as_slice()
+                && mana == "{R}"
+                && var == "excess" =>
+        {
+            format!(
+                "{}. if the creature the opponent controls is dealt excess damage this way, add that much {{r}}",
+                effect(fight, t)
+            )
+        }
+        Effect::KeepUnspentMana(sym) => {
+            let word = match sym.as_str() {
+                "{W}" => "white",
+                "{U}" => "blue",
+                "{B}" => "black",
+                "{R}" => "red",
+                "{G}" => "green",
+                _ => "<mana>",
+            };
+            format!("until end of turn, you don't lose unspent {word} mana as steps and phases end")
+        }
         // Goblin Welder.
         Effect::If {
             condition: Condition::TargetsLegal(2),

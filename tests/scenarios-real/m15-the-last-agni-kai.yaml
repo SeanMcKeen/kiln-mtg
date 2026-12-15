@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "The Last Agni Kai: a 4-power creature fights a 1/1: 3 excess damage adds {R}{R}{R}, and red mana stays in the pool as steps end this turn"
+cr: ["701.14a", "120.4a", "120.6", "500.5"]
+verifies: [The Last Agni Kai]
+players:
+  - battlefield: ["Ob Nixilis, Captive Kingpin", Mountain, Mountain]
+    hand: [The Last Agni Kai]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast The Last Agni Kai
+  - choose: "Target Ob Nixilis, Captive Kingpin (P1)"
+  - choose: "Target Llanowar Elves (P2)"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { pool: { P1: "{R}{R}{R}" }, step: precombat_main }
+  # Moving to combat: the red mana isn't lost (CR 500.5).
+  - pass_all
+  - check: { step: beginning_of_combat, pool: { P1: "{R}{R}{R}" } }
+expect:
+  zones: { P2.graveyard: [Llanowar Elves], P1.graveyard: [The Last Agni Kai] }

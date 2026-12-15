@@ -1989,6 +1989,10 @@ pub enum Effect {
     /// Records that this ability did its once-each-turn action (The
     /// Sensational She-Hulk: "Do this only once each turn").
     MarkDoneThisTurn,
+    /// "Until end of turn, you don't lose unspent red mana as steps and
+    /// phases end" (The Last Agni Kai; CR 500.5): mana symbols such as
+    /// "{R}".
+    KeepUnspentMana(String),
     /// After an `AddMana`: "if that mana is spent on a creature spell, it
     /// gains haste" (Hall of the Bandit Lord; CR 106.6), "… until end of
     /// turn" (Arena of Glory). Does nothing as it resolves; the mana carries

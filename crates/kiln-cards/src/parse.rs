@@ -3184,6 +3184,36 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         return clause_full(&mut Cur::new(text), ctx);
     }
+    // "until end of turn, you don't lose unspent red mana as steps and
+    // phases end" (The Last Agni Kai; CR 500.5).
+    if let Some(color) = text
+        .strip_prefix("until end of turn, you don't lose unspent ")
+        .and_then(|r| r.strip_suffix(" mana as steps and phases end"))
+        && let Some((_, sym)) = COLORS.iter().find(|(w, _)| *w == color)
+    {
+        return Some(Effect::KeepUnspentMana(format!("{{{sym}}}")));
+    }
+    // "[a] fights [b]. if the creature the opponent controls is dealt excess
+    // damage this way, add that much {r}" (The Last Agni Kai; CR 120.4a).
+    if let Some(head) = text.strip_suffix(
+        ". if the creature the opponent controls is dealt excess damage this way, add that much {r}",
+    ) && let Some(fight @ Effect::Fight { .. }) = effect_text(head, ctx)
+    {
+        return Some(Effect::Seq(vec![
+            fight,
+            Effect::AddMana {
+                mana: ManaSpec::Times {
+                    mana: "{R}".into(),
+                    times: Quantity::Expr(QuantityExpr::Var("excess".into())),
+                },
+                spend_only_on: None,
+                for_abilities: false,
+                uncounterable: false,
+                to: None,
+                keep_until_end_of_turn: false,
+            },
+        ]));
+    }
     // Goblin Welder: two targets, the second in the first one's
     // controller's graveyard; nothing happens unless both are still legal,
     // then the sacrifice and the return happen together (CR 608.2b). The
