@@ -2234,6 +2234,14 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         controller: Option<PlayerRef>,
     },
+    /// "Copy target instant spell, sorcery spell, activated ability, or
+    /// triggered ability" (Return the Favor; CR 707.10): the spell or the
+    /// ability on the stack in target slot `slot`.
+    CopyTarget {
+        slot: u8,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        new_targets: bool,
+    },
     /// "Until end of turn, you may cast that card" (Ragavan, Silas Renn).
     MayCastThisTurn(ObjectSet),
     /// "You may play those cards this turn" (Jeska's Will) and its kin:

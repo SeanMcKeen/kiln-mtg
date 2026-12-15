@@ -2059,6 +2059,21 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             at_least: None,
         }));
     }
+    // "target instant spell, sorcery spell, activated ability, or triggered
+    // ability" (Return the Favor).
+    if c.lit("instant spell, sorcery spell, activated ability, or triggered ability") {
+        return Some(ctx.add(TargetSpec {
+            what: TargetKind::SpellOrAbility(ObjectFilter {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..ObjectFilter::default()
+            }),
+            up_to,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }));
+    }
     if c.lit("spell or ability") {
         let single_target = c.lit(" with a single target");
         return Some(ctx.add(TargetSpec {
@@ -3108,6 +3123,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     {
         let mut c = Cur::new(rest);
         let what = objects(&mut c, ctx)?;
+        // A spell or an ability (Return the Favor; CR 707.10).
+        if let ObjectSet::One(ObjectRef::Target(i)) = &what
+            && matches!(
+                ctx.targets.get(usize::from(*i)).map(|s| &s.what),
+                Some(TargetKind::SpellOrAbility(_))
+            )
+            && c.done()
+        {
+            return Some(Effect::CopyTarget {
+                slot: *i,
+                new_targets: true,
+            });
+        }
         let spell = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
             if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what), Some(TargetKind::Spell(_))));
         return (c.done() && spell).then_some(Effect::CopySpell {

@@ -517,6 +517,7 @@ fn effect(e: &Effect) -> Check {
             }
             Ok(())
         }
+        Effect::CopyTarget { .. } => Ok(()),
         Effect::CopySpell {
             what,
             count,

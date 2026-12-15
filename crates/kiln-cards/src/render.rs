@@ -1942,6 +1942,10 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             "target player who was dealt combat damage by ~ this turn".to_owned()
         }
         TargetKind::PlayerOrPlaneswalker => "target player or planeswalker".to_owned(),
+        TargetKind::SpellOrAbility(f) if f.types == ["instant", "sorcery"] && !f.single_target => {
+            "target instant spell, sorcery spell, activated ability, or triggered ability"
+                .to_owned()
+        }
         TargetKind::SpellOrAbility(f) if f.single_target => {
             "target spell or ability with a single target".to_owned()
         }
@@ -3852,6 +3856,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             count: None,
             controller: None,
         } => format!("copy {}. you may choose new targets for the copy", objects(what, t)),
+        Effect::CopyTarget {
+            slot,
+            new_targets: true,
+        } => format!(
+            "copy {}. you may choose new targets for the copy",
+            objects(&ObjectSet::One(ObjectRef::Target(*slot)), t)
+        ),
         Effect::ChangeTarget(r) => format!(
             "change the target of {}",
             objects(&ObjectSet::One(r.clone()), t)

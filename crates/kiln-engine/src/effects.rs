@@ -3091,6 +3091,32 @@ impl Game {
                     self.bump_layers();
                 }
             }
+            // CR 707.10: copy the targeted spell, or the targeted ability on
+            // the stack; the copy's controller may choose new targets
+            // (CR 707.10c).
+            Effect::CopyTarget { slot, new_targets } => {
+                let who = t.ctx.controller;
+                let target = t
+                    .ctx
+                    .targets
+                    .get(usize::from(*slot))
+                    .and_then(|v| v.first())
+                    .copied();
+                let copy = match target {
+                    Some(Target::Object(id)) => self.copy_spell(id, who).map(Target::Object),
+                    Some(tg @ Target::StackAbility { .. }) => self.copy_stack_ability(tg, who),
+                    _ => None,
+                };
+                if let Some(copy) = copy
+                    && *new_targets
+                {
+                    t.frames.push(Frame::ChangeTargets {
+                        item: copy,
+                        index: 0,
+                        chooser: who,
+                    });
+                }
+            }
             Effect::CopyTriggeringAbility { new_targets } => {
                 let who = t.ctx.controller;
                 if let (Some(source), Some(ability)) =
@@ -6830,6 +6856,37 @@ impl Game {
             .stack
             .iter()
             .filter(|s| same(s))
+            .count()
+            .saturating_sub(1);
+        Some(Target::StackAbility {
+            source,
+            ability,
+            nth: u8::try_from(nth).unwrap_or(u8::MAX),
+        })
+    }
+
+    /// CR 707.10: copy the activated or triggered ability on the stack that
+    /// `target` names, under `controller`; the copy goes on top.
+    fn copy_stack_ability(&mut self, target: Target, controller: PlayerId) -> Option<Target> {
+        let Target::StackAbility {
+            source, ability, ..
+        } = target
+        else {
+            return None;
+        };
+        let pos = self.stack_position(target)?;
+        let item = self.stack.get(pos)?.clone();
+        self.stack
+            .push(crate::state::StackItem { controller, ..item });
+        self.log(Event::AbilityCopied {
+            source,
+            ability,
+            controller,
+        });
+        let nth = self
+            .stack
+            .iter()
+            .filter(|s| s.object == source && s.ability == Some(ability))
             .count()
             .saturating_sub(1);
         Some(Target::StackAbility {
