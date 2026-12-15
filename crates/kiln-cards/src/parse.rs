@@ -3195,6 +3195,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     {
         return Some(Effect::KeepUnspentMana(format!("{{{sym}}}")));
     }
+    // Hellkite Courser: a commander from the command zone, with haste, back
+    // to the command zone at the next end step (CR 408, 603.7).
+    if text
+        == "you may put a commander you own from the command zone onto the battlefield. it gains haste. return it to the command zone at the beginning of the next end step"
+    {
+        return Some(hellkite_commander());
+    }
     // "look at the top two cards of your library and exile them face down.
     // for as long as they remain exiled, you may play them if you control a
     // wizard" (Flameshape; CR 406.3).
@@ -4596,6 +4603,46 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             if_control: None,
         },
     ]))
+}
+
+/// Hellkite Courser's effect: "you may put a commander you own from the
+/// command zone onto the battlefield. It gains haste. Return it to the
+/// command zone at the beginning of the next end step."
+pub(crate) fn hellkite_commander() -> Effect {
+    let it = || ObjectSet::One(ObjectRef::Remembered("commander".into()));
+    Effect::May(Box::new(Effect::Seq(vec![
+        Effect::ChooseOneOf {
+            what: ObjectSet::All(ObjectFilter {
+                commander: true,
+                owner: PlayerRel::You,
+                zone: Some(ZoneName::Command),
+                ..ObjectFilter::default()
+            }),
+            remember: "commander".into(),
+        },
+        Effect::Move {
+            what: it(),
+            to: Destination::Battlefield,
+            under_owners: false,
+        },
+        Effect::GainKeywordForever {
+            what: it(),
+            keyword: Keyword::Haste,
+        },
+        Effect::Delayed {
+            at: Trigger::BeginningOf {
+                step: StepName::End,
+                whose: PlayerRel::Any,
+            },
+            // The delayed trigger keeps this effect's context (CR 603.7a, 603.7c).
+            effect: Box::new(Effect::Move {
+                what: it(),
+                to: Destination::CommandZone,
+                under_owners: false,
+            }),
+            about: None,
+        },
+    ])))
 }
 
 /// Sentences read whole: "its controller may search their library for a

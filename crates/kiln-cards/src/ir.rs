@@ -2353,6 +2353,8 @@ pub enum Destination {
     Exile,
     /// Exiled face down (CR 406.3; Beseech the Mirror).
     ExileFaceDown,
+    /// "Return it to the command zone" (Hellkite Courser; CR 408).
+    CommandZone,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

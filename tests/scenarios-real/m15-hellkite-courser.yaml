@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Hellkite Courser: puts P1's commander from the command zone onto the battlefield with haste; it returns to the command zone at the beginning of the next end step"
+cr: ["408.1", "603.7a", "603.7c", "702.10b"]
+verifies: [Hellkite Courser]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Hellkite Courser]
+    commanders: ["Rograkh, Son of Rohgahh"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hellkite Courser
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { zones: { command: [], P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Hellkite Courser, "Rograkh, Son of Rohgahh"] } }
+  # Haste (CR 702.10b): Rograkh may attack this turn.
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Rograkh, Son of Rohgahh attacks P2"] } }
+  - choose: "Rograkh, Son of Rohgahh doesn't attack"
+  - pass: 6
+  - check: { step: end }
+  # The delayed trigger (CR 603.7) returns it to the command zone (CR 408).
+  - pass_all
+expect:
+  zones: { command: ["Rograkh, Son of Rohgahh"], P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Hellkite Courser] }

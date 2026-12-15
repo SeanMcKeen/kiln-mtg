@@ -5451,7 +5451,7 @@ impl Game {
                 .filter(|s| s.is_spell())
                 .map(|s| s.object)
                 .collect(),
-            ZoneName::Command => Vec::new(),
+            ZoneName::Command => self.cmd.zone.clone(),
             ZoneName::Hand | ZoneName::Library | ZoneName::Graveyard => self
                 .players
                 .iter()
@@ -5566,6 +5566,7 @@ impl Game {
             Destination::Graveyard => ZoneId::Graveyard(owner),
             Destination::Exile | Destination::ExileFaceDown => ZoneId::Exile,
             Destination::Battlefield | Destination::BattlefieldTapped => ZoneId::Battlefield,
+            Destination::CommandZone => ZoneId::Command,
         })
     }
 
@@ -5621,6 +5622,10 @@ impl Game {
             }
             Destination::Exile => {
                 self.fx_move(ctx, id, ZoneId::Exile, true);
+            }
+            // CR 408: a commander returned to the command zone.
+            Destination::CommandZone => {
+                self.fx_move(ctx, id, ZoneId::Command, true);
             }
             // CR 406.3: no player may look at it.
             Destination::ExileFaceDown => {
@@ -8122,6 +8127,7 @@ fn purpose_for(to: Destination) -> CardPurpose {
         Destination::BottomOfLibrary => CardPurpose::PutOnBottom,
         Destination::Graveyard => CardPurpose::PutIntoGraveyard,
         Destination::Exile | Destination::ExileFaceDown => CardPurpose::Exile,
+        Destination::CommandZone => CardPurpose::Choose,
     }
 }
 

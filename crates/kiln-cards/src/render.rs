@@ -2805,6 +2805,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 plural_word("card", count)
             )
         }
+        // Hellkite Courser.
+        Effect::May(_) if *e == crate::parse::hellkite_commander() => "you may put a commander you own from the command zone onto the battlefield. it gains haste. return it to the command zone at the beginning of the next end step".into(),
         // Flameshape.
         Effect::Seq(v)
             if let [Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(n) }, face_down: true, remember: Some(a) }, Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), lands: true, while_exiled: true, if_control: Some(f), .. }] =
