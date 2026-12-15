@@ -352,6 +352,9 @@ pub struct Game {
     /// (source, player) pairs: combat damage dealt this turn, recorded only
     /// when a definition asks (Hope of Ghirapur).
     pub(crate) combat_damage_by: Vec<(ObjectId, PlayerId)>,
+    /// The creature types of sources that dealt combat damage to a player
+    /// this turn, by their controller then (prowl, CR 702.76a).
+    pub(crate) prowl_damage: Vec<(PlayerId, String)>,
     /// Counters permanents had as they left, by the old object id (kept
     /// only when a definition asks; cleared each turn).
     pub(crate) left_counters: Vec<(ObjectId, kiln_cards::ir::CounterKind, u32)>,
@@ -621,6 +624,7 @@ impl Game {
             combat_damaged: 0,
             damaged: 0,
             combat_damage_by: Vec::new(),
+            prowl_damage: Vec::new(),
             left_counters: Vec::new(),
             drew_in_draw_step: false,
             cmd: crate::commander::CommanderState::default(),
@@ -1084,6 +1088,9 @@ impl Game {
         }
         if !self.sacrificed_this_turn.is_empty() {
             self.sacrificed_this_turn.hash(&mut h);
+        }
+        if !self.prowl_damage.is_empty() {
+            self.prowl_damage.hash(&mut h);
         }
         if !self.combat_damage_by.is_empty() {
             self.combat_damage_by.hash(&mut h);
@@ -3078,6 +3085,7 @@ impl Game {
         self.combat_damaged = 0;
         self.damaged = 0;
         self.combat_damage_by.clear();
+        self.prowl_damage.clear();
         self.left_counters.clear();
         self.extra_combats = 0;
         self.must_attack.clear();
@@ -3773,6 +3781,33 @@ impl Game {
                     extra_cost,
                 } if controller == p && self.matches_filter(id, affected, p, Some(source)) => {
                     Some(extra_cost.clone())
+                }
+                _ => None,
+            })
+    }
+
+    /// CR 702.76a: the prowl cost a permanent `p` controls grants card `id`,
+    /// if a player was dealt combat damage this turn by a source `p`
+    /// controlled that had any of the card's creature types.
+    pub(crate) fn prowl_cost(&self, id: ObjectId, p: PlayerId) -> Option<Vec<ir::CostPart>> {
+        if self.prowl_damage.is_empty() || !self.pool.has_rule_statics() {
+            return None;
+        }
+        let types = self.subtypes(id);
+        if !self
+            .prowl_damage
+            .iter()
+            .any(|(q, t)| *q == p && types.contains(t))
+        {
+            return None;
+        }
+        self.active_rule_statics()
+            .into_iter()
+            .find_map(|(source, controller, e)| match e {
+                ir::StaticEffect::GrantProwl { affected, cost }
+                    if controller == p && self.matches_filter(id, affected, p, Some(source)) =>
+                {
+                    Some(cost.clone())
                 }
                 _ => None,
             })
@@ -4825,6 +4860,16 @@ impl Game {
                     && !self.combat_damage_by.contains(&(source, p))
                 {
                     self.combat_damage_by.push((source, p));
+                }
+                if combat
+                    && self.pool.has_rule_statics()
+                    && let Some(q) = self.obj(source).map(|o| o.controller)
+                {
+                    for t in self.subtypes(source) {
+                        if !self.prowl_damage.contains(&(q, t.clone())) {
+                            self.prowl_damage.push((q, t));
+                        }
+                    }
                 }
                 // Angel's Grace: damage can't take this player below 1 life.
                 let amount = if self

@@ -5623,6 +5623,14 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::You,
             rule: PlayerRuleKind::PlayLandsFromGraveyard,
         } => "you may play lands from your graveyard".into(),
+        StaticEffect::GrantProwl { affected, cost } => match (affected.subtypes.as_slice(), cost.as_slice()) {
+            ([sub], [CostPart::Mana(m)]) => format!(
+                "{} spells you cast have prowl {}",
+                sub.to_lowercase(),
+                m.to_lowercase()
+            ),
+            _ => "<prowl>".into(),
+        },
         StaticEffect::CostIncrease { spells, amount } => {
             let mut g = spells.clone();
             let rel = g.controller;

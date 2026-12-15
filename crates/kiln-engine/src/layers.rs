@@ -398,6 +398,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
             | StaticEffect::CantActivate { .. }
             | StaticEffect::PlayerRule { .. }
             | StaticEffect::GrantEscape { .. }
+            | StaticEffect::GrantProwl { .. }
             | StaticEffect::CostIncrease { .. }
             | StaticEffect::CostReduction { .. }
             | StaticEffect::SpellsCantBeCountered { .. }

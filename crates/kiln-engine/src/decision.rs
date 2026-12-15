@@ -259,6 +259,8 @@ pub enum CastCost {
     WithoutPaying,
     /// The dash cost (CR 702.109a).
     Dash,
+    /// A prowl cost a permanent grants (CR 702.76a).
+    Prowl,
     /// The warp cost, from its owner's hand (CR 702.185a).
     Warp,
     /// The blitz cost (CR 702.152a).

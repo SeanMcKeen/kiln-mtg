@@ -397,6 +397,8 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 118.9: no mana cost (and so X is 0, CR 107.3b); additional costs remain.
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
+        // The granted cost is added by the game (it depends on the battlefield).
+        CastCost::Prowl => {}
         CastCost::Warp => add(def.warp_cost()?, &mut symbols),
         CastCost::Blitz => add(def.blitz_cost()?, &mut symbols),
         CastCost::Surge => add(def.surge_cost()?, &mut symbols),
@@ -798,6 +800,11 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.76a: prowl, granted, once a source of a shared
+            // creature type dealt combat damage to a player this turn.
+            if self.prowl_cost(ctx.source, p).is_some() {
+                candidates.push(CastCost::Prowl);
             }
             // CR 702.152a: "you may cast this card by paying [cost] rather
             // than its mana cost".
@@ -2428,6 +2435,10 @@ impl Game {
                 });
         }
         let mut shape = cost_shape(def, ability, cost)?;
+        if ability.is_none() && cost == CastCost::Prowl {
+            let extra = self.prowl_cost(object, caster)?;
+            add_parts(&mut shape, &extra);
+        }
         if ability.is_none() && cost == CastCost::Escape {
             let extra = self
                 .escaping

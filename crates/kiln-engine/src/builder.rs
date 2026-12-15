@@ -347,6 +347,7 @@ impl GameBuilder {
             combat_damaged: 0,
             damaged: 0,
             combat_damage_by: Vec::new(),
+            prowl_damage: Vec::new(),
             left_counters: Vec::new(),
             drew_in_draw_step: false,
             cmd,

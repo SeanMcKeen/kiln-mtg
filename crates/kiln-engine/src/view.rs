@@ -536,6 +536,7 @@ impl Game {
                 CastCost::Alternative(a) => format!("Pay alternative cost {}", a + 1),
                 CastCost::WithoutPaying => "Cast without paying its mana cost".into(),
                 CastCost::Dash => "Pay the dash cost".into(),
+                CastCost::Prowl => "Pay the prowl cost".into(),
                 CastCost::Blitz => "Pay the blitz cost".into(),
                 CastCost::Warp => "Pay the warp cost".into(),
                 CastCost::Surge => "Pay the surge cost".into(),

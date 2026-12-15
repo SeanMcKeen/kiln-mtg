@@ -9122,6 +9122,29 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "dinosaur spells you cast have prowl {2}{r}" (CR 702.76a).
+    if let Some((head, cost)) = l.split_once(" spells you cast have prowl ")
+        && !cost.is_empty()
+        && cost.chars().all(|ch| "{}0123456789wubrgcx".contains(ch))
+        && cost.starts_with('{')
+        && cost.ends_with('}')
+    {
+        let mut c = Cur::new(head);
+        if let Some((sub, false)) = creature_type(&mut c)
+            && c.done()
+        {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::GrantProwl {
+                    affected: ObjectFilter {
+                        subtypes: vec![sub],
+                        ..ObjectFilter::default()
+                    },
+                    cost: vec![CostPart::Mana(cost.to_uppercase())],
+                },
+                condition: None,
+            }));
+        }
+    }
     if (l.contains(" have \"") || l.contains(" has \""))
         && let Some(a) = quoted_grant(l)
     {

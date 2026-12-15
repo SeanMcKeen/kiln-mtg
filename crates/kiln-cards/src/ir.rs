@@ -796,6 +796,13 @@ pub enum StaticEffect {
         affected: ObjectFilter,
         extra_cost: Vec<CostPart>,
     },
+    /// "Dinosaur spells you cast have prowl {2}{R}" (Hunting Velociraptor;
+    /// CR 702.76a): the alternative cost for matching spells its controller
+    /// casts.
+    GrantProwl {
+        affected: ObjectFilter,
+        cost: Vec<CostPart>,
+    },
     /// Layer 4: "[objects] are [types] in addition to their other types"
     /// (Opalescence; amass's type change).
     AddTypes {
