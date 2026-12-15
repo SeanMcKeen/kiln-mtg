@@ -3170,6 +3170,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         ctx.targets.truncate(mark);
     }
+    // "shuffle your library. then exile the top card of your library. until
+    // end of turn, you may play that card without paying its mana cost"
+    // (Mind's Desire; CR 701.24a).
+    if let Some(rest) = text.strip_prefix("shuffle your library. then ")
+        && let Some(e @ Effect::Seq(_)) = impulse(rest, ctx)
+    {
+        return Some(Effect::Seq(vec![Effect::Shuffle(PlayerRef::You), e]));
+    }
+    // "put any number of cards from your hand on the bottom of your library,
+    // then draw that many cards plus one" (Valakut Awakening; CR 401.4).
+    if text == crate::parse::VALAKUT_AWAKENING {
+        return Some(valakut_awakening());
+    }
     // Glimpse the Impossible: an impulse draw whose cards still exiled at
     // the next end step go to the graveyard, each making an Eldrazi Spawn
     // (CR 603.7a, 603.4).
@@ -4653,6 +4666,15 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         Some(t) => (t, true),
         None => (tail, false),
     };
+    // "… you may play that card without paying its mana cost" (Mind's
+    // Desire; CR 118.9).
+    let (tail, free) = match tail
+        .strip_suffix(" without paying its mana cost")
+        .or_else(|| tail.strip_suffix(" without paying their mana costs"))
+    {
+        Some(t) => (t, true),
+        None => (tail, false),
+    };
     // "you may play it until you exile another card with ~" (Unstable Amulet).
     let (tail, until_another_exiled) = match tail
         .strip_suffix(" until you exile another card with ~")
@@ -4694,13 +4716,37 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             while_exiled: false,
             until_next_turn,
             until_end_step,
-            free: false,
+            free,
             only: None,
             owner_draws: false,
             until_another_exiled,
             if_control: None,
         },
     ]))
+}
+
+/// Valakut Awakening's effect text.
+pub(crate) const VALAKUT_AWAKENING: &str = "put any number of cards from your hand on the bottom of your library, then draw that many cards plus one";
+
+/// Valakut Awakening: any number of cards from the hand to the bottom of the
+/// library, then that many cards plus one drawn.
+pub(crate) fn valakut_awakening() -> Effect {
+    Effect::Seq(vec![
+        Effect::MoveCards {
+            who: PlayerRef::You,
+            from: ZoneName::Hand,
+            count: Quantity::Fixed(0),
+            to: Destination::BottomOfLibrary,
+            any_number: Some("put".into()),
+        },
+        Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::Plus(
+                Box::new(Quantity::Expr(QuantityExpr::Var("put".into()))),
+                1,
+            )),
+        },
+    ])
 }
 
 /// Glimpse the Impossible's delayed end-step sentence.

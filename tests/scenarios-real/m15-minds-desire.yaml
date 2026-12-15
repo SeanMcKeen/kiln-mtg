@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Mind's Desire: storm copies it once; each shuffles, exiles the top card, and that card may be played this turn without paying its mana cost"
+cr: ["702.40a", "701.24a", "118.9"]
+verifies: ["Mind's Desire"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Island]
+    hand: [Ornithopter, "Mind's Desire"]
+    library: [Lightning Bolt, Lightning Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ornithopter
+  - pass_all
+  - choose: "Cast Mind's Desire"
+  - choose: Pay with Island, Island, Island, Island, Island, Island
+  # The storm trigger copies it once (one spell cast before it).
+  - pass_all
+  - check: { zones: { stack: ["Mind's Desire", "Mind's Desire"] } }
+  - pass_all
+  - check: { zones: { exile: [Lightning Bolt] } }
+  - pass_all
+  - check: { zones: { exile: [Lightning Bolt, Lightning Bolt], P1.graveyard: ["Mind's Desire"], P1.library: [Lightning Bolt] } }
+  # Without paying its mana cost (CR 118.9): all six Islands are tapped.
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - check: { zones: { stack: [Lightning Bolt] } }
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { exile: [], P1.graveyard: ["Mind's Desire", Lightning Bolt, Lightning Bolt] }

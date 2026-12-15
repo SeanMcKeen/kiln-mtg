@@ -1,0 +1,12 @@
+card: The Mycosynth Gardens
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated: { cost: [{ mana: "{1}" }, tap], effect: { add_mana: { mana: { any_color: 1 } } } }
+      # CR 107.3a, 601.2c: X is announced first, and only an X that some
+      # nontoken artifact you control has as its mana value can be chosen.
+      # The copy has no duration, so it lasts indefinitely (CR 611.2a).
+      - activated:
+          cost: [{ mana: "{X}" }, tap]
+          targets: [{ what: { object: { types: [artifact], token: false, controller: you, mana_value_x: true } } }]
+          effect: { become_copy: { what: { one: this }, of: { one: { target: 0 } }, permanent: true } }

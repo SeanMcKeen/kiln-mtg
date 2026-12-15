@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Highway Robbery: plotted (a special action at sorcery timing), then cast without paying its mana cost on a later turn; sacrifice a land instead of discarding, draw two"
+cr: ["702.170a", "702.170d", "116.2k", "608.2c"]
+verifies: [Highway Robbery]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Highway Robbery]
+    library: [Forest, Plains, Swamp]
+  - library: [Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Plot {1}{R}: a special action (CR 116.2k), so P1 keeps priority.
+  - choose: Activate Highway Robbery ability 3
+  - choose: Pay with Mountain, Mountain
+  - check: { zones: { exile: [Highway Robbery], P1.hand: [] } }
+  # Plotted this turn: not castable until a later turn (CR 702.170d).
+  - check: { decision: { player: P1, options_exclude: ["Cast Highway Robbery"] } }
+  - pass: 32
+  - check: { step: precombat_main, decision: { player: P1, options_include: ["Cast Highway Robbery"] } }
+  # Without paying its mana cost: no payment (CR 702.170d, 118.9).
+  - choose: Cast Highway Robbery
+  - check: { zones: { stack: [Highway Robbery] } }
+  - pass_all
+  # Discard a card? No. Then: sacrifice a land? Yes (CR 608.2c).
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "No"
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  - choose: Sacrifice Mountain (P1)
+expect:
+  zones:
+    P1.battlefield: [Mountain, Mountain]
+    P1.graveyard: [Mountain, Highway Robbery]
+    P1.hand: [Forest, Plains, Swamp]
+    exile: []

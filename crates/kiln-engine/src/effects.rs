@@ -279,6 +279,8 @@ pub(crate) struct Pick {
 pub(crate) enum AfterPick {
     /// Each pick is placed immediately, so the pick order is the order (ordering decisions).
     Place(Destination),
+    /// As `Place`, counting the picks in this ctx variable.
+    PlaceCounted(Destination, String),
     /// The picks are remembered under this name.
     Remember(String),
     /// The picks are added to those remembered under this name.
@@ -953,6 +955,22 @@ impl Game {
                     p.max -= 1;
                     p.min = p.min.saturating_sub(1);
                     match &p.then {
+                        AfterPick::PlaceCounted(to, var) => {
+                            let to = *to;
+                            let who = p.who;
+                            let n = t
+                                .ctx
+                                .vars
+                                .iter()
+                                .find(|(k, _)| k == var)
+                                .map_or(0, |(_, v)| *v);
+                            let var = var.clone();
+                            set_var(&mut t.ctx, var, n + 1);
+                            t.frames.push(Frame::Pick(p));
+                            self.place_or_defer(&mut t, id, to, who);
+                            self.tasks.push(Task::Effect(t));
+                            return;
+                        }
                         AfterPick::Place(to) => {
                             let to = *to;
                             let who = p.who;
@@ -2462,25 +2480,36 @@ impl Game {
                 from,
                 count,
                 to,
+                any_number,
             } => {
                 let Some(p) = self.player_ref(&t.ctx, who) else {
                     return Flow::Continue;
                 };
-                let n = self.amount(&t.ctx, count);
                 let candidates = match from {
                     ZoneName::Hand => self.player(p).hand.clone(),
                     ZoneName::Graveyard => self.player(p).graveyard.clone(),
                     _ => Vec::new(),
                 };
-                let n = n.min(u32::try_from(candidates.len()).unwrap_or(u32::MAX));
+                let all = u32::try_from(candidates.len()).unwrap_or(u32::MAX);
+                // "Any number": from none to all, counted as they move.
+                let (min, max, then) = match any_number {
+                    Some(var) => {
+                        set_var(&mut t.ctx, var.clone(), 0);
+                        (0, all, AfterPick::PlaceCounted(*to, var.clone()))
+                    }
+                    None => {
+                        let n = self.amount(&t.ctx, count).min(all);
+                        (n, n, AfterPick::Place(*to))
+                    }
+                };
                 t.frames.push(Frame::Pick(Pick {
                     who: p,
                     purpose: purpose_for(*to),
                     candidates,
                     picked: Vec::new(),
-                    max: n,
-                    min: n,
-                    then: AfterPick::Place(*to),
+                    max,
+                    min,
+                    then,
                 }));
             }
             Effect::Tap(set) => {
@@ -7187,7 +7216,10 @@ impl Game {
             self.finish_pick(t, p);
             return Flow::Continue;
         }
-        let ordered = matches!(p.then, AfterPick::Place(_) | AfterPick::ScryBottom)
+        let ordered = matches!(
+            p.then,
+            AfterPick::Place(_) | AfterPick::PlaceCounted(..) | AfterPick::ScryBottom
+        )
             // Taking every candidate could break "different names".
             || matches!(
                 p.then,
@@ -7259,7 +7291,7 @@ impl Game {
             ..
         } = p;
         match then {
-            AfterPick::Place(_) => {}
+            AfterPick::Place(_) | AfterPick::PlaceCounted(..) => {}
             AfterPick::Split {
                 to,
                 rest_to,

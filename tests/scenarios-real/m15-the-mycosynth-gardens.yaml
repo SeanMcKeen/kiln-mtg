@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "The Mycosynth Gardens: X can only be a mana value some nontoken artifact P1 controls has (0 or 2, not 1); it becomes a copy of Mind Stone for good"
+cr: ["107.3a", "601.2c", "707.2", "611.2a"]
+verifies: [The Mycosynth Gardens]
+players:
+  - battlefield: [The Mycosynth Gardens, Lotus Petal, Mind Stone, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate The Mycosynth Gardens ability 3
+  # No artifact has mana value 1: X can't be 1 (CR 601.2c).
+  - check: { decision: { player: P1, options: ["Choose 0", "Choose 2"] } }
+  - choose: Choose 2
+  # Only the artifact with mana value 2 is a legal target.
+  - check: { decision: { player: P1, options: ["Target Mind Stone (P1)"] } }
+  - choose: Target Mind Stone (P1)
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { zones: { P1.battlefield: [Mind Stone, Mind Stone, Lotus Petal, Mountain, Mountain] } }
+  # The copy effect has no duration: still a Mind Stone on P2's turn (CR 611.2a).
+  - pass: 14
+  - check: { decision: { player: P2 } }
+expect:
+  zones: { P1.battlefield: [Mind Stone, Mind Stone, Lotus Petal, Mountain, Mountain] }

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Valakut Awakening: any number of cards from the hand to the bottom of the library (two here, in the order chosen), then that many plus one drawn"
+cr: ["401.4", "121.2", "712.11"]
+verifies: ["Valakut Awakening // Valakut Stoneforge"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: ["Valakut Awakening", Island, Forest, Swamp]
+    library: [Plains, Plains, Plains, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Valakut Awakening
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  # Any number, one at a time: the player may stop at any point.
+  - check: { decision: { player: P1, options: ["Stop", "Put on bottom Island", "Put on bottom Forest", "Put on bottom Swamp"] } }
+  - choose: Put on bottom Swamp
+  - choose: Put on bottom Island
+  - choose: Stop
+expect:
+  zones:
+    P1.hand: [Forest, Plains, Plains, Plains]
+    P1.graveyard: ["Valakut Awakening"]
+  library_top: { P1: [Mountain, Swamp, Island] }

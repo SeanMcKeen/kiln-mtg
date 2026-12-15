@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Confluence: one of each mode: +3/-3, an artifact exiled and returned tapped under its owner's control, an Eldrazi Scion"
+cr: ["700.2d", "400.7", "110.5b"]
+verifies: [Eldrazi Confluence]
+players:
+  - battlefield: [Sol Ring, Sol Ring]
+    hand: [Eldrazi Confluence]
+  - battlefield: [Grizzly Bears, Mind Stone]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Eldrazi Confluence
+  # Mode 5 of the ten: +3/-3, exile and return, Scion.
+  - choose: Mode 5
+  - choose: Target Grizzly Bears (P2)
+  - choose: Target Mind Stone (P2)
+  - choose: Pay with Sol Ring, Sol Ring
+  - pass_all
+expect:
+  zones:
+    P2.graveyard: [Grizzly Bears]
+    P2.battlefield: [Mind Stone]
+    P1.battlefield: [Sol Ring, Sol Ring, Eldrazi Scion Token]
+  tapped: { Mind Stone: true }

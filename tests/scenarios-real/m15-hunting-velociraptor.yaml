@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Hunting Velociraptor: after a Dinosaur P1 controls deals combat damage to a player, P1's Dinosaur spells may be cast for prowl {2}{R}"
+cr: ["702.76a", "118.9a"]
+verifies: [Hunting Velociraptor]
+players:
+  - battlefield: [Hunting Velociraptor, Mountain, Mountain, Mountain]
+    hand: ["Etali, Primal Conqueror // Etali, Primal Sickness"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # No combat damage yet: no prowl, and seven mana isn't there.
+  - check: { decision: { player: P1, options_exclude: ["Cast Etali, Primal Conqueror"] } }
+  - pass_all
+  - pass_all
+  - choose: Hunting Velociraptor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 17 } }
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+  - choose: "Cast Etali, Primal Conqueror"
+  # Prowl is the only cost P1 can pay: {2}{R} instead of {5}{R}{R}.
+  - choose: Pay with Mountain, Mountain, Mountain
+expect:
+  zones: { stack: ["Etali, Primal Conqueror"], P1.hand: [] }

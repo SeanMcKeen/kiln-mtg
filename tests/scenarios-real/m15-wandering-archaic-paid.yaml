@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Wandering Archaic: the caster pays {2}, and the spell isn't copied"
+cr: ["118.12"]
+verifies: ["Wandering Archaic // Explore the Vastlands"]
+players:
+  - battlefield: ["Wandering Archaic // Explore the Vastlands"]
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { decision: { player: P2, options: ["Don't pay", "Pay"] } }
+  - choose: Pay
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+expect:
+  life: { P1: 17, P2: 20 }
+  tapped: { "Mountain#1": true, "Mountain#2": true, "Mountain#3": true }
+  zones: { stack: [], P2.graveyard: [Lightning Bolt] }

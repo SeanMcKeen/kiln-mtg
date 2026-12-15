@@ -1343,6 +1343,7 @@ fn impulse_text(v: &[Effect], t: &[TargetSpec]) -> String {
             any_mana,
             until_next_turn,
             until_end_step,
+            free,
             ..
         },
     ) = (&v[0], &v[1])
@@ -1380,7 +1381,12 @@ fn impulse_text(v: &[Effect], t: &[TargetSpec]) -> String {
     } else {
         ""
     };
-    format!("{head}. {when} {them}{spend}")
+    let free = match (*free, them) {
+        (false, _) => "",
+        (true, "it") => " without paying its mana cost",
+        (true, _) => " without paying their mana costs",
+    };
+    format!("{head}. {when} {them}{free}{spend}")
 }
 
 fn qty(q: &Quantity) -> String {
@@ -2679,6 +2685,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 "exile the top {n} cards of your library. choose one. you may play that card this turn"
             )
         }
+        // "… you may play that card without paying its mana cost" (Mind's
+        // Desire).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::Exile { what: ObjectSet::TopOfLibrary { .. }, face_down: false, remember: Some(a) },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), lands: true, while_exiled: false, free: true, only: None, owner_draws: false, until_another_exiled: false, if_control: None, .. },
+            ] if a == b) =>
+        {
+            impulse_text(v, t)
+        }
+        // "shuffle your library. then [impulse]" (Mind's Desire).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Shuffle(PlayerRef::You), Effect::Seq(w)]
+                if matches!(w.as_slice(), [Effect::Exile { what: ObjectSet::TopOfLibrary { .. }, .. }, Effect::MayPlay { .. }])) =>
+        {
+            format!("shuffle your library. then {}", effect(&v[1], t))
+        }
         // Impulse draw from any library, a counted number of cards, or
         // "until your next end step" (Rakdos, the Muscle).
         Effect::Seq(v)
@@ -2818,6 +2841,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 effect(&Effect::Seq(first.to_vec()), t),
                 crate::parse::GLIMPSE_TAIL
             )
+        }
+        // Valakut Awakening.
+        Effect::Seq(_) if *e == crate::parse::valakut_awakening() => {
+            crate::parse::VALAKUT_AWAKENING.into()
         }
         // Hellkite Courser.
         Effect::May(_) if *e == crate::parse::hellkite_commander() => "you may put a commander you own from the command zone onto the battlefield. it gains haste. return it to the command zone at the beginning of the next end step".into(),

@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "Explore the Vastlands: each player takes up to one land card and up to one instant or sorcery card from their top five, the rest on the bottom; each player gains 3 life"
+cr: ["608.2c", "701.20a", "712.11"]
+verifies: ["Wandering Archaic // Explore the Vastlands"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: ["Wandering Archaic // Explore the Vastlands"]
+    library: [Forest, Lightning Bolt, Island, Grizzly Bears, Swamp, Mountain]
+  - library: [Grizzly Bears, Memnite, Forest, Ornithopter, Sol Ring, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Wandering Archaic
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  # One land card, then one instant or sorcery card (CR 608.2c).
+  - check: { decision: { player: P1, options: [Stop, Take Forest, Take Island, Take Swamp] } }
+  - choose: Take Forest
+  - check: { decision: { player: P1, options: [Stop, Take Lightning Bolt] } }
+  - choose: Take Lightning Bolt
+  # P2: a land card, and no instant or sorcery card among the five.
+  - check: { decision: { player: P2, options: [Stop, Take Forest] } }
+  - choose: Take Forest
+expect:
+  life: { P1: 23, P2: 23 }
+  zones:
+    P1.hand: [Forest, Lightning Bolt]
+    P1.library: [Mountain, Island, Grizzly Bears, Swamp]
+    P2.hand: [Forest]
+    P2.library: [Grizzly Bears, Memnite, Ornithopter, Sol Ring, Island]
+    P1.graveyard: [Wandering Archaic]
+  # The untaken cards went to the bottom: P1's untouched Mountain is on top.
+  library_top: { P1: [Mountain], P2: [Island] }

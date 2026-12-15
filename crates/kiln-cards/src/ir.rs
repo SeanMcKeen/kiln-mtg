@@ -1571,6 +1571,11 @@ pub enum Effect {
         from: ZoneName,
         count: Quantity,
         to: Destination,
+        /// "Any number of cards" (Valakut Awakening): `count` is ignored, the
+        /// player may stop at any point, and how many were moved is kept
+        /// as this ctx variable ("that many").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        any_number: Option<String>,
     },
     Tap(ObjectSet),
     Untap(ObjectSet),
