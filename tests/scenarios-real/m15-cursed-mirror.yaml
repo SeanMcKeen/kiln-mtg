@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Cursed Mirror: enters as a copy of a creature with haste, attacks, and is Cursed Mirror again (a noncreature artifact) on the next turn"
+cr: ["707.9", "707.9b", "514.2", "614.1c"]
+verifies: [Cursed Mirror]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Cursed Mirror]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cursed Mirror
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - choose: Copy Grizzly Bears (P2)
+  - check: { types: { "Grizzly Bears#2": [Creature] }, pt: { "Grizzly Bears#2": [2, 2] } }
+  # Haste: it can attack this turn (CR 702.10b).
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - choose: Grizzly Bears doesn't block
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 18 } }
+  - pass: 12
+  # P2's turn: the copy effect ended in P1's cleanup step (CR 514.2).
+  - check: { step: beginning_of_combat, decision: { player: P2 } }
+expect:
+  types: { Cursed Mirror: [Artifact] }
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Cursed Mirror], P2.battlefield: [Grizzly Bears] }

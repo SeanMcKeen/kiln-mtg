@@ -385,6 +385,7 @@ impl GameBuilder {
             spliced: Vec::new(),
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
+            permission_filters: Vec::new(),
             granted_flashback: Vec::new(),
             extra_turns: Vec::new(),
             bargained: Vec::new(),

@@ -2694,6 +2694,7 @@ fn whole_text_templates(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 only: None,
                 owner_draws: false,
                 until_another_exiled: false,
+                if_control: None,
             },
         ]);
         if before.is_empty() {
@@ -3124,6 +3125,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 only: None,
                 owner_draws: false,
                 until_another_exiled: false,
+                if_control: None,
             },
         ]));
     }
@@ -3192,6 +3194,47 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         && let Some((_, sym)) = COLORS.iter().find(|(w, _)| *w == color)
     {
         return Some(Effect::KeepUnspentMana(format!("{{{sym}}}")));
+    }
+    // "look at the top two cards of your library and exile them face down.
+    // for as long as they remain exiled, you may play them if you control a
+    // wizard" (Flameshape; CR 406.3).
+    if let Some(rest) = text.strip_prefix("look at the top ")
+        && let Some((n, rest)) = rest.split_once(" cards of your library and exile them face down. for as long as they remain exiled, you may play them if you control ")
+    {
+        let mut c = Cur::new(n);
+        let n = c.number().filter(|n| *n > 1 && c.done());
+        let mut fc = Cur::new(rest);
+        if let Some(n) = n
+            && (fc.lit("a ") || fc.lit("an "))
+            && let Some((mut f, false)) = filter(&mut fc)
+            && fc.done()
+            && f.zone.is_none()
+        {
+            f.controller = PlayerRel::You;
+            return Some(Effect::Seq(vec![
+                Effect::Exile {
+                    what: ObjectSet::TopOfLibrary {
+                        owner: PlayerRef::You,
+                        count: Quantity::Fixed(n),
+                    },
+                    face_down: true,
+                    remember: Some("impulse".into()),
+                },
+                Effect::MayPlay {
+                    what: ObjectSet::One(ObjectRef::Remembered("impulse".into())),
+                    lands: true,
+                    any_mana: false,
+                    while_exiled: true,
+                    until_next_turn: false,
+                    until_end_step: false,
+                    free: false,
+                    only: None,
+                    owner_draws: false,
+                    until_another_exiled: false,
+                    if_control: Some(f),
+                },
+            ]));
+        }
     }
     // "[a] fights [b]. if the creature the opponent controls is dealt excess
     // damage this way, add that much {r}" (The Last Agni Kai; CR 120.4a).
@@ -3625,6 +3668,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 only: None,
                 owner_draws: false,
                 until_another_exiled: false,
+                if_control: None,
             });
             continue;
         }
@@ -4549,6 +4593,7 @@ fn impulse(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             only: None,
             owner_draws: false,
             until_another_exiled,
+            if_control: None,
         },
     ]))
 }

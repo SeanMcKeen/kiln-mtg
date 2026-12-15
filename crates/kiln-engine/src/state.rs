@@ -249,6 +249,9 @@ pub(crate) struct Permission {
     /// "Until you exile another card with ~" (Unstable Amulet): the source
     /// whose next such exile ends it.
     pub exiled_with: Option<ObjectId>,
+    /// Usable only while the player controls a permanent matching this
+    /// entry of `Game::permission_filters` (Flameshape).
+    pub cond: Option<u16>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

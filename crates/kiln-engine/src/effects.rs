@@ -2566,6 +2566,7 @@ impl Game {
                         owner_draws: false,
                         after_turn: None,
                         exiled_with: None,
+                        cond: None,
                     });
                 }
             }
@@ -3968,6 +3969,7 @@ impl Game {
                         owner_draws: false,
                         after_turn: None,
                         exiled_with: None,
+                        cond: None,
                     });
                 }
             }
@@ -3982,7 +3984,19 @@ impl Game {
                 only,
                 owner_draws,
                 until_another_exiled,
+                if_control,
             } => {
+                // "if you control a Wizard": kept with the game, checked as
+                // the card would be played.
+                let cond = if_control.as_ref().map(|f| {
+                    match self.permission_filters.iter().position(|x| x == f) {
+                        Some(i) => u16::try_from(i).unwrap_or(u16::MAX),
+                        None => {
+                            self.permission_filters.push(f.clone());
+                            u16::try_from(self.permission_filters.len() - 1).unwrap_or(u16::MAX)
+                        }
+                    }
+                });
                 let turn = self.turn.number;
                 // Unstable Amulet: exiling another card with the source ends
                 // the permission for the card exiled with it before.
@@ -4014,6 +4028,7 @@ impl Game {
                         owner_draws: *owner_draws,
                         after_turn: None,
                         exiled_with,
+                        cond,
                     });
                 }
             }
@@ -6088,6 +6103,7 @@ impl Game {
                 owner_draws: false,
                 after_turn: Some(turn),
                 exiled_with: None,
+                cond: None,
             });
         }
     }
@@ -7290,9 +7306,13 @@ impl Game {
             }
             AfterPick::EnterAsCopy { node: at } => {
                 let pool = Arc::clone(&self.pool);
-                let except = match node(&pool, t.ctx.ability, &at) {
-                    Some(Effect::EnterAsCopy { except, .. }) => except.clone(),
-                    _ => kiln_cards::ir::CopyExcept::default(),
+                let (except, until_eot) = match node(&pool, t.ctx.ability, &at) {
+                    Some(Effect::EnterAsCopy {
+                        except,
+                        until_end_of_turn,
+                        ..
+                    }) => (except.clone(), *until_end_of_turn),
+                    _ => (kiln_cards::ir::CopyExcept::default(), false),
                 };
                 let granter = t.ctx.ability.def;
                 let cv = picked
@@ -7317,8 +7337,15 @@ impl Game {
                     if let Some(o) = g.objects.get_mut(new) {
                         o.controller = controller;
                     }
-                    if let Some(cv) = cv {
-                        g.add_copy_effect(new, cv);
+                    match cv {
+                        // Cursed Mirror: a copy until end of turn (CR 514.2).
+                        Some(cv) if until_eot => g.add_effect(
+                            SmallVec::from_elem(new, 1),
+                            crate::layers::LayerEffect::Copy(Box::new(cv)),
+                            crate::layers::Duration::EndOfTurn,
+                        ),
+                        Some(cv) => g.add_copy_effect(new, cv),
+                        None => {}
                     }
                     for (k, n) in extra {
                         g.add_counters(new, k, n);

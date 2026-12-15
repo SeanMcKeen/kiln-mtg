@@ -449,6 +449,9 @@ pub struct Game {
     pub(crate) player_rules_eot: Vec<(PlayerId, kiln_cards::ir::PlayerRuleKind)>,
     /// "You may cast/play that card": who may, and how (CR 601.3, 305.1).
     pub(crate) cast_permissions: Vec<crate::state::Permission>,
+    /// The conditions of conditional permissions ("if you control a
+    /// Wizard"), indexed by [`crate::state::Permission::cond`].
+    pub(crate) permission_filters: Vec<ir::ObjectFilter>,
     /// Cards with flashback granted until end of turn, its cost their mana
     /// cost (Snapcaster Mage; CR 702.34a). Follows a card onto the stack.
     pub(crate) granted_flashback: Vec<ObjectId>,
@@ -656,6 +659,7 @@ impl Game {
             spliced: Vec::new(),
             player_rules_eot: Vec::new(),
             cast_permissions: Vec::new(),
+            permission_filters: Vec::new(),
             granted_flashback: Vec::new(),
             extra_turns: Vec::new(),
             bargained: Vec::new(),
@@ -1195,6 +1199,9 @@ impl Game {
         if !self.player_rules_eot.is_empty() {
             self.player_rules_eot.hash(&mut h);
         }
+        if !self.permission_filters.is_empty() {
+            self.permission_filters.hash(&mut h);
+        }
         if !self.cast_permissions.is_empty() {
             self.cast_permissions.hash(&mut h);
         }
@@ -1530,6 +1537,7 @@ impl Game {
             owner_draws: false,
             after_turn: None,
             exiled_with: None,
+            cond: None,
         });
         self.log(Event::CopyCreated {
             object: copy,
@@ -2432,6 +2440,7 @@ impl Game {
                                 owner_draws: false,
                                 after_turn: None,
                                 exiled_with: None,
+                                cond: None,
                             });
                         }
                     } else if self.rebounding.contains(&object) && !self.copies.contains(&object) {
@@ -3702,6 +3711,22 @@ impl Game {
         self.cast_permissions
             .iter()
             .filter(move |x| x.after_turn.is_none_or(|t| turn > t))
+            .filter(move |x| {
+                x.cond
+                    .is_none_or(|i| self.permission_condition_met(i, x.player))
+            })
+    }
+
+    /// Whether `p` controls a permanent matching conditional permission
+    /// filter `i` ("if you control a Wizard").
+    fn permission_condition_met(&self, i: u16, p: PlayerId) -> bool {
+        self.permission_filters
+            .get(usize::from(i))
+            .is_some_and(|f| {
+                self.battlefield
+                    .iter()
+                    .any(|id| self.matches_filter(*id, f, p, None))
+            })
     }
 
     /// Whether `p` may cast card `id` by an effect's permission, including

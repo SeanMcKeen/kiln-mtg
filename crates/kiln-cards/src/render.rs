@@ -2591,7 +2591,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             if matches!(v.as_slice(), [
                 Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(_) }, face_down: false, remember: Some(a) },
                 Effect::ChooseRemembered { from: b, count: 1, remember: c },
-                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(d)), lands: true, any_mana: false, while_exiled: false, until_next_turn: false, until_end_step: false, free: false, only: None, owner_draws: false, until_another_exiled: false },
+                Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(d)), lands: true, any_mana: false, while_exiled: false, until_next_turn: false, until_end_step: false, free: false, only: None, owner_draws: false, until_another_exiled: false, if_control: None },
             ] if a == b && c == d) =>
         {
             match v.first() {
@@ -2668,6 +2668,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     only: None,
                     owner_draws: false,
                     until_another_exiled: false,
+                    if_control: None,
                 },
             ] = v.as_slice()
                 && a == b
@@ -2802,6 +2803,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 plural_word("card", d),
                 qty(count),
                 plural_word("card", count)
+            )
+        }
+        // Flameshape.
+        Effect::Seq(v)
+            if let [Effect::Exile { what: ObjectSet::TopOfLibrary { owner: PlayerRef::You, count: Quantity::Fixed(n) }, face_down: true, remember: Some(a) }, Effect::MayPlay { what: ObjectSet::One(ObjectRef::Remembered(b)), lands: true, while_exiled: true, if_control: Some(f), .. }] =
+                v.as_slice()
+                && a == b =>
+        {
+            let mut f = f.clone();
+            f.controller = PlayerRel::Any;
+            let what = filter_phrase(&f, false);
+            let article = if what.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+            format!(
+                "look at the top {} cards of your library and exile them face down. for as long as they remain exiled, you may play them if you control {article} {what}",
+                number_word(u32::try_from(*n).unwrap_or(0)),
             )
         }
         // The Last Agni Kai.
@@ -4244,6 +4260,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             only: None,
             owner_draws: false,
             until_another_exiled: false,
+            if_control: None,
         } if name == "searched" => {
             "for as long as that card remains exiled, you may play it".into()
         }

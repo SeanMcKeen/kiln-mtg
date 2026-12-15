@@ -2148,6 +2148,11 @@ pub enum Effect {
         /// it enters (Mockingbird: the mana spent to cast it).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         max_mana_value: Option<Quantity>,
+        /// "As this artifact enters, you may have it become a copy of any
+        /// creature on the battlefield until end of turn" (Cursed Mirror):
+        /// the copy effect ends in the cleanup step (CR 514.2).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_end_of_turn: bool,
     },
     /// "[objects] become a copy of [object] until end of turn" (Mirage
     /// Mirror, Shifting Woodland; CR 707.2, 611.2a). The copied object may
@@ -2219,6 +2224,10 @@ pub enum Effect {
         /// Amulet): it ends when the source exiles another card this way.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_another_exiled: bool,
+        /// "you may play them if you control a Wizard" (Flameshape): the
+        /// permission works only while you control such a permanent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        if_control: Option<ObjectFilter>,
     },
     /// "[cards] gain flashback until end of turn. The flashback cost is equal
     /// to its mana cost" (Snapcaster Mage, Past in Flames; CR 702.34a).
