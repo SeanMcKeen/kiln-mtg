@@ -1939,6 +1939,21 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         ctx.exact = None;
         return None;
     }
+    // "target instant spell, sorcery spell, activated ability, or triggered
+    // ability" (Return the Favor).
+    if c.lit("instant spell, sorcery spell, activated ability, or triggered ability") {
+        return Some(ctx.add(TargetSpec {
+            what: TargetKind::SpellOrAbility(ObjectFilter {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..ObjectFilter::default()
+            }),
+            up_to,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        }));
+    }
     let mut other = save.s.starts_with("another") || other_word;
     // A spell's "another target permanent": a different one from its
     // earlier target (Hidden Strings).
@@ -2052,21 +2067,6 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     if c.lit("activated or triggered ability") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Ability,
-            up_to,
-            when: None,
-            different_from: None,
-            count_x: false,
-            at_least: None,
-        }));
-    }
-    // "target instant spell, sorcery spell, activated ability, or triggered
-    // ability" (Return the Favor).
-    if c.lit("instant spell, sorcery spell, activated ability, or triggered ability") {
-        return Some(ctx.add(TargetSpec {
-            what: TargetKind::SpellOrAbility(ObjectFilter {
-                types: vec!["instant".into(), "sorcery".into()],
-                ..ObjectFilter::default()
-            }),
             up_to,
             when: None,
             different_from: None,
@@ -3132,7 +3132,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             && c.done()
         {
             return Some(Effect::CopyTarget {
-                slot: *i,
+                what: ObjectRef::Target(*i),
                 new_targets: true,
             });
         }

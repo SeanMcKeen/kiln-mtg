@@ -3094,8 +3094,11 @@ impl Game {
             // CR 707.10: copy the targeted spell, or the targeted ability on
             // the stack; the copy's controller may choose new targets
             // (CR 707.10c).
-            Effect::CopyTarget { slot, new_targets } => {
+            Effect::CopyTarget { what, new_targets } => {
                 let who = t.ctx.controller;
+                let ObjectRef::Target(slot) = what else {
+                    return Flow::Continue;
+                };
                 let target = t
                     .ctx
                     .targets

@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Return the Favor: spree, the copy mode only ({R}{R} plus {1}): copy an opponent's Lightning Bolt and choose a new target for the copy"
+cr: ["702.172a", "707.10", "707.10c"]
+verifies: [Return the Favor]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Return the Favor]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass: 1
+  - choose: Cast Return the Favor
+  - choose: Mode 1
+  - check: { decision: { player: P1, options: ["Target Lightning Bolt"] } }
+  - choose: Target Lightning Bolt
+  # {R}{R} plus the chosen mode's {1} (CR 702.172a).
+  - check: { decision: { player: P1, options: ["Pay with Mountain, Mountain, Mountain", "Pay manually"] } }
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  # The copy's controller may choose new targets (CR 707.10c).
+  - check: { decision: { player: P1, options: ["Keep target P1", "New target P2"] } }
+  - choose: New target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 17 }
+  zones: { stack: [], P1.graveyard: [Return the Favor], P2.graveyard: [Lightning Bolt] }

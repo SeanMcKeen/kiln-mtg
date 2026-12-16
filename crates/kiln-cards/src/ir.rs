@@ -2235,10 +2235,10 @@ pub enum Effect {
         controller: Option<PlayerRef>,
     },
     /// "Copy target instant spell, sorcery spell, activated ability, or
-    /// triggered ability" (Return the Favor; CR 707.10): the spell or the
-    /// ability on the stack in target slot `slot`.
+    /// triggered ability" (Return the Favor; CR 707.10): the targeted spell
+    /// or ability on the stack (a target ref, so its slot counts as used).
     CopyTarget {
-        slot: u8,
+        what: ObjectRef,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         new_targets: bool,
     },

@@ -3857,11 +3857,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             controller: None,
         } => format!("copy {}. you may choose new targets for the copy", objects(what, t)),
         Effect::CopyTarget {
-            slot,
+            what,
             new_targets: true,
         } => format!(
             "copy {}. you may choose new targets for the copy",
-            objects(&ObjectSet::One(ObjectRef::Target(*slot)), t)
+            objects(&ObjectSet::One(what.clone()), t)
         ),
         Effect::ChangeTarget(r) => format!(
             "change the target of {}",

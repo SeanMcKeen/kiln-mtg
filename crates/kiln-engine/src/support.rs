@@ -517,7 +517,10 @@ fn effect(e: &Effect) -> Check {
             }
             Ok(())
         }
-        Effect::CopyTarget { .. } => Ok(()),
+        Effect::CopyTarget { what, .. } => match what {
+            ObjectRef::Target(_) => Ok(()),
+            _ => Err("a copy of a spell or ability that isn't a target".into()),
+        },
         Effect::CopySpell {
             what,
             count,
