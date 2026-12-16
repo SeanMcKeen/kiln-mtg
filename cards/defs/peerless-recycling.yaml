@@ -1,0 +1,20 @@
+card: Peerless Recycling
+faces:
+  - abilities:
+      - keyword: gift
+      - spell:
+          targets:
+            # "Permanent card": a card of a permanent type (CR 110.4a).
+            - { what: { object: { types: [artifact, battle, creature, enchantment, land, planeswalker], zone: graveyard, owner: you } } }
+            # With the gift, "two target permanent cards": one "target" word, so a different card (CR 601.2c, 702.174m).
+            - { what: { object: { types: [artifact, battle, creature, enchantment, land, planeswalker], zone: graveyard, owner: you } }, when: gift_promised, different_from: 0 }
+          effect:
+            seq:
+              # Gift a card: the recipient draws first (CR 702.174e, 702.174j).
+              - if:
+                  condition: gift_promised
+                  then: { draw: { who: gift_recipient, amount: 1 } }
+              - move: { what: { one: { target: 0 } }, to: hand }
+              - if:
+                  condition: gift_promised
+                  then: { move: { what: { one: { target: 1 } }, to: hand } }

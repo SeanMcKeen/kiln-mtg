@@ -1,0 +1,11 @@
+card: Galvanic Blast
+faces:
+  - abilities:
+      # Metalcraft (an ability word, CR 207.2c): checked as it resolves.
+      - spell:
+          targets: [{ what: any }]
+          effect:
+            if:
+              condition: { at_least: [{ count: { types: [artifact], controller: you } }, 3] }
+              then: { deal_damage: { to: { target: 0 }, amount: 4 } }
+              otherwise: { deal_damage: { to: { target: 0 }, amount: 2 } }

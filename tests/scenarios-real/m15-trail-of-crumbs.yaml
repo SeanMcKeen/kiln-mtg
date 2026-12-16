@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Trail of Crumbs: enters with a Food; sacrificing a Food lets P1 pay {1} to look at the top two, take a permanent card, and put the rest on the bottom"
+cr: ["111.10b", "603.2", "118.1", "701.20a"]
+verifies: [Trail of Crumbs]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest]
+    hand: [Trail of Crumbs]
+    library: [Lightning Bolt, Grizzly Bears, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Trail of Crumbs
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Trail of Crumbs, Food] } }
+  - choose: Activate Food ability 1
+  - choose: Pay with Forest, Forest
+  - check: { zones: { P1.graveyard: [] }, decision: { player: P1, options: ["Pass", "Tap Forest for {G}"] } }
+  - pass_all
+  # Pay {1}? (CR 118.1)
+  - choose: "Yes"
+  - choose: Pay with Forest
+  # Only a permanent card may be taken.
+  - check: { decision: { player: P1, options: ["Stop", "Take Grizzly Bears"] } }
+  - choose: Take Grizzly Bears
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [] }
+  library_top: { P1: [Island, Lightning Bolt] }

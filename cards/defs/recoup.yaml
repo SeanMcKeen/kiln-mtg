@@ -1,0 +1,8 @@
+card: Recoup
+faces:
+  - abilities:
+      # CR 702.34a: until end of turn, flashback for its mana cost.
+      - spell:
+          targets: [{ what: { object: { types: [sorcery], zone: graveyard, owner: you } } }]
+          effect: { gain_flashback: { one: { target: 0 } } }
+      - keyword: { flashback: [{ mana: "{3}{R}" }] }

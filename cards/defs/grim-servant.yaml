@@ -1,0 +1,13 @@
+card: Grim Servant
+faces:
+  - abilities:
+      - keyword: menace
+      # Devotion to black counts each {B} among the mana costs of permanents
+      # P1 controls, itself included (CR 700.5), as the ability resolves.
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            seq:
+              - search: { who: you, filter: {}, count: 1, to: hand, reveal: true, max_mana_value: { devotion: B } }
+              - shuffle: you
+              - lose_life: { who: you, amount: 3 }

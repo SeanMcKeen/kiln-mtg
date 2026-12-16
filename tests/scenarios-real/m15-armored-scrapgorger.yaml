@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Armored Scrapgorger: tapped for mana, its trigger exiles a card from a graveyard and adds an oil counter; at three oil counters it gets +3/+0"
+cr: ["605.1a", "603.2", "604.1", "122.1"]
+verifies: [Armored Scrapgorger]
+players:
+  - battlefield: [{ card: Armored Scrapgorger, counters: { oil: 2 } }]
+    hand: [Llanowar Elves]
+    graveyard: [Lightning Bolt]
+  - graveyard: [Brainstorm]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Armored Scrapgorger: [0, 3] } }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Armored Scrapgorger
+  # It became tapped: the trigger targets a card in any graveyard.
+  - check: { decision: { player: P1, options: ["Target Lightning Bolt", "Target Brainstorm"] } }
+  - choose: Target Brainstorm
+  - pass_all
+  - pass_all
+expect:
+  zones:
+    exile: [Brainstorm]
+    P1.battlefield: [Armored Scrapgorger, Llanowar Elves]
+  counters: { Armored Scrapgorger: { oil: 3 } }
+  pt: { Armored Scrapgorger: [3, 3] }
+  tapped: { Armored Scrapgorger: true }

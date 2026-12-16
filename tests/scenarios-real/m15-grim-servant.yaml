@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Grim Servant: its enter trigger finds a card with mana value up to P1's devotion to black (2 here, counting itself), reveals it, and P1 loses 3 life"
+cr: ["700.5", "701.23a", "702.111a"]
+verifies: [Grim Servant]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Dark Confidant]
+    hand: [Grim Servant]
+    library: [Lightning Bolt, Grizzly Bears, Dark Ritual, Phyrexian Arena]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grim Servant
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - pass_all
+  # Devotion 2 (Dark Confidant {1}{B}, Grim Servant {3}{B}): mana value 2 or less.
+  - check: { decision: { player: P1, options: ["Stop", "Find Lightning Bolt", "Find Grizzly Bears", "Find Dark Ritual"] } }
+  - choose: Find Grizzly Bears
+expect:
+  life: { P1: 17 }
+  zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Dark Confidant, Grim Servant] }

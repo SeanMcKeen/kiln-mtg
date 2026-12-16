@@ -1,0 +1,7 @@
+card: Second Harvest
+faces:
+  - abilities:
+      # The tokens are fixed as it resolves: the new copies aren't copied
+      # again (CR 608.2h, 707.2).
+      - spell:
+          effect: { create_token_copy: { of: { all: { token: true, controller: you } } } }

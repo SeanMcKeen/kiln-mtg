@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Quiet Speculation: P1 searches their own library for up to three cards with flashback (any flashback cost) and puts them into the graveyard; a card without flashback can't be found"
+cr: ["701.23a", "701.23d", "702.34a"]
+verifies: [Quiet Speculation]
+players:
+  - battlefield: [Island, Island]
+    hand: [Quiet Speculation]
+    library: [Past in Flames, Faithless Looting, Lightning Bolt, Recoup]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Quiet Speculation
+  - choose: Target P1
+  - choose: Pay with Island, Island
+  - pass_all
+  # Only cards with flashback can be found (CR 701.23a); up to three (CR 701.23d).
+  - check: { decision: { player: P1, options: ["Stop", "Find Past in Flames", "Find Faithless Looting", "Find Recoup"] } }
+  - choose: Find Past in Flames
+  - choose: Find Recoup
+  - choose: Stop
+expect:
+  zones:
+    P1.graveyard: [Quiet Speculation, Past in Flames, Recoup]
+    P1.library: [Faithless Looting, Lightning Bolt]

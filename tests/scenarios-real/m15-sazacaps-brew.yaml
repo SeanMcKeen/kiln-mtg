@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Sazacap's Brew: discard a card as an additional cost; with the gift promised, P2 gets a tapped 1/1 Fish first, P1 draws two, and P1's creature gets +2/+0"
+cr: ["702.174a", "702.174b", "702.174f", "702.174j", "702.174k", "601.2f"]
+verifies: ["Sazacap's Brew"]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: ["Sazacap's Brew", Island]
+    library: [Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sazacap's Brew"
+  - choose: Promise a gift
+  - choose: Target P1
+  # The creature target exists only with the gift promised.
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain, Mountain
+  - check: { zones: { P1.graveyard: [Island], P1.hand: [] } }
+  - pass_all
+expect:
+  zones:
+    P1.hand: [Plains, Swamp]
+    P1.graveyard: [Island, "Sazacap's Brew"]
+    P2.battlefield: [Fish Token]
+  tapped: { Fish Token: true }
+  pt: { Grizzly Bears: [4, 2], Fish Token: [1, 1] }

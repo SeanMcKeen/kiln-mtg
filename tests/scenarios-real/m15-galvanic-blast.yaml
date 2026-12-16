@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Galvanic Blast: 2 damage; 4 instead with three or more artifacts (metalcraft, checked as it resolves)"
+cr: ["207.2c", "608.2c"]
+verifies: [Galvanic Blast]
+players:
+  - battlefield: [Mountain, Mountain, Sol Ring, Mind Stone]
+    hand: [Galvanic Blast, Galvanic Blast, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Two artifacts: 2 damage.
+  - choose: Cast Galvanic Blast
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { life: { P2: 18 } }
+  # A third artifact: 4 damage.
+  - choose: Cast Ornithopter
+  - pass_all
+  - choose: Cast Galvanic Blast
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 14 }

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Increasing Ambition: one card from the hand; flashed back from the graveyard for {7}{B}, two cards"
+cr: ["702.34a", "701.23a", "701.24a"]
+verifies: [Increasing Ambition]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Increasing Ambition]
+    library: [Lightning Bolt, Grizzly Bears, Brainstorm, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Increasing Ambition
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - check: { decision: { player: P1, options: ["Find Lightning Bolt", "Find Grizzly Bears", "Find Brainstorm", "Find Island"] } }
+  - choose: Find Lightning Bolt
+  - check: { zones: { P1.hand: [Lightning Bolt], P1.graveyard: [Increasing Ambition] } }
+  # Flashback {7}{B} (CR 702.34a): cast from the graveyard, so two cards.
+  - choose: Cast Increasing Ambition
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Grizzly Bears
+  - choose: Find Brainstorm
+expect:
+  zones: { P1.hand: [Lightning Bolt, Grizzly Bears, Brainstorm], P1.library: [Island], exile: [Increasing Ambition] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Wall of Roots: a -0/-1 counter for {G}, without tapping and while summoning sick, only once each turn"
+cr: ["605.1a", "602.5b", "302.6", "122.1"]
+verifies: [Wall of Roots]
+players:
+  - battlefield: [{ card: Wall of Roots, sick: true }]
+    hand: [Llanowar Elves, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # No {T} in the cost: usable while summoning sick (CR 302.6).
+  - choose: Activate Wall of Roots for {G}
+  - check: { pool: { P1: "{G}" }, counters: { Wall of Roots: { "-0/-1": 1 } }, pt: { Wall of Roots: [0, 4] } }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with 1 from pool
+  - pass_all
+  # Only once each turn (CR 602.5b).
+  - check: { decision: { player: P1, options_exclude: ["Activate Wall of Roots for {G}"] } }
+expect:
+  zones: { P1.battlefield: [Wall of Roots, Llanowar Elves], P1.hand: [Llanowar Elves] }
+  tapped: { Wall of Roots: false }
