@@ -1096,7 +1096,7 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::Opponent => "an opponent",
                 ChoiceSpec::CardName => "a card name",
                 ChoiceSpec::NonlandCardName => "a nonland card name",
-                ChoiceSpec::Number { .. } => "<number>",
+                ChoiceSpec::Number { .. } => "a number",
                 ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
                 ChoiceSpec::ColorOrColorless => "colorless or a color",
             }
@@ -3258,6 +3258,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
             )
         }
+        // Blossoming Tortoise.
+        Effect::Move {
+            what:
+                ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Graveyard,
+                    filter,
+                    count: Quantity::Fixed(1),
+                },
+            to: to @ (Destination::Battlefield | Destination::BattlefieldTapped | Destination::Hand),
+            under_owners: false,
+        } => {
+            let noun = card_phrase(filter);
+            format!(
+                "return {} {noun} from your graveyard to {}",
+                article(&noun),
+                match to {
+                    Destination::Hand => "your hand",
+                    Destination::BattlefieldTapped => "the battlefield tapped",
+                    _ => "the battlefield",
+                }
+            )
+        }
         Effect::Move {
             what:
                 ObjectSet::ChosenFrom {
@@ -4736,6 +4759,12 @@ fn mana_phrase(m: &ManaSpec) -> String {
         ManaSpec::CommanderIdentity => {
             "one mana of any color in your commander's color identity".into()
         }
+        ManaSpec::OpponentLandColors => {
+            "one mana of any color that a land an opponent controls could produce".into()
+        }
+        ManaSpec::YourLandTypes => {
+            "one mana of any type that a land you control could produce".into()
+        }
         other => format!("<{other:?}>"),
     }
 }
@@ -5045,6 +5074,14 @@ fn trigger_raw(tr: &Trigger) -> String {
             let s = rel_subject(*by);
             format!("whenever {s} {} life", verb(s, "gain"))
         }
+        Trigger::CountersPutOnThis(k) => format!(
+            "whenever one or more {} counters are put on ~",
+            counter_word(k)
+        ),
+        Trigger::CreatesToken { by } => {
+            let s = rel_subject(*by);
+            format!("whenever {s} {} a token", verb(s, "create"))
+        }
         Trigger::DealtDamage(f)
             if *f
                 == ObjectFilter {
@@ -5261,6 +5298,18 @@ fn activation_phrase(c: &Condition) -> String {
         ) => {
             format!("you have {n} or more life")
         }
+        // Field of the Dead.
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::DistinctNames(f)), Quantity::Fixed(n))
+            if f.controller == PlayerRel::You =>
+        {
+            let mut g = f.clone();
+            g.controller = PlayerRel::Any;
+            format!(
+                "you control {} or more {} with different names",
+                number_word(u32::try_from(*n).unwrap_or(0)),
+                filter_phrase(&g, true)
+            )
+        }
         Condition::Not(inner)
             if matches!(
                 &**inner,
@@ -5446,6 +5495,14 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             chosen: Some(_),
         } if affected.this => "~ is the chosen type in addition to its other types".into(),
+        // Lifecraft Engine.
+        StaticEffect::AddCreatureTypes {
+            affected,
+            chosen: Some(_),
+        } => format!(
+            "{} are the chosen creature type in addition to their other types",
+            filter_phrase(affected, true)
+        ),
         StaticEffect::AddCreatureTypes {
             affected,
             chosen: None,
@@ -5633,6 +5690,20 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::Opponent,
             spells,
         } if *spells == ObjectFilter::default() => "your opponents can't cast spells".into(),
+        // Sanctum Prelate.
+        StaticEffect::CantCast {
+            who: PlayerRel::Any,
+            spells,
+        } if spells.mana_value_chosen.is_some()
+            && *spells
+                == ObjectFilter {
+                    not_types: vec!["creature".into()],
+                    mana_value_chosen: spells.mana_value_chosen.clone(),
+                    ..ObjectFilter::default()
+                } =>
+        {
+            "noncreature spells with mana value equal to the chosen number can't be cast".into()
+        }
         StaticEffect::Rule(RuleMod::MayChooseNotToUntap) => {
             "you may choose not to untap ~ during your untap step".into()
         }
@@ -5874,8 +5945,19 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             amount,
             by_you: true,
+            to_zero: false,
         } if *affected == ObjectFilter::default() => format!(
             "abilities you activate that aren't mana abilities cost {{{amount}}} less to activate. this effect can't reduce the mana in that cost to less than one mana"
+        ),
+        // Blossoming Tortoise.
+        StaticEffect::ActivationCostReduction {
+            affected,
+            amount,
+            by_you: false,
+            to_zero: true,
+        } if *affected != ObjectFilter::default() => format!(
+            "activated abilities of {} cost {{{amount}}} less to activate",
+            filter_phrase(affected, true)
         ),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,

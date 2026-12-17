@@ -992,6 +992,8 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::TapsForMana { .. }
         | T::BecomesTarget { .. }
         | T::GainsLife { .. }
+        | T::CreatesToken { .. }
+        | T::CountersPutOnThis(_)
         | T::LosesLife { .. }
         | T::Dies(_)
         | T::LeavesBattlefield(_)
@@ -1104,6 +1106,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::SacrificedThisTurn(_)
             | QuantityExpr::X
             | QuantityExpr::Count(_)
+            | QuantityExpr::DistinctNames(_)
             | QuantityExpr::Devotion(_)
             | QuantityExpr::MostDiscardedThisWay
             | QuantityExpr::GraveyardsWithAtLeast(_)

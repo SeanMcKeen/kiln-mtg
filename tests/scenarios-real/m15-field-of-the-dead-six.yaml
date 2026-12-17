@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Field of the Dead: a land entering with seven or more lands of different names makes a 2/2 Zombie; six names (two Islands) make none"
+cr: ["201.2", "603.4", "305.1"]
+verifies: [Field of the Dead]
+players:
+  - battlefield: [Field of the Dead, Plains, Island, Swamp, Mountain, Island]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Field of the Dead, Plains, Island, Swamp, Mountain, Island, Forest] }

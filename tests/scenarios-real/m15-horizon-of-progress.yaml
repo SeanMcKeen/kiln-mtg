@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Horizon of Progress: {T}, pay 1 life for one mana of a type a land you control could produce ({U} or {G}; Reflecting Pool adds none)"
+cr: ["106.7", "605.1a", "119.4"]
+verifies: [Horizon of Progress, Reflecting Pool]
+players:
+  - battlefield: [Horizon of Progress, Island, Forest, Reflecting Pool]
+    hand: [Brainstorm]
+    library: [Grizzly Bears, Sol Ring, Mind Stone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Horizon of Progress for mana
+  # The types its lands could produce (CR 106.7); Reflecting Pool adds none.
+  - check: { decision: { player: P1, options: ["Add {U}", "Add {G}"] } }
+  - choose: Add {U}
+  - check: { life: { P1: 19 } }
+  - choose: Cast Brainstorm
+  - choose: Pay with 1 from pool
+  - pass_all
+  - choose: Put on top Grizzly Bears
+  - choose: Put on top Sol Ring
+  - choose: Tap Reflecting Pool for mana
+  - check: { decision: { player: P1, options: ["Add {U}", "Add {G}"] } }
+  - choose: Add {G}
+expect:
+  life: { P1: 19 }
+  tapped: { Horizon of Progress: true, Reflecting Pool: true, Island: false }

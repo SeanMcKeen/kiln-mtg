@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Blossoming Tortoise: enters, mills three and returns a land card tapped; Mutavault's ability costs {1} less and the land creature gets +1/+1"
+cr: ["601.2f", "602.2b", "608.2d", "701.17a", "613.4c"]
+verifies: [Blossoming Tortoise]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Mutavault]
+    hand: [Blossoming Tortoise]
+    library: [Island, Lightning Bolt, Swamp, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Blossoming Tortoise
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: Put onto the battlefield Swamp
+  # The Swamp came back tapped; Mutavault's {1} ability now costs nothing.
+  - check: { decision: { player: P1, options: ["Pass", "Tap Mutavault for {C}", "Activate Mutavault ability 2"] } }
+  - choose: Activate Mutavault ability 2
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island, Lightning Bolt], P1.library: [Plains] }
+  tapped: { Swamp: true, Mutavault: false }
+  pt: { Mutavault: [3, 3], Blossoming Tortoise: [3, 3] }

@@ -2585,9 +2585,21 @@ impl Game {
         }
         // Power Artifact: "cost {N} less to activate", leaving at least one mana.
         if ability.is_some() {
-            let cut = self.activation_cost_reduction(object, caster);
+            let (cut, full) = self.activation_cost_reduction(object, caster);
             if cut > 0 {
                 reduce_keeping_one(&mut shape.symbols, cut);
+            }
+            // Blossoming Tortoise: generic mana only, down to nothing.
+            if full > 0 {
+                let mut left = full;
+                for s in &mut shape.symbols {
+                    if let ManaSymbol::Generic(n) = s {
+                        let c = (*n).min(left);
+                        *n -= c;
+                        left -= c;
+                    }
+                }
+                shape.symbols.retain(|s| *s != ManaSymbol::Generic(0));
             }
         }
         // Strive: "costs [cost] more for each target beyond the first" (CR 601.2f).

@@ -203,6 +203,18 @@ impl Game {
             }
         }
         // "with the chosen name": the name `this` chose as it entered (CR 201.4).
+        // "with mana value equal to the chosen number" (CR 202.3).
+        if let Some(store) = &f.mana_value_chosen {
+            let chosen = this.and_then(|s| {
+                self.object_vars
+                    .iter()
+                    .find(|v| v.0 == s && v.1 == *store)
+                    .map(|v| v.2)
+            });
+            if chosen != Some(i64::from(self.mana_value_of(id))) {
+                return false;
+            }
+        }
         if let Some(store) = &f.chosen_name {
             let chosen = this.and_then(|s| {
                 self.object_vars

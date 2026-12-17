@@ -617,6 +617,14 @@ pub enum Trigger {
     GainsLife {
         by: PlayerRel,
     },
+    /// "Whenever [player] creates a token" (Rosie Cotton of South Lane):
+    /// once for each token created (CR 111.1, 603.2).
+    CreatesToken {
+        by: PlayerRel,
+    },
+    /// "Whenever one or more [kind] counters are put on ~" (Basking
+    /// Broodscale): once per placement (CR 122.6, 603.2).
+    CountersPutOnThis(CounterKind),
     /// "Whenever [player] loses life" (CR 119.3). With `exactly` (and the
     /// ability's `one_or_more`): "whenever one or more opponents each lose
     /// exactly 1 life" (Ob Nixilis, Captive Kingpin), once for each batch of
@@ -932,6 +940,10 @@ pub enum StaticEffect {
         /// any source.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         by_you: bool,
+        /// Without "this effect can't reduce the mana in that cost to less
+        /// than one mana" (Blossoming Tortoise): the cost can reach zero.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        to_zero: bool,
     },
     /// Named rule modifications.
     Rule(RuleMod),
@@ -2680,6 +2692,9 @@ pub enum ManaSpec {
     /// One mana of any color a land an opponent controls could produce
     /// (Fellwar Stone, Exotic Orchard; CR 106.7).
     OpponentLandColors,
+    /// One mana of any type a land you control could produce, colorless
+    /// included (Reflecting Pool, Horizon of Progress; CR 106.7).
+    YourLandTypes,
     /// Fixed symbols added [times] times ("Add {G} for each creature you control").
     Times { mana: String, times: Quantity },
     /// One of several single symbols, [times] times, each chosen separately
@@ -2962,6 +2977,10 @@ pub struct ObjectFilter {
     /// entered, stored under this name (Disruptor Flute; CR 201.4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen_name: Option<String>,
+    /// "with mana value equal to the chosen number": the number the filter's
+    /// source chose as it entered, stored under this name (Sanctum Prelate).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mana_value_chosen: Option<String>,
     /// "a double-faced card" (CR 712.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
@@ -3073,6 +3092,9 @@ pub enum QuantityExpr {
     ManaValueOf(ObjectRef),
     /// The number of objects matching a filter.
     Count(ObjectFilter),
+    /// The number of different names among permanents matching a filter
+    /// ("lands with different names", Field of the Dead; CR 201.2).
+    DistinctNames(ObjectFilter),
     /// Devotion to a color (CR 700.5).
     Devotion(String),
     CardsInLibrary(PlayerRef),

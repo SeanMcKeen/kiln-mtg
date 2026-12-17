@@ -932,8 +932,9 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     if l.contains(" .") {
         l = l.replace(" .", ".");
     }
-    let name_l = name.to_lowercase();
-    for face in name_l.split(" // ") {
+    for face_orig in name.split(" // ") {
+        let face_l = face_orig.to_lowercase();
+        let face = face_l.as_str();
         if !face.is_empty() {
             l = l.replace(face, "~");
         }
@@ -943,9 +944,13 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             l = replace_word(&l, short, "~");
         } else if let Some((short, _)) = face.split_once(" of ")
             && short.len() > 2
-            && !short.contains(' ')
+            && (!short.contains(' ')
+                || face_orig
+                    .split_once(" of ")
+                    .is_some_and(|(s, _)| line.contains(s)))
         {
-            // "Loran of the Third Path" is "Loran" in its own text (CR 201.5).
+            // "Loran of the Third Path" is "Loran" in its own text, and
+            // "Rosie Cotton of South Lane" is "Rosie Cotton" (CR 201.5).
             l = replace_word(&l, short, "~");
         } else if let Some((short, _)) = face.split_once(" the ")
             && short.len() > 2
@@ -974,6 +979,35 @@ pub fn normalize_line(line: &str, name: &str) -> String {
         "this token",
     ] {
         l = l.replace(this, "~");
+    }
+    // "each creature you control of the chosen type other than ~ gets
+    // +1/+1" is "other creatures you control of the chosen type get +1/+1"
+    // (Lifecraft Engine).
+    if let Some(rest) = l.strip_prefix("each creature ")
+        && let Some((group, tail)) = rest.split_once(" other than ~ gets ")
+        && !group.contains(['.', ','])
+    {
+        l = format!("other creatures {group} get {tail}");
+    }
+    // "target creature you control other than ~" is "another target
+    // creature you control" (Rosie Cotton of South Lane).
+    if let Some(at) = l.find(" other than ~")
+        && let Some(t) = l[..at].rfind("target ")
+        && !l[t..at].contains(['.', ','])
+        && !l[..t].ends_with("another ")
+        && {
+            // Only a whole object phrase: not "target player sacrifices a
+            // creature other than ~".
+            let mut c = Cur::new(&l[t + "target ".len()..at]);
+            filter(&mut c).is_some() && c.done()
+        }
+    {
+        l = format!(
+            "{}another {}{}",
+            &l[..t],
+            &l[t..at],
+            &l[at + " other than ~".len()..]
+        );
     }
     let ability_word = ABILITY_WORDS
         .iter()
@@ -2583,6 +2617,13 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
     }
     if c.lit("one mana of any color in your commander's color identity") {
         return Some(ManaSpec::CommanderIdentity);
+    }
+    // CR 106.7 (Exotic Orchard, Reflecting Pool).
+    if c.lit("one mana of any color that a land an opponent controls could produce") {
+        return Some(ManaSpec::OpponentLandColors);
+    }
+    if c.lit("one mana of any type that a land you control could produce") {
+        return Some(ManaSpec::YourLandTypes);
     }
     if c.lit("one mana of any color") {
         return Some(ManaSpec::AnyColor(Quantity::Fixed(1)));
@@ -5696,6 +5737,38 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
+    // "return a land card from your graveyard to the battlefield tapped"
+    // (Blossoming Tortoise): not a target, chosen as it resolves (CR 608.2d).
+    let mut probe = *c;
+    if probe.lit("return ")
+        && (probe.lit("a ") || probe.lit("an "))
+        && let Some((f, false)) = filter(&mut probe)
+        && f.zone.is_none()
+        && probe.lit(" from your graveyard to ")
+    {
+        let to = if probe.lit("the battlefield tapped") {
+            Some(Destination::BattlefieldTapped)
+        } else if probe.lit("the battlefield") {
+            Some(Destination::Battlefield)
+        } else if probe.lit("your hand") {
+            Some(Destination::Hand)
+        } else {
+            None
+        };
+        if let Some(to) = to {
+            *c = probe;
+            return Some(Effect::Move {
+                what: ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Graveyard,
+                    filter: f,
+                    count: Quantity::Fixed(1),
+                },
+                to,
+                under_owners: false,
+            });
+        }
+    }
     // "return all nontoken creatures to their owners' hands" (CR 400.7).
     // "return all nonland permanents target player controls to their
     // owner's hand" (River's Rebuke).
@@ -8709,6 +8782,20 @@ fn played_from(s: &str) -> Option<(bool, bool, crate::ir::PlayedFrom)> {
     })
 }
 
+/// "one or more [kind] counters are put on ~"; `c` moves only on a match.
+fn counters_put_on_this(c: &mut Cur) -> Option<CounterKind> {
+    let mut p = *c;
+    if !p.lit("one or more ") {
+        return None;
+    }
+    let k = counter_kind(&mut p)?;
+    if !p.lit(" counters are put on ~") {
+        return None;
+    }
+    *c = p;
+    Some(k)
+}
+
 fn trigger_phrase(s: &str) -> Option<Trigger> {
     // "one or more opponents each lose exactly 1 life" (Ob Nixilis, Captive
     // Kingpin; CR 603.2c).
@@ -8865,6 +8952,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ deals damage") && c.done() {
         // "whenever ~ deals damage, you gain that much life" (CR 120.3).
         Trigger::DealsDamage(this)
+    } else if let Some(k) = counters_put_on_this(&mut c) {
+        // Basking Broodscale (CR 122.6).
+        Trigger::CountersPutOnThis(k)
     } else if c.lit("~ becomes tapped") {
         // CR 701.26a.
         Trigger::BecomesTapped(this)
@@ -9068,6 +9158,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Discards { by }
         } else if c.lit("gains life") || c.lit("gain life") {
             Trigger::GainsLife { by }
+        } else if c.lit("creates a token") || c.lit("create a token") {
+            Trigger::CreatesToken { by }
         } else if c.lit("loses life") || c.lit("lose life") {
             Trigger::LosesLife { by, exactly: None }
         } else {
@@ -9258,6 +9350,8 @@ fn triggered(line: &str) -> Option<Ability> {
                     Trigger::Dies(_)
                         | Trigger::LeavesBattlefield(_)
                         | Trigger::Attacks(_)
+                        // One placement is one event (CR 122.6).
+                        | Trigger::CountersPutOnThis(_)
                         | Trigger::LosesLife {
                             exactly: Some(_),
                             ..
@@ -9448,6 +9542,25 @@ fn static_line(line: &str) -> Option<Ability> {
                 affected,
                 types: vec!["land".into()],
                 subtypes: vec![BASIC_LANDWALKS[land].into()],
+            },
+            condition: None,
+        }));
+    }
+    // "vehicle creatures you control are the chosen creature type in
+    // addition to their other types" (Lifecraft Engine; CR 205.3m).
+    if let Some(group) =
+        l.strip_suffix(" are the chosen creature type in addition to their other types")
+        && let mut g = Cur::new(group.strip_prefix("vehicle ").unwrap_or(group))
+        && let Some((mut affected, true)) = filter(&mut g)
+        && g.done()
+    {
+        if group.starts_with("vehicle ") {
+            affected.subtypes.push("Vehicle".into());
+        }
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::AddCreatureTypes {
+                affected,
+                chosen: Some("chosen_type".into()),
             },
             condition: None,
         }));
@@ -9652,6 +9765,26 @@ fn static_line(line: &str) -> Option<Ability> {
     if l == "~ can be your commander" || l.starts_with("companion — ") {
         return Some(Ability::Keyword(Keyword::Deckbuilding(l.into())));
     }
+    // "activated abilities of lands you control cost {1} less to activate"
+    // (Blossoming Tortoise; CR 601.2f, 602.2b).
+    if let Some(rest) = l.strip_prefix("activated abilities of ")
+        && let Some((group, tail)) = rest.split_once(" cost {")
+        && let Some(n) = tail.strip_suffix("} less to activate")
+        && let Ok(amount) = n.parse::<u32>()
+        && let mut g = Cur::new(group)
+        && let Some((affected, true)) = filter(&mut g)
+        && g.done()
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::ActivationCostReduction {
+                affected,
+                amount,
+                by_you: false,
+                to_zero: true,
+            },
+            condition: None,
+        }));
+    }
     // Zirda, the Dawnwaker (CR 601.2f, 602.2b; mana abilities aren't
     // reduced, CR 605.1a).
     if let Some(rest) = l.strip_prefix("abilities you activate that aren't mana abilities cost {")
@@ -9665,6 +9798,7 @@ fn static_line(line: &str) -> Option<Ability> {
                 affected: ObjectFilter::default(),
                 amount,
                 by_you: true,
+                to_zero: false,
             },
             condition: None,
         }));
@@ -9966,6 +10100,23 @@ fn static_line(line: &str) -> Option<Ability> {
         "as ~ enters, choose a card name" => return as_enters(ChoiceSpec::CardName, "chosen_name"),
         "as ~ enters, choose a nonland card name" => {
             return as_enters(ChoiceSpec::NonlandCardName, "chosen_name");
+        }
+        // Any number: 0 to 1,000 covers every mana value a spell can have
+        // in practice (Sanctum Prelate; CR 107.1, 202.3).
+        "as ~ enters, choose a number" => {
+            return as_enters(ChoiceSpec::Number { min: 0, max: 1000 }, "chosen_number");
+        }
+        // "noncreature spells with mana value equal to the chosen number
+        // can't be cast" (Sanctum Prelate; CR 101.2, 601.2e).
+        "noncreature spells with mana value equal to the chosen number can't be cast" => {
+            return fixed(StaticEffect::CantCast {
+                who: PlayerRel::Any,
+                spells: ObjectFilter {
+                    not_types: vec!["creature".into()],
+                    mana_value_chosen: Some("chosen_number".into()),
+                    ..ObjectFilter::default()
+                },
+            });
         }
         _ => {}
     }
@@ -11187,6 +11338,29 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
                 what: ObjectRef::This,
                 counter,
             }),
+            Quantity::Fixed(n),
+        ));
+    }
+    // "you control seven or more lands with different names" (Field of the
+    // Dead; CR 201.2).
+    if let Some(rest) = text
+        .strip_prefix("you control ")
+        .and_then(|r| r.strip_suffix(" with different names"))
+    {
+        let mut c = Cur::new(rest);
+        let n = c.number()?;
+        if !c.lit(" or more ") {
+            return None;
+        }
+        let (mut f, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || f.controller != PlayerRel::Any {
+            return None;
+        }
+        f.controller = PlayerRel::You;
+        return Some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::DistinctNames(f)),
             Quantity::Fixed(n),
         ));
     }

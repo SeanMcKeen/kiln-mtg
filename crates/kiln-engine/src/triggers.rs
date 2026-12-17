@@ -1412,6 +1412,27 @@ impl Game {
                 stack_ability: None,
                 amount: None,
             }),
+            // "Whenever you create a token" (CR 111.1): each token.
+            // CR 122.6: one or more counters of the kind put on this object.
+            (
+                Trigger::CountersPutOnThis(k),
+                Event::CountersPut {
+                    object,
+                    counter,
+                    amount,
+                },
+            ) if *object == source && counter == k && *amount > 0 => Some(seen(Some(source), None)),
+            (Trigger::CreatesToken { by }, Event::TokenCreated { player, object, .. }) => {
+                self.player_rel(*by, you, *player).then_some(TriggerInfo {
+                    became: None,
+                    object: Some(*object),
+                    player: Some(*player),
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: None,
+                })
+            }
             // CR 119.9, 119.3
             (Trigger::GainsLife { by }, Event::LifeGained { player, amount })
             | (Trigger::LosesLife { by, .. }, Event::LifeLost { player, amount }) => {

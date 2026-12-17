@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Rosie Cotton of South Lane: its Food token triggers 'whenever you create a token', a +1/+1 counter on another creature you control"
+cr: ["111.1", "603.2", "115.1"]
+verifies: [Rosie Cotton of South Lane]
+players:
+  - battlefield: [Plains, Plains, Plains, Grizzly Bears]
+    hand: [Rosie Cotton of South Lane]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rosie Cotton of South Lane
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - pass_all
+  # Another creature you control: not Rosie herself.
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P1)"] } }
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3], Rosie Cotton of South Lane: [1, 1] }
+  zones: { P1.battlefield: [Plains, Plains, Plains, Grizzly Bears, Rosie Cotton of South Lane, Food] }

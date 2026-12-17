@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Basking Broodscale: adapt puts a +1/+1 counter on it, which triggers an optional Eldrazi Spawn; a second adapt puts no counter and doesn't trigger"
+cr: ["122.6", "603.2", "701.46a", "111.1"]
+verifies: [Basking Broodscale]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Basking Broodscale]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Basking Broodscale ability 2
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  # "you may create": the player chooses.
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  # Adapt again: it already has a +1/+1 counter, so none is put and nothing triggers.
+  - choose: Activate Basking Broodscale ability 2
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - check: { decision: { player: P1, options: ["Pass", "Activate Eldrazi Spawn Token for {C}"] } }
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Basking Broodscale, Eldrazi Spawn Token] }
+  pt: { Basking Broodscale: [3, 3], Eldrazi Spawn Token: [0, 1] }

@@ -4699,6 +4699,18 @@ impl Game {
                     .object_ref(ctx, o)
                     .and_then(|id| self.known(ctx, id))
                     .map_or(0, |k| i64::from(self.def(k.def).mana_value())),
+                // CR 201.2: different names among the matching permanents.
+                QuantityExpr::DistinctNames(f) => {
+                    let mut names: Vec<&str> = self
+                        .battlefield
+                        .iter()
+                        .filter(|id| self.matches_filter(**id, f, ctx.controller, Some(ctx.source)))
+                        .filter_map(|id| self.object_name(*id))
+                        .collect();
+                    names.sort_unstable();
+                    names.dedup();
+                    i64::try_from(names.len()).unwrap_or(i64::MAX)
+                }
                 QuantityExpr::Count(f) => i64::try_from(
                     self.objects
                         .iter()
@@ -5221,6 +5233,17 @@ impl Game {
                     .fold(kiln_types::Colors::COLORLESS, kiln_types::Colors::union),
             ),
             ManaSpec::OpponentLandColors => one_each(self.opponent_land_colors(ctx.controller)),
+            ManaSpec::YourLandTypes => self
+                .land_mana_types(ctx.controller, true)
+                .iter()
+                .enumerate()
+                .filter(|(_, has)| **has)
+                .map(|(i, _)| {
+                    let mut b = [0; 6];
+                    b[i] = 1;
+                    b
+                })
+                .collect(),
             // Vivid: one of each color at once, a single outcome.
             ManaSpec::EachColorAmong(f) => {
                 let colors = self
@@ -5467,13 +5490,27 @@ impl Game {
     /// Abilities of the same kind ("a land an opponent controls could
     /// produce") are ignored: they define no type of mana for each other.
     fn opponent_land_colors(&self, p: PlayerId) -> kiln_types::Colors {
+        let types = self.land_mana_types(p, false);
         let mut out = kiln_types::Colors::COLORLESS;
+        for c in Color::ALL {
+            if types[ManaType::of_color(c).index()] {
+                out.insert(c);
+            }
+        }
+        out
+    }
+
+    /// The types of mana lands could produce (CR 106.7): lands `p`'s
+    /// opponents control (`yours` false) or lands `p` controls. Lands whose
+    /// mana is itself "any type a land could produce" add nothing.
+    fn land_mana_types(&self, p: PlayerId, yours: bool) -> [bool; 6] {
+        let mut out = [false; 6];
         for &id in &self.battlefield {
             let Some(o) = self.obj(id) else { continue };
             let is_land = self
                 .chars(id)
                 .is_some_and(|c| c.type_line().has_type(kiln_types::CardType::Land));
-            if o.controller == p || !self.in_game(o.controller) || !is_land {
+            if (o.controller == p) != yours || !self.in_game(o.controller) || !is_land {
                 continue;
             }
             for (r, m) in self.mana_abilities_of(id) {
@@ -5483,7 +5520,10 @@ impl Game {
                     if let Some(Ability::Activated(x)) = self.ability_at(r) {
                         x.effect.walk(&mut |e| {
                             if let Effect::AddMana { mana, .. } = e
-                                && *mana != ManaSpec::OpponentLandColors
+                                && !matches!(
+                                    mana,
+                                    ManaSpec::OpponentLandColors | ManaSpec::YourLandTypes
+                                )
                             {
                                 v.extend(self.dynamic_mana_bags(mana, &ctx));
                             }
@@ -5494,9 +5534,9 @@ impl Game {
                     m.bags.to_vec()
                 };
                 for b in bags {
-                    for c in Color::ALL {
-                        if b[ManaType::of_color(c).index()] > 0 {
-                            out.insert(c);
+                    for (i, n) in b.iter().enumerate() {
+                        if *n > 0 {
+                            out[i] = true;
                         }
                     }
                 }

@@ -628,25 +628,36 @@ impl Game {
     /// CR 601.2f: generic mana taken off the activation costs of `source`'s
     /// abilities activated by `activator` (Power Artifact; Zirda: "abilities
     /// you activate").
-    pub(crate) fn activation_cost_reduction(&self, source: ObjectId, activator: PlayerId) -> u32 {
+    /// Returns (reductions that leave at least one mana, reductions that can
+    /// take the cost to zero).
+    pub(crate) fn activation_cost_reduction(
+        &self,
+        source: ObjectId,
+        activator: PlayerId,
+    ) -> (u32, u32) {
         if !self.pool.has_rule_statics() {
-            return 0;
+            return (0, 0);
         }
-        self.active_rule_statics()
-            .iter()
-            .filter_map(|(s, controller, e)| match e {
-                StaticEffect::ActivationCostReduction {
-                    affected,
-                    amount,
-                    by_you,
-                } if (!*by_you || *controller == activator)
-                    && self.matches_filter(source, affected, *controller, Some(*s)) =>
-                {
-                    Some(*amount)
+        let mut keep_one = 0;
+        let mut full = 0;
+        for (s, controller, e) in &self.active_rule_statics() {
+            if let StaticEffect::ActivationCostReduction {
+                affected,
+                amount,
+                by_you,
+                to_zero,
+            } = e
+                && (!*by_you || *controller == activator)
+                && self.matches_filter(source, affected, *controller, Some(*s))
+            {
+                if *to_zero {
+                    full += *amount;
+                } else {
+                    keep_one += *amount;
                 }
-                _ => None,
-            })
-            .sum()
+            }
+        }
+        (keep_one, full)
     }
 
     /// Mirror Gallery: whether the legend rule applies (CR 704.5j).
