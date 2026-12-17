@@ -4393,6 +4393,55 @@ fn lose_keywords_eot(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     None
 }
 
+/// "put a +0/+1 counter or a +1/+0 counter on target creature" (Dwarven
+/// Armorer): the controller chooses which as it resolves (CR 608.2d), one
+/// target for both. Out of [`clause`] to keep its stack frame small.
+#[inline(never)]
+fn counter_or_counter(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    let rest = c.s.strip_prefix("put a ")?;
+    let (k1, rest) = rest.split_once(" counter or a ")?;
+    let (k2, tail) = rest.split_once(" counter on ")?;
+    let (mut a, mut b) = (Cur::new(k1), Cur::new(k2));
+    let (Some(first), Some(second)) = (counter_kind(&mut a), counter_kind(&mut b)) else {
+        return None;
+    };
+    if !a.done() || !b.done() {
+        return None;
+    }
+    let mark = ctx.targets.len();
+    let text = format!("put a {k1} counter on {tail}");
+    let mut inner = Cur::new(&text);
+    let Some(Effect::PutCounters {
+        what,
+        counter,
+        amount,
+    }) = clause(&mut inner, ctx)
+    else {
+        ctx.targets.truncate(mark);
+        return None;
+    };
+    let left = inner.s.len();
+    if counter != first || left > tail.len() {
+        ctx.targets.truncate(mark);
+        return None;
+    }
+    c.s = &c.s[c.s.len() - left..];
+    Some(Effect::IfDoes {
+        who: PlayerRef::You,
+        action: Box::new(Effect::PutCounters {
+            what: what.clone(),
+            counter: first,
+            amount: amount.clone(),
+        }),
+        then: Box::new(Effect::Seq(Vec::new())),
+        otherwise: Some(Box::new(Effect::PutCounters {
+            what,
+            counter: second,
+            amount,
+        })),
+    })
+}
+
 /// "draw up to two cards": choose 0 to N, then draw that many (CR 121.1).
 #[inline(never)]
 fn draw_up_to(c: &mut Cur) -> Option<Effect> {
@@ -5507,6 +5556,9 @@ fn clause_full(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 }
 
 fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    if let Some(e) = counter_or_counter(c, ctx) {
+        return Some(e);
+    }
     // "you may cast a spell with mana value 5 or less from your hand without
     // paying its mana cost" (Rishkar's Expertise; CR 118.9).
     if let Some(rest) = c.s.strip_prefix("you may cast ")
@@ -7602,7 +7654,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 51] = [
+    const KINDS: [(&str, CounterKind); 53] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -7619,6 +7671,8 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("+1/+1", CounterKind::PlusOne),
         ("-1/-1", CounterKind::MinusOne),
         ("-0/-1", CounterKind::MinusZeroOne),
+        ("+1/+0", CounterKind::PlusOneZero),
+        ("+0/+1", CounterKind::PlusZeroOne),
         ("charge", CounterKind::Charge),
         ("loyalty", CounterKind::Loyalty),
         ("time", CounterKind::Time),
@@ -9380,6 +9434,24 @@ fn static_line(line: &str) -> Option<Ability> {
         this: true,
         ..ObjectFilter::default()
     };
+    // "nontoken creatures you control are forest lands in addition to their
+    // other types" (Ashaya, Soul of the Wild; layer 4, CR 205.1b, 305.6).
+    if let Some(head) = l.strip_suffix(" lands in addition to their other types")
+        && let Some((group, basic)) = head.rsplit_once(" are ")
+        && let Some(land) = ["plains", "island", "swamp", "mountain", "forest"]
+            .iter()
+            .position(|b| *b == basic)
+        && let Some(affected) = plural_group(group)
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::AddTypes {
+                affected,
+                types: vec!["land".into()],
+                subtypes: vec![BASIC_LANDWALKS[land].into()],
+            },
+            condition: None,
+        }));
+    }
     // "~ is the chosen type in addition to its other types" (Adaptive
     // Automaton; layer 4, CR 205.3m).
     if l == "~ is the chosen type in addition to its other types" {

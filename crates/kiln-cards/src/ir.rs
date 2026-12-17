@@ -2476,6 +2476,12 @@ pub enum CounterKind {
     /// Subtracts 1 from toughness only (Shield Sphere; CR 122.1a).
     #[serde(rename = "-0/-1")]
     MinusZeroOne,
+    /// Adds 1 to power only (Dwarven Armorer; CR 122.1a).
+    #[serde(rename = "+1/+0")]
+    PlusOneZero,
+    /// Adds 1 to toughness only (Dwarven Armorer; CR 122.1a).
+    #[serde(rename = "+0/+1")]
+    PlusZeroOne,
     #[serde(rename = "charge")]
     Charge,
     #[serde(rename = "loyalty")]

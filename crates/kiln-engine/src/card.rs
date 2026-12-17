@@ -2126,6 +2126,13 @@ fn granted_land_types(abilities: &[Ability]) -> Vec<String> {
     fn walk(e: &ir::StaticEffect, out: &mut Vec<String>) {
         match e {
             ir::StaticEffect::LandType { land_type, .. } => out.push(land_type.clone()),
+            // "… are Forest lands in addition to their other types" (Ashaya).
+            ir::StaticEffect::AddTypes { subtypes, .. } => out.extend(
+                subtypes
+                    .iter()
+                    .filter(|s| LANDWALK_TYPES.contains(&s.as_str()))
+                    .cloned(),
+            ),
             ir::StaticEffect::Multi(v) => v.iter().for_each(|e| walk(e, out)),
             _ => {}
         }

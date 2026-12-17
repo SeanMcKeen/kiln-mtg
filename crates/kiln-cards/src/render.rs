@@ -1109,6 +1109,8 @@ fn counter_word(k: &CounterKind) -> String {
         CounterKind::PlusOne => "+1/+1".into(),
         CounterKind::MinusOne => "-1/-1".into(),
         CounterKind::MinusZeroOne => "-0/-1".into(),
+        CounterKind::PlusOneZero => "+1/+0".into(),
+        CounterKind::PlusZeroOne => "+0/+1".into(),
         k if k.keyword().is_some() => k.keyword().map(|kw| keyword(&kw)).unwrap_or_default(),
         other => format!("{other:?}").to_lowercase(),
     }
@@ -3552,6 +3554,37 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             subject(what, t),
             keyword(k).trim_start_matches("~ ")
         ),
+        // Dwarven Armorer.
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action,
+            then,
+            otherwise: Some(otherwise),
+        } if matches!(&**then, Effect::Seq(v) if v.is_empty())
+            && matches!(
+                (&**action, &**otherwise),
+                (
+                    Effect::PutCounters { what: a, amount: Quantity::Fixed(1), .. },
+                    Effect::PutCounters { what: b, amount: Quantity::Fixed(1), .. },
+                ) if a == b
+            ) =>
+        {
+            let (
+                Effect::PutCounters {
+                    what, counter: k1, ..
+                },
+                Effect::PutCounters { counter: k2, .. },
+            ) = (&**action, &**otherwise)
+            else {
+                unreachable!()
+            };
+            format!(
+                "put a {} counter or a {} counter on {}",
+                counter_word(k1),
+                counter_word(k2),
+                objects(what, t)
+            )
+        }
         // Gingerbrute.
         Effect::GainAbility {
             what,
@@ -5398,6 +5431,16 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
+        // Ashaya, Soul of the Wild.
+        StaticEffect::AddTypes {
+            affected,
+            types,
+            subtypes,
+        } if types == &["land"] && subtypes.len() == 1 => format!(
+            "{} are {} lands in addition to their other types",
+            filter_phrase(affected, true),
+            subtypes[0].to_lowercase()
+        ),
         // Adaptive Automaton.
         StaticEffect::AddCreatureTypes {
             affected,

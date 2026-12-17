@@ -1689,6 +1689,12 @@ impl Game {
                             .subtypes
                             .push(Subtype(w.clone()));
                     }
+                    // CR 305.6: a basic land type has its intrinsic mana ability.
+                    if let Some(r) = self.pool.intrinsic(w)
+                        && !c.abilities.contains(&r)
+                    {
+                        c.abilities.push(r);
+                    }
                 }
             }
             StaticEffect::RemoveTypes { types, .. } => {
