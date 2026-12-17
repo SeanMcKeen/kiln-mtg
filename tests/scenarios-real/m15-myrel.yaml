@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Myrel, Shield of Argive: on its controller's turn opponents can't cast spells or activate artifacts' abilities (a land's still can); attacking makes a Soldier per Soldier"
+cr: ["101.2", "602.5", "508.1m"]
+verifies: ["Myrel, Shield of Argive"]
+players:
+  - battlefield: ["Myrel, Shield of Argive"]
+  - battlefield: [Mountain, Sol Ring]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 4
+  - choose: "Myrel, Shield of Argive attacks P2"
+  - pass: 1
+  # On P1's turn: no Lightning Bolt, no Sol Ring; the land's mana ability stays.
+  - check: { decision: { player: P2, options: ["Pass", "Tap Mountain for {R}"] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.battlefield: ["Myrel, Shield of Argive", Soldier Token], P2.hand: [Lightning Bolt] }

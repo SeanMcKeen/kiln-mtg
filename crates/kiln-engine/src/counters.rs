@@ -200,6 +200,10 @@ impl Game {
             });
             self.battlefield.push(id);
             made.push(id);
+            // CR 614.1c, 111.1: a token enters too (Metallic Mimic).
+            if self.pool.has_replacements() {
+                self.add_extra_entering_counters(id);
+            }
             // Logging can run trigger checks that read (and cache) the
             // layers, so each token bumps the epoch once it exists.
             self.bump_layers();

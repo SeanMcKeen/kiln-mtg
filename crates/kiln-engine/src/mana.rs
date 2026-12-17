@@ -474,8 +474,8 @@ impl Game {
                     m.tap_only
                         || (m.restricted
                             && spell.is_some_and(|s| {
-                                self.restriction_of(*r).is_some_and(|(f, for_abilities)| {
-                                    self.spend_allowed(&f, for_abilities, s, p, Some(id))
+                                self.restriction_of(*r).is_some_and(|(f, kind)| {
+                                    self.spend_allowed(&f, kind, s, p, Some(id))
                                 })
                             }))
                 })
@@ -944,18 +944,29 @@ impl Game {
     // ---- restricted mana (CR 106.6) ---------------------------------------
 
     /// The spending restriction of mana made by `ability`, if any, and
-    /// whether it names ability sources rather than spells.
-    fn restriction_of(&self, ability: AbilityRef) -> Option<(kiln_cards::ir::ObjectFilter, bool)> {
+    /// whether it names ability sources rather than spells (or both).
+    fn restriction_of(
+        &self,
+        ability: AbilityRef,
+    ) -> Option<(kiln_cards::ir::ObjectFilter, SpendKind)> {
         let mut found = None;
         if let Some(e) = crate::effects::root(&self.pool, ability) {
             e.walk(&mut |x| {
                 if let kiln_cards::ir::Effect::AddMana {
                     spend_only_on: Some(f),
                     for_abilities,
+                    also_abilities,
                     ..
                 } = x
                 {
-                    found = Some((f.clone(), *for_abilities));
+                    let kind = if *also_abilities {
+                        SpendKind::SpellsOrAbilities
+                    } else if *for_abilities {
+                        SpendKind::Abilities
+                    } else {
+                        SpendKind::Spells
+                    };
+                    found = Some((f.clone(), kind));
                 }
             });
         }
@@ -970,22 +981,20 @@ impl Game {
         spell: Option<ObjectId>,
     ) -> bool {
         match (spell, self.restriction_of(r.ability)) {
-            (Some(s), Some((f, for_abilities))) => {
-                self.spend_allowed(&f, for_abilities, s, r.player, r.source)
-            }
+            (Some(s), Some((f, kind))) => self.spend_allowed(&f, kind, s, r.player, r.source),
             // Only a rider (Hall of the Bandit Lord): spendable on anything.
             (_, None) => true,
             _ => false,
         }
     }
 
-    /// Whether mana restricted to `f` (to ability sources if `for_abilities`)
-    /// may pay for `s`: a spell being cast, or a permanent whose ability is
-    /// being activated (CR 106.6).
+    /// Whether mana restricted to `f` (spells, ability sources, or both, per
+    /// `kind`) may pay for `s`: a spell being cast, or a permanent whose
+    /// ability is being activated (CR 106.6).
     fn spend_allowed(
         &self,
         f: &kiln_cards::ir::ObjectFilter,
-        for_abilities: bool,
+        kind: SpendKind,
         s: ObjectId,
         p: PlayerId,
         source: Option<ObjectId>,
@@ -996,10 +1005,16 @@ impl Game {
         // A spell filter in the stack zone restricts spells only: "this mana
         // can't be spent to cast a nonartifact spell" (Powerstone, CR
         // 111.10h) may pay for any ability.
-        if ability && !for_abilities && f.zone == Some(kiln_cards::ir::ZoneName::Stack) {
+        if ability && kind == SpendKind::Spells && f.zone == Some(kiln_cards::ir::ZoneName::Stack) {
             return true;
         }
-        ability == for_abilities && self.matches_filter(s, f, p, source)
+        // "creature spells or abilities of creatures" (Castle Garenbrig).
+        let kind_ok = match kind {
+            SpendKind::Spells => !ability,
+            SpendKind::Abilities => ability,
+            SpendKind::SpellsOrAbilities => true,
+        };
+        kind_ok && self.matches_filter(s, f, p, source)
     }
 
     /// The pool `p` can spend now: restricted mana counts only for a spell
@@ -1206,4 +1221,15 @@ mod tests {
                 .any(|p| p.activations.is_empty() && p.spend[ManaType::Red.index()] == 1)
         );
     }
+}
+
+/// What restricted mana may pay for (CR 106.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SpendKind {
+    /// Spells matching the filter.
+    Spells,
+    /// Activated abilities of sources matching the filter.
+    Abilities,
+    /// Either ("creature spells or abilities of creatures").
+    SpellsOrAbilities,
 }

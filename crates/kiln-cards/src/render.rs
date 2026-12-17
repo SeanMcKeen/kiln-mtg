@@ -573,6 +573,22 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
             i += 1;
         }
     }
+    // "during your turn, your opponents can't cast spells or activate
+    // abilities of …" (Myrel): one line.
+    let mut i = 0;
+    while i + 1 < lines.len() {
+        if lines[i] == "during your turn, your opponents can't cast spells"
+            && let Some(rest) = lines[i + 1]
+                .strip_prefix("during your turn, your opponents can't activate abilities of ")
+        {
+            let merged = format!(
+                "during your turn, your opponents can't cast spells or activate abilities of {rest}"
+            );
+            lines[i] = merged;
+            lines.remove(i + 1);
+        }
+        i += 1;
+    }
     // "~ enters tapped with two depletion counters on it": one line.
     let mut i = 0;
     while i + 1 < lines.len() {
@@ -779,6 +795,7 @@ fn ability(a: &Ability) -> String {
             match &x.condition {
                 // CR 602.5b.
                 Some(Condition::YourTurn) => s.push_str(". activate only during your turn"),
+                Some(Condition::YourUpkeep) => s.push_str(". activate only during your upkeep"),
                 Some(c) => {
                     s.push_str(". activate only if ");
                     s.push_str(&activation_phrase(c));
@@ -1026,6 +1043,23 @@ fn ability(a: &Ability) -> String {
                     plural_word("counter", amount)
                 )
             }
+            // Metallic Mimic.
+            (
+                ReplaceEvent::WouldEnter(f),
+                Effect::EntersWithCounters {
+                    counter,
+                    amount: Quantity::Fixed(1),
+                },
+            ) if !f.this && r.condition.is_none() => {
+                let mut g = f.clone();
+                g.other = false;
+                format!(
+                    "each {}{} enters with an additional {} counter on it",
+                    if f.other { "other " } else { "" },
+                    filter_phrase(&g, false),
+                    counter_word(counter)
+                )
+            }
             (
                 ReplaceEvent::WouldGoToGraveyard(f),
                 Effect::Exile {
@@ -1061,6 +1095,7 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::Color => "a color",
                 ChoiceSpec::Opponent => "an opponent",
                 ChoiceSpec::CardName => "a card name",
+                ChoiceSpec::NonlandCardName => "a nonland card name",
                 ChoiceSpec::Number { .. } => "<number>",
                 ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
                 ChoiceSpec::ColorOrColorless => "colorless or a color",
@@ -1203,6 +1238,9 @@ fn keyword(k: &Keyword) -> String {
             color_word(f.color.as_deref().unwrap_or(""))
         ),
         Keyword::Equip(c) => format!("equip {}", costs(c)),
+        Keyword::EquipOncePerTurn(c) => {
+            format!("equip {}. activate only once each turn", costs(c))
+        }
         Keyword::EquipWorthy(c) => format!("equip worthy {}", costs(c)),
         Keyword::Vanishing(Some(n)) => format!("vanishing {n}"),
         Keyword::Vanishing(None) => "vanishing".into(),
@@ -2479,6 +2517,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "target creature loses all landwalk abilities until end of turn"
+        // (Hammerheim).
+        Effect::Seq(v)
+            if v.len() == crate::parse::BASIC_LANDWALKS.len()
+                && v.iter().zip(crate::parse::BASIC_LANDWALKS).all(|(e, l)| matches!((e, &v[0]), (Effect::LoseKeyword { what: a, keyword: Keyword::Landwalk(k) }, Effect::LoseKeyword { what: b, .. }) if a == b && k == l)) =>
+        {
+            let Effect::LoseKeyword { what, .. } = &v[0] else {
+                unreachable!()
+            };
+            let s = subject(what, t);
+            format!("{s} {} all landwalk abilities until end of turn", verb(&s, "lose"))
+        }
         // "permanents your opponents control lose hexproof and indestructible
         // until end of turn".
         Effect::Seq(v)
@@ -3502,6 +3552,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             subject(what, t),
             keyword(k).trim_start_matches("~ ")
         ),
+        // Gingerbrute.
+        Effect::GainAbility {
+            what,
+            ability,
+            permanent: false,
+        } if matches!(
+            &**ability,
+            crate::ir::Ability::Static(crate::ir::StaticAbility {
+                effect: StaticEffect::Rule(crate::ir::RuleMod::CantBeBlockedExceptBy(_)),
+                condition: None,
+            })
+        ) =>
+        {
+            let line = crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]));
+            let rest = line.strip_prefix("~ can't be blocked except by ").unwrap_or(&line);
+            format!("{} can't be blocked this turn except by {rest}", subject(what, t))
+        }
         Effect::GainKeyword { what, keyword: k } => {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))
         }
@@ -3619,15 +3686,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             mana,
             spend_only_on: Some(f),
             for_abilities: false,
+            also_abilities,
             ..
         } => {
             let mut g = f.clone();
             let chosen = g.chosen_subtype.take().is_some();
             format!(
-                "add {}. spend this mana only to cast {} spells{}",
+                "add {}. spend this mana only to cast {} spells{}{}",
                 mana_phrase(mana),
                 spell_adjectives(&g),
-                if chosen { " of the chosen type" } else { "" }
+                if chosen { " of the chosen type" } else { "" },
+                if *also_abilities {
+                    format!(" or activate abilities of {}", filter_phrase(&g, true))
+                } else {
+                    String::new()
+                }
             )
         }
         Effect::AddMana {
@@ -3885,6 +3958,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             permanent: false,
             colors: None,
             x_pt: false,
+            all_creature_types: false,
         } if add_subtypes.is_empty() && remove_types.is_empty() && add_types.len() == 1 && !matches!(what, ObjectSet::One(ObjectRef::This)) => {
             let ty = &add_types[0];
             let article = if ty.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
@@ -3902,6 +3976,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             permanent: true,
             colors: Some(cs),
             x_pt: false,
+            all_creature_types: false,
         } if add_types.is_empty() && remove_types.is_empty() && add_subtypes.len() == 1 && cs.to_string().len() == 1 => {
             let sub = add_subtypes[0].to_lowercase();
             let article = if sub.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
@@ -3921,6 +3996,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             permanent: true,
             colors: None,
             x_pt: false,
+            all_creature_types: false,
         } if add_subtypes.len() == 1 && add_types.is_empty() && remove_types.is_empty() => {
             let sub = add_subtypes[0].to_lowercase();
             let article = if sub.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
@@ -3936,6 +4012,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             permanent: false,
             colors: None,
             x_pt: false,
+            all_creature_types: false,
         } if add_subtypes.is_empty() && remove_types.is_empty() && add_types == &["artifact", "creature"] => format!(
             "{} become artifact creatures with base power and toughness {p}/{tough} until end of turn",
             objects(what, t)
@@ -3949,9 +4026,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             permanent: false,
             colors,
             x_pt,
+            all_creature_types,
         } if remove_types.is_empty() => {
             let pt = if *x_pt { "x/x".to_owned() } else { format!("{p}/{tough}") };
-            becomes_creature_text(what, &pt, *colors, add_subtypes, add_types, t)
+            let s = becomes_creature_text(what, &pt, *colors, add_subtypes, add_types, t);
+            // "a 2/2 creature with all creature types" (Mutavault).
+            if *all_creature_types {
+                s.replacen(
+                    " creature until end of turn",
+                    " creature with all creature types until end of turn",
+                    1,
+                )
+            } else {
+                s
+            }
         }
         Effect::Move {
             what,
@@ -4572,6 +4660,14 @@ fn mana_phrase(m: &ManaSpec) -> String {
             "{} for each {}",
             mana.to_lowercase(),
             for_each_text(e).unwrap_or_default()
+        ),
+        ManaSpec::Times {
+            mana,
+            times: Quantity::Fixed(n),
+        } if *n >= 2 => format!(
+            "{} {}",
+            number_word(u32::try_from(*n).unwrap_or(0)),
+            mana.to_lowercase()
         ),
         ManaSpec::Fixed(s) => s.to_lowercase(),
         ManaSpec::OneOf(v) if v.len() == 2 => {
@@ -5302,7 +5398,24 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
+        // Adaptive Automaton.
+        StaticEffect::AddCreatureTypes {
+            affected,
+            chosen: Some(_),
+        } if affected.this => "~ is the chosen type in addition to its other types".into(),
+        StaticEffect::AddCreatureTypes {
+            affected,
+            chosen: None,
+        } => format!("{} is all creature types", filter_phrase(affected, false)),
         StaticEffect::Multi(v) => match v.as_slice() {
+            // Stalactite Dagger.
+            [
+                pump @ StaticEffect::Pump { affected, .. },
+                StaticEffect::AddCreatureTypes {
+                    affected: b,
+                    chosen: None,
+                },
+            ] if affected == b => format!("{} and is all creature types", static_effect(pump)),
             // Black Mage's Rod.
             [
                 StaticEffect::Pump {
@@ -5415,6 +5528,25 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             per,
             power_only,
+            colors: false,
+        } if per.zone == Some(ZoneName::Graveyard) => {
+            // "for each land card in your graveyard" (Knight of the Reliquary).
+            let bare = ObjectFilter {
+                zone: None,
+                owner: PlayerRel::Any,
+                ..per.clone()
+            };
+            format!(
+                "{} get +1/+{} for each {} card in your graveyard",
+                filter_phrase(affected, true),
+                if *power_only { 0 } else { 1 },
+                filter_phrase(&bare, false)
+            )
+        }
+        StaticEffect::PumpPer {
+            affected,
+            per,
+            power_only,
             colors,
         } => format!(
             "{} get +1/+{} for each {}{}",
@@ -5442,6 +5574,7 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::LifeGainMultiplied(2)) => "if you would gain life, you gain twice that much life instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: true, factor: 2 }) => "if a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: false, factor: 3 }) => "if a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead".into(),
+        StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: false, to_opponents: false, factor: 2 }) => "if a source you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
         StaticEffect::Rule(RuleMod::AttachedDamageMultiplied(2)) => "double all damage equipped creature would deal".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: true, to_opponents: false, factor: 2 }) => "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
         StaticEffect::GrantAbility { affected, ability } => format!(
@@ -5507,6 +5640,26 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne) => {
             "~ can't be blocked by more than one creature".into()
         }
+        StaticEffect::Rule(RuleMod::CantBeBlockedExceptBy(f)) => {
+            // "creatures with flying or reach": each alternative one keyword.
+            let alts: Option<Vec<String>> = (f.any_of.len() == 2)
+                .then(|| {
+                    f.any_of
+                        .iter()
+                        .map(|a| match a.with_keyword.as_slice() {
+                            [k] if *a == ObjectFilter { with_keyword: vec![k.clone()], ..ObjectFilter::default() } => {
+                                Some(keyword(k))
+                            }
+                            _ => None,
+                        })
+                        .collect()
+                })
+                .flatten();
+            match alts {
+                Some(ks) => format!("~ can't be blocked except by creatures with {}", ks.join(" or ")),
+                None => format!("~ can't be blocked except by {}", filter_phrase(f, true)),
+            }
+        }
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
             format!("~ can't be blocked by creatures with power {n} or less")
         }
@@ -5525,6 +5678,14 @@ fn static_effect(s: &StaticEffect) -> String {
             } else {
                 ""
             }
+        ),
+        StaticEffect::CantActivate {
+            who: PlayerRel::Opponent,
+            sources,
+            except_mana: false,
+        } => format!(
+            "your opponents can't activate abilities of {}",
+            filter_phrase(sources, true)
         ),
         StaticEffect::Rule(RuleMod::MayCastFromGraveyard) => {
             "you may cast ~ from your graveyard".into()
@@ -5592,6 +5753,9 @@ fn static_effect(s: &StaticEffect) -> String {
         } => "for each {b} in a cost, you may pay 2 life rather than pay that mana".into(),
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
             "each player can't cast more than one spell each turn".into()
+        }
+        StaticEffect::Rule(RuleMod::OneDrawEachTurn) => {
+            "each player can't draw more than one card each turn".into()
         }
         StaticEffect::Rule(RuleMod::LandsTappedForTwoMakeOneColorless) => {
             "if a land is tapped for two or more mana, it produces {c} instead of any other type and amount".into()

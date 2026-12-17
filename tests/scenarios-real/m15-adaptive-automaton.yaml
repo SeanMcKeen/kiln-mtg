@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Adaptive Automaton: naming Merfolk, it is a Merfolk (Lord of Atlantis pumps it) and pumps the other Merfolk"
+cr: ["205.3m", "613.1d", "613.4c"]
+verifies: [Adaptive Automaton]
+players:
+  - battlefield: [Lord of Atlantis, Island, Island, Island]
+    hand: [Adaptive Automaton]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Adaptive Automaton
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Choose Merfolk
+  # It's a Merfolk (CR 205.3m): Lord of Atlantis gives it +1/+1, and it
+  # gives the Lord +1/+1 (CR 613.4c).
+  - check: { pt: { Adaptive Automaton: [3, 3], Lord of Atlantis: [3, 3] } }

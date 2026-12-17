@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mutavault: {1} makes it a 2/2 creature with all creature types until end of turn (a Merfolk for Lord of Atlantis); it's still a land"
+cr: ["205.3m", "205.1b", "613.1d", "611.2a"]
+verifies: [Mutavault]
+players:
+  - battlefield: [Mutavault, Island, Lord of Atlantis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Mutavault ability 2
+  - choose: Pay with Island
+  - pass_all
+  # Every creature type, Merfolk too: Lord of Atlantis gives it +1/+1.
+  - check: { pt: { Mutavault: [3, 3] } }
+  # It's still a land: its mana ability stays (CR 205.1b).
+  - check: { decision: { player: P1, options: ["Pass", "Tap Mutavault for {C}", "Activate Mutavault ability 2"] } }
+expect:
+  zones: { P1.battlefield: [Mutavault, Island, Lord of Atlantis] }
+  tapped: { Island: true, Mutavault: false }

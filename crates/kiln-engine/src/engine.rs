@@ -1946,6 +1946,11 @@ impl Game {
             self.entered_this_turn.push(new);
         }
         entering(self, new);
+        // CR 614.1c, 614.12: another permanent's "enters with an additional
+        // counter" (Metallic Mimic).
+        if to == ZoneId::Battlefield && self.pool.has_replacements() {
+            self.add_extra_entering_counters(new);
+        }
         // CR 722.3a: "enters prepared".
         if to == ZoneId::Battlefield && self.def(def).enters_prepared() {
             self.make_prepared(new);
@@ -2004,6 +2009,20 @@ impl Game {
     /// CR 121.1: draw a card. Drawing from an empty library flags the
     /// player for CR 704.5b.
     pub(crate) fn draw(&mut self, p: PlayerId) {
+        // "Each player can't draw more than one card each turn" (Spirit of
+        // the Labyrinth; CR 101.2): the draw doesn't happen, so an empty
+        // library doesn't matter either.
+        if self.pool.has_rule_statics()
+            && self.drawn_this_turn.iter().any(|(q, _)| *q == p)
+            && self.active_rule_statics().iter().any(|(_, _, e)| {
+                matches!(
+                    e,
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::OneDrawEachTurn)
+                )
+            })
+        {
+            return;
+        }
         let Some(&top) = self.player(p).library.last() else {
             self.player_mut(p).drew_from_empty = true;
             return;
@@ -2748,6 +2767,10 @@ impl Game {
             ir::ChoiceSpec::CardName => DecisionKind::ChooseName {
                 source: id,
                 names: self.nameable(),
+            },
+            ir::ChoiceSpec::NonlandCardName => DecisionKind::ChooseName {
+                source: id,
+                names: self.nameable_nonland(),
             },
             ir::ChoiceSpec::Opponent => return None,
         };

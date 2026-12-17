@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Sanctum of Eternity: {2}, {T} returns P1's commander from the battlefield to hand, only during P1's turn; other creatures can't be targeted"
+cr: ["602.5b", "903.3", "115.1", "903.9b"]
+verifies: [Sanctum of Eternity]
+players:
+  - commanders: ["Rograkh, Son of Rohgahh"]
+    battlefield: [Sanctum of Eternity, Sanctum of Eternity, Sol Ring, Forest, Forest, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # No commander on the battlefield: no legal target, so not offered (CR 602.2b, 115.1).
+  - check: { decision: { player: P1, options_exclude: ["Activate Sanctum of Eternity ability 2"] } }
+  - choose: Cast Rograkh, Son of Rohgahh
+  - pass_all
+  - choose: Activate Sanctum of Eternity ability 2
+  # Only the commander: Llanowar Elves isn't one.
+  - check: { decision: { player: P1, options: ["Target Rograkh, Son of Rohgahh (P1)"] } }
+  - choose: Target Rograkh, Son of Rohgahh (P1)
+  - choose: Pay with Sol Ring
+  - pass: 2
+  # The owner may send it to the command zone instead (CR 903.9b).
+  - choose: Put Rograkh, Son of Rohgahh into hand
+  - check: { zones: { P1.hand: ["Rograkh, Son of Rohgahh"] } }
+  # Cast again from the hand (no commander tax from the hand, CR 903.8).
+  - choose: Cast Rograkh, Son of Rohgahh
+  - pass_all
+  - pass: 4
+  - choose: Llanowar Elves doesn't attack
+  - pass: 13
+  # P2's turn: the untapped Sanctum could pay, but only during P1's turn (CR 602.5b).
+  - check: { decision: { player: P1, options: ["Pass", "Tap Sanctum of Eternity for {C}", "Tap Forest for {G}", "Tap Forest for {G}", "Tap Llanowar Elves for {G}"] } }
+expect:
+  zones: { P1.battlefield: [Sanctum of Eternity, Sanctum of Eternity, Sol Ring, Forest, Forest, Llanowar Elves, "Rograkh, Son of Rohgahh"] }

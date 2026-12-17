@@ -174,6 +174,9 @@ pub enum Keyword {
     Enchant(TargetKind),
     /// "Equip [cost]" (CR 702.6): attach to target creature you control, as a sorcery.
     Equip(Vec<CostPart>),
+    /// "Equip [cost]. Activate only once each turn." (Leather Armor;
+    /// CR 702.6a, 602.5b).
+    EquipOncePerTurn(Vec<CostPart>),
     /// "Equip worthy [cost]": equip that targets only a worthy creature you
     /// control: legendary, not a Villain, red and/or white (CR 702.6c, 700.16).
     EquipWorthy(Vec<CostPart>),
@@ -815,6 +818,15 @@ pub enum StaticEffect {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         subtypes: Vec<String>,
     },
+    /// Layer 4: "~ is the chosen type in addition to its other types"
+    /// (Adaptive Automaton: `chosen` names the stored creature type) or
+    /// "[objects are] all creature types" (Stalactite Dagger: `None`, every
+    /// creature type in the game as changeling; CR 205.3m, 702.73a).
+    AddCreatureTypes {
+        affected: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        chosen: Option<String>,
+    },
     /// Layer 4: "[objects] aren't [types]" (Heliod: "isn't a creature").
     RemoveTypes {
         affected: ObjectFilter,
@@ -961,6 +973,9 @@ pub enum RuleMod {
     CreaturesEnteringDontTrigger,
     /// "Each player can't cast more than one spell each turn" (Rule of Law).
     OneSpellEachTurn,
+    /// "Each player can't draw more than one card each turn" (Spirit of the
+    /// Labyrinth; CR 121.1, 101.2): further draws don't happen.
+    OneDrawEachTurn,
     /// "Each player can't cast more than one noncreature spell each turn"
     /// (Deafening Silence).
     OneNoncreatureSpellEachTurn,
@@ -987,6 +1002,9 @@ pub enum RuleMod {
     CantBeBlockedByLesserPower,
     /// "~ can't be blocked except by N or more creatures" (CR 509.1b).
     CantBeBlockedExceptByNOrMore(u32),
+    /// "~ can't be blocked except by creatures with flying or reach" (Signal
+    /// Pest; CR 509.1b): only blockers matching the filter.
+    CantBeBlockedExceptBy(ObjectFilter),
     /// "[This] can't be blocked by more than one creature" (CR 509.1b).
     CantBeBlockedByMoreThanOne,
     /// "If a triggered ability of a [permanent] you control triggers, that
@@ -1467,6 +1485,11 @@ pub enum Effect {
         /// abilities of creature sources", Shang-Chi; CR 106.6).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         for_abilities: bool,
+        /// Spells matching `spend_only_on` or abilities of sources matching
+        /// it ("spend this mana only to cast creature spells or activate
+        /// abilities of creatures", Castle Garenbrig; CR 106.6).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        also_abilities: bool,
         /// "... and that spell can't be countered" (Delighted Halfling).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         uncounterable: bool,
@@ -1643,6 +1666,10 @@ pub enum Effect {
         /// resolves (CR 608.2h), not `base_pt`.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         x_pt: bool,
+        /// "With all creature types" (Mutavault; CR 205.3m): every creature
+        /// type in the game, as changeling (CR 702.73a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        all_creature_types: bool,
     },
     /// "[player] gets {E}{E}…" (energy counters, CR 107.14, 122.1).
     GainEnergy {
@@ -2605,6 +2632,8 @@ impl CounterKind {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum ChoiceSpec {
     CardName,
+    /// "Choose a nonland card name" (Phyrexian Revoker; CR 201.4a).
+    NonlandCardName,
     Color,
     Number {
         min: i64,
@@ -3150,6 +3179,9 @@ pub enum QuantityExpr {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Condition {
     YourTurn,
+    /// "Activate only during your upkeep" (Icatian Moneychanger; CR 602.5b,
+    /// 503.1).
+    YourUpkeep,
     /// "If this permanent came under your control since the beginning of
     /// your last upkeep" (echo, CR 702.30a).
     CameUnderControlSinceLastUpkeep,

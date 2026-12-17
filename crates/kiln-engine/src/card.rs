@@ -853,14 +853,22 @@ impl CardDef {
             abilities.extend(soulbond());
         }
         // CR 702.6a: equip is an activated ability, as a sorcery.
-        let equips: Vec<Vec<CostPart>> = abilities
+        let equips: Vec<(Vec<CostPart>, bool)> = abilities
             .iter()
             .filter_map(|a| match a {
-                Ability::Keyword(ir::Keyword::Equip(c)) => Some(c.clone()),
+                Ability::Keyword(ir::Keyword::Equip(c)) => Some((c.clone(), false)),
+                // "Activate only once each turn" (Leather Armor; CR 602.5b).
+                Ability::Keyword(ir::Keyword::EquipOncePerTurn(c)) => Some((c.clone(), true)),
                 _ => None,
             })
             .collect();
-        abilities.extend(equips.into_iter().map(equip));
+        abilities.extend(equips.into_iter().map(|(c, once)| {
+            let mut a = equip(c);
+            if let Ability::Activated(x) = &mut a {
+                x.once_per_turn = once;
+            }
+            a
+        }));
         // CR 702.6c, 700.16: "equip worthy" targets only a worthy creature.
         let worthy: Vec<Vec<CostPart>> = abilities
             .iter()
@@ -1492,6 +1500,7 @@ pub fn tap_for(t: ManaType) -> Ability {
             mana: ManaSpec::Fixed(t.symbol().to_owned()),
             spend_only_on: None,
             for_abilities: false,
+            also_abilities: false,
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,
@@ -3663,6 +3672,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         mana: ManaSpec::AnyColor(Quantity::Fixed(1)),
                         spend_only_on: None,
                         for_abilities: false,
+                        also_abilities: false,
                         uncounterable: false,
                         to: None,
                         keep_until_end_of_turn: false,
@@ -3675,6 +3685,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         mana: ManaSpec::AnyColor(Quantity::Fixed(1)),
                         spend_only_on: None,
                         for_abilities: false,
+                        also_abilities: false,
                         uncounterable: false,
                         to: None,
                         keep_until_end_of_turn: false,
@@ -3705,6 +3716,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                             ..ir::ObjectFilter::default()
                         }),
                         for_abilities: false,
+                        also_abilities: false,
                         uncounterable: false,
                         to: None,
                         keep_until_end_of_turn: false,
@@ -4016,6 +4028,7 @@ impl CardPool {
                 j.contains("\"spells_cast_this_turn\"")
                     || j.contains("\"most_spells_cast_by_an_opponent\"")
                     || j.contains("\"one_spell_each_turn\"")
+                    || j.contains("\"one_draw_each_turn\"")
                     || j.contains("\"one_noncreature_spell_each_turn\"")
                     || j.contains("\"one_nonartifact_spell_each_turn\"")
                     || j.contains("\"second_each_turn\"")

@@ -351,6 +351,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
         Part::Static(s) => match s {
             StaticEffect::LandType { .. }
             | StaticEffect::AddTypes { .. }
+            | StaticEffect::AddCreatureTypes { .. }
             | StaticEffect::RemoveTypes { .. } => Some(4),
             StaticEffect::LoseAllAbilities { .. }
             | StaticEffect::Grant { .. }
@@ -372,6 +373,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
         Part::Static(
             StaticEffect::LandType { affected, .. }
             | StaticEffect::AddTypes { affected, .. }
+            | StaticEffect::AddCreatureTypes { affected, .. }
             | StaticEffect::RemoveTypes { affected, .. }
             | StaticEffect::LoseAllAbilities { affected }
             | StaticEffect::GrantLinkedAbilities { affected, .. }
@@ -408,6 +410,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::ControlOpponentsWhileSearching
                     | kiln_cards::ir::RuleMod::MayPlayExiledWithThis { .. }
                     | kiln_cards::ir::RuleMod::OneSpellEachTurn
+                    | kiln_cards::ir::RuleMod::OneDrawEachTurn
                     | kiln_cards::ir::RuleMod::OneNoncreatureSpellEachTurn
                     | kiln_cards::ir::RuleMod::InstantsSorceriesSplitSecond
                     | kiln_cards::ir::RuleMod::OpponentsSorceryTiming
@@ -421,6 +424,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedExceptByNOrMore(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedExceptBy(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
                     | kiln_cards::ir::RuleMod::TriggersAdditionalTime(_)
                     | kiln_cards::ir::RuleMod::CastAsThoughFlash(_)
@@ -1180,7 +1184,7 @@ impl Game {
             let before = &board.chars[i];
             let mut after = before.clone();
             for part in b.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
-                self.apply_part(&mut after, *part);
+                self.apply_part(&mut after, *part, b.source.map(|(s, _)| s));
             }
             if let Some((source, ability)) = a.source
                 && source == id
@@ -1476,7 +1480,21 @@ impl Game {
                     .iter()
                     .zip(&board.chars)
                     .filter(|(id, c)| self.chars_match(c, **id, per, l.controller, this));
-                let n = if *colors {
+                let n = if per.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                    // "for each land card in your graveyard" (Knight of the
+                    // Reliquary): cards there have their printed
+                    // characteristics (CR 400.7, 613.1).
+                    self.objects
+                        .iter()
+                        .filter(|(id, o)| {
+                            o.zone == crate::ZoneId::Graveyard(o.owner)
+                                && self.player_rel(per.owner, l.controller, o.owner)
+                                && self.printed_chars(*id).is_some_and(|c| {
+                                    self.chars_match(&c, *id, per, l.controller, this)
+                                })
+                        })
+                        .count()
+                } else if *colors {
                     // CR 105.2: the distinct colors among them.
                     let all = matching.fold(kiln_types::Colors::COLORLESS, |acc, (_, c)| {
                         acc.union(c.colors)
@@ -1504,14 +1522,14 @@ impl Game {
             for id in set {
                 if let Some(i) = board.pos(*id) {
                     board.touched[i] = true;
-                    self.apply_part(&mut board.chars[i], *part);
+                    self.apply_part(&mut board.chars[i], *part, l.source.map(|(s, _)| s));
                 }
             }
         }
     }
 
     /// Applies one effect part to one object's working characteristics.
-    fn apply_part(&self, c: &mut Characteristics, part: Part<'_>) {
+    fn apply_part(&self, c: &mut Characteristics, part: Part<'_>, this: Option<ObjectId>) {
         match part {
             Part::Stored(e) => match &e.effect {
                 LayerEffect::Copy(_) | LayerEffect::Control { .. } | LayerEffect::TextBox(_) => {}
@@ -1566,7 +1584,7 @@ impl Game {
             },
             Part::Static(s) => {
                 let mana_value = self.def(c.def).mana_value();
-                self.apply_static(c, s, mana_value);
+                self.apply_static(c, s, mana_value, this);
             }
         }
     }
@@ -1594,8 +1612,33 @@ impl Game {
         }
     }
 
-    fn apply_static(&self, c: &mut Characteristics, s: &StaticEffect, mana_value: u32) {
+    fn apply_static(
+        &self,
+        c: &mut Characteristics,
+        s: &StaticEffect,
+        mana_value: u32,
+        this: Option<ObjectId>,
+    ) {
         match s {
+            // "Is the chosen type" or "is all creature types" (CR 205.3m).
+            StaticEffect::AddCreatureTypes { chosen, .. } => {
+                let add: Vec<&str> = match chosen {
+                    Some(store) => self.chosen_creature_type(this, store).into_iter().collect(),
+                    None => self
+                        .pool
+                        .creature_types()
+                        .iter()
+                        .map(String::as_str)
+                        .collect(),
+                };
+                for w in add {
+                    if !c.type_line.subtypes.iter().any(|s| s.0 == w) {
+                        Arc::make_mut(&mut c.type_line)
+                            .subtypes
+                            .push(Subtype(w.to_owned()));
+                    }
+                }
+            }
             StaticEffect::GrantAbility { ability, .. } => {
                 if let Some(gid) = self.pool.granted(ability) {
                     self.grant_abilities(c, gid);

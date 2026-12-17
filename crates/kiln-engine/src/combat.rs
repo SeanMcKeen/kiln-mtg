@@ -370,6 +370,13 @@ impl Game {
                             kiln_cards::ir::StaticEffect::Rule(
                                 kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
                             ) if self.power(blocker) < self.power(attacker)
+                        ) || matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedExceptBy(f)
+                            ) if !self.obj(attacker).is_some_and(|o| {
+                                self.matches_filter(blocker, f, o.controller, Some(attacker))
+                            })
                         ))
                 }))
             // Locke: not by creatures with greater power.

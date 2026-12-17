@@ -821,6 +821,7 @@ fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
         mana: ManaSpec::AnyOneColor(Quantity::Expr(QuantityExpr::X)),
         spend_only_on,
         for_abilities,
+        also_abilities,
         uncounterable,
         to,
         keep_until_end_of_turn,
@@ -830,6 +831,7 @@ fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
             mana: ManaSpec::AnyOneColor(x),
             spend_only_on,
             for_abilities,
+            also_abilities,
             uncounterable,
             to,
             keep_until_end_of_turn,
@@ -1087,6 +1089,37 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     }
     if let Some(a) = evoke(line) {
         return Some(LineIr::Abilities(a));
+    }
+    // "during your turn, your opponents can't cast spells or activate
+    // abilities of artifacts, creatures, or enchantments" (Myrel, Shield of
+    // Argive; Grand Abolisher's two statics, CR 101.2, 602.5).
+    if let Some(group) = line.trim_end_matches('.').strip_prefix(
+        "during your turn, your opponents can't cast spells or activate abilities of ",
+    ) {
+        let mut c = Cur::new(group);
+        let (sources, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || sources.zone.is_some() {
+            return None;
+        }
+        let during = |effect| {
+            Ability::Static(StaticAbility {
+                effect,
+                condition: Some(Condition::YourTurn),
+            })
+        };
+        return Some(LineIr::Abilities(vec![
+            during(StaticEffect::CantCast {
+                who: PlayerRel::Opponent,
+                spells: ObjectFilter::default(),
+            }),
+            during(StaticEffect::CantActivate {
+                who: PlayerRel::Opponent,
+                sources,
+                except_mana: false,
+            }),
+        ]));
     }
     // "~ enters tapped with two depletion counters on it" (CR 614.1c).
     if let Some(rest) = line.strip_prefix("~ enters tapped with ")
@@ -1492,6 +1525,9 @@ const BASIC_LAND_TYPES: [(&str, &str, &str); 14] = [
 ];
 
 /// The permanent types (CR 110.4a), in [`TYPES`] order.
+/// The basic land types of the landwalk keywords (CR 702.14c).
+pub const BASIC_LANDWALKS: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+
 pub const PERMANENT_TYPES: [&str; 6] = [
     "artifact",
     "battle",
@@ -2562,6 +2598,19 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
         if c.lit(" mana in any combination of colors") {
             return Some(ManaSpec::AnyColor(Quantity::Fixed(n)));
         }
+        // "add six {g}" (Castle Garenbrig): N of one symbol.
+        let mut probe = *c;
+        if n >= 2
+            && probe.lit(" ")
+            && let Some(m) = probe.mana()
+            && m.matches('{').count() == 1
+        {
+            *c = probe;
+            return Some(ManaSpec::Times {
+                mana: m,
+                times: Quantity::Fixed(n),
+            });
+        }
         let mut probe = *c;
         if probe.lit(" mana in any combination of ")
             && let Some(a) = probe.mana()
@@ -2831,6 +2880,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 },
                 spend_only_on: None,
                 for_abilities: false,
+                also_abilities: false,
                 uncounterable: false,
                 to: None,
                 keep_until_end_of_turn: false,
@@ -2846,6 +2896,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             mana: ManaSpec::DevotionOfChosen,
             spend_only_on: None,
             for_abilities: false,
+            also_abilities: false,
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,
@@ -3373,6 +3424,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 },
                 spend_only_on: None,
                 for_abilities: false,
+                also_abilities: false,
                 uncounterable: false,
                 to: None,
                 keep_until_end_of_turn: false,
@@ -3458,6 +3510,17 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         if c.lit(" of the chosen type") {
             f.chosen_subtype = Some("chosen_type".into());
         }
+        // "… creature spells or activate abilities of creatures" (Castle
+        // Garenbrig): the same objects as spells or as ability sources.
+        let mut also_abilities = false;
+        if c.lit(" or activate abilities of ") {
+            // "abilities of myr": a plural spelled like the singular.
+            let (g, _) = filter(&mut c)?;
+            if g != f || f.chosen_subtype.is_some() {
+                return None;
+            }
+            also_abilities = true;
+        }
         if !c.done() {
             return None;
         }
@@ -3472,6 +3535,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 mana,
                 spend_only_on: None,
                 for_abilities: false,
+                also_abilities: false,
                 uncounterable,
                 to,
                 keep_until_end_of_turn,
@@ -3479,6 +3543,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 mana,
                 spend_only_on: Some(f),
                 for_abilities: false,
+                also_abilities,
                 uncounterable,
                 to,
                 keep_until_end_of_turn,
@@ -4285,6 +4350,25 @@ fn player_hand_or_life(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 #[inline(never)]
 fn lose_keywords_eot(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mark = ctx.targets.len();
+    // "target creature loses all landwalk abilities until end of turn"
+    // (Hammerheim): each basic landwalk, the ones the engine has (CR 702.14).
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" loses ") || probe.lit(" lose "))
+        && probe.lit("all landwalk abilities until end of turn")
+    {
+        *c = probe;
+        return Some(Effect::Seq(
+            BASIC_LANDWALKS
+                .iter()
+                .map(|t| Effect::LoseKeyword {
+                    what: what.clone(),
+                    keyword: Keyword::Landwalk((*t).into()),
+                })
+                .collect(),
+        ));
+    }
+    ctx.targets.truncate(mark);
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
         && (probe.lit(" loses ") || probe.lit(" lose "))
@@ -5067,6 +5151,41 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// small (the parser recurses through it).
 #[inline(never)]
 fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // "~ becomes a 2/2 creature with all creature types until end of turn"
+    // (Mutavault; CR 205.3m): read without the phrase, then flagged. The
+    // phrase comes before the rest, so the rest is a suffix of both texts.
+    const ALL: &str = " creature with all creature types until end of turn";
+    if let Some(pos) = c.s.find(ALL) {
+        let text = format!(
+            "{} creature until end of turn{}",
+            &c.s[..pos],
+            &c.s[pos + ALL.len()..]
+        );
+        let mut inner = Cur::new(&text);
+        let mut e = becomes_creature(&mut inner, ctx)?;
+        let first = match &mut e {
+            Effect::Seq(v) => v.first_mut(),
+            other => Some(other),
+        };
+        let Some(Effect::Become {
+            all_creature_types,
+            add_subtypes,
+            ..
+        }) = first
+        else {
+            return None;
+        };
+        if !add_subtypes.is_empty() {
+            return None;
+        }
+        *all_creature_types = true;
+        let rest = inner.s.len();
+        if rest > c.s.len() - pos - ALL.len() {
+            return None;
+        }
+        c.s = &c.s[c.s.len() - rest..];
+        return Some(e);
+    }
     // "until end of turn, ~ becomes a 3/2 blue and black Elemental
     // creature. it's still a land" (Creeping Tar Pit), "target land you
     // control becomes a 3/3 Elemental creature with haste until end of
@@ -5121,6 +5240,7 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 Some(colors.parse().ok()?)
             },
             x_pt,
+            all_creature_types: false,
         };
         if keywords.is_empty() {
             return Some(becomes);
@@ -6034,6 +6154,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             permanent: true,
             colors: Some(colors),
             x_pt: false,
+            all_creature_types: false,
         });
     }
     ctx.targets.truncate(mark);
@@ -6056,6 +6177,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             permanent: true,
             colors: None,
             x_pt: false,
+            all_creature_types: false,
         });
     }
     // "target nonland permanent becomes an artifact in addition to its other
@@ -6077,6 +6199,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             permanent: false,
             colors: None,
             x_pt: false,
+            all_creature_types: false,
         });
     }
     ctx.targets.truncate(mark);
@@ -6105,6 +6228,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 permanent: false,
                 colors: None,
                 x_pt: false,
+                all_creature_types: false,
             });
         }
     }
@@ -6359,6 +6483,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 mana: ManaSpec::TypeProducedByTrigger,
                 spend_only_on: None,
                 for_abilities: false,
+                also_abilities: false,
                 uncounterable: false,
                 to,
                 keep_until_end_of_turn: false,
@@ -6449,6 +6574,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             mana,
             spend_only_on: None,
             for_abilities: false,
+            also_abilities: false,
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,
@@ -6490,6 +6616,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 mana: ManaSpec::NotedType("noted".into()),
                 spend_only_on: None,
                 for_abilities: false,
+                also_abilities: false,
                 uncounterable: false,
                 to: None,
                 keep_until_end_of_turn: false,
@@ -6499,6 +6626,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             mana,
             spend_only_on: None,
             for_abilities: false,
+            also_abilities: false,
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,
@@ -7237,6 +7365,30 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             (" can't be blocked this turn", Keyword::CantBeBlocked),
         ] {
             let mut p2 = probe;
+            // "~ can't be blocked this turn except by creatures with haste"
+            // (Gingerbrute): the static "can't be blocked except by …" until
+            // end of turn (CR 509.1b, 611.2a).
+            if keyword == Keyword::CantBeBlocked && p2.lit(" can't be blocked this turn except by ")
+            {
+                let end = p2.s.find('.').unwrap_or(p2.s.len());
+                let rule = static_line(&format!("~ can't be blocked except by {}", &p2.s[..end]));
+                if let Some(
+                    ability @ Ability::Static(StaticAbility {
+                        effect: StaticEffect::Rule(RuleMod::CantBeBlockedExceptBy(_)),
+                        condition: None,
+                    }),
+                ) = rule
+                {
+                    p2.s = &p2.s[end..];
+                    *c = p2;
+                    return Some(Effect::GainAbility {
+                        what: what.clone(),
+                        ability: Box::new(ability),
+                        permanent: false,
+                    });
+                }
+                p2 = probe;
+            }
             if p2.lit(phrase) {
                 *c = p2;
                 return Some(Effect::GainKeyword {
@@ -7672,6 +7824,14 @@ fn multiplier_line(l: &str) -> Option<RuleMod> {
                 any_source: false,
                 to_opponents: false,
                 factor: 3,
+            }
+        }
+        // Angrath's Marauders (CR 614.1a).
+        "if a source you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead" => {
+            RuleMod::DamageMultiplied {
+                any_source: false,
+                to_opponents: false,
+                factor: 2,
             }
         }
         "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead" => {
@@ -8334,6 +8494,7 @@ fn crew(line: &str) -> Option<Ability> {
                 permanent: false,
                 colors: None,
                 x_pt: false,
+                all_creature_types: false,
             },
             timing: Timing::Any,
             once_per_turn: false,
@@ -8347,6 +8508,19 @@ fn crew(line: &str) -> Option<Ability> {
 }
 
 fn keyword_line(line: &str) -> Option<Vec<Ability>> {
+    // "equip {0}. activate only once each turn." (Leather Armor; CR 602.5b).
+    if let Some(head) = line
+        .trim_end_matches('.')
+        .strip_suffix(". activate only once each turn")
+    {
+        let mut c = Cur::new(head);
+        return match keyword(&mut c)? {
+            Keyword::Equip(cost) if c.done() => {
+                Some(vec![Ability::Keyword(Keyword::EquipOncePerTurn(cost))])
+            }
+            _ => None,
+        };
+    }
     let mut c = Cur::new(line.trim_end_matches('.'));
     let mut out = vec![Ability::Keyword(keyword(&mut c)?)];
     while c.lit(", ") {
@@ -8387,6 +8561,12 @@ fn activated(line: &str) -> Option<Ability> {
     {
         text = stripped.to_owned();
         condition = Some(Condition::YourTurn);
+    }
+    if condition.is_none()
+        && let Some(stripped) = text.strip_suffix(". activate only during your upkeep")
+    {
+        text = stripped.to_owned();
+        condition = Some(Condition::YourUpkeep);
     }
     for (suffix, t, o) in [
         (". activate only as a sorcery", Timing::Sorcery, false),
@@ -9200,6 +9380,40 @@ fn static_line(line: &str) -> Option<Ability> {
         this: true,
         ..ObjectFilter::default()
     };
+    // "~ is the chosen type in addition to its other types" (Adaptive
+    // Automaton; layer 4, CR 205.3m).
+    if l == "~ is the chosen type in addition to its other types" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::AddCreatureTypes {
+                affected: this,
+                chosen: Some("chosen_type".into()),
+            },
+            condition: None,
+        }));
+    }
+    // "equipped creature gets +1/+1 and is all creature types" (Stalactite
+    // Dagger; layers 4 and 7c, CR 205.3m).
+    if let Some(head) = l.strip_suffix(" and is all creature types")
+        && let Some(Ability::Static(StaticAbility {
+            effect: pump @ StaticEffect::Pump { .. },
+            condition: None,
+        })) = static_line(head)
+    {
+        let StaticEffect::Pump { affected, .. } = &pump else {
+            return None;
+        };
+        let affected = affected.clone();
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Multi(vec![
+                pump,
+                StaticEffect::AddCreatureTypes {
+                    affected,
+                    chosen: None,
+                },
+            ]),
+            condition: None,
+        }));
+    }
     if l == "~ enters tapped" {
         return Some(Ability::Replacement(ReplacementAbility {
             event: ReplaceEvent::WouldEnter(this),
@@ -9435,6 +9649,46 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "~ can't be blocked except by creatures with flying or reach" (Signal
+    // Pest; CR 509.1b).
+    if let Some(rest) = l.strip_prefix("~ can't be blocked except by ")
+        && !rest.ends_with(" or more creatures")
+    {
+        let mut c = Cur::new(rest);
+        // "creatures with flying or reach": either keyword.
+        let mut alt = Cur::new(rest);
+        if alt.lit("creatures with ")
+            && let Some(a) = keyword(&mut alt)
+            && alt.lit(" or ")
+            && let Some(b) = keyword(&mut alt)
+            && alt.done()
+        {
+            let f = ObjectFilter {
+                types: vec!["creature".into()],
+                any_of: [a, b]
+                    .into_iter()
+                    .map(|k| ObjectFilter {
+                        with_keyword: vec![k],
+                        ..ObjectFilter::default()
+                    })
+                    .collect(),
+                ..ObjectFilter::default()
+            };
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::CantBeBlockedExceptBy(f)),
+                condition: None,
+            }));
+        }
+        if let Some((f, true)) = filter(&mut c)
+            && c.done()
+            && f.controller == PlayerRel::Any
+        {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::CantBeBlockedExceptBy(f)),
+                condition: None,
+            }));
+        }
+    }
     if l == "creatures with power less than ~'s power can't block it" {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower),
@@ -9594,6 +9848,9 @@ fn static_line(line: &str) -> Option<Ability> {
         "each player can't cast more than one spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneSpellEachTurn));
         }
+        "each player can't draw more than one card each turn" => {
+            return fixed(StaticEffect::Rule(RuleMod::OneDrawEachTurn));
+        }
         "each player can't cast more than one noncreature spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn));
         }
@@ -9635,6 +9892,9 @@ fn static_line(line: &str) -> Option<Ability> {
             return as_enters(ChoiceSpec::Opponent, "chosen_opponent");
         }
         "as ~ enters, choose a card name" => return as_enters(ChoiceSpec::CardName, "chosen_name"),
+        "as ~ enters, choose a nonland card name" => {
+            return as_enters(ChoiceSpec::NonlandCardName, "chosen_name");
+        }
         _ => {}
     }
     // "during your turn, ~ has first strike", "~ has first strike during
@@ -10056,6 +10316,35 @@ fn static_line(line: &str) -> Option<Ability> {
         r.condition = Some(Condition::Kicked);
         return Some(Ability::Replacement(r));
     }
+    // "each other creature you control of the chosen type enters with an
+    // additional +1/+1 counter on it" (Metallic Mimic; CR 614.1c, 614.12).
+    if let Some((group, rest)) = l
+        .split_once(" enters with an additional ")
+        .or_else(|| l.split_once(" enter with an additional "))
+        && let Some(counter_text) = rest
+            .strip_suffix(" counter on it")
+            .or_else(|| rest.strip_suffix(" counter on each of them"))
+    {
+        let mut g = Cur::new(group.strip_prefix("each ").unwrap_or(group));
+        let mut k = Cur::new(counter_text);
+        if let Some((f, _)) = filter(&mut g)
+            && g.done()
+            && !f.this
+            && f.zone.is_none()
+            && let Some(counter) = counter_kind(&mut k)
+            && k.done()
+        {
+            return Some(Ability::Replacement(ReplacementAbility {
+                event: ReplaceEvent::WouldEnter(f),
+                instead: Effect::EntersWithCounters {
+                    counter,
+                    amount: Quantity::Fixed(1),
+                },
+                condition: None,
+            }));
+        }
+        return None;
+    }
     // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6).
     if let Some(rest) = l.strip_prefix("~ enters with ") {
         let mut c = Cur::new(rest);
@@ -10215,7 +10504,16 @@ fn static_line(line: &str) -> Option<Ability> {
         // "+1/+1 for each artifact you control", "for each color among …" (CR 613.4c).
         if c.lit(" for each ") {
             let colors = c.lit("color among ");
-            let (per, plural) = filter(&mut c)?;
+            let (mut per, plural) = filter(&mut c)?;
+            // "for each land card in your graveyard" (Knight of the
+            // Reliquary): counted in that zone, not on the battlefield.
+            if !colors && c.lit(" in your graveyard") {
+                if per.controller != PlayerRel::Any || per.zone.is_some() {
+                    return None;
+                }
+                per.zone = Some(ZoneName::Graveyard);
+                per.owner = PlayerRel::You;
+            }
             if plural != colors || !c.done() || power != 1 || !(toughness == 1 || toughness == 0) {
                 return None;
             }

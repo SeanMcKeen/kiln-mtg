@@ -224,6 +224,39 @@ impl Game {
         })
     }
 
+    /// "Each other creature you control of the chosen type enters with an
+    /// additional +1/+1 counter on it" (Metallic Mimic; CR 614.1c, 614.12):
+    /// the counters other permanents' replacements give `id` as it enters.
+    /// Run as it enters, before the event is logged, so it enters with them.
+    pub(crate) fn add_extra_entering_counters(&mut self, id: ObjectId) {
+        let mut add: SmallVec<[(ir::CounterKind, u32); 1]> = SmallVec::new();
+        for &source in &self.battlefield {
+            if source == id {
+                continue;
+            }
+            let Some(o) = self.obj(source) else { continue };
+            for (_, a) in self.abilities_of(source) {
+                if let Ability::Replacement(r) = a
+                    && r.condition.is_none()
+                    && let (
+                        ReplaceEvent::WouldEnter(f),
+                        Effect::EntersWithCounters {
+                            counter,
+                            amount: ir::Quantity::Fixed(n),
+                        },
+                    ) = (&r.event, &r.instead)
+                    && !f.this
+                    && self.matches_filter(id, f, o.controller, Some(source))
+                {
+                    add.push((*counter, u32::try_from(*n).unwrap_or(0)));
+                }
+            }
+        }
+        for (kind, n) in add {
+            self.add_counters(id, kind, n);
+        }
+    }
+
     /// A self-replacement that replaces this object entering ("If this would
     /// enter, … instead"): its ability index.
     fn enter_instead(&self, def: DefId) -> Option<u8> {

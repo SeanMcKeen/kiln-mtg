@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Gingerbrute: {1} and it can't be blocked this turn except by creatures with haste (P2's Gingerbrute may block it, Grizzly Bears may not)"
+cr: ["509.1b", "611.2a", "702.10b"]
+verifies: [Gingerbrute]
+players:
+  - battlefield: [Gingerbrute, Island]
+  - battlefield: [Grizzly Bears, Gingerbrute]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Gingerbrute ability 2
+  - choose: Pay with Island
+  - pass_all
+  - pass: 4
+  - choose: Gingerbrute attacks P2
+  - pass: 2
+  # Only a creature with haste may block it (CR 509.1b): Grizzly Bears isn't offered.
+  - check: { decision: { player: P2, options: ["Gingerbrute doesn't block", "Gingerbrute blocks Gingerbrute (P1)"] } }
+  - choose: Gingerbrute blocks Gingerbrute (P1)
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Gingerbrute], P2.graveyard: [Gingerbrute], P2.battlefield: [Grizzly Bears] }

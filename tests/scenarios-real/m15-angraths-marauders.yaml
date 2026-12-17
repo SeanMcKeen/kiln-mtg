@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Angrath's Marauders: P1's sources deal double damage to players and permanents; an opponent's source doesn't"
+cr: ["614.1a", "120.3"]
+verifies: ["Angrath's Marauders"]
+players:
+  - battlefield: [Angrath's Marauders, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - battlefield: [Mountain, Wall of Roots]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { life: { P2: 14 } }
+  - choose: Cast Lightning Bolt
+  - choose: Target Wall of Roots (P2)
+  - choose: Pay with Mountain
+  - pass_all
+  # 6 damage to a 0/5 (CR 120.3).
+  - check: { zones: { P2.graveyard: [Wall of Roots] } }
+  # The opponent's Bolt: not doubled.
+  - pass: 1
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P1: 17, P2: 14 }

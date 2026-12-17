@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Stalactite Dagger: its changeling Shapeshifter token, and the equipped Grizzly Bears is all creature types (a Merfolk for Lord of Atlantis)"
+cr: ["205.3m", "702.73a", "702.6a", "613.1d"]
+verifies: [Stalactite Dagger]
+players:
+  - battlefield: [Lord of Atlantis, Grizzly Bears, Sol Ring, Island, Island]
+    hand: [Stalactite Dagger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stalactite Dagger
+  - choose: Pay with Sol Ring
+  - pass_all
+  - pass_all
+  # The token has changeling: a Merfolk, so the Lord pumps it.
+  - check: { pt: { Shapeshifter Token: [2, 2], Grizzly Bears: [2, 2] } }
+  - choose: Activate Stalactite Dagger ability 4
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Island, Island
+  - pass_all
+  # +1/+1 from the Dagger, and it's a Merfolk now: +1/+1 from the Lord.
+  - check: { pt: { Grizzly Bears: [4, 4] } }
+expect:
+  zones: { P1.battlefield: [Lord of Atlantis, Grizzly Bears, Sol Ring, Island, Island, Stalactite Dagger, Shapeshifter Token] }

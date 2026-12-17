@@ -122,6 +122,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Enchant(_)
                 | kiln_cards::ir::Keyword::Equip(_)
+                | kiln_cards::ir::Keyword::EquipOncePerTurn(_)
                 | kiln_cards::ir::Keyword::EquipWorthy(_)
                 | kiln_cards::ir::Keyword::Reconfigure(_)
                 | kiln_cards::ir::Keyword::Splice { .. }
@@ -258,7 +259,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::ChoiceSpec::ColorOtherThan(_)
                 | kiln_cards::ir::ChoiceSpec::Number { .. }
                 | kiln_cards::ir::ChoiceSpec::CreatureType
-                | kiln_cards::ir::ChoiceSpec::CardName => {}
+                | kiln_cards::ir::ChoiceSpec::CardName
+                | kiln_cards::ir::ChoiceSpec::NonlandCardName => {}
                 kiln_cards::ir::ChoiceSpec::Opponent => {
                     return Err("choosing a player as a permanent enters".into());
                 }
@@ -891,6 +893,7 @@ fn layer_static(e: &StaticEffect) -> Check {
             .map(|_| ())
             .map_err(|e| e.reason),
         StaticEffect::LandType { .. }
+        | StaticEffect::AddCreatureTypes { .. }
         | StaticEffect::RemoveTypes { .. }
         | StaticEffect::LoseAllAbilities { .. }
         | StaticEffect::SetBasePt { .. }
@@ -939,6 +942,15 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
         (R::WouldEnter(_), Effect::EntersTapped) => {
             Err("conditional \"enters tapped\" (later in M4)".into())
         }
+        // "Each other creature you control … enters with an additional +1/+1
+        // counter on it" (Metallic Mimic; CR 614.12).
+        (
+            R::WouldEnter(f),
+            Effect::EntersWithCounters {
+                amount: kiln_cards::ir::Quantity::Fixed(_),
+                ..
+            },
+        ) if !f.this && r.condition.is_none() => Ok(()),
         (R::WouldEnter(f), instead) if f.this && r.condition.is_none() => effect(instead),
         // "If [an object] would enter, exile it instead" (Containment Priest).
         (R::WouldEnter(_), instead) if is_exile_instead(instead) && r.condition.is_none() => Ok(()),
@@ -1150,6 +1162,7 @@ fn condition(c: &Condition) -> Check {
         Condition::All(cs) => cs.iter().try_for_each(condition),
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
+        | Condition::YourUpkeep
         | Condition::YourTurnNumberAtMost(_)
         | Condition::HadNoCounters(_)
         | Condition::Bargained

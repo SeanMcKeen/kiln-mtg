@@ -1,0 +1,14 @@
+card: "Sokenzan, Crucible of Defiance"
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{R}" } } } }
+      # Channel (an ability word, CR 207.2c): works from the hand.
+      - activated:
+          zone: hand
+          cost: [{ mana: "{3}{R}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          cost_reduction: { count: { types: [creature], supertypes: [legendary], controller: you } }
+          effect:
+            seq:
+              - create_token: { token: { creature: { power: 1, toughness: 1, subtypes: [Spirit] } }, count: 2, controller: you, remember: spirits }
+              # Haste only until end of turn (CR 611.2a), not part of the token.
+              - gain_ability: { what: { all: { remembered: spirits } }, ability: { keyword: haste } }

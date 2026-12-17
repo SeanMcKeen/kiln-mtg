@@ -1,0 +1,12 @@
+card: "Eiganjo, Seat of the Empire"
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{W}" } } } }
+      # Channel (an ability word, CR 207.2c): works from the hand. The
+      # discarded card is the damage's source (CR 113.7a).
+      - activated:
+          zone: hand
+          cost: [{ mana: "{2}{W}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          cost_reduction: { count: { types: [creature], supertypes: [legendary], controller: you } }
+          targets: [{ what: { object: { types: [creature], attacking_or_blocking: true } } }]
+          effect: { deal_damage: { to: { target: 0 }, amount: 4 } }

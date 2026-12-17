@@ -1510,6 +1510,10 @@ impl Game {
                         source,
                         names: self.nameable(),
                     },
+                    ChoiceSpec::NonlandCardName => DecisionKind::ChooseName {
+                        source,
+                        names: self.nameable_nonland(),
+                    },
                     ChoiceSpec::Color => DecisionKind::ChooseColor {
                         source,
                         colors: Color::ALL.to_vec(),
@@ -1566,6 +1570,22 @@ impl Game {
         v
     }
 
+    /// [`Game::nameable`] without land cards' names ("choose a nonland card
+    /// name", Phyrexian Revoker). `None` (a name outside the pool) stays: such
+    /// a name may well be a nonland card's.
+    pub(crate) fn nameable_nonland(&self) -> Vec<Option<DefId>> {
+        let mut v: Vec<Option<DefId>> = self
+            .pool
+            .iter()
+            .filter(|(_, d)| {
+                !d.token && !d.type_line.card_types.contains(&kiln_types::CardType::Land)
+            })
+            .map(|(id, _)| Some(id))
+            .collect();
+        v.push(None);
+        v
+    }
+
     // ---- executing one node ----------------------------------------------
 
     #[allow(clippy::too_many_lines)]
@@ -1583,6 +1603,7 @@ impl Game {
             permanent,
             colors,
             x_pt,
+            all_creature_types,
         } = e
         else {
             return;
@@ -1638,6 +1659,18 @@ impl Game {
                     crate::layers::LayerEffect::AddSubtype(st.clone()),
                     duration,
                 );
+            }
+            // "With all creature types" (Mutavault; CR 205.3m): every creature
+            // type in the game, as changeling does (CR 702.73a).
+            if *all_creature_types {
+                let types = self.pool.creature_types().to_vec();
+                for st in types {
+                    self.add_effect(
+                        affected.clone(),
+                        crate::layers::LayerEffect::AddSubtype(st),
+                        duration,
+                    );
+                }
             }
             for w in remove_types {
                 if let Some(ct) = kiln_types::CardType::ALL
@@ -5008,6 +5041,9 @@ impl Game {
     pub(crate) fn condition(&self, ctx: &EffectCtx, c: &Condition) -> bool {
         match c {
             Condition::YourTurn => self.turn.active == ctx.controller,
+            Condition::YourUpkeep => {
+                self.turn.active == ctx.controller && self.turn.step == crate::state::Step::Upkeep
+            }
             Condition::HadNoCounters(k) => self.had_no_counters(ctx.source, *k),
             Condition::YourTurnNumberAtMost(n) => {
                 self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n

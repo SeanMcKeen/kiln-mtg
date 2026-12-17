@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Eiganjo: channel from the hand for 4 damage to an attacking or blocking creature only"
+cr: ["207.2c", "602.1", "508.1k", "113.7a"]
+verifies: ["Eiganjo, Seat of the Empire"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: ["Eiganjo, Seat of the Empire"]
+  - battlefield: [Grizzly Bears, Llanowar Elves]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass: 4
+  - choose: Grizzly Bears attacks P1
+  - choose: Llanowar Elves doesn't attack
+  - pass: 1
+  - choose: Activate Eiganjo, Seat of the Empire ability 2
+  # Only the attacking creature (CR 508.1k): not the Elves that stayed home.
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P2)"] } }
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+expect:
+  life: { P1: 20 }
+  zones: { P1.graveyard: ["Eiganjo, Seat of the Empire"], P2.graveyard: [Grizzly Bears], P2.battlefield: [Llanowar Elves] }
