@@ -1391,6 +1391,16 @@ pub enum Effect {
         cost: Vec<CostPart>,
         effect: Box<Effect>,
     },
+    /// "Return it to the battlefield under its owner's control with a flying
+    /// counter on it" (Luminous Broodmoth): it enters with the counters
+    /// (CR 122.6).
+    MoveWithCounters {
+        what: ObjectSet,
+        to: Destination,
+        under_owners: bool,
+        counter: CounterKind,
+        amount: u32,
+    },
     /// "Each player …": the effect runs for each player in APNAP order (CR 101.4), binding `each`.
     ForEachPlayer {
         players: PlayerRel,
@@ -2418,6 +2428,9 @@ pub enum RestOrder {
     BottomAnyOrder,
     /// On the bottom in a random order.
     BottomRandom,
+    /// "Put the rest into your graveyard" (Malevolent Rumble). Graveyard
+    /// order isn't modelled (CR 404.3, Q64).
+    Graveyard,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

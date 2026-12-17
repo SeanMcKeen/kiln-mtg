@@ -2842,6 +2842,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    // A look or reveal followed by more sentences ("… put the rest into your
+    // graveyard. create a 0/1 … token", Malevolent Rumble).
+    if text.starts_with("reveal the top ") || text.starts_with("look at the top ") {
+        for (i, _) in text.match_indices(". ") {
+            if let Some(look) = look_put_rest(&text[..i]) {
+                let mark = ctx.targets.len();
+                if let Some(next) = effect_text(&text[i + 2..], ctx) {
+                    return Some(Effect::Seq(vec![look, next]));
+                }
+                ctx.targets.truncate(mark);
+            }
+        }
+    }
     if let Some(e) = reflexive(text, ctx) {
         return Some(e);
     }
@@ -4277,6 +4290,18 @@ fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
                     filter,
                 });
             }
+            // "if another Desert was returned this way" (Arid Archway): any
+            // permanent this effect returned to hand matches.
+            if let Some(what) = cond.strip_suffix(" was returned this way") {
+                let mut c = Cur::new(what);
+                let (filter, false) = filter(&mut c)? else {
+                    return None;
+                };
+                return c.done().then_some(Condition::RememberedMatches {
+                    name: "returned".into(),
+                    filter,
+                });
+            }
             // "if five or more mana was spent to cast that spell" (opus).
             if ctx.trigger
                 && let Some(rest) = cond.strip_suffix(" or more mana was spent to cast that spell")
@@ -5385,6 +5410,40 @@ fn reordered_effect(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// and the rest on the bottom of your library in any order" (Stock Up).
 fn look_put_rest(text: &str) -> Option<Effect> {
     let mut c = Cur::new(text);
+    // "reveal the top four cards of your library. you may put a permanent
+    // card from among them into your hand. put the rest into your
+    // graveyard" (Malevolent Rumble; CR 701.20a).
+    if c.lit("reveal the top ") {
+        let count = Quantity::Fixed(c.number()?);
+        if !c.lit(" cards of your library. you may put ") || !(c.lit("a ") || c.lit("an ")) {
+            return None;
+        }
+        let (filter, false) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.lit(" from among them into your hand. put the rest into your graveyard") || !c.done()
+        {
+            return None;
+        }
+        return Some(Effect::Seq(vec![
+            Effect::Reveal(ObjectSet::TopOfLibrary {
+                owner: PlayerRef::You,
+                count: count.clone(),
+            }),
+            Effect::LookAtTop {
+                who: PlayerRef::You,
+                count,
+                take: Some(TakeSpec {
+                    filter,
+                    up_to: 1,
+                    to: Destination::Hand,
+                    remember: None,
+                    exactly: false,
+                }),
+                rest: RestOrder::Graveyard,
+            },
+        ]));
+    }
     if !c.lit("look at the top ") {
         return None;
     }
@@ -5802,6 +5861,42 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             || probe.lit("their owner's control")
             || probe.lit("their owners' control"))
     {
+        // "whenever a creature dies, return it": the card it became in the
+        // graveyard (CR 400.7e).
+        let what = match what {
+            ObjectSet::One(ObjectRef::Triggering) if ctx.trigger => {
+                ObjectSet::One(ObjectRef::Remembered("became".into()))
+            }
+            w => w,
+        };
+        // "… with a flying counter on it" (Luminous Broodmoth; CR 122.6).
+        let mut with = probe;
+        if with.lit(" with ") {
+            let amount = if with.lit("a ") || with.lit("an ") {
+                Some(1)
+            } else {
+                with.number()
+                    .and_then(|n| u32::try_from(n).ok())
+                    .filter(|_| with.lit(" "))
+            };
+            if let Some(amount) = amount
+                && let Some(counter) = counter_kind(&mut with)
+                && with.lit(if amount == 1 {
+                    " counter on it"
+                } else {
+                    " counters on it"
+                })
+            {
+                *c = with;
+                return Some(Effect::MoveWithCounters {
+                    what,
+                    to: Destination::Battlefield,
+                    under_owners: true,
+                    counter,
+                    amount,
+                });
+            }
+        }
         *c = probe;
         return Some(Effect::Move {
             what,

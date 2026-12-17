@@ -887,6 +887,7 @@ impl Game {
                     old,
                     new,
                     noncreature,
+                    keywords,
                 },
             ) => {
                 if matches!(trigger, Trigger::Dies(_)) && !matches!(to, ZoneId::Graveyard(_)) {
@@ -901,6 +902,20 @@ impl Game {
                 }
                 let ok = if f.this {
                     *old == source
+                } else if let Some(k) = keywords {
+                    // CR 603.10a: keywords as it last existed ("a creature
+                    // without flying" that died with a flying counter).
+                    let mut printed = f.clone();
+                    let with = std::mem::take(&mut printed.with_keyword);
+                    let without = std::mem::take(&mut printed.without_keyword);
+                    (!f.other || *old != source)
+                        && def_matches(self, *def, *controller, &printed, you)
+                        && with
+                            .iter()
+                            .all(|w| crate::card::Keywords::of_ir(w).is_none_or(|b| k.has(b)))
+                        && !without
+                            .iter()
+                            .any(|w| crate::card::Keywords::of_ir(w).is_some_and(|b| k.has(b)))
                 } else {
                     (!f.other || *old != source) && def_matches(self, *def, *controller, f, you)
                 };

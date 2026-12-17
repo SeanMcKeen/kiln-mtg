@@ -96,6 +96,10 @@ pub(crate) struct EffectCtx {
     /// Replacement effects already applied to the event this effect replaces
     /// (CR 614.5, 616.1f).
     pub applied: crate::replacement::Applied,
+    /// Counters the object being put onto the battlefield enters with
+    /// ("with a flying counter on it"; CR 122.6).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entering_extra: Option<(kiln_cards::ir::CounterKind, u32)>,
 }
 
 impl EffectCtx {
@@ -122,6 +126,7 @@ impl EffectCtx {
             tapped_for_mana: false,
             paying: false,
             applied: SmallVec::new(),
+            entering_extra: None,
         }
     }
 }
@@ -255,6 +260,9 @@ pub(crate) enum Frame {
         to: Destination,
         who: PlayerId,
     },
+    /// After a "with a flying counter on it" move: later moves enter
+    /// without the extra counters.
+    ClearEnteringExtra,
     /// Return the card this Aura enchants (Animate Dead), after any
     /// "as this enters, choose" (CR 614.12).
     ReturnAttached { tapped: bool },
@@ -572,6 +580,16 @@ fn follow_source(ctx: &mut EffectCtx, old: ObjectId, new: Option<ObjectId>, to: 
 fn follow_remembered(ctx: &mut EffectCtx, old: ObjectId, new: Option<ObjectId>, to: ZoneId) {
     let Some(new) = new else { return };
     if matches!(to, ZoneId::Hand(_) | ZoneId::Library(_)) {
+        // "if another Desert was returned this way" (Arid Archway) asks
+        // about the card the effect itself returned to hand. The source
+        // returning itself isn't "another" one, so it stays unfollowed.
+        if matches!(to, ZoneId::Hand(_)) && old != ctx.source {
+            for (_, ids) in ctx.remembered.iter_mut().filter(|(k, _)| k == "returned") {
+                for id in ids.iter_mut().filter(|id| **id == old) {
+                    *id = new;
+                }
+            }
+        }
         return;
     }
     for (_, ids) in &mut ctx.remembered {
@@ -981,6 +999,9 @@ impl Game {
                                 let entry = (t.ctx.source, a.defending, a.planeswalker);
                                 self.returned_attackers.retain(|x| x.0 != t.ctx.source);
                                 self.returned_attackers.push(entry);
+                            }
+                            if p.purpose == CardPurpose::ReturnToHand {
+                                remember_more(&mut t.ctx, "returned", id);
                             }
                             t.frames.push(Frame::Pick(p));
                             self.place_or_defer(&mut t, id, to, who);
@@ -1432,6 +1453,10 @@ impl Game {
                     return Flow::Decide(p, kind, "614.12");
                 }
                 self.return_attached(t.ctx.source, controller, tapped);
+                Flow::Continue
+            }
+            Frame::ClearEnteringExtra => {
+                t.ctx.entering_extra = None;
                 Flow::Continue
             }
             Frame::Place { ids, to, who } => {
@@ -1930,6 +1955,43 @@ impl Game {
                 }
                 let ids = self.set_now(&t.ctx, what);
                 self.exile_all(&mut t.ctx, &ids, remember, face_down);
+            }
+            // CR 122.6: each enters with the counters.
+            Effect::MoveWithCounters {
+                what,
+                to,
+                under_owners,
+                counter,
+                amount,
+            } => {
+                // The usual placement (questions as it enters, CR 614.12),
+                // one per owner; the clear runs after every placement.
+                let ids = self.set_now(&t.ctx, what);
+                t.frames.push(Frame::ClearEnteringExtra);
+                if *under_owners {
+                    let mut owners: Vec<PlayerId> = ids
+                        .iter()
+                        .filter_map(|id| self.obj(*id).map(|o| o.owner))
+                        .collect();
+                    owners.sort_unstable();
+                    owners.dedup();
+                    for p in owners.into_iter().rev() {
+                        let mine = ids
+                            .iter()
+                            .copied()
+                            .filter(|id| self.obj(*id).is_some_and(|o| o.owner == p))
+                            .collect();
+                        t.frames.push(Frame::Place {
+                            ids: mine,
+                            to: *to,
+                            who: p,
+                        });
+                    }
+                } else {
+                    let who = t.ctx.each.unwrap_or(t.ctx.controller);
+                    t.frames.push(Frame::Place { ids, to: *to, who });
+                }
+                t.ctx.entering_extra = Some((*counter, *amount));
             }
             Effect::Move {
                 what,
@@ -2806,6 +2868,7 @@ impl Game {
                         old: a,
                         new: a,
                         noncreature: false,
+                        keywords: None,
                     };
                     self.match_triggers_of(a, &e);
                 }
@@ -5878,6 +5941,7 @@ impl Game {
                 }
                 let tapped = to == Destination::BattlefieldTapped;
                 let counters = self.entering_counters(id, ZoneId::Battlefield);
+                let extra = ctx.entering_extra;
                 // CR 110.2: it enters under the control of the player putting
                 // it there; CR 110.5b: tapped if the effect says so.
                 let new = self.move_object_with(id, ZoneId::Battlefield, true, |g, new| {
@@ -5887,6 +5951,9 @@ impl Game {
                     }
                     g.bump_layers();
                     g.add_entering_counters(new, counters.as_ref());
+                    if let Some((kind, n)) = extra {
+                        g.add_counters(new, kind, n);
+                    }
                 });
                 if let (Some(new), Some(h)) = (new, host) {
                     self.attach(new, h, false);
@@ -7380,6 +7447,9 @@ impl Game {
                             self.returned_attackers.retain(|x| x.0 != t.ctx.source);
                             self.returned_attackers.push(entry);
                         }
+                        if p.purpose == CardPurpose::ReturnToHand {
+                            remember_more(&mut t.ctx, "returned", id);
+                        }
                         self.place_or_defer(t, id, to, p.who);
                     }
                     _ => p.picked.push(id),
@@ -7816,6 +7886,12 @@ impl Game {
                 self.rng.shuffle(&mut rest);
                 for id in rest {
                     self.place(&mut t.ctx, id, Destination::BottomOfLibrary, who);
+                }
+            }
+            // One move to the graveyard; its order isn't modelled (Q64).
+            RestOrder::Graveyard => {
+                for id in rest {
+                    self.place(&mut t.ctx, id, Destination::Graveyard, who);
                 }
             }
         }
@@ -8440,6 +8516,16 @@ fn zone_matches(z: ZoneName, actual: ZoneId) -> bool {
             | (ZoneName::Stack, ZoneId::Stack)
             | (ZoneName::Command, ZoneId::Command)
     )
+}
+
+/// Adds `id` to the objects remembered under `name` ("returned this way").
+fn remember_more(ctx: &mut EffectCtx, name: &str, id: ObjectId) {
+    match ctx.remembered.iter_mut().find(|(k, _)| k == name) {
+        Some((_, ids)) => ids.push(id),
+        None => ctx
+            .remembered
+            .push((name.into(), std::iter::once(id).collect())),
+    }
 }
 
 #[cfg(test)]

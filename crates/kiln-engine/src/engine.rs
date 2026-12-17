@@ -1638,6 +1638,9 @@ impl Game {
         let noncreature = old.zone == ZoneId::Battlefield
             && self.def(lki_def).is(CardType::Creature)
             && !self.is_creature(id);
+        let keywords = (old.zone == ZoneId::Battlefield)
+            .then(|| self.keywords(id))
+            .filter(|k| *k != self.def(lki_def).keywords);
         if old.zone == ZoneId::Battlefield {
             self.snapshot_leave_grants(id, lki_def);
         }
@@ -2002,6 +2005,7 @@ impl Game {
             old: id,
             new,
             noncreature,
+            keywords,
         });
         Some(new)
     }

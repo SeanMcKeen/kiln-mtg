@@ -2032,6 +2032,8 @@ fn objects(o: &ObjectSet, targets: &[TargetSpec]) -> String {
         ObjectSet::One(ObjectRef::This) => "~".into(),
         ObjectSet::One(ObjectRef::Target(i)) => target_phrase(targets, *i),
         ObjectSet::One(ObjectRef::Triggering) => "that card".into(),
+        // The card a dying creature became (CR 400.7e).
+        ObjectSet::One(ObjectRef::Remembered(name)) if name == "became" => "that card".into(),
         ObjectSet::One(ObjectRef::AttachedTo) => "enchanted creature".into(),
         ObjectSet::One(ObjectRef::Remembered(name)) if name == "token" => "that token".into(),
         ObjectSet::One(ObjectRef::Remembered(name)) if name == "exiled" => "the exiled card".into(),
@@ -2222,6 +2224,36 @@ fn jolted_text(v: &[Effect], t: &[TargetSpec]) -> Option<String> {
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
+    }
+    // Malevolent Rumble.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Reveal(ObjectSet::TopOfLibrary {
+                owner: PlayerRef::You,
+                count,
+            }),
+            Effect::LookAtTop {
+                who: PlayerRef::You,
+                count: n,
+                take:
+                    Some(crate::ir::TakeSpec {
+                        filter,
+                        up_to: 1,
+                        to: Destination::Hand,
+                        remember: None,
+                        exactly: false,
+                    }),
+                rest: crate::ir::RestOrder::Graveyard,
+            },
+        ] = v.as_slice()
+        && count == n
+    {
+        let noun = card_phrase(filter);
+        return format!(
+            "reveal the top {} cards of your library. you may put {} {noun} from among them into your hand. put the rest into your graveyard",
+            qty(count),
+            article(&noun)
+        );
     }
     // Cataclysm, Ajani's −4 (CR 701.21a).
     if let Effect::Seq(v) = e
@@ -3479,6 +3511,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } => format!(
             "return {} to the battlefield under its owner's control",
             objects(what, t)
+        ),
+        Effect::MoveWithCounters {
+            what,
+            to: Destination::Battlefield,
+            under_owners: true,
+            counter,
+            amount,
+        } => format!(
+            "return {} to the battlefield under its owner's control with {} {} {} on it",
+            objects(what, t),
+            if *amount == 1 { "a".to_owned() } else { number_word(*amount) },
+            counter_word(counter),
+            if *amount == 1 { "counter" } else { "counters" }
         ),
         Effect::Move {
             what: what @ ObjectSet::One(ObjectRef::Target(i)),
@@ -5248,6 +5293,10 @@ fn if_phrase(c: &Condition) -> Option<String> {
         // "an artifact card was discarded this way".
         Condition::RememberedMatches { name, filter } if name == "discarded" => {
             format!("a {} was discarded this way", card_phrase(filter))
+        }
+        // "another Desert was returned this way".
+        Condition::RememberedMatches { name, filter } if name == "returned" => {
+            format!("{} was returned this way", filter_phrase(filter, false))
         }
         // "it has unearth": a keyword filter on the last target.
         Condition::TargetMatches { filter, .. }

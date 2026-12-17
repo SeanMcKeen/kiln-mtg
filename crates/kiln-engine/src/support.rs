@@ -412,6 +412,11 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::Exile { what, .. } => set(what),
         Effect::Move { what, .. }
+        | Effect::MoveWithCounters {
+            what,
+            to: kiln_cards::ir::Destination::Battlefield,
+            ..
+        }
         | Effect::Pump { what, .. }
         | Effect::Tap(what)
         | Effect::Untap(what)
@@ -428,6 +433,9 @@ fn effect(e: &Effect) -> Check {
         Effect::Counter(ObjectSet::One(ObjectRef::Target(_) | ObjectRef::Triggering))
         | Effect::CounterAndExile(ObjectSet::One(ObjectRef::Target(_))) => Ok(()),
         Effect::CounterAndExile(_) => Err("countering anything but a targeted spell".into()),
+        Effect::MoveWithCounters { .. } => {
+            Err("moving with counters anywhere but onto the battlefield".into())
+        }
         Effect::CounterAndSuspend {
             what: ObjectSet::One(ObjectRef::Target(_)),
             ..

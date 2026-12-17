@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Arid Archway: enters tapped, returns a land you control (itself included); returning another Desert surveils 1"
+cr: ["614.1d", "603.3", "608.2c", "701.25a"]
+verifies: [Arid Archway]
+players:
+  - battlefield: [Plains, Ramunap Ruins]
+    hand: [Arid Archway]
+    library: [Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Arid Archway
+  - pass_all
+  - check: { decision: { player: P1, options: ["Return to hand Plains (P1)", "Return to hand Ramunap Ruins (P1)", "Return to hand Arid Archway (P1)"] } }
+  - choose: Return to hand Ramunap Ruins (P1)
+  # Another Desert was returned: surveil 1.
+  - check: { decision: { player: P1, options: ["Stop", "Put into graveyard Island"] } }
+  - choose: Put into graveyard Island
+expect:
+  zones: { P1.hand: [Ramunap Ruins], P1.graveyard: [Island], P1.library: [Swamp], P1.battlefield: [Plains, Arid Archway] }
+  tapped: { Arid Archway: true }

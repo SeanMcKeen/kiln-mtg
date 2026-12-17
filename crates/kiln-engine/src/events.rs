@@ -54,6 +54,10 @@ pub enum Event {
         /// creature (CR 700.4, 603.10a).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         noncreature: bool,
+        /// Its keywords as it left the battlefield, when they differ from
+        /// its printed ones (a flying counter; CR 603.10a look-back).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        keywords: Option<crate::card::Keywords>,
     },
     LandPlayed {
         player: PlayerId,
