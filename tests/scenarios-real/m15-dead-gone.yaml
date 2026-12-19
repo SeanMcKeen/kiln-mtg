@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dead // Gone: a split card is cast as either half (CR 709.3); it resolves as that half and goes to the graveyard as the whole card (CR 709.4)"
+cr: ["709.3", "709.3a", "709.3b", "709.4"]
+verifies: [Dead // Gone]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Dead // Gone]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dead // Gone
+  - check: { decision: { player: P1, options: ["Cast Dead", "Cast Gone"] } }
+  - choose: Cast Gone
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dead // Gone], P2.hand: [Grizzly Bears], P2.battlefield: [] }

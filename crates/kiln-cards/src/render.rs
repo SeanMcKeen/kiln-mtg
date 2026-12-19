@@ -2016,11 +2016,17 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         }
         TargetKind::SpellOrPermanent(f) => format!("target spell or {}", filter_phrase(f, false)),
         TargetKind::Spell(f) => {
-            let adj = spell_adjectives(f);
+            let mut g = f.clone();
+            let tail = match std::mem::take(&mut g.controller) {
+                PlayerRel::You => " you control",
+                PlayerRel::Opponent => " an opponent controls",
+                PlayerRel::Any => "",
+            };
+            let adj = spell_adjectives(&g);
             if adj.is_empty() {
-                "target spell".into()
+                format!("target spell{tail}")
             } else {
-                format!("target {adj} spell")
+                format!("target {adj} spell{tail}")
             }
         }
     };
@@ -2224,6 +2230,17 @@ fn jolted_text(v: &[Effect], t: &[TargetSpec]) -> Option<String> {
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
+    }
+    // "earthbend N" (CR 701.66a).
+    if let Effect::Seq(v) = e
+        && let Some(Effect::PutCounters {
+            what: ObjectSet::One(ObjectRef::Target(i)),
+            amount: Quantity::Fixed(n),
+            ..
+        }) = v.get(2)
+        && crate::parse::earthbend(*i, *n).as_ref() == Some(e)
+    {
+        return format!("earthbend {n}");
     }
     // Malevolent Rumble.
     if let Effect::Seq(v) = e
@@ -3944,6 +3961,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::DealDividedDamage {
             slot,
             amount: Quantity::Fixed(n),
+            most: Some(most @ (2 | 3)),
+        } if let Some(spec) = t.get(usize::from(*slot))
+            && spec.at_least == Some(1)
+            && spec.up_to == Some((*most).min(u32::try_from(*n).unwrap_or(0)))
+            && spec.what == TargetKind::Any =>
+        {
+            format!(
+                "~ deals {n} damage divided as you choose among {} targets",
+                if *most == 2 { "one or two" } else { "one, two, or three" }
+            )
+        }
+        Effect::DealDividedDamage {
+            slot,
+            amount: Quantity::Fixed(n),
+            most: None,
         } if let Some(spec) = t.get(usize::from(*slot))
             && spec.at_least == Some(1)
             && spec.up_to == u32::try_from(*n).ok() =>
@@ -3969,7 +4001,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("~ deals {n} damage divided as you choose among any number of {among}")
         }
-        Effect::DealDividedDamage { slot, amount } => format!(
+        Effect::DealDividedDamage { slot, amount, .. } => format!(
             "~ deals {} damage divided as you choose among {}",
             qty(amount),
             target_phrase(t, *slot)

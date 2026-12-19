@@ -488,6 +488,13 @@ pub struct CardDef {
     /// Before pooling: the back face's definition.
     #[serde(skip)]
     pub back_face: Option<Box<CardDef>>,
+    /// A split card's two halves, set by the pool on the whole card
+    /// (CR 709). Each half's `front` is the whole card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub split: Option<[DefId; 2]>,
+    /// Before pooling: a split card's halves.
+    #[serde(skip)]
+    pub split_faces: Vec<CardDef>,
 }
 
 /// Bitmask of the target slots an effect refers to.
@@ -1025,6 +1032,8 @@ impl CardDef {
             bestow_of: None,
             card_name: None,
             back_face: None,
+            split: None,
+            split_faces: Vec::new(),
         };
         crate::support::check(&def).map_err(|reason| Unsupported {
             name: def.name.clone(),
@@ -1673,12 +1682,105 @@ impl CardDef {
         CardDef::new(Characteristics::from_record(rec)?, face.abilities.clone())
     }
 
+    /// A split card (CR 709): the whole card, whose characteristics are its
+    /// halves' combined everywhere but the stack (CR 709.4), and its two
+    /// halves, each cast on its own (CR 709.3).
+    fn split_card(rec: &CardRecord, faces: &[FaceIr]) -> Result<CardDef, Unsupported> {
+        let unsupported = |reason: &str| Unsupported {
+            name: rec.name.clone(),
+            reason: reason.to_owned(),
+        };
+        if rec.faces.len() != 2 || faces.len() != 2 {
+            return Err(unsupported("a split card without two halves"));
+        }
+        let halves = [
+            CardDef::new(
+                Characteristics::from_face(rec, 0)?,
+                faces[0].abilities.clone(),
+            )?,
+            CardDef::new(
+                Characteristics::from_face(rec, 1)?,
+                faces[1].abilities.clone(),
+            )?,
+        ];
+        // CR 709.5: Rooms (split permanents) lock and unlock their halves.
+        if halves
+            .iter()
+            .any(|h| !(h.is(CardType::Instant) || h.is(CardType::Sorcery)))
+        {
+            return Err(unsupported("split permanent cards (Rooms, CR 709.5)"));
+        }
+        // Fuse and aftermath change how the halves are cast (CR 702.102,
+        // 702.127).
+        if halves
+            .iter()
+            .any(|h| h.abilities.iter().any(|a| matches!(a, Ability::Keyword(_))))
+        {
+            return Err(unsupported(
+                "split halves with keyword abilities (fuse, aftermath)",
+            ));
+        }
+        let mut whole = halves[0].clone();
+        whole.name = rec.name.clone();
+        // CR 709.4b: the combined mana cost; its mana value is the sum.
+        let mut generic = 0u32;
+        let mut rest = Vec::new();
+        for s in halves
+            .iter()
+            .filter_map(|h| h.mana_cost.as_ref())
+            .flat_map(|c| c.symbols().iter().cloned())
+        {
+            match s {
+                kiln_types::ManaSymbol::Generic(n) => generic += n,
+                other => rest.push(other),
+            }
+        }
+        let symbols = (generic > 0)
+            .then_some(kiln_types::ManaSymbol::Generic(generic))
+            .into_iter()
+            .chain(rest);
+        whole.mana_cost = Some(kiln_types::ManaCost::new(symbols));
+        whole.colors = halves[0].colors.union(halves[1].colors);
+        // CR 709.4c: each card type of either half.
+        let mut types = halves[0].type_line.clone();
+        for t in &halves[1].type_line.card_types {
+            if !types.card_types.contains(t) {
+                types.card_types.push(*t);
+            }
+        }
+        for s in &halves[1].type_line.supertypes {
+            if !types.supertypes.contains(s) {
+                types.supertypes.push(*s);
+            }
+        }
+        for s in &halves[1].type_line.subtypes {
+            if !types.subtypes.contains(s) {
+                types.subtypes.push(s.clone());
+            }
+        }
+        whole.type_line = types;
+        // The halves' spell abilities work only on the stack, as the half
+        // being cast (CR 709.3b).
+        whole.abilities = Vec::new();
+        whole.keywords = Keywords::default();
+        whole.mana_abilities = Default::default();
+        whole.mode_slots = SmallVec::new();
+        whole.trigger_mode_slots = SmallVec::new();
+        whole.hidden_from = None;
+        whole.enchant = None;
+        whole.split_faces = halves.to_vec();
+        Ok(whole)
+    }
+
     /// Builds a definition from a record and IR for each of its faces: a
     /// modal or nonmodal (transforming) double-faced card gets both faces
     /// (CR 712.2-3); other layouts with several faces aren't supported yet.
     pub fn from_record_faces(rec: &CardRecord, faces: &[FaceIr]) -> Result<CardDef, Unsupported> {
         if rec.faces.len() == 1 {
             return CardDef::from_record_ir(rec, faces.first().unwrap_or(&FaceIr::default()));
+        }
+        if rec.layout == kiln_data::Layout::Split {
+            return CardDef::split_card(rec, faces);
         }
         // CR 715.3: an adventurer card is cast normally or as its Adventure,
         // the way a modal double-faced card is cast by either face.
@@ -3819,6 +3921,7 @@ impl CardPool {
             .abilities
             .iter()
             .chain(def.back_face.iter().flat_map(|b| b.abilities.iter()))
+            .chain(def.split_faces.iter().flat_map(|h| h.abilities.iter()))
             .cloned()
             .collect();
         let mut tokens: Vec<(String, CardDef)> = token_specs(&both)
@@ -3829,6 +3932,7 @@ impl CardPool {
         tokens.dedup_by(|a, b| a.0 == b.0);
         let mut def = def;
         let back_face = def.back_face.take();
+        let split_faces = std::mem::take(&mut def.split_faces);
         let alias = def.card_name.clone();
         let granted = granted_land_types(&def.abilities);
         let mut grants: Vec<(String, CardDef)> = granted_abilities(&both)
@@ -3899,6 +4003,15 @@ impl CardPool {
             back.front = Some(id);
             let bid = self.push(back);
             self.defs[id.0 as usize].back = Some(bid);
+        }
+        // CR 709: a split card's halves, each pointing back to the whole card
+        // (what it is outside the stack, CR 709.4).
+        if let Ok([mut a, mut b]) = <[CardDef; 2]>::try_from(split_faces) {
+            a.front = Some(id);
+            b.front = Some(id);
+            let ia = self.push(a);
+            let ib = self.push(b);
+            self.defs[id.0 as usize].split = Some([ia, ib]);
         }
         if let Some(full) = alias {
             self.by_name.entry(full).or_insert(id);

@@ -1391,6 +1391,24 @@ impl Ctx {
     }
 }
 
+/// Earthbend N on target `slot` (CR 701.66a): the land becomes a 0/0 land
+/// creature with haste, gets N +1/+1 counters, and returns to the battlefield
+/// tapped under your control when it dies or is put into exile.
+pub(crate) fn earthbend(slot: u8, n: i64) -> Option<Effect> {
+    let t = serde_json::json!({ "target": slot });
+    serde_json::from_value(serde_json::json!({ "seq": [
+        { "become": { "what": { "one": t }, "base_pt": [0, 0], "add_types": ["creature"], "permanent": true } },
+        { "gain_ability": { "what": { "one": t }, "ability": { "keyword": "haste" }, "permanent": true } },
+        { "put_counters": { "what": { "one": t }, "counter": "+1/+1", "amount": n } },
+        { "delayed": {
+            "at": { "any_of": [{ "dies": { "this": true } }, { "exiled": { "this": true } }] },
+            "about": t,
+            "effect": { "move": { "what": { "one": { "remembered": "became" } }, "to": "battlefield_tapped" } }
+        } }
+    ] }))
+    .ok()
+}
+
 fn shift_targets(e: Effect, by: u8) -> Effect {
     if by == 0 {
         return e;
@@ -2112,6 +2130,14 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             f.zone = Some(ZoneName::Graveyard);
         }
         if probe.lit(" spell") {
+            // "target instant or sorcery spell you control" (Mirrorpool).
+            if f.controller == PlayerRel::Any {
+                if probe.lit(" you control") {
+                    f.controller = PlayerRel::You;
+                } else if probe.lit(" an opponent controls") {
+                    f.controller = PlayerRel::Opponent;
+                }
+            }
             *c = probe;
             return Some(ctx.add(TargetSpec {
                 what: TargetKind::Spell(f),
@@ -2396,6 +2422,7 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
     if c.lit("defending player") {
         return Some(PlayerRef::Defending);
     }
+    // "the exiled card's owner" (Skyclave Apparition; CR 607.2a).
     // "whenever an opponent casts a spell, they lose 1 life": in a trigger,
     // "they" is the triggering player.
     if ctx.trigger && c.word("they") {
@@ -4669,7 +4696,7 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
 /// target creatures [and/or planeswalkers]": up to N targets, each dealt at
 /// least 1 (CR 601.2d), the division announced as it's cast or put on the
 /// stack (CR 603.3d).
-fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64) -> Option<Effect> {
+fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64, most: i64) -> Option<Effect> {
     let what = if c.lit("targets") {
         TargetKind::Any
     } else if c.lit("target creatures and/or planeswalkers") {
@@ -4688,7 +4715,7 @@ fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64) -> Option<Effect> {
     let slot = u8::try_from(ctx.targets.len()).ok()?;
     ctx.targets.push(TargetSpec {
         what,
-        up_to: Some(u32::try_from(n).ok()?),
+        up_to: Some(u32::try_from(most).ok()?),
         when: None,
         different_from: None,
         count_x: false,
@@ -4697,6 +4724,7 @@ fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64) -> Option<Effect> {
     Some(Effect::DealDividedDamage {
         slot,
         amount: Quantity::Fixed(n),
+        most: (most != n).then(|| u32::try_from(most).ok()).flatten(),
     })
 }
 
@@ -6089,7 +6117,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             count_x: false,
             at_least: None,
         });
-        return Some(Effect::DealDividedDamage { slot, amount });
+        return Some(Effect::DealDividedDamage {
+            slot,
+            amount,
+            most: None,
+        });
     }
     ctx.targets.truncate(mark);
     // "whenever a creature you control attacks, that creature deals 1 damage
@@ -6129,7 +6161,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             if let Quantity::Fixed(n) = q
                 && c.lit(" damage divided as you choose among any number of ")
             {
-                return divided_damage(c, ctx, n);
+                return divided_damage(c, ctx, n, n);
+            }
+            // "… among one or two targets" (Fire // Ice), "… among one, two,
+            // or three targets" (Arc Lightning): at most that many targets.
+            if let Quantity::Fixed(n) = q {
+                let most = if c.lit(" damage divided as you choose among one or two ") {
+                    Some(2)
+                } else if c.lit(" damage divided as you choose among one, two, or three ") {
+                    Some(3)
+                } else {
+                    None
+                };
+                if let Some(most) = most {
+                    let mut e = divided_damage(c, ctx, n, most.min(n))?;
+                    if let Effect::DealDividedDamage { most: m, .. } = &mut e {
+                        *m = u32::try_from(most).ok();
+                    }
+                    return Some(e);
+                }
             }
             if !c.lit(" damage to ") {
                 return None;
@@ -6860,6 +6910,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             who: PlayerRef::You,
             amount: Quantity::Fixed(n),
         });
+    }
+    // "earthbend N" (CR 701.66a): a target land you control.
+    if c.lit("earthbend ") {
+        let n = c.number()?;
+        let slot = ctx.add(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                types: vec!["land".into()],
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            count_x: false,
+            at_least: None,
+        });
+        return earthbend(slot, n);
     }
     if c.lit("surveil ") {
         return c.number().map(|n| Effect::Surveil {

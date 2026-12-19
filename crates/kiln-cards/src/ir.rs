@@ -1714,6 +1714,10 @@ pub enum Effect {
     DealDividedDamage {
         slot: u8,
         amount: Quantity,
+        /// "among one or two targets": the printed cap on targets, when it
+        /// isn't "any number of" (Fire // Ice; CR 601.2d).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        most: Option<u32>,
     },
     /// "[player] mills N cards" (CR 701.13a): the milled cards are added to
     /// `remember` (so "each player mills" collects them all).

@@ -177,7 +177,7 @@ fn divided_spec(def: &CardDef, ability: Option<u8>) -> Option<(u8, Quantity)> {
     };
     let mut found = None;
     effect.walk(&mut |e| {
-        if let Effect::DealDividedDamage { slot, amount } = e {
+        if let Effect::DealDividedDamage { slot, amount, .. } = e {
             found = Some((*slot, amount.clone()));
         }
     });
@@ -1002,6 +1002,10 @@ impl Game {
         let Some(def_id) = self.obj(id).map(|o| o.def) else {
             return false;
         };
+        // CR 709.3: a split card is cast as one of its halves.
+        if self.def(def_id).split.is_some() {
+            return !self.castable_faces(p, id, sorcery_timing).is_empty();
+        }
         self.can_cast_face(p, id, def_id, sorcery_timing)
     }
 
@@ -1014,7 +1018,8 @@ impl Game {
         sorcery_timing: bool,
     ) -> bool {
         let def = self.def(def_id);
-        if !self.cast_allowed(p, id) {
+        // The whole split card is never the spell (CR 709.3a).
+        if def.split.is_some() || !self.cast_allowed(p, id) {
             return false;
         }
         // CR 117.1a, 702.8a: instants and flash any time the player has

@@ -267,7 +267,9 @@ impl Game {
         // "a double-faced card" (CR 712.1).
         if f.double_faced && {
             let d = self.def(o.def);
-            d.back.is_none() && d.front.is_none()
+            (d.back.is_none() && d.front.is_none())
+                || d.split.is_some()
+                || d.front.is_some_and(|w| self.def(w).split.is_some())
         } {
             return false;
         }

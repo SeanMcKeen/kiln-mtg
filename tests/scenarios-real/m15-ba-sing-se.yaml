@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Ba Sing Se: earthbend 2 makes target land you control a 0/0 haste land creature with two +1/+1 counters; when it dies it returns tapped (CR 701.66a)"
+cr: ["701.66a", "613.1d", "603.7"]
+verifies: [Ba Sing Se]
+players:
+  - battlefield: [Ba Sing Se, Forest, Forest, Plains, Mountain, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Mountain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ba Sing Se ability 3
+  - choose: Target Plains (P1)
+  - choose: Pay with Forest, Forest, Mountain
+  - pass_all
+  - check: { pt: { Plains: [2, 2] } }
+  - check: { counters: { Plains: { +1/+1: 2 } } }
+  - choose: Cast Lightning Bolt
+  - choose: Target Plains (P1)
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ba Sing Se, Forest, Forest, Plains, Mountain, Mountain], P1.graveyard: [Lightning Bolt] }
+  tapped: { Plains: true }
+  types: { Plains: [Land] }

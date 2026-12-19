@@ -3713,6 +3713,20 @@ impl Game {
             return Vec::new();
         };
         let mut faces = Vec::new();
+        // CR 709.3: a split card's halves, each judged as that half.
+        if let Some(halves) = self.def(front).split {
+            for half in halves {
+                let mut g = self.clone();
+                if let Some(o) = g.objects.get_mut(id) {
+                    o.def = half;
+                }
+                g.bump_layers();
+                if g.can_cast(p, id, sorcery_timing) {
+                    faces.push(half);
+                }
+            }
+            return faces;
+        }
         if !self.def(front).is(CardType::Land) && self.can_cast(p, id, sorcery_timing) {
             faces.push(front);
         }

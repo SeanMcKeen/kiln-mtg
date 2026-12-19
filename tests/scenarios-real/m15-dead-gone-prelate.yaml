@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Dead // Gone under Sanctum Prelate naming 1: only the half being cast is evaluated (CR 709.3a), so Dead can't be cast and Gone is cast without a face choice"
+cr: ["709.3a", "601.2e", "202.3"]
+verifies: [Dead // Gone]
+players:
+  - battlefield: [Plains, Plains, Plains, Mountain, Mountain, Mountain]
+    hand: [Sanctum Prelate, Dead // Gone]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sanctum Prelate
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: Choose 1
+  - choose: Cast Dead // Gone
+  # No face choice: Dead (mana value 1) is prohibited, so this is Gone,
+  # which can't target Sanctum Prelate (a creature you control).
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P2)"] } }
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dead // Gone], P2.hand: [Grizzly Bears] }
