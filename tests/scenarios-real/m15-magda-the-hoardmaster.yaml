@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Magda, the Hoardmaster: targeting an opponent's creature is a crime; the trigger makes a tapped Treasure, only once each turn (CR 700.13, 603.2h)"
+cr: ["700.13", "603.2h", "111.10a"]
+verifies: ["Magda, the Hoardmaster"]
+players:
+  - battlefield: ["Magda, the Hoardmaster", Dwarven Scorcher, Dwarven Scorcher, Dwarven Scorcher, Llanowar Elves]
+  - battlefield: [Llanowar Elves, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Targeting your own creature is no crime.
+  - choose: Activate Dwarven Scorcher ability 1
+  - choose: Target Llanowar Elves (P1)
+  - pass_all
+  - choose: "No"
+  - check: { zones: { P1.battlefield: ["Magda, the Hoardmaster", Dwarven Scorcher, Dwarven Scorcher] } }
+  # Targeting an opponent's creature is (CR 700.13): the trigger resolves first.
+  - choose: Activate Dwarven Scorcher ability 1
+  - choose: Target Llanowar Elves (P2)
+  - pass_all
+  - check: { tapped: { Treasure: true }, zones: { P1.battlefield: ["Magda, the Hoardmaster", Dwarven Scorcher, Treasure] } }
+  - pass_all
+  - choose: "No"
+  # Only once each turn (CR 603.2h).
+  - choose: Activate Dwarven Scorcher ability 1
+  - choose: Target Llanowar Elves (P2)
+  - pass_all
+  - choose: "No"
+expect:
+  zones: { P1.battlefield: ["Magda, the Hoardmaster", Treasure], P2.battlefield: [] }

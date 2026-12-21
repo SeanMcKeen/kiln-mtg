@@ -1382,6 +1382,30 @@ impl Game {
                 }
                 continue;
             }
+            // CR 604.3, 607.2a: "the number of cards exiled with it", those
+            // still in exile (a card that left is a new object, CR 400.7).
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::CountLinked(name),
+                ..
+            }) = part
+            {
+                let n = l
+                    .source
+                    .map(|(s, _)| self.linked_cards(s, name))
+                    .unwrap_or_default()
+                    .iter()
+                    .filter(|id| self.obj(**id).is_some_and(|o| o.zone == ZoneId::Exile))
+                    .count();
+                let n = i32::try_from(n).unwrap_or(i32::MAX);
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(n);
+                        board.chars[i].toughness = Some(n);
+                    }
+                }
+                continue;
+            }
             // CR 702.167c: "the total power of the exiled cards used to craft
             // it" (their printed power, as cards in exile).
             if let Part::Static(StaticEffect::SetBasePt {
@@ -1802,7 +1826,8 @@ impl Game {
                     BasePt::Count(_)
                     | BasePt::CardsInYour(_)
                     | BasePt::Printed
-                    | BasePt::TotalPowerOfLinked(_) => 0,
+                    | BasePt::TotalPowerOfLinked(_)
+                    | BasePt::CountLinked(_) => 0,
                 };
                 if *power != BasePt::Printed {
                     c.power = Some(v(power));

@@ -1444,6 +1444,17 @@ impl Game {
                     amount,
                 },
             ) if *object == source && counter == k && *amount > 0 => Some(seen(Some(source), None)),
+            (Trigger::CommitsCrime { by }, Event::CommittedCrime { player }) => {
+                self.player_rel(*by, you, *player).then_some(TriggerInfo {
+                    became: None,
+                    object: None,
+                    player: Some(*player),
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: None,
+                })
+            }
             (Trigger::WinsCoinFlip { by }, Event::CoinFlipped { player, won: true }) => {
                 self.player_rel(*by, you, *player).then_some(TriggerInfo {
                     became: None,

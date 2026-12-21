@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Clown Car: roll X six-sided dice; a Clown Robot per odd result, a +1/+1 counter per even result (CR 706.1, 706.2, 107.3m)"
+cr: ["706.1", "706.2", "107.3m"]
+verifies: [Clown Car]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Clown Car]
+  - {}
+# This seed rolls one odd and two even results.
+seed: 2
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Clown Car
+  - choose: Choose 3
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  # The enters trigger uses the X paid (CR 107.3m).
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Clown Car, Clown Robot Token, Island, Island, Island] }
+  counters: { Clown Car: { "+1/+1": 2 } }
+  pt: { Clown Robot Token: [1, 1] }
+  types: { Clown Robot Token: [Artifact, Creature] }

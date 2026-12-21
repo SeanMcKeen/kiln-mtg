@@ -549,6 +549,31 @@ pub fn render_line(l: &LineIr) -> String {
 
 /// Renders abilities; consecutive keywords share a line, joined by commas.
 pub fn render_abilities(abilities: &[Ability]) -> String {
+    // A station symbol's section: "12+ | [abilities]" (CR 721.2a).
+    if let Some(Ability::Static(crate::ir::StaticAbility {
+        condition: Some(Condition::Station(n)),
+        ..
+    })) = abilities.first()
+    {
+        let inner: Option<Vec<Ability>> = abilities
+            .iter()
+            .map(|a| match a {
+                Ability::Static(crate::ir::StaticAbility {
+                    condition: Some(Condition::Station(m)),
+                    effect: StaticEffect::Grant { affected, keyword },
+                }) if m == n && affected.this => Some(Ability::Keyword(keyword.clone())),
+                Ability::Static(crate::ir::StaticAbility {
+                    condition: Some(Condition::Station(m)),
+                    effect: StaticEffect::GrantAbility { affected, ability },
+                }) if m == n && affected.this => Some((**ability).clone()),
+                _ => None,
+            })
+            .collect();
+        return match inner {
+            Some(v) => format!("{n}+ | {}", render_abilities(&v)),
+            None => "<station>".into(),
+        };
+    }
     let mut lines: Vec<String> = Vec::new();
     let mut keywords: Vec<String> = Vec::new();
     for a in abilities {
@@ -739,6 +764,19 @@ fn ability(a: &Ability) -> String {
                 }
                 _ => String::new(),
             }
+        }
+        // Station (CR 702.184a).
+        Ability::Activated(x)
+            if x.timing == crate::ir::Timing::Sorcery
+                && matches!(x.cost.as_slice(), [CostPart::TapUntapped { what, count: 1 }]
+                    if what.other && what.types == ["creature"] && what.controller == PlayerRel::You)
+                && matches!(&x.effect, Effect::PutCounters {
+                    what: ObjectSet::One(ObjectRef::This),
+                    counter: CounterKind::Charge,
+                    amount: Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::Remembered(r))),
+                } if r == "tapped") =>
+        {
+            "station".into()
         }
         // Crew N (CR 702.122a).
         Ability::Activated(x)
@@ -1959,6 +1997,9 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             let noun = card_phrase_n(&g, many);
             let whose = if f.owner == PlayerRel::You {
                 "your graveyard"
+            } else if many && t.same_zone {
+                // Unlicensed Hearse (CR 601.2c).
+                "a single graveyard"
             } else if many {
                 // "up to x target cards from graveyards" (Kozilek's Command).
                 "graveyards"
@@ -3039,6 +3080,42 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 "look at the top {} cards of your library and exile them face down. for as long as they remain exiled, you may play them if you control {article} {what}",
                 number_word(u32::try_from(*n).unwrap_or(0)),
             )
+        }
+        // Clown Car.
+        Effect::Seq(v)
+            if let [Effect::RollDice { count, sides: 6, odd: o, even: ev }, a, b] = v.as_slice()
+                && o == "odd"
+                && ev == "even" =>
+        {
+            let one = |e: &Effect| match e {
+                Effect::CreateToken { token, count: Quantity::Expr(QuantityExpr::Var(v)), controller, attacking, tapped, remember } if v == "odd" => Some(Effect::CreateToken {
+                    token: token.clone(),
+                    count: Quantity::Fixed(1),
+                    controller: controller.clone(),
+                    attacking: *attacking,
+                    tapped: *tapped,
+                    remember: remember.clone(),
+                }),
+                Effect::PutCounters { what, counter, amount: Quantity::Expr(QuantityExpr::Var(v)) } if v == "even" => Some(Effect::PutCounters {
+                    what: what.clone(),
+                    counter: *counter,
+                    amount: Quantity::Fixed(1),
+                }),
+                _ => None,
+            };
+            let n = match count {
+                Quantity::Expr(QuantityExpr::X) => "x".to_owned(),
+                Quantity::Fixed(k) => number_word(u32::try_from(*k).unwrap_or(0)).to_owned(),
+                _ => "<n>".to_owned(),
+            };
+            match (one(a), one(b)) {
+                (Some(a), Some(b)) => format!(
+                    "roll {n} six-sided dice. for each odd result, {}. for each even result, {}",
+                    effect(&a, t),
+                    effect(&b, t)
+                ),
+                _ => "<roll dice>".into(),
+            }
         }
         // Bottle-Cap Blast.
         Effect::Seq(v)
@@ -5310,6 +5387,10 @@ fn trigger_raw(tr: &Trigger) -> String {
             let s = rel_subject(*by);
             format!("whenever {s} {} a coin flip", verb(s, "win"))
         }
+        Trigger::CommitsCrime { by } => {
+            let s = rel_subject(*by);
+            format!("whenever {s} {} a crime", verb(s, "commit"))
+        }
         Trigger::CreatesToken { by } => {
             let s = rel_subject(*by);
             format!("whenever {s} {} a token", verb(s, "create"))
@@ -6167,6 +6248,11 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CostMorePerOtherSpellThisTurn) => {
             "each spell a player casts costs {1} more to cast for each other spell that player has cast this turn".into()
         }
+        StaticEffect::SetBasePt {
+            power: crate::ir::BasePt::CountLinked(name),
+            toughness: crate::ir::BasePt::CountLinked(_),
+            ..
+        } if name == "exiled" => "~'s power and toughness are each equal to the number of cards exiled with it".into(),
         StaticEffect::SetBasePt {
             power: crate::ir::BasePt::TotalPowerOfLinked(_),
             toughness: crate::ir::BasePt::TotalPowerOfLinked(_),

@@ -1159,6 +1159,42 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    if let Some(a) = station(line) {
+        return Some(LineIr::Abilities(vec![a]));
+    }
+    // A station symbol: "12+ | [abilities]" (CR 721.2a): this permanent has
+    // them as long as it has that many charge counters.
+    if let Some((n, inner)) = line.split_once("+ | ")
+        && !n.is_empty()
+        && n.chars().all(|ch| ch.is_ascii_digit())
+        && let Ok(n) = n.parse::<u32>()
+        && let Some(LineIr::Abilities(v)) = parse_line(inner, false)
+    {
+        let this = ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        };
+        let statics = v
+            .into_iter()
+            .map(|a| {
+                let effect = match a {
+                    Ability::Keyword(keyword) => StaticEffect::Grant {
+                        affected: this.clone(),
+                        keyword,
+                    },
+                    other => StaticEffect::GrantAbility {
+                        affected: this.clone(),
+                        ability: Box::new(other),
+                    },
+                };
+                Ability::Static(StaticAbility {
+                    effect,
+                    condition: Some(Condition::Station(n)),
+                })
+            })
+            .collect();
+        return Some(LineIr::Abilities(statics));
+    }
     if let Some(a) = craft(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
@@ -2059,6 +2095,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2079,6 +2116,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2096,6 +2134,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2106,6 +2145,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2116,6 +2156,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2185,6 +2226,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
                 up_to,
                 when: None,
                 different_from: None,
+                same_zone: false,
                 count_x: false,
                 at_least: None,
             }));
@@ -2195,6 +2237,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2214,6 +2257,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2228,6 +2272,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2258,6 +2303,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             up_to,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         }));
@@ -2436,6 +2482,7 @@ fn controlled_by(c: &mut Cur, ctx: &mut Ctx, f: &ObjectFilter) -> Option<PlayerR
                 up_to: None,
                 when: None,
                 different_from: None,
+                same_zone: false,
                 count_x: false,
                 at_least: None,
             });
@@ -2976,6 +3023,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 up_to: Some(1),
                 when: None,
                 different_from: None,
+                same_zone: false,
                 count_x: false,
                 at_least: None,
             });
@@ -3191,6 +3239,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 up_to: Some(1),
                 when: None,
                 different_from: None,
+                same_zone: false,
                 count_x: false,
                 at_least: None,
             });
@@ -3229,6 +3278,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -3268,6 +3318,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -3605,6 +3656,92 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             ]));
         }
     }
+    // "exile up to two target cards from a single graveyard" (Unlicensed
+    // Hearse; CR 601.2c): one zone for every target of the slot, and the
+    // cards are linked to the permanent's other abilities (CR 607.2a).
+    if let Some(head) = text
+        .trim_end_matches('.')
+        .strip_suffix(" from a single graveyard")
+        && head.starts_with("exile up to ")
+    {
+        let n = ctx.targets.len();
+        if let Some(Effect::Exile {
+            what,
+            face_down: false,
+            remember: None,
+        }) = effect_text(&format!("{head} from graveyards"), ctx)
+            && ctx.targets.len() == n + 1
+            && let Some(t) = ctx.targets.last_mut()
+            && t.up_to.is_some_and(|k| k > 1)
+        {
+            t.same_zone = true;
+            return Some(Effect::Exile {
+                what,
+                face_down: false,
+                remember: Some("exiled".into()),
+            });
+        }
+        return None;
+    }
+    // "roll x six-sided dice. for each odd result, create a 1/1 … token. for
+    // each even result, put a +1/+1 counter on ~" (Clown Car; CR 706.1).
+    if let Some(rest) = text.strip_prefix("roll ")
+        && let Some((n, rest)) = rest.split_once(" six-sided dice. for each odd result, ")
+        && let Some((odd, even)) = rest.split_once(". for each even result, ")
+    {
+        let count = if n == "x" {
+            Quantity::Expr(QuantityExpr::X)
+        } else {
+            let mut c = Cur::new(n);
+            let k = c.number()?;
+            if !c.done() {
+                return None;
+            }
+            Quantity::Fixed(k)
+        };
+        let per = |e: Effect, var: &str| -> Option<Effect> {
+            let q = Quantity::Expr(QuantityExpr::Var(var.into()));
+            match e {
+                Effect::CreateToken {
+                    token,
+                    count: Quantity::Fixed(1),
+                    controller,
+                    attacking,
+                    tapped,
+                    remember,
+                } => Some(Effect::CreateToken {
+                    token,
+                    count: q,
+                    controller,
+                    attacking,
+                    tapped,
+                    remember,
+                }),
+                Effect::PutCounters {
+                    what,
+                    counter,
+                    amount: Quantity::Fixed(1),
+                } => Some(Effect::PutCounters {
+                    what,
+                    counter,
+                    amount: q,
+                }),
+                _ => None,
+            }
+        };
+        let odd = per(effect_text(odd, ctx)?, "odd")?;
+        let even = per(effect_text(even.trim_end_matches('.'), ctx)?, "even")?;
+        return Some(Effect::Seq(vec![
+            Effect::RollDice {
+                count,
+                sides: 6,
+                odd: "odd".into(),
+                even: "even".into(),
+            },
+            odd,
+            even,
+        ]));
+    }
     // "~ deals 5 damage to any target. if excess damage was dealt to a
     // permanent this way, create that many tapped treasure tokens"
     // (Bottle-Cap Blast; CR 120.10).
@@ -3672,6 +3809,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         };
@@ -3936,6 +4074,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -4742,6 +4881,7 @@ fn exchange_control(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from,
+            same_zone: false,
             count_x: false,
             at_least: None,
         };
@@ -4877,6 +5017,7 @@ fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64, most: i64) -> Option<Effec
         up_to: Some(u32::try_from(most).ok()?),
         when: None,
         different_from: None,
+        same_zone: false,
         count_x: false,
         at_least: Some(1),
     });
@@ -6307,6 +6448,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             up_to: Some(u32::MAX),
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -6501,6 +6643,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -6813,6 +6956,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             up_to: Some(n),
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -7160,6 +7304,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             up_to: None,
             when: None,
             different_from: None,
+            same_zone: false,
             count_x: false,
             at_least: None,
         });
@@ -9007,6 +9152,40 @@ fn craft_materials(text: &str) -> Option<(ObjectFilter, u32, Option<u32>)> {
 /// "Crew N": "Tap any number of untapped creatures you control with total
 /// power N or greater: This permanent becomes an artifact creature until end
 /// of turn" (CR 702.122a).
+/// Station (CR 702.184a): "Tap another untapped creature you control: Put a
+/// number of charge counters on this permanent equal to the tapped
+/// creature's power. Activate only as a sorcery."
+fn station(line: &str) -> Option<Ability> {
+    (line.trim_end_matches('.') == "station").then(|| {
+        Ability::Activated(ActivatedAbility {
+            cost: vec![CostPart::TapUntapped {
+                what: ObjectFilter {
+                    types: vec!["creature".into()],
+                    controller: PlayerRel::You,
+                    other: true,
+                    ..ObjectFilter::default()
+                },
+                count: 1,
+            }],
+            targets: Vec::new(),
+            effect: Effect::PutCounters {
+                what: ObjectSet::One(ObjectRef::This),
+                counter: CounterKind::Charge,
+                amount: Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::Remembered(
+                    "tapped".into(),
+                ))),
+            },
+            timing: Timing::Sorcery,
+            once_per_turn: false,
+            power_up: false,
+            condition: None,
+            zone: None,
+            cost_reduction: None,
+            x_min: None,
+        })
+    })
+}
+
 fn crew(line: &str) -> Option<Ability> {
     let mut c = Cur::new(line.trim_end_matches('.'));
     if !c.lit("crew ") {
@@ -9567,6 +9746,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::CreatesToken { by }
         } else if c.lit("wins a coin flip") || c.lit("win a coin flip") {
             Trigger::WinsCoinFlip { by }
+        } else if c.lit("commits a crime") || c.lit("commit a crime") {
+            Trigger::CommitsCrime { by }
         } else if c.lit("loses life") || c.lit("lose life") {
             Trigger::LosesLife { by, exactly: None }
         } else {
@@ -10710,6 +10891,15 @@ fn static_line(line: &str) -> Option<Ability> {
             },
             condition: None,
         }));
+    }
+    // "~'s power and toughness are each equal to the number of cards exiled
+    // with it" (Unlicensed Hearse; CR 604.3, 607.2a).
+    if l == "~'s power and toughness are each equal to the number of cards exiled with it" {
+        return fixed(StaticEffect::SetBasePt {
+            affected: this.clone(),
+            power: crate::ir::BasePt::CountLinked("exiled".into()),
+            toughness: crate::ir::BasePt::CountLinked("exiled".into()),
+        });
     }
     // "~'s power and toughness are each equal to the total power of the
     // exiled cards used to craft it" (CR 702.167c).

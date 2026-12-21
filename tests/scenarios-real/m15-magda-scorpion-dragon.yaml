@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Magda, the Hoardmaster: sacrifice three Treasures for a 4/4 flying, haste Scorpion Dragon, as a sorcery (CR 602.5d, 111.10a)"
+cr: ["602.5d", "111.10a"]
+verifies: ["Magda, the Hoardmaster"]
+players:
+  - battlefield: ["Magda, the Hoardmaster", Treasure, Treasure, Treasure]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Magda, the Hoardmaster ability 2
+  - pass_all
+  # The token has haste: it can attack this turn.
+  - pass_all
+  - pass_all
+  - choose: Magda, the Hoardmaster doesn't attack
+  - check: { decision: { options_include: ["Scorpion Dragon Token attacks P2"] } }
+expect:
+  zones: { P1.battlefield: ["Magda, the Hoardmaster", "Scorpion Dragon Token"] }
+  pt: { "Scorpion Dragon Token": [4, 4] }
+  subtypes: { "Scorpion Dragon Token": [Scorpion, Dragon] }

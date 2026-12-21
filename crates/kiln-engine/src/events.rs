@@ -72,6 +72,16 @@ pub enum Event {
         player: PlayerId,
         won: bool,
     },
+    /// A player rolled a die; `result` is its natural result (CR 706.2).
+    DieRolled {
+        player: PlayerId,
+        sides: u32,
+        result: u32,
+    },
+    /// A player committed a crime (CR 700.13).
+    CommittedCrime {
+        player: PlayerId,
+    },
     SpellCast {
         player: PlayerId,
         object: ObjectId,
@@ -352,6 +362,8 @@ impl Event {
             Event::ZoneChange { .. } => "400.7",
             Event::LandPlayed { .. } => "305.1",
             Event::CoinFlipped { .. } => "705.1",
+            Event::CommittedCrime { .. } => "700.13",
+            Event::DieRolled { .. } => "706.2",
             Event::SpellCast { .. } => "601.2i",
             Event::LookedAtHand { .. } => "402.3",
             Event::ManaAdded { .. } => "605.1a",

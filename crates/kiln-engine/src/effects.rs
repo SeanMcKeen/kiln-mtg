@@ -3437,6 +3437,31 @@ impl Game {
                     t.frames.push(Frame::Run(with(path, 0)));
                 }
             }
+            // CR 706.2: each die's natural result; odd and even are counted.
+            Effect::RollDice {
+                count,
+                sides,
+                odd,
+                even,
+            } => {
+                let n = u32::try_from(self.quantity(&t.ctx, count).max(0)).unwrap_or(0);
+                let (mut odds, mut evens) = (0i64, 0i64);
+                for _ in 0..n {
+                    let r = 1 + self.rng.below(u64::from(*sides).max(1));
+                    if r % 2 == 1 {
+                        odds += 1;
+                    } else {
+                        evens += 1;
+                    }
+                    self.log(Event::DieRolled {
+                        player: t.ctx.controller,
+                        sides: *sides,
+                        result: u32::try_from(r).unwrap_or(0),
+                    });
+                }
+                set_var(&mut t.ctx, odd.clone(), odds);
+                set_var(&mut t.ctx, even.clone(), evens);
+            }
             Effect::RandomNumber { min, max, store } => {
                 let span = u64::try_from(max - min + 1).unwrap_or(1).max(1);
                 let n = min + i64::try_from(self.rng.below(span)).unwrap_or(0);
@@ -5202,6 +5227,10 @@ impl Game {
             Condition::WasCast => self.cast_permanents.contains(&ctx.source),
             Condition::ThisAttached => self.attached_to(ctx.source).is_some(),
             Condition::ThisUnpaired => self.partner(ctx.source).is_none(),
+            // CR 721.2a: a station symbol.
+            Condition::Station(n) => {
+                self.counters_on(ctx.source, kiln_cards::ir::CounterKind::Charge) >= *n
+            }
             Condition::ClassLevelAtLeast(n) => {
                 self.class_levels
                     .iter()
@@ -7670,7 +7699,21 @@ impl Game {
                     }
                 }
             }
-            AfterPick::Tap | AfterPick::TapPower { .. } => {
+            AfterPick::Tap => {
+                // "the tapped creature's power" when the ability resolves
+                // (station, CR 702.184a).
+                if t.ctx.paying
+                    && self.stack.last().is_some_and(|i| {
+                        !i.is_spell() && i.trigger.is_none() && i.object == t.ctx.source
+                    })
+                {
+                    self.note_craft_paid("tapped", &t.ctx, &picked);
+                }
+                for id in picked {
+                    self.tap(id);
+                }
+            }
+            AfterPick::TapPower { .. } => {
                 for id in picked {
                     self.tap(id);
                 }

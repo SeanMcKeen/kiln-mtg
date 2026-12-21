@@ -628,6 +628,12 @@ pub enum Trigger {
     WinsCoinFlip {
         by: PlayerRel,
     },
+    /// "Whenever [player] commits a crime" (Magda, the Hoardmaster; CR
+    /// 700.13): a spell or ability they control targets an opponent, or
+    /// something an opponent controls, or a card in an opponent's graveyard.
+    CommitsCrime {
+        by: PlayerRel,
+    },
     /// "Whenever [player] creates a token" (Rosie Cotton of South Lane):
     /// once for each token created (CR 111.1, 603.2).
     CreatesToken {
@@ -1370,6 +1376,10 @@ pub enum BasePt {
     CardsInYour(ZoneName),
     /// The printed value: "~'s power is equal to …" leaves the toughness.
     Printed,
+    /// The number of cards linked to it under this name that are still in
+    /// exile ("the number of cards exiled with it", CR 607.2a; Unlicensed
+    /// Hearse).
+    CountLinked(String),
     /// The total power of the cards linked to it under this name ("the
     /// exiled cards used to craft it", CR 702.167c; Wretched Bonemass).
     TotalPowerOfLinked(String),
@@ -2053,6 +2063,15 @@ pub enum Effect {
     AsPlayer {
         who: PlayerRef,
         effect: Box<Effect>,
+    },
+    /// "Roll N [sides]-sided dice" (CR 706.1, 706.2): how many natural
+    /// results were odd and how many even are stored as `odd` and `even`
+    /// (Clown Car).
+    RollDice {
+        count: Quantity,
+        sides: u32,
+        odd: String,
+        even: String,
     },
     /// "Choose 1, 2, or 3 at random" (CR 706): stored as `store`.
     RandomNumber {
@@ -2884,6 +2903,10 @@ pub struct TargetSpec {
     /// (one "target" instance, CR 601.2c).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub different_from: Option<u8>,
+    /// "up to two target cards from a single graveyard" (Unlicensed
+    /// Hearse; CR 601.2c): every target of the slot is in one zone.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub same_zone: bool,
     /// "X targets": exactly X different targets, X announced first (CR 601.2b-c).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub count_x: bool,
@@ -3315,6 +3338,9 @@ pub enum Condition {
     /// "As long as this Class is level N or greater" (CR 716.2a; a
     /// permanent without a level is level 1, CR 716.2d).
     ClassLevelAtLeast(u32),
+    /// A station symbol "{N+}": as long as this permanent has N or more
+    /// charge counters on it (CR 721.2a).
+    Station(u32),
     /// "if this permanent is attached to a creature you control" (Springheart
     /// Nantuko): what it's attached to matches.
     AttachedToMatches(ObjectFilter),

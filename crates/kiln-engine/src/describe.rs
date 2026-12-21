@@ -103,6 +103,12 @@ impl Game {
                 Event::LandPlayed { player, object, .. } => {
                     format!("{player} plays {}", name(object))
                 }
+                Event::CommittedCrime { player } => format!("{player} commits a crime"),
+                Event::DieRolled {
+                    player,
+                    sides,
+                    result,
+                } => format!("{player} rolls {result} on a d{sides}"),
                 Event::CoinFlipped { player, won } => {
                     format!(
                         "{player} {} a coin flip",

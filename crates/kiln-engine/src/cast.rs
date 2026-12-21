@@ -323,6 +323,15 @@ fn sibling_targets<'a>(def: &'a CardDef, spec: &TargetSpec) -> Option<&'a [Targe
         .find(|l| l.iter().any(|x| std::ptr::eq(x, spec)))
 }
 
+/// Whether a spell has a target whose legality bounds X ("with mana value
+/// X or less", CR 107.3a).
+fn x_bound_targets(def: &CardDef) -> bool {
+    targets_of(def, None).iter().any(|spec| {
+        matches!(&spec.what, kiln_cards::ir::TargetKind::Object(f)
+            if f.max_power_x || f.max_mana_value_x || f.mana_value_x)
+    })
+}
+
 pub(crate) fn targets_of(def: &CardDef, ability: Option<u8>) -> &[TargetSpec] {
     match ability {
         Some(i) => match def.abilities.get(usize::from(i)) {
@@ -1825,6 +1834,20 @@ impl Game {
                                 }
                                 _ => true,
                             })
+                            // A mode whose target bounds X (Profane Command's
+                            // "mana value X or less") needs an X its caster can
+                            // pay (CR 601.2b, 107.3a): with it chosen, some cost
+                            // must still be payable.
+                            .filter(|m| {
+                                item.ability.is_some() || !x_bound_targets(def) || {
+                                    let mut g = self.clone();
+                                    if let Some(i) = g.item_mut(t.spell) {
+                                        i.modes.push(*m);
+                                    }
+                                    g.x_floor(def, None, t.caster, t.spell) == 0
+                                        || !g.cost_options(def, &ctx, t.caster).is_empty()
+                                }
+                            })
                             .map(Some),
                     );
                 }
@@ -2250,6 +2273,16 @@ impl Game {
                         matches!(c, Target::Object(id) if self.obj(*id).map(|o| o.owner) == lead)
                     });
                 }
+                // "from a single graveyard" (CR 601.2c): later picks share
+                // the first pick's zone.
+                if spec.same_zone
+                    && let Some(Target::Object(first)) = chosen.first()
+                    && let Some(zone) = self.obj(*first).map(|o| o.zone)
+                {
+                    candidates.retain(|c| {
+                        matches!(c, Target::Object(id) if self.obj(*id).is_some_and(|o| o.zone == zone))
+                    });
+                }
                 for later in specs.iter().skip(slot + 1) {
                     if let kiln_cards::ir::TargetKind::Object(f) = &later.what
                         && f.owner_controls_target == u8::try_from(slot).ok()
@@ -2471,6 +2504,30 @@ impl Game {
     fn became_targets(&mut self, item: &StackItem, controller: PlayerId) {
         if !self.pool.has_triggers() {
             return;
+        }
+        // CR 700.13: targeting an opponent, a permanent, spell or ability
+        // an opponent controls, or a card in an opponent's graveyard.
+        let opp = |g: &Self, q: PlayerId| {
+            q != controller && g.player_rel(kiln_cards::ir::PlayerRel::Opponent, controller, q)
+        };
+        let crime = item.targets.iter().any(|t| match *t {
+            Target::Player(q) => opp(self, q),
+            Target::Object(id) => self.obj(id).is_some_and(|o| match o.zone {
+                ZoneId::Battlefield => opp(self, o.controller),
+                ZoneId::Graveyard(q) => opp(self, q),
+                ZoneId::Stack => self
+                    .stack
+                    .iter()
+                    .any(|s| s.object == id && s.is_spell() && opp(self, s.controller)),
+                _ => false,
+            }),
+            Target::StackAbility { source, .. } => self
+                .stack
+                .iter()
+                .any(|s| s.object == source && !s.is_spell() && opp(self, s.controller)),
+        });
+        if crime {
+            self.log(Event::CommittedCrime { player: controller });
         }
         let mut seen: SmallVec<[ObjectId; 4]> = SmallVec::new();
         for t in &item.targets {
@@ -3073,25 +3130,24 @@ impl Game {
             // CR 601.2d: one target's share of divided damage.
             k @ DecisionKind::ChooseNumber { .. } if t.stage == CastStage::Pay => {
                 let n = u32::try_from(k.number_at(option)).unwrap_or(1);
-                let target = self
-                    .stack
-                    .iter()
-                    .find(|s| s.object == t.spell)
-                    .and_then(|item| {
-                        let def = self.def(item.source_def);
-                        let (slot, _) = divided_spec(def, item.ability)?;
-                        let done = self
-                            .divisions
-                            .iter()
-                            .find(|(s, _)| *s == t.spell)
-                            .map_or(0, |(_, v)| v.len());
-                        item.targets
-                            .iter()
-                            .zip(&item.slots)
-                            .filter(|(_, s)| **s == slot)
-                            .map(|(t, _)| *t)
-                            .nth(done)
-                    });
+                // The item being put on the stack is the topmost one from this
+                // object: an evoked Fury's enters and sacrifice triggers share
+                // a source.
+                let target = self.item(t.spell).and_then(|item| {
+                    let def = self.def(item.source_def);
+                    let (slot, _) = divided_spec(def, item.ability)?;
+                    let done = self
+                        .divisions
+                        .iter()
+                        .find(|(s, _)| *s == t.spell)
+                        .map_or(0, |(_, v)| v.len());
+                    item.targets
+                        .iter()
+                        .zip(&item.slots)
+                        .filter(|(_, s)| **s == slot)
+                        .map(|(t, _)| *t)
+                        .nth(done)
+                });
                 if let Some(target) = target {
                     self.push_division(t.spell, target, n);
                 }

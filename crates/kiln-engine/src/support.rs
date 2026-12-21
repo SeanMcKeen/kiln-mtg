@@ -770,6 +770,12 @@ fn effect(e: &Effect) -> Check {
         | Effect::CastAndExile { .. }
         | Effect::RandomNumber { .. }
         | Effect::ExileUntil { .. } => Ok(()),
+        Effect::RollDice { count, sides, .. } => {
+            if *sides == 0 {
+                return Err("a die with no sides".into());
+            }
+            quantity(count)
+        }
         Effect::AsPlayer { who, effect: x } => {
             player(who)?;
             effect(x)
@@ -858,6 +864,22 @@ fn permanent_kind(def: &CardDef) -> Check {
     }
     if t.has_subtype("Role") {
         return Err("Roles (CR 704.5y)".into());
+    }
+    // CR 721.2b: a station card's power/toughness box makes it a creature
+    // at its station symbol; not modelled yet.
+    if !def.is(CardType::Creature)
+        && def.power.is_some()
+        && def.abilities.iter().any(|a| {
+            matches!(
+                a,
+                Ability::Static(StaticAbility {
+                    condition: Some(Condition::Station(_)),
+                    ..
+                })
+            )
+        })
+    {
+        return Err("a station card's power/toughness box (CR 721.2b)".into());
     }
     Ok(())
 }
@@ -1027,6 +1049,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::GainsLife { .. }
         | T::CreatesToken { .. }
         | T::WinsCoinFlip { .. }
+        | T::CommitsCrime { .. }
         | T::CountersPutOnThis(_)
         | T::LosesLife { .. }
         | T::Dies(_)
@@ -1223,6 +1246,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::AttachedToMatches(_)
         | Condition::ActivePlayerControlsAttached
         | Condition::ClassLevelAtLeast(_)
+        | Condition::Station(_)
         | Condition::ThisUnpaired
         | Condition::CastFromGraveyard
         | Condition::Evoked
