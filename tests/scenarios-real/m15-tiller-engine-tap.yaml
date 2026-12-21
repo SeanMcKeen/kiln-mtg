@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tiller Engine: a land entering tapped triggers; or tap target nonland permanent an opponent controls (CR 603.2, 700.2b)"
+cr: ["603.2", "700.2b", "614.1c"]
+verifies: [Tiller Engine]
+players:
+  - battlefield: [Tiller Engine]
+    hand: [Thriving Isle]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Thriving Isle
+  - choose: Choose Green
+  - check: { tapped: { Thriving Isle: true } }
+  - check: { decision: { player: P1, options: ["Mode 1", "Mode 2"] } }
+  - choose: Mode 2
+  - choose: Target Grizzly Bears (P2)
+  - pass_all
+expect:
+  tapped: { Thriving Isle: true, Grizzly Bears: true }

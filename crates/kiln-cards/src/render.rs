@@ -260,6 +260,8 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("that spell", "it"),
         ("that creature", "it"),
         ("that permanent", "it"),
+        ("that land", "it"),
+        ("that artifact", "it"),
         ("the exiled card's colors", "the exiled cards' colors"),
         (
             "the beginning of the end step",
@@ -1883,6 +1885,9 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     }
     if std::mem::take(&mut g.max_mana_value_x) {
         after.push("with mana value x or less".into());
+    }
+    if let Some(q) = g.mana_value_is.take() {
+        after.push(format!("with mana value equal to {}", equal_phrase(&q)));
     }
     if g.with_keyword.len() == 1 {
         after.push(format!("with {}", keyword(&g.with_keyword[0])));
@@ -5659,6 +5664,24 @@ fn unless_phrase(c: &Condition) -> String {
 }
 
 /// "artifacts and lands", "creatures and nonbasic lands your opponents control".
+/// "the same is true for [spells] you control and [cards] you own that
+/// aren't on the battlefield" for a type-changing static's `outside` part.
+fn outside_suffix(f: &ObjectFilter, outside: bool) -> String {
+    if !outside {
+        return String::new();
+    }
+    let (spells, cards) = if f.types == ["creature"] {
+        ("creature", "creature")
+    } else if f.types.is_empty() && f.not_types == ["land"] {
+        ("permanent", "nonland permanent")
+    } else {
+        return " <outside>".into();
+    };
+    format!(
+        ". the same is true for {spells} spells you control and {cards} cards you own that aren't on the battlefield"
+    )
+}
+
 fn group_phrase(f: &ObjectFilter) -> String {
     if f.any_of.is_empty() {
         return filter_phrase(f, true);
@@ -5711,11 +5734,35 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
+        // Encroaching Mycosynth.
+        StaticEffect::AddTypes {
+            affected,
+            types,
+            subtypes,
+            outside,
+        } if types == &["artifact"] && subtypes.is_empty() && affected.controller == PlayerRel::You => {
+            format!(
+                "{} are artifacts in addition to their other types{}",
+                filter_phrase(affected, true),
+                outside_suffix(affected, *outside)
+            )
+        }
+        // Maskwood Nexus.
+        StaticEffect::AddCreatureTypes {
+            affected,
+            chosen: None,
+            outside,
+        } if affected.controller == PlayerRel::You && !affected.this => format!(
+            "{} are every creature type{}",
+            filter_phrase(affected, true),
+            outside_suffix(affected, *outside)
+        ),
         // Ashaya, Soul of the Wild.
         StaticEffect::AddTypes {
             affected,
             types,
             subtypes,
+            ..
         } if types == &["land"] && subtypes.len() == 1 => format!(
             "{} are {} lands in addition to their other types",
             filter_phrase(affected, true),
@@ -5725,11 +5772,13 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::AddCreatureTypes {
             affected,
             chosen: Some(_),
+            ..
         } if affected.this => "~ is the chosen type in addition to its other types".into(),
         // Lifecraft Engine.
         StaticEffect::AddCreatureTypes {
             affected,
             chosen: Some(_),
+            ..
         } => format!(
             "{} are the chosen creature type in addition to their other types",
             filter_phrase(affected, true)
@@ -5737,6 +5786,7 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::AddCreatureTypes {
             affected,
             chosen: None,
+            ..
         } => format!("{} is all creature types", filter_phrase(affected, false)),
         StaticEffect::Multi(v) => match v.as_slice() {
             // Stalactite Dagger.
@@ -5745,6 +5795,7 @@ fn static_effect(s: &StaticEffect) -> String {
                 StaticEffect::AddCreatureTypes {
                     affected: b,
                     chosen: None,
+                    ..
                 },
             ] if affected == b => format!("{} and is all creature types", static_effect(pump)),
             // Black Mage's Rod.
@@ -5762,6 +5813,7 @@ fn static_effect(s: &StaticEffect) -> String {
                     affected: c,
                     types,
                     subtypes,
+                    ..
                 },
             ] if affected == b && affected == c && types.is_empty() && subtypes.len() == 1 => {
                 let sub = subtypes[0].to_lowercase();

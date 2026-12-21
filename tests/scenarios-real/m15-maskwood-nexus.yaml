@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Maskwood Nexus: your creatures, and creature cards you own off the battlefield, are every creature type (CR 205.3m, 611.3a)"
+cr: ["205.3m", "611.3a", "613.1d", "601.2f"]
+verifies: [Maskwood Nexus]
+players:
+  - battlefield: [Maskwood Nexus, Llanowar Elves, Island, Island, Island, Forest]
+    hand: [Urza's Incubator, Grizzly Bears]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { subtypes: { Llanowar Elves: [Elf, Druid, Goblin, Human, Wizard] } }
+  - choose: Cast Urza's Incubator
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Choose Goblin
+  - choose: Cast Grizzly Bears
+  # The Bears card in hand is a Goblin: {1}{G} costs {G} (CR 601.2f).
+  - check: { decision: { player: P1, options: ["Pay with Forest", "Pay with Llanowar Elves", "Pay manually"] } }
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Maskwood Nexus, Llanowar Elves, Island, Island, Island, Forest, "Urza's Incubator", Grizzly Bears] }
+  subtypes: { Grizzly Bears: [Bear, Goblin, Elf] }

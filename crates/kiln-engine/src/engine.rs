@@ -2579,6 +2579,8 @@ impl Game {
                 if let Some(o) = self.objects.get_mut(card) {
                     o.def = faces[option];
                 }
+                // The face is a characteristic the layers read (CR 712.8).
+                self.bump_layers();
                 if land {
                     self.play_land(player, card);
                 } else {
@@ -4224,6 +4226,7 @@ impl Game {
                 if let (Some(&face), Some(o)) = (faces.first(), self.objects.get_mut(id)) {
                     o.def = face;
                 }
+                self.bump_layers();
                 // CR 614.12: "as this enters, choose" before the land is played.
                 if let Some((q, kind)) = self.entering_question(id, p) {
                     self.tasks.push(Task::EnteringLand {
@@ -4254,6 +4257,7 @@ impl Game {
                 if let (Some(&face), Some(o)) = (faces.first(), self.objects.get_mut(id)) {
                     o.def = face;
                 }
+                self.bump_layers();
                 self.begin_cast(p, id);
             }
             Action::ActivateMana { source, ability } => {
@@ -4331,6 +4335,7 @@ impl Game {
             if let Some(o) = self.objects.get_mut(item.object) {
                 o.def = card;
             }
+            self.bump_layers();
             if let Some(top) = self.stack.last_mut() {
                 top.source_def = card;
                 top.targets.clear();

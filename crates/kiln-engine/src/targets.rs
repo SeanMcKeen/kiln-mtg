@@ -43,6 +43,10 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // An amount needs the resolving effect ([`Game::matches_card`]).
+        if f.mana_value_is.is_some() {
+            return false;
+        }
         if f.attached && !self.is_attached_to(this, id) {
             return false;
         }

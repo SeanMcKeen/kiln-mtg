@@ -3407,6 +3407,7 @@ impl Game {
                         && let Some(x) = self.objects.get_mut(id)
                     {
                         x.def = o.def;
+                        self.bump_layers();
                     }
                 }
             }
@@ -5709,6 +5710,12 @@ impl Game {
         let mut f2 = f.clone();
         f2.named = None;
         f2.zone = None;
+        // "with mana value equal to [amount]" (Aether Vial; CR 202.3).
+        if let Some(q) = f2.mana_value_is.take()
+            && i64::from(self.mana_value_of(id)) != self.quantity(ctx, &q)
+        {
+            return false;
+        }
         self.matches_filter(id, &f2, ctx.controller, Some(ctx.source))
     }
 

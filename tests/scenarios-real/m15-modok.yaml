@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "M.O.D.O.K.: flavor words have no rules meaning; opponents' creatures get -1/-1, and paying 3 life connives (CR 207.2d, 701.50a)"
+cr: ["207.2d", "701.50a", "704.5f"]
+verifies: [M.O.D.O.K.]
+players:
+  - battlefield: [M.O.D.O.K.]
+    hand: [Lightning Bolt]
+    library: [Island]
+  - battlefield: [Llanowar Elves, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # The 1/1 died to the -1/-1 static (CR 704.5f); the Bears are 1/1.
+  - check: { zones: { P2.graveyard: [Llanowar Elves] }, pt: { Grizzly Bears: [1, 1] } }
+  - choose: Activate M.O.D.O.K. ability 3
+  - pass_all
+  # Connive: draw (the Island), then discard; a nonland discard adds a +1/+1 counter.
+  - check: { decision: { player: P1, options: ["Discard Lightning Bolt", "Discard Island"] } }
+  - choose: Discard Lightning Bolt
+expect:
+  life: { P1: 17 }
+  zones: { P1.hand: [Island], P1.graveyard: [Lightning Bolt] }
+  counters: { M.O.D.O.K.: { +1/+1: 1 } }
+  pt: { M.O.D.O.K.: [3, 3] }

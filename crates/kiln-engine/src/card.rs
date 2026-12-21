@@ -1871,6 +1871,14 @@ pub struct CardPool {
     /// games without one read printed characteristics directly.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_layer_statics: bool,
+    /// Whether any definition has a type-changing static that also applies
+    /// outside the battlefield (Encroaching Mycosynth; CR 611.3a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_outside_statics: bool,
+    /// Whether any definition makes mana for cards revealed from its
+    /// controller's hand (Metalworker; CR 701.20a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_reveal_mana: bool,
     /// Whether any definition is an Aura (SBA 704.5m checks).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_auras: bool,
@@ -4159,6 +4167,16 @@ impl CardPool {
             .iter()
             .any(|a| matches!(a, Ability::Replacement(_)));
         self.has_auras |= def.enchant.is_some();
+        self.has_reveal_mana |= def.abilities.iter().any(|a| {
+            matches!(a, Ability::Activated(_))
+                && serde_json::to_string(a).is_ok_and(|j| j.contains("\"per_revealed\""))
+        });
+        self.has_outside_statics |= def.abilities.iter().any(|a| {
+            matches!(
+                a,
+                Ability::Static(s) if crate::layers::outside_static(&s.effect)
+            )
+        });
         self.has_layer_statics |= def
             .abilities
             .iter()
@@ -4388,6 +4406,17 @@ impl CardPool {
     /// Whether any definition has a static ability the layers apply.
     pub fn has_layer_statics(&self) -> bool {
         self.has_layer_statics
+    }
+
+    /// Whether any definition makes mana for cards revealed from hand.
+    pub fn has_reveal_mana(&self) -> bool {
+        self.has_reveal_mana
+    }
+
+    /// Whether any definition's layer static also applies to objects
+    /// outside the battlefield.
+    pub fn has_outside_statics(&self) -> bool {
+        self.has_outside_statics
     }
 
     /// Whether some definition notes the mana spent on an activation.

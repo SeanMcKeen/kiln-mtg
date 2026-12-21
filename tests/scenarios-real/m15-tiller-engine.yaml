@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tiller Engine: a land entering tapped triggers; untap that land (CR 603.2, 700.2b)"
+cr: ["603.2", "700.2b", "614.1c"]
+verifies: [Tiller Engine]
+players:
+  - battlefield: [Tiller Engine]
+    hand: [Thriving Isle]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Thriving Isle
+  - choose: Choose Green
+  - check: { tapped: { Thriving Isle: true } }
+  # The trigger's modes are chosen as it's put on the stack (CR 700.2b).
+  - check: { decision: { player: P1, options: ["Mode 1", "Mode 2"] } }
+  - choose: Mode 1
+  - pass_all
+expect:
+  tapped: { Thriving Isle: false, Grizzly Bears: false }

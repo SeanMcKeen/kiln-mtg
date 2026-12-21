@@ -371,6 +371,18 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
     }
 }
 
+/// Whether a type-changing static also applies to spells and cards outside
+/// the battlefield ("the same is true for …", CR 611.3a).
+pub(crate) fn outside_static(e: &StaticEffect) -> bool {
+    match e {
+        StaticEffect::AddTypes { outside, .. } | StaticEffect::AddCreatureTypes { outside, .. } => {
+            *outside
+        }
+        StaticEffect::Multi(v) => v.iter().any(outside_static),
+        _ => false,
+    }
+}
+
 fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
     match p {
         Part::Stored(_) => None,
@@ -481,6 +493,9 @@ pub(crate) fn is_layer_static(e: &StaticEffect) -> bool {
 /// The working state of the computation: battlefield order, printed values.
 #[derive(Clone)]
 struct Board {
+    /// The battlefield's permanents first (`ids[..on_battlefield]`), then,
+    /// if a static applies outside the battlefield, other objects.
+    on_battlefield: usize,
     ids: Vec<ObjectId>,
     chars: Vec<Characteristics>,
     touched: Vec<bool>,
@@ -534,7 +549,7 @@ impl Game {
             controller: o.controller,
         };
         if !self.layers_live()
-            || o.zone != ZoneId::Battlefield
+            || (o.zone != ZoneId::Battlefield && !self.pool.has_outside_statics())
             || self.layer_cache.computing.load(Ordering::Relaxed)
             || self.layer_cache.empty_at.load(Ordering::Relaxed) == self.layer_epoch
         {
@@ -764,6 +779,7 @@ impl Game {
         }
         let n = chars.len();
         let mut board = Board {
+            on_battlefield: n,
             ids,
             chars,
             touched: vec![false; n],
@@ -816,6 +832,31 @@ impl Game {
         let mut live = self.live_effects(&board);
         if live.is_empty() && copies.is_empty() && texts.is_empty() {
             return empty();
+        }
+        // "The same is true for [spells] you control and [cards] you own
+        // that aren't on the battlefield" (CR 611.3a): those objects join the
+        // board after the live statics are found, so their own statics don't
+        // apply; only such statics reach them (`affected_set`).
+        if self.pool.has_outside_statics()
+            && live.iter().any(|l| {
+                l.parts
+                    .iter()
+                    .any(|p| matches!(p, Part::Static(e) if outside_static(e)))
+            })
+        {
+            for (id, o) in self.objects.iter() {
+                if o.zone == ZoneId::Battlefield || board.pos(id).is_some() {
+                    continue;
+                }
+                if let Some(c) = self.printed_chars(id) {
+                    if let Some(s) = board.slot.get_mut(id.index as usize) {
+                        *s = u32::try_from(board.ids.len()).unwrap_or(u32::MAX);
+                    }
+                    board.ids.push(id);
+                    board.chars.push(c);
+                    board.touched.push(false);
+                }
+            }
         }
         // Layers in order; 7c also holds counters (CR 613.4c).
         for layer in [4u8, 5, 6, 72, 73, 74] {
@@ -1022,10 +1063,27 @@ impl Game {
         };
         let this = l.source.map(|(s, _)| s);
         let types = TypeWords::of(f);
+        let outside = matches!(part, Part::Static(e) if outside_static(e));
         board
             .ids
             .iter()
             .enumerate()
+            // Off the battlefield, only a permanent spell or card (CR 110.4,
+            // 110.4b).
+            .filter(|(i, _)| {
+                *i < board.on_battlefield
+                    || (outside
+                        && [
+                            CardType::Artifact,
+                            CardType::Battle,
+                            CardType::Creature,
+                            CardType::Enchantment,
+                            CardType::Land,
+                            CardType::Planeswalker,
+                        ]
+                        .iter()
+                        .any(|t| board.chars[*i].type_line.has_type(*t)))
+            })
             .filter(|(i, id)| {
                 self.chars_match_with(&board.chars[*i], **id, f, &types, l.controller, this)
             })

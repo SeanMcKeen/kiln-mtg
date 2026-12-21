@@ -749,6 +749,15 @@ impl Game {
     /// no legal targets, only an overload cost remains (it has no targets,
     /// CR 702.96b).
     fn cost_options(&self, def: &CardDef, ctx: &EffectCtx, p: PlayerId) -> Vec<CastCost> {
+        // CR 601.2a, 601.2g: mana abilities are activated once the spell is
+        // on the stack, so a card judged from its owner's hand doesn't count
+        // itself there (Metalworker revealing it, CR 701.20a).
+        if self.pool.has_reveal_mana() && self.player(p).hand.contains(&ctx.source) {
+            let mut g = self.clone();
+            g.player_mut(p).hand.retain(|x| *x != ctx.source);
+            g.bump_layers();
+            return g.cost_options(def, ctx, p);
+        }
         let targets_ok = self.spell_targets_ok(def, p, Some(ctx.source));
         let alts = def.spell().map_or(0, |s| s.alternative_costs.len());
         // From a graveyard (before casting, or as it is cast): the mana cost
@@ -2923,6 +2932,7 @@ impl Game {
         if let Some(o) = self.objects.get_mut(spell) {
             o.def = fd;
         }
+        self.bump_layers();
         if let Some(x) = self.item_mut(spell) {
             x.source_def = fd;
         }
@@ -2951,6 +2961,7 @@ impl Game {
         if let Some(o) = self.objects.get_mut(spell) {
             o.def = b;
         }
+        self.bump_layers();
         if let Some(x) = self.item_mut(spell) {
             x.source_def = b;
         }

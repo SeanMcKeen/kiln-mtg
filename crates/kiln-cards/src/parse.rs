@@ -146,14 +146,14 @@ fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)
     }
     // "choose three. you may choose the same mode more than once." (CR 700.2d)
     if let Some(n) = repeat_header(&lines[i]) {
-        let (targets, mut effect, used) = modal_modes(lines, i, n, Some(n), lint)?;
+        let (targets, mut effect, used) = modal_modes(lines, i, n, Some(n), lint, Ctx::default())?;
         if let Effect::Modal { repeat, .. } = &mut effect {
             *repeat = true;
         }
         return Some((LineIr::Spell(targets, effect), used));
     }
     let (min, max) = modal_header(&lines[i])?;
-    let (targets, effect, used) = modal_modes(lines, i, min, max, lint)?;
+    let (targets, effect, used) = modal_modes(lines, i, min, max, lint, Ctx::default())?;
     Some((LineIr::Spell(targets, effect), used))
 }
 
@@ -209,8 +209,8 @@ fn modal_modes(
     min: u32,
     max: Option<u32>,
     lint: bool,
+    mut ctx: Ctx,
 ) -> Option<(Vec<TargetSpec>, Effect, usize)> {
-    let mut ctx = Ctx::default();
     let mut modes = Vec::new();
     let mut j = i + 1;
     while let Some(body) = lines.get(j).and_then(|l| l.strip_prefix("• ")) {
@@ -264,7 +264,14 @@ fn modal_trigger(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usiz
         return None;
     }
     let trigger = trigger_phrase(c.s)?;
-    let (targets, effect, used) = modal_modes(lines, i, min, max, lint)?;
+    // The modes are a triggered ability's effect: "that land" is the
+    // triggering object.
+    let ctx = Ctx {
+        trigger: true,
+        about_other: trigger_about_other(&trigger),
+        ..Ctx::default()
+    };
+    let (targets, effect, used) = modal_modes(lines, i, min, max, lint, ctx)?;
     let a = Ability::Triggered(TriggeredAbility {
         trigger,
         condition: None,
@@ -899,11 +906,12 @@ fn named_mid_sentence(line: &str, short: &str) -> bool {
     })
 }
 
-/// Whether `line` (as printed) starts with a flavor word before a triggered
-/// ability: "Mystic Arcanum — At the beginning of …" (CR 207.2d: no rules
-/// meaning). Only title-case words before " — " and a trigger word after:
-/// a Saga's chapter numbers ("II — When") and a Case's "Solved — " (CR
-/// 719.3c) aren't flavor words.
+/// Whether `line` (as printed) starts with a flavor word: "Mystic Arcanum
+/// — At the beginning of …", "Designed Only for Killing — Creatures your
+/// opponents control get -1/-1" (CR 207.2d: no rules meaning). Only
+/// title-case words before " — ": a Saga's chapter numbers ("II — When")
+/// aren't, and neither are keywords written "[keyword] — [text]" (a Case's
+/// "Solved", CR 719.3c; exhaust, boast, forecast, companion, …).
 fn flavor_word(line: &str) -> bool {
     let Some((name, rest)) = line.trim().split_once(" — ") else {
         return false;
@@ -912,16 +920,27 @@ fn flavor_word(line: &str) -> bool {
         "of", "the", "a", "an", "and", "to", "in", "on", "for", "with",
     ];
     let words: Vec<&str> = name.split(' ').collect();
+    let keyword = [
+        "Solved",
+        "Visit",
+        "Prize",
+        "Exhaust",
+        "Power-up",
+        "Boast",
+        "Forecast",
+        "Companion",
+        "Vivid",
+        "Max speed",
+        "Station",
+    ];
     words.len() <= 5
-        && name != "Solved"
+        && !keyword.contains(&name)
         && name.chars().any(char::is_lowercase)
         && !name.contains(['{', '}', ':', '•', '"', '(', ')', '—'])
         && words
             .iter()
             .all(|w| minor.contains(w) || w.starts_with(char::is_uppercase))
-        && ["When ", "Whenever ", "At ", "As long as "]
-            .iter()
-            .any(|t| rest.starts_with(t))
+        && !rest.is_empty()
 }
 
 /// Lowercases and replaces self-references with `~`.
@@ -2257,9 +2276,15 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     if c.lit("enchanted creature") || c.lit("equipped creature") {
         return Some(ObjectSet::One(ObjectRef::AttachedTo));
     }
+    // "whenever a land you control enters tapped, … untap that land" (Tiller
+    // Engine): the triggering object.
     if ctx.trigger
         && ctx.targets.is_empty()
-        && (c.lit("that spell") || c.lit("that creature") || c.lit("that permanent"))
+        && (c.lit("that spell")
+            || c.lit("that creature")
+            || c.lit("that permanent")
+            || c.lit("that land")
+            || c.lit("that artifact"))
     {
         return Some(ObjectSet::One(ObjectRef::Triggering));
     }
@@ -5962,11 +5987,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     ctx.targets.truncate(mark);
-    // "put a creature card from your hand onto the battlefield" (Elvish Piper).
+    // "put a creature card from your hand onto the battlefield" (Elvish
+    // Piper); "… with mana value equal to [amount] from your hand …" (Aether
+    // Vial, worked out as it resolves).
     let mut probe = *c;
     if probe.lit("put ")
         && (probe.lit("a ") || probe.lit("an "))
-        && let Some((f, false)) = filter(&mut probe)
+        && let Some((mut f, false)) = filter(&mut probe)
+        && (!probe.lit(" with mana value equal to ") || {
+            f.mana_value_is = equal_qty(&mut probe, ctx).map(Box::new);
+            f.mana_value_is.is_some()
+        })
         && probe.lit(" from your hand onto the battlefield")
     {
         let to = if probe.lit(" tapped") {
@@ -8533,7 +8564,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    const PLAIN: [(&str, Keyword); 26] = [
+    static PLAIN: [(&str, Keyword); 26] = [
         ("exalted", Keyword::Exalted),
         ("battle cry", Keyword::BattleCry),
         ("phasing", Keyword::Phasing),
@@ -8561,9 +8592,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("soulbond", Keyword::Soulbond),
         ("prowess", Keyword::Prowess),
     ];
-    for (w, k) in PLAIN {
+    for (w, k) in &PLAIN {
         if c.word(w) {
-            return Some(k);
+            return Some(k.clone());
         }
     }
     // CR 702.14: "swampwalk" and the other basic landwalks.
@@ -9860,6 +9891,7 @@ fn quoted_grant(l: &str) -> Option<Ability> {
                     affected,
                     types: Vec::new(),
                     subtypes: vec![sub],
+                    outside: false,
                 },
             ]),
             condition: None,
@@ -9918,6 +9950,7 @@ fn static_line(line: &str) -> Option<Ability> {
                 affected,
                 types: vec!["land".into()],
                 subtypes: vec![BASIC_LANDWALKS[land].into()],
+                outside: false,
             },
             condition: None,
         }));
@@ -9937,6 +9970,7 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::AddCreatureTypes {
                 affected,
                 chosen: Some("chosen_type".into()),
+                outside: false,
             },
             condition: None,
         }));
@@ -9948,9 +9982,48 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::AddCreatureTypes {
                 affected: this,
                 chosen: Some("chosen_type".into()),
+                outside: false,
             },
             condition: None,
         }));
+    }
+    // "nonland permanents you control are artifacts in addition to their
+    // other types" (Encroaching Mycosynth) and "creatures you control are
+    // every creature type" (Maskwood Nexus; CR 205.3m), each optionally with
+    // "the same is true for [spells] you control and [cards] you own that
+    // aren't on the battlefield" (layer 4 in every zone, CR 611.3a, 613.1d).
+    {
+        let (base, outside) = match l.split_once(". the same is true for ") {
+            Some((b, _)) => (b, true),
+            None => (l, false),
+        };
+        let effect = if let Some(group) =
+            base.strip_suffix(" are artifacts in addition to their other types")
+            && let Some(affected) = plural_group(group)
+        {
+            Some(StaticEffect::AddTypes {
+                affected,
+                types: vec!["artifact".into()],
+                subtypes: Vec::new(),
+                outside,
+            })
+        } else if let Some(group) = base.strip_suffix(" are every creature type")
+            && let Some(affected) = plural_group(group)
+        {
+            Some(StaticEffect::AddCreatureTypes {
+                affected,
+                chosen: None,
+                outside,
+            })
+        } else {
+            None
+        };
+        if let Some(effect) = effect {
+            return Some(Ability::Static(StaticAbility {
+                effect,
+                condition: None,
+            }));
+        }
     }
     // "equipped creature gets +1/+1 and is all creature types" (Stalactite
     // Dagger; layers 4 and 7c, CR 205.3m).
@@ -9970,6 +10043,7 @@ fn static_line(line: &str) -> Option<Ability> {
                 StaticEffect::AddCreatureTypes {
                     affected,
                     chosen: None,
+                    outside: false,
                 },
             ]),
             condition: None,

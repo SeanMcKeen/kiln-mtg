@@ -839,6 +839,11 @@ pub enum StaticEffect {
         types: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         subtypes: Vec<String>,
+        /// "The same is true for [spells] you control and [cards] you own
+        /// that aren't on the battlefield" (Encroaching Mycosynth, Maskwood
+        /// Nexus): it also applies to those objects (CR 611.3a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        outside: bool,
     },
     /// Layer 4: "~ is the chosen type in addition to its other types"
     /// (Adaptive Automaton: `chosen` names the stored creature type) or
@@ -848,6 +853,11 @@ pub enum StaticEffect {
         affected: ObjectFilter,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         chosen: Option<String>,
+        /// "The same is true for [spells] you control and [cards] you own
+        /// that aren't on the battlefield" (Encroaching Mycosynth, Maskwood
+        /// Nexus): it also applies to those objects (CR 611.3a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        outside: bool,
     },
     /// Layer 4: "[objects] aren't [types]" (Heliod: "isn't a creature").
     RemoveTypes {
@@ -3033,6 +3043,11 @@ pub struct ObjectFilter {
     /// source chose as it entered, stored under this name (Sanctum Prelate).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mana_value_chosen: Option<String>,
+    /// "with mana value equal to [amount]", worked out as the effect
+    /// resolves (Aether Vial: the charge counters on it). Only a choice made
+    /// by an effect can test it; elsewhere nothing matches.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mana_value_is: Option<Box<Quantity>>,
     /// "a double-faced card" (CR 712.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,

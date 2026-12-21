@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Aether Vial: put a creature card with mana value equal to its charge counters from hand onto the battlefield (CR 202.3, 122.1)"
+cr: ["202.3", "122.1", "608.2d"]
+verifies: [Aether Vial]
+players:
+  - battlefield: [{ card: Aether Vial, counters: { charge: 2 } }]
+    hand: [Grizzly Bears, Dark Confidant, Llanowar Elves, Lightning Bolt]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Aether Vial ability 2
+  - pass_all
+  - choose: "Yes"
+  # Only creature cards with mana value 2 (the charge counters).
+  - check: { decision: { player: P1, options: ["Put onto the battlefield Grizzly Bears", "Put onto the battlefield Dark Confidant"] } }
+  - choose: Put onto the battlefield Dark Confidant
+expect:
+  zones: { P1.battlefield: [Aether Vial, Dark Confidant], P1.hand: [Grizzly Bears, Llanowar Elves, Lightning Bolt] }
+  tapped: { Aether Vial: true }
