@@ -1081,6 +1081,9 @@ pub enum RuleMod {
     /// those tokens plus an additional [subtype] token" (Xorn; CR 614.1a).
     /// With a multiplier too, the creating player orders them (CR 616.1).
     TokensAdded { subtype: String, extra: u32 },
+    /// "Lands you control enter untapped" (Spelunking, Horizon Explorer;
+    /// CR 614.1c): even one an effect puts onto the battlefield tapped.
+    LandsEnterUntapped,
     /// "If an effect would put one or more [counter] counters on a [filter]
     /// you control, it puts twice that many … instead" (Doubling Season,
     /// Branching Evolution). `counter` is any kind when absent.
@@ -1252,6 +1255,10 @@ pub struct CopyExcept {
     /// card whose ability makes it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub keep_name: bool,
+    /// "except it's a 4/4 black Zombie" (no "in addition"): `subtypes`
+    /// replace its creature types (CR 205.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub set_creature_types: bool,
 }
 
 fn is_default_except(e: &CopyExcept) -> bool {
@@ -2269,6 +2276,9 @@ pub enum Effect {
         what: ObjectSet,
         keyword: Keyword,
     },
+    /// "Sacrifice any number of [permanents]" (Scapeshift; CR 701.21a): the
+    /// controller picks any number of them; remembered as `sacrificed`.
+    SacrificeAnyNumber(ObjectFilter),
     /// "[objects] attack this turn if able" (CR 508.1d): any player.
     AttackThisTurnIfAble(ObjectSet),
     /// "[objects] attack [player] this turn if able" (CR 508.1d).
@@ -3523,6 +3533,15 @@ pub enum CostPart {
         counter: CounterKind,
         amount: u32,
     },
+    /// "Remove three counters from among creatures you control" (Tayam;
+    /// CR 118.3): any kinds, from any of them, one at a time.
+    RemoveCountersAmong {
+        filter: ObjectFilter,
+        amount: u32,
+    },
+    /// "Blight N": put N -1/-1 counters on a creature you control (CR
+    /// 701.68a); impossible without a creature (701.68b).
+    Blight(u32),
     /// A mana cost paid `times` times (cumulative upkeep, CR 702.24a).
     ManaRepeated {
         mana: String,

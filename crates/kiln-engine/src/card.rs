@@ -3886,6 +3886,21 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         keep_until_end_of_turn: false,
                     },
                 ),
+                // CR 111.10u
+                "Lander" => activated(
+                    vec![
+                        CostPart::Mana("{2}".into()),
+                        CostPart::Tap,
+                        sacrifice_this(),
+                    ],
+                    // The same IR the parser gives "search your library for a
+                    // basic land card, put it onto the battlefield tapped,
+                    // then shuffle".
+                    serde_json::from_str(
+                        r#"{"seq":[{"search":{"who":"you","filter":{"types":["land"],"supertypes":["basic"]},"count":1,"to":"battlefield_tapped","reveal":false}},{"shuffle":"you"}]}"#,
+                    )
+                    .unwrap_or_else(|e| unreachable!("the Lander token's ability: {e}")),
+                ),
                 // CR 111.10f
                 "Clue" => activated(
                     vec![CostPart::Mana("{2}".into()), sacrifice_this()],

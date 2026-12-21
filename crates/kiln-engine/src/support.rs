@@ -733,6 +733,7 @@ fn effect(e: &Effect) -> Check {
         Effect::Monstrosity(q) => quantity(q),
         Effect::Designate(_) | Effect::Exploited => Ok(()),
         Effect::ExileIfDiesThisTurn(what) | Effect::AttackThisTurnIfAble(what) => set(what),
+        Effect::SacrificeAnyNumber(_) => Ok(()),
         Effect::MustAttack { what, player: p } => {
             set(what)?;
             player(p)

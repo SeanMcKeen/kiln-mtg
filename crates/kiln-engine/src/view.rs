@@ -543,6 +543,14 @@ impl Game {
                     } => stack_ability_label("New target", &name(source), ability, nth),
                 },
             },
+            DecisionKind::RemoveCounterAmong { options } => {
+                let (id, kind) = options[i];
+                format!(
+                    "Remove a {} counter from {}",
+                    kiln_cards::render::counter_word(&kind),
+                    self.name_of(id)
+                )
+            }
             DecisionKind::ChooseReplacement { options } => {
                 let (_, def, ability) = options[i];
                 format!("Apply {} ability {}", self.def(def).name, ability + 1)

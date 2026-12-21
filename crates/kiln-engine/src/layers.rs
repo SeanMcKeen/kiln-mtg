@@ -102,6 +102,9 @@ pub(crate) struct CopyExtra {
     /// "Except its name is ~": the definition whose name it has (CR 707.9b).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<DefId>,
+    /// The exception's subtypes replace its creature types (CR 205.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub set_creature_types: bool,
 }
 
 impl CopyExtra {
@@ -118,6 +121,7 @@ impl std::hash::Hash for CopyExtra {
             self.set_colors.map(|c| format!("{c:?}")).hash(state);
             self.no_mana_cost.hash(state);
             self.name.hash(state);
+            self.set_creature_types.hash(state);
         }
     }
 }
@@ -144,6 +148,34 @@ const ARTIFACT_TYPES: [&str; 19] = [
     "Stone",
     "Treasure",
     "Vehicle",
+];
+
+/// Land and enchantment types (CR 205.3i, 205.3h): with the artifact types,
+/// the subtypes an exception setting creature types keeps (CR 205.1a).
+const NONCREATURE_TYPES: [&str; 23] = [
+    "Plains",
+    "Island",
+    "Swamp",
+    "Mountain",
+    "Forest",
+    "Desert",
+    "Gate",
+    "Lair",
+    "Locus",
+    "Mine",
+    "Power-Plant",
+    "Tower",
+    "Urza's",
+    "Cave",
+    "Sphere",
+    "Town",
+    "Aura",
+    "Background",
+    "Saga",
+    "Class",
+    "Shrine",
+    "Role",
+    "Room",
 ];
 
 /// How long an effect lasts (CR 611.2a–b).
@@ -469,6 +501,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::BlueAsAnyColorForOwnAbilities
                     | kiln_cards::ir::RuleMod::TokensMultiplied(_)
                     | kiln_cards::ir::RuleMod::TokensAdded { .. }
+                    | kiln_cards::ir::RuleMod::LandsEnterUntapped
                     | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
                     | kiln_cards::ir::RuleMod::LifeGainMultiplied(_)
                     | kiln_cards::ir::RuleMod::DamageMultiplied { .. }
@@ -702,6 +735,12 @@ impl Game {
             if !c.type_line.card_types.contains(t) {
                 Arc::make_mut(&mut c.type_line).card_types.push(*t);
             }
+        }
+        if cv.extra.set_creature_types {
+            // CR 205.1a: subtypes of its other card types stay.
+            Arc::make_mut(&mut c.type_line).subtypes.retain(|s| {
+                NONCREATURE_TYPES.contains(&s.0.as_str()) || ARTIFACT_TYPES.contains(&s.0.as_str())
+            });
         }
         for st in &cv.subtypes {
             if !c.type_line.subtypes.contains(st) {

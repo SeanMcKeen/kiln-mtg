@@ -2204,6 +2204,9 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             f.max_power_x = true;
         } else if probe.lit(" with mana value x or less") {
             f.max_mana_value_x = true;
+        } else if probe.lit(" with mana value x") {
+            // Lazotep Quarry (CR 107.3a: X from the cost).
+            f.mana_value_x = true;
         }
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
@@ -2622,6 +2625,26 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 return None;
             }
             CostPart::PutCounters { counter, amount: n }
+        } else if c.lit("blight ") {
+            // CR 701.68a.
+            CostPart::Blight(u32::try_from(c.number()?).ok()?)
+        } else if c.s.starts_with("remove ") && c.s.contains(" from among ") {
+            // "remove three counters from among creatures you control".
+            c.lit("remove ");
+            let n = u32::try_from(c.number()?).ok()?;
+            if !(c.lit(" counters from among ") || c.lit(" counter from among ")) {
+                return None;
+            }
+            let (f, true) = filter(&mut c)? else {
+                return None;
+            };
+            if f.controller != PlayerRel::You {
+                return None;
+            }
+            CostPart::RemoveCountersAmong {
+                filter: f,
+                amount: n,
+            }
         } else if c.lit("remove ") {
             // "remove a depletion counter from ~" (CR 118.3).
             let n = u32::try_from(c.number()?).ok()?;
@@ -7219,6 +7242,39 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             });
         }
     }
+    // "sacrifice any number of lands" (Scapeshift; CR 701.21a).
+    let mut probe = *c;
+    if probe.lit("sacrifice any number of ")
+        && let Some((f, true)) = filter(&mut probe)
+        && matches!(f.controller, PlayerRel::Any | PlayerRel::You)
+    {
+        *c = probe;
+        return Some(Effect::SacrificeAnyNumber(ObjectFilter {
+            controller: PlayerRel::You,
+            ..f
+        }));
+    }
+    // "if you put a cave onto the battlefield this way, you gain 4 life"
+    // (Spelunking): what the effect before put onto the battlefield.
+    let mut probe = *c;
+    if probe.lit("if you put a ")
+        && let Some((f, false)) = filter(&mut probe)
+        && probe.lit(" onto the battlefield this way, ")
+    {
+        *c = probe;
+        let then = clause_full(c, ctx)?;
+        return Some(Effect::If {
+            condition: Condition::RememberedMatches {
+                name: "put_onto_battlefield".into(),
+                filter: ObjectFilter {
+                    zone: Some(ZoneName::Battlefield),
+                    ..f
+                },
+            },
+            then: Box::new(then),
+            otherwise: None,
+        });
+    }
     // "[you may] have ~ become a copy of another target creature you control
     // until end of turn, except its name is ~" (Gogo, Mysterious Mime; CR
     // 707.2, 707.9b, 611.2a).
@@ -7289,6 +7345,45 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             let (inner, after) = rest.split_once('"')?;
             abilities.push(quoted_token_ability(inner)?);
             c.s = after;
+        }
+        // "except it's a 4/4 black zombie" (Lazotep Quarry; CR 707.9b,
+        // 205.1a: the Zombie type replaces its creature types).
+        if !not_legendary && !haste {
+            let mut probe = *c;
+            if probe.lit(", except it's a ")
+                && let Some((p, tough)) = pt_mod_plain(&mut probe)
+                && probe.lit(" ")
+                && let Some((color, rest)) = probe.s.split_once(' ')
+                && let Some(letter) = match color {
+                    "white" => Some("W"),
+                    "blue" => Some("U"),
+                    "black" => Some("B"),
+                    "red" => Some("R"),
+                    "green" => Some("G"),
+                    _ => None,
+                }
+                && let Some(word) = rest.split(['.', ',', ' ']).next()
+                && is_creature_type_word(word)
+            {
+                c.s = &rest[word.len()..];
+                let mut sub = word.to_owned();
+                if let Some(f) = sub.get_mut(0..1) {
+                    f.make_ascii_uppercase();
+                }
+                return Some(Effect::CreateTokenCopy {
+                    count: None,
+                    controller: None,
+                    of,
+                    except: crate::ir::CopyExcept {
+                        base_pt: Some([p, tough]),
+                        colors: Some(letter.into()),
+                        subtypes: vec![sub],
+                        set_creature_types: true,
+                        ..crate::ir::CopyExcept::default()
+                    },
+                    remember: None,
+                });
+            }
         }
         // "except it's an artifact in addition to its other types" (Molten
         // Duplication; CR 707.9b).
@@ -7806,9 +7901,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 remember: None,
             });
         }
-        let name = ["treasure", "clue", "food", "blood", "gold", "powerstone"]
-            .iter()
-            .find(|t| c.word(t))?;
+        let name = [
+            "treasure",
+            "clue",
+            "food",
+            "blood",
+            "gold",
+            "powerstone",
+            "lander",
+        ]
+        .iter()
+        .find(|t| c.word(t))?;
         // " tokens" first: " token" is its prefix.
         if !(c.lit(" tokens") || c.lit(" token")) {
             return None;
@@ -8560,6 +8663,9 @@ fn inflect_first_verb(text: &str) -> Option<String> {
 
 /// Doubling replacements (CR 614.1a): tokens, counters, life gained, damage.
 fn multiplier_line(l: &str) -> Option<RuleMod> {
+    if l == "lands you control enter untapped" {
+        return Some(RuleMod::LandsEnterUntapped);
+    }
     // Xorn: "if you would create one or more treasure tokens, instead create
     // those tokens plus an additional treasure token".
     if let Some(rest) = l.strip_prefix("if you would create one or more ")
@@ -8676,6 +8782,16 @@ fn draw_amount(c: &mut Cur) -> Option<i64> {
     (c.lit(" cards") || c.lit(" card")).then_some(n)
 }
 
+/// "4/4": a power and toughness without signs.
+fn pt_mod_plain(c: &mut Cur) -> Option<(i32, i32)> {
+    let p = i32::try_from(c.number()?).ok()?;
+    if !c.lit("/") {
+        return None;
+    }
+    let t = i32::try_from(c.number()?).ok()?;
+    Some((p, t))
+}
+
 fn pt_mod(c: &mut Cur) -> Option<(i32, i32)> {
     let sign = |c: &mut Cur| {
         if c.lit("+") {
@@ -8700,7 +8816,9 @@ fn pt_mod(c: &mut Cur) -> Option<(i32, i32)> {
 /// ", then shuffle" was split off by the caller as a separate clause).
 fn search(c: &mut Cur) -> Option<Effect> {
     let up_to = c.lit("up to ");
-    let n = c.number()?;
+    // "up to that many land cards" (Scapeshift): as many as were sacrificed.
+    let that_many = up_to && c.lit("that many ");
+    let n = if that_many { 2 } else { c.number()? };
     c.lit(" ");
     let (mut f, plural) = filter(c)?;
     if plural != (n != 1) {
@@ -8786,7 +8904,11 @@ fn search(c: &mut Cur) -> Option<Effect> {
     Some(Effect::Search {
         who: PlayerRef::You,
         filter: f,
-        count: Quantity::Fixed(n),
+        count: if that_many {
+            Quantity::Expr(QuantityExpr::NumberRemembered("sacrificed".into()))
+        } else {
+            Quantity::Fixed(n)
+        },
         to,
         reveal,
         max_mana_value,

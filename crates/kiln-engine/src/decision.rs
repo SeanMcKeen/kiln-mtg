@@ -238,6 +238,11 @@ pub enum DecisionKind {
     /// CR 616.1: which replacement effect to apply to the event first
     /// (`(source, definition, ability index)`).
     ChooseReplacement { options: Vec<(ObjectId, DefId, u8)> },
+    /// The next counter to remove for "remove N counters from among …"
+    /// (CR 118.3): an object and a kind of counter on it.
+    RemoveCounterAmong {
+        options: Vec<(ObjectId, kiln_cards::ir::CounterKind)>,
+    },
     /// CR 601.2b, 118.9: pay the mana cost or an alternative cost.
     ChooseCost {
         spell: ObjectId,
@@ -449,6 +454,7 @@ impl PendingDecision {
             DecisionKind::ChooseMode { modes, .. } => modes.len(),
             DecisionKind::OrderTriggers { triggers } => triggers.len(),
             DecisionKind::ChooseReplacement { options } => options.len(),
+            DecisionKind::RemoveCounterAmong { options } => options.len(),
             DecisionKind::ChangeTarget { options, must, .. } => options.len() + usize::from(!*must),
             DecisionKind::ProposeShortcut { counts } => counts.len() + 1,
             DecisionKind::RespondShortcut { stops, .. } => stops.len() + 1,

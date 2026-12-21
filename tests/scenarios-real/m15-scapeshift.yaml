@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Scapeshift: sacrifice any number of lands, then search for up to that many land cards, put them onto the battlefield tapped (CR 701.21a, 701.23)"
+cr: ["701.21a", "701.23b"]
+verifies: ["Scapeshift"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Plains]
+    hand: [Scapeshift]
+    library: [Island, Mountain, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scapeshift
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+  - choose: Sacrifice Plains (P1)
+  - choose: Sacrifice Forest (P1)
+  - choose: Stop
+  - choose: Find Island
+  # Two were sacrificed, so a third find isn't offered (CR 701.23b).
+  - check: { decision: { player: P1, options: ["Stop", "Find Mountain", "Find Swamp"] } }
+  - choose: Find Swamp
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Island, Swamp], P1.graveyard: [Plains, Forest, Scapeshift], P1.library: [Mountain] }
+  tapped: { Island: true, Swamp: true }

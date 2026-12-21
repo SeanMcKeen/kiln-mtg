@@ -191,6 +191,16 @@ impl Game {
 
     // ---- entering the battlefield (CR 614.1c–d, 614.12) ------------------------
 
+    /// "Lands you control enter untapped" (CR 614.1c): a land card `def`
+    /// entering under `controller`'s control does, whatever would tap it.
+    pub(crate) fn enters_untapped(&self, def: DefId, controller: PlayerId) -> bool {
+        self.pool.has_rule_statics()
+            && self.def(def).is(kiln_types::CardType::Land)
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c == controller && matches!(e, StaticEffect::Rule(ir::RuleMod::LandsEnterUntapped))
+            })
+    }
+
     /// Whether a permanent with definition `def` entering under `controller`'s
     /// control enters tapped: its own "enters tapped" or another permanent's
     /// (CR 614.12: an effect from another source doesn't apply to itself).

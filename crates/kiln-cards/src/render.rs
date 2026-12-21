@@ -1145,7 +1145,7 @@ fn ability(a: &Ability) -> String {
     }
 }
 
-fn counter_word(k: &CounterKind) -> String {
+pub fn counter_word(k: &CounterKind) -> String {
     match k {
         CounterKind::PlusOne => "+1/+1".into(),
         CounterKind::MinusOne => "-1/-1".into(),
@@ -1361,6 +1361,13 @@ fn costs(c: &[CostPart]) -> String {
                 qty(&Quantity::Fixed(i64::from(*amount))),
                 counter_word(counter),
                 if *amount == 1 { "counter" } else { "counters" }
+            ),
+            CostPart::Blight(n) => format!("blight {n}"),
+            CostPart::RemoveCountersAmong { filter, amount } => format!(
+                "remove {} {} from among {}",
+                qty(&Quantity::Fixed(i64::from(*amount))),
+                if *amount == 1 { "counter" } else { "counters" },
+                filter_phrase(filter, true)
             ),
             CostPart::RemoveCounters { counter, amount } => format!(
                 "remove {} {} {} from ~",
@@ -1861,6 +1868,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.max_mana_value_x {
         words.push("with mana value x or less".into());
     }
+    if f.mana_value_x {
+        words.push("with mana value x".into());
+    }
     if f.without_keyword.len() == 1 {
         words.push(format!("without {}", keyword(&f.without_keyword[0])));
     }
@@ -1923,6 +1933,9 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
     }
     if std::mem::take(&mut g.max_mana_value_x) {
         after.push("with mana value x or less".into());
+    }
+    if std::mem::take(&mut g.mana_value_x) {
+        after.push("with mana value x".into());
     }
     if let Some(q) = g.mana_value_is.take() {
         after.push(format!("with mana value equal to {}", equal_phrase(&q)));
@@ -3109,6 +3122,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 _ => format!("{head}. <then>"),
             }
+        }
+        // Spelunking.
+        Effect::If {
+            condition: Condition::RememberedMatches { name, filter: f },
+            then,
+            otherwise: None,
+        } if name == "put_onto_battlefield"
+            && f.zone == Some(ZoneName::Battlefield)
+            && f.subtypes.len() == 1
+            && *f == (ObjectFilter { zone: Some(ZoneName::Battlefield), subtypes: f.subtypes.clone(), ..ObjectFilter::default() }) =>
+        {
+            let w = f.subtypes[0].to_lowercase();
+            format!(
+                "if you put {} {w} onto the battlefield this way, {}",
+                article(&w),
+                effect(then, t)
+            )
         }
         // Gogo, Mysterious Mime.
         Effect::Seq(v)
@@ -4546,6 +4576,34 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 article(ty)
             )
         }
+        // "…, except it's a 4/4 black zombie" (Lazotep Quarry).
+        Effect::CreateTokenCopy { of, except, .. }
+            if let (Some([p, q]), Some(letters), [sub]) =
+                (except.base_pt, &except.colors, except.subtypes.as_slice())
+                && except.set_creature_types
+                && *except
+                    == (crate::ir::CopyExcept {
+                        base_pt: except.base_pt,
+                        colors: except.colors.clone(),
+                        subtypes: except.subtypes.clone(),
+                        set_creature_types: true,
+                        ..crate::ir::CopyExcept::default()
+                    })
+                && let Some(color) = match letters.as_str() {
+                    "W" => Some("white"),
+                    "U" => Some("blue"),
+                    "B" => Some("black"),
+                    "R" => Some("red"),
+                    "G" => Some("green"),
+                    _ => None,
+                } =>
+        {
+            format!(
+                "create a token that's a copy of {}, except it's a {p}/{q} {color} {}",
+                objects(of, t),
+                sub.to_lowercase()
+            )
+        }
         Effect::AdditionalCombatPhase => {
             "after this phase, there is an additional combat phase".into()
         }
@@ -4743,6 +4801,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         ),
         Effect::Shuffle(_) => "shuffle".into(),
+        Effect::SacrificeAnyNumber(f) => {
+            let f = ObjectFilter { controller: PlayerRel::Any, ..f.clone() };
+            format!("sacrifice any number of {}", filter_phrase(&f, true))
+        }
         Effect::BecomeCopy {
             what: ObjectSet::One(ObjectRef::This),
             of,
@@ -4800,6 +4862,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 && *n != 1
             {
                 what = format!("{n} {}", card_phrase_n(filter, true));
+            }
+            if matches!(count, Quantity::Expr(QuantityExpr::NumberRemembered(k)) if k == "sacrificed") {
+                what = format!("that many {}", card_phrase_n(filter, true));
             }
             if *up_to {
                 what = format!("up to {what}");
@@ -6118,6 +6183,7 @@ fn static_effect(s: &StaticEffect) -> String {
             "~ can't attack unless defending player controls a {}",
             filter_phrase(f, false)
         ),
+        StaticEffect::Rule(RuleMod::LandsEnterUntapped) => "lands you control enter untapped".into(),
         StaticEffect::Rule(RuleMod::TokensAdded { subtype, extra: 1 }) => {
             let k = subtype.to_lowercase();
             format!("if you would create one or more {k} tokens, instead create those tokens plus an additional {k} token")

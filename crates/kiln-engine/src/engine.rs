@@ -1681,7 +1681,8 @@ impl Game {
         // CR 614.1c-d, 614.12: "enters tapped" modifies the event itself.
         let tapped = to == ZoneId::Battlefield
             && self.pool.has_replacements()
-            && self.enters_tapped(old.def, controller, id);
+            && self.enters_tapped(old.def, controller, id)
+            && !self.enters_untapped(old.def, controller);
         let timestamp = self.next_timestamp();
         self.bump_layers();
         // CR 712.8a, 712.14: a double-faced card is its front face outside

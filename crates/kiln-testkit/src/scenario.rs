@@ -348,6 +348,7 @@ pub fn kind_name(k: &DecisionKind) -> &'static str {
         DecisionKind::ChooseMode { .. } => "choose_mode",
         DecisionKind::OrderTriggers { .. } => "order_triggers",
         DecisionKind::ChooseReplacement { .. } => "choose_replacement",
+        DecisionKind::RemoveCounterAmong { .. } => "remove_counter_among",
         DecisionKind::ChangeTarget { .. } => "change_target",
         DecisionKind::ProposeShortcut { .. } => "propose_shortcut",
         DecisionKind::RespondShortcut { .. } => "respond_shortcut",

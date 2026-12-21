@@ -210,6 +210,13 @@ pub(crate) enum Frame {
     TapOrUntap { ids: Vec<ObjectId> },
     /// A creature put onto the battlefield attacking: what it attacks (CR 508.4).
     EnterAttacking { creature: ObjectId },
+    /// Paying "remove N counters from among [filter]": `who` removes one
+    /// counter at a time, `left` more to go (CR 118.3).
+    RemoveCountersAmong {
+        who: PlayerId,
+        filter: Box<ObjectFilter>,
+        left: u32,
+    },
     /// Creating `n` tokens of `def` for `player` while replacements that
     /// multiply and add both apply: the player picks the next one (CR
     /// 616.1). `left`: (source, definition, ability, amount, multiplies).
@@ -317,6 +324,9 @@ pub(crate) enum AfterPick {
     Discard,
     /// All picks are sacrificed together (CR 701.21a).
     Sacrifice,
+    /// Blight N: N -1/-1 counters on the pick (CR 701.68a), remembered as
+    /// `blighted` (701.68c).
+    Blight(u32),
     /// All picks are tapped (a cost, CR 701.26a).
     Tap,
     /// Exile the pick; its mana value becomes the spell's X (Disrupting Shoal).
@@ -1015,6 +1025,13 @@ impl Game {
                             if p.purpose == CardPurpose::ReturnToHand {
                                 remember_more(&mut t.ctx, "returned", id);
                             }
+                            // "if you put a Cave onto the battlefield this way".
+                            if matches!(
+                                to,
+                                Destination::Battlefield | Destination::BattlefieldTapped
+                            ) {
+                                remember_more(&mut t.ctx, "put_onto_battlefield", id);
+                            }
                             t.frames.push(Frame::Pick(p));
                             self.place_or_defer(&mut t, id, to, who);
                             self.tasks.push(Task::Effect(t));
@@ -1234,6 +1251,19 @@ impl Game {
                     attacking,
                 });
             }
+            (
+                Frame::RemoveCountersAmong { who, filter, left },
+                DecisionKind::RemoveCounterAmong { options },
+            ) => {
+                if let Some(&(id, kind)) = options.get(option) {
+                    self.remove_counters(id, kind, 1);
+                }
+                t.frames.push(Frame::RemoveCountersAmong {
+                    who,
+                    filter,
+                    left: left.saturating_sub(1),
+                });
+            }
             (Frame::TapOrUntap { ids }, DecisionKind::Optional { .. }) => {
                 for id in ids {
                     if !self.on_battlefield_now(id) {
@@ -1442,6 +1472,24 @@ impl Game {
                 let made = self.create_tokens_raw(def, player, n);
                 self.after_tokens(t, &made, remember.as_ref(), tapped, attacking);
                 Flow::Continue
+            }
+            Frame::RemoveCountersAmong { who, filter, left } => {
+                if left == 0 {
+                    return Flow::Continue;
+                }
+                let mine = self.own_permanents(&t.ctx, who, &filter);
+                let options: Vec<(ObjectId, kiln_cards::ir::CounterKind)> = self
+                    .counters
+                    .iter()
+                    .filter(|(o, _, n)| *n > 0 && mine.contains(o))
+                    .map(|(o, k, _)| (*o, *k))
+                    .collect();
+                if options.is_empty() {
+                    return Flow::Continue;
+                }
+                t.frames
+                    .push(Frame::RemoveCountersAmong { who, filter, left });
+                Flow::Decide(who, DecisionKind::RemoveCounterAmong { options }, "118.3")
             }
             Frame::TapOrUntap { ids } => {
                 let source = ids[0];
@@ -1945,6 +1993,23 @@ impl Game {
                 if self.on_battlefield_now(id) && !self.designations.contains(&(id, *d)) {
                     self.designations.push((id, *d));
                 }
+            }
+            Effect::SacrificeAnyNumber(filter) => {
+                let who = t.ctx.controller;
+                let candidates = self.own_permanents(&t.ctx, who, filter);
+                let n = u32::try_from(candidates.len()).unwrap_or(u32::MAX);
+                // CR 701.21a: none is a legal number too.
+                t.ctx.remembered.retain(|(k, _)| k != "sacrificed");
+                t.frames.push(Frame::Pick(Pick {
+                    who,
+                    purpose: CardPurpose::Sacrifice,
+                    candidates,
+                    picked: Vec::new(),
+                    max: n,
+                    min: 0,
+                    then: AfterPick::Sacrifice,
+                }));
+                return Flow::Continue;
             }
             Effect::AttackThisTurnIfAble(what) => {
                 for id in self.set_now(&t.ctx, what) {
@@ -6102,7 +6167,10 @@ impl Game {
                 if let Some(k) = self.known(ctx, id) {
                     ctx.lki.push(k);
                 }
-                let tapped = to == Destination::BattlefieldTapped;
+                let tapped = to == Destination::BattlefieldTapped
+                    && !self
+                        .obj(id)
+                        .is_some_and(|o| self.enters_untapped(o.def, who));
                 let counters = self.entering_counters(id, ZoneId::Battlefield);
                 let extra = ctx.entering_extra;
                 // CR 110.2: it enters under the control of the player putting
@@ -7065,6 +7133,7 @@ impl Game {
             cv.extra.set_colors = Some(set);
         }
         cv.extra.no_mana_cost |= except.no_mana_cost;
+        cv.extra.set_creature_types |= except.set_creature_types;
         if except.keep_name {
             cv.extra.name = Some(granter);
         }
@@ -7682,6 +7751,12 @@ impl Game {
                         if p.purpose == CardPurpose::ReturnToHand {
                             remember_more(&mut t.ctx, "returned", id);
                         }
+                        if matches!(
+                            to,
+                            Destination::Battlefield | Destination::BattlefieldTapped
+                        ) {
+                            remember_more(&mut t.ctx, "put_onto_battlefield", id);
+                        }
                         self.place_or_defer(t, id, to, p.who);
                     }
                     _ => p.picked.push(id),
@@ -7852,6 +7927,15 @@ impl Game {
                 for id in picked {
                     self.untap(id);
                 }
+            }
+            AfterPick::Blight(n) => {
+                for &id in &picked {
+                    self.add_counters(id, kiln_cards::ir::CounterKind::MinusOne, n);
+                }
+                t.ctx.remembered.retain(|(k, _)| k != "blighted");
+                t.ctx
+                    .remembered
+                    .push(("blighted".into(), picked.iter().copied().collect()));
             }
             AfterPick::Amass { n, subtype } => {
                 for id in picked {
@@ -8340,6 +8424,17 @@ impl Game {
             CostPart::RemoveCounters { counter, amount } => {
                 self.counters_on(ctx.source, *counter) >= *amount
             }
+            CostPart::RemoveCountersAmong { filter, amount } => {
+                let mine = self.own_permanents(ctx, who, filter);
+                self.counters
+                    .iter()
+                    .filter(|(o, _, _)| mine.contains(o))
+                    .map(|x| u64::from(x.2))
+                    .sum::<u64>()
+                    >= u64::from(*amount)
+            }
+            // CR 701.68b.
+            CostPart::Blight(_) => !self.own_permanents(ctx, who, &creature_filter()).is_empty(),
             // CR 606.4: X can't exceed the loyalty it has.
             CostPart::LoyaltyX => {
                 i64::from(self.counters_on(ctx.source, kiln_cards::ir::CounterKind::Loyalty))
@@ -8610,6 +8705,25 @@ impl Game {
                 self.remove_counters(t.ctx.source, counter, amount);
                 Flow::Continue
             }
+            CostPart::RemoveCountersAmong { filter, amount } => {
+                t.frames.push(Frame::RemoveCountersAmong {
+                    who,
+                    filter: Box::new(filter),
+                    left: amount,
+                });
+                Flow::Continue
+            }
+            CostPart::Blight(n) => {
+                let candidates = self.own_permanents(&t.ctx, who, &creature_filter());
+                t.frames.push(Frame::Pick(exact_pick(
+                    who,
+                    CardPurpose::PutCounters,
+                    candidates,
+                    1,
+                    AfterPick::Blight(n),
+                )));
+                Flow::Continue
+            }
             CostPart::LoyaltyX => {
                 let x = t.ctx.x;
                 self.remove_counters(t.ctx.source, kiln_cards::ir::CounterKind::Loyalty, x);
@@ -8724,6 +8838,14 @@ fn pay_frame(who: PlayerId, cost: &[CostPart]) -> Frame {
 }
 
 /// A pick of exactly `count` cards (or all of them, if fewer).
+/// "a creature you control" for blight (CR 701.68a).
+fn creature_filter() -> ObjectFilter {
+    ObjectFilter {
+        types: vec!["creature".into()],
+        ..ObjectFilter::default()
+    }
+}
+
 fn exact_pick(
     who: PlayerId,
     purpose: CardPurpose,
