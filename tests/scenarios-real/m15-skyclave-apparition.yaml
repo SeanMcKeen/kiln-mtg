@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Skyclave Apparition: when it leaves, the exiled card's owner creates an X/X blue Illusion, X its mana value (CR 607.2a, 111.4, 707.9b)"
+cr: ["607.2a", "111.4", "707.9b"]
+verifies: ["Skyclave Apparition"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Skyclave Apparition, Swords to Plowshares]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Skyclave Apparition
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: Target Grizzly Bears (P2)
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears] } }
+  - choose: Cast Swords to Plowshares
+  - choose: Target Skyclave Apparition (P1)
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Illusion Token], exile: [Grizzly Bears, Skyclave Apparition] }
+  pt: { Illusion Token: [2, 2] }
+  life: { P1: 22 }

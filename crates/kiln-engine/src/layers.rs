@@ -405,6 +405,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
         Part::Static(s) => match s {
             StaticEffect::LandType { .. }
             | StaticEffect::AddTypes { .. }
+            | StaticEffect::AddSupertype { .. }
             | StaticEffect::AddCreatureTypes { .. }
             | StaticEffect::RemoveTypes { .. } => Some(4),
             StaticEffect::LoseAllAbilities { .. }
@@ -428,6 +429,7 @@ pub(crate) fn outside_static(e: &StaticEffect) -> bool {
         StaticEffect::AddTypes { outside, .. } | StaticEffect::AddCreatureTypes { outside, .. } => {
             *outside
         }
+        StaticEffect::AddSupertype { outside_zone, .. } => outside_zone.is_some(),
         StaticEffect::Multi(v) => v.iter().any(outside_static),
         _ => false,
     }
@@ -439,6 +441,7 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
         Part::Static(
             StaticEffect::LandType { affected, .. }
             | StaticEffect::AddTypes { affected, .. }
+            | StaticEffect::AddSupertype { affected, .. }
             | StaticEffect::AddCreatureTypes { affected, .. }
             | StaticEffect::RemoveTypes { affected, .. }
             | StaticEffect::LoseAllAbilities { affected }
@@ -1124,6 +1127,11 @@ impl Game {
         let this = l.source.map(|(s, _)| s);
         let types = TypeWords::of(f);
         let outside = matches!(part, Part::Static(e) if outside_static(e));
+        // "land cards in your library": only that zone (Rootpath Purifier).
+        let only_zone = match part {
+            Part::Static(StaticEffect::AddSupertype { outside_zone, .. }) => *outside_zone,
+            _ => None,
+        };
         board
             .ids
             .iter()
@@ -1133,6 +1141,18 @@ impl Game {
             .filter(|(i, _)| {
                 *i < board.on_battlefield
                     || (outside
+                        && only_zone.is_none_or(|z| {
+                            self.obj(board.ids[*i]).is_some_and(|o| match z {
+                                kiln_cards::ir::ZoneName::Library => {
+                                    matches!(o.zone, ZoneId::Library(_))
+                                }
+                                kiln_cards::ir::ZoneName::Hand => matches!(o.zone, ZoneId::Hand(_)),
+                                kiln_cards::ir::ZoneName::Graveyard => {
+                                    matches!(o.zone, ZoneId::Graveyard(_))
+                                }
+                                _ => false,
+                            })
+                        })
                         && [
                             CardType::Artifact,
                             CardType::Battle,
@@ -1821,6 +1841,15 @@ impl Game {
                     }
                 } else if *replace && let Some(r) = self.pool.intrinsic(land_type) {
                     c.abilities.push(r);
+                }
+            }
+            StaticEffect::AddSupertype { supertype, .. } => {
+                if let Some(st) = Supertype::ALL
+                    .iter()
+                    .find(|s| s.word().eq_ignore_ascii_case(supertype))
+                    && !c.type_line.supertypes.contains(st)
+                {
+                    Arc::make_mut(&mut c.type_line).supertypes.push(*st);
                 }
             }
             StaticEffect::AddTypes {

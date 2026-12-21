@@ -491,12 +491,21 @@ impl Game {
                 None => "Choose colorless".to_owned(),
             },
             DecisionKind::OrderTriggers { triggers } => {
-                let (_, def, ability) = triggers[i];
-                format!(
-                    "Put {} ability {} on the stack",
-                    self.def(def).name,
-                    ability + 1
-                )
+                let (source, def, ability) = triggers[i];
+                // A granted ability's definition is synthetic: name the
+                // permanent that has it (Tabernacle's creatures).
+                if self.def(def).name == "Granted ability" {
+                    format!(
+                        "Put {}'s granted ability on the stack",
+                        self.name_of(source)
+                    )
+                } else {
+                    format!(
+                        "Put {} ability {} on the stack",
+                        self.def(def).name,
+                        ability + 1
+                    )
+                }
             }
             DecisionKind::ProposeShortcut { counts } => match i {
                 0 => "Don't take a shortcut".into(),

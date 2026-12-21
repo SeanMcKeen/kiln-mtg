@@ -2581,6 +2581,8 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
         let mut c = Cur::new(part);
         let p = if c.lit("{t}") {
             CostPart::Tap
+        } else if c.lit("tap enchanted creature") {
+            CostPart::TapAttached
         } else if c.lit("{q}") {
             CostPart::Untap
         } else if c.lit("exert ~") {
@@ -6804,7 +6806,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     if c.lit("destroy ") {
-        return objects(c, ctx).map(Effect::Destroy);
+        let what = objects(c, ctx)?;
+        // "destroy ~ unless you pay {1}" (The Tabernacle at Pendrell Vale's
+        // granted ability; CR 118.12).
+        let mut probe = *c;
+        if what == ObjectSet::One(ObjectRef::This)
+            && probe.lit(" unless you pay ")
+            && let Some(m) = probe.mana()
+        {
+            *c = probe;
+            return Some(Effect::Unless {
+                payer: PlayerRef::You,
+                cost: vec![CostPart::Mana(m)],
+                effect: Box::new(Effect::Destroy(what)),
+            });
+        }
+        return Some(Effect::Destroy(what));
     }
     // "change a target of target spell or ability to ~" (Spellskite).
     if c.lit("change a target of ") {
@@ -7239,6 +7256,39 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 remember: None,
                 controller: None,
                 count: Some(count),
+            });
+        }
+    }
+    // "create an x/x green ooze creature token" (the X from "where x is",
+    // `WithX`); "the exiled card's owner creates an x/x blue illusion
+    // creature token" (Skyclave Apparition).
+    let sized = [
+        ("create an x/x ", PlayerRef::You),
+        (
+            "the exiled card's owner creates an x/x ",
+            PlayerRef::OwnerOf(ObjectRef::Remembered("exiled".into())),
+        ),
+    ];
+    for (prefix, controller) in sized {
+        if let Some(rest) = c.s.strip_prefix(prefix) {
+            let text = format!("create a 0/0 {rest}");
+            let mut inner = Cur::new(&text);
+            let Some(Effect::CreateToken {
+                token,
+                count: Quantity::Fixed(1),
+                controller: PlayerRef::You,
+                attacking: false,
+                tapped: false,
+                remember: None,
+            }) = clause(&mut inner, &mut Ctx::default())
+            else {
+                return None;
+            };
+            c.s = &rest[rest.len() - inner.s.len()..];
+            return Some(Effect::CreateTokenSized {
+                token,
+                size: Quantity::Expr(QuantityExpr::X),
+                controller,
             });
         }
     }
@@ -8566,6 +8616,9 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
     };
     let e = if ctx.sacrificed_fx && p.lit("that creature's ") {
         stat(&mut p, ObjectRef::Remembered("sacrificed".into()))?
+    } else if p.lit("the mana value of the exiled card") {
+        // Skyclave Apparition: what its linked ability exiled (CR 607.2a).
+        QuantityExpr::ManaValueOf(ObjectRef::Remembered("exiled".into()))
     } else if p.lit("the sacrificed ") {
         let (noun, _) = p.s.split_once("'s ")?;
         if noun.contains(' ') {
@@ -9543,9 +9596,23 @@ fn activated(line: &str) -> Option<Ability> {
         None
     };
     if let Some(pos) = text.find(". activate only if ") {
-        let cond = text[pos + ". activate only if ".len()..].to_owned();
+        let mut cond = text[pos + ". activate only if ".len()..].to_owned();
+        // "… and only once each turn" (Nature's Chosen).
+        if let Some(c) = cond.strip_suffix(" and only once each turn") {
+            cond = c.to_owned();
+            once = true;
+        }
         condition = Some(activation_condition(&cond)?);
         text.truncate(pos);
+    }
+    // "activate only during your turn and only once each turn" (CR 602.5b).
+    if condition.is_none()
+        && let Some(stripped) =
+            text.strip_suffix(". activate only during your turn and only once each turn")
+    {
+        text = stripped.to_owned();
+        condition = Some(Condition::YourTurn);
+        once = true;
     }
     // "activate only during your turn" (CR 602.5b).
     if condition.is_none()
@@ -10366,10 +10433,16 @@ fn quoted_grant(l: &str) -> Option<Ability> {
     if inner.contains('"') {
         return None;
     }
+    // "all creatures have \"…\"" (The Tabernacle at Pendrell Vale).
+    let all = group.starts_with("all ");
+    let group = group.strip_prefix("all ").unwrap_or(group);
     let mut c = Cur::new(group);
     // "creatures you control have", "equipped creature has".
     let (f, plural) = filter(&mut c)?;
     if !(plural || f.attached) || !c.done() || f.zone.is_some() {
+        return None;
+    }
+    if all != (f.controller == PlayerRel::Any && !f.attached && !f.other) {
         return None;
     }
     // "equipped creature has \"whenever ~ attacks, draw a card.\"": in the
@@ -10386,6 +10459,21 @@ fn quoted_grant(l: &str) -> Option<Ability> {
 
 fn static_line(line: &str) -> Option<Ability> {
     let l = line.trim_end_matches('.');
+    // Rootpath Purifier (CR 205.4a, 611.3a).
+    if l == "lands you control and land cards in your library are basic" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::AddSupertype {
+                affected: ObjectFilter {
+                    types: vec!["land".into()],
+                    controller: PlayerRel::You,
+                    ..ObjectFilter::default()
+                },
+                supertype: "Basic".into(),
+                outside_zone: Some(ZoneName::Library),
+            },
+            condition: None,
+        }));
+    }
     // "other creatures you control have \"ward—pay 2 life.\"" (Hexing
     // Squelcher): a quoted keyword is the keyword (CR 702.21a).
     if let Some((head, tail)) = l.split_once(" have \"ward")
@@ -12192,6 +12280,23 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
 }
 
 pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
+    // "if enchanted creature is white and untapped" (Nature's Chosen).
+    if let Some(rest) = text.strip_prefix("enchanted creature is ") {
+        let mut f = ObjectFilter::default();
+        for w in rest.split(" and ") {
+            match w {
+                "untapped" => f.tapped = Some(false),
+                "tapped" => f.tapped = Some(true),
+                "white" => f.color = Some("W".into()),
+                "blue" => f.color = Some("U".into()),
+                "black" => f.color = Some("B".into()),
+                "red" => f.color = Some("R".into()),
+                "green" => f.color = Some("G".into()),
+                _ => return None,
+            }
+        }
+        return Some(Condition::AttachedToMatches(f));
+    }
     // "if ~ is untapped" (Howling Mine; CR 603.4).
     match text {
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),

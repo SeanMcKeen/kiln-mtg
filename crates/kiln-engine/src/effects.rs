@@ -1994,6 +1994,24 @@ impl Game {
                     self.designations.push((id, *d));
                 }
             }
+            Effect::CreateTokenSized {
+                token,
+                size,
+                controller,
+            } => {
+                let n = i32::try_from(self.quantity(&t.ctx, size).max(0)).unwrap_or(i32::MAX);
+                if let (Some(def), Some(p)) =
+                    (self.pool.token(token), self.player_ref(&t.ctx, controller))
+                {
+                    // CR 707.9b: X/X is part of its copiable values.
+                    for id in self.create_tokens(def, p, 1) {
+                        if let Some(mut cv) = self.copiable_values(id) {
+                            cv.extra.base_pt = Some((n, n));
+                            self.add_copy_effect(id, cv);
+                        }
+                    }
+                }
+            }
             Effect::SacrificeAnyNumber(filter) => {
                 let who = t.ctx.controller;
                 let candidates = self.own_permanents(&t.ctx, who, filter);
@@ -8341,6 +8359,10 @@ impl Game {
             }
             CostPart::Tap => self.obj(ctx.source).is_some_and(|o| !o.tapped),
             CostPart::Untap => self.obj(ctx.source).is_some_and(|o| o.tapped),
+            CostPart::TapAttached => matches!(
+                self.attached_to(ctx.source),
+                Some(Target::Object(h)) if self.obj(h).is_some_and(|o| !o.tapped)
+            ),
             // CR 701.43a: a permanent can always be exerted.
             CostPart::Exert => self
                 .obj(ctx.source)
@@ -8546,6 +8568,12 @@ impl Game {
             }
             CostPart::Untap => {
                 self.untap(t.ctx.source);
+                Flow::Continue
+            }
+            CostPart::TapAttached => {
+                if let Some(Target::Object(h)) = self.attached_to(t.ctx.source) {
+                    self.tap(h);
+                }
                 Flow::Continue
             }
             // CR 701.43a: it won't untap during its controller's next untap step.

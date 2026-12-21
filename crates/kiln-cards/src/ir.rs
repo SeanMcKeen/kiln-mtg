@@ -851,6 +851,16 @@ pub enum StaticEffect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         outside: bool,
     },
+    /// Layer 4: "[objects] are basic" (Rootpath Purifier; CR 205.4a, 613.1d).
+    /// With `outside_zone`, it also applies to the matching cards in that
+    /// zone ("and land cards in your library", CR 611.3a); their owner is
+    /// their controller there.
+    AddSupertype {
+        affected: ObjectFilter,
+        supertype: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        outside_zone: Option<ZoneName>,
+    },
     /// Layer 4: "~ is the chosen type in addition to its other types"
     /// (Adaptive Automaton: `chosen` names the stored creature type) or
     /// "[objects are] all creature types" (Stalactite Dagger: `None`, every
@@ -2276,6 +2286,14 @@ pub enum Effect {
         what: ObjectSet,
         keyword: Keyword,
     },
+    /// "[player] creates an X/X [token], where X is …" (Skyclave Apparition):
+    /// one token whose copiable power and toughness are both `size` (CR
+    /// 111.4, 707.9b); `token` gives the rest, with 0/0.
+    CreateTokenSized {
+        token: TokenSpec,
+        size: Quantity,
+        controller: PlayerRef,
+    },
     /// "Sacrifice any number of [permanents]" (Scapeshift; CR 701.21a): the
     /// controller picks any number of them; remembered as `sacrificed`.
     SacrificeAnyNumber(ObjectFilter),
@@ -3539,6 +3557,10 @@ pub enum CostPart {
         filter: ObjectFilter,
         amount: u32,
     },
+    /// "Tap enchanted creature" (Nature's Chosen): tap the permanent this
+    /// is attached to (not its own {T}, so summoning sickness doesn't
+    /// matter, CR 302.6).
+    TapAttached,
     /// "Blight N": put N -1/-1 counters on a creature you control (CR
     /// 701.68a); impossible without a creature (701.68b).
     Blight(u32),

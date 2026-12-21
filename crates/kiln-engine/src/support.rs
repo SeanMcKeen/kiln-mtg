@@ -828,6 +828,15 @@ fn effect(e: &Effect) -> Check {
             player(controller)?;
             quantity(count)
         }
+        Effect::CreateTokenSized {
+            token,
+            size,
+            controller,
+        } => {
+            crate::card::token_def(token).map_err(|e| e.reason)?;
+            player(controller)?;
+            quantity(size)
+        }
         Effect::PutCounters { what, amount, .. } | Effect::RemoveCounters { what, amount, .. } => {
             set(what)?;
             quantity(amount)
@@ -931,6 +940,16 @@ fn layer_static(e: &StaticEffect) -> Check {
             StaticEffect::Multi(_) => Err("nested multi-part statics".into()),
             e => layer_static(e),
         }),
+        StaticEffect::AddSupertype { supertype, .. } => {
+            if kiln_types::Supertype::ALL
+                .iter()
+                .any(|s| s.word().eq_ignore_ascii_case(supertype))
+            {
+                Ok(())
+            } else {
+                Err(format!("unknown supertype {supertype}"))
+            }
+        }
         StaticEffect::AddTypes { types, .. } => {
             for w in types {
                 if !CardType::ALL

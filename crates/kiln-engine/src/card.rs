@@ -2312,7 +2312,9 @@ fn token_specs(abilities: &[Ability]) -> Vec<ir::TokenSpec> {
             _ => continue,
         };
         e.walk(&mut |e| match e {
-            ir::Effect::CreateToken { token, .. } => out.push(token.clone()),
+            ir::Effect::CreateToken { token, .. } | ir::Effect::CreateTokenSized { token, .. } => {
+                out.push(token.clone());
+            }
             ir::Effect::Amass { subtype, .. } => out.push(amass_token(subtype)),
             _ => {}
         });

@@ -830,7 +830,14 @@ fn ability(a: &Ability) -> String {
                 Timing::Instant => s.push_str(". activate only as an instant"),
                 Timing::Any | Timing::SpecialAction | Timing::SpecialActionSorcery => {}
             }
-            if x.once_per_turn {
+            // "activate only during your turn and only once each turn",
+            // "activate only if … and only once each turn" (Nature's Chosen).
+            let joined = x.once_per_turn
+                && matches!(
+                    &x.condition,
+                    Some(Condition::YourTurn | Condition::AttachedToMatches(_))
+                );
+            if x.once_per_turn && !joined {
                 s.push_str(". activate only once each turn");
             }
             match &x.condition {
@@ -842,6 +849,9 @@ fn ability(a: &Ability) -> String {
                     s.push_str(&activation_phrase(c));
                 }
                 None => {}
+            }
+            if joined {
+                s.push_str(" and only once each turn");
             }
             if x.x_min == Some(1) {
                 s.push_str(". x can't be 0");
@@ -1333,6 +1343,7 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Mana(m) => m.to_lowercase(),
             CostPart::Tap => "{t}".into(),
             CostPart::Untap => "{q}".into(),
+            CostPart::TapAttached => "tap enchanted creature".into(),
             CostPart::Exert => "exert ~".into(),
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
             CostPart::PayEnergy(Quantity::Fixed(n)) => {
@@ -1575,6 +1586,9 @@ fn equal_qty(q: &Quantity) -> Option<String> {
         _ => None,
     };
     match e {
+        QuantityExpr::ManaValueOf(ObjectRef::Remembered(n)) if n == "exiled" => {
+            Some("the mana value of the exiled card".into())
+        }
         QuantityExpr::PowerOf(o) => of(o, "power"),
         QuantityExpr::ToughnessOf(o) => of(o, "toughness"),
         QuantityExpr::ManaValueOf(o) => of(o, "mana value"),
@@ -4801,6 +4815,30 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         ),
         Effect::Shuffle(_) => "shuffle".into(),
+        Effect::CreateTokenSized {
+            token,
+            size: Quantity::Expr(QuantityExpr::X),
+            controller,
+        } => {
+            let base = effect(
+                &Effect::CreateToken {
+                    token: token.clone(),
+                    count: Quantity::Fixed(1),
+                    controller: PlayerRef::You,
+                    attacking: false,
+                    tapped: false,
+                    remember: None,
+                },
+                t,
+            );
+            match (base.strip_prefix("create 1 0/0 ").or_else(|| base.strip_prefix("create a 0/0 ")), controller) {
+                (Some(rest), PlayerRef::You) => format!("create an x/x {rest}"),
+                (Some(rest), PlayerRef::OwnerOf(ObjectRef::Remembered(k))) if k == "exiled" => {
+                    format!("the exiled card's owner creates an x/x {rest}")
+                }
+                _ => format!("<sized token: {base}>"),
+            }
+        }
         Effect::SacrificeAnyNumber(f) => {
             let f = ObjectFilter { controller: PlayerRel::Any, ..f.clone() };
             format!("sacrifice any number of {}", filter_phrase(&f, true))
@@ -5742,6 +5780,31 @@ fn if_phrase(c: &Condition) -> Option<String> {
 
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        // "enchanted creature is white and untapped" (Nature's Chosen).
+        Condition::AttachedToMatches(f)
+            if *f
+                == (ObjectFilter {
+                    color: f.color.clone(),
+                    tapped: f.tapped,
+                    ..ObjectFilter::default()
+                }) =>
+        {
+            let mut words: Vec<&str> = Vec::new();
+            match f.color.as_deref() {
+                Some("W") => words.push("white"),
+                Some("U") => words.push("blue"),
+                Some("B") => words.push("black"),
+                Some("R") => words.push("red"),
+                Some("G") => words.push("green"),
+                _ => {}
+            }
+            match f.tapped {
+                Some(false) => words.push("untapped"),
+                Some(true) => words.push("tapped"),
+                None => {}
+            }
+            format!("enchanted creature is {}", words.join(" and "))
+        }
         Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::Kicked => "it was kicked".into(),
         Condition::SpellsCastLastTurn(2) => "a player cast two or more spells last turn".into(),
@@ -6184,6 +6247,21 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(f, false)
         ),
         StaticEffect::Rule(RuleMod::LandsEnterUntapped) => "lands you control enter untapped".into(),
+        // Rootpath Purifier.
+        StaticEffect::AddSupertype {
+            affected,
+            supertype,
+            outside_zone: Some(ZoneName::Library),
+        } if supertype == "Basic"
+            && *affected
+                == (ObjectFilter {
+                    types: vec!["land".into()],
+                    controller: PlayerRel::You,
+                    ..ObjectFilter::default()
+                }) =>
+        {
+            "lands you control and land cards in your library are basic".into()
+        }
         StaticEffect::Rule(RuleMod::TokensAdded { subtype, extra: 1 }) => {
             let k = subtype.to_lowercase();
             format!("if you would create one or more {k} tokens, instead create those tokens plus an additional {k} token")
@@ -6198,7 +6276,12 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::AttachedDamageMultiplied(2)) => "double all damage equipped creature would deal".into(),
         StaticEffect::Rule(RuleMod::DamageMultiplied { any_source: true, to_opponents: false, factor: 2 }) => "if a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead".into(),
         StaticEffect::GrantAbility { affected, ability } => format!(
-            "{} have \"{}.\"",
+            "{}{} have \"{}.\"",
+            if affected.controller == PlayerRel::Any && !affected.attached && !affected.other {
+                "all "
+            } else {
+                ""
+            },
             filter_phrase(affected, !affected.attached),
             crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]))
         ),
