@@ -3004,6 +3004,26 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_put_rest(text) {
         return Some(e);
     }
+    if let Some(e) = reveal_until_text(text, ctx) {
+        return Some(e);
+    }
+    // "look at the top x cards of your library, where x is ~'s power. put …"
+    // (Famished Worldsire).
+    if let Some(rest) = text.strip_prefix("look at the top x cards of your library, where x is ")
+        && let Some((q, tail)) = rest.split_once(". ")
+    {
+        let mut c = Cur::new(q);
+        if let Some(x) = equal_qty(&mut c, ctx)
+            && c.done()
+            && let Some(inner) =
+                look_put_rest(&format!("look at the top x cards of your library. {tail}"))
+        {
+            return Some(Effect::WithX {
+                x,
+                effect: Box::new(inner),
+            });
+        }
+    }
     // A look or reveal followed by more sentences ("… put the rest into your
     // graveyard. create a 0/1 … token", Malevolent Rumble).
     if text.starts_with("reveal the top ") || text.starts_with("look at the top ") {
@@ -5009,6 +5029,54 @@ fn may_search_then_shuffle(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effec
     ])))))
 }
 
+/// "reveal cards from the top of your library until you reveal an elf or
+/// elemental card. put that card into your hand and the rest on the bottom
+/// of your library in a random order" (CR 701.20a), and Nissa's "[effect].
+/// then if this is the second time this ability has resolved this turn,
+/// [that]".
+#[inline(never)]
+fn reveal_until_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    for (word, n) in [("second", 2), ("third", 3), ("fourth", 4)] {
+        let mark =
+            format!(". then if this is the {word} time this ability has resolved this turn, ");
+        if let Some((head, tail)) = text.split_once(mark.as_str()) {
+            let first = effect_text(head, ctx)?;
+            let then = effect_text(tail, ctx)?;
+            return Some(Effect::Seq(vec![
+                first,
+                Effect::If {
+                    condition: Condition::ResolvedThisTurn(n),
+                    then: Box::new(then),
+                    otherwise: None,
+                },
+            ]));
+        }
+    }
+    let rest = text.strip_prefix("reveal cards from the top of your library until you reveal ")?;
+    let (what, tail) = rest.split_once(". ")?;
+    if tail
+        != "put that card into your hand and the rest on the bottom of your library in a random order"
+    {
+        return None;
+    }
+    let mut c = Cur::new(what);
+    if !(c.lit("a ") || c.lit("an ")) {
+        return None;
+    }
+    let (filter, false) = filter(&mut c)? else {
+        return None;
+    };
+    if !c.done() {
+        return None;
+    }
+    Some(Effect::RevealUntil {
+        who: PlayerRef::You,
+        filter,
+        found_to: Destination::Hand,
+        rest_to: Destination::BottomOfLibrary,
+    })
+}
+
 /// "search your library for a creature card, reveal it, then shuffle and
 /// put that card on top": `None` if the sentence isn't one. Out of
 /// [`effect_text`] to keep its stack frame small.
@@ -5931,6 +5999,39 @@ fn look_put_rest(text: &str) -> Option<Effect> {
             rest,
         });
     }
+    // "put any number of land cards from among them onto the battlefield
+    // tapped, then shuffle" (Famished Worldsire).
+    {
+        let mut p = c;
+        if p.lit(" cards of your library. put any number of ")
+            && let Some((filter, true)) = filter(&mut p)
+            && p.lit(" from among them ")
+            && let Some(to) = if p.lit("onto the battlefield tapped") {
+                Some(Destination::BattlefieldTapped)
+            } else if p.lit("onto the battlefield") {
+                Some(Destination::Battlefield)
+            } else if p.lit("into your hand") {
+                Some(Destination::Hand)
+            } else {
+                None
+            }
+            && p.lit(", then shuffle")
+            && p.done()
+        {
+            return Some(Effect::LookAtTop {
+                who: PlayerRef::You,
+                count,
+                take: Some(TakeSpec {
+                    filter,
+                    up_to: u32::MAX,
+                    to,
+                    remember: None,
+                    exactly: false,
+                }),
+                rest: RestOrder::Shuffle,
+            });
+        }
+    }
     if !c.lit(" cards of your library. put ") {
         return None;
     }
@@ -6334,7 +6435,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     to: Destination::Battlefield,
                     under_owners: true,
                     counter,
-                    amount,
+                    amount: Quantity::Fixed(i64::from(amount)),
                 });
             }
         }
@@ -8719,6 +8820,14 @@ fn multiplier_line(l: &str) -> Option<RuleMod> {
     if l == "lands you control enter untapped" {
         return Some(RuleMod::LandsEnterUntapped);
     }
+    // Trinisphere (CR 601.2f).
+    if let Some(rest) = l.strip_prefix("each spell that would cost less than ")
+        && let Some((n, tail)) = rest.split_once(" mana to cast costs ")
+        && tail.strip_suffix(" mana to cast") == Some(n)
+        && let Some(v) = Cur::new(n).number().and_then(|v| u32::try_from(v).ok())
+    {
+        return Some(RuleMod::SpellsCostAtLeast(v));
+    }
     // Xorn: "if you would create one or more treasure tokens, instead create
     // those tokens plus an additional treasure token".
     if let Some(rest) = l.strip_prefix("if you would create one or more ")
@@ -9553,6 +9662,9 @@ fn crew(line: &str) -> Option<Ability> {
 }
 
 fn keyword_line(line: &str) -> Option<Vec<Ability>> {
+    if let Some(a) = devour(line) {
+        return Some(vec![a]);
+    }
     // "equip {0}. activate only once each turn." (Leather Armor; CR 602.5b).
     if let Some(head) = line
         .trim_end_matches('.')
@@ -9572,6 +9684,51 @@ fn keyword_line(line: &str) -> Option<Vec<Ability>> {
         out.push(Ability::Keyword(keyword(&mut c)?));
     }
     c.done().then_some(out)
+}
+
+/// "devour 2", "devour land 3" (CR 702.82a, 702.82c): as it enters, its
+/// controller may sacrifice any number of those permanents; it enters with
+/// N times that many +1/+1 counters.
+fn devour(line: &str) -> Option<Ability> {
+    let rest = line.trim_end_matches('.').strip_prefix("devour ")?;
+    let (kind, n) = match rest.split_once(' ') {
+        Some((k, n)) => (k, n),
+        None => ("creature", rest),
+    };
+    if !matches!(kind, "creature" | "land" | "artifact") {
+        return None;
+    }
+    let mut c = Cur::new(n);
+    let n = c.number()?;
+    if !c.done() || n < 1 {
+        return None;
+    }
+    Some(Ability::Replacement(ReplacementAbility {
+        event: ReplaceEvent::WouldEnter(ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        }),
+        instead: Effect::Seq(vec![
+            Effect::SacrificeAnyNumber(ObjectFilter {
+                types: vec![kind.into()],
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            }),
+            Effect::MoveWithCounters {
+                what: ObjectSet::One(ObjectRef::This),
+                to: Destination::Battlefield,
+                under_owners: false,
+                counter: CounterKind::PlusOne,
+                amount: Quantity::Expr(QuantityExpr::Times(
+                    Box::new(Quantity::Expr(QuantityExpr::NumberRemembered(
+                        "sacrificed".into(),
+                    ))),
+                    n,
+                )),
+            },
+        ]),
+        condition: None,
+    }))
 }
 
 fn activated(line: &str) -> Option<Ability> {

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Trinisphere: while it's untapped, a one-mana spell costs three; a cost reduction is taken off first (CR 601.2f)"
+cr: ["601.2f"]
+verifies: ["Trinisphere"]
+players:
+  - battlefield: [Trinisphere, Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - check: { decision: { player: P1, options: ["Pay with Mountain, Mountain, Mountain", "Pay manually"] } }
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Trinisphere: false }

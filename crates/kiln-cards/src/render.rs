@@ -1024,6 +1024,9 @@ fn ability(a: &Ability) -> String {
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
+            (ReplaceEvent::WouldEnter(f), Effect::Seq(v)) if f.this && devour_text(v).is_some() => {
+                devour_text(v).unwrap_or_default()
+            }
             (
                 ReplaceEvent::WouldEnter(f),
                 Effect::If {
@@ -2218,6 +2221,33 @@ fn for_phrase(f: &ObjectFilter) -> String {
     format!("for {}", each_phrase(f))
 }
 
+/// "devour 2", "devour land 3" (CR 702.82a).
+fn devour_text(v: &[Effect]) -> Option<String> {
+    let [
+        Effect::SacrificeAnyNumber(f),
+        Effect::MoveWithCounters {
+            what: ObjectSet::One(ObjectRef::This),
+            to: Destination::Battlefield,
+            under_owners: false,
+            counter: CounterKind::PlusOne,
+            amount: Quantity::Expr(QuantityExpr::Times(q, n)),
+        },
+    ] = v
+    else {
+        return None;
+    };
+    if **q != Quantity::Expr(QuantityExpr::NumberRemembered("sacrificed".into()))
+        || f.controller != PlayerRel::You
+    {
+        return None;
+    }
+    match f.types.as_slice() {
+        [t] if t == "creature" => Some(format!("devour {n}")),
+        [t] => Some(format!("devour {t} {n}")),
+        _ => None,
+    }
+}
+
 /// "target player creates two treasure tokens": the "create" text with the
 /// creating player as its subject.
 #[inline(never)]
@@ -2313,6 +2343,44 @@ fn jolted_text(v: &[Effect], t: &[TargetSpec]) -> Option<String> {
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
+    }
+    // Famished Worldsire.
+    if let Effect::WithX { x, effect: inner } = e
+        && matches!(
+            **inner,
+            Effect::LookAtTop {
+                count: Quantity::Expr(QuantityExpr::X),
+                ..
+            }
+        )
+        && let Some(q) = equal_qty(x)
+        && let Some(rest) = effect(inner, t)
+            .strip_prefix("look at the top x cards of your library")
+            .map(str::to_owned)
+    {
+        return format!("look at the top x cards of your library, where x is {q}{rest}");
+    }
+    // Nissa, Resurgent Animist.
+    if let Effect::Seq(v) = e
+        && let [
+            first,
+            Effect::If {
+                condition: Condition::ResolvedThisTurn(n),
+                then,
+                otherwise: None,
+            },
+        ] = v.as_slice()
+    {
+        let word = match n {
+            2 => "second",
+            3 => "third",
+            _ => "fourth",
+        };
+        return format!(
+            "{}. then if this is the {word} time this ability has resolved this turn, {}",
+            effect(first, t),
+            effect(then, t)
+        );
     }
     // "put a flying counter, a first strike counter, and a lifelink counter
     // on that creature".
@@ -3567,6 +3635,30 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             count,
             take:
                 Some(crate::ir::TakeSpec {
+                    up_to: u32::MAX,
+                    to,
+                    exactly: false,
+                    remember: None,
+                    filter,
+                }),
+            rest: crate::ir::RestOrder::Shuffle,
+        } => {
+            let place = match to {
+                Destination::BattlefieldTapped => "onto the battlefield tapped",
+                Destination::Battlefield => "onto the battlefield",
+                _ => "into your hand",
+            };
+            format!(
+                "look at the top {} cards of your library. put any number of {} from among them {place}, then shuffle",
+                qty(count),
+                card_phrase_n(filter, true)
+            )
+        }
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
                     up_to: 1,
                     to: to @ (Destination::Hand | Destination::Battlefield | Destination::BattlefieldTapped),
                     exactly: false,
@@ -3821,11 +3913,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::Battlefield,
             under_owners: true,
             counter,
-            amount,
+            amount: Quantity::Fixed(amount),
         } => format!(
             "return {} to the battlefield under its owner's control with {} {} {} on it",
             objects(what, t),
-            if *amount == 1 { "a".to_owned() } else { number_word(*amount) },
+            if *amount == 1 {
+                "a".to_owned()
+            } else {
+                number_word(u32::try_from(*amount).unwrap_or(0))
+            },
             counter_word(counter),
             if *amount == 1 { "counter" } else { "counters" }
         ),
@@ -4838,6 +4934,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 _ => format!("<sized token: {base}>"),
             }
+        }
+        Effect::RevealUntil {
+            who: PlayerRef::You,
+            filter,
+            found_to: Destination::Hand,
+            rest_to: Destination::BottomOfLibrary,
+        } => {
+            let p = card_phrase(filter);
+            format!(
+                "reveal cards from the top of your library until you reveal {} {p}. put that card into your hand and the rest on the bottom of your library in a random order",
+                article(&p)
+            )
         }
         Effect::SacrificeAnyNumber(f) => {
             let f = ObjectFilter { controller: PlayerRel::Any, ..f.clone() };
@@ -5862,6 +5970,9 @@ fn activation_phrase(c: &Condition) -> String {
         }
         Condition::ControlCommander => "you control your commander".into(),
         Condition::ThisTapped => "~ is tapped".into(),
+        Condition::ResolvedThisTurn(n) => {
+            format!("this is time {n} this ability has resolved this turn")
+        }
         Condition::ThisEnteredThisTurn => "~ entered this turn".into(),
         Condition::ThisInCommandZoneOrOnBattlefield => {
             "~ is in the command zone or on the battlefield".into()
@@ -6247,6 +6358,10 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(f, false)
         ),
         StaticEffect::Rule(RuleMod::LandsEnterUntapped) => "lands you control enter untapped".into(),
+        StaticEffect::Rule(RuleMod::SpellsCostAtLeast(n)) => {
+            let w = number_word(*n);
+            format!("each spell that would cost less than {w} mana to cast costs {w} mana to cast")
+        }
         // Rootpath Purifier.
         StaticEffect::AddSupertype {
             affected,

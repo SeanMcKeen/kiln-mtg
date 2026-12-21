@@ -505,6 +505,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::TokensMultiplied(_)
                     | kiln_cards::ir::RuleMod::TokensAdded { .. }
                     | kiln_cards::ir::RuleMod::LandsEnterUntapped
+                    | kiln_cards::ir::RuleMod::SpellsCostAtLeast(_)
                     | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
                     | kiln_cards::ir::RuleMod::LifeGainMultiplied(_)
                     | kiln_cards::ir::RuleMod::DamageMultiplied { .. }

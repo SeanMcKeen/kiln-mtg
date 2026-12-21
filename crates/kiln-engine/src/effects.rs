@@ -2177,7 +2177,8 @@ impl Game {
                     let who = t.ctx.each.unwrap_or(t.ctx.controller);
                     t.frames.push(Frame::Place { ids, to: *to, who });
                 }
-                t.ctx.entering_extra = Some((*counter, *amount));
+                let n = self.amount(&t.ctx, amount);
+                t.ctx.entering_extra = Some((*counter, n));
             }
             Effect::Move {
                 what,
@@ -5360,6 +5361,14 @@ impl Game {
                 self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n
             }
             Condition::ThisTapped => self.obj(ctx.source).is_some_and(|o| o.tapped),
+            Condition::ResolvedThisTurn(n) => {
+                let key = (ctx.source, ctx.ability.ability);
+                self.resolved_this_turn
+                    .iter()
+                    .filter(|x| **x == key)
+                    .count()
+                    == usize::try_from(*n).unwrap_or(usize::MAX)
+            }
             Condition::ThisEnteredThisTurn => self.entered_this_turn.contains(&ctx.source),
             Condition::ThisInCommandZoneOrOnBattlefield => self
                 .obj(ctx.source)
@@ -8248,6 +8257,7 @@ impl Game {
                     self.place(&mut t.ctx, id, Destination::Graveyard, who);
                 }
             }
+            RestOrder::Shuffle => self.shuffle_library(who),
         }
     }
 

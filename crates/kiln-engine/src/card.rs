@@ -1951,6 +1951,8 @@ pub struct CardPool {
     /// recompute the layers.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     state_sensitive_statics: bool,
+    /// Some ability asks how many times it has resolved this turn.
+    counts_resolutions: bool,
     /// Whether some definition cares whether mana came from an artifact;
     /// only then do games track it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -4207,10 +4209,15 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| matches!(a, Ability::Static(s) if crate::layers::is_layer_static(&s.effect)));
+        self.counts_resolutions |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"resolved_this_turn\""));
+        // Rule statics too: "as long as ~ is untapped" (Trinisphere).
         self.state_sensitive_statics |= def.abilities.iter().any(|a| {
-            matches!(a, Ability::Static(s) if crate::layers::is_layer_static(&s.effect))
+            matches!(a, Ability::Static(s) if crate::layers::is_layer_static(&s.effect)
+                || crate::layers::is_rule_static(&s.effect))
                 && serde_json::to_string(a).is_ok_and(|j| {
-                    j.contains("\"this_attacking\"")
+                    j.contains("\"this_tapped\"")
+                        || j.contains("\"this_attacking\"")
                         || j.contains("\"attacking\":true")
                         || j.contains("\"attacking_or_blocking\":true")
                         || j.contains("\"tapped\":")
@@ -4390,6 +4397,10 @@ impl CardPool {
     }
 
     /// Whether some layer static depends on combat or tapped status; see the field.
+    pub fn counts_resolutions(&self) -> bool {
+        self.counts_resolutions
+    }
+
     pub fn state_sensitive_statics(&self) -> bool {
         self.state_sensitive_statics
     }

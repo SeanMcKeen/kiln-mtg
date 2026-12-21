@@ -234,6 +234,9 @@ pub struct Game {
     /// Triggered abilities that trigger only once each turn and already did
     /// (source, ability index).
     pub(crate) triggered_this_turn: Vec<(ObjectId, u8)>,
+    /// Each resolution of an ability this turn (source, ability index), for
+    /// "the second time this ability has resolved this turn".
+    pub(crate) resolved_this_turn: Vec<(ObjectId, u8)>,
     /// Batched life-loss triggers waiting for the simultaneous loss to end
     /// ("one or more opponents each lose exactly 1 life", CR 603.2c).
     pub(crate) life_batch: Vec<crate::triggers::PendingTrigger>,
@@ -586,6 +589,7 @@ impl Game {
             layer_cache: crate::layers::LayerCache::default(),
             activated_this_turn: Vec::new(),
             triggered_this_turn: Vec::new(),
+            resolved_this_turn: Vec::new(),
             life_batch: Vec::new(),
             mana_spent: Vec::new(),
             mana_spent_types: Vec::new(),
@@ -994,6 +998,9 @@ impl Game {
         }
         if !self.triggered_this_turn.is_empty() {
             self.triggered_this_turn.hash(&mut h);
+        }
+        if !self.resolved_this_turn.is_empty() {
+            self.resolved_this_turn.hash(&mut h);
         }
         if !self.cast_permanents.is_empty() {
             self.cast_permanents.hash(&mut h);
@@ -3107,6 +3114,7 @@ impl Game {
         self.entered_this_turn.clear();
         self.tapped_this_turn.clear();
         self.triggered_this_turn.clear();
+        self.resolved_this_turn.clear();
         self.done_this_turn.clear();
         self.mana_spent.clear();
         self.mana_spent_types.clear();
@@ -4383,6 +4391,9 @@ impl Game {
         let suspend_haste = item.is_spell() && self.suspend_haste.contains(&item.object);
         let ability = match item.ability {
             Some(i) => {
+                if self.pool.counts_resolutions() {
+                    self.resolved_this_turn.push((item.object, i));
+                }
                 // CR 608.2n: the ability is removed from the stack last.
                 self.tasks.push(Task::FinishAbility {
                     source: item.object,

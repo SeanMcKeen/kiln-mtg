@@ -1094,6 +1094,10 @@ pub enum RuleMod {
     /// "Lands you control enter untapped" (Spelunking, Horizon Explorer;
     /// CR 614.1c): even one an effect puts onto the battlefield tapped.
     LandsEnterUntapped,
+    /// "Each spell that would cost less than [N] mana to cast costs [N]
+    /// mana to cast" (Trinisphere): applied to the total cost after
+    /// increases and reductions (CR 601.2f); the extra is generic.
+    SpellsCostAtLeast(u32),
     /// "If an effect would put one or more [counter] counters on a [filter]
     /// you control, it puts twice that many … instead" (Doubling Season,
     /// Branching Evolution). `counter` is any kind when absent.
@@ -1463,13 +1467,13 @@ pub enum Effect {
     },
     /// "Return it to the battlefield under its owner's control with a flying
     /// counter on it" (Luminous Broodmoth): it enters with the counters
-    /// (CR 122.6).
+    /// (CR 122.6). Devour's three times the number sacrificed (CR 702.82a).
     MoveWithCounters {
         what: ObjectSet,
         to: Destination,
         under_owners: bool,
         counter: CounterKind,
-        amount: u32,
+        amount: Quantity,
     },
     /// "Each player …": the effect runs for each player in APNAP order (CR 101.4), binding `each`.
     ForEachPlayer {
@@ -2544,6 +2548,9 @@ pub enum RestOrder {
     /// "Put the rest into your graveyard" (Malevolent Rumble). Graveyard
     /// order isn't modelled (CR 404.3, Q64).
     Graveyard,
+    /// ", then shuffle" (Famished Worldsire): the rest stay in the library,
+    /// which is then shuffled (CR 701.24a).
+    Shuffle,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -3363,6 +3370,9 @@ pub enum Condition {
     ControlCommander,
     /// "if this is tapped".
     ThisTapped,
+    /// "if this is the second time this ability has resolved this turn"
+    /// (Nissa, Resurgent Animist): this resolution counts.
+    ResolvedThisTurn(u32),
     /// "if ~ is in the command zone or on the battlefield" (eminence,
     /// Inalla): such a triggered ability also works from the command zone.
     ThisInCommandZoneOrOnBattlefield,

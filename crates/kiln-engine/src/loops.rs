@@ -182,6 +182,8 @@ impl Game {
         }
         self.activated_this_turn.hash(&mut h);
         self.triggered_this_turn.hash(&mut h);
+        // Not `resolved_this_turn`: it grows each iteration, and once past the
+        // count an ability asks about, more resolutions change nothing.
         self.pending_triggers.hash(&mut h);
         self.delayed.hash(&mut h);
         self.face_down.hash(&mut h);

@@ -96,6 +96,9 @@ struct CostShape {
     /// Generic mana taken off for each X (Dargo: {2} for each permanent
     /// sacrificed this way, the number announced as X; CR 601.2f).
     discount_per_x: u32,
+    /// The least total mana (Trinisphere): generic mana makes up the rest
+    /// once X and the discounts are known (CR 601.2f).
+    min_total: u32,
     /// The creature harmonize taps as the cost is paid (CR 702.180b): not a
     /// mana source for this payment.
     tap: Option<ObjectId>,
@@ -120,6 +123,26 @@ pub(crate) fn symbol_options(s: &ManaSymbol) -> Vec<SymbolPay> {
 
 fn is_open(s: &ManaSymbol) -> bool {
     !symbol_options(s).is_empty()
+}
+
+/// The generic mana Trinisphere adds: up to `min_total` mana in all, the
+/// cost's symbols with X and the discounts taken off (CR 601.2f).
+fn floor_extra(shape: &CostShape, x: u32) -> u32 {
+    if shape.min_total == 0 {
+        return 0;
+    }
+    let total: u32 = shape
+        .symbols
+        .iter()
+        .map(|s| match s {
+            ManaSymbol::Generic(n) => *n,
+            ManaSymbol::Variable(_) => x,
+            ManaSymbol::TwoHybrid(_) => 2,
+            _ => 1,
+        })
+        .sum();
+    let total = total.saturating_sub(shape.discount + shape.discount_per_x.saturating_mul(x));
+    shape.min_total.saturating_sub(total)
 }
 
 /// The mana requirement and life payment for fully chosen symbols.
@@ -372,6 +395,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
                 spell: false,
                 discount: 0,
                 discount_per_x: 0,
+                min_total: 0,
                 tap: None,
                 face_down: false,
             });
@@ -394,6 +418,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
             spell: false,
             discount: 0,
             discount_per_x: 0,
+            min_total: 0,
             tap: None,
             face_down: false,
         });
@@ -470,6 +495,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         spell: true,
         discount: 0,
         discount_per_x: 0,
+        min_total: 0,
         tap: None,
         face_down: false,
     })
@@ -616,7 +642,8 @@ impl Game {
             let (mut req, paid_life) = requirement(&shape.symbols, x, &all);
             req.generic = req
                 .generic
-                .saturating_sub(shape.discount + shape.discount_per_x.saturating_mul(x));
+                .saturating_sub(shape.discount + shape.discount_per_x.saturating_mul(x))
+                + floor_extra(shape, x);
             // CR 119.4: life can be paid only up to the life total.
             let total_life = fixed_life + paid_life;
             if (total_life == 0 || life >= total_life) && payable(&req, &pool, &sources) {
@@ -2826,6 +2853,21 @@ impl Game {
             }
             shape.symbols.retain(|s| *s != ManaSymbol::Generic(0));
         }
+        // CR 601.2f: effects on the total cost itself, after increases and
+        // reductions (Trinisphere).
+        if ability.is_none() && self.pool.has_rule_statics() {
+            shape.min_total = self
+                .active_rule_statics()
+                .iter()
+                .filter_map(|(_, _, e)| match e {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::SpellsCostAtLeast(n),
+                    ) => Some(*n),
+                    _ => None,
+                })
+                .max()
+                .unwrap_or(0);
+        }
         // CR 702.180a: harmonize's reduction is the tapped creature's power.
         if let CastCost::Harmonize { tap: Some(c) } = cost {
             shape.tap = Some(c);
@@ -2894,7 +2936,8 @@ impl Game {
                 let (mut req, life) = requirement(&s.symbols, item.x, &item.pays);
                 req.generic = req
                     .generic
-                    .saturating_sub(s.discount + s.discount_per_x.saturating_mul(item.x));
+                    .saturating_sub(s.discount + s.discount_per_x.saturating_mul(item.x))
+                    + floor_extra(&s, item.x);
                 (req, life)
             })
             .unwrap_or_default()
