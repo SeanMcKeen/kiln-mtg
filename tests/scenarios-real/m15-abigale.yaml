@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Abigale, Eloquent First-Year: up to one other target creature loses all abilities (layer 6, CR 613.1f), then gets flying, first strike and lifelink counters (CR 122.1b), whose abilities it keeps"
+cr: ["613.1f", "122.1b", "611.2a"]
+verifies: ["Abigale, Eloquent First-Year"]
+players:
+  - battlefield: [Plains, Swamp, Llanowar Elves]
+    hand: ["Abigale, Eloquent First-Year"]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options: ["Pass", "Cast Abigale, Eloquent First-Year", "Tap Plains for {W}", "Tap Swamp for {B}", "Tap Llanowar Elves for {G}"] } }
+  - choose: Cast Abigale, Eloquent First-Year
+  - choose: Pay {W/B} with {W}
+  - choose: Pay with Plains, Swamp
+  - pass_all
+  # "Up to one other": Abigale herself isn't offered.
+  - check: { decision: { player: P1, options: ["No more targets", "Target Llanowar Elves (P1)"] } }
+  - choose: Target Llanowar Elves (P1)
+  - pass_all
+  # The Elves lost their mana ability (permanently: no duration).
+  - check: { decision: { player: P1, options: ["Pass"] } }
+expect:
+  counters: { Llanowar Elves: { flying: 1, first strike: 1, lifelink: 1 } }

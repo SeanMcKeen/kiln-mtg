@@ -1963,10 +1963,10 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         TargetKind::Player(PlayerRel::Opponent) => "target opponent".to_owned(),
         TargetKind::Player(_) => "target player".to_owned(),
         // "up to two other target creatures" (support, CR 701.41a).
-        TargetKind::Object(f) if f.other && many => {
+        TargetKind::Object(f) if f.other && t.up_to.is_some() => {
             let mut g = f.clone();
             g.other = false;
-            format!("other target {}", filter_phrase(&g, true))
+            format!("other target {}", filter_phrase(&g, many))
         }
         TargetKind::Object(f) if f.other => {
             let mut g = f.clone();
@@ -2231,6 +2231,31 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
     }
+    // "put a flying counter, a first strike counter, and a lifelink counter
+    // on that creature".
+    if let Effect::Seq(v) = e
+        && v.len() >= 2
+        && let Some(Effect::PutCounters { what, .. }) = v.first()
+        && v.iter().all(|x| {
+            matches!(x, Effect::PutCounters { what: w, amount: Quantity::Fixed(1), .. } if w == what)
+        })
+    {
+        let items: Vec<String> = v
+            .iter()
+            .filter_map(|x| match x {
+                Effect::PutCounters { counter, .. } => {
+                    Some(format!("a {} counter", counter_word(counter)))
+                }
+                _ => None,
+            })
+            .collect();
+        let list = match items.as_slice() {
+            [a, b] => format!("{a} and {b}"),
+            [init @ .., last] => format!("{}, and {last}", init.join(", ")),
+            [] => String::new(),
+        };
+        return format!("put {list} on {}", objects(what, t));
+    }
     // "earthbend N" (CR 701.66a).
     if let Effect::Seq(v) = e
         && let Some(Effect::PutCounters {
@@ -2377,6 +2402,38 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         return format!(
             "mill {n} cards, then put any number of {} milled this way into your hand",
             card_phrase_n(&f, true)
+        );
+    }
+    // Six.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Mill {
+                who: PlayerRef::You,
+                count: Quantity::Fixed(n),
+                remember: Some(m),
+            },
+            Effect::May(then),
+        ] = v.as_slice()
+        && m == "milled"
+        && let Effect::Move {
+            what:
+                ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Graveyard,
+                    filter,
+                    count: Quantity::Fixed(1),
+                },
+            to: Destination::Hand,
+            under_owners: false,
+        } = &**then
+        && filter.remembered.as_deref() == Some("milled")
+    {
+        let mut g = filter.clone();
+        g.remembered = None;
+        let noun = card_phrase(&g);
+        return format!(
+            "mill {n} cards. you may put {} {noun} from among them into your hand",
+            article(&noun)
         );
     }
     if let Effect::Seq(v) = e
@@ -3696,6 +3753,18 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::LoseKeyword { what, keyword: k } => {
             format!("{} lose {} until end of turn", subject(what, t), keyword(k))
         }
+        Effect::LoseAllAbilities { what, permanent } => {
+            let s = subject(what, t);
+            let v = if matches!(what, ObjectSet::All(_) | ObjectSet::ControlledBy { .. }) {
+                "lose".to_owned()
+            } else {
+                verb(&s, "lose")
+            };
+            format!(
+                "{s} {v} all abilities{}",
+                if *permanent { "" } else { " until end of turn" }
+            )
+        }
         Effect::ReturnWithCounter { what, counter } => format!(
             "return {} to the battlefield with a {} counter on it",
             objects(what, t),
@@ -3851,6 +3920,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } => format!("surveil {}", qty(amount)),
         Effect::Regenerate(o) => format!("regenerate {}", objects(o, t)),
+        Effect::FlipCoin { won, lost }
+            if matches!((&**won, &**lost), (Effect::Seq(a), Effect::Seq(b)) if a.is_empty() && b.is_empty()) =>
+        {
+            "flip a coin".into()
+        }
         Effect::Proliferate => "proliferate".into(),
         Effect::WinGame(PlayerRef::You) => "you win the game".into(),
         Effect::LoseGame(PlayerRef::You) => "you lose the game".into(),
@@ -5155,6 +5229,10 @@ fn trigger_raw(tr: &Trigger) -> String {
             "whenever one or more {} counters are put on ~",
             counter_word(k)
         ),
+        Trigger::WinsCoinFlip { by } => {
+            let s = rel_subject(*by);
+            format!("whenever {s} {} a coin flip", verb(s, "win"))
+        }
         Trigger::CreatesToken { by } => {
             let s = rel_subject(*by);
             format!("whenever {s} {} a token", verb(s, "create"))
@@ -6056,6 +6134,12 @@ fn static_effect(s: &StaticEffect) -> String {
             who: PlayerRel::You,
             rule: PlayerRuleKind::PlayLandsFromGraveyard,
         } => "you may play lands from your graveyard".into(),
+        StaticEffect::GrantRetrace { affected } => {
+            let mut g = affected.clone();
+            g.zone = None;
+            g.owner = PlayerRel::Any;
+            format!("{} in your graveyard have retrace", card_phrase_n(&g, true))
+        }
         StaticEffect::GrantProwl { affected, cost } => match (affected.subtypes.as_slice(), cost.as_slice()) {
             ([sub], [CostPart::Mana(m)]) => format!(
                 "{} spells you cast have prowl {}",

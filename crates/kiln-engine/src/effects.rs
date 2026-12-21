@@ -3984,6 +3984,24 @@ impl Game {
                     }));
                 }
             }
+            Effect::LoseAllAbilities { what, permanent } => {
+                let affected: SmallVec<[ObjectId; 4]> = self
+                    .set_now(&t.ctx, what)
+                    .into_iter()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .collect();
+                if !affected.is_empty() {
+                    self.add_effect(
+                        affected,
+                        crate::layers::LayerEffect::LoseAllAbilities,
+                        if *permanent {
+                            crate::layers::Duration::Permanent
+                        } else {
+                            self.dur(&t.ctx, crate::layers::Duration::EndOfTurn)
+                        },
+                    );
+                }
+            }
             Effect::GainAbility {
                 what,
                 ability,

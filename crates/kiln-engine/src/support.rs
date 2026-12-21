@@ -753,6 +753,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::CastTransformed(s) | Effect::Pair(s) => set(s),
         Effect::UntapUpTo { .. } => Ok(()),
+        Effect::LoseAllAbilities { what, .. } => set(what),
         Effect::GainAbility { what, ability, .. } => {
             set(what)?;
             crate::card::granted_def(ability)
@@ -1001,6 +1002,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BecomesTarget { .. }
         | T::GainsLife { .. }
         | T::CreatesToken { .. }
+        | T::WinsCoinFlip { .. }
         | T::CountersPutOnThis(_)
         | T::LosesLife { .. }
         | T::Dies(_)

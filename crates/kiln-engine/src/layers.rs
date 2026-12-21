@@ -49,6 +49,9 @@ pub(crate) enum LayerEffect {
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
     /// Layer 6: it loses this keyword (CR 613.1f).
     LoseKeyword(Box<kiln_cards::ir::Keyword>),
+    /// Layer 6: it loses all abilities (CR 613.1f), including those granted
+    /// by earlier effects (CR 613.7).
+    LoseAllAbilities,
     /// Layer 6: it has the abilities of this hidden definition (a granted
     /// ability, CR 613.1f).
     GrantAbilities(DefId),
@@ -342,6 +345,7 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             LayerEffect::SetColors(_) => Some(5),
             LayerEffect::GrantKeyword(_)
             | LayerEffect::LoseKeyword(_)
+            | LayerEffect::LoseAllAbilities
             | LayerEffect::GrantAbilities(_)
             | LayerEffect::GrantRefs(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
@@ -400,6 +404,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
             | StaticEffect::CantActivate { .. }
             | StaticEffect::PlayerRule { .. }
             | StaticEffect::GrantEscape { .. }
+            | StaticEffect::GrantRetrace { .. }
             | StaticEffect::GrantProwl { .. }
             | StaticEffect::CostIncrease { .. }
             | StaticEffect::CostReduction { .. }
@@ -1562,6 +1567,10 @@ impl Game {
                     if let Some(bit) = Keywords::of_ir(k) {
                         c.keywords = c.keywords.without(bit);
                     }
+                }
+                LayerEffect::LoseAllAbilities => {
+                    c.abilities.clear();
+                    c.keywords = Keywords::default();
                 }
                 &LayerEffect::GrantAbilities(gid) => self.grant_abilities(c, gid),
                 LayerEffect::GrantRefs(refs) => {

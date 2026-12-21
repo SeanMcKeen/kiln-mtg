@@ -845,7 +845,10 @@ impl Game {
             candidates.push(CastCost::Flashback);
         }
         // CR 702.81a: retrace, from its owner's graveyard.
-        if from_graveyard && own_graveyard && def.has_retrace() {
+        if from_graveyard
+            && own_graveyard
+            && (def.has_retrace() || self.retrace_granted(ctx.source, p))
+        {
             candidates.push(CastCost::Retrace);
         }
         // CR 702.180a: harmonize, from its owner's graveyard, tapping up to

@@ -617,6 +617,10 @@ pub enum Trigger {
     GainsLife {
         by: PlayerRel,
     },
+    /// "Whenever [player] wins a coin flip" (Tavern Scoundrel; CR 705.2).
+    WinsCoinFlip {
+        by: PlayerRel,
+    },
     /// "Whenever [player] creates a token" (Rosie Cotton of South Lane):
     /// once for each token created (CR 111.1, 603.2).
     CreatesToken {
@@ -805,6 +809,9 @@ pub enum StaticEffect {
         affected: ObjectFilter,
         ability: Box<Ability>,
     },
+    /// Layer 6 for cards in a zone: "[cards] in your graveyard have
+    /// retrace" (Six; CR 702.81a).
+    GrantRetrace { affected: ObjectFilter },
     /// Layer 6 for cards in a zone: Underworld Breach's escape.
     GrantEscape {
         affected: ObjectFilter,
@@ -2224,6 +2231,13 @@ pub enum Effect {
     LoseKeyword {
         what: ObjectSet,
         keyword: Keyword,
+    },
+    /// "[objects] loses all abilities [until end of turn]" (layer 6,
+    /// CR 613.1f): `permanent` when no duration is given (CR 611.2a).
+    LoseAllAbilities {
+        what: ObjectSet,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        permanent: bool,
     },
     /// "[objects] gain \"[ability]\" until end of turn" (layer 6; Rain of Filth).
     GainAbility {

@@ -3835,6 +3835,29 @@ impl Game {
             })
     }
 
+    /// CR 702.81a: whether a permanent `p` controls gives card `id` in `p`'s
+    /// graveyard retrace (Six). A card being cast from there is already on
+    /// the stack (CR 601.2a), so there its zone isn't checked.
+    pub(crate) fn retrace_granted(&self, id: ObjectId, p: PlayerId) -> bool {
+        let Some(o) = self.obj(id) else { return false };
+        let on_stack = o.zone == ZoneId::Stack;
+        if !(o.zone == ZoneId::Graveyard(p) || on_stack) || !self.pool.has_rule_statics() {
+            return false;
+        }
+        self.active_rule_statics()
+            .into_iter()
+            .any(|(source, controller, e)| match e {
+                ir::StaticEffect::GrantRetrace { affected } if controller == p => {
+                    let mut f = affected.clone();
+                    if on_stack {
+                        f.zone = None;
+                    }
+                    self.matches_filter(id, &f, p, Some(source))
+                }
+                _ => false,
+            })
+    }
+
     /// CR 702.76a: the prowl cost a permanent `p` controls grants card `id`,
     /// if a player was dealt combat damage this turn by a source `p`
     /// controlled that had any of the card's creature types.
@@ -4052,7 +4075,8 @@ impl Game {
             }
             let flashback = self.obj_def(id).is_some_and(|d| {
                 d.flashback_cost().is_some() || d.harmonize_cost().is_some() || d.has_retrace()
-            }) || self.granted_flashback.contains(&id);
+            }) || self.granted_flashback.contains(&id)
+                || self.retrace_granted(id, p);
             if (self.cast_permitted(id, p) || self.escape_cost(id, p).is_some() || flashback)
                 && self.can_cast(p, id, sorcery_timing)
             {

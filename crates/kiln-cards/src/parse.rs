@@ -2011,7 +2011,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     };
     let many = up_to.is_some_and(|n| n > 1);
     // "up to two other target creatures" (support, CR 701.41a).
-    let other_word = many && c.lit("other ") && c.s.starts_with("target ");
+    let other_word = up_to.is_some() && c.lit("other ") && c.s.starts_with("target ");
     if c.lit("any target") {
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Any,
@@ -2244,7 +2244,9 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
         c.s = &rest[word.len()..];
         return Some(ObjectSet::One(ObjectRef::Triggering));
     }
-    if !ctx.trigger
+    // In a trigger about this object ("when ~ enters, tap target creature.
+    // put a flying counter on that creature"), "that creature" is the target.
+    if (!ctx.trigger || !ctx.about_other)
         && !ctx.targets.is_empty()
         && (c.lit("that creature") || c.lit("that permanent"))
     {
@@ -3022,6 +3024,41 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                     filter: f,
                     to: Destination::Hand,
                 },
+            ]));
+        }
+    }
+    // "mill three cards. you may put a land card from among them into your
+    // hand" (Six; CR 701.13a).
+    if let Some(rest) = text.strip_prefix("mill ")
+        && let Some((n, rest)) = rest.split_once(" cards. you may put ")
+        && let Some(n) = Cur::new(n).number()
+        && let Some(noun) = rest.strip_suffix(" from among them into your hand")
+    {
+        let mut c = Cur::new(noun);
+        let one = c.lit("a ") || c.lit("an ");
+        if one
+            && let Some((mut f, false)) = filter(&mut c)
+            && c.done()
+            && f.remembered.is_none()
+            && f.zone.is_none()
+        {
+            f.remembered = Some("milled".into());
+            return Some(Effect::Seq(vec![
+                Effect::Mill {
+                    who: PlayerRef::You,
+                    count: Quantity::Fixed(n),
+                    remember: Some("milled".into()),
+                },
+                Effect::May(Box::new(Effect::Move {
+                    what: ObjectSet::ChosenFrom {
+                        who: PlayerRef::You,
+                        zone: ZoneName::Graveyard,
+                        filter: f,
+                        count: Quantity::Fixed(1),
+                    },
+                    to: Destination::Hand,
+                    under_owners: false,
+                })),
             ]));
         }
     }
@@ -4460,6 +4497,23 @@ fn lose_keywords_eot(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 })
                 .collect(),
         ));
+    }
+    ctx.targets.truncate(mark);
+    // "target creature loses all abilities [until end of turn]" (layer 6,
+    // CR 613.1f).
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" loses all abilities") || probe.lit(" lose all abilities"))
+    {
+        let eot = probe.lit(" until end of turn");
+        let rest = probe;
+        if rest.done() || rest.s.starts_with(". ") || rest.s.starts_with('.') {
+            *c = probe;
+            return Some(Effect::LoseAllAbilities {
+                what,
+                permanent: !eot,
+            });
+        }
     }
     ctx.targets.truncate(mark);
     let mut probe = *c;
@@ -6633,6 +6687,43 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let amount = c.number()?;
         c.lit(" ");
         let counter = counter_kind(c)?;
+        // "put a flying counter, a first strike counter, and a lifelink
+        // counter on that creature" (Abigale; CR 122.1b).
+        if amount == 1 && !c.s.starts_with(" counters") {
+            let mut more = Vec::new();
+            let mut probe = *c;
+            if probe.lit(" counter") {
+                loop {
+                    let mut q = probe;
+                    if (q.lit(", and a ") || q.lit(" and a ") || q.lit(", a "))
+                        && let Some(k) = counter_kind(&mut q)
+                        && q.lit(" counter")
+                    {
+                        more.push(k);
+                        probe = q;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            if !more.is_empty() {
+                if !probe.lit(" on ") {
+                    return None;
+                }
+                *c = probe;
+                let what = objects(c, ctx)?;
+                return Some(Effect::Seq(
+                    std::iter::once(counter)
+                        .chain(more)
+                        .map(|counter| Effect::PutCounters {
+                            what: what.clone(),
+                            counter,
+                            amount: Quantity::Fixed(1),
+                        })
+                        .collect(),
+                ));
+            }
+        }
         if !(c.lit(" counters on ") || c.lit(" counter on ")) {
             return None;
         }
@@ -6900,6 +6991,13 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             uncounterable: false,
             to: None,
             keep_until_end_of_turn: false,
+        });
+    }
+    // "flip a coin" (CR 705.1), its result used only by triggers.
+    if c.lit("flip a coin") {
+        return Some(Effect::FlipCoin {
+            won: Box::new(Effect::Seq(Vec::new())),
+            lost: Box::new(Effect::Seq(Vec::new())),
         });
     }
     if c.lit("shuffle your library") || c.word("shuffle") {
@@ -9322,6 +9420,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::GainsLife { by }
         } else if c.lit("creates a token") || c.lit("create a token") {
             Trigger::CreatesToken { by }
+        } else if c.lit("wins a coin flip") || c.lit("win a coin flip") {
+            Trigger::WinsCoinFlip { by }
         } else if c.lit("loses life") || c.lit("lose life") {
             Trigger::LosesLife { by, exactly: None }
         } else {
@@ -9836,6 +9936,22 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::Rule(m),
             condition: None,
         }));
+    }
+    // "nonland permanent cards in your graveyard have retrace" (Six;
+    // CR 702.81a).
+    if let Some(head) = l.strip_suffix(" in your graveyard have retrace") {
+        let mut c = Cur::new(head);
+        if let Some((mut f, true)) = filter(&mut c)
+            && c.done()
+            && f.zone.is_none()
+        {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::GrantRetrace { affected: f },
+                condition: None,
+            }));
+        }
     }
     // "dinosaur spells you cast have prowl {2}{r}" (CR 702.76a).
     if let Some((head, cost)) = l.split_once(" spells you cast have prowl ")
