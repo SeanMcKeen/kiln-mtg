@@ -1077,6 +1077,10 @@ pub enum RuleMod {
     /// creates twice that many of those tokens instead" (CR 614.1a): token
     /// counts are multiplied by `0` (Doubling Season, Parallel Lives).
     TokensMultiplied(u32),
+    /// "If you would create one or more [subtype] tokens, instead create
+    /// those tokens plus an additional [subtype] token" (Xorn; CR 614.1a).
+    /// With a multiplier too, the creating player orders them (CR 616.1).
+    TokensAdded { subtype: String, extra: u32 },
     /// "If an effect would put one or more [counter] counters on a [filter]
     /// you control, it puts twice that many … instead" (Doubling Season,
     /// Branching Evolution). `counter` is any kind when absent.
@@ -1244,6 +1248,14 @@ pub struct CopyExcept {
     /// "it has no mana cost" (CR 707.9b; its mana value is 0, CR 202.3a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_mana_cost: bool,
+    /// "except its name is ~" (CR 707.9b): the copy keeps the name of the
+    /// card whose ability makes it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub keep_name: bool,
+}
+
+fn is_default_except(e: &CopyExcept) -> bool {
+    *e == CopyExcept::default()
 }
 
 /// A player choosing among the cards a search found (Intuition).
@@ -1819,10 +1831,13 @@ pub enum Effect {
     },
     /// Cascade's exile (CR 702.85a): exile cards from the top of your library
     /// until a nonland card with mana value less than this spell's; remember
-    /// it as `hit` and every exiled card as `all`.
+    /// it as `hit` and every exiled card as `all`. With `max`, discover's
+    /// (CR 701.57a): until a nonland card with mana value `max` or less.
     CascadeExile {
         hit: String,
         all: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max: Option<Quantity>,
     },
     /// "Put [cards] on the bottom of their owners' libraries in a random
     /// order" (those still in exile).
@@ -2254,6 +2269,8 @@ pub enum Effect {
         what: ObjectSet,
         keyword: Keyword,
     },
+    /// "[objects] attack this turn if able" (CR 508.1d): any player.
+    AttackThisTurnIfAble(ObjectSet),
     /// "[objects] attack [player] this turn if able" (CR 508.1d).
     MustAttack {
         what: ObjectSet,
@@ -2320,6 +2337,9 @@ pub enum Effect {
         /// Mycosynth Gardens; CR 611.2a).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         permanent: bool,
+        /// "except …" (CR 707.9).
+        #[serde(default, skip_serializing_if = "is_default_except")]
+        except: CopyExcept,
     },
     /// "Create a token that's a copy of [object], except ..." (CR 707.9, 111.10).
     CreateTokenCopy {

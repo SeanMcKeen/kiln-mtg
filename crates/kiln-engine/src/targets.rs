@@ -228,7 +228,7 @@ impl Game {
             });
             let named = chosen
                 .and_then(|i| u32::try_from(i).ok())
-                .is_some_and(|i| self.def(crate::DefId(i)).name == self.def(c.def_id()).name);
+                .is_some_and(|i| self.def(crate::DefId(i)).name == self.def(c.name_def()).name);
             if !named {
                 return false;
             }

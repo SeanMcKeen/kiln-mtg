@@ -3081,6 +3081,74 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 number_word(u32::try_from(*n).unwrap_or(0)),
             )
         }
+        // Discover N (CR 701.57a).
+        e @ Effect::Seq(v)
+            if let Some(Effect::CascadeExile { max: Some(q), hit, .. }) = v.first()
+                && hit == "discover_hit"
+                && *e == crate::parse::discover(q.clone()) =>
+        {
+            match q {
+                Quantity::Fixed(n) => format!("discover {n}"),
+                _ => "discover x".into(),
+            }
+        }
+        // Zoyowa's Justice.
+        Effect::Seq(v)
+            if let [Effect::Move { what: ObjectSet::One(ObjectRef::Target(i)), to: Destination::TopOfLibrary, under_owners: false }, Effect::Shuffle(PlayerRef::OwnerOf(ObjectRef::Target(j))), rest @ ..] = v.as_slice()
+                && i == j =>
+        {
+            let target = target_phrase(t, *i);
+            let head = format!("the owner of {target} shuffles it into their library");
+            match rest {
+                [] => head,
+                [Effect::AsPlayer { who: PlayerRef::OwnerOf(ObjectRef::Target(k)), effect: d }]
+                    if k == i
+                        && **d == crate::parse::discover(Quantity::Expr(QuantityExpr::ManaValueOf(ObjectRef::Target(*i)))) =>
+                {
+                    format!("{head}. then that player discovers x, where x is its mana value")
+                }
+                _ => format!("{head}. <then>"),
+            }
+        }
+        // Gogo, Mysterious Mime.
+        Effect::Seq(v)
+            if v.len() >= 2
+                && let [Effect::Pump { what: ObjectSet::One(ObjectRef::This), power: Quantity::Fixed(p), toughness: Quantity::Fixed(q) }, Effect::Pump { what: ObjectSet::One(ObjectRef::Target(i)), power: Quantity::Fixed(p2), toughness: Quantity::Fixed(q2) }, rest @ ..] = v.as_slice()
+                && p == p2
+                && q == q2 =>
+        {
+            let this = ObjectSet::One(ObjectRef::This);
+            let that = ObjectSet::One(ObjectRef::Target(*i));
+            let haste = [
+                Effect::GainKeyword { what: this.clone(), keyword: Keyword::Haste },
+                Effect::GainKeyword { what: that.clone(), keyword: Keyword::Haste },
+            ];
+            let attack = [
+                Effect::AttackThisTurnIfAble(this.clone()),
+                Effect::AttackThisTurnIfAble(that.clone()),
+            ];
+            let (has_haste, rest) = match rest.strip_prefix(&haste[..]) {
+                Some(r) => (true, r),
+                None => (false, rest),
+            };
+            let (has_attack, rest) = match rest.strip_prefix(&attack[..]) {
+                Some(r) => (true, r),
+                None => (false, rest),
+            };
+            let sign = |n: i64| if n < 0 { format!("{n}") } else { format!("+{n}") };
+            let mut s = format!("~ and that creature each get {}/{}", sign(*p), sign(*q));
+            if has_haste {
+                s.push_str(" and gain haste");
+            }
+            s.push_str(" until end of turn");
+            if has_attack {
+                s.push_str(" and attack this turn if able");
+            }
+            if !rest.is_empty() {
+                s.push_str(" <more>");
+            }
+            s
+        }
         // Clown Car.
         Effect::Seq(v)
             if let [Effect::RollDice { count, sides: 6, odd: o, even: ev }, a, b] = v.as_slice()
@@ -4675,6 +4743,24 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
         ),
         Effect::Shuffle(_) => "shuffle".into(),
+        Effect::BecomeCopy {
+            what: ObjectSet::One(ObjectRef::This),
+            of,
+            permanent,
+            except,
+        } => {
+            let mut s = format!("have ~ become a copy of {}", objects(of, t));
+            if !*permanent {
+                s.push_str(" until end of turn");
+            }
+            if except.keep_name {
+                s.push_str(", except its name is ~");
+            }
+            if *except != (crate::ir::CopyExcept { keep_name: except.keep_name, ..crate::ir::CopyExcept::default() }) {
+                s.push_str(" <except>");
+            }
+            s
+        }
         Effect::Search {
             filter,
             to,
@@ -6032,6 +6118,10 @@ fn static_effect(s: &StaticEffect) -> String {
             "~ can't attack unless defending player controls a {}",
             filter_phrase(f, false)
         ),
+        StaticEffect::Rule(RuleMod::TokensAdded { subtype, extra: 1 }) => {
+            let k = subtype.to_lowercase();
+            format!("if you would create one or more {k} tokens, instead create those tokens plus an additional {k} token")
+        }
         StaticEffect::Rule(RuleMod::TokensMultiplied(2)) => "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead".into(),
         StaticEffect::Rule(RuleMod::CountersMultiplied { counter: None, factor: 2, .. }) => "if an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead".into(),
         StaticEffect::Rule(RuleMod::CountersMultiplied { counter: Some(CounterKind::PlusOne), factor: 2, .. }) => "if one or more +1/+1 counters would be put on a creature you control, twice that many +1/+1 counters are put on that creature instead".into(),

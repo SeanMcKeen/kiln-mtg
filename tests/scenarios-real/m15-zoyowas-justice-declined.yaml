@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zoyowa's Justice: if the discovering player doesn't cast the hit, it goes to their hand (CR 701.57a)"
+cr: ["701.57a"]
+verifies: ["Zoyowa's Justice"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: ["Zoyowa's Justice"]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Zoyowa's Justice"
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - { player: P2, choose: "No" }
+expect:
+  zones: { P2.hand: [Grizzly Bears], P2.library: [Island], P2.battlefield: [], exile: [] }

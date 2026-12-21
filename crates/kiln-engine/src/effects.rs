@@ -210,6 +210,18 @@ pub(crate) enum Frame {
     TapOrUntap { ids: Vec<ObjectId> },
     /// A creature put onto the battlefield attacking: what it attacks (CR 508.4).
     EnterAttacking { creature: ObjectId },
+    /// Creating `n` tokens of `def` for `player` while replacements that
+    /// multiply and add both apply: the player picks the next one (CR
+    /// 616.1). `left`: (source, definition, ability, amount, multiplies).
+    TokenOrder {
+        def: DefId,
+        player: PlayerId,
+        n: u32,
+        left: Vec<(ObjectId, DefId, u8, u32, bool)>,
+        remember: Option<String>,
+        tapped: bool,
+        attacking: bool,
+    },
     /// Voting on the `Vote` at `node`: `voters[next]` votes next; `extra`
     /// when that vote is the controller's additional one (CR 701.38).
     Vote {
@@ -1191,6 +1203,37 @@ impl Game {
                     extra: more,
                 });
             }
+            // CR 616.1: the chosen replacement applies first.
+            (
+                Frame::TokenOrder {
+                    def,
+                    player,
+                    mut n,
+                    mut left,
+                    remember,
+                    tapped,
+                    attacking,
+                },
+                DecisionKind::ChooseReplacement { .. },
+            ) => {
+                if option < left.len() {
+                    let (_, _, _, k, times) = left.remove(option);
+                    n = if times {
+                        n.saturating_mul(k)
+                    } else {
+                        n.saturating_add(k)
+                    };
+                }
+                t.frames.push(Frame::TokenOrder {
+                    def,
+                    player,
+                    n,
+                    left,
+                    remember,
+                    tapped,
+                    attacking,
+                });
+            }
             (Frame::TapOrUntap { ids }, DecisionKind::Optional { .. }) => {
                 for id in ids {
                     if !self.on_battlefield_now(id) {
@@ -1360,6 +1403,44 @@ impl Game {
                         t.frames.push(Frame::Run(with(&node, i)));
                     }
                 }
+                Flow::Continue
+            }
+            Frame::TokenOrder {
+                def,
+                player,
+                mut n,
+                left,
+                remember,
+                tapped,
+                attacking,
+            } => {
+                if left.iter().any(|r| r.4) && left.iter().any(|r| !r.4) {
+                    let options = left.iter().map(|r| (r.0, r.1, r.2)).collect();
+                    t.frames.push(Frame::TokenOrder {
+                        def,
+                        player,
+                        n,
+                        left,
+                        remember,
+                        tapped,
+                        attacking,
+                    });
+                    return Flow::Decide(
+                        player,
+                        DecisionKind::ChooseReplacement { options },
+                        "616.1",
+                    );
+                }
+                // One kind left: any order gives the same count.
+                for &(_, _, _, k, times) in &left {
+                    n = if times {
+                        n.saturating_mul(k)
+                    } else {
+                        n.saturating_add(k)
+                    };
+                }
+                let made = self.create_tokens_raw(def, player, n);
+                self.after_tokens(t, &made, remember.as_ref(), tapped, attacking);
                 Flow::Continue
             }
             Frame::TapOrUntap { ids } => {
@@ -1863,6 +1944,13 @@ impl Game {
                 let id = t.ctx.source;
                 if self.on_battlefield_now(id) && !self.designations.contains(&(id, *d)) {
                     self.designations.push((id, *d));
+                }
+            }
+            Effect::AttackThisTurnIfAble(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    if !self.must_attack_any.contains(&id) {
+                        self.must_attack_any.push(id);
+                    }
                 }
             }
             Effect::MustAttack { what, player } => {
@@ -2888,8 +2976,13 @@ impl Game {
                     self.match_triggers_of(a, &e);
                 }
             }
-            Effect::CascadeExile { hit, all } => {
-                let n = self.mana_value_of(t.ctx.source);
+            Effect::CascadeExile { hit, all, max } => {
+                // Cascade: less than this spell's mana value (CR 702.85a);
+                // discover N: N or less (CR 701.57a).
+                let n = match max {
+                    Some(q) => u32::try_from(self.quantity(&t.ctx, q).max(-1) + 1).unwrap_or(0),
+                    None => self.mana_value_of(t.ctx.source),
+                };
                 let p = t.ctx.controller;
                 let mut exiled: SmallVec<[ObjectId; 2]> = SmallVec::new();
                 let mut found: SmallVec<[ObjectId; 2]> = SmallVec::new();
@@ -4310,12 +4403,16 @@ impl Game {
                 what,
                 of,
                 permanent,
+                except,
             } => {
-                // CR 707.2: the copiable values of the object as it is now.
+                // CR 707.2: the copiable values of the object as it is now,
+                // with the exceptions (CR 707.9).
+                let granter = t.ctx.ability.def;
                 let cv = self
                     .set_now(&t.ctx, of)
                     .first()
-                    .and_then(|id| self.copiable_values(*id));
+                    .and_then(|id| self.copiable_values(*id))
+                    .and_then(|cv| self.apply_copy_except(cv, except, granter));
                 if let Some(cv) = cv {
                     let affected: SmallVec<[ObjectId; 4]> = self
                         .set_now(&t.ctx, what)
@@ -4606,35 +4703,25 @@ impl Game {
                 if let (Some(def), Some(p)) =
                     (self.pool.token(token), self.player_ref(&t.ctx, controller))
                 {
+                    let left = if n > 0 && self.pool.has_rule_statics() {
+                        self.token_replacements(def, p)
+                    } else {
+                        Vec::new()
+                    };
+                    if left.iter().any(|r| r.4) && left.iter().any(|r| !r.4) {
+                        t.frames.push(Frame::TokenOrder {
+                            def,
+                            player: p,
+                            n,
+                            left,
+                            remember: remember.clone(),
+                            tapped: *tapped,
+                            attacking: *attacking,
+                        });
+                        return Flow::Continue;
+                    }
                     let made = self.create_tokens(def, p, n);
-                    if let Some(name) = remember {
-                        t.ctx.remembered.retain(|(k, _)| k != name);
-                        t.ctx
-                            .remembered
-                            .push((name.clone(), made.iter().copied().collect()));
-                    }
-                    if *tapped && !*attacking {
-                        for &id in &made {
-                            if let Some(o) = self.objects.get_mut(id) {
-                                o.tapped = true;
-                            }
-                        }
-                    }
-                    if *attacking {
-                        // "Tapped and attacking": it enters tapped (not "becomes
-                        // tapped"), then its controller chooses what it attacks.
-                        for &id in made.iter().rev() {
-                            if let Some(o) = self.objects.get_mut(id) {
-                                o.tapped = true;
-                            }
-                            t.frames.push(Frame::EnterAttacking { creature: id });
-                        }
-                    }
-                    // "Other tapped creatures you control have …" (Saryth)
-                    // now applies to them.
-                    if *tapped || *attacking {
-                        self.bump_state_statics();
-                    }
+                    self.after_tokens(t, &made, remember.as_ref(), *tapped, *attacking);
                 }
             }
             Effect::AdditionalCombatPhase => self.extra_combats += 1,
@@ -6978,6 +7065,9 @@ impl Game {
             cv.extra.set_colors = Some(set);
         }
         cv.extra.no_mana_cost |= except.no_mana_cost;
+        if except.keep_name {
+            cv.extra.name = Some(granter);
+        }
         if except.only_types {
             cv.only_types = true;
             cv.types = except
@@ -7382,6 +7472,46 @@ impl Game {
     }
 
     /// CR 701.47a: amass.
+    /// What happens to tokens just created: remembered, tapped, or put onto
+    /// the battlefield attacking.
+    fn after_tokens(
+        &mut self,
+        t: &mut EffectTask,
+        made: &[ObjectId],
+        remember: Option<&String>,
+        tapped: bool,
+        attacking: bool,
+    ) {
+        if let Some(name) = remember {
+            t.ctx.remembered.retain(|(k, _)| k != name);
+            t.ctx
+                .remembered
+                .push((name.clone(), made.iter().copied().collect()));
+        }
+        if tapped && !attacking {
+            for &id in made {
+                if let Some(o) = self.objects.get_mut(id) {
+                    o.tapped = true;
+                }
+            }
+        }
+        if attacking {
+            // "Tapped and attacking": it enters tapped (not "becomes
+            // tapped"), then its controller chooses what it attacks.
+            for &id in made.iter().rev() {
+                if let Some(o) = self.objects.get_mut(id) {
+                    o.tapped = true;
+                }
+                t.frames.push(Frame::EnterAttacking { creature: id });
+            }
+        }
+        // "Other tapped creatures you control have …" (Saryth) now applies
+        // to them.
+        if tapped || attacking {
+            self.bump_state_statics();
+        }
+    }
+
     fn amass(&mut self, t: &mut EffectTask, subtype: &str, amount: &Quantity) -> Flow {
         let who = t.ctx.controller;
         let n = self.amount(&t.ctx, amount);

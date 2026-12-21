@@ -160,29 +160,70 @@ impl Game {
         (i32::try_from(p).unwrap_or(0), i32::try_from(t).unwrap_or(0))
     }
 
-    /// CR 111.2: creates `n` tokens owned and controlled by `owner`, on the battlefield.
+    /// The replacements that modify `owner` creating tokens of `def` (CR
+    /// 614.1a): (source, its definition, ability index, amount, whether it
+    /// multiplies; otherwise it adds).
+    pub(crate) fn token_replacements(
+        &self,
+        def: DefId,
+        owner: PlayerId,
+    ) -> Vec<(ObjectId, DefId, u8, u32, bool)> {
+        let Some(state) = self.rule_statics() else {
+            return Vec::new();
+        };
+        let token = self.def(def);
+        state
+            .rules
+            .iter()
+            .filter(|(_, c, _)| *c == owner)
+            .filter_map(|&(id, _, r)| match self.ability_at(r) {
+                Some(kiln_cards::ir::Ability::Static(s)) => match &s.effect {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::TokensMultiplied(f),
+                    ) => Some((id, r.def, r.ability, *f, true)),
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::TokensAdded {
+                        subtype,
+                        extra,
+                    }) if token.type_line.has_subtype(subtype) => {
+                        Some((id, r.def, r.ability, *extra, false))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// CR 111.2: creates `n` tokens owned and controlled by `owner`, on the
+    /// battlefield, with the replacements applied. Only multipliers or only
+    /// additions give the same count in any order (CR 616.1); an effect
+    /// creating tokens asks for the order when both apply.
     pub(crate) fn create_tokens(
         &mut self,
         def: DefId,
         owner: PlayerId,
         n: u32,
     ) -> smallvec::SmallVec<[ObjectId; 2]> {
-        // CR 614.1a: "it creates twice that many of those tokens instead".
-        let n = if self.pool.has_rule_statics() {
-            let factor: u32 = self
-                .active_rule_statics()
-                .iter()
-                .filter_map(|(_, c, e)| match e {
-                    kiln_cards::ir::StaticEffect::Rule(
-                        kiln_cards::ir::RuleMod::TokensMultiplied(f),
-                    ) if *c == owner => Some(*f),
-                    _ => None,
-                })
-                .product();
-            n.saturating_mul(factor)
-        } else {
-            n
-        };
+        let mut n = n;
+        if n > 0 && self.pool.has_rule_statics() {
+            let reps = self.token_replacements(def, owner);
+            for &(_, _, _, k, _) in reps.iter().filter(|r| r.4) {
+                n = n.saturating_mul(k);
+            }
+            for &(_, _, _, k, _) in reps.iter().filter(|r| !r.4) {
+                n = n.saturating_add(k);
+            }
+        }
+        self.create_tokens_raw(def, owner, n)
+    }
+
+    /// CR 111.2: creates exactly `n` tokens (replacements already applied).
+    pub(crate) fn create_tokens_raw(
+        &mut self,
+        def: DefId,
+        owner: PlayerId,
+        n: u32,
+    ) -> smallvec::SmallVec<[ObjectId; 2]> {
         self.bump_layers();
         let mut made = smallvec::SmallVec::new();
         for _ in 0..n {

@@ -99,6 +99,9 @@ pub(crate) struct CopyExtra {
     /// "It has no mana cost" (its mana value is 0, CR 202.3a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_mana_cost: bool,
+    /// "Except its name is ~": the definition whose name it has (CR 707.9b).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<DefId>,
 }
 
 impl CopyExtra {
@@ -114,6 +117,7 @@ impl std::hash::Hash for CopyExtra {
             self.add_colors.map(|c| format!("{c:?}")).hash(state);
             self.set_colors.map(|c| format!("{c:?}")).hash(state);
             self.no_mana_cost.hash(state);
+            self.name.hash(state);
         }
     }
 }
@@ -187,6 +191,8 @@ pub(crate) struct Characteristics {
     /// Power after layer 7b, before 7c's modifications (CR 208.4, 613.4).
     pub base_power: Option<i32>,
     pub controller: PlayerId,
+    /// The definition whose name it has, if not `def`'s (CR 707.9b).
+    pub name: Option<DefId>,
 }
 
 /// The battlefield's characteristics where the layers changed them.
@@ -249,6 +255,18 @@ impl Chars<'_> {
         match self {
             Chars::Printed { def_id, .. } => *def_id,
             Chars::Computed(s, i) => s.changed[*i].1.def,
+        }
+    }
+
+    /// The definition whose name the object has (CR 201.2): its copiable
+    /// values' unless a copy exception kept another name (CR 707.9b).
+    pub fn name_def(&self) -> DefId {
+        match self {
+            Chars::Printed { def_id, .. } => *def_id,
+            Chars::Computed(s, i) => {
+                let c = &s.changed[*i].1;
+                c.name.unwrap_or(c.def)
+            }
         }
     }
 
@@ -450,6 +468,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::MayChooseNotToUntap
                     | kiln_cards::ir::RuleMod::BlueAsAnyColorForOwnAbilities
                     | kiln_cards::ir::RuleMod::TokensMultiplied(_)
+                    | kiln_cards::ir::RuleMod::TokensAdded { .. }
                     | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
                     | kiln_cards::ir::RuleMod::LifeGainMultiplied(_)
                     | kiln_cards::ir::RuleMod::DamageMultiplied { .. }
@@ -647,6 +666,7 @@ impl Game {
             toughness: def.toughness,
             base_power: def.power,
             controller: o.controller,
+            name: None,
         })
     }
 
@@ -668,6 +688,7 @@ impl Game {
     fn apply_copy(&self, c: &mut Characteristics, cv: &CopyValues) {
         let def = self.def(cv.def);
         c.def = cv.def;
+        c.name = cv.extra.name;
         c.type_line = self.printed_type_line(cv.def);
         if cv.only_types {
             // CR 205.1a: subtypes of the lost card types go too.
@@ -1143,7 +1164,7 @@ impl Game {
         if f.different_name
             && this.is_some_and(|s| {
                 self.obj(s)
-                    .is_some_and(|o| self.def(o.def).name == self.def(c.def).name)
+                    .is_some_and(|o| self.def(o.def).name == self.def(c.name.unwrap_or(c.def)).name)
             })
         {
             return false;

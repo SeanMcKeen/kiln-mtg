@@ -74,7 +74,7 @@ impl Game {
                 {
                     continue;
                 }
-                (self.def(c.def_id()), c.controller())
+                (self.def(c.name_def()), c.controller())
             } else {
                 let Some(o) = self.obj(id) else { continue };
                 let d = self.def(o.def);

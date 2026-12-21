@@ -501,6 +501,8 @@ pub struct Game {
     pub(crate) goaded: Vec<(ObjectId, PlayerId)>,
     /// Creatures that attack a player this turn if able (CR 508.1d; encore).
     pub(crate) must_attack: Vec<(ObjectId, PlayerId)>,
+    /// Creatures that attack this turn if able (CR 508.1d).
+    pub(crate) must_attack_any: Vec<ObjectId>,
     /// Permanents exiled instead if they would die this turn (CR 614.1a).
     pub(crate) exile_if_dies: Vec<ObjectId>,
     /// What Auras entering without being cast will enchant (CR 303.4f).
@@ -687,6 +689,7 @@ impl Game {
             monarch: None,
             goaded: Vec::new(),
             must_attack: Vec::new(),
+            must_attack_any: Vec::new(),
             exile_if_dies: Vec::new(),
             entering_hosts: Vec::new(),
             player_control: Vec::new(),
@@ -827,7 +830,7 @@ impl Game {
     /// An object's name now: on the battlefield a copy has the copied name
     /// (CR 707.2, 613); elsewhere its printed name.
     pub fn object_name(&self, id: ObjectId) -> Option<&str> {
-        let def = self.chars(id)?.def_id();
+        let def = self.chars(id)?.name_def();
         Some(self.def(def).name.as_str())
     }
 
@@ -1277,6 +1280,9 @@ impl Game {
         }
         if !self.must_attack.is_empty() {
             self.must_attack.hash(&mut h);
+        }
+        if !self.must_attack_any.is_empty() {
+            self.must_attack_any.hash(&mut h);
         }
         if !self.exile_if_dies.is_empty() {
             self.exile_if_dies.hash(&mut h);
@@ -3126,6 +3132,7 @@ impl Game {
         self.left_counters.clear();
         self.extra_combats = 0;
         self.must_attack.clear();
+        self.must_attack_any.clear();
         self.exile_if_dies.clear();
         // CR 701.15a: goading lasts until the goader's next turn; creatures
         // that left the battlefield are new objects (CR 400.7).

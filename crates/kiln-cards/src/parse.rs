@@ -3656,6 +3656,60 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             ]));
         }
     }
+    // "discover 3" (CR 701.57a).
+    if let Some(n) = text.trim_end_matches('.').strip_prefix("discover ") {
+        let mut c = Cur::new(n);
+        let k = c.number()?;
+        if !c.done() {
+            return None;
+        }
+        return Some(discover(Quantity::Fixed(k)));
+    }
+    // "the owner of target artifact or creature with mana value 1 or greater
+    // shuffles it into their library. then that player discovers x, where x
+    // is its mana value" (Zoyowa's Justice; CR 701.24a, 701.57a).
+    if let Some(rest) = text.strip_prefix("the owner of target ")
+        && let Some((what, tail)) = rest.split_once(" shuffles it into their library")
+    {
+        let mut c = Cur::new(what);
+        let (f, false) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() {
+            return None;
+        }
+        let t = ctx.add(TargetSpec {
+            what: TargetKind::Object(f),
+            up_to: None,
+            when: None,
+            different_from: None,
+            same_zone: false,
+            count_x: false,
+            at_least: None,
+        });
+        let owner = PlayerRef::OwnerOf(ObjectRef::Target(t));
+        let mut seq = vec![
+            Effect::Move {
+                what: ObjectSet::One(ObjectRef::Target(t)),
+                to: Destination::TopOfLibrary,
+                under_owners: false,
+            },
+            Effect::Shuffle(owner.clone()),
+        ];
+        match tail.trim_end_matches('.') {
+            "" => {}
+            ". then that player discovers x, where x is its mana value" => {
+                seq.push(Effect::AsPlayer {
+                    who: owner,
+                    effect: Box::new(discover(Quantity::Expr(QuantityExpr::ManaValueOf(
+                        ObjectRef::Target(t),
+                    )))),
+                });
+            }
+            _ => return None,
+        }
+        return Some(Effect::Seq(seq));
+    }
     // "exile up to two target cards from a single graveyard" (Unlicensed
     // Hearse; CR 601.2c): one zone for every target of the slot, and the
     // cards are linked to the permanent's other abilities (CR 607.2a).
@@ -7165,6 +7219,57 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             });
         }
     }
+    // "[you may] have ~ become a copy of another target creature you control
+    // until end of turn, except its name is ~" (Gogo, Mysterious Mime; CR
+    // 707.2, 707.9b, 611.2a).
+    if c.lit("have ~ become a copy of ") {
+        let of = objects(c, ctx)?;
+        let permanent = !c.lit(" until end of turn");
+        let keep_name = c.lit(", except its name is ~");
+        return Some(Effect::BecomeCopy {
+            what: ObjectSet::One(ObjectRef::This),
+            of,
+            permanent,
+            except: crate::ir::CopyExcept {
+                keep_name,
+                ..crate::ir::CopyExcept::default()
+            },
+        });
+    }
+    // "~ and that creature each get +2/+0 and gain haste until end of turn
+    // and attack this turn if able" (Gogo; CR 613.4c, 508.1d).
+    let mut probe = *c;
+    if probe.lit("~ and that creature each get ")
+        && let Some(t) = ctx.last()
+        && let Some((p, tough)) = pt_mod(&mut probe)
+    {
+        let both = [
+            ObjectSet::One(ObjectRef::This),
+            ObjectSet::One(ObjectRef::Target(t)),
+        ];
+        let mut seq: Vec<Effect> = both
+            .iter()
+            .map(|w| Effect::Pump {
+                what: w.clone(),
+                power: Quantity::Fixed(i64::from(p)),
+                toughness: Quantity::Fixed(i64::from(tough)),
+            })
+            .collect();
+        if probe.lit(" and gain haste") {
+            seq.extend(both.iter().map(|w| Effect::GainKeyword {
+                what: w.clone(),
+                keyword: Keyword::Haste,
+            }));
+        }
+        if !probe.lit(" until end of turn") {
+            return None;
+        }
+        if probe.lit(" and attack this turn if able") {
+            seq.extend(both.iter().cloned().map(Effect::AttackThisTurnIfAble));
+        }
+        *c = probe;
+        return Some(Effect::Seq(seq));
+    }
     if c.lit("create a token that's a copy of ") {
         let of = objects(c, ctx)?;
         // CR 707.9a, 707.9b: the exceptions become copiable values.
@@ -8455,6 +8560,20 @@ fn inflect_first_verb(text: &str) -> Option<String> {
 
 /// Doubling replacements (CR 614.1a): tokens, counters, life gained, damage.
 fn multiplier_line(l: &str) -> Option<RuleMod> {
+    // Xorn: "if you would create one or more treasure tokens, instead create
+    // those tokens plus an additional treasure token".
+    if let Some(rest) = l.strip_prefix("if you would create one or more ")
+        && let Some((kind, tail)) =
+            rest.split_once(" tokens, instead create those tokens plus an additional ")
+        && tail == format!("{kind} token")
+        && !kind.contains(' ')
+    {
+        let mut subtype = kind.to_owned();
+        if let Some(first) = subtype.get_mut(0..1) {
+            first.make_ascii_uppercase();
+        }
+        return Some(RuleMod::TokensAdded { subtype, extra: 1 });
+    }
     let you = |types: &[&str]| ObjectFilter {
         types: types.iter().map(|t| (*t).to_owned()).collect(),
         controller: PlayerRel::You,
@@ -9152,6 +9271,46 @@ fn craft_materials(text: &str) -> Option<(ObjectFilter, u32, Option<u32>)> {
 /// "Crew N": "Tap any number of untapped creatures you control with total
 /// power N or greater: This permanent becomes an artifact creature until end
 /// of turn" (CR 702.122a).
+/// Discover N (CR 701.57a): exile cards from the top of your library until a
+/// nonland card with mana value N or less; you may cast it without paying
+/// its mana cost, or else put it into your hand; the rest go on the bottom
+/// in a random order.
+pub(crate) fn discover(n: Quantity) -> Effect {
+    let hit = || ObjectSet::One(ObjectRef::Remembered("discover_hit".into()));
+    let still_exiled = || Condition::RememberedMatches {
+        name: "discover_hit".into(),
+        filter: ObjectFilter {
+            zone: Some(ZoneName::Exile),
+            ..ObjectFilter::default()
+        },
+    };
+    Effect::Seq(vec![
+        Effect::CascadeExile {
+            hit: "discover_hit".into(),
+            all: "discover_all".into(),
+            max: Some(n),
+        },
+        Effect::If {
+            condition: still_exiled(),
+            then: Box::new(Effect::May(Box::new(Effect::Cast {
+                what: hit(),
+                without_paying: true,
+            }))),
+            otherwise: None,
+        },
+        Effect::If {
+            condition: still_exiled(),
+            then: Box::new(Effect::Move {
+                what: hit(),
+                to: Destination::Hand,
+                under_owners: false,
+            }),
+            otherwise: None,
+        },
+        Effect::BottomRandom(ObjectSet::One(ObjectRef::Remembered("discover_all".into()))),
+    ])
+}
+
 /// Station (CR 702.184a): "Tap another untapped creature you control: Put a
 /// number of charge counters on this permanent equal to the tapped
 /// creature's power. Activate only as a sorcery."

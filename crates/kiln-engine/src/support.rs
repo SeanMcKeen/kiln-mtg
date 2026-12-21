@@ -635,7 +635,7 @@ fn effect(e: &Effect) -> Check {
             object(b)
         }
         Effect::ReturnWithCounter { what, .. } | Effect::BottomRandom(what) => set(what),
-        Effect::CascadeExile { .. } => Ok(()),
+        Effect::CascadeExile { max, .. } => max.as_ref().map_or(Ok(()), quantity),
         Effect::Reflexive(a) => match &**a {
             kiln_cards::ir::Ability::Triggered(_) => Ok(()),
             _ => Err("a reflexive ability that isn't triggered".into()),
@@ -678,7 +678,17 @@ fn effect(e: &Effect) -> Check {
         Effect::MayCastThisTurn(what)
         | Effect::MayPlay { what, .. }
         | Effect::GainFlashback(what) => set(what),
-        Effect::BecomeCopy { what, of, .. } => {
+        Effect::BecomeCopy {
+            what, of, except, ..
+        } => {
+            for w in &except.types {
+                if !CardType::ALL
+                    .iter()
+                    .any(|t| t.word().eq_ignore_ascii_case(w))
+                {
+                    return Err(format!("unknown card type {w}"));
+                }
+            }
             set(what)?;
             set(of)
         }
@@ -722,7 +732,7 @@ fn effect(e: &Effect) -> Check {
         Effect::ExilePlotted(what) => set(what),
         Effect::Monstrosity(q) => quantity(q),
         Effect::Designate(_) | Effect::Exploited => Ok(()),
-        Effect::ExileIfDiesThisTurn(what) => set(what),
+        Effect::ExileIfDiesThisTurn(what) | Effect::AttackThisTurnIfAble(what) => set(what),
         Effect::MustAttack { what, player: p } => {
             set(what)?;
             player(p)

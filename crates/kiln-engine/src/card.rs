@@ -2642,6 +2642,7 @@ fn cascade() -> Ability {
             ir::Effect::CascadeExile {
                 hit: "cascade_hit".into(),
                 all: "cascade_all".into(),
+                max: None,
             },
             ir::Effect::If {
                 condition: ir::Condition::RememberedMatches {
