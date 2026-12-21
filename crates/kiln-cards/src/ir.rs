@@ -2276,6 +2276,10 @@ pub enum Effect {
         /// the copy effect ends in the cleanup step (CR 514.2).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_end_of_turn: bool,
+        /// "you may have this land enter tapped as a copy of …" (Vesuva):
+        /// a copy enters tapped; declining, it enters as itself.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        tapped: bool,
     },
     /// "[objects] become a copy of [object] until end of turn" (Mirage
     /// Mirror, Shifting Woodland; CR 707.2, 611.2a). The copied object may
@@ -2891,6 +2895,9 @@ pub enum TargetKind {
     /// An activated or triggered ability on the stack (Stifle; mana
     /// abilities never are, CR 605.3b).
     Ability,
+    /// "target activated or triggered ability you control" (Peter Parker's
+    /// Camera): an ability on the stack whose controller is related so.
+    AbilityControlledBy(PlayerRel),
     /// A spell matching the filter, or an ability on the stack (Deflecting Swat).
     SpellOrAbility(ObjectFilter),
     /// "target spell or [filter] permanent": the filter applies to both

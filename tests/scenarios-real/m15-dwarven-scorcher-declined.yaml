@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dwarven Scorcher: the creature's controller may have it deal 2 damage to them instead; declining, the creature takes 1 (CR 608.2d)"
+cr: ["608.2d", "602.2", "120.3"]
+verifies: [Dwarven Scorcher]
+players:
+  - battlefield: [Dwarven Scorcher]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Dwarven Scorcher ability 1
+  - choose: Target Llanowar Elves (P2)
+  - pass_all
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "No"
+expect:
+  life: { P1: 20, P2: 20 }
+  zones: { P1.graveyard: [Dwarven Scorcher], P2.graveyard: [Llanowar Elves] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vesuva: may enter tapped as a copy of any land on the battlefield (CR 614.1c, 707.9)"
+cr: ["614.1c", "707.9", "305.1"]
+verifies: [Vesuva]
+players:
+  - battlefield: [Forest]
+    hand: [Vesuva]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Vesuva
+  # Any land on the battlefield, either player's (CR 707.9).
+  - check: { decision: { player: P1, options: ["Stop", "Copy Forest (P1)", "Copy Island (P2)"] } }
+  - choose: Copy Island (P2)
+  # The copy entered tapped: only the Forest can be tapped for mana.
+  - check: { decision: { player: P1, options: ["Pass", "Tap Forest for {G}"] } }
+expect:
+  tapped: { "Island#2": true }

@@ -1980,6 +1980,14 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
         }
         TargetKind::Object(f) => format!("target {}", filter_phrase(f, many)),
         TargetKind::Ability => "target activated or triggered ability".to_owned(),
+        TargetKind::AbilityControlledBy(rel) => format!(
+            "target activated or triggered ability{}",
+            match rel {
+                PlayerRel::You => " you control",
+                PlayerRel::Opponent => " an opponent controls",
+                PlayerRel::Any => "",
+            }
+        ),
         TargetKind::PlayerDealtCombatDamageByThis => {
             "target player who was dealt combat damage by ~ this turn".to_owned()
         }
@@ -3025,6 +3033,32 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             format!(
                 "look at the top {} cards of your library and exile them face down. for as long as they remain exiled, you may play them if you control {article} {what}",
                 number_word(u32::try_from(*n).unwrap_or(0)),
+            )
+        }
+        // Bottle-Cap Blast.
+        Effect::Seq(v)
+            if let [damage @ Effect::DealDamage { .. }, Effect::CreateToken { count: Quantity::Expr(QuantityExpr::Var(var)), .. }] =
+                v.as_slice()
+                && var == "excess" =>
+        {
+            let Effect::CreateToken { token, controller, attacking, tapped, remember, .. } = &v[1] else {
+                unreachable!()
+            };
+            let two = effect(
+                &Effect::CreateToken {
+                    token: token.clone(),
+                    count: Quantity::Fixed(2),
+                    controller: controller.clone(),
+                    attacking: *attacking,
+                    tapped: *tapped,
+                    remember: remember.clone(),
+                },
+                t,
+            );
+            format!(
+                "{}. if excess damage was dealt to a permanent this way, create that many {}",
+                effect(damage, t),
+                two.strip_prefix("create 2 ").or_else(|| two.strip_prefix("create two ")).unwrap_or(&two)
             )
         }
         // The Last Agni Kai.
@@ -4390,6 +4424,28 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 effect(a, t),
                 effect(b, t),
                 effect(then, t)
+            )
+        }
+        // Dwarven Scorcher: "[effect] unless that creature's controller has ~
+        // deal N damage to them".
+        Effect::IfDoes {
+            who: who @ PlayerRef::ControllerOf(ObjectRef::Target(_)),
+            action,
+            then,
+            otherwise: Some(otherwise),
+        } if matches!(&**then, Effect::Seq(v) if v.is_empty())
+            && matches!(&**action, Effect::DealDamage { to: Recipient::Player(w), amount: Quantity::Fixed(_) } if w == who) =>
+        {
+            let Effect::DealDamage {
+                amount: Quantity::Fixed(n),
+                ..
+            } = &**action
+            else {
+                unreachable!()
+            };
+            format!(
+                "{} unless that creature's controller has ~ deal {n} damage to them",
+                effect(otherwise, t)
             )
         }
         // Moonsnare Prototype: the owner chooses the top or the bottom.

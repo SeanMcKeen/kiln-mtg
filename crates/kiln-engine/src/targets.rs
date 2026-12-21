@@ -614,6 +614,11 @@ impl Game {
                 );
             }
             TargetKind::Ability => out.extend(self.stack_ability_targets(this)),
+            TargetKind::AbilityControlledBy(rel) => out.extend(
+                self.stack_ability_targets(this)
+                    .into_iter()
+                    .filter(|t| self.ability_controlled_by(*t, *rel, you)),
+            ),
             TargetKind::SpellOrAbility(f) => {
                 out.extend(
                     self.stack
@@ -671,6 +676,13 @@ impl Game {
     }
 
     /// The stack position of a spell (by object) or an ability target.
+    /// Whether stack ability `t` is controlled by a player related to `you`
+    /// by `rel` (CR 113.8: an ability's controller).
+    fn ability_controlled_by(&self, t: Target, rel: PlayerRel, you: PlayerId) -> bool {
+        self.stack_position(t)
+            .is_some_and(|i| self.player_rel(rel, you, self.stack[i].controller))
+    }
+
     pub(crate) fn stack_position(&self, t: Target) -> Option<usize> {
         match t {
             Target::Object(id) => self
@@ -846,6 +858,9 @@ impl Game {
             }
             (TargetKind::Ability, t @ Target::StackAbility { .. }) => {
                 self.stack_position(t).is_some()
+            }
+            (TargetKind::AbilityControlledBy(rel), t @ Target::StackAbility { .. }) => {
+                self.ability_controlled_by(t, *rel, you)
             }
             _ => false,
         }

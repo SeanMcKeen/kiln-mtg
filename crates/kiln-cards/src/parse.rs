@@ -2183,8 +2183,15 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     // "target activated or triggered ability" (Stifle; CR 113.1b, 605.3b:
     // never a mana ability).
     if c.lit("activated or triggered ability") {
+        let what = if c.lit(" you control") {
+            TargetKind::AbilityControlledBy(PlayerRel::You)
+        } else if c.lit(" an opponent controls") {
+            TargetKind::AbilityControlledBy(PlayerRel::Opponent)
+        } else {
+            TargetKind::Ability
+        };
         return Some(ctx.add(TargetSpec {
-            what: TargetKind::Ability,
+            what,
             up_to,
             when: None,
             different_from: None,
@@ -3338,7 +3345,11 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         if let ObjectSet::One(ObjectRef::Target(i)) = &what
             && matches!(
                 ctx.targets.get(usize::from(*i)).map(|s| &s.what),
-                Some(TargetKind::SpellOrAbility(_))
+                Some(
+                    TargetKind::SpellOrAbility(_)
+                        | TargetKind::Ability
+                        | TargetKind::AbilityControlledBy(_)
+                )
             )
             && c.done()
         {
@@ -3568,6 +3579,33 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 },
             ]));
         }
+    }
+    // "~ deals 5 damage to any target. if excess damage was dealt to a
+    // permanent this way, create that many tapped treasure tokens"
+    // (Bottle-Cap Blast; CR 120.10).
+    if let Some((head, tail)) =
+        text.split_once(". if excess damage was dealt to a permanent this way, create that many ")
+        && let Some(damage @ Effect::DealDamage { .. }) = effect_text(head, ctx)
+        && let Some(Effect::CreateToken {
+            token,
+            controller,
+            attacking,
+            tapped,
+            remember,
+            ..
+        }) = effect_text(&format!("create two {tail}"), ctx)
+    {
+        return Some(Effect::Seq(vec![
+            damage,
+            Effect::CreateToken {
+                token,
+                count: Quantity::Expr(QuantityExpr::Var("excess".into())),
+                controller,
+                attacking,
+                tapped,
+                remember,
+            },
+        ]));
     }
     // "[a] fights [b]. if the creature the opponent controls is dealt excess
     // damage this way, add that much {r}" (The Last Agni Kai; CR 120.4a).
@@ -5503,6 +5541,34 @@ fn becomes_creature(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 ///   "create a treasure token for each land you control".
 #[inline(never)]
 fn reordered_effect(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "~ deals 1 damage to target creature unless that creature's controller
+    // has ~ deal 2 damage to them" (Dwarven Scorcher): that player chooses
+    // (CR 608.2d); if they do, the first effect doesn't happen.
+    if let Some((head, tail)) = text.split_once(" unless ")
+        && let Some(rest) = tail
+            .strip_prefix("that creature's controller has ~ deal ")
+            .or_else(|| tail.strip_prefix("its controller has ~ deal "))
+        && let Some(n) = rest
+            .strip_suffix(" damage to them")
+            .and_then(|n| n.parse::<i64>().ok())
+    {
+        let mark = ctx.targets.len();
+        let effect = effect_text(head, ctx)?;
+        if ctx.targets.len() != mark + 1 {
+            ctx.targets.truncate(mark);
+            return None;
+        }
+        let who = PlayerRef::ControllerOf(ObjectRef::Target(u8::try_from(mark).ok()?));
+        return Some(Effect::IfDoes {
+            who: who.clone(),
+            action: Box::new(Effect::DealDamage {
+                to: Recipient::Player(who),
+                amount: Quantity::Fixed(n),
+            }),
+            then: Box::new(Effect::Seq(Vec::new())),
+            otherwise: Some(Box::new(effect)),
+        });
+    }
     if let Some(rest) = text.strip_prefix("that player may pay ")
         && let Some((cost, then)) = rest
             .split_once(". if the player doesn't, ")

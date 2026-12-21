@@ -1,0 +1,37 @@
+scenario: kiln-scenario/1
+name: "Peter Parker's Camera: copy target activated or triggered ability you control, not an opponent's (CR 707.10, 113.8)"
+cr: ["707.10", "113.8", "602.2"]
+verifies: [Peter Parker's Camera]
+players:
+  - battlefield: [{ card: "Peter Parker's Camera", counters: { film: 3 } }, Mountain, Mountain, Goblin Bombardment, Llanowar Elves]
+  - battlefield: [Goblin Bombardment, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # No ability on the stack: the Camera has no legal target, so it isn't offered.
+  - check: { decision: { player: P1, options: ["Pass", "Tap Mountain for {R}", "Tap Mountain for {R}", "Activate Goblin Bombardment ability 1", "Tap Llanowar Elves for {G}"] } }
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  # Llanowar Elves, the only creature, was sacrificed; the Camera now has a target.
+  - check: { decision: { player: P1, options: ["Pass", "Activate Peter Parker's Camera ability 2", "Tap Mountain for {R}", "Tap Mountain for {R}"] } }
+  - choose: Pass
+  # P2 responds with their own Bombardment.
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P1
+  - choose: Pass
+  - choose: Activate Peter Parker's Camera ability 2
+  # Two Bombardment abilities are on the stack; only P1's is a legal target.
+  - check: { decision: { player: P1, options: ["Target Goblin Bombardment ability 1"] } }
+  - choose: Target Goblin Bombardment ability 1
+  - choose: Pay with Mountain, Mountain
+  - check: { counters: { "Peter Parker's Camera": { film: 2 } } }
+  - pass_all
+  # The copy's controller may choose a new target (CR 707.10c).
+  - check: { decision: { player: P1, options: ["Keep target P2", "New target P1"] } }
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+  - pass_all
+# The original and the copy each deal 1 to P2; P2's own ability deals 1 to P1.
+expect:
+  life: { P1: 19, P2: 18 }
+  zones: { P1.graveyard: [Llanowar Elves], P2.graveyard: [Grizzly Bears] }

@@ -4905,8 +4905,20 @@ impl Game {
         amount: u32,
         combat: bool,
     ) {
+        self.deal_damage_counted(source, target, amount, combat);
+    }
+
+    /// [`Game::deal_damage`], returning the damage dealt after replacement
+    /// and prevention (0 if all of it was prevented; CR 120.10).
+    pub(crate) fn deal_damage_counted(
+        &mut self,
+        source: ObjectId,
+        target: Target,
+        amount: u32,
+        combat: bool,
+    ) -> u32 {
         if amount == 0 {
-            return;
+            return 0;
         }
         let amount = if combat {
             amount
@@ -4922,14 +4934,14 @@ impl Game {
             self.apply_prevention(source, target, amount, combat)
         };
         if amount == 0 {
-            return;
+            return 0;
         }
         let kw = self.keywords(source);
         match target {
             Target::StackAbility { .. } => {}
             Target::Player(p) => {
                 if !self.in_game(p) {
-                    return;
+                    return 0;
                 }
                 // CR 702.16e, 702.16j: protection from everything prevents it.
                 if !self.unpreventable
@@ -4943,7 +4955,7 @@ impl Game {
                         target,
                         amount,
                     });
-                    return;
+                    return 0;
                 }
                 if combat && self.pool.has_triggers() {
                     self.combat_damaged |= 1 << p.0;
@@ -5009,7 +5021,7 @@ impl Game {
                         target,
                         amount,
                     });
-                    return;
+                    return 0;
                 }
                 // CR 615.1a: "prevent all damage that would be dealt to it".
                 if !self.unpreventable
@@ -5027,7 +5039,7 @@ impl Game {
                         target,
                         amount,
                     });
-                    return;
+                    return 0;
                 }
                 // CR 120.3h, 310.6: damage to a battle removes defense counters.
                 if self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
@@ -5041,7 +5053,7 @@ impl Game {
                         combat,
                     });
                     self.remove_counters(id, ir::CounterKind::Defense, amount);
-                    return;
+                    return 0;
                 }
                 // CR 120.3c: damage to a planeswalker removes loyalty counters.
                 if self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
@@ -5055,7 +5067,7 @@ impl Game {
                         combat,
                     });
                     self.remove_counters(id, ir::CounterKind::Loyalty, amount);
-                    return;
+                    return 0;
                 }
                 // CR 702.16e: damage from a source with the quality is prevented.
                 if !self.unpreventable
@@ -5067,7 +5079,7 @@ impl Game {
                         target,
                         amount,
                     });
-                    return;
+                    return 0;
                 }
                 // CR 702.90c, 702.80a: infect and wither damage is -1/-1 counters.
                 if (kw.has(Keywords::INFECT) || kw.has(Keywords::WITHER))
@@ -5090,13 +5102,13 @@ impl Game {
                     {
                         self.gain_life(c, amount);
                     }
-                    return;
+                    return 0;
                 }
                 let Some(o) = self.objects.get_mut(id) else {
-                    return;
+                    return 0;
                 };
                 if o.zone != ZoneId::Battlefield {
-                    return;
+                    return 0;
                 }
                 o.damage += amount;
                 if kw.has(Keywords::DEATHTOUCH) {
@@ -5116,5 +5128,6 @@ impl Game {
                 self.gain_life(c, amount);
             }
         }
+        amount
     }
 }

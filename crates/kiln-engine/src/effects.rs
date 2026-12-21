@@ -1918,8 +1918,23 @@ impl Game {
             Effect::DealDamage { to, amount } => {
                 let amount = self.amount(&t.ctx, amount);
                 let source = t.ctx.source;
-                for target in self.recipients(&t.ctx, to) {
-                    self.deal_damage(source, target, amount, false);
+                let recipients = self.recipients(&t.ctx, to);
+                // CR 120.10: the damage dealt to one permanent beyond what
+                // would be lethal, its loyalty or its defense ("if excess
+                // damage was dealt to a permanent this way", Bottle-Cap Blast).
+                if let [Target::Object(id)] = recipients.as_slice()
+                    && self.on_battlefield_now(*id)
+                {
+                    let id = *id;
+                    let lethal = self.excess_threshold(source, id);
+                    let dealt = self.deal_damage_counted(source, Target::Object(id), amount, false);
+                    let excess = lethal.map_or(0, |l| dealt.saturating_sub(l));
+                    t.ctx.vars.retain(|(k, _)| k != "excess");
+                    t.ctx.vars.push(("excess".into(), i64::from(excess)));
+                } else {
+                    for target in recipients {
+                        self.deal_damage(source, target, amount, false);
+                    }
                 }
             }
             Effect::Destroy(set) | Effect::DestroyNoRegen(set) => {
@@ -4035,10 +4050,17 @@ impl Game {
                 let cap = max_mana_value
                     .as_ref()
                     .map(|q| u32::try_from(self.quantity(&t.ctx, q)).unwrap_or(0));
-                let candidates: Vec<ObjectId> = self
-                    .battlefield
-                    .iter()
-                    .copied()
+                // "a copy of any land card in a graveyard" (Echoing Deeps).
+                let pool: Vec<ObjectId> = if of.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                    self.players
+                        .iter()
+                        .flat_map(|p| p.graveyard.iter().copied())
+                        .collect()
+                } else {
+                    self.battlefield.clone()
+                };
+                let candidates: Vec<ObjectId> = pool
+                    .into_iter()
                     .filter(|id| *id != this && self.matches_filter(*id, of, you, Some(this)))
                     .filter(|id| {
                         cap.is_none_or(|n| {
@@ -6833,6 +6855,32 @@ impl Game {
         self.apply_copy_except(cv, except, granter)
     }
 
+    /// The least damage from `source` that leaves none in excess for
+    /// permanent `id` (CR 120.4a, 120.10): lethal damage for a creature (1
+    /// from a deathtouch source, CR 702.2c), its loyalty for a planeswalker,
+    /// its defense for a battle; the least of these when it has several
+    /// types, since the excess is the greatest. `None` if it's none of them.
+    fn excess_threshold(&self, source: ObjectId, id: ObjectId) -> Option<u32> {
+        use kiln_cards::ir::CounterKind;
+        let c = self.chars(id)?;
+        let mut least: Option<u32> = None;
+        let mut take = |n: u32| least = Some(least.map_or(n, |l| l.min(n)));
+        if c.is(kiln_types::CardType::Creature) {
+            let marked = self.obj(id).map_or(0, |o| o.damage);
+            let room =
+                u32::try_from(i64::from(self.toughness(id)) - i64::from(marked)).unwrap_or(0);
+            let deathtouch = self.keywords(source).has(crate::card::Keywords::DEATHTOUCH);
+            take(if deathtouch { room.min(1) } else { room });
+        }
+        if c.is(kiln_types::CardType::Planeswalker) {
+            take(self.counters_on(id, CounterKind::Loyalty));
+        }
+        if c.is(kiln_types::CardType::Battle) {
+            take(self.counters_on(id, CounterKind::Defense));
+        }
+        least
+    }
+
     fn copy_values_with(
         &self,
         id: ObjectId,
@@ -7645,14 +7693,16 @@ impl Game {
             }
             AfterPick::EnterAsCopy { node: at } => {
                 let pool = Arc::clone(&self.pool);
-                let (except, until_eot) = match node(&pool, t.ctx.ability, &at) {
+                let (except, until_eot, tapped) = match node(&pool, t.ctx.ability, &at) {
                     Some(Effect::EnterAsCopy {
                         except,
                         until_end_of_turn,
+                        tapped,
                         ..
-                    }) => (except.clone(), *until_end_of_turn),
-                    _ => (kiln_cards::ir::CopyExcept::default(), false),
+                    }) => (except.clone(), *until_end_of_turn, *tapped),
+                    _ => (kiln_cards::ir::CopyExcept::default(), false, false),
                 };
+                let tapped = tapped && !picked.is_empty();
                 let granter = t.ctx.ability.def;
                 let cv = picked
                     .first()
@@ -7675,6 +7725,10 @@ impl Game {
                 self.move_object_with(this, ZoneId::Battlefield, true, |g, new| {
                     if let Some(o) = g.objects.get_mut(new) {
                         o.controller = controller;
+                        // CR 614.1c: "enter tapped as a copy".
+                        if tapped {
+                            o.tapped = true;
+                        }
                     }
                     match cv {
                         // Cursed Mirror: a copy until end of turn (CR 514.2).
