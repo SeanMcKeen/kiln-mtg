@@ -157,7 +157,8 @@ impl Game {
             };
             match o.zone {
                 ZoneId::Library(p)
-                    if !(self.sees_as(me, p) && self.top_card_visible(p) == Some(id)) =>
+                    if !(self.sees_as(me, p) && self.top_card_visible(p) == Some(id))
+                        && self.top_card_revealed(p) != Some(id) =>
                 {
                     return Err(format!("view for {me} exposes library object {id}"));
                 }
@@ -341,6 +342,27 @@ impl Game {
                 (OptionalKind::May | OptionalKind::IfDoes, _) => "Yes".into(),
                 (OptionalKind::PayUnless, 0) => "Don't pay".into(),
                 (OptionalKind::PayUnless, _) => "Pay".into(),
+                // Casualty's optional sacrifice is offered as kicker's is
+                // (CR 702.153a).
+                (OptionalKind::Kicker, i)
+                    if self.obj_def(*source).is_some_and(|d| {
+                        d.abilities.iter().any(|a| {
+                            matches!(
+                                a,
+                                kiln_cards::ir::Ability::Keyword(
+                                    kiln_cards::ir::Keyword::Casualty(_)
+                                )
+                            )
+                        })
+                    }) =>
+                {
+                    if i == 0 {
+                        "Don't pay casualty"
+                    } else {
+                        "Pay casualty"
+                    }
+                    .into()
+                }
                 (OptionalKind::Kicker, 0) => "Don't kick".into(),
                 (OptionalKind::Kicker, _) => "Kick".into(),
                 (OptionalKind::Buyback, 0) => "Don't pay buyback".into(),
@@ -626,7 +648,8 @@ impl<'g> PlayerView<'g> {
         self.game.obj(id).is_some_and(|o| match o.zone {
             // Bolas's Citadel: its controller may look at their top card.
             ZoneId::Library(p) => {
-                self.game.sees_as(self.me, p) && self.game.top_card_visible(p) == Some(id)
+                (self.game.sees_as(self.me, p) && self.game.top_card_visible(p) == Some(id))
+                    || self.game.top_card_revealed(p) == Some(id)
             }
             // CR 723.4: also the hand of the player `me` controls.
             ZoneId::Hand(p) => self.game.sees_as(self.me, p),

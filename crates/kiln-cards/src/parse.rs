@@ -1115,6 +1115,28 @@ pub enum LineIr {
 
 /// Parses one normalized line (see [`normalize_line`]).
 pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
+    // "until end of turn, whenever a player casts an instant or sorcery
+    // spell, …" (Bonus Round): a delayed trigger lasting this turn
+    // (CR 603.7b).
+    if is_spell
+        && let Some(rest) = line.strip_prefix("until end of turn, ")
+        && rest.starts_with("whenever ")
+        && let Some(Ability::Triggered(t)) = triggered(rest)
+        && t.targets.is_empty()
+        && t.condition.is_none()
+        && !t.once_each_turn
+        && !t.one_or_more
+        && !t.resolves_anyway
+    {
+        return Some(LineIr::Spell(
+            Vec::new(),
+            Effect::Delayed {
+                at: Trigger::ThisTurn(Box::new(t.trigger)),
+                effect: Box::new(t.effect),
+                about: None,
+            },
+        ));
+    }
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
@@ -2654,6 +2676,13 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
     if c.lit("one mana of any type that a land you control could produce") {
         return Some(ManaSpec::YourLandTypes);
     }
+    // "one mana of any of the exiled cards' colors" (Pit of Offerings): what
+    // a linked ability of this permanent exiled (CR 607.2a).
+    if c.lit("one mana of any of the exiled cards' colors")
+        || c.lit("one mana of any of the exiled card's colors")
+    {
+        return Some(ManaSpec::ColorOf(ObjectRef::Remembered("exiled".into())));
+    }
     if c.lit("one mana of any color") {
         return Some(ManaSpec::AnyColor(Quantity::Fixed(1)));
     }
@@ -3284,6 +3313,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 about: None,
             },
         ]));
+    }
+    // "that player copies it and may choose new targets for the copy" (Bonus
+    // Round): the triggering spell, copied by its caster (CR 707.10c).
+    if ctx.trigger
+        && ctx.targets.is_empty()
+        && text == "that player copies it and may choose new targets for the copy"
+    {
+        return Some(Effect::CopySpell {
+            what: ObjectSet::One(ObjectRef::Triggering),
+            new_targets: true,
+            count: None,
+            controller: Some(PlayerRef::Triggering),
+        });
     }
     // "copy target instant or sorcery spell. you may choose new targets for
     // the copy" (CR 707.10c).
@@ -8682,6 +8724,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .and_then(|n| u32::try_from(n).ok())
             .map(Keyword::Bushido);
     }
+    if c.lit("casualty ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Casualty);
+    }
     if c.lit("toxic ") {
         return c
             .number()
@@ -10258,6 +10306,15 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "you may look at the top card of your library any time" => {
             return fixed(StaticEffect::Rule(RuleMod::LookAtTop));
+        }
+        "play with the top card of your library revealed" => {
+            return fixed(StaticEffect::Rule(RuleMod::TopRevealed));
+        }
+        "you may play lands from the top of your library" => {
+            return fixed(StaticEffect::Rule(RuleMod::PlayFromTop {
+                spells_min_mana_value: None,
+                lands_only: true,
+            }));
         }
         "you may play lands from your graveyard" => {
             return fixed(StaticEffect::PlayerRule {

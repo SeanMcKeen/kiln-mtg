@@ -61,9 +61,11 @@ impl Game {
             } else {
                 player.hand.iter().chain(&player.library).copied().collect()
             };
+            // A revealed top card (Oracle of Mul Daya) is known to all.
+            let revealed = g.top_card_revealed(pid);
             let hidden: Vec<_> = hidden
                 .into_iter()
-                .filter(|id| !offered.contains(id))
+                .filter(|id| !offered.contains(id) && Some(*id) != revealed)
                 .collect();
             let mut defs: Vec<_> = hidden
                 .iter()

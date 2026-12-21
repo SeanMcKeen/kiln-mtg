@@ -460,6 +460,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::PlayFromTopPayingLife
                     | kiln_cards::ir::RuleMod::PlayFromTop { .. }
                     | kiln_cards::ir::RuleMod::LookAtTop
+                    | kiln_cards::ir::RuleMod::TopRevealed
                     | kiln_cards::ir::RuleMod::SplitSecondIfArtifactMana
                     | kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked
                     | kiln_cards::ir::RuleMod::AssignAsThoughUnblocked

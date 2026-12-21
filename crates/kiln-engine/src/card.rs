@@ -647,6 +647,14 @@ impl CardDef {
         if abilities.contains(&Ability::Keyword(ir::Keyword::Storm)) {
             abilities.push(storm());
         }
+        // CR 702.153a: casualty's "when you cast this spell, if a casualty
+        // cost was paid for it, copy it".
+        if abilities
+            .iter()
+            .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Casualty(_))))
+        {
+            abilities.push(casualty_copy());
+        }
         // CR 702.24a: cumulative upkeep is a triggered ability.
         let upkeeps: Vec<Vec<CostPart>> = abilities
             .iter()
@@ -1497,6 +1505,35 @@ fn storm() -> Ability {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
             new_targets: true,
             count: Some(Quantity::Expr(ir::QuantityExpr::TriggeringAmount)),
+            controller: None,
+        },
+    })
+}
+
+/// CR 702.153a: "When you cast this spell, if a casualty cost was paid for
+/// it, copy it. If the spell has any targets, you may choose new targets for
+/// the copy." (The paid cost is tracked as kicker's is.)
+fn casualty_copy() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Cast {
+            by: ir::PlayerRel::You,
+            spell: ir::ObjectFilter {
+                this: true,
+                ..ir::ObjectFilter::default()
+            },
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        },
+        condition: Some(ir::Condition::Kicked),
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: Vec::new(),
+        effect: ir::Effect::CopySpell {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            new_targets: true,
+            count: None,
             controller: None,
         },
     })

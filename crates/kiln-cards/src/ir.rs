@@ -326,6 +326,9 @@ pub enum Keyword {
     Wither,
     /// Toxic N (CR 702.164): combat damage to a player also gives N poison counters.
     Toxic(u32),
+    /// Casualty N (CR 702.153a): as an additional cost, you may sacrifice a
+    /// creature with power N or greater; when you do, copy the spell.
+    Casualty(u32),
     /// Undying (CR 702.93a): "When this permanent is put into a graveyard from
     /// the battlefield, if it had no +1/+1 counters on it, return it to the
     /// battlefield under its owner's control with a +1/+1 counter on it."
@@ -617,6 +620,10 @@ pub enum Trigger {
     GainsLife {
         by: PlayerRel,
     },
+    /// A delayed trigger with the stated duration "this turn" ("until end of
+    /// turn, whenever …"): it triggers each time until the turn ends
+    /// (CR 603.7b).
+    ThisTurn(Box<Trigger>),
     /// "Whenever [player] wins a coin flip" (Tavern Scoundrel; CR 705.2).
     WinsCoinFlip {
         by: PlayerRel,
@@ -1143,7 +1150,14 @@ pub enum RuleMod {
     PlayFromTop {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         spells_min_mana_value: Option<u32>,
+        /// "You may play lands from the top of your library" (Oracle of Mul
+        /// Daya): no spells.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        lands_only: bool,
     },
+    /// "Play with the top card of your library revealed" (Oracle of Mul
+    /// Daya; CR 400.2): every player may see it.
+    TopRevealed,
     /// "You may look at the top card of your library any time" (Glarb).
     LookAtTop,
     /// "Each spell you cast has split second if mana from an artifact was

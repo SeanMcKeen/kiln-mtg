@@ -205,14 +205,30 @@ fn spree_costs(def: &CardDef) -> Option<&[Vec<CostPart>]> {
 }
 
 /// A spell's kicker cost (CR 702.33a), if it has one.
-fn kicker_cost(def: &CardDef) -> Option<&[CostPart]> {
+fn kicker_cost(def: &CardDef) -> Option<Vec<CostPart>> {
     def.abilities.iter().find_map(|a| match a {
         // CR 702.175a: offspring is offered and paid the same way.
         Ability::Keyword(
             kiln_cards::ir::Keyword::Kicker(c) | kiln_cards::ir::Keyword::Offspring(c),
-        ) => Some(c.as_slice()),
+        ) => Some(c.clone()),
+        // CR 702.153a: casualty's optional sacrifice, too.
+        Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => Some(casualty_cost(*n)),
         _ => None,
     })
+}
+
+/// "Sacrifice a creature with power N or greater" (casualty N, CR 702.153a).
+pub(crate) fn casualty_cost(n: u32) -> Vec<CostPart> {
+    vec![CostPart::Sacrifice(kiln_cards::ir::ObjectSet::ChosenFrom {
+        who: kiln_cards::ir::PlayerRef::You,
+        zone: kiln_cards::ir::ZoneName::Battlefield,
+        filter: kiln_cards::ir::ObjectFilter {
+            types: vec!["creature".into()],
+            min_power: i32::try_from(n).ok(),
+            ..kiln_cards::ir::ObjectFilter::default()
+        },
+        count: kiln_cards::ir::Quantity::Fixed(1),
+    })]
 }
 
 /// A spell's buyback cost (CR 702.27a), if it has one.
@@ -1879,7 +1895,7 @@ impl Game {
                     && self
                         .spell_shape(def, None, item.cost, item.object, item.controller)
                         .map(|mut s| {
-                            add_parts(&mut s, kicker_cost(def).unwrap_or(&[]));
+                            add_parts(&mut s, &kicker_cost(def).unwrap_or_default());
                             s
                         })
                         .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except))
@@ -1894,6 +1910,10 @@ impl Game {
                 if !kickable {
                     return self.advance(t, CastStage::Buyback);
                 }
+                let casualty = def
+                    .abilities
+                    .iter()
+                    .any(|a| matches!(a, Ability::Keyword(kiln_cards::ir::Keyword::Casualty(_))));
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
@@ -1901,7 +1921,7 @@ impl Game {
                         source: t.spell,
                         kind: crate::decision::OptionalKind::Kicker,
                     },
-                    "702.33a",
+                    if casualty { "702.153a" } else { "702.33a" },
                 );
             }
             // CR 702.27a, 601.2b: offered only if the total cost with it
@@ -2637,7 +2657,7 @@ impl Game {
             && self.kicked.contains(&object)
             && let Some(k) = kicker_cost(def)
         {
-            add_parts(&mut shape, k);
+            add_parts(&mut shape, &k);
         }
         // CR 702.27a: a paid buyback is part of the total cost.
         if ability.is_none()

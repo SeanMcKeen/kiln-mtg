@@ -52,6 +52,23 @@ pub(crate) const IMPLEMENTED_KEYWORDS: [Keywords; 31] = [
 
 type Check = Result<(), String>;
 
+/// `a` as JSON without its delayed triggers' effects.
+fn outside_delayed_json(a: &Ability) -> Option<String> {
+    fn strip(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(m) => {
+                m.remove("delayed");
+                m.values_mut().for_each(strip);
+            }
+            serde_json::Value::Array(xs) => xs.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    let mut v = serde_json::to_value(a).ok()?;
+    strip(&mut v);
+    serde_json::to_string(&v).ok()
+}
+
 /// `Ok` if the engine can execute every ability of `def`.
 pub(crate) fn check(def: &CardDef) -> Check {
     permanent_kind(def)?;
@@ -60,8 +77,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
     for a in &def.abilities {
         // "That card" / "that player" mean something only in a triggered
         // ability, or (the affected object or player) in a replacement.
+        // A delayed trigger's effect has a trigger event of its own
+        // (CR 603.7; Bonus Round's "that player copies it").
         if !matches!(a, Ability::Triggered(_) | Ability::Replacement(_))
-            && serde_json::to_string(a).is_ok_and(|j| {
+            && outside_delayed_json(a).is_some_and(|j| {
                 j.contains("\"triggering\"")
                     || j.contains("\"triggering_amount\"")
                     || j.contains("\"type_produced_by_trigger\"")
@@ -89,6 +108,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Echo(c) | kiln_cards::ir::Keyword::Offspring(c),
             ) => cast_cost(c)?,
+            // CR 702.153a: an optional additional cost and a copy trigger.
+            Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => {
+                cast_cost(&crate::cast::casualty_cost(*n))?;
+            }
             // CR 702.166a, 702.174a: optional choices as it's cast (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Bargain | kiln_cards::ir::Keyword::Gift) => {}
             // CR 702.11d: checked while choosing targets.
@@ -990,6 +1013,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
     use kiln_cards::ir::Trigger as T;
     match t {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
+        T::ThisTurn(t) => trigger(t),
         T::Cycled
         | T::TransformsIntoThis
         | T::BecomesClassLevel(_)

@@ -260,6 +260,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ("that spell", "it"),
         ("that creature", "it"),
         ("that permanent", "it"),
+        ("the exiled card's colors", "the exiled cards' colors"),
         (
             "the beginning of the end step",
             "the beginning of each end step",
@@ -1220,6 +1221,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
         Keyword::Toxic(n) => format!("toxic {n}"),
+        Keyword::Casualty(n) => format!("casualty {n}"),
         Keyword::Persist => "persist".into(),
         Keyword::Intimidate => "intimidate".into(),
         Keyword::Shadow => "shadow".into(),
@@ -4136,6 +4138,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             count: None,
             controller: None,
         } => format!("copy {}. you may choose new targets for the copy", objects(what, t)),
+        Effect::CopySpell {
+            what: ObjectSet::One(ObjectRef::Triggering),
+            new_targets: true,
+            count: None,
+            controller: Some(PlayerRef::Triggering),
+        } => "that player copies it and may choose new targets for the copy".into(),
+        Effect::Delayed {
+            at: Trigger::ThisTurn(at),
+            effect: inner,
+            about: None,
+        } => format!("until end of turn, {}, {}", trigger(at), effect(inner, t)),
         Effect::CopyTarget {
             what,
             new_targets: true,
@@ -4827,6 +4840,9 @@ fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
 
 fn mana_phrase(m: &ManaSpec) -> String {
     match m {
+        ManaSpec::ColorOf(ObjectRef::Remembered(n)) if n == "exiled" => {
+            "one mana of any of the exiled cards' colors".into()
+        }
         ManaSpec::TypeProducedByTrigger => "one mana of any type that land produced".into(),
         ManaSpec::ChosenColor(_) => "one mana of the chosen color".into(),
         ManaSpec::FixedOrChosenColor { fixed, .. } => {
@@ -5982,6 +5998,13 @@ fn static_effect(s: &StaticEffect) -> String {
             rule: PlayerRuleKind::Shroud,
         } => "you have shroud".into(),
         StaticEffect::Rule(RuleMod::AttacksEachCombat) => "~ attacks each combat if able".into(),
+        StaticEffect::Rule(RuleMod::TopRevealed) => {
+            "play with the top card of your library revealed".into()
+        }
+        StaticEffect::Rule(RuleMod::PlayFromTop {
+            spells_min_mana_value: None,
+            lands_only: true,
+        }) => "you may play lands from the top of your library".into(),
         StaticEffect::Rule(RuleMod::LookAtTop) => {
             "you may look at the top card of your library any time".into()
         }

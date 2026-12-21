@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Rob the Archives: casualty 1 sacrifices a creature with power 1 or greater as it's cast; the cast trigger copies it (CR 702.153a)"
+cr: ["702.153a", "707.10", "601.2b"]
+verifies: [Rob the Archives]
+players:
+  - battlefield: [Mountain, Mountain, Llanowar Elves]
+    hand: [Rob the Archives]
+    library: [Island, Swamp, Plains, Forest, Mountain]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rob the Archives
+  - check: { decision: { player: P1, options: ["Don't pay casualty", "Pay casualty"] } }
+  - choose: Pay casualty
+  - choose: Pay with Mountain, Mountain
+  # Llanowar Elves, the only creature with power 1 or greater, was sacrificed.
+  - check: { zones: { P1.graveyard: [Llanowar Elves] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  # The spell and its copy each exiled two cards.
+  - check: { zones: { exile: [Forest, Island, Plains, Swamp], P1.graveyard: [Llanowar Elves, Rob the Archives] } }
+  - check: { decision: { player: P1, options: ["Pass", "Play Island", "Play Swamp", "Play Plains", "Play Forest"] } }
+  - choose: Play Island
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Island], exile: [Forest, Plains, Swamp] }

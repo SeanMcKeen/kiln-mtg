@@ -626,7 +626,8 @@ impl Game {
                 });
             }
         }
-        // CR 603.7c: a delayed trigger triggers only once.
+        // CR 603.7b: a delayed trigger triggers only once, unless it has a
+        // stated duration ("this turn"; removed in cleanup, CR 514.2).
         let mut i = 0;
         while i < self.delayed.len() {
             let d = &self.delayed[i];
@@ -637,7 +638,12 @@ impl Game {
                 e,
             ) {
                 Some(info) => {
-                    let d = self.delayed.remove(i);
+                    let d = if matches!(d.trigger, Trigger::ThisTurn(_)) {
+                        i += 1;
+                        d.clone()
+                    } else {
+                        self.delayed.remove(i)
+                    };
                     found.push(PendingTrigger {
                         source: d.ctx.source,
                         source_def: d.ctx.ability.def,
@@ -837,6 +843,7 @@ impl Game {
         };
         match (trigger, e) {
             (Trigger::AnyOf(v), _) => v.iter().find_map(|t| self.trigger_hit(t, source, you, e)),
+            (Trigger::ThisTurn(t), _) => self.trigger_hit(t, source, you, e),
             // CR 603.6a
             (
                 Trigger::Enters(f),

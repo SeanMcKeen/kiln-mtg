@@ -3555,8 +3555,11 @@ impl Game {
         self.end_turn_effects();
         // CR 701.19a: unused regeneration shields end with the turn.
         self.regen_shields.clear();
-        // CR 514.2: "this turn" prevention ends.
+        // CR 514.2: "this turn" prevention ends, and "this turn" delayed
+        // triggers (CR 603.7b).
         self.prevention.clear();
+        self.delayed
+            .retain(|d| !matches!(d.trigger, kiln_cards::ir::Trigger::ThisTurn(_)));
         self.prune_attachments();
         self.prune_links();
         // CR 514.3a: if SBAs would be performed, they are, then players get priority and another cleanup follows.
@@ -3624,10 +3627,26 @@ impl Game {
                         ir::RuleMod::PlayFromTopPayingLife
                             | ir::RuleMod::PlayFromTop { .. }
                             | ir::RuleMod::LookAtTop
+                            | ir::RuleMod::TopRevealed
                     )
                 )
         });
         sees.then(|| self.player(p).library.last().copied())
+            .flatten()
+    }
+
+    /// The top card of `p`'s library if `p` plays with it revealed (Oracle of
+    /// Mul Daya): every player sees it (CR 400.2).
+    pub(crate) fn top_card_revealed(&self, p: PlayerId) -> Option<ObjectId> {
+        if !self.pool.has_rule_statics() {
+            return None;
+        }
+        self.active_rule_statics()
+            .iter()
+            .any(|(_, controller, e)| {
+                *controller == p && matches!(e, ir::StaticEffect::Rule(ir::RuleMod::TopRevealed))
+            })
+            .then(|| self.player(p).library.last().copied())
             .flatten()
     }
 
@@ -3652,7 +3671,10 @@ impl Game {
                 ir::StaticEffect::Rule(ir::RuleMod::PlayFromTopPayingLife) => life = true,
                 ir::StaticEffect::Rule(ir::RuleMod::PlayFromTop {
                     spells_min_mana_value,
-                }) if land || spells_min_mana_value.is_none_or(|n| mv >= n) => normal = true,
+                    lands_only,
+                }) if land || (!lands_only && spells_min_mana_value.is_none_or(|n| mv >= n)) => {
+                    normal = true;
+                }
                 _ => {}
             }
         }
