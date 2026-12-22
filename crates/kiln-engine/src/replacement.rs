@@ -920,6 +920,42 @@ impl Game {
             })
     }
 
+    /// The extra cost for `p` to cast exiled card `card` through a permanent
+    /// linked to it with "you may cast [creature] spells from among cards
+    /// you own exiled with ~ by [cost]" (Dawnhand Dissident; CR 607.2a,
+    /// 601.2f), if one lets them.
+    pub(crate) fn linked_cast_cost(
+        &self,
+        card: ObjectId,
+        p: PlayerId,
+    ) -> Option<Vec<ir::CostPart>> {
+        if self.linked.is_empty() {
+            return None;
+        }
+        let o = self.obj(card)?;
+        if o.zone != crate::state::ZoneId::Exile || o.owner != p || self.face_down.contains(&card) {
+            return None;
+        }
+        self.active_rule_statics()
+            .into_iter()
+            .find_map(|(source, controller, e)| {
+                let StaticEffect::Rule(ir::RuleMod::MayCastLinkedExiles { filter, extra }) = e
+                else {
+                    return None;
+                };
+                let name = filter.remembered.as_deref().unwrap_or("exiled");
+                let mut f = filter.clone();
+                f.remembered = None;
+                (controller == p
+                    && self
+                        .linked
+                        .iter()
+                        .any(|(s, n, ids)| *s == source && n == name && ids.contains(&card))
+                    && crate::triggers::def_matches(self, o.def, o.owner, &f, p))
+                .then(|| extra.clone())
+            })
+    }
+
     /// Torpor Orb: whether a creature entering (object `id`) can cause
     /// abilities to trigger.
     pub(crate) fn entering_triggers(&self, id: ObjectId) -> bool {

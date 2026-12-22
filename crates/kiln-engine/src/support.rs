@@ -410,6 +410,7 @@ fn effect(e: &Effect) -> Check {
             effect(x)
         }
         Effect::ForEachPlayer { effect: x, .. } => effect(x),
+        Effect::LookAtCards(what) => set(what),
         Effect::ForEachObject { what, effect: x } => {
             set(what)?;
             effect(x)
@@ -1239,6 +1240,7 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
 
 fn condition(c: &Condition) -> Check {
     match c {
+        Condition::WhileTriggered(w) => condition(w),
         Condition::ControlCommander
         | Condition::CameUnderControlSinceLastUpkeep
         | Condition::OpponentDealtDamageThisTurn

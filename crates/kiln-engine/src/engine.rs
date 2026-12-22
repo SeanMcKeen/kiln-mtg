@@ -262,6 +262,9 @@ pub struct Game {
     /// Permanents leaving the battlefield in the current simultaneous batch
     /// (CR 603.10a look-back). Empty except while a batch moves.
     pub(crate) leaving_batch: Vec<(ObjectId, DefId, PlayerId)>,
+    /// Nesting depth of a simultaneous move outside the battlefield (a
+    /// mill, a discard): zero except while one moves (CR 603.2c).
+    pub(crate) move_batch: u8,
     /// Leaves-the-battlefield triggered abilities an effect gave a permanent
     /// (layer 6, e.g. "it gains \"When this token dies, draw a card\""), as
     /// it left: they look back too (CR 603.10a). Kept for the current batch.
@@ -481,6 +484,9 @@ pub struct Game {
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
+    /// Spells being cast through a linked-exile permission, with the extra
+    /// cost it adds (Dawnhand Dissident; CR 601.2f).
+    pub(crate) linked_casting: Vec<(ObjectId, Vec<ir::CostPart>)>,
     /// Spells cast with flashback: exiled when they leave the stack (CR 702.34a).
     pub(crate) flashback: Vec<ObjectId>,
     /// Spells exiled instead of being put into a graveyard ("if a spell cast
@@ -609,6 +615,7 @@ impl Game {
             counters: Vec::new(),
             pending_triggers: Vec::new(),
             leaving_batch: Vec::new(),
+            move_batch: 0,
             leave_grants: Vec::new(),
             batch_fired: Vec::new(),
             loops: crate::loops::LoopTracker::default(),
@@ -684,6 +691,7 @@ impl Game {
             kept_mana: Vec::new(),
             keep_unspent: Vec::new(),
             escaping: Vec::new(),
+            linked_casting: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
             suspended: Vec::new(),
@@ -1255,6 +1263,9 @@ impl Game {
         }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
+        }
+        if !self.linked_casting.is_empty() {
+            self.linked_casting.hash(&mut h);
         }
         if !self.flashback.is_empty() {
             self.flashback.hash(&mut h);
@@ -1915,6 +1926,9 @@ impl Game {
                     object: None,
                 })),
             });
+        }
+        if !self.linked_casting.is_empty() {
+            self.linked_casting.retain(|(x, _)| *x != id);
         }
         if !self.escaping.is_empty() {
             self.escaping.retain(|(x, _)| *x != id);
@@ -4161,6 +4175,7 @@ impl Game {
                 if self.exile_permission(id).is_none_or(|(q, _)| q != p)
                     && !self.cast_permitted(id, p)
                     && !own_permission
+                    && self.linked_cast_cost(id, p).is_none()
                 {
                     continue;
                 }

@@ -1530,6 +1530,19 @@ impl Game {
         let granted_flashback = self.granted_flashback.contains(&card);
         let tax = self.command_zone_tax(card);
         let escape = self.escape_cost(card, p);
+        // Only when no permission without the extra cost applies.
+        let linked_extra = if self.exile_permission(card).is_some_and(|(q, _)| q == p)
+            || self.cast_permitted(card, p)
+            || self.foretold_castable(card, p)
+            || self.plotted_castable(card, p)
+            || self
+                .obj_def(card)
+                .is_some_and(crate::card::CardDef::castable_from_exile)
+        {
+            None
+        } else {
+            self.linked_cast_cost(card, p)
+        };
         let from_graveyard = self
             .obj(card)
             .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)));
@@ -1611,6 +1624,9 @@ impl Game {
         // Kept for the Cost stage, which may choose escape (CR 702.138a).
         if let Some(parts) = escape {
             self.escaping.push((spell, parts));
+        }
+        if let Some(parts) = linked_extra {
+            self.linked_casting.push((spell, parts));
         }
         if let Some(tax) = tax {
             self.commander_cast(spell, tax);
@@ -2646,6 +2662,20 @@ impl Game {
             let extra = self.prowl_cost(object, caster)?;
             add_parts(&mut shape, &extra);
         }
+        if ability.is_none() {
+            let extra = match self.linked_casting.iter().find(|(s, _)| *s == object) {
+                Some((_, parts)) => Some(parts.clone()),
+                None if self.exile_permission(object).is_none()
+                    && !self.cast_permitted(object, caster) =>
+                {
+                    self.linked_cast_cost(object, caster)
+                }
+                None => None,
+            };
+            if let Some(extra) = extra {
+                add_parts(&mut shape, &extra);
+            }
+        }
         if ability.is_none() && cost == CastCost::Escape {
             let extra = self
                 .escaping
@@ -3463,6 +3493,7 @@ impl Game {
                 let from_command = o.zone == ZoneId::Command && self.is_commander(id);
                 let permitted = self.cast_permitted(id, p)
                     || self.exile_permission(id).is_some_and(|(who, _)| who == p)
+                    || self.linked_cast_cost(id, p).is_some()
                     || self.escape_cost(id, p).is_some()
                     || (self.top_card_visible(p) == Some(id)
                         && self.top_play_modes(p, id) != (false, false));

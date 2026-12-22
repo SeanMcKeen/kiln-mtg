@@ -1011,6 +1011,13 @@ pub enum RuleMod {
     ControlOpponentsWhileSearching,
     /// "You may play those cards … spend mana as though any color" (linked to exiled cards).
     MayPlayExiledWithThis { any_color_mana: bool },
+    /// "You may cast [creature] spells from among cards you own exiled with
+    /// ~ by [extra cost] in addition to paying their other costs" (Dawnhand
+    /// Dissident; CR 601.2f, 607.2a). `filter.remembered` names the link.
+    MayCastLinkedExiles {
+        filter: ObjectFilter,
+        extra: Vec<CostPart>,
+    },
     /// "You may cast this card from exile" (Eternal Scourge; it works in
     /// exile, CR 113.6f).
     MayCastFromExile,
@@ -1558,6 +1565,10 @@ pub enum Effect {
     },
     /// "Look at [player]'s hand" (Gitaxian Probe).
     LookAtHand(PlayerRef),
+    /// "Look at the top seven cards of your library", the cards staying
+    /// where they are for the rest of the effect; only the controller sees
+    /// them (Birthing Ritual).
+    LookAtCards(ObjectSet),
     /// "Double target player's life total" (CR 701.10d): they gain or lose
     /// life to end at twice the current total.
     DoubleLifeTotal(PlayerRef),
@@ -3365,6 +3376,10 @@ pub enum QuantityExpr {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Condition {
+    /// "Whenever [event] while [condition]": part of the trigger event,
+    /// checked only as it happens, not again on resolution as an
+    /// intervening "if" is (CR 603.4; Moonshadow).
+    WhileTriggered(Box<Condition>),
     YourTurn,
     /// "Activate only during your upkeep" (Icatian Moneychanger; CR 602.5b,
     /// 503.1).

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dawnhand Dissident: with fewer than three counters among your creatures, the exiled creature card can't be cast that way (CR 601.2f, 601.2h)"
+cr: ["601.2f", "601.2h", "607.2a"]
+players:
+  - battlefield: [Dawnhand Dissident, Charging Rhino, Forest, Forest]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Dawnhand Dissident ability 2
+  - choose: Target Grizzly Bears
+  - choose: Put counters on Charging Rhino (P1)
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears] }, counters: { Charging Rhino: { -1/-1: 2 } } }
+  - check: { decision: { player: P1, options_exclude: ["Cast Grizzly Bears"] } }

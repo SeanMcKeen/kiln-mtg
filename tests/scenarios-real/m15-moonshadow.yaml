@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Moonshadow: cards put into your graveyard at once trigger it once, removing one -1/-1 counter (CR 603.2c, 122.6)"
+cr: ["603.2c", "122.6", "701.9a", "701.23a"]
+verifies: [Moonshadow]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Mountain]
+    hand: [Moonshadow, Buried Alive, Faithless Looting]
+    library: [Plains, Island, Grizzly Bears, Llanowar Elves, Skyclave Apparition]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Moonshadow
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { pt: { Moonshadow: [1, 1] }, counters: { Moonshadow: { -1/-1: 6 } } }
+  - choose: Cast Buried Alive
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Grizzly Bears
+  - choose: Find Llanowar Elves
+  - choose: Find Skyclave Apparition
+  # Three cards at once: one trigger.
+  - check: { zones: { P1.graveyard: [Buried Alive, Grizzly Bears, Llanowar Elves, Skyclave Apparition] } }
+  - pass_all
+  - check: { counters: { Moonshadow: { -1/-1: 5 } }, pt: { Moonshadow: [2, 2] } }
+  # Draw Plains and Island, discard both: one trigger again.
+  - choose: Cast Faithless Looting
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones:
+    P1.graveyard: [Buried Alive, Grizzly Bears, Llanowar Elves, Skyclave Apparition, Faithless Looting, Plains, Island]
+  counters: { Moonshadow: { -1/-1: 4 } }
+  pt: { Moonshadow: [3, 3] }

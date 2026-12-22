@@ -2980,12 +2980,14 @@ impl Game {
                     let n = self.amount(&t.ctx, count);
                     let cards = self.top_cards(p, n);
                     let mut milled: SmallVec<[ObjectId; 2]> = SmallVec::new();
+                    self.begin_moving();
                     for id in cards {
                         if let Some(new) = self.fx_move(&mut t.ctx, id, ZoneId::Graveyard(p), true)
                         {
                             milled.push(new);
                         }
                     }
+                    self.end_moving();
                     if let Some(name) = remember {
                         match t.ctx.remembered.iter_mut().find(|(k, _)| k == name) {
                             Some((_, v)) => v.extend(milled),
@@ -4172,6 +4174,14 @@ impl Game {
                         crate::layers::LayerEffect::GrantAbilities(gid),
                         self.dur(&t.ctx, crate::layers::Duration::EndOfTurn),
                     );
+                }
+            }
+            Effect::LookAtCards(what) => {
+                for object in self.set_now(&t.ctx, what) {
+                    self.log(Event::LookedAtCard {
+                        viewer: t.ctx.controller,
+                        object,
+                    });
                 }
             }
             Effect::LookAtRandomCard(who) => {
@@ -5431,6 +5441,7 @@ impl Game {
 
     pub(crate) fn condition(&self, ctx: &EffectCtx, c: &Condition) -> bool {
         match c {
+            Condition::WhileTriggered(w) => self.condition(ctx, w),
             Condition::YourTurn => self.turn.active == ctx.controller,
             Condition::YourUpkeep => {
                 self.turn.active == ctx.controller && self.turn.step == crate::state::Step::Upkeep
@@ -6002,6 +6013,21 @@ impl Game {
         let mut f2 = f.clone();
         f2.named = None;
         f2.zone = None;
+        // "with mana value X or less" inside an effect: the effect's X (a
+        // `with_x`'s, Birthing Ritual), not a stack item's announced one.
+        if f2.max_power_x || f2.max_mana_value_x || f2.mana_value_x {
+            let x = i64::from(ctx.x);
+            let mv = i64::from(self.mana_value_of(id));
+            if (f2.max_power_x && i64::from(self.power(id)) > x)
+                || (f2.max_mana_value_x && mv > x)
+                || (f2.mana_value_x && mv != x)
+            {
+                return false;
+            }
+            f2.max_power_x = false;
+            f2.max_mana_value_x = false;
+            f2.mana_value_x = false;
+        }
         // "with mana value equal to [amount]" (Aether Vial; CR 202.3).
         if let Some(q) = f2.mana_value_is.take()
             && i64::from(self.mana_value_of(id)) != self.quantity(ctx, &q)
@@ -6821,6 +6847,12 @@ impl Game {
     }
 
     fn discard_all(&mut self, ctx: &mut EffectCtx, p: PlayerId, ids: &[ObjectId]) {
+        self.begin_moving();
+        self.discard_all_moves(ctx, p, ids);
+        self.end_moving();
+    }
+
+    fn discard_all_moves(&mut self, ctx: &mut EffectCtx, p: PlayerId, ids: &[ObjectId]) {
         let mut n = 0;
         let mut discarded: SmallVec<[ObjectId; 2]> = SmallVec::new();
         for &id in ids {
@@ -7909,6 +7941,13 @@ impl Game {
     }
 
     fn finish_pick(&mut self, t: &mut EffectTask, p: Pick) {
+        // The picked cards move as one event (CR 603.2c).
+        self.begin_moving();
+        self.finish_pick_moves(t, p);
+        self.end_moving();
+    }
+
+    fn finish_pick_moves(&mut self, t: &mut EffectTask, p: Pick) {
         let Pick {
             who,
             candidates,

@@ -874,6 +874,8 @@ fn ability(a: &Ability) -> String {
                 }
                 // The effect says "from your graveyard" (CR 113.6m).
                 Some(Condition::ThisInGraveyard) => String::new(),
+                // Part of the trigger: rendered after it.
+                Some(Condition::WhileTriggered(_)) => String::new(),
                 // An intervening "if" (CR 603.4).
                 Some(c) => format!("if {}, ", activation_phrase(c)),
             };
@@ -883,8 +885,10 @@ fn ability(a: &Ability) -> String {
                 "{}, {cond}{}{}",
                 if first_attack {
                     "whenever ~ attacks for the first time each turn".to_owned()
+                } else if let Some(Condition::WhileTriggered(w)) = &t.condition {
+                    format!("{} while {}", trigger_of(t), activation_phrase(w))
                 } else {
-                    trigger(&t.trigger)
+                    trigger_of(t)
                 },
                 if t.condition == Some(Condition::ThisInGraveyard) {
                     effect(&t.effect, &t.targets).replace(
@@ -2367,6 +2371,80 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         } else {
             format!("{} connives", each_phrase(&g))
         };
+    }
+    if let Effect::RemoveCounters {
+        what: ObjectSet::One(ObjectRef::This),
+        counter,
+        amount: Quantity::Fixed(n),
+    } = e
+    {
+        return if *n == 1 {
+            format!("remove a {} counter from ~", counter_word(counter))
+        } else {
+            format!(
+                "remove {} {} counters from ~",
+                number_word(u32::try_from(*n).unwrap_or(0)),
+                counter_word(counter)
+            )
+        };
+    }
+    // Birthing Ritual.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::LookAtCards(ObjectSet::TopOfLibrary {
+                owner: PlayerRef::You,
+                count: Quantity::Fixed(n),
+            }),
+            Effect::IfDoes {
+                who: PlayerRef::You,
+                action,
+                then,
+                otherwise: Some(otherwise),
+            },
+        ] = v.as_slice()
+        && let Effect::Sacrifice {
+            who: PlayerRef::You,
+            what:
+                ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Battlefield,
+                    filter: sac,
+                    count: Quantity::Fixed(1),
+                },
+        } = &**action
+        && let Effect::WithX { x, effect: inner } = &**then
+        && let Effect::LookAtTop {
+            who: PlayerRef::You,
+            count: Quantity::Fixed(m),
+            take:
+                Some(crate::ir::TakeSpec {
+                    filter: take,
+                    up_to: 1,
+                    to: Destination::Battlefield,
+                    remember: None,
+                    exactly: false,
+                }),
+            rest: crate::ir::RestOrder::BottomRandom,
+        } = &**inner
+        && m == n
+        && **otherwise
+            == (Effect::LookAtTop {
+                who: PlayerRef::You,
+                count: Quantity::Fixed(*n),
+                take: None,
+                rest: crate::ir::RestOrder::BottomRandom,
+            })
+        && take.max_mana_value_x
+        && let Some(q) = equal_qty(x)
+    {
+        let mut t2 = take.clone();
+        t2.max_mana_value_x = false;
+        return format!(
+            "look at the top {} cards of your library. then you may sacrifice a {}. if you do, you may put a {} with mana value x or less from among those cards onto the battlefield, where x is {q}. put the rest on the bottom of your library in a random order",
+            number_word(u32::try_from(*n).unwrap_or(0)),
+            filter_phrase(sac, false),
+            card_phrase(&t2)
+        );
     }
     // Emperor of Bones.
     if let Effect::Seq(v) = e
@@ -5451,6 +5529,24 @@ fn rel_subject(r: PlayerRel) -> &'static str {
 
 /// A trigger condition's text. "whenever equipped creature attacks": an
 /// attached object takes no article.
+/// A triggered ability's trigger, with "one or more [cards] are put into your
+/// graveyard" plural where the ability triggers once per event.
+fn trigger_of(t: &crate::ir::TriggeredAbility) -> String {
+    if t.one_or_more
+        && let Trigger::PutIntoGraveyardFromAnywhere(f) = &t.trigger
+        && f.owner == PlayerRel::You
+    {
+        let mut g = f.clone();
+        g.owner = PlayerRel::Any;
+        g.token = None;
+        return format!(
+            "whenever one or more {} are put into your graveyard from anywhere",
+            card_phrase_n(&g, true)
+        );
+    }
+    trigger(&t.trigger)
+}
+
 fn trigger(tr: &Trigger) -> String {
     let t = trigger_raw(tr);
     if t.contains("whenever a enchanted ") {
@@ -5994,6 +6090,13 @@ fn activation_phrase(c: &Condition) -> String {
             "an opponent controls more {} than you",
             filter_phrase(f, true)
         ),
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::CountersOn {
+                what: ObjectRef::This,
+                counter,
+            }),
+            Quantity::Fixed(1),
+        ) => format!("~ has a {} counter on it", counter_word(counter)),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::CountersOn {
                 what: ObjectRef::This,
@@ -6593,6 +6696,16 @@ fn static_effect(s: &StaticEffect) -> String {
             "you may cast ~ from your graveyard".into()
         }
         StaticEffect::Rule(RuleMod::MayCastFromExile) => "you may cast ~ from exile".into(),
+        StaticEffect::Rule(RuleMod::MayCastLinkedExiles { filter, extra }) => {
+            let mut f = filter.clone();
+            f.remembered = None;
+            let cost = costs(extra);
+            format!(
+                "you may cast {} spells from among cards you own exiled with ~ by {} in addition to paying their other costs",
+                filter_phrase(&f, false),
+                cost.strip_prefix("remove ").map_or(cost.clone(), |c| format!("removing {c}"))
+            )
+        }
         StaticEffect::Rule(RuleMod::MayCastFromGraveyardOrExile) => {
             "you may cast ~ from your graveyard or from exile".into()
         }

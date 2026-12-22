@@ -670,7 +670,7 @@ impl Game {
             // attackers.
             if p.delayed.is_none() && self.triggers_once_per_batch(p.source_def, p.ability) {
                 let key = (p.source, p.ability);
-                if !self.leaving_batch.is_empty() {
+                if !self.leaving_batch.is_empty() || self.move_batch > 0 {
                     if self.batch_fired.contains(&key) {
                         continue;
                     }
@@ -1575,7 +1575,26 @@ impl Game {
 
     pub(crate) fn end_leaving(&mut self) {
         self.leaving_batch.clear();
-        self.batch_fired.clear();
+        if self.move_batch == 0 {
+            self.batch_fired.clear();
+        }
+    }
+
+    /// Starts a batch of cards moving simultaneously outside the
+    /// battlefield (a mill, a discard, picked cards put somewhere): "one or
+    /// more" triggers fire once for it (CR 603.2c). Batches nest.
+    pub(crate) fn begin_moving(&mut self) {
+        if self.move_batch == 0 && self.leaving_batch.is_empty() {
+            self.batch_fired.clear();
+        }
+        self.move_batch += 1;
+    }
+
+    pub(crate) fn end_moving(&mut self) {
+        self.move_batch = self.move_batch.saturating_sub(1);
+        if self.move_batch == 0 && self.leaving_batch.is_empty() {
+            self.batch_fired.clear();
+        }
     }
 
     // ---- putting triggers on the stack (CR 603.3) --------------------------

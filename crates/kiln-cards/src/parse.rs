@@ -3010,6 +3010,33 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = put_exiled_with(text) {
         return Some(e);
     }
+    if let Some(e) = look_then_sacrifice(text, ctx) {
+        return Some(e);
+    }
+    // "remove a -1/-1 counter from ~" (Moonshadow; as many as there are,
+    // CR 609.3).
+    if let Some(rest) = text.strip_prefix("remove ") {
+        let mut c = Cur::new(rest);
+        let n = if c.lit("a ") {
+            1
+        } else {
+            let n = c.number()?;
+            c.lit(" ").then_some(n)?
+        };
+        let counter = counter_kind(&mut c)?;
+        let tail = if n == 1 {
+            " counter from ~"
+        } else {
+            " counters from ~"
+        };
+        if c.s == tail {
+            return Some(Effect::RemoveCounters {
+                what: ObjectSet::One(ObjectRef::This),
+                counter,
+                amount: Quantity::Fixed(n),
+            });
+        }
+    }
     // "look at the top x cards of your library, where x is ~'s power. put …"
     // (Famished Worldsire).
     if let Some(rest) = text.strip_prefix("look at the top x cards of your library, where x is ")
@@ -5030,6 +5057,81 @@ fn may_search_then_shuffle(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effec
         search,
         Effect::Shuffle(PlayerRef::You),
     ])))))
+}
+
+/// "look at the top seven cards of your library. then you may sacrifice a
+/// creature. if you do, you may put a creature card with mana value x or
+/// less from among those cards onto the battlefield, where x is 1 plus the
+/// sacrificed creature's mana value. put the rest on the bottom of your
+/// library in a random order" (Birthing Ritual).
+#[inline(never)]
+fn look_then_sacrifice(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    let mut c = Cur::new(text.strip_prefix("look at the top ")?);
+    let n = c.number()?;
+    if !c.lit(" cards of your library. then you may sacrifice a ") {
+        return None;
+    }
+    let (what, rest) = c.s.split_once(". if you do, you may put a ")?;
+    let mut w = Cur::new(what);
+    let (sac, false) = filter(&mut w)? else {
+        return None;
+    };
+    if !w.done() {
+        return None;
+    }
+    let (card, rest) = rest.split_once(
+        " with mana value x or less from among those cards onto the battlefield, where x is ",
+    )?;
+    let q = rest.strip_suffix(". put the rest on the bottom of your library in a random order")?;
+    let mut k = Cur::new(card);
+    let (mut take, false) = filter(&mut k)? else {
+        return None;
+    };
+    if !k.done() {
+        return None;
+    }
+    take.max_mana_value_x = true;
+    let mut qc = Cur::new(q);
+    let x = equal_qty(&mut qc, ctx)?;
+    if !qc.done() {
+        return None;
+    }
+    let count = Quantity::Fixed(n);
+    let look = |take: Option<TakeSpec>| Effect::LookAtTop {
+        who: PlayerRef::You,
+        count: count.clone(),
+        take,
+        rest: RestOrder::BottomRandom,
+    };
+    Some(Effect::Seq(vec![
+        Effect::LookAtCards(ObjectSet::TopOfLibrary {
+            owner: PlayerRef::You,
+            count: count.clone(),
+        }),
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action: Box::new(Effect::Sacrifice {
+                who: PlayerRef::You,
+                what: ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Battlefield,
+                    filter: sac,
+                    count: Quantity::Fixed(1),
+                },
+            }),
+            then: Box::new(Effect::WithX {
+                x,
+                effect: Box::new(look(Some(TakeSpec {
+                    filter: take,
+                    up_to: 1,
+                    to: Destination::Battlefield,
+                    remember: None,
+                    exactly: false,
+                }))),
+            }),
+            otherwise: Some(Box::new(look(None))),
+        },
+    ]))
 }
 
 /// "put a creature card exiled with ~ onto the battlefield under your
@@ -10363,6 +10465,13 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 Trigger::Dies(f)
             } else if c.lit(" enter") {
                 Trigger::Enters(f)
+            } else if c.lit(" are put into your graveyard from anywhere") {
+                // "one or more permanent cards are put into your graveyard
+                // from anywhere" (Moonshadow).
+                let mut f = f;
+                f.owner = PlayerRel::You;
+                f.token = Some(false);
+                Trigger::PutIntoGraveyardFromAnywhere(f)
             } else if c.lit(" deal combat damage to a player")
                 // "one or more creatures … each with power greater than its
                 // base power deals combat damage" (Kutzil): "each" takes
@@ -10491,7 +10600,16 @@ fn triggered(line: &str) -> Option<Ability> {
     let mut start = 0;
     while let Some(off) = body[start..].find(", ") {
         let split = start + off;
-        if let Some(trigger) = trigger_phrase(&body[..split]) {
+        // "whenever … while ~ has a -1/-1 counter on it, …": a condition on
+        // the trigger event (Moonshadow).
+        let (head, while_cond) = match body[..split].rsplit_once(" while ") {
+            Some((h, w)) => match activation_condition(w) {
+                Some(c) => (h, Some(c)),
+                None => (&body[..split], None),
+            },
+            None => (&body[..split], None),
+        };
+        if let Some(trigger) = trigger_phrase(head) {
             let mut ctx = Ctx {
                 trigger: true,
                 about_other: trigger_about_other(&trigger),
@@ -10527,6 +10645,7 @@ fn triggered(line: &str) -> Option<Ability> {
                     Trigger::Dies(_)
                         | Trigger::LeavesBattlefield(_)
                         | Trigger::Attacks(_)
+                        | Trigger::PutIntoGraveyardFromAnywhere(_)
                         // One placement is one event (CR 122.6).
                         | Trigger::CountersPutOnThis(_)
                         | Trigger::LosesLife {
@@ -10552,6 +10671,12 @@ fn triggered(line: &str) -> Option<Ability> {
                 // "if you control three or more creatures, …" (CR 603.4).
                 condition = Some(c);
                 rest = after;
+            }
+            if let Some(w) = while_cond.clone() {
+                if condition.is_some() {
+                    return None;
+                }
+                condition = Some(Condition::WhileTriggered(Box::new(w)));
             }
             // "you may pay {2}. if you do, return ~ from your graveyard to
             // your hand" (Vivi's Persistence): the ability works only from
@@ -11157,6 +11282,34 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::Rule(RuleMod::CantBeBlockedByLesserPower),
             condition: None,
         }));
+    }
+    // "you may cast creature spells from among cards you own exiled with ~
+    // by removing three counters from among creatures you control in
+    // addition to paying their other costs" (Dawnhand Dissident).
+    for (prefix, condition) in [
+        ("during your turn, you may cast ", Some(Condition::YourTurn)),
+        ("you may cast ", None),
+    ] {
+        if let Some(rest) = l.strip_prefix(prefix)
+            && let Some((what, rest)) =
+                rest.split_once(" spells from among cards you own exiled with ~ by ")
+            && let Some(cost) = rest.strip_suffix(" in addition to paying their other costs")
+            && let Some(cost) = cost.strip_prefix("removing ")
+            && let Some(extra) = cost_list(&format!("remove {cost}"))
+        {
+            let mut c = Cur::new(what);
+            let (mut filter, false) = filter(&mut c)? else {
+                return None;
+            };
+            if !c.done() {
+                return None;
+            }
+            filter.remembered = Some("exiled".into());
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::MayCastLinkedExiles { filter, extra }),
+                condition,
+            }));
+        }
     }
     // "you may cast ~ from your graveyard (or from exile)" (CR 601.3).
     for (text, rule) in [
@@ -12619,6 +12772,21 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     }
     // "~ has twenty or more growth counters on it" (Simic Ascendancy).
     if let Some(rest) = text.strip_prefix("~ has ") {
+        // "~ has a -1/-1 counter on it" (Moonshadow).
+        if let Some(kind) = rest
+            .strip_prefix("a ")
+            .and_then(|r| r.strip_suffix(" counter on it"))
+        {
+            let mut c = Cur::new(kind);
+            let counter = counter_kind(&mut c)?;
+            return c.done().then_some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::CountersOn {
+                    what: ObjectRef::This,
+                    counter,
+                }),
+                Quantity::Fixed(1),
+            ));
+        }
         let mut c = Cur::new(rest);
         let n = c.number()?;
         if !c.lit(" or more ") {

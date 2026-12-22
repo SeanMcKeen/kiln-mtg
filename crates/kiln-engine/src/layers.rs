@@ -479,6 +479,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                 kiln_cards::ir::RuleMod::CreaturesEnteringDontTrigger
                     | kiln_cards::ir::RuleMod::ControlOpponentsWhileSearching
                     | kiln_cards::ir::RuleMod::MayPlayExiledWithThis { .. }
+                    | kiln_cards::ir::RuleMod::MayCastLinkedExiles { .. }
                     | kiln_cards::ir::RuleMod::OneSpellEachTurn
                     | kiln_cards::ir::RuleMod::OneDrawEachTurn
                     | kiln_cards::ir::RuleMod::OneNoncreatureSpellEachTurn
