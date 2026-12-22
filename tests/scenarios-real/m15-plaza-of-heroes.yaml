@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Plaza of Heroes: it taps for a color among legendary permanents you control, and exiles itself to give a legendary creature hexproof and indestructible (CR 105.2, 106.1, 702.11a)"
+cr: ["105.2", "106.1", "702.11a", "702.12b"]
+verifies: [Plaza of Heroes]
+players:
+  - battlefield: [Plaza of Heroes, "Thalia, Guardian of Thraben", Plains, Plains, Plains]
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Thalia is white: the only color among P1's legendary permanents.
+  - check: { decision: { player: P1, options_include: ["Tap Plaza of Heroes for {W}"], options_exclude: ["Tap Plaza of Heroes for {R}", "Tap Plaza of Heroes for {G}"] } }
+  - choose: Activate Plaza of Heroes ability 4
+  - choose: "Target Thalia, Guardian of Thraben (P1)"
+  - choose: Pay with Plains, Plains, Plains
+  - check: { zones: { exile: [Plaza of Heroes] } }
+  - pass: 2
+  # Hexproof: P2's Lightning Bolt can't target Thalia.
+  - pass: 1
+  - choose: Cast Lightning Bolt
+  - check: { decision: { player: P2, options_exclude: ["Target Thalia, Guardian of Thraben (P1)"] } }

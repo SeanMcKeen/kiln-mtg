@@ -1572,6 +1572,9 @@ pub enum Effect {
     },
     /// "Look at [player]'s hand" (Gitaxian Probe).
     LookAtHand(PlayerRef),
+    /// "Each player gains control of all creatures they own" (Homeward
+    /// Path; CR 613.1b): a lasting control effect for each owner.
+    OwnersGainControl(ObjectFilter),
     /// "Search its owner's graveyard, hand, and library for any number of
     /// cards with the same name as that card and exile them" (Surgical
     /// Extraction; CR 701.23a, 201.2): the controller picks any of them.

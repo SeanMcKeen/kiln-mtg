@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Quicksilver, Brash Blur: power-up costs {4} the turn he entered, puts a +1/+1 and a double strike counter on him, and can be activated only once (CR 702.193a, 702.193b, 122.1b)"
+cr: ["702.193a", "702.193b", "122.1b", "103.6a"]
+verifies: ["Quicksilver, Brash Blur"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Quicksilver, Brash Blur"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quicksilver, Brash Blur"
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: "Activate Quicksilver, Brash Blur ability 3"
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - check: { counters: { "Quicksilver, Brash Blur": { +1/+1: 1, double strike: 1 } }, pt: { "Quicksilver, Brash Blur": [2, 2] } }
+  # Only once, even with mana for the full cost.
+  - check: { decision: { player: P1, options_exclude: ["Activate Quicksilver, Brash Blur ability 3"] } }

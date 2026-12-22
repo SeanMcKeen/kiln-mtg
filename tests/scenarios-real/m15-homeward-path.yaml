@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Homeward Path: each player gains control of all creatures they own, for good (CR 613.1b, 613.7)"
+cr: ["613.1b", "613.7", "110.2"]
+verifies: [Homeward Path]
+players:
+  - battlefield: [Homeward Path, Grizzly Bears]
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Mind Control]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - choose: Cast Mind Control
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Island, Island, Island, Island, Island
+  - pass_all
+  - check: { zones: { P2.battlefield: [Island, Island, Island, Island, Island, Mind Control, Grizzly Bears] } }
+  # P2 passes priority; P1 activates Homeward Path.
+  - pass: 1
+  - choose: Activate Homeward Path ability 2
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Homeward Path, Grizzly Bears]
+    P2.battlefield: [Island, Island, Island, Island, Island, Mind Control]

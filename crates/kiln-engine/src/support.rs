@@ -412,7 +412,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::ForEachPlayer { effect: x, .. } => effect(x),
         Effect::LookAtCards(what) => set(what),
-        Effect::ExileSameName(_) => Ok(()),
+        Effect::ExileSameName(_) | Effect::OwnersGainControl(_) => Ok(()),
         Effect::ForEachObject { what, effect: x } => {
             set(what)?;
             effect(x)

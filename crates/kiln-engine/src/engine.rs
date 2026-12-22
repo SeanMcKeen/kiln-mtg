@@ -487,6 +487,9 @@ pub struct Game {
     /// Spells being cast through a linked-exile permission, with the extra
     /// cost it adds (Dawnhand Dissident; CR 601.2f).
     pub(crate) linked_casting: Vec<(ObjectId, Vec<ir::CostPart>)>,
+    /// Cards whose opening-hand action was taken and that stayed in hand
+    /// (Chancellor of the Tangle's reveal; CR 103.6): offered once.
+    pub(crate) pregame_used: Vec<ObjectId>,
     /// Spells cast with flashback: exiled when they leave the stack (CR 702.34a).
     pub(crate) flashback: Vec<ObjectId>,
     /// Spells exiled instead of being put into a graveyard ("if a spell cast
@@ -692,6 +695,7 @@ impl Game {
             keep_unspent: Vec::new(),
             escaping: Vec::new(),
             linked_casting: Vec::new(),
+            pregame_used: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
             suspended: Vec::new(),
@@ -1263,6 +1267,9 @@ impl Game {
         }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
+        }
+        if !self.pregame_used.is_empty() {
+            self.pregame_used.hash(&mut h);
         }
         if !self.linked_casting.is_empty() {
             self.linked_casting.hash(&mut h);
@@ -2927,6 +2934,7 @@ impl Game {
             .hand
             .iter()
             .copied()
+            .filter(|id| !self.pregame_used.contains(id))
             .filter(|id| {
                 self.obj_def(*id)
                     .and_then(|d| d.opening_hand())
@@ -2978,6 +2986,7 @@ impl Game {
             return;
         };
         let p = order[next];
+        self.pregame_used.push(card);
         self.tasks.push(Task::Pregame { order, next });
         let Some((ability, def)) = self
             .obj(card)

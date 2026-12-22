@@ -4219,6 +4219,19 @@ impl Game {
                     }
                 }
             }
+            Effect::OwnersGainControl(f) => {
+                let ids: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| self.matches_filter(*id, f, t.ctx.controller, Some(t.ctx.source)))
+                    .collect();
+                for id in ids {
+                    if let Some(owner) = self.obj(id).map(|o| o.owner) {
+                        self.gain_control(id, owner, crate::layers::Duration::Permanent);
+                    }
+                }
+            }
             Effect::LookAtCards(what) => {
                 for object in self.set_now(&t.ctx, what) {
                     self.log(Event::LookedAtCard {

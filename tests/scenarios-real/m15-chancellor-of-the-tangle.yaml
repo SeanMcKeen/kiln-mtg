@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chancellor of the Tangle: revealed from the opening hand, it adds {G} at the beginning of its owner's first main phase; it stays in hand (CR 103.6, 603.7a)"
+cr: ["103.6", "603.7a", "106.4"]
+verifies: [Chancellor of the Tangle]
+players:
+  - hand: [Chancellor of the Tangle]
+  - {}
+turn: { active: P1, step: pregame }
+script:
+  - choose: Reveal from your opening hand Chancellor of the Tangle
+  # Offered once: the card stays in hand and the pregame actions end.
+  - check: { step: upkeep, zones: { P1.hand: [Chancellor of the Tangle] }, decision: { player: P1, options: ["Pass"] } }
+  - pass_all
+  - pass_all
+  # The delayed trigger uses the stack (CR 603.3); nothing is added yet.
+  - check: { step: precombat_main, pool: { P1: "" } }
+  - pass_all
+  - check: { step: precombat_main, pool: { P1: "{G}" }, zones: { P1.hand: [Chancellor of the Tangle] } }

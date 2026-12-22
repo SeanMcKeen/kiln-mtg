@@ -1105,6 +1105,18 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     if l.contains(" enters the battlefield") {
         l = l.replace(" enters the battlefield", " enters");
     }
+    // "until end of turn, ~ gains trample and gets +x/+x, where x is …"
+    // (Skittering Cicada) is "~ gains trample and gets +x/+x until end of
+    // turn, where x is …".
+    if let Some(i) = l.find(", until end of turn, ~ gains ")
+        && let Some(rel) = l[i..].find(", where x is ")
+    {
+        let j = i + rel;
+        let body = &l[i + ", until end of turn, ".len()..j];
+        if body.contains(" and gets ") && !body.contains(['.', ',']) {
+            l = format!("{}, {body} until end of turn{}", &l[..i], &l[j..]);
+        }
+    }
     // "creatures you control gain trample and get +x/+x until end of turn"
     // (Craterhoof) is "get +x/+x and gain trample": the same two effects.
     for (gain, get) in [(" gain ", " get "), (" gains ", " gets ")] {
@@ -1234,6 +1246,44 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     }
     if let Some(a) = evoke(line) {
         return Some(LineIr::Abilities(a));
+    }
+    // "you may reveal ~ from your opening hand. if you do, at the beginning
+    // of your first main phase of the game, add {g}" (Chancellor of the
+    // Tangle; CR 103.6): a delayed trigger made before the first turn, so it
+    // fires in its owner's first precombat main phase.
+    if let Some(rest) = line
+        .trim_end_matches('.')
+        .strip_prefix("you may reveal ~ from your opening hand. if you do, at the beginning of your first main phase of the game, ")
+        && let Some(LineIr::Abilities(v)) =
+            parse_line(&format!("at the beginning of your precombat main phase, {rest}"), is_spell)
+        && let [Ability::Triggered(t)] = v.as_slice()
+        && t.condition.is_none()
+        && t.targets.is_empty()
+    {
+        return Some(LineIr::Abilities(vec![Ability::OpeningHand(
+            crate::ir::OpeningHand {
+                not_starting_player: false,
+                effect: Effect::Seq(vec![
+                    Effect::Reveal(ObjectSet::One(ObjectRef::This)),
+                    Effect::Delayed {
+                        at: t.trigger.clone(),
+                        effect: Box::new(t.effect.clone()),
+                        about: None,
+                    },
+                ]),
+            },
+        )]));
+    }
+    // "power-up — [cost]: [effect]" (CR 702.193a): activate only once, for
+    // less on the turn the permanent entered.
+    if let Some(rest) = line.strip_prefix("power-up — ")
+        && rest.starts_with('{')
+        && let Some(LineIr::Abilities(mut v)) = parse_line(rest, is_spell)
+        && let [Ability::Activated(x)] = v.as_mut_slice()
+        && !x.once_per_turn
+    {
+        x.power_up = true;
+        return Some(LineIr::Abilities(v));
     }
     // "as this land enters, choose a basic land type. then you may pay 2
     // life. if you don't, it enters tapped" (Multiversal Passage): the
@@ -2837,6 +2887,16 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
     {
         return Some(ManaSpec::ColorOf(ObjectRef::Remembered("exiled".into())));
     }
+    // "one mana of any color among legendary permanents you control"
+    // (Plaza of Heroes, Mox Amber; CR 105.2).
+    if c.s.starts_with("one mana of any color among ") {
+        let mut p = Cur::new(&c.s["one mana of any color among ".len()..]);
+        if let Some((f, true)) = filter(&mut p) {
+            c.s = p.s;
+            return Some(ManaSpec::ColorsAmong(f));
+        }
+        return None;
+    }
     if c.lit("one mana of any color") {
         return Some(ManaSpec::AnyColor(Quantity::Fixed(1)));
     }
@@ -3062,6 +3122,19 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     if let Some(e) = look_then_sacrifice(text, ctx) {
         return Some(e);
+    }
+    // "each player gains control of all creatures they own" (Homeward Path).
+    if let Some(what) = text
+        .strip_prefix("each player gains control of all ")
+        .and_then(|r| r.strip_suffix(" they own"))
+    {
+        let mut c = Cur::new(what);
+        if let Some((f, true)) = filter(&mut c)
+            && c.done()
+            && f.controller == PlayerRel::Any
+        {
+            return Some(Effect::OwnersGainControl(f));
+        }
     }
     // Surgical Extraction.
     if text
@@ -9030,9 +9103,14 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
     } else if p.lit("~'s ") {
         stat(&mut p, ObjectRef::This)?
     } else if p.lit("that spell's ")
-        && let Some(t) = ctx.last()
+        && let Some(o) = ctx
+            .last()
+            .map(ObjectRef::Target)
+            // "whenever you cast a colorless spell, … where x is that
+            // spell's mana value" (Skittering Cicada): the triggering spell.
+            .or_else(|| ctx.trigger.then_some(ObjectRef::Triggering))
     {
-        stat(&mut p, ObjectRef::Target(t))?
+        stat(&mut p, o)?
     } else if p.lit("its ") || p.lit("that creature's ") {
         // The last target, the triggering object, what the cost sacrificed,
         // or the ability's source ("you lose life equal to that creature's
@@ -11242,7 +11320,10 @@ fn static_line(line: &str) -> Option<Ability> {
         }));
     }
     // Leylines (CR 103.6a): an opening-hand action.
-    if l == "if ~ is in your opening hand, you may begin the game with it on the battlefield" {
+    if l == "if ~ is in your opening hand, you may begin the game with it on the battlefield"
+        || l == "if ~ is in your opening hand, you may begin the game with him on the battlefield"
+        || l == "if ~ is in your opening hand, you may begin the game with her on the battlefield"
+    {
         return Some(Ability::OpeningHand(crate::ir::OpeningHand {
             not_starting_player: false,
             effect: Effect::Move {

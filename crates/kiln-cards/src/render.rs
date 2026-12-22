@@ -210,6 +210,17 @@ pub fn canonical(text: &str) -> Vec<String> {
             "if an effect would create one or more tokens under your control, it creates twice that many of those tokens instead",
         ),
         ("the exiled cards", "the exiled card"),
+        (
+            "where x is that spell's mana value",
+            "where x is its mana value",
+        ),
+        (
+            "equal to that spell's mana value",
+            "equal to its mana value",
+        ),
+        // Leylines named for characters (Quicksilver, Brash Blur).
+        ("begin the game with him on", "begin the game with it on"),
+        ("begin the game with her on", "begin the game with it on"),
         ("one or more other ", "another "),
         ("one or more ", "a "),
         (". it can't be regenerated", ". they can't be regenerated"),
@@ -836,7 +847,12 @@ fn ability(a: &Ability) -> String {
             )
         }
         Ability::Activated(x) => {
-            let mut s = format!("{}: {}", costs(&x.cost), effect(&x.effect, &x.targets));
+            let mut s = format!(
+                "{}{}: {}",
+                if x.power_up { "power-up — " } else { "" },
+                costs(&x.cost),
+                effect(&x.effect, &x.targets)
+            );
             match x.timing {
                 Timing::Sorcery => s.push_str(". activate only as a sorcery"),
                 Timing::Instant => s.push_str(". activate only as an instant"),
@@ -1152,6 +1168,27 @@ fn ability(a: &Ability) -> String {
                     } =>
         {
             "if ~ is in your opening hand, you may begin the game with it on the battlefield".into()
+        }
+        // Chancellor of the Tangle.
+        Ability::OpeningHand(o)
+            if !o.not_starting_player
+                && let Effect::Seq(v) = &o.effect
+                && let [
+                    Effect::Reveal(ObjectSet::One(ObjectRef::This)),
+                    Effect::Delayed {
+                        at: at @ Trigger::BeginningOf { .. },
+                        effect: e,
+                        about: None,
+                    },
+                ] = v.as_slice()
+                && let Some(rest) = trigger(at)
+                    .strip_prefix("at the beginning of your precombat main phase")
+                    .map(str::to_owned) =>
+        {
+            format!(
+                "you may reveal ~ from your opening hand. if you do, at the beginning of your first main phase of the game{rest}, {}",
+                effect(e, &[])
+            )
         }
         Ability::OpeningHand(_) => "<opening hand>".into(),
         Ability::AsEnters {
@@ -2400,6 +2437,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 counter_word(counter)
             )
         };
+    }
+    if let Effect::OwnersGainControl(f) = e {
+        return format!(
+            "each player gains control of all {} they own",
+            filter_phrase(f, true)
+        );
     }
     // Surgical Extraction.
     if let Effect::Seq(v) = e
@@ -5552,6 +5595,9 @@ fn mana_phrase(m: &ManaSpec) -> String {
             )
         }
         ManaSpec::AnyColor(Quantity::Fixed(1)) => "one mana of any color".into(),
+        ManaSpec::ColorsAmong(f) => {
+            format!("one mana of any color among {}", filter_phrase(f, true))
+        }
         ManaSpec::AnyColor(q) => format!("{} mana in any combination of colors", qty(q)),
         ManaSpec::AnyOneColor(q @ Quantity::Expr(e)) if !matches!(e, QuantityExpr::X) => format!(
             "x mana of any one color, where x is {}",

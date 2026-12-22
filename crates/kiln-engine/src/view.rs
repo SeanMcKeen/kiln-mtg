@@ -406,6 +406,18 @@ impl Game {
                         CardPurpose::Copy => "Copy",
                         CardPurpose::Damage => "Damage",
                         CardPurpose::Enchant => "Enchant",
+                        // A Chancellor's opening-hand action is a reveal
+                        // (CR 103.6); a Leyline's begins on the battlefield.
+                        CardPurpose::BeginOnBattlefield
+                            if self.obj_def(id).and_then(|d| d.opening_hand()).is_some_and(
+                                |(_, o)| {
+                                    matches!(&o.effect, kiln_cards::ir::Effect::Seq(v)
+                                        if matches!(v.first(), Some(kiln_cards::ir::Effect::Reveal(_))))
+                                },
+                            ) =>
+                        {
+                            "Reveal from your opening hand"
+                        }
                         CardPurpose::BeginOnBattlefield => "Begin the game with",
                         CardPurpose::Splice => "Splice",
                         CardPurpose::Choose => "Choose",

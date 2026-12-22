@@ -399,6 +399,7 @@ impl GameBuilder {
             keep_unspent: Vec::new(),
             escaping: Vec::new(),
             linked_casting: Vec::new(),
+            pregame_used: Vec::new(),
             flashback: Vec::new(),
             cost_paid: Vec::new(),
             suspended: Vec::new(),
