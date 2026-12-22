@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Surgical Extraction: paid with 2 life, it exiles any number of cards with the target's name from its owner's graveyard, hand and library, then that player shuffles (CR 701.23a, 107.4f, 201.2)"
+cr: ["701.23a", "107.4f", "201.2", "701.24a"]
+verifies: [Surgical Extraction]
+players:
+  - hand: [Surgical Extraction]
+  - hand: [Grizzly Bears, Plains]
+    graveyard: [Grizzly Bears]
+    library: [Forest, Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Surgical Extraction
+  - choose: Target Grizzly Bears
+  - check: { life: { P1: 18 } }
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Exile Grizzly Bears", "Exile Grizzly Bears", "Exile Grizzly Bears"] } }
+  - choose: Exile Grizzly Bears
+  - choose: Exile Grizzly Bears
+  - choose: Exile Grizzly Bears
+expect:
+  zones:
+    exile: [Grizzly Bears, Grizzly Bears, Grizzly Bears]
+    P2.hand: [Plains]
+    P2.graveyard: []
+    P2.library: [Forest, Forest]
+  life: { P1: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thran Portal: untapped with two other lands, it's the chosen basic land type in addition to a Gate, and its mana abilities cost 1 more life (CR 305.7, 305.6, 118.8)"
+cr: ["305.7", "305.6", "118.8", "614.12"]
+verifies: [Thran Portal]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Thran Portal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Thran Portal
+  - choose: Choose Mountain
+  - check: { tapped: { Thran Portal: false }, subtypes: { Thran Portal: [Gate, Mountain] } }
+  - choose: "Tap Thran Portal for {R}"
+expect:
+  pool: { P1: "{R}" }
+  life: { P1: 19 }

@@ -1136,6 +1136,34 @@ impl Policy for GreedyPolicy {
 /// their own (hand, battlefield, graveyard); the first on a tie.
 fn creature_type(view: &PlayerView<'_>, types: &[String]) -> usize {
     let me = view.me();
+    // A basic land type (Multiversal Passage): the color the hand's mana
+    // costs ask for most.
+    if types
+        .iter()
+        .all(|t| kiln_engine::ir::BASIC_LAND_TYPES.contains(&t.as_str()))
+    {
+        let letter = |t: &str| match t {
+            "Plains" => "W",
+            "Island" => "U",
+            "Swamp" => "B",
+            "Mountain" => "R",
+            _ => "G",
+        };
+        return argmax(types.iter().map(|t| {
+            let want = letter(t);
+            let n = view
+                .hand()
+                .iter()
+                .filter_map(|id| view.card(*id))
+                .filter_map(|d| d.mana_cost.as_ref())
+                .flat_map(|m| m.symbols().iter())
+                .filter(|s| {
+                    matches!(s, kiln_types::ManaSymbol::Colored(c) if c.letter().to_string() == want)
+                })
+                .count();
+            i64::try_from(n).unwrap_or(0)
+        }));
+    }
     let mine: Vec<&kiln_engine::card::CardDef> = view
         .hand()
         .iter()

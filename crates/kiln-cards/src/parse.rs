@@ -663,6 +663,40 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let spell_refers = spell.as_ref().is_some_and(|s| {
         serde_json::to_string(&s.effect).is_ok_and(|j| j.contains(r#""remembered":"exiled""#))
     });
+    // "~ is the chosen type in addition to its other types" on a card that
+    // chooses a basic land type adds that land type (Thran Portal; CR 305.7).
+    if out.abilities.iter().any(|a| {
+        matches!(
+            a,
+            Ability::AsEnters {
+                choose: ChoiceSpec::BasicLandType,
+                ..
+            }
+        )
+    }) {
+        for a in &mut out.abilities {
+            if let Ability::Static(StaticAbility {
+                effect:
+                    e @ StaticEffect::AddCreatureTypes {
+                        chosen: Some(_),
+                        outside: false,
+                        ..
+                    },
+                condition: None,
+            }) = a
+                && matches!(e, StaticEffect::AddCreatureTypes { affected, .. } if affected.this)
+            {
+                *e = StaticEffect::LandType {
+                    affected: ObjectFilter {
+                        this: true,
+                        ..ObjectFilter::default()
+                    },
+                    land_type: "chosen".into(),
+                    replace: false,
+                };
+            }
+        }
+    }
     if refers || spell_refers {
         for a in &mut out.abilities {
             match a {
@@ -1200,6 +1234,22 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     }
     if let Some(a) = evoke(line) {
         return Some(LineIr::Abilities(a));
+    }
+    // "as this land enters, choose a basic land type. then you may pay 2
+    // life. if you don't, it enters tapped" (Multiversal Passage): the
+    // choice and the shockland replacement (CR 614.12).
+    if let Some(rest) = line
+        .trim_end_matches('.')
+        .strip_prefix("as ~ enters, choose a basic land type. then you may pay ")
+        && let Some(LineIr::Abilities(mut choose)) =
+            parse_line("as ~ enters, choose a basic land type", is_spell)
+        && let Some(LineIr::Abilities(pay)) =
+            parse_line(&format!("as ~ enters, you may pay {rest}"), is_spell)
+        && choose.len() == 1
+        && pay.len() == 1
+    {
+        choose.extend(pay);
+        return Some(LineIr::Abilities(choose));
     }
     // "during your turn, your opponents can't cast spells or activate
     // abilities of artifacts, creatures, or enchantments" (Myrel, Shield of
@@ -3012,6 +3062,70 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     if let Some(e) = look_then_sacrifice(text, ctx) {
         return Some(e);
+    }
+    // Surgical Extraction.
+    if text
+        == "choose target card in a graveyard other than a basic land card. search its owner's graveyard, hand, and library for any number of cards with the same name as that card and exile them. then that player shuffles"
+    {
+        let slot = u8::try_from(ctx.targets.len()).ok()?;
+        ctx.targets.push(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                zone: Some(ZoneName::Graveyard),
+                not_supertypes: vec!["basic".into()],
+                ..ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            same_zone: false,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::Seq(vec![
+            Effect::ExileSameName(ObjectRef::Target(slot)),
+            Effect::Shuffle(PlayerRef::OwnerOf(ObjectRef::Target(slot))),
+        ]));
+    }
+    // "each player may discard their hand and draw five cards. then ~ deals 5
+    // damage to each opponent who discarded their hand this way" (Snort):
+    // each player in APNAP order (CR 101.4). An opponent who did is dealt
+    // the damage as their turn in the loop ends; nothing is checked or
+    // goes on the stack mid-resolution, so that's the same.
+    if let Some(rest) = text.strip_prefix("each player may discard their hand and draw ") {
+        let mut c = Cur::new(rest);
+        let n = draw_amount(&mut c)?;
+        if !c.lit(". then ~ deals ") {
+            return None;
+        }
+        let m = c.number()?;
+        if !c.lit(" damage to each opponent who discarded their hand this way") || !c.done() {
+            return None;
+        }
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Any,
+            effect: Box::new(Effect::IfDoes {
+                who: PlayerRef::Each,
+                action: Box::new(Effect::Discard {
+                    who: PlayerRef::Each,
+                    what: DiscardSpec::Hand,
+                }),
+                then: Box::new(Effect::Seq(vec![
+                    Effect::Draw {
+                        who: PlayerRef::Each,
+                        amount: Quantity::Fixed(n),
+                    },
+                    Effect::If {
+                        condition: Condition::PlayerIsOpponent(PlayerRef::Each),
+                        then: Box::new(Effect::DealDamage {
+                            to: Recipient::Player(PlayerRef::Each),
+                            amount: Quantity::Fixed(m),
+                        }),
+                        otherwise: None,
+                    },
+                ])),
+                otherwise: None,
+            }),
+        });
     }
     // "remove a -1/-1 counter from ~" (Moonshadow; as many as there are,
     // CR 609.3).
@@ -9028,6 +9142,18 @@ fn multiplier_line(l: &str) -> Option<RuleMod> {
         }
         return Some(RuleMod::TokensAdded { subtype, extra: 1 });
     }
+    // Peregrin Took.
+    if let Some(kind) = l
+        .strip_prefix("if one or more tokens would be created under your control, those tokens plus an additional ")
+        .and_then(|r| r.strip_suffix(" token are created instead"))
+        && ["food", "treasure", "clue", "blood", "map", "gold"].contains(&kind)
+    {
+        let mut name = kind.to_owned();
+        if let Some(first) = name.get_mut(0..1) {
+            first.make_ascii_uppercase();
+        }
+        return Some(RuleMod::ExtraTokenCreated(name));
+    }
     let you = |types: &[&str]| ObjectFilter {
         types: types.iter().map(|t| (*t).to_owned()).collect(),
         controller: PlayerRel::You,
@@ -11311,6 +11437,22 @@ fn static_line(line: &str) -> Option<Ability> {
             }));
         }
     }
+    // "mana abilities of ~ cost an additional 1 life to activate" (Thran Portal).
+    if let Some(n) = l
+        .strip_prefix("mana abilities of ~ cost an additional ")
+        .and_then(|r| r.strip_suffix(" life to activate"))
+    {
+        let mut c = Cur::new(n);
+        let n = c.number()?;
+        return (c.done() && n > 0).then(|| {
+            Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::ManaAbilitiesCostLife(
+                    u32::try_from(n).unwrap_or(1),
+                )),
+                condition: None,
+            })
+        });
+    }
     // "you may cast ~ from your graveyard (or from exile)" (CR 601.3).
     for (text, rule) in [
         (
@@ -11513,6 +11655,21 @@ fn static_line(line: &str) -> Option<Ability> {
             return as_enters(ChoiceSpec::CreatureType, "chosen_type");
         }
         "as ~ enters, choose a color" => return as_enters(ChoiceSpec::Color, "chosen_color"),
+        // Multiversal Passage, Thran Portal (CR 205.3i).
+        "as ~ enters, choose a basic land type" => {
+            return as_enters(ChoiceSpec::BasicLandType, "chosen_land_type");
+        }
+        // "this land is the chosen type" sets its land type (CR 305.7).
+        "~ is the chosen type" => {
+            return fixed(StaticEffect::LandType {
+                affected: ObjectFilter {
+                    this: true,
+                    ..ObjectFilter::default()
+                },
+                land_type: "chosen".into(),
+                replace: true,
+            });
+        }
         "as ~ enters, choose an opponent" => {
             return as_enters(ChoiceSpec::Opponent, "chosen_opponent");
         }

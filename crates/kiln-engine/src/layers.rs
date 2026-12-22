@@ -480,6 +480,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::ControlOpponentsWhileSearching
                     | kiln_cards::ir::RuleMod::MayPlayExiledWithThis { .. }
                     | kiln_cards::ir::RuleMod::MayCastLinkedExiles { .. }
+                    | kiln_cards::ir::RuleMod::ManaAbilitiesCostLife(_)
                     | kiln_cards::ir::RuleMod::OneSpellEachTurn
                     | kiln_cards::ir::RuleMod::OneDrawEachTurn
                     | kiln_cards::ir::RuleMod::OneNoncreatureSpellEachTurn
@@ -505,6 +506,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::BlueAsAnyColorForOwnAbilities
                     | kiln_cards::ir::RuleMod::TokensMultiplied(_)
                     | kiln_cards::ir::RuleMod::TokensAdded { .. }
+                    | kiln_cards::ir::RuleMod::ExtraTokenCreated(_)
                     | kiln_cards::ir::RuleMod::LandsEnterUntapped
                     | kiln_cards::ir::RuleMod::SpellsCostAtLeast(_)
                     | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
@@ -1833,6 +1835,26 @@ impl Game {
                 if !c.type_line.has_type(CardType::Land) {
                     return;
                 }
+                // "~ is the chosen type": the basic land type chosen as it
+                // entered (Multiversal Passage; none before that).
+                let chosen;
+                let land_type = if land_type == "chosen" {
+                    let Some(t) = this
+                        .and_then(|s| {
+                            self.object_vars
+                                .iter()
+                                .find(|v| v.0 == s && v.1 == "chosen_land_type")
+                        })
+                        .and_then(|v| usize::try_from(v.2).ok())
+                        .and_then(|i| kiln_cards::ir::BASIC_LAND_TYPES.get(i))
+                    else {
+                        return;
+                    };
+                    chosen = (*t).to_owned();
+                    &chosen
+                } else {
+                    land_type
+                };
                 if *replace {
                     Arc::make_mut(&mut c.type_line)
                         .subtypes

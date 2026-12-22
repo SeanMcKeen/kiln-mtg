@@ -282,6 +282,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::ChoiceSpec::ColorOtherThan(_)
                 | kiln_cards::ir::ChoiceSpec::Number { .. }
                 | kiln_cards::ir::ChoiceSpec::CreatureType
+                | kiln_cards::ir::ChoiceSpec::BasicLandType
                 | kiln_cards::ir::ChoiceSpec::CardName
                 | kiln_cards::ir::ChoiceSpec::NonlandCardName => {}
                 kiln_cards::ir::ChoiceSpec::Opponent => {
@@ -411,6 +412,7 @@ fn effect(e: &Effect) -> Check {
         }
         Effect::ForEachPlayer { effect: x, .. } => effect(x),
         Effect::LookAtCards(what) => set(what),
+        Effect::ExileSameName(_) => Ok(()),
         Effect::ForEachObject { what, effect: x } => {
             set(what)?;
             effect(x)
@@ -529,6 +531,7 @@ fn effect(e: &Effect) -> Check {
                 Err("a number choice with more than 1,000 options".into())
             }
             ChoiceSpec::CreatureType => Ok(()),
+            ChoiceSpec::BasicLandType => Err("choosing a basic land type while resolving".into()),
             _ => Ok(()),
         },
         Effect::WinGame(who) => player(who),
@@ -1240,6 +1243,7 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
 
 fn condition(c: &Condition) -> Check {
     match c {
+        Condition::PlayerIsOpponent(p) => player(p),
         Condition::WhileTriggered(w) => condition(w),
         Condition::ControlCommander
         | Condition::CameUnderControlSinceLastUpkeep

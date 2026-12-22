@@ -467,6 +467,7 @@ impl Game {
             if mana.is_empty() || self.tap_sick(id) {
                 continue;
             }
+            let tax = i64::from(self.mana_life_tax(id));
             let abilities: SmallVec<[(u8, Bags); 2]> = mana
                 .iter()
                 .enumerate()
@@ -480,7 +481,9 @@ impl Game {
                             }))
                 })
                 // CR 119.4: life can be paid only up to the life total.
-                .filter(|(_, (_, m))| m.life == 0 || i64::from(m.life) <= life_left)
+                .filter(|(_, (_, m))| {
+                    (m.life == 0 && tax == 0) || i64::from(m.life) + tax <= life_left
+                })
                 .filter(|(_, (r, _))| self.activation_condition_holds(*r, id, p))
                 .filter_map(|(i, (r, m))| {
                     Some((u8::try_from(i).ok()?, self.mana_ability_bags(*r, m, id, p)))
@@ -497,7 +500,8 @@ impl Game {
                 .iter()
                 .filter_map(|(i, _)| mana.get(usize::from(*i)).map(|(_, m)| i64::from(m.life)))
                 .max()
-                .unwrap_or(0);
+                .unwrap_or(0)
+                + tax;
             let in_combat = self
                 .combat
                 .as_ref()
@@ -736,6 +740,40 @@ impl Game {
 
     /// Whether `p` may activate mana ability `ability` (an index into
     /// [`Game::mana_abilities_of`]) of `source` right now (CR 605.3a, 302.6).
+    /// The extra life `source`'s mana abilities cost to activate (Thran
+    /// Portal; CR 118.8).
+    pub(crate) fn mana_life_tax(&self, source: ObjectId) -> u32 {
+        if !self.pool.has_rule_statics() {
+            return 0;
+        }
+        self.active_rule_statics()
+            .iter()
+            .filter(|(s, _, _)| *s == source)
+            .map(|(_, _, e)| match e {
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::ManaAbilitiesCostLife(n),
+                ) => *n,
+                _ => 0,
+            })
+            .sum()
+    }
+
+    /// A mana ability's cost with [`Game::mana_life_tax`] added.
+    fn taxed_mana_cost(
+        &self,
+        source: ObjectId,
+        cost: &[kiln_cards::ir::CostPart],
+    ) -> Vec<kiln_cards::ir::CostPart> {
+        let mut cost = cost.to_vec();
+        let tax = self.mana_life_tax(source);
+        if tax > 0 {
+            cost.push(kiln_cards::ir::CostPart::PayLife(
+                kiln_cards::ir::Quantity::Fixed(i64::from(tax)),
+            ));
+        }
+        cost
+    }
+
     pub(crate) fn can_activate_mana(&self, p: PlayerId, source: ObjectId, ability: u8) -> bool {
         let Some(o) = self.obj(source) else {
             return false;
@@ -774,7 +812,7 @@ impl Game {
         {
             return false;
         }
-        self.can_pay(&ctx, p, &x.cost)
+        self.can_pay(&ctx, p, &self.taxed_mana_cost(source, &x.cost))
     }
 
     /// Activates a mana ability (CR 605.3b: it doesn't use the stack): pays its
@@ -830,7 +868,7 @@ impl Game {
             .any(|c| matches!(c, kiln_cards::ir::CostPart::Tap));
         let mut task = EffectTask::new(ctx);
         // Costs first (they go on top of the effect).
-        let cost = self.krrik_costs(o.controller, &x.cost);
+        let cost = self.krrik_costs(o.controller, &self.taxed_mana_cost(source, &x.cost));
         task.push_costs(o.controller, &cost);
         self.tasks.push(Task::Effect(Box::new(task)));
     }

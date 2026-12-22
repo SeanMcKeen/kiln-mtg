@@ -187,6 +187,9 @@ impl Game {
                     }) if token.type_line.has_subtype(subtype) => {
                         Some((id, r.def, r.ability, *extra, false))
                     }
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::ExtraTokenCreated(_),
+                    ) => Some((id, r.def, r.ability, 1, false)),
                     _ => None,
                 },
                 _ => None,
@@ -205,16 +208,67 @@ impl Game {
         n: u32,
     ) -> smallvec::SmallVec<[ObjectId; 2]> {
         let mut n = n;
+        let mut extra: Vec<(DefId, u32)> = Vec::new();
         if n > 0 && self.pool.has_rule_statics() {
             let reps = self.token_replacements(def, owner);
-            for &(_, _, _, k, _) in reps.iter().filter(|r| r.4) {
-                n = n.saturating_mul(k);
+            for r in reps.iter().filter(|r| r.4) {
+                self.apply_token_rep(&mut n, &mut extra, r);
             }
-            for &(_, _, _, k, _) in reps.iter().filter(|r| !r.4) {
-                n = n.saturating_add(k);
+            for r in reps.iter().filter(|r| !r.4) {
+                self.apply_token_rep(&mut n, &mut extra, r);
             }
         }
-        self.create_tokens_raw(def, owner, n)
+        let made = self.create_tokens_raw(def, owner, n);
+        self.create_extra_tokens(owner, &extra);
+        made
+    }
+
+    /// The predefined token a replacement adds besides the tokens being
+    /// created (Peregrin Took's Food), if it's that kind of replacement.
+    fn extra_token_of(&self, def: DefId, ability: u8) -> Option<DefId> {
+        match self.def(def).abilities.get(usize::from(ability)) {
+            Some(kiln_cards::ir::Ability::Static(kiln_cards::ir::StaticAbility {
+                effect:
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::ExtraTokenCreated(name)),
+                ..
+            })) => self
+                .pool
+                .token(&kiln_cards::ir::TokenSpec::Predefined(name.clone())),
+            _ => None,
+        }
+    }
+
+    /// Applies one token replacement (CR 614.1a): a multiplier scales the
+    /// tokens and any extra ones already added; an addition adds to the
+    /// tokens, or one extra token of another kind (Peregrin Took).
+    pub(crate) fn apply_token_rep(
+        &self,
+        n: &mut u32,
+        extra: &mut Vec<(DefId, u32)>,
+        r: &(ObjectId, DefId, u8, u32, bool),
+    ) {
+        let &(_, def, ability, k, times) = r;
+        if times {
+            *n = n.saturating_mul(k);
+            for e in extra.iter_mut() {
+                e.1 = e.1.saturating_mul(k);
+            }
+        } else if let Some(t) = self.extra_token_of(def, ability) {
+            match extra.iter_mut().find(|e| e.0 == t) {
+                Some(e) => e.1 = e.1.saturating_add(k),
+                None => extra.push((t, k)),
+            }
+        } else {
+            *n = n.saturating_add(k);
+        }
+    }
+
+    /// Creates the extra tokens replacements added (part of the same event,
+    /// so not replaced again; CR 614.5).
+    pub(crate) fn create_extra_tokens(&mut self, owner: PlayerId, extra: &[(DefId, u32)]) {
+        for &(def, k) in extra {
+            self.create_tokens_raw(def, owner, k);
+        }
     }
 
     /// CR 111.2: creates exactly `n` tokens (replacements already applied).

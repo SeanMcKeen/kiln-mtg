@@ -2805,6 +2805,15 @@ impl Game {
                 }
                 DecisionKind::ChooseCreatureType { source: id, types }
             }
+            // CR 205.3i: one of the five basic land types (answered like a
+            // creature type, by index).
+            ir::ChoiceSpec::BasicLandType => DecisionKind::ChooseCreatureType {
+                source: id,
+                types: ir::BASIC_LAND_TYPES
+                    .iter()
+                    .map(|t| (*t).to_owned())
+                    .collect(),
+            },
             ir::ChoiceSpec::CardName => DecisionKind::ChooseName {
                 source: id,
                 names: self.nameable(),

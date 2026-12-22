@@ -549,6 +549,18 @@ pub fn render_line(l: &LineIr) -> String {
 
 /// Renders abilities; consecutive keywords share a line, joined by commas.
 pub fn render_abilities(abilities: &[Ability]) -> String {
+    // Multiversal Passage: the choice and the shockland replacement.
+    if let [
+        Ability::AsEnters {
+            choose: ChoiceSpec::BasicLandType,
+            ..
+        },
+        pay @ Ability::Replacement(_),
+    ] = abilities
+        && let Some(rest) = ability(pay).strip_prefix("as ~ enters, you may pay ")
+    {
+        return format!("as ~ enters, choose a basic land type. then you may pay {rest}");
+    }
     // A station symbol's section: "12+ | [abilities]" (CR 721.2a).
     if let Some(Ability::Static(crate::ir::StaticAbility {
         condition: Some(Condition::Station(n)),
@@ -1157,6 +1169,7 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::Number { .. } => "a number",
                 ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
                 ChoiceSpec::ColorOrColorless => "colorless or a color",
+                ChoiceSpec::BasicLandType => "a basic land type",
             }
         ),
     }
@@ -2387,6 +2400,54 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 counter_word(counter)
             )
         };
+    }
+    // Surgical Extraction.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::ExileSameName(ObjectRef::Target(0)),
+            Effect::Shuffle(PlayerRef::OwnerOf(ObjectRef::Target(0))),
+        ] = v.as_slice()
+    {
+        return "choose target card in a graveyard other than a basic land card. search its owner's graveyard, hand, and library for any number of cards with the same name as that card and exile them. then that player shuffles".into();
+    }
+    // Snort.
+    if let Effect::ForEachPlayer {
+        players: PlayerRel::Any,
+        effect: inner,
+    } = e
+        && let Effect::IfDoes {
+            who: PlayerRef::Each,
+            action,
+            then,
+            otherwise: None,
+        } = &**inner
+        && **action
+            == (Effect::Discard {
+                who: PlayerRef::Each,
+                what: crate::ir::DiscardSpec::Hand,
+            })
+        && let Effect::Seq(v) = &**then
+        && let [
+            Effect::Draw {
+                who: PlayerRef::Each,
+                amount: Quantity::Fixed(n),
+            },
+            Effect::If {
+                condition: Condition::PlayerIsOpponent(PlayerRef::Each),
+                then: dmg,
+                otherwise: None,
+            },
+        ] = v.as_slice()
+        && let Effect::DealDamage {
+            to: crate::ir::Recipient::Player(PlayerRef::Each),
+            amount: Quantity::Fixed(m),
+        } = &**dmg
+    {
+        return format!(
+            "each player may discard their hand and draw {} {}. then ~ deals {m} damage to each opponent who discarded their hand this way",
+            number_word(u32::try_from(*n).unwrap_or(0)),
+            if *n == 1 { "card" } else { "cards" }
+        );
     }
     // Birthing Ritual.
     if let Effect::Seq(v) = e
@@ -6550,6 +6611,10 @@ fn static_effect(s: &StaticEffect) -> String {
         {
             "lands you control and land cards in your library are basic".into()
         }
+        StaticEffect::Rule(RuleMod::ExtraTokenCreated(name)) => format!(
+            "if one or more tokens would be created under your control, those tokens plus an additional {} token are created instead",
+            name.to_lowercase()
+        ),
         StaticEffect::Rule(RuleMod::TokensAdded { subtype, extra: 1 }) => {
             let k = subtype.to_lowercase();
             format!("if you would create one or more {k} tokens, instead create those tokens plus an additional {k} token")
@@ -6696,6 +6761,9 @@ fn static_effect(s: &StaticEffect) -> String {
             "you may cast ~ from your graveyard".into()
         }
         StaticEffect::Rule(RuleMod::MayCastFromExile) => "you may cast ~ from exile".into(),
+        StaticEffect::Rule(RuleMod::ManaAbilitiesCostLife(n)) => {
+            format!("mana abilities of ~ cost an additional {n} life to activate")
+        }
         StaticEffect::Rule(RuleMod::MayCastLinkedExiles { filter, extra }) => {
             let mut f = filter.clone();
             f.remembered = None;
@@ -6818,6 +6886,15 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn) => {
             "each player can't cast more than one noncreature spell each turn".into()
         }
+        StaticEffect::LandType {
+            affected,
+            land_type,
+            replace,
+        } if affected.this && land_type == "chosen" => if *replace {
+            "~ is the chosen type".into()
+        } else {
+            "~ is the chosen type in addition to its other types".into()
+        },
         StaticEffect::LandType {
             affected,
             land_type,

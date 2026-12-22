@@ -2307,6 +2307,15 @@ pub fn token_key(spec: &ir::TokenSpec) -> String {
 fn token_specs(abilities: &[Ability]) -> Vec<ir::TokenSpec> {
     let mut out = Vec::new();
     for a in abilities {
+        // Peregrin Took's extra Food.
+        if let Ability::Static(ir::StaticAbility {
+            effect: ir::StaticEffect::Rule(ir::RuleMod::ExtraTokenCreated(name)),
+            ..
+        }) = a
+        {
+            out.push(ir::TokenSpec::Predefined(name.clone()));
+            continue;
+        }
         let e = match a {
             Ability::Spell(s) => &s.effect,
             Ability::Activated(x) => &x.effect,

@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Snort: each player may discard their hand and draw five; each opponent who did is dealt 5 damage (CR 101.4, 701.9a)"
+cr: ["101.4", "701.9a", "121.1"]
+verifies: [Snort]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Snort, Island]
+    library: [Plains, Plains, Plains, Plains, Plains, Plains]
+  - hand: [Swamp]
+    library: [Forest, Forest, Forest, Forest, Forest, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Snort
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  # P1 keeps its hand; P2 discards and draws five.
+  - choose: "No"
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "Yes"
+expect:
+  zones:
+    P1.hand: [Island]
+    P1.graveyard: [Snort]
+    P2.graveyard: [Swamp]
+    P2.hand: [Forest, Forest, Forest, Forest, Forest]
+  life: { P1: 20, P2: 15 }

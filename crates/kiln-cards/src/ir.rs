@@ -1021,6 +1021,9 @@ pub enum RuleMod {
     /// "You may cast this card from exile" (Eternal Scourge; it works in
     /// exile, CR 113.6f).
     MayCastFromExile,
+    /// "Mana abilities of ~ cost an additional N life to activate" (Thran
+    /// Portal; CR 118.8, 605.3).
+    ManaAbilitiesCostLife(u32),
     /// "You may cast this card from your graveyard" (CR 601.3: a permission
     /// that works in the graveyard, CR 113.6).
     MayCastFromGraveyard,
@@ -1098,6 +1101,10 @@ pub enum RuleMod {
     /// those tokens plus an additional [subtype] token" (Xorn; CR 614.1a).
     /// With a multiplier too, the creating player orders them (CR 616.1).
     TokensAdded { subtype: String, extra: u32 },
+    /// "If one or more tokens would be created under your control, those
+    /// tokens plus an additional Food token are created instead" (Peregrin
+    /// Took; CR 614.1a): one predefined token of this name more.
+    ExtraTokenCreated(String),
     /// "Lands you control enter untapped" (Spelunking, Horizon Explorer;
     /// CR 614.1c): even one an effect puts onto the battlefield tapped.
     LandsEnterUntapped,
@@ -1565,6 +1572,10 @@ pub enum Effect {
     },
     /// "Look at [player]'s hand" (Gitaxian Probe).
     LookAtHand(PlayerRef),
+    /// "Search its owner's graveyard, hand, and library for any number of
+    /// cards with the same name as that card and exile them" (Surgical
+    /// Extraction; CR 701.23a, 201.2): the controller picks any of them.
+    ExileSameName(ObjectRef),
     /// "Look at the top seven cards of your library", the cards staying
     /// where they are for the rest of the effect; only the controller sees
     /// them (Birthing Ritual).
@@ -2820,7 +2831,13 @@ pub enum ChoiceSpec {
     ColorOtherThan(String),
     /// Colorless or a color (Giver of Runes); colorless is stored as 5.
     ColorOrColorless,
+    /// "Choose a basic land type" (CR 205.3i): stored as an index into
+    /// Plains, Island, Swamp, Mountain, Forest.
+    BasicLandType,
 }
+
+/// The basic land types in the order [`ChoiceSpec::BasicLandType`] numbers them.
+pub const BASIC_LAND_TYPES: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
 
 /// Mana produced by an effect (CR 106).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -3376,6 +3393,9 @@ pub enum QuantityExpr {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Condition {
+    /// "[player] is an opponent" of the ability's controller (Snort's
+    /// "each opponent who discarded their hand this way").
+    PlayerIsOpponent(PlayerRef),
     /// "Whenever [event] while [condition]": part of the trigger event,
     /// checked only as it happens, not again on resolution as an
     /// intervening "if" is (CR 603.4; Moonshadow).

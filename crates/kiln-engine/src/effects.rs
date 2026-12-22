@@ -231,6 +231,8 @@ pub(crate) enum Frame {
         def: DefId,
         player: PlayerId,
         n: u32,
+        /// Extra tokens of other kinds added so far (Peregrin Took).
+        extra: Vec<(DefId, u32)>,
         left: Vec<(ObjectId, DefId, u8, u32, bool)>,
         remember: Option<String>,
         tapped: bool,
@@ -1234,6 +1236,7 @@ impl Game {
                     def,
                     player,
                     mut n,
+                    mut extra,
                     mut left,
                     remember,
                     tapped,
@@ -1242,17 +1245,14 @@ impl Game {
                 DecisionKind::ChooseReplacement { .. },
             ) => {
                 if option < left.len() {
-                    let (_, _, _, k, times) = left.remove(option);
-                    n = if times {
-                        n.saturating_mul(k)
-                    } else {
-                        n.saturating_add(k)
-                    };
+                    let r = left.remove(option);
+                    self.apply_token_rep(&mut n, &mut extra, &r);
                 }
                 t.frames.push(Frame::TokenOrder {
                     def,
                     player,
                     n,
+                    extra,
                     left,
                     remember,
                     tapped,
@@ -1447,6 +1447,7 @@ impl Game {
                 def,
                 player,
                 mut n,
+                mut extra,
                 left,
                 remember,
                 tapped,
@@ -1458,6 +1459,7 @@ impl Game {
                         def,
                         player,
                         n,
+                        extra,
                         left,
                         remember,
                         tapped,
@@ -1470,14 +1472,11 @@ impl Game {
                     );
                 }
                 // One kind left: any order gives the same count.
-                for &(_, _, _, k, times) in &left {
-                    n = if times {
-                        n.saturating_mul(k)
-                    } else {
-                        n.saturating_add(k)
-                    };
+                for r in &left {
+                    self.apply_token_rep(&mut n, &mut extra, r);
                 }
                 let made = self.create_tokens_raw(def, player, n);
+                self.create_extra_tokens(player, &extra);
                 self.after_tokens(t, &made, remember.as_ref(), tapped, attacking);
                 Flow::Continue
             }
@@ -1711,6 +1710,8 @@ impl Game {
             Frame::Choose { who, spec, store } => {
                 let source = t.ctx.source;
                 let kind = match &spec {
+                    // Not offered while resolving (support.rs rejects it).
+                    ChoiceSpec::BasicLandType => return Flow::Continue,
                     // "Choose a creature type" while resolving (CR 608.2d, 205.3m).
                     ChoiceSpec::CreatureType => {
                         let types = self.pool.creature_types().to_vec();
@@ -4176,6 +4177,48 @@ impl Game {
                     );
                 }
             }
+            // CR 701.23a, 201.2: the searcher finds any number of the cards
+            // with that name; the graveyard is public, the hand and library
+            // aren't (it looks at both).
+            Effect::ExileSameName(of) => {
+                if let Some(id) = self.object_ref(&t.ctx, of)
+                    && let Some(owner) = self.obj(id).map(|o| o.owner)
+                    && let Some(name) = self.object_name(id).map(str::to_owned)
+                {
+                    let who = t.ctx.controller;
+                    let pl = self.player(owner);
+                    let candidates: Vec<ObjectId> = pl
+                        .graveyard
+                        .iter()
+                        .chain(pl.hand.iter())
+                        .chain(pl.library.iter())
+                        .copied()
+                        .filter(|c| self.object_name(*c) == Some(name.as_str()))
+                        .collect();
+                    self.log(Event::LookedAtHand {
+                        viewer: who,
+                        player: owner,
+                    });
+                    if who == owner {
+                        self.log(Event::Searched {
+                            player: who,
+                            found: 0,
+                        });
+                    }
+                    let max = u32::try_from(candidates.len()).unwrap_or(0);
+                    if max > 0 {
+                        t.frames.push(Frame::Pick(Pick {
+                            who,
+                            purpose: CardPurpose::Exile,
+                            candidates,
+                            picked: Vec::new(),
+                            max,
+                            min: 0,
+                            then: AfterPick::Place(Destination::Exile),
+                        }));
+                    }
+                }
+            }
             Effect::LookAtCards(what) => {
                 for object in self.set_now(&t.ctx, what) {
                     self.log(Event::LookedAtCard {
@@ -4886,6 +4929,7 @@ impl Game {
                             def,
                             player: p,
                             n,
+                            extra: Vec::new(),
                             left,
                             remember: remember.clone(),
                             tapped: *tapped,
@@ -5441,6 +5485,9 @@ impl Game {
 
     pub(crate) fn condition(&self, ctx: &EffectCtx, c: &Condition) -> bool {
         match c {
+            Condition::PlayerIsOpponent(p) => self.player_ref(ctx, p).is_some_and(|q| {
+                self.player_rel(kiln_cards::ir::PlayerRel::Opponent, ctx.controller, q)
+            }),
             Condition::WhileTriggered(w) => self.condition(ctx, w),
             Condition::YourTurn => self.turn.active == ctx.controller,
             Condition::YourUpkeep => {
