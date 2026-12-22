@@ -850,6 +850,11 @@ impl Game {
             spell,
         });
         for (source, ability, bag) in plan.activations.iter().rev() {
+            if *ability == CONVOKE
+                && let Some(s) = spell
+            {
+                self.convoked.push((s, *source));
+            }
             self.activate_mana(*source, *ability, Some(*bag));
         }
     }

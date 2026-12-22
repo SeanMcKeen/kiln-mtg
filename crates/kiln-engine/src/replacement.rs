@@ -341,6 +341,13 @@ impl Game {
         {
             return ZoneId::Exile;
         }
+        // CR 122.1h: a finality counter exiles it instead.
+        if from == ZoneId::Battlefield
+            && matches!(to, ZoneId::Graveyard(_))
+            && self.counters_on(id, ir::CounterKind::Finality) > 0
+        {
+            return ZoneId::Exile;
+        }
         // Yawgmoth's Will: cards that would go to this player's graveyard are exiled.
         if let ZoneId::Graveyard(p) = to
             && from != ZoneId::Exile

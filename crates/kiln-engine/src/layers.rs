@@ -1198,6 +1198,12 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // "each creature that convoked ~" (CR 702.51a).
+        if f.convoked
+            && !this.is_some_and(|s| self.convoked.iter().any(|&(sp, c)| sp == s && c == id))
+        {
+            return false;
+        }
         if !self.player_rel(f.controller, you, c.controller) {
             return false;
         }

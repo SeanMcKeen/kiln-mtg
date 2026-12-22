@@ -1480,6 +1480,13 @@ pub enum Effect {
         players: PlayerRel,
         effect: Box<Effect>,
     },
+    /// "Each [permanent] connives" (CR 701.50c): `effect` once for each
+    /// object, which it knows as `Remembered("each_object")`; the controller
+    /// chooses the order.
+    ForEachObject {
+        what: ObjectSet,
+        effect: Box<Effect>,
+    },
     /// Pay a cost as part of an effect.
     Pay {
         who: PlayerRef,
@@ -2746,6 +2753,10 @@ pub enum CounterKind {
     /// effect replaced, by removing one.
     #[serde(rename = "shield")]
     Shield,
+    /// CR 122.1h: if a permanent with one would be put into a graveyard
+    /// from the battlefield, it's exiled instead.
+    #[serde(rename = "finality")]
+    Finality,
 }
 
 /// A designation a permanent keeps until it leaves the battlefield.
@@ -3005,6 +3016,9 @@ pub struct ObjectFilter {
     /// Only this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub this: bool,
+    /// "that convoked ~": tapped to pay for this spell's convoke (CR 702.51a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub convoked: bool,
     /// A target owned by the controller of target slot N's target ("target
     /// artifact card in that player's graveyard", Goblin Welder; CR 601.2c).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3706,6 +3720,7 @@ fn children(e: &Effect) -> Vec<&Effect> {
         Effect::May(x)
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
+        | Effect::ForEachObject { effect: x, .. }
         | Effect::WhileSourceTapped { effect: x, .. }
         | Effect::WithX { effect: x, .. }
         | Effect::AsPlayer { effect: x, .. }

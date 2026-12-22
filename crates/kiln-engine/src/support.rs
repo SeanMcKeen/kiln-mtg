@@ -410,6 +410,10 @@ fn effect(e: &Effect) -> Check {
             effect(x)
         }
         Effect::ForEachPlayer { effect: x, .. } => effect(x),
+        Effect::ForEachObject { what, effect: x } => {
+            set(what)?;
+            effect(x)
+        }
         Effect::BecomeMonarch(who) => player(who),
         Effect::Goad(what) => set(what),
         Effect::Pay { who, cost: c } => {

@@ -659,9 +659,9 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let refers = out
         .abilities
         .iter()
-        .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains(r#"{"remembered":"exiled"}"#)));
+        .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains(r#""remembered":"exiled""#)));
     let spell_refers = spell.as_ref().is_some_and(|s| {
-        serde_json::to_string(&s.effect).is_ok_and(|j| j.contains(r#"{"remembered":"exiled"}"#))
+        serde_json::to_string(&s.effect).is_ok_and(|j| j.contains(r#""remembered":"exiled""#))
     });
     if refers || spell_refers {
         for a in &mut out.abilities {
@@ -3007,6 +3007,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = reveal_until_text(text, ctx) {
         return Some(e);
     }
+    if let Some(e) = put_exiled_with(text) {
+        return Some(e);
+    }
     // "look at the top x cards of your library, where x is ~'s power. put …"
     // (Famished Worldsire).
     if let Some(rest) = text.strip_prefix("look at the top x cards of your library, where x is ")
@@ -5029,6 +5032,60 @@ fn may_search_then_shuffle(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effec
     ])))))
 }
 
+/// "put a creature card exiled with ~ onto the battlefield under your
+/// control with a finality counter on it. it gains haste. sacrifice it at
+/// the beginning of the next end step" (Emperor of Bones; CR 607.2a,
+/// 122.1h).
+#[inline(never)]
+fn put_exiled_with(text: &str) -> Option<Effect> {
+    let rest = text
+        .strip_prefix("put a ")
+        .or_else(|| text.strip_prefix("put an "))?;
+    let (what, tail) = rest.split_once(" exiled with ~ onto the battlefield under your control")?;
+    let mut c = Cur::new(what);
+    let (mut filter, false) = filter(&mut c)? else {
+        return None;
+    };
+    if !c.done() {
+        return None;
+    }
+    filter.remembered = Some("exiled".into());
+    let put = ObjectRef::Remembered("put_onto_battlefield".into());
+    let tail = tail.strip_prefix(" with a finality counter on it")?;
+    if tail != ". it gains haste. sacrifice it at the beginning of the next end step" {
+        return None;
+    }
+    Some(Effect::Seq(vec![
+        Effect::MoveWithCounters {
+            what: ObjectSet::ChosenFrom {
+                who: PlayerRef::You,
+                zone: ZoneName::Exile,
+                filter,
+                count: Quantity::Fixed(1),
+            },
+            to: Destination::Battlefield,
+            under_owners: false,
+            counter: CounterKind::Finality,
+            amount: Quantity::Fixed(1),
+        },
+        Effect::GainKeywordForever {
+            what: ObjectSet::One(put.clone()),
+            keyword: Keyword::Haste,
+        },
+        Effect::Delayed {
+            at: Trigger::BeginningOf {
+                step: StepName::End,
+                whose: PlayerRel::Any,
+            },
+            effect: Box::new(Effect::Sacrifice {
+                who: PlayerRef::You,
+                what: ObjectSet::One(put),
+            }),
+            about: None,
+        },
+    ]))
+}
+
 /// "reveal cards from the top of your library until you reveal an elf or
 /// elemental card. put that card into your hand and the rest on the bottom
 /// of your library in a random order" (CR 701.20a), and Nissa's "[effect].
@@ -5502,6 +5559,32 @@ pub(crate) fn hellkite_commander() -> Effect {
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
 /// into their library, then draws seven cards" (Timetwister).
 fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
+    // "each creature that convoked ~ connives" (Lethal Scheme; CR 701.50c).
+    if let Some(what) = s
+        .trim_end_matches('.')
+        .strip_prefix("each ")
+        .and_then(|t| t.strip_suffix(" connives"))
+    {
+        let f = if what == "creature that convoked ~" {
+            ObjectFilter {
+                types: vec!["creature".into()],
+                convoked: true,
+                ..ObjectFilter::default()
+            }
+        } else {
+            let mut c = Cur::new(what);
+            match filter(&mut c) {
+                Some((f, false)) if c.done() => f,
+                _ => return None,
+            }
+        };
+        return Some(Effect::ForEachObject {
+            what: ObjectSet::All(f),
+            effect: Box::new(crate::ir::connive(ObjectRef::Remembered(
+                "each_object".into(),
+            ))),
+        });
+    }
     if let Some(e) = keep_one_of_each(s) {
         return Some(e);
     }
@@ -8630,7 +8713,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "+1/+1", "-1/-1", "charge", … (the counter's name).
 fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
-    const KINDS: [(&str, CounterKind); 53] = [
+    const KINDS: [(&str, CounterKind); 54] = [
         ("flying", CounterKind::KwFlying),
         ("first strike", CounterKind::KwFirstStrike),
         ("double strike", CounterKind::KwDoubleStrike),
@@ -8684,6 +8767,7 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
         ("stun", CounterKind::Stun),
         ("fade", CounterKind::Fade),
         ("shield", CounterKind::Shield),
+        ("finality", CounterKind::Finality),
     ];
     KINDS.iter().find(|(w, _)| c.word(w)).map(|(_, k)| *k)
 }

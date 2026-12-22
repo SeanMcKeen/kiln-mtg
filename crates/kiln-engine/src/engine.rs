@@ -274,6 +274,9 @@ pub struct Game {
     /// Objects an ability of a permanent exiled and remembered, linked to
     /// that permanent's other abilities (CR 607.2a): (source, name, objects).
     pub(crate) linked: Vec<(ObjectId, String, SmallVec<[ObjectId; 2]>)>,
+    /// The creatures tapped for each spell's convoke this turn (spell,
+    /// creature; CR 702.51a), for "each creature that convoked ~".
+    pub(crate) convoked: Vec<(ObjectId, ObjectId)>,
     /// Cards exiled "until [source] leaves the battlefield" (CR 610.3):
     /// (source, exiled card).
     pub(crate) exiled_until: Vec<(ObjectId, ObjectId)>,
@@ -615,6 +618,7 @@ impl Game {
             player_rules: Vec::new(),
             attachments: Vec::new(),
             linked: Vec::new(),
+            convoked: Vec::new(),
             copies: Vec::new(),
             face_down: Vec::new(),
             morphed: Vec::new(),
@@ -1070,6 +1074,9 @@ impl Game {
         }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
+        }
+        if !self.convoked.is_empty() {
+            self.convoked.hash(&mut h);
         }
         if !self.copies.is_empty() {
             self.copies.hash(&mut h);
@@ -3115,6 +3122,7 @@ impl Game {
         self.tapped_this_turn.clear();
         self.triggered_this_turn.clear();
         self.resolved_this_turn.clear();
+        self.convoked.clear();
         self.done_this_turn.clear();
         self.mana_spent.clear();
         self.mana_spent_types.clear();

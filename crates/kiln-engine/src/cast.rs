@@ -817,7 +817,17 @@ impl Game {
             if self.x_floor(def, None, p, ctx.source) > 0 {
                 return Vec::new();
             }
-            return vec![CastCost::WithoutPaying];
+            // CR 601.2f, 601.2h: cost increases and additional costs still
+            // apply (Thalia's {1}), so it must be payable.
+            let free = CastCost::WithoutPaying;
+            return if self
+                .spell_shape(def, None, free, ctx.source, p)
+                .is_some_and(|s| self.payable_with_some_option(def, ctx, p, &s))
+            {
+                vec![free]
+            } else {
+                Vec::new()
+            };
         }
         // Bolas's Citadel: from the library, only life instead of mana.
         let from_library = self
@@ -3329,6 +3339,9 @@ impl Game {
                 ability,
                 bag,
             } => {
+                if ability == crate::mana::CONVOKE {
+                    self.convoked.push((t.spell, source));
+                }
                 self.tasks.push(Task::ManualPay(t));
                 self.activate_mana(source, ability, Some(bag));
             }

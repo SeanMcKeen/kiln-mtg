@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "A spell cast without paying its mana cost still pays cost increases: with Thalia and no mana left, a plotted Highway Robbery can't be cast (CR 118.9d, 601.2f, 702.170d)"
+cr: ["118.9d", "601.2f", "702.170d", "500.4"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Highway Robbery]
+  - battlefield: ["Thalia, Guardian of Thraben"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Highway Robbery ability 3
+  - choose: Pay with Mountain, Mountain
+  - check: { zones: { exile: [Highway Robbery] } }
+  - pass: 20
+  - choose: Thalia, Guardian of Thraben doesn't attack
+  - pass: 8
+  - check: { step: upkeep }
+  # Its mana empties as the upkeep ends (CR 500.4): nothing left for Thalia's {1}.
+  - choose: "Tap Mountain for {R}"
+  - choose: "Tap Mountain for {R}"
+  - pass: 4
+  - check: { step: precombat_main, decision: { player: P1, options_exclude: ["Cast Highway Robbery"] } }

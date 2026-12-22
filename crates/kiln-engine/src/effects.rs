@@ -178,6 +178,13 @@ pub(crate) enum Frame {
         next: u8,
         outer: Option<PlayerId>,
     },
+    /// [`Effect::ForEachObject`]: the objects still to go; `asked` once
+    /// the controller has picked the next one (CR 701.50c).
+    ForEachObject {
+        body: Path,
+        left: SmallVec<[ObjectId; 4]>,
+        asked: bool,
+    },
     /// Restore the effect's controller after an [`Effect::AsPlayer`] body.
     Controller(PlayerId),
     /// Ask `who` a yes/no question about the node at `node` (May, IfDoes, Unless).
@@ -717,6 +724,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
         Effect::May(x)
         | Effect::Unless { effect: x, .. }
         | Effect::ForEachPlayer { effect: x, .. }
+        | Effect::ForEachObject { effect: x, .. }
         | Effect::WhileSourceTapped { effect: x, .. }
         | Effect::WithX { effect: x, .. }
         | Effect::AsPlayer { effect: x, .. }
@@ -1554,6 +1562,57 @@ impl Game {
                 }
                 Flow::Continue
             }
+            Frame::ForEachObject {
+                body,
+                mut left,
+                asked,
+            } => {
+                const NEXT: &str = "each_next";
+                let next = if asked {
+                    let picked = t
+                        .ctx
+                        .remembered
+                        .iter()
+                        .find(|(k, _)| k == NEXT)
+                        .and_then(|(_, v)| v.first().copied());
+                    t.ctx.remembered.retain(|(k, _)| k != NEXT);
+                    picked
+                } else if left.len() > 1 {
+                    // CR 701.50c: the controller chooses which goes next.
+                    let who = t.ctx.controller;
+                    t.frames.push(Frame::ForEachObject {
+                        body,
+                        left: left.clone(),
+                        asked: true,
+                    });
+                    t.frames.push(Frame::Pick(Pick {
+                        who,
+                        purpose: CardPurpose::Choose,
+                        candidates: left.to_vec(),
+                        picked: Vec::new(),
+                        max: 1,
+                        min: 1,
+                        then: AfterPick::Remember(NEXT.into()),
+                    }));
+                    return Flow::Continue;
+                } else {
+                    left.first().copied()
+                };
+                t.ctx.remembered.retain(|(k, _)| k != "each_object");
+                if let Some(x) = next {
+                    left.retain(|y| *y != x);
+                    t.frames.push(Frame::ForEachObject {
+                        body: body.clone(),
+                        left,
+                        asked: false,
+                    });
+                    t.ctx
+                        .remembered
+                        .push(("each_object".into(), smallvec::smallvec![x]));
+                    t.frames.push(Frame::Run(body));
+                }
+                Flow::Continue
+            }
             Frame::Controller(p) => {
                 t.ctx.controller = p;
                 Flow::Continue
@@ -1915,6 +1974,14 @@ impl Game {
                     _ => t.frames.push(Frame::Run(with(path, 0))),
                 }
             }
+            Effect::ForEachObject { what, .. } => {
+                let left = self.set_now(&t.ctx, what).into_iter().collect();
+                t.frames.push(Frame::ForEachObject {
+                    body: with(path, 0),
+                    left,
+                    asked: false,
+                });
+            }
             Effect::ForEachPlayer { players, .. } => {
                 // CR 101.4: APNAP order.
                 let players = self
@@ -2150,6 +2217,18 @@ impl Game {
                 counter,
                 amount,
             } => {
+                // "put a creature card exiled with ~ onto the battlefield …
+                // with a finality counter on it" (Emperor of Bones).
+                if let Some(p) = self.pick_for(t, what, purpose_for(*to)) {
+                    let n = self.amount(&t.ctx, amount);
+                    t.frames.push(Frame::ClearEnteringExtra);
+                    t.frames.push(Frame::Pick(Pick {
+                        then: AfterPick::Place(*to),
+                        ..p
+                    }));
+                    t.ctx.entering_extra = Some((*counter, n));
+                    return Flow::Continue;
+                }
                 // The usual placement (questions as it enters, CR 614.12),
                 // one per owner; the clear runs after every placement.
                 let ids = self.set_now(&t.ctx, what);
@@ -5907,11 +5986,16 @@ impl Game {
         {
             return false;
         }
+        // "from among those cards", or what a linked ability of the source
+        // exiled ("a creature card exiled with ~", CR 607.2a).
         if let Some(name) = &f.remembered
-            && !ctx
-                .remembered
-                .iter()
-                .any(|(k, v)| k == name && v.contains(&id))
+            && !match ctx.remembered.iter().find(|(k, _)| k == name) {
+                Some((_, v)) => v.contains(&id),
+                None => self
+                    .linked
+                    .iter()
+                    .any(|(s, k, v)| *s == ctx.source && k == name && v.contains(&id)),
+            }
         {
             return false;
         }
@@ -6026,7 +6110,9 @@ impl Game {
                     self.obj(*id).is_some_and(|o| o.owner == who) && self.is_commander(*id)
                 })
                 .collect(),
-            ZoneName::Exile | ZoneName::Stack => Vec::new(),
+            // "a creature card exiled with ~" (CR 607.2a): exile is shared.
+            ZoneName::Exile => self.exile.clone(),
+            ZoneName::Stack => Vec::new(),
         }
         .into_iter()
         .filter(|id| self.matches_card(&t.ctx, *id, filter))

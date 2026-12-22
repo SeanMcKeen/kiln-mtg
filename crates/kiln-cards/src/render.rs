@@ -2344,6 +2344,76 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
     }
+    // "each creature that convoked ~ connives" (Lethal Scheme).
+    if let Effect::ForEachObject {
+        what: ObjectSet::All(f),
+        effect: body,
+    } = e
+        && **body == crate::ir::connive(ObjectRef::Remembered("each_object".into()))
+    {
+        let mut g = f.clone();
+        let convoked = std::mem::take(&mut g.convoked);
+        return if convoked {
+            if g.types == ["creature"]
+                && g == (ObjectFilter {
+                    types: vec!["creature".into()],
+                    ..ObjectFilter::default()
+                })
+            {
+                "each creature that convoked ~ connives".into()
+            } else {
+                "<each convoked>".into()
+            }
+        } else {
+            format!("{} connives", each_phrase(&g))
+        };
+    }
+    // Emperor of Bones.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::MoveWithCounters {
+                what:
+                    ObjectSet::ChosenFrom {
+                        who: PlayerRef::You,
+                        zone: ZoneName::Exile,
+                        filter,
+                        count: Quantity::Fixed(1),
+                    },
+                to: Destination::Battlefield,
+                under_owners: false,
+                counter: CounterKind::Finality,
+                amount: Quantity::Fixed(1),
+            },
+            Effect::GainKeywordForever {
+                what: ObjectSet::One(ObjectRef::Remembered(a)),
+                keyword: Keyword::Haste,
+            },
+            Effect::Delayed {
+                at:
+                    Trigger::BeginningOf {
+                        step: StepName::End,
+                        whose: PlayerRel::Any,
+                    },
+                effect: sac,
+                about: None,
+            },
+        ] = v.as_slice()
+        && a == "put_onto_battlefield"
+        && filter.remembered.as_deref() == Some("exiled")
+        && **sac
+            == (Effect::Sacrifice {
+                who: PlayerRef::You,
+                what: ObjectSet::One(ObjectRef::Remembered(a.clone())),
+            })
+    {
+        let mut f = filter.clone();
+        f.remembered = None;
+        let p = card_phrase(&f);
+        return format!(
+            "put {} {p} exiled with ~ onto the battlefield under your control with a finality counter on it. it gains haste. sacrifice it at the beginning of the next end step",
+            article(&p)
+        );
+    }
     // Famished Worldsire.
     if let Effect::WithX { x, effect: inner } = e
         && matches!(

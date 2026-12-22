@@ -331,6 +331,7 @@ impl GameBuilder {
             player_rules: Vec::new(),
             attachments: Vec::new(),
             linked: Vec::new(),
+            convoked: Vec::new(),
             copies: Vec::new(),
             face_down: Vec::new(),
             morphed: Vec::new(),
