@@ -309,6 +309,9 @@ pub struct Game {
     /// "The next creature spell you cast this turn …" (Savage Summoning):
     /// until used or the turn ends.
     pub(crate) spell_boons: Vec<SpellBoon>,
+    /// "Can't be blocked by creatures that player controls this turn" (The
+    /// Black Gate): (attacker, player), until cleanup.
+    pub(crate) unblockable_by: Vec<(ObjectId, PlayerId)>,
     /// Spells that enter with an additional counter from a boon (CR 614.1c).
     pub(crate) boon_counters: Vec<(ObjectId, ir::CounterKind)>,
     /// How each spell's divided damage is split among its targets (CR 601.2d).
@@ -452,6 +455,11 @@ pub struct Game {
     /// "Until your next turn, [spells] cost {N} less": (player, source,
     /// spells, amount), ended as that player's next turn begins.
     pub(crate) temp_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
+    /// "[spells] you cast this turn cost {X} less" (Rowan, Scion of War):
+    /// until cleanup.
+    pub(crate) turn_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
+    /// Life each player has lost this turn (CR 119.3).
+    pub(crate) life_lost_turn: Vec<(PlayerId, u32)>,
     /// "Until your next turn, [spells] cost {N} more" (Tax Collector):
     /// (player, source, spells relative to that player, amount), ended as
     /// that player's next turn begins.
@@ -631,6 +639,7 @@ impl Game {
             next_uncounterable: Vec::new(),
             spell_boons: Vec::new(),
             boon_counters: Vec::new(),
+            unblockable_by: Vec::new(),
             divisions: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
@@ -693,6 +702,8 @@ impl Game {
             encoded: Vec::new(),
             regen_shields: Vec::new(),
             temp_reductions: Vec::new(),
+            turn_reductions: Vec::new(),
+            life_lost_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
             free_casts: Vec::new(),
@@ -1059,6 +1070,9 @@ impl Game {
         if !self.no_activations_eot.is_empty() {
             self.no_activations_eot.hash(&mut h);
         }
+        if !self.unblockable_by.is_empty() {
+            self.unblockable_by.hash(&mut h);
+        }
         if !self.spell_boons.is_empty() || !self.boon_counters.is_empty() {
             self.spell_boons.hash(&mut h);
             self.boon_counters.hash(&mut h);
@@ -1198,6 +1212,10 @@ impl Game {
         }
         if !self.regen_shields.is_empty() {
             self.regen_shields.hash(&mut h);
+        }
+        if !self.turn_reductions.is_empty() || !self.life_lost_turn.is_empty() {
+            self.turn_reductions.hash(&mut h);
+            self.life_lost_turn.hash(&mut h);
         }
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.hash(&mut h);
@@ -2143,6 +2161,12 @@ impl Game {
             return 0;
         }
         self.player_mut(p).life -= i64::from(amount);
+        if self.pool.tracks_life_lost() {
+            match self.life_lost_turn.iter_mut().find(|x| x.0 == p) {
+                Some(x) => x.1 = x.1.saturating_add(amount),
+                None => self.life_lost_turn.push((p, amount)),
+            }
+        }
         // Statics conditioned on life totals ("as long as you have 30 or
         // more life") may change.
         if self.pool.has_layer_statics() {
@@ -2848,6 +2872,20 @@ impl Game {
                 only: Vec::new(),
                 max: *max,
             },
+            // Rejected by support.rs.
+            ir::ChoiceSpec::PlayerMostLife => DecisionKind::ChooseNumber {
+                source: id,
+                min: 0,
+                only: Vec::new(),
+                max: 0,
+            },
+            // Rejected by support.rs; no card pays life as it enters.
+            ir::ChoiceSpec::LifeAmount => DecisionKind::ChooseNumber {
+                source: id,
+                min: 0,
+                only: Vec::new(),
+                max: 0,
+            },
             ir::ChoiceSpec::CreatureType => {
                 let types = self.pool.creature_types().to_vec();
                 if types.is_empty() {
@@ -3178,6 +3216,7 @@ impl Game {
             self.prev_turns.insert(i, (next, before));
         }
         self.player_mut(next).last_turn = number;
+        self.life_lost_turn.clear();
         // "Until your next turn" effects end as that turn begins (CR 611.2b).
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.retain(|x| x.0 != next);

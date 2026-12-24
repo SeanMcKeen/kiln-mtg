@@ -321,6 +321,11 @@ pub enum Keyword {
     /// Escalate [cost] (CR 702.120a): paid for each mode chosen beyond the
     /// first.
     Escalate(Vec<CostPart>),
+    /// Entwine [cost] (CR 702.42a): all modes for this additional cost.
+    Entwine(Vec<CostPart>),
+    /// Sneak [cost] (CR 702.190a): during your declare blockers step, cast
+    /// for [cost] and returning an unblocked creature you control to hand.
+    Sneak(Vec<CostPart>),
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -1862,6 +1867,12 @@ pub enum Effect {
     /// had flash. that spell can't be countered. that creature enters with
     /// an additional +1/+1 counter on it" (Savage Summoning; CR 601.3b,
     /// 101.2, 614.1c): a boon the controller's next matching spell uses up.
+    /// "[objects] can't be blocked by creatures [player] controls this turn"
+    /// (The Black Gate; CR 509.1b).
+    CantBeBlockedByPlayerThisTurn {
+        what: ObjectSet,
+        player: PlayerRef,
+    },
     NextSpellBoon {
         filter: ObjectFilter,
         flash: bool,
@@ -2194,6 +2205,13 @@ pub enum Effect {
     CostLessUntilYourNextTurn {
         spells: ObjectFilter,
         amount: u32,
+    },
+    /// "[spells] you cast this turn cost {X} less to cast, where X is …"
+    /// (Rowan, Scion of War; CR 601.2f): X is fixed as this resolves, and
+    /// only generic mana is reduced.
+    CostLessThisTurn {
+        spells: ObjectFilter,
+        amount: Quantity,
     },
     /// "Until your next turn, [spells] your opponents cast cost {N} more to
     /// cast" (Tax Collector; CR 601.2f, 611.2b): generic mana. The filter's
@@ -2594,6 +2612,8 @@ pub enum RestOrder {
     /// "Put the rest into your graveyard" (Malevolent Rumble). Graveyard
     /// order isn't modelled (CR 404.3, Q64).
     Graveyard,
+    /// "Exile the rest" (Plunge into Darkness).
+    Exile,
     /// ", then shuffle" (Famished Worldsire): the rest stay in the library,
     /// which is then shuffled (CR 701.24a).
     Shuffle,
@@ -2840,6 +2860,11 @@ pub enum ChoiceSpec {
         min: i64,
         max: i64,
     },
+    /// "Pay any amount of life": a number from 0 to the chooser's life
+    /// total (CR 119.4, 107.1b).
+    LifeAmount,
+    /// "a player with the most life or tied for most life" (The Black Gate).
+    PlayerMostLife,
     /// An opponent still in the game.
     Opponent,
     /// A creature type (CR 205.3m; Cavern of Souls).
@@ -3018,6 +3043,10 @@ pub struct TargetSpec {
     /// Hearse; CR 601.2c): every target of the slot is in one zone.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub same_zone: bool,
+    /// "that each have a different mana value" (Agadeem's Awakening; CR
+    /// 601.2c): no two targets of the slot share a mana value.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub distinct_mana_values: bool,
     /// "X targets": exactly X different targets, X announced first (CR 601.2b-c).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub count_x: bool,
@@ -3400,6 +3429,9 @@ pub enum QuantityExpr {
     ColorsAmong(ObjectFilter),
     /// The number of creatures in a player's party, 0 to 4 (CR 700.8a–b).
     PartySize(PlayerRef),
+    /// "the amount of life you lost this turn": every loss, whatever life
+    /// was gained (CR 119.3).
+    LifeLostThisTurn(PlayerRef),
     /// How much mana of one type was spent to cast it ("if {R}{R} was spent
     /// to cast it", Vibrance; CR 601.2h, 400.7d): `mana` is one symbol.
     ManaSpentOf {

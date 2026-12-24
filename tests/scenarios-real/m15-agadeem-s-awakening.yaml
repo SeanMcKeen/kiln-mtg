@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Agadeem's Awakening: any number of creature cards with mana value X or less, each a different mana value, return to the battlefield (CR 601.2c, 107.3a)"
+cr: ["601.2c", "107.3a", "712.11a"]
+verifies: ["Agadeem's Awakening // Agadeem, the Undercrypt"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: ["Agadeem's Awakening // Agadeem, the Undercrypt"]
+    graveyard: [Grizzly Bears, Llanowar Elves, Charging Rhino, Mother of Runes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Agadeem's Awakening"
+  # {X}{B}{B}{B} with five Swamps: X is at most 2.
+  - check: { decision: { player: P1, options: ["Choose 0", "Choose 1", "Choose 2"] } }
+  - choose: Choose 2
+  # Charging Rhino (mana value 4) is too big.
+  - check: { decision: { player: P1, options: ["No more targets", "Target Grizzly Bears", "Target Llanowar Elves", "Target Mother of Runes"] } }
+  - choose: Target Llanowar Elves
+  # Mother of Runes shares Llanowar Elves's mana value 1.
+  - check: { decision: { player: P1, options: ["No more targets", "Target Grizzly Bears"] } }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Llanowar Elves, Grizzly Bears]
+    P1.graveyard: [Charging Rhino, Mother of Runes, "Agadeem's Awakening"]

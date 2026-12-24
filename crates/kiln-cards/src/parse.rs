@@ -2196,6 +2196,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2217,6 +2218,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2235,6 +2237,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2246,6 +2249,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2257,6 +2261,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2330,6 +2335,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             }));
@@ -2341,6 +2347,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2361,6 +2368,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2376,6 +2384,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2407,6 +2416,7 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }));
@@ -2586,6 +2596,7 @@ fn controlled_by(c: &mut Cur, ctx: &mut Ctx, f: &ObjectFilter) -> Option<PlayerR
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             });
@@ -3149,6 +3160,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -3193,6 +3205,105 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             rest: RestOrder::TopAnyOrder,
         });
     }
+    // Plunge into Darkness: "pay any amount of life, then look at that many
+    // cards from the top of your library. put one of those cards into your
+    // hand and exile the rest" (CR 119.4).
+    if text
+        == "pay any amount of life, then look at that many cards from the top of your library. put one of those cards into your hand and exile the rest"
+    {
+        let paid = Quantity::Expr(QuantityExpr::Var("life_paid".into()));
+        return Some(Effect::Seq(vec![
+            Effect::Choose {
+                what: ChoiceSpec::LifeAmount,
+                store: "life_paid".into(),
+            },
+            Effect::Pay {
+                who: PlayerRef::You,
+                cost: vec![CostPart::PayLife(paid.clone())],
+            },
+            Effect::LookAtTop {
+                who: PlayerRef::You,
+                count: paid,
+                take: Some(TakeSpec {
+                    filter: ObjectFilter::default(),
+                    up_to: 1,
+                    to: Destination::Hand,
+                    remember: None,
+                    exactly: true,
+                }),
+                rest: RestOrder::Exile,
+            },
+        ]));
+    }
+    // Rowan, Scion of War.
+    if text
+        == "spells you cast this turn that are black and/or red cost {x} less to cast, where x is the amount of life you lost this turn"
+    {
+        return Some(Effect::CostLessThisTurn {
+            spells: ObjectFilter {
+                color: Some("BR".into()),
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            },
+            amount: Quantity::Expr(QuantityExpr::LifeLostThisTurn(PlayerRef::You)),
+        });
+    }
+    // Agadeem's Awakening.
+    if text
+        == "return from your graveyard to the battlefield any number of target creature cards that each have a different mana value x or less"
+    {
+        let slot = u8::try_from(ctx.targets.len()).ok()?;
+        ctx.targets.push(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                types: vec!["creature".into()],
+                zone: Some(ZoneName::Graveyard),
+                owner: PlayerRel::You,
+                max_mana_value_x: true,
+                ..ObjectFilter::default()
+            }),
+            up_to: Some(u32::MAX),
+            when: None,
+            different_from: None,
+            same_zone: false,
+            distinct_mana_values: true,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::Move {
+            what: ObjectSet::One(ObjectRef::Target(slot)),
+            to: Destination::Battlefield,
+            under_owners: false,
+        });
+    }
+    // The Black Gate.
+    if text
+        == "choose a player with the most life or tied for most life. target creature can't be blocked by creatures that player controls this turn"
+    {
+        let slot = u8::try_from(ctx.targets.len()).ok()?;
+        ctx.targets.push(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            same_zone: false,
+            distinct_mana_values: false,
+            count_x: false,
+            at_least: None,
+        });
+        return Some(Effect::Seq(vec![
+            Effect::Choose {
+                what: ChoiceSpec::PlayerMostLife,
+                store: "most_life".into(),
+            },
+            Effect::CantBeBlockedByPlayerThisTurn {
+                what: ObjectSet::One(ObjectRef::Target(slot)),
+                player: PlayerRef::Chosen("most_life".into()),
+            },
+        ]));
+    }
     // Savage Summoning.
     if text
         == "the next creature spell you cast this turn can be cast as though it had flash. that spell can't be countered. that creature enters with an additional +1/+1 counter on it"
@@ -3235,6 +3346,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -3370,6 +3482,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             });
@@ -3586,6 +3699,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             });
@@ -3625,6 +3739,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -3665,6 +3780,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -4030,6 +4146,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -4210,6 +4327,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         };
@@ -4475,6 +4593,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -5293,6 +5412,7 @@ fn exchange_control(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         };
@@ -5606,6 +5726,7 @@ fn divided_damage(c: &mut Cur, ctx: &mut Ctx, n: i64, most: i64) -> Option<Effec
         when: None,
         different_from: None,
         same_zone: false,
+        distinct_mana_values: false,
         count_x: false,
         at_least: Some(1),
     });
@@ -7096,6 +7217,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -7291,6 +7413,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -7619,6 +7742,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -8123,6 +8247,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         });
@@ -9695,8 +9820,10 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 28] = [
+    const COSTED: [(&str, CostKw); 30] = [
+        ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
+        ("entwine ", Keyword::Entwine),
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -12959,6 +13086,10 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    // "creature sacrificed this way" (Plunge into Darkness).
+    if c.lit("creature sacrificed this way") {
+        return Some(QuantityExpr::NumberRemembered("sacrificed".into()));
     }
     // "creature in your party" (Coveted Prize; CR 700.8).
     if c.lit("creature in your party") {

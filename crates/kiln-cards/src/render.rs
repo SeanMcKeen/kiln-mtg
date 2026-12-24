@@ -1203,7 +1203,8 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::Opponent => "an opponent",
                 ChoiceSpec::CardName => "a card name",
                 ChoiceSpec::NonlandCardName => "a nonland card name",
-                ChoiceSpec::Number { .. } => "a number",
+                ChoiceSpec::Number { .. } | ChoiceSpec::LifeAmount => "a number",
+                ChoiceSpec::PlayerMostLife => "a player with the most life",
                 ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
                 ChoiceSpec::ColorOrColorless => "colorless or a color",
                 ChoiceSpec::BasicLandType => "a basic land type",
@@ -1323,6 +1324,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Ninjutsu(c) => format!("ninjutsu {}", costs(c)),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
         Keyword::Escalate(c) => format!("escalate {}", costs(c)),
+        Keyword::Entwine(c) => format!("entwine {}", costs(c)),
+        Keyword::Sneak(c) => format!("sneak {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
         Keyword::Flanking => "flanking".into(),
@@ -2454,6 +2457,65 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "each player gains control of all {} they own",
             filter_phrase(f, true)
         );
+    }
+    // Rowan, Scion of War.
+    if let Effect::CostLessThisTurn { spells, amount } = e
+        && spells.color.as_deref() == Some("BR")
+        && *amount == Quantity::Expr(QuantityExpr::LifeLostThisTurn(PlayerRef::You))
+    {
+        return "spells you cast this turn that are black and/or red cost {x} less to cast, where x is the amount of life you lost this turn".into();
+    }
+    // Agadeem's Awakening.
+    if let Effect::Move {
+        what: ObjectSet::One(ObjectRef::Target(i)),
+        to: Destination::Battlefield,
+        under_owners: false,
+    } = e
+        && t.get(usize::from(*i))
+            .is_some_and(|s| s.distinct_mana_values)
+    {
+        return "return from your graveyard to the battlefield any number of target creature cards that each have a different mana value x or less".into();
+    }
+    // The Black Gate.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Choose {
+                what: crate::ir::ChoiceSpec::PlayerMostLife,
+                ..
+            },
+            Effect::CantBeBlockedByPlayerThisTurn {
+                what: ObjectSet::One(ObjectRef::Target(0)),
+                player: PlayerRef::Chosen(_),
+            },
+        ] = v.as_slice()
+    {
+        return "choose a player with the most life or tied for most life. target creature can't be blocked by creatures that player controls this turn".into();
+    }
+    // Plunge into Darkness.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Choose {
+                what: crate::ir::ChoiceSpec::LifeAmount,
+                store,
+            },
+            Effect::Pay {
+                who: PlayerRef::You,
+                cost,
+            },
+            Effect::LookAtTop {
+                who: PlayerRef::You,
+                take: Some(take),
+                rest: crate::ir::RestOrder::Exile,
+                ..
+            },
+        ] = v.as_slice()
+        && store == "life_paid"
+        && matches!(cost.as_slice(), [CostPart::PayLife(_)])
+        && take.exactly
+        && take.up_to == 1
+        && take.to == Destination::Hand
+    {
+        return "pay any amount of life, then look at that many cards from the top of your library. put one of those cards into your hand and exile the rest".into();
     }
     // Sarinth Steelseeker.
     if let Effect::LookAtTopEach {
@@ -6159,6 +6221,9 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
         QuantityExpr::ColorsAmong(f) => format!("color among {}", filter_phrase(f, true)),
         QuantityExpr::PartySize(PlayerRef::You) => "creature in your party".into(),
+        QuantityExpr::NumberRemembered(k) if k == "sacrificed" => {
+            "creature sacrificed this way".into()
+        }
         QuantityExpr::GraveyardsWithAtLeast(n) => {
             format!("graveyard with {} or more cards in it", number_word(*n))
         }

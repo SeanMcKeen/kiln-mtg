@@ -345,6 +345,11 @@ impl Game {
                 )
             });
         !grounded
+            // The Black Gate (CR 509.1b).
+            && !(!self.unblockable_by.is_empty()
+                && self
+                    .obj(blocker)
+                    .is_some_and(|o| self.unblockable_by.contains(&(attacker, o.controller))))
             && self.evasion_allows(blocker, attacker, a, b)
             && !a.has(Keywords::CANT_BE_BLOCKED)
             && (!a.has(Keywords::FLYING) || b.has(Keywords::FLYING) || b.has(Keywords::REACH))

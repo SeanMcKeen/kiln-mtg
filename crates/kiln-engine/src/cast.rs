@@ -235,6 +235,28 @@ fn escalate_cost(def: &CardDef) -> Option<&[CostPart]> {
     })
 }
 
+/// Sneak's "return an unblocked creature you control to its owner's hand"
+/// (CR 702.190a).
+fn sneak_return() -> CostPart {
+    CostPart::ReturnToHand {
+        what: kiln_cards::ir::ObjectFilter {
+            types: vec!["creature".into()],
+            unblocked: true,
+            controller: kiln_cards::ir::PlayerRel::You,
+            ..kiln_cards::ir::ObjectFilter::default()
+        },
+        count: 1,
+    }
+}
+
+/// A spell's entwine cost (CR 702.42a), if it has one.
+fn entwine_cost(def: &CardDef) -> Option<&[CostPart]> {
+    def.abilities.iter().find_map(|a| match a {
+        Ability::Keyword(kiln_cards::ir::Keyword::Entwine(c)) => Some(c.as_slice()),
+        _ => None,
+    })
+}
+
 /// A spell's kicker cost (CR 702.33a), if it has one.
 fn kicker_cost(def: &CardDef) -> Option<Vec<CostPart>> {
     def.abilities.iter().find_map(|a| match a {
@@ -458,6 +480,11 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // The granted cost is added by the game (it depends on the battlefield).
         CastCost::Prowl => {}
         CastCost::Warp => add(def.warp_cost()?, &mut symbols),
+        // CR 702.190a: and an unblocked creature returned to its owner's hand.
+        CastCost::Sneak => {
+            add(def.sneak_cost()?, &mut symbols);
+            add(&[sneak_return()], &mut symbols);
+        }
         CastCost::Blitz => add(def.blitz_cost()?, &mut symbols),
         CastCost::Surge => add(def.surge_cost()?, &mut symbols),
         CastCost::FaceDown => add(&[CostPart::Mana("{3}".into())], &mut symbols),
@@ -895,6 +922,10 @@ impl Game {
             if def.warp_cost().is_some() && self.cast_from_hand(ctx.source) {
                 candidates.push(CastCost::Warp);
             }
+            // CR 702.190a: sneak, in its caster's declare blockers step.
+            if self.sneak_window(p, def) {
+                candidates.push(CastCost::Sneak);
+            }
             // CR 702.37a, 702.37c, 702.168b: face down for {3}, from any zone
             // it could be cast from.
             if def.face_down_kind().is_some() {
@@ -941,6 +972,16 @@ impl Game {
                     candidates.push(CastCost::Harmonize { tap: Some(c) });
                 }
             }
+        }
+        // Cast at instant speed only through sneak: only for its sneak cost.
+        let sorcery_timing =
+            self.turn.active == p && self.turn.step.is_main() && self.stack.is_empty();
+        if !sorcery_timing
+            && self.sneak_window(p, def)
+            && !self.cast_any_time_always(p, def, ctx.source)
+            && !self.conditional_flash_ok(p, def, ctx.source)
+        {
+            candidates.retain(|c| *c == CastCost::Sneak);
         }
         let x_floor = self.x_floor(def, None, p, ctx.source);
         let mut out = Vec::new();
@@ -1152,7 +1193,32 @@ impl Game {
     /// flash (CR 702.8a), or an effect letting them cast it as though it had
     /// flash (CR 601.3b).
     pub(crate) fn cast_any_time(&self, p: PlayerId, def: &CardDef, card: ObjectId) -> bool {
-        self.cast_any_time_always(p, def, card) || self.conditional_flash_ok(p, def, card)
+        self.cast_any_time_always(p, def, card)
+            || self.conditional_flash_ok(p, def, card)
+            || self.sneak_window(p, def)
+    }
+
+    /// CR 702.190a: a card with sneak, in its caster's declare blockers step
+    /// with an unblocked creature of theirs to return (any time they could
+    /// cast an instant; Teferi, Time Raveler still forbids it).
+    fn sneak_window(&self, p: PlayerId, def: &CardDef) -> bool {
+        def.sneak_cost().is_some()
+            && self.turn.active == p
+            && self.turn.step == crate::Step::DeclareBlockers
+            && self.cast_any_time_allowed(p)
+            && self.battlefield.iter().any(|id| {
+                self.obj(*id).is_some_and(|o| o.controller == p)
+                    && self.matches_filter(
+                        *id,
+                        &kiln_cards::ir::ObjectFilter {
+                            types: vec!["creature".into()],
+                            unblocked: true,
+                            ..kiln_cards::ir::ObjectFilter::default()
+                        },
+                        p,
+                        None,
+                    )
+            })
     }
 
     /// "As though it had flash if it targets [filter]": some legal first
@@ -1871,7 +1937,11 @@ impl Game {
                     },
                 };
                 let Some(Effect::Modal {
-                    min, max, max_if, ..
+                    min,
+                    max,
+                    max_if,
+                    modes: all_modes,
+                    ..
                 }) = effect
                 else {
                     return self.advance(t, next);
@@ -1881,14 +1951,26 @@ impl Game {
                     _ => max,
                 };
                 let chosen = item.modes.len();
+                // CR 702.42a: entwined, every mode is chosen, for its cost.
+                let entwine = entwine_cost(def).filter(|_| item.ability.is_none());
+                let every = u32::try_from(all_modes.len()).unwrap_or(u32::MAX);
+                let entwining = entwine.is_some() && chosen > *max as usize;
+                let max = if entwine.is_some() { &every } else { max };
                 let mut modes: Vec<Option<u8>> = Vec::new();
-                if chosen >= *min as usize {
+                if chosen >= *min as usize && !entwining {
                     modes.push(None);
                 }
                 if chosen < *max as usize {
                     // Spree: a mode whose cost can't also be paid isn't offered;
-                    // nor, with escalate, a second or later mode (CR 702.120a).
-                    let esc = escalate_cost(def).filter(|_| chosen >= 1 && item.ability.is_none());
+                    // nor, with escalate, a second or later mode (CR 702.120a),
+                    // nor, past the usual number, one without the entwine cost.
+                    let normal_max = match effect {
+                        Some(Effect::Modal { max, .. }) => *max as usize,
+                        _ => 1,
+                    };
+                    let esc = escalate_cost(def)
+                        .filter(|_| chosen >= 1 && item.ability.is_none())
+                        .or_else(|| entwine.filter(|_| chosen == normal_max));
                     let base = (spree_costs(def).is_some() || esc.is_some())
                         .then(|| {
                             self.spell_shape(def, None, item.cost, item.object, item.controller)
@@ -2350,6 +2432,19 @@ impl Game {
                         });
                     candidates.retain(|c| {
                         matches!(c, Target::Object(id) if self.obj(*id).map(|o| o.owner) == lead)
+                    });
+                }
+                // "that each have a different mana value" (CR 601.2c).
+                if spec.distinct_mana_values && !chosen.is_empty() {
+                    let taken: Vec<u32> = chosen
+                        .iter()
+                        .filter_map(|x| match x {
+                            Target::Object(id) => Some(self.mana_value_of(*id)),
+                            _ => None,
+                        })
+                        .collect();
+                    candidates.retain(|c| {
+                        matches!(c, Target::Object(id) if !taken.contains(&self.mana_value_of(*id)))
                     });
                 }
                 // "from a single graveyard" (CR 601.2c): later picks share
@@ -2845,6 +2940,18 @@ impl Game {
                     add_parts(&mut shape, parts);
                 }
             }
+        }
+        // CR 702.42a: entwine, with more modes than the spell normally allows.
+        if ability.is_none()
+            && let Some(e) = entwine_cost(def)
+            && let Some(Effect::Modal { max, .. }) = def.spell().map(|s| &s.effect)
+            && let Some(item) = self
+                .stack
+                .iter()
+                .find(|s| s.is_spell() && s.object == object)
+            && item.modes.len() > *max as usize
+        {
+            add_parts(&mut shape, e);
         }
         // CR 702.120a: escalate, for each mode beyond the first.
         if ability.is_none()

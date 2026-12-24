@@ -294,6 +294,9 @@ pub enum CastCost {
     /// The harmonize cost from its owner's graveyard, tapping this creature
     /// to reduce it (CR 702.180a-b).
     Harmonize { tap: Option<ObjectId> },
+    /// The sneak cost, returning an unblocked creature its caster controls
+    /// to hand, during their declare blockers step (CR 702.190a).
+    Sneak,
 }
 
 /// How one hybrid or Phyrexian mana symbol is paid (CR 107.4e–f).

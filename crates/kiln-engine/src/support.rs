@@ -110,6 +110,15 @@ pub(crate) fn check(def: &CardDef) -> Check {
             ) => cast_cost(c)?,
             // CR 702.120a: added to the cost for each extra mode (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => cast_cost(c)?,
+            // CR 702.42a: all modes for an additional cost (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Entwine(c)) => cast_cost(c)?,
+            // CR 702.190a; a permanent spell would enter attacking (702.190b).
+            Ability::Keyword(kiln_cards::ir::Keyword::Sneak(c)) => {
+                if def.is_permanent_card() {
+                    return Err("sneak on a permanent spell (it enters attacking)".into());
+                }
+                cast_cost(c)?;
+            }
             // CR 702.153a: an optional additional cost and a copy trigger.
             Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => {
                 cast_cost(&crate::cast::casualty_cost(*n))?;
@@ -290,6 +299,12 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 kiln_cards::ir::ChoiceSpec::Opponent => {
                     return Err("choosing a player as a permanent enters".into());
                 }
+                kiln_cards::ir::ChoiceSpec::LifeAmount => {
+                    return Err("paying life as a permanent enters".into());
+                }
+                kiln_cards::ir::ChoiceSpec::PlayerMostLife => {
+                    return Err("choosing a player as a permanent enters".into());
+                }
             },
             // Whole-ability escapes need a hook per ability kind; none is needed yet.
             Ability::Escape(e) => {
@@ -416,6 +431,11 @@ fn effect(e: &Effect) -> Check {
         Effect::LookAtCards(what) => set(what),
         Effect::ExileSameName(_) | Effect::OwnersGainControl(_) => Ok(()),
         Effect::NextSpellBoon { .. } => Ok(()),
+        Effect::CostLessThisTurn { amount, .. } => quantity(amount),
+        Effect::CantBeBlockedByPlayerThisTurn { what, player: who } => {
+            set(what)?;
+            player(who)
+        }
         Effect::ForEachObject { what, effect: x } => {
             set(what)?;
             effect(x)
@@ -1218,6 +1238,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::ColorsOf(_)
             | QuantityExpr::ColorsAmong(_)
             | QuantityExpr::PartySize(_)
+            | QuantityExpr::LifeLostThisTurn(_)
             | QuantityExpr::GreatestPower { .. }
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),

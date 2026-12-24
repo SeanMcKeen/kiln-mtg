@@ -2042,6 +2042,8 @@ impl Game {
         self.no_activations_eot.clear();
         self.next_uncounterable.clear();
         self.spell_boons.clear();
+        self.unblockable_by.clear();
+        self.turn_reductions.clear();
         let (turn, active) = (self.turn.number, self.turn.active);
         self.cast_permissions.retain(|x| {
             !x.this_turn

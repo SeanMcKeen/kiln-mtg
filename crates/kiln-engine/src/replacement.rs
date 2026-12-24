@@ -708,6 +708,7 @@ impl Game {
         let temp: u32 = self
             .temp_reductions
             .iter()
+            .chain(&self.turn_reductions)
             .filter(|(p, source, spells, _)| {
                 *p == caster && self.spell_matches_for_caster(card, spells, *p, *source, caster)
             })

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Plunge into Darkness: without mana for entwine, one mode only; paying 0 life looks at no cards (CR 702.42a, 119.4, 107.1b)"
+cr: ["702.42a", "700.2a", "119.4"]
+verifies: [Plunge into Darkness]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Plunge into Darkness]
+    library: [Island, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Plunge into Darkness
+  - choose: Mode 2
+  # Straight to paying: the other mode would need entwine's {B}.
+  - check: { decision: { player: P1, options: ["Pay with Swamp, Swamp", "Pay manually"] } }
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - choose: Choose 0
+expect:
+  life: { P1: 20 }
+  zones:
+    P1.hand: []
+    P1.library: [Island, Lightning Bolt]
+    P1.graveyard: [Plunge into Darkness]

@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Rowan, Scion of War: black and/or red spells cost {X} less this turn, X the life lost this turn, fixed as the ability resolves (CR 601.2f, 119.3, 602.5d)"
+cr: ["601.2f", "119.3", "602.5d"]
+verifies: ["Rowan, Scion of War"]
+players:
+  - battlefield: ["Rowan, Scion of War", Swamp, Swamp, Swamp]
+    hand: ["Night's Whisper", Demonic Tutor]
+    library: [Island, Forest, Mountain, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Night's Whisper: P1 loses 2 life.
+  - choose: "Cast Night's Whisper"
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - check: { life: { P1: 18 } }
+  - choose: "Activate Rowan, Scion of War ability 2"
+  - pass_all
+  # Demonic Tutor ({1}{B}) costs {B}: X is 2, but only generic mana goes.
+  - choose: Cast Demonic Tutor
+  - check: { decision: { player: P1, options: ["Pay with Swamp", "Pay manually"] } }
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: Find Mountain
+expect:
+  life: { P1: 18 }
+  tapped: { "Rowan, Scion of War": true }
+  zones:
+    P1.hand: [Island, Forest, Mountain]

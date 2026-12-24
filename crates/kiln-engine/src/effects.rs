@@ -1753,6 +1753,32 @@ impl Game {
                         only: Vec::new(),
                         max: *max,
                     },
+                    // CR 119.4: a player can pay life only up to their total.
+                    ChoiceSpec::LifeAmount => DecisionKind::ChooseNumber {
+                        source,
+                        min: 0,
+                        only: Vec::new(),
+                        max: self.player(who).life.max(0),
+                    },
+                    // CR 119.1: life totals now; ties are all offered.
+                    ChoiceSpec::PlayerMostLife => {
+                        let most = self
+                            .players
+                            .iter()
+                            .filter(|q| q.in_game())
+                            .map(|q| q.life)
+                            .max();
+                        let players: Vec<PlayerId> = self
+                            .players
+                            .iter()
+                            .filter(|q| q.in_game() && Some(q.life) == most)
+                            .map(|q| q.id)
+                            .collect();
+                        if players.is_empty() {
+                            return Flow::Continue;
+                        }
+                        DecisionKind::ChoosePlayer { source, players }
+                    }
                     ChoiceSpec::Opponent => {
                         let players: Vec<PlayerId> = self
                             .players
@@ -3044,6 +3070,15 @@ impl Game {
                     self.next_uncounterable.push(p);
                 }
             }
+            Effect::CantBeBlockedByPlayerThisTurn { what, player } => {
+                if let Some(p) = self.player_ref(&t.ctx, player) {
+                    for id in self.set_now(&t.ctx, what) {
+                        if self.on_battlefield_now(id) && !self.unblockable_by.contains(&(id, p)) {
+                            self.unblockable_by.push((id, p));
+                        }
+                    }
+                }
+            }
             Effect::NextSpellBoon {
                 filter,
                 flash,
@@ -3793,6 +3828,14 @@ impl Game {
                         .push((remember.clone(), SmallVec::from_elem(id, 1)));
                     // CR 614.12: an "as it enters" choice is asked first.
                     self.place_or_defer(t, id, Destination::Battlefield, p);
+                }
+            }
+            // CR 601.2f: X is locked in now (Rowan, Scion of War).
+            Effect::CostLessThisTurn { spells, amount } => {
+                let n = self.amount(&t.ctx, amount);
+                if n > 0 {
+                    self.turn_reductions
+                        .push((t.ctx.controller, t.ctx.source, spells.clone(), n));
                 }
             }
             Effect::CostLessUntilYourNextTurn { spells, amount } => {
@@ -5376,6 +5419,14 @@ impl Game {
                         .unwrap_or(0)
                 }
                 // CR 700.8a-b: the best assignment of creatures to roles.
+                QuantityExpr::LifeLostThisTurn(who) => match self.player_ref(ctx, who) {
+                    Some(p) => self
+                        .life_lost_turn
+                        .iter()
+                        .find(|x| x.0 == p)
+                        .map_or(0, |x| i64::from(x.1)),
+                    None => 0,
+                },
                 QuantityExpr::PartySize(who) => match self.player_ref(ctx, who) {
                     Some(p) => i64::from(self.party_size(p)),
                     None => 0,
@@ -8459,6 +8510,11 @@ impl Game {
             RestOrder::Graveyard => {
                 for id in rest {
                     self.place(&mut t.ctx, id, Destination::Graveyard, who);
+                }
+            }
+            RestOrder::Exile => {
+                for id in rest {
+                    self.place(&mut t.ctx, id, Destination::Exile, who);
                 }
             }
             RestOrder::Shuffle => self.shuffle_library(who),

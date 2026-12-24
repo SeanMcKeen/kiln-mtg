@@ -912,6 +912,7 @@ impl CardDef {
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             }),
@@ -1152,6 +1153,14 @@ impl CardDef {
     pub fn harmonize_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Harmonize(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
+    /// Its sneak cost (CR 702.190a), if it has one.
+    pub fn sneak_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Sneak(c)) => Some(c.as_slice()),
             _ => None,
         })
     }
@@ -1942,6 +1951,10 @@ pub struct CardPool {
     /// Some definition has echo: each player's previous turn is recorded.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_echo: bool,
+    /// Some definition counts the life a player lost this turn (Rowan,
+    /// Scion of War): games keep that tally.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_life_lost: bool,
     /// Whether any card has daybound or nightbound (CR 731).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_day_night: bool,
@@ -2361,6 +2374,7 @@ fn equip(cost: Vec<CostPart>) -> Ability {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }],
@@ -2979,6 +2993,7 @@ fn scavenge(mut cost: Vec<CostPart>, power: i32) -> Ability {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }],
@@ -3014,6 +3029,7 @@ fn partner_with(name: &str) -> Ability {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }],
@@ -3358,6 +3374,7 @@ fn mentor() -> Ability {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }],
@@ -3509,6 +3526,7 @@ fn modular(n: u32) -> [Ability; 2] {
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             }],
@@ -3569,6 +3587,7 @@ fn soulshift(n: u32) -> Ability {
             when: None,
             different_from: None,
             same_zone: false,
+            distinct_mana_values: false,
             count_x: false,
             at_least: None,
         }],
@@ -4057,6 +4076,7 @@ impl CardPool {
                 when: None,
                 different_from: None,
                 same_zone: false,
+                distinct_mana_values: false,
                 count_x: false,
                 at_least: None,
             };
@@ -4281,6 +4301,10 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Echo(_))));
+        self.tracks_life_lost |= def
+            .abilities
+            .iter()
+            .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"life_lost_this_turn\"")));
         self.has_day_night |= def.abilities.iter().any(|a| {
             matches!(
                 a,
@@ -4422,6 +4446,11 @@ impl CardPool {
     /// Whether some definition has echo (CR 702.30a).
     pub fn tracks_echo(&self) -> bool {
         self.tracks_echo
+    }
+
+    /// Whether games keep each player's life lost this turn; see the field.
+    pub fn tracks_life_lost(&self) -> bool {
+        self.tracks_life_lost
     }
 
     /// Whether any card has daybound or nightbound (CR 731).
@@ -4797,6 +4826,7 @@ fn one_target(what: TargetKind) -> Vec<TargetSpec> {
         when: None,
         different_from: None,
         same_zone: false,
+        distinct_mana_values: false,
         count_x: false,
         at_least: None,
     }]
