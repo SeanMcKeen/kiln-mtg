@@ -320,6 +320,7 @@ impl Game {
                 if *won { "wins" } else { "loses" }
             ),
             Event::Explored { object } => format!("{} explores", name(object)?),
+            Event::Exerted { object } => format!("{} is exerted", name(object)?),
             Event::LookedAtCard { viewer, .. } => format!("{viewer} looks at a card"),
             Event::AttackedAlone { object } => format!("{} attacks alone", name(object)?),
             Event::PlayerAttacked { player, attacker } => format!("{attacker} attacks {player}"),

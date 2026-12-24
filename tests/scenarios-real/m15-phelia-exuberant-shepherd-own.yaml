@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Phelia, Exuberant Shepherd: exile a permanent as she attacks; her own permanent returns under her controller's control, so she gets a +1/+1 counter (CR 603.7a, 400.7j)"
+cr: ["603.7a", "400.7j", "610.3"]
+verifies: ["Phelia, Exuberant Shepherd"]
+players:
+  - battlefield: ["Phelia, Exuberant Shepherd", Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Phelia, Exuberant Shepherd attacks P2"
+  # "up to one other target nonland permanent".
+  - check: { decision: { player: P1, options: ["No more targets", "Target Sol Ring (P1)"] } }
+  - choose: Target Sol Ring (P1)
+  - pass_all
+  - check: { zones: { exile: [Sol Ring], P1.battlefield: ["Phelia, Exuberant Shepherd"] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  # CR 603.7a: the delayed trigger resolves in the end step.
+  - check: { step: end }
+  - pass_all
+# Sol Ring returns under its owner's control, which is Phelia's controller.
+expect:
+  life: { P2: 18 }
+  zones:
+    exile: []
+    P1.battlefield: ["Phelia, Exuberant Shepherd", Sol Ring]
+  counters: { "Phelia, Exuberant Shepherd": { +1/+1: 1 } }
+  pt: { "Phelia, Exuberant Shepherd": [3, 3] }

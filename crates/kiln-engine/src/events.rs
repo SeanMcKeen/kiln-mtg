@@ -203,6 +203,10 @@ pub enum Event {
     Explored {
         object: ObjectId,
     },
+    /// A creature was exerted as it attacked (CR 701.43d).
+    Exerted {
+        object: ObjectId,
+    },
     /// A face-down permanent was turned face up (CR 702.37e, 708.8).
     TurnedFaceUp {
         object: ObjectId,
@@ -378,6 +382,7 @@ impl Event {
             Event::LifeGained { .. } | Event::LifeLost { .. } => "119.3",
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::Explored { .. } => "701.44b",
+            Event::Exerted { .. } => "701.43d",
             Event::Cycled { .. } => "702.29c",
             Event::TurnedFaceUp { .. } => "702.37e",
             Event::LookedAtCard { .. } => "402.3",

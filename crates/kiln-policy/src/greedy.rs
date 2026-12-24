@@ -1221,6 +1221,8 @@ impl Policy for GreedyPolicy {
                 OptionalKind::TapOrUntap => Self::tap_or_untap(view),
                 // Zilortha: damage to the player rather than the blockers.
                 OptionalKind::AssignAsUnblocked => 1,
+                // An exert trigger is worth more than one missed untap.
+                OptionalKind::Exert => 1,
                 // Keep it tapped while an effect lasts only that long.
                 OptionalKind::KeepTapped => usize::from(view.holds_while_tapped(d)),
                 // More counters for opponents (poison), not oneself.

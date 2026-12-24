@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Witch's Mark: discard to draw two, then a Wicked Role on a creature you control (CR 608.2c, 111.10q, 303.7)"
+cr: ["608.2c", "111.10q", "303.7"]
+verifies: [Witch's Mark]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: [Witch's Mark, Island]
+    library: [Opt, Ponder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Witch's Mark
+  # "up to one target creature you control" (CR 115.1, 601.2c).
+  - check: { decision: { player: P1, options: ["No more targets", "Target Grizzly Bears (P1)"] } }
+  - choose: Target Grizzly Bears (P1)
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  # "You may discard a card. If you do, draw two cards."
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+# Island was the only card to discard. The Role token is named Wicked (CR 111.10q) and gives +1/+1.
+expect:
+  zones:
+    P1.hand: [Opt, Ponder]
+    P1.graveyard: [Island, Witch's Mark]
+    P1.battlefield: [Mountain, Mountain, Grizzly Bears, Wicked]
+  pt: { Grizzly Bears: [3, 3] }

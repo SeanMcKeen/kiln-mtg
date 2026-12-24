@@ -273,11 +273,69 @@ impl Game {
             let object = only.object;
             self.log(Event::AttackedAlone { object });
         }
+        let exert: SmallVec<[ObjectId; 4]> = attackers
+            .iter()
+            .map(|a| a.object)
+            .filter(|id| self.exert_ability(*id).is_some())
+            .collect();
         if let Some(c) = &mut self.combat {
             c.attackers = attackers;
             c.declared_attackers = true;
             self.bump_state_statics();
         }
+        // CR 508.1g: optional costs to attack, chosen once the attackers are
+        // declared: "you may exert [it] as it attacks" (CR 701.43d).
+        if !exert.is_empty() {
+            self.tasks.push(Task::Exert { left: exert });
+        }
+    }
+
+    /// The index of `id`'s "you may exert ~ as it attacks" ability, if it may
+    /// be exerted now ("if ~ hasn't been exerted this turn", CR 701.43d).
+    pub(crate) fn exert_ability(&self, id: ObjectId) -> Option<u8> {
+        self.abilities_of(id).iter().find_map(|(r, a)| match a {
+            kiln_cards::ir::Ability::Static(s) => match s.effect {
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::MayExertAsAttacks { once_per_turn },
+                ) if !(once_per_turn && self.done_this_turn.contains(&(id, r.ability))) => {
+                    Some(r.ability)
+                }
+                _ => None,
+            },
+            _ => None,
+        })
+    }
+
+    /// Offer the next declared attacker its exert choice (CR 701.43d).
+    pub(crate) fn exert_step(&mut self, mut left: SmallVec<[ObjectId; 4]>) {
+        let active = self.turn.active;
+        while !left.is_empty() {
+            let id = left.remove(0);
+            if self.on_battlefield_now(id) && self.exert_ability(id).is_some() {
+                self.tasks.push(Task::Exert { left });
+                self.decide(
+                    active,
+                    DecisionKind::Optional {
+                        source: id,
+                        kind: crate::decision::OptionalKind::Exert,
+                    },
+                    "701.43d",
+                );
+                return;
+            }
+        }
+    }
+
+    /// Exert an attacker (CR 701.43a): it won't untap during its
+    /// controller's next untap step; its "when you do" ability triggers.
+    pub(crate) fn exert_attacker(&mut self, id: ObjectId) {
+        if let Some(i) = self.exert_ability(id) {
+            self.done_this_turn.push((id, i));
+        }
+        if !self.skip_untap.contains(&id) {
+            self.skip_untap.push(id);
+        }
+        self.log(Event::Exerted { object: id });
     }
 
     pub(crate) fn attack_answer(

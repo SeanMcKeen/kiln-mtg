@@ -1955,6 +1955,10 @@ pub struct CardPool {
     /// Scion of War): games keep that tally.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_life_lost: bool,
+    /// Some definition asks whether this is the turn's first combat phase
+    /// (Raph & Leo): games count the combat phases that ended.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_combats: bool,
     /// Whether any card has daybound or nightbound (CR 731).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_day_night: bool,
@@ -4367,6 +4371,10 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"life_lost_this_turn\"")));
+        self.tracks_combats |= def
+            .abilities
+            .iter()
+            .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"first_combat_phase\"")));
         self.has_day_night |= def.abilities.iter().any(|a| {
             matches!(
                 a,
@@ -4513,6 +4521,11 @@ impl CardPool {
     /// Whether games keep each player's life lost this turn; see the field.
     pub fn tracks_life_lost(&self) -> bool {
         self.tracks_life_lost
+    }
+
+    /// Whether games count the combat phases that ended this turn.
+    pub fn tracks_combats(&self) -> bool {
+        self.tracks_combats
     }
 
     /// Whether any card has daybound or nightbound (CR 731).

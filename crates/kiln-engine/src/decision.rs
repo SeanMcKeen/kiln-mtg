@@ -342,6 +342,8 @@ pub enum OptionalKind {
     /// "You may choose not to untap [this]": option 0 untaps it, 1 keeps it
     /// tapped (CR 502.3).
     KeepTapped,
+    /// "You may exert [this] as it attacks" (CR 701.43d): option 1 exerts it.
+    Exert,
 }
 
 /// Why a card is being chosen.

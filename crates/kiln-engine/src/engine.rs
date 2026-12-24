@@ -152,6 +152,11 @@ pub(crate) enum Task {
     },
     ManualPay(crate::cast::ManualPayTask),
     DeclareAttackers(crate::combat::AttackTask),
+    /// CR 508.1g, 701.43d: the declared attackers still to be offered
+    /// "you may exert [it] as it attacks".
+    Exert {
+        left: SmallVec<[ObjectId; 4]>,
+    },
     DeclareBlockers(crate::combat::BlockTask),
     CombatDamage(crate::combat::DamageTask),
     Cleanup {
@@ -469,6 +474,9 @@ pub struct Game {
     pub(crate) turn_reductions: Vec<(PlayerId, ObjectId, ir::ObjectFilter, u32)>,
     /// Life each player has lost this turn (CR 119.3).
     pub(crate) life_lost_turn: Vec<(PlayerId, u32)>,
+    /// Combat phases that ended this turn, counted only when a card asks
+    /// (CR 500.8; Raph & Leo).
+    pub(crate) combats_ended: u8,
     /// "Until your next turn, [spells] cost {N} more" (Tax Collector):
     /// (player, source, spells relative to that player, amount), ended as
     /// that player's next turn begins.
@@ -738,6 +746,7 @@ impl Game {
             temp_reductions: Vec::new(),
             turn_reductions: Vec::new(),
             life_lost_turn: Vec::new(),
+            combats_ended: 0,
             temp_increases: Vec::new(),
             detained: Vec::new(),
             free_casts: Vec::new(),
@@ -1280,6 +1289,9 @@ impl Game {
         if !self.turn_reductions.is_empty() || !self.life_lost_turn.is_empty() {
             self.turn_reductions.hash(&mut h);
             self.life_lost_turn.hash(&mut h);
+        }
+        if self.combats_ended > 0 {
+            self.combats_ended.hash(&mut h);
         }
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.hash(&mut h);
@@ -2620,6 +2632,7 @@ impl Game {
             Task::ChooseFace { .. } | Task::EnteringLand { .. } => {}
             Task::ManualPay(t) => self.manual_pay_step(t),
             Task::DeclareAttackers(t) => self.attack_step(t),
+            Task::Exert { left } => self.exert_step(left),
             Task::DeclareBlockers(t) => self.block_step(t),
             Task::CombatDamage(t) => self.damage_step(t),
             Task::Cleanup { discarded } => self.cleanup(discarded),
@@ -2822,6 +2835,18 @@ impl Game {
             ) => self.unblocked_answer(t, source, option == 1),
             (Task::CombatDamage(t), DecisionKind::AssignDamage { recipients, .. }) => {
                 self.damage_answer(t, recipients[option]);
+            }
+            (
+                Task::Exert { left },
+                DecisionKind::Optional {
+                    source,
+                    kind: crate::decision::OptionalKind::Exert,
+                },
+            ) => {
+                if option == 1 {
+                    self.exert_attacker(source);
+                }
+                self.tasks.push(Task::Exert { left });
             }
             (
                 Task::Untap { asked, mut keep },
@@ -3312,6 +3337,7 @@ impl Game {
         }
         self.player_mut(next).last_turn = number;
         self.life_lost_turn.clear();
+        self.combats_ended = 0;
         // "Until your next turn" effects end as that turn begins (CR 611.2b).
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.retain(|x| x.0 != next);
@@ -3704,6 +3730,9 @@ impl Game {
             Step::EndCombat => {
                 // CR 511.3: creatures stop attacking and blocking as combat ends.
                 self.combat = None;
+                if self.pool.tracks_combats() {
+                    self.combats_ended = self.combats_ended.saturating_add(1);
+                }
                 self.bump_state_statics();
                 self.bump_state_statics();
                 self.left_blocks.clear();

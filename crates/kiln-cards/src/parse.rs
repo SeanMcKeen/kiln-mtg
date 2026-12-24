@@ -1227,6 +1227,37 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    // "[if ~ hasn't been exerted this turn, ]you may exert ~ as it attacks.
+    // when you do, [effect]" (CR 701.43d, 607.2h).
+    {
+        let body = line.trim_end_matches('.');
+        let (once, body) = match body.strip_prefix("if ~ hasn't been exerted this turn, ") {
+            Some(r) => (true, r),
+            None => (false, body),
+        };
+        let rest = body
+            .strip_prefix("you may exert ~ as it attacks")
+            .or_else(|| body.strip_prefix("you may exert it as it attacks"));
+        if let Some(rest) = rest {
+            let mut v = vec![Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::MayExertAsAttacks {
+                    once_per_turn: once,
+                }),
+                condition: None,
+            })];
+            if !rest.is_empty() {
+                let effect = rest.strip_prefix(". when you do, ")?;
+                let Some(Ability::Triggered(mut t)) =
+                    triggered(&format!("whenever ~ attacks, {effect}."))
+                else {
+                    return None;
+                };
+                t.trigger = Trigger::Exerted;
+                v.push(Ability::Triggered(t));
+            }
+            return Some(LineIr::Abilities(v));
+        }
+    }
     if let Some(a) = station(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
@@ -2495,6 +2526,17 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     // "that token gains haste until end of turn": what the effect created.
     if c.lit("that token") || c.lit("those tokens") || c.lit("the token") {
         return Some(ObjectSet::One(ObjectRef::Remembered("token".into())));
+    }
+    // "exile target nonland permanent. at the beginning of the next end
+    // step, return that card to the battlefield": the target, followed to
+    // the zone it went to like "it" (CR 400.7j).
+    if ctx
+        .targets
+        .last()
+        .is_some_and(|t| matches!(t.what, TargetKind::Object(_)))
+        && c.lit("that card")
+    {
+        return ctx.last().map(|t| ObjectSet::One(ObjectRef::Target(t)));
     }
     if c.word("it") {
         if ctx.about_other && ctx.targets.is_empty() {
@@ -4865,6 +4907,39 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         if sentence.contains(", where x is ") {
             effects.push(where_x(sentence, ctx)?);
+            continue;
+        }
+        // "At the beginning of the next end step, return that card to the
+        // battlefield under its owner's control. If it entered under your
+        // control, put a +1/+1 counter on ~" (Phelia): part of that delayed
+        // trigger, asked about the returned target (CR 603.7, 400.7j).
+        if let Some(rest) = sentence.strip_prefix("if it entered under your control, ")
+            && let Some(Effect::Delayed { effect, .. }) = effects.last()
+            && let Effect::Move {
+                what: ObjectSet::One(ObjectRef::Target(t)),
+                to: Destination::Battlefield,
+                ..
+            } = effect.as_ref()
+        {
+            let t = *t;
+            let then = clause_with_and(rest, ctx)?;
+            if let Some(Effect::Delayed { effect, .. }) = effects.last_mut() {
+                let back = std::mem::replace(effect.as_mut(), Effect::Seq(Vec::new()));
+                **effect = Effect::Seq(vec![
+                    back,
+                    Effect::If {
+                        condition: Condition::TargetMatches {
+                            target: t,
+                            filter: ObjectFilter {
+                                controller: PlayerRel::You,
+                                ..ObjectFilter::default()
+                            },
+                        },
+                        then: Box::new(then),
+                        otherwise: None,
+                    },
+                ]);
+            }
             continue;
         }
         if let Some(e) = sentence_effect(sentence, ctx) {
@@ -10823,7 +10898,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::BecomesTapped(this)
     } else if c.lit("~ blocks") {
         Trigger::Blocks(this)
-    } else if c.lit("~ attacks") {
+    } else if c.lit("~ attacks") || c.lit("~ attack") {
+        // "whenever raph & leo attack": a plural name.
         Trigger::Attacks(this)
     } else if c.lit("~ deals combat damage to a player or planeswalker") {
         Trigger::DealsCombatDamageToPlayerOrPlaneswalker(this)
@@ -13376,6 +13452,9 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     }
     if text == "you're the monarch" {
         return Some(Condition::YouAreMonarch);
+    }
+    if text == "it's the first combat phase of the turn" {
+        return Some(Condition::FirstCombatPhase);
     }
     if text == "you have a full party" {
         return Some(full_party());

@@ -1109,6 +1109,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
         T::ThisTurn(t) => trigger(t),
         T::Cycled
+        | T::Exerted
         | T::TransformsIntoThis
         | T::BecomesClassLevel(_)
         | T::BecomesMonstrous
@@ -1288,7 +1289,8 @@ fn condition(c: &Condition) -> Check {
         | Condition::FaceDown
         | Condition::AnyPlayerLifeAtMost(_)
         | Condition::OpponentControlsMore(_)
-        | Condition::YouAreMonarch => Ok(()),
+        | Condition::YouAreMonarch
+        | Condition::FirstCombatPhase => Ok(()),
         Condition::AtLeast(a, b) => {
             quantity(a)?;
             quantity(b)

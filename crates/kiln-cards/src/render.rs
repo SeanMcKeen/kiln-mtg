@@ -104,6 +104,15 @@ pub fn canonical(text: &str) -> Vec<String> {
             " role token attached to that creature",
         ),
         (
+            "return that card to the battlefield",
+            "return it to the battlefield",
+        ),
+        (
+            "you may exert it as it attacks",
+            "you may exert ~ as it attacks",
+        ),
+        ("whenever ~ attack,", "whenever ~ attacks,"),
+        (
             "if that creature or planeswalker would die this turn, exile it instead",
             "if that creature would die this turn, exile it instead",
         ),
@@ -568,6 +577,30 @@ pub fn render_line(l: &LineIr) -> String {
 
 /// Renders abilities; consecutive keywords share a line, joined by commas.
 pub fn render_abilities(abilities: &[Ability]) -> String {
+    // "you may exert ~ as it attacks. when you do, …" (CR 701.43d).
+    if let [
+        Ability::Static(crate::ir::StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::MayExertAsAttacks { once_per_turn }),
+            condition: None,
+        }),
+        rest @ ..,
+    ] = abilities
+    {
+        let mut s = String::new();
+        if *once_per_turn {
+            s.push_str("if ~ hasn't been exerted this turn, ");
+        }
+        s.push_str("you may exert ~ as it attacks");
+        if let [t @ Ability::Triggered(_)] = rest
+            && let Some(e) = ability(t).strip_prefix("when you exert ~, ")
+        {
+            s.push_str(". when you do, ");
+            s.push_str(e);
+        } else if !rest.is_empty() {
+            return String::new();
+        }
+        return s;
+    }
     // Multiversal Passage: the choice and the shockland replacement.
     if let [
         Ability::AsEnters {
@@ -5320,6 +5353,33 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // Several sentences: the delay is written first (Phelia).
+        Effect::Delayed {
+            at:
+                Trigger::BeginningOf {
+                    step: StepName::End,
+                    whose: PlayerRel::Any,
+                },
+            effect: inner,
+            about: None,
+        } if matches!(&**inner, Effect::Seq(v) if matches!(v.as_slice(), [_, Effect::If {
+                condition: Condition::TargetMatches { .. },
+                otherwise: None,
+                ..
+            }])) =>
+        {
+            match &**inner {
+                Effect::Seq(v) => match v.as_slice() {
+                    [back, Effect::If { then, .. }] => format!(
+                        "at the beginning of the next end step, {}. if it entered under your control, {}",
+                        effect(back, t),
+                        effect(then, t)
+                    ),
+                    _ => String::new(),
+                },
+                _ => String::new(),
+            }
+        }
         Effect::Delayed {
             at:
                 Trigger::BeginningOf {
@@ -5988,6 +6048,7 @@ fn trigger_raw(tr: &Trigger) -> String {
             "whenever a source you control deals noncombat damage to an opponent".into()
         }
         Trigger::Cycled => "when you cycle ~".into(),
+        Trigger::Exerted => "when you exert ~".into(),
         Trigger::TurnedFaceUp(f) if f.this => "when ~ is turned face up".into(),
         Trigger::TurnedFaceUp(f) => {
             format!("whenever a {} is turned face up", filter_phrase(f, false))
@@ -6307,6 +6368,7 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::GiftPromised => "the gift was promised".into(),
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
         Condition::YouAreMonarch => "you're the monarch".into(),
+        Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
             Quantity::Fixed(4),
@@ -6370,6 +6432,7 @@ fn activation_phrase(c: &Condition) -> String {
             format!("enchanted creature is {}", words.join(" and "))
         }
         Condition::YouAreMonarch => "you're the monarch".into(),
+        Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
             Quantity::Fixed(4),

@@ -5780,6 +5780,8 @@ impl Game {
                 self.players.iter().any(|p| p.in_game() && p.life <= *n)
             }
             Condition::YouAreMonarch => self.monarch_player() == Some(ctx.controller),
+            // CR 500.8: no combat phase has ended this turn.
+            Condition::FirstCombatPhase => self.combats_ended == 0,
             Condition::OpponentControlsMore(f) => {
                 let mine = ObjectFilter {
                     controller: kiln_cards::ir::PlayerRel::You,

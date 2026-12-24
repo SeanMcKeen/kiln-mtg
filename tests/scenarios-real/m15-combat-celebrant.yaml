@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Combat Celebrant: exert it as it attacks to untap the others and get an additional combat phase (CR 701.43d, 508.1g, 500.8)"
+cr: ["701.43a", "701.43d", "508.1g", "607.2h", "500.8"]
+verifies: [Combat Celebrant]
+players:
+  - battlefield: [Combat Celebrant, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Combat Celebrant attacks P2
+  - choose: Grizzly Bears attacks P2
+  # An optional cost to attack, chosen once the attackers are declared.
+  - check: { decision: { player: P1, options: ["Don't exert Combat Celebrant", "Exert Combat Celebrant"] } }
+  - choose: Exert Combat Celebrant
+  # "When you do": the linked trigger untaps the other creatures.
+  - pass_all
+  - check: { tapped: { Combat Celebrant: true, Grizzly Bears: false } }
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 14 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  # The additional combat phase (CR 500.8): the exerted Celebrant stays tapped.
+  - check: { decision: { player: P1, options: ["Grizzly Bears doesn't attack", "Grizzly Bears attacks P2"] } }
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

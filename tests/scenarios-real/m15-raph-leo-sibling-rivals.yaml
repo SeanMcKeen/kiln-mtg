@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Raph & Leo: in the first combat, untap one or two attackers and get an additional combat phase (CR 603.4, 500.8)"
+cr: ["603.4", "500.8", "115.1d"]
+verifies: ["Raph & Leo, Sibling Rivals"]
+players:
+  - battlefield: ["Raph & Leo, Sibling Rivals", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Raph & Leo, Sibling Rivals attacks P2"
+  - choose: Grizzly Bears attacks P2
+  # "one or two target attacking creatures": at least one.
+  - check: { decision: { player: P1, options: ["Target Raph & Leo, Sibling Rivals (P1)", "Target Grizzly Bears (P1)"] } }
+  - choose: "Target Raph & Leo, Sibling Rivals (P1)"
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - check: { tapped: { "Raph & Leo, Sibling Rivals": false, Grizzly Bears: false } }
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 16 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  # The additional combat phase: both attack again. It's not the first combat
+  # phase, so the ability doesn't trigger (CR 603.4).
+  - choose: "Raph & Leo, Sibling Rivals attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - check: { decision: { player: P1, options: [Pass] }, zones: { stack: [] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

@@ -1121,6 +1121,10 @@ impl Game {
             (Trigger::Cycled, Event::Cycled { player, object }) => {
                 (*object == source).then(|| seen(Some(*object), Some(*player)))
             }
+            // CR 607.2h: "when you do" after "you may exert ~ as it attacks".
+            (Trigger::Exerted, Event::Exerted { object }) => {
+                (*object == source).then(|| seen(Some(*object), None))
+            }
             (Trigger::Explores(f), Event::Explored { object }) => {
                 let ok = if f.this {
                     *object == source

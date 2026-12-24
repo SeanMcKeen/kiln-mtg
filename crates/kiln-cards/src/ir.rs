@@ -706,6 +706,9 @@ pub enum Trigger {
     BecomesTapped(ObjectFilter),
     /// "Whenever a creature you control explores" (CR 701.44b).
     Explores(ObjectFilter),
+    /// "When you do" after "you may exert ~ as it attacks": this object was
+    /// exerted as it attacked (CR 701.43d, 607.2h).
+    Exerted,
     /// "When [this] is turned face up" (CR 708.8).
     TurnedFaceUp(ObjectFilter),
     /// "When you cycle this card": when it's discarded to pay its cycling
@@ -1063,6 +1066,11 @@ pub enum RuleMod {
     /// greater" (CR 702.122a, 702.171a): its power counts N more toward
     /// those costs.
     CrewPowerBonus { n: i32, saddles: bool },
+    /// "You may exert ~ as it attacks" (CR 701.43d): an optional cost to
+    /// attack (CR 508.1g); `once_per_turn`: "if ~ hasn't been exerted this
+    /// turn" (Combat Celebrant). Its "when you do" ability is a triggered
+    /// ability on [`Trigger::Exerted`] (linked, CR 607.2h).
+    MayExertAsAttacks { once_per_turn: bool },
     /// "Any player may cast spells as though they had flash" (Tidal
     /// Barracuda; CR 601.3b).
     AllPlayersCastAsThoughFlash,
@@ -3504,6 +3512,8 @@ pub enum Condition {
     OpponentControlsMore(ObjectFilter),
     /// "if you're the monarch" (CR 725).
     YouAreMonarch,
+    /// "if it's the first combat phase of the turn" (Raph & Leo; CR 500.8).
+    FirstCombatPhase,
     /// "If you control a commander" (CR 903.3d).
     ControlCommander,
     /// "if this is tapped".

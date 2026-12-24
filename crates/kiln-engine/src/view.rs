@@ -407,6 +407,8 @@ impl Game {
                 (OptionalKind::Repeat, _) => "Repeat".into(),
                 (OptionalKind::KeepTapped, 0) => format!("Untap {}", name(*source)),
                 (OptionalKind::KeepTapped, _) => format!("Keep {} tapped", name(*source)),
+                (OptionalKind::Exert, 0) => format!("Don't exert {}", name(*source)),
+                (OptionalKind::Exert, _) => format!("Exert {}", name(*source)),
                 (OptionalKind::AssignAsUnblocked, 0) => "Assign to blockers".into(),
                 (OptionalKind::AssignAsUnblocked, _) => "Assign as though unblocked".into(),
                 (OptionalKind::TapOrUntap, 0) => "Tap".into(),
