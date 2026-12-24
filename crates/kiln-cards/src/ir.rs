@@ -1059,6 +1059,10 @@ pub enum RuleMod {
     AttacksEachCombat,
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
+    /// "~ [saddles Mounts and] crews Vehicles as though its power were N
+    /// greater" (CR 702.122a, 702.171a): its power counts N more toward
+    /// those costs.
+    CrewPowerBonus { n: i32, saddles: bool },
     /// "Any player may cast spells as though they had flash" (Tidal
     /// Barracuda; CR 601.3b).
     AllPlayersCastAsThoughFlash,
@@ -1113,6 +1117,10 @@ pub enum RuleMod {
     /// tokens plus an additional Food token are created instead" (Peregrin
     /// Took; CR 614.1a): one predefined token of this name more.
     ExtraTokenCreated(String),
+    /// "If you would create a Clue, Food, or Treasure token, instead create
+    /// one of each" (Academy Manufactor; CR 614.1a): the tokens of these
+    /// kinds being created become that many of each kind.
+    OneOfEach(Vec<String>),
     /// "Lands you control enter untapped" (Spelunking, Horizon Explorer;
     /// CR 614.1c): even one an effect puts onto the battlefield tapped.
     LandsEnterUntapped,
@@ -1980,6 +1988,20 @@ pub enum Effect {
         /// the beginning of the next end step"; mobilize, CR 702.181a).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         remember: Option<String>,
+    },
+    /// "Create a Royal Role token attached to [object]" (CR 111.10j–r,
+    /// 303.7): `role` names the predefined token ("Royal Role"). With no
+    /// creature to enchant, the token isn't created (CR 303.4i).
+    /// "Until the beginning of your next upkeep, you may play [cards]"
+    /// (Grinning Totem): the permission ends as its controller's next
+    /// upkeep begins.
+    MayPlayUntilYourUpkeep(ObjectSet),
+    CreateRole {
+        role: String,
+        on: ObjectRef,
+        /// Written "that creature" (an earlier target), not a new target.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        that: bool,
     },
     /// "Put N [kind] counters on [objects]" (CR 122.1, 122.6).
     PutCounters {
@@ -3432,6 +3454,15 @@ pub enum QuantityExpr {
     /// "the amount of life you lost this turn": every loss, whatever life
     /// was gained (CR 119.3).
     LifeLostThisTurn(PlayerRef),
+    /// `then` if this spell targets [filter] in slot `target`, else 0
+    /// (Bouncer's Beatdown: "costs {2} less to cast if it targets a black
+    /// permanent"; CR 601.2f). Before the target is chosen, it counts if
+    /// some legal target matches.
+    IfTargets {
+        target: u8,
+        filter: ObjectFilter,
+        then: Box<Quantity>,
+    },
     /// How much mana of one type was spent to cast it ("if {R}{R} was spent
     /// to cast it", Vibrance; CR 601.2h, 400.7d): `mana` is one symbol.
     ManaSpentOf {

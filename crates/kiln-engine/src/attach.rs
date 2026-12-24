@@ -164,6 +164,31 @@ impl Game {
                 _ => auras.push(id),
             }
         }
+        // CR 704.5y: of the Roles one player controls on a permanent, only
+        // the newest stays.
+        let roles: Vec<(ObjectId, Target, Option<PlayerId>, u64)> = self
+            .battlefield
+            .iter()
+            .filter(|id| !auras.contains(id) && self.has_subtype(**id, "Role"))
+            .filter_map(|&id| {
+                let host = self.attachments.iter().find(|(a, _, _)| *a == id)?.1;
+                let o = self.obj(id)?;
+                Some((
+                    id,
+                    host,
+                    self.chars(id).map(|c| c.controller()),
+                    o.timestamp,
+                ))
+            })
+            .collect();
+        for &(id, host, ctl, ts) in &roles {
+            if roles
+                .iter()
+                .any(|&(o, h, c, t)| o != id && h == host && c == ctl && t > ts)
+            {
+                auras.push(id);
+            }
+        }
         for &(a, host, _) in &self.attachments {
             if self.obj(a).is_none_or(|o| o.zone != ZoneId::Battlefield)
                 || self.has_subtype(a, "Aura")

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bouncer's Beatdown: a target that isn't black pays the full {2}{G} (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: ["Bouncer's Beatdown"]
+players:
+  - battlefield: [Forest, Forest, Forest, Charging Rhino, Grizzly Bears]
+    hand: ["Bouncer's Beatdown"]
+  - battlefield: [Dark Confidant, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bouncer's Beatdown"
+  - check: { decision: { player: P1, options_include: ["Target Dark Confidant (P2)", "Target Llanowar Elves (P2)", "Target Grizzly Bears (P1)"] } }
+  - choose: Target Llanowar Elves (P2)
+  - check: { decision: { player: P1, options: ["Pay with Forest, Forest, Forest", "Pay manually"] } }
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+expect:
+  zones:
+    P2.battlefield: [Dark Confidant]
+    exile: [Llanowar Elves]

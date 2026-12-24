@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Defend the Rider: a 1/1 Pilot token that crews as though its power were 2 greater crews a Crew 3 Vehicle alone (CR 702.122a, 700.2)"
+cr: ["702.122a", "700.2", "111.4"]
+verifies: [Defend the Rider]
+players:
+  - battlefield: [Forest, Lifecraft Engine]
+    hand: [Defend the Rider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Defend the Rider
+  - choose: Mode 2
+  - choose: Pay with Forest
+  - pass_all
+  - check:
+      zones: { P1.battlefield: [Forest, Lifecraft Engine, Pilot Token] }
+      pt: { Pilot Token: [1, 1] }
+  # The Pilot alone (1 + 2 = 3) is the only way to pay; it is tapped.
+  - choose: Activate Lifecraft Engine ability 4
+  - pass_all
+expect:
+  tapped: { Pilot Token: true }
+  pt: { Lifecraft Engine: [4, 4] }

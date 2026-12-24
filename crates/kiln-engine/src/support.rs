@@ -431,6 +431,7 @@ fn effect(e: &Effect) -> Check {
         Effect::LookAtCards(what) => set(what),
         Effect::ExileSameName(_) | Effect::OwnersGainControl(_) => Ok(()),
         Effect::NextSpellBoon { .. } => Ok(()),
+        Effect::CreateRole { .. } | Effect::MayPlayUntilYourUpkeep(_) => Ok(()),
         Effect::CostLessThisTurn { amount, .. } => quantity(amount),
         Effect::CantBeBlockedByPlayerThisTurn { what, player: who } => {
             set(what)?;
@@ -913,9 +914,6 @@ fn permanent_kind(def: &CardDef) -> Check {
     if t.has_subtype("Saga") && def.final_chapter().is_none() {
         return Err("a Saga without chapter abilities (CR 714.2d)".into());
     }
-    if t.has_subtype("Role") {
-        return Err("Roles (CR 704.5y)".into());
-    }
     // CR 721.2b: a station card's power/toughness box makes it a creature
     // at its station symbol; not modelled yet.
     if !def.is(CardType::Creature)
@@ -1239,6 +1237,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::ColorsAmong(_)
             | QuantityExpr::PartySize(_)
             | QuantityExpr::LifeLostThisTurn(_)
+            | QuantityExpr::IfTargets { .. }
             | QuantityExpr::GreatestPower { .. }
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),

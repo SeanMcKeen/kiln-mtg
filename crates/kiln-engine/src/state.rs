@@ -239,6 +239,9 @@ pub(crate) struct Permission {
     pub next_turn_after: Option<u32>,
     /// "Until your next end step": it ends as the player's end step begins.
     pub until_end_step: bool,
+    /// "Until the beginning of your next upkeep": it ends as the player's
+    /// upkeep begins (Grinning Totem).
+    pub until_upkeep: bool,
     /// "without paying their mana costs" (CR 118.9).
     pub free: bool,
     /// Its owner draws a card when it's played or cast this way (Apple of Eden).

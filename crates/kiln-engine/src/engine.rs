@@ -1645,6 +1645,7 @@ impl Game {
             group: None,
             next_turn_after: None,
             until_end_step: false,
+            until_upkeep: false,
             free: false,
             owner_draws: false,
             after_turn: None,
@@ -2584,6 +2585,7 @@ impl Game {
                                 group: None,
                                 next_turn_after: None,
                                 until_end_step: false,
+                                until_upkeep: false,
                                 free: false,
                                 owner_draws: false,
                                 after_turn: None,
@@ -3524,7 +3526,15 @@ impl Game {
                     .retain(|x| !(x.until_end_step && x.player == active));
                 self.tasks.push(Task::Priority { checked: false });
             }
-            Step::Upkeep | Step::EndCombat | Step::PostcombatMain => {
+            Step::Upkeep => {
+                // "until the beginning of your next upkeep" ends as it begins.
+                if self.cast_permissions.iter().any(|x| x.until_upkeep) {
+                    self.cast_permissions
+                        .retain(|x| !(x.until_upkeep && x.player == active));
+                }
+                self.tasks.push(Task::Priority { checked: false });
+            }
+            Step::EndCombat | Step::PostcombatMain => {
                 self.tasks.push(Task::Priority { checked: false });
             }
         }

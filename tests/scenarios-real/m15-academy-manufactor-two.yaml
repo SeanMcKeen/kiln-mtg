@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Academy Manufactor: with two, a Treasure becomes three of each; the second applies to all three creations (CR 614.5, 616.1)"
+cr: ["614.1a", "614.5", "616.1"]
+verifies: [Academy Manufactor]
+players:
+  - battlefield: [Swamp, Swamp, Sol Ring, Academy Manufactor, Academy Manufactor]
+    hand: [Deadly Dispute]
+    library: [Opt, Ponder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deadly Dispute
+  - choose: "Pay with Swamp, Swamp"
+  - choose: Sacrifice Sol Ring (P1)
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Academy Manufactor, Academy Manufactor, Treasure, Treasure, Treasure, Clue, Clue, Clue, Food, Food, Food]

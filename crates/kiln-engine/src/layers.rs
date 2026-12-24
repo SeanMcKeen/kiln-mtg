@@ -490,6 +490,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::HexproofFromAbilities
                     | kiln_cards::ir::RuleMod::AttacksEachCombat
                     | kiln_cards::ir::RuleMod::PreventAllDamageToThis
+                    | kiln_cards::ir::RuleMod::CrewPowerBonus { .. }
                     | kiln_cards::ir::RuleMod::ControlEnchanted
                     | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
@@ -507,6 +508,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::TokensMultiplied(_)
                     | kiln_cards::ir::RuleMod::TokensAdded { .. }
                     | kiln_cards::ir::RuleMod::ExtraTokenCreated(_)
+                    | kiln_cards::ir::RuleMod::OneOfEach(_)
                     | kiln_cards::ir::RuleMod::LandsEnterUntapped
                     | kiln_cards::ir::RuleMod::SpellsCostAtLeast(_)
                     | kiln_cards::ir::RuleMod::CountersMultiplied { .. }

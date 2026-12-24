@@ -99,6 +99,14 @@ pub fn canonical(text: &str) -> Vec<String> {
             "if it would die this turn, exile it instead",
             "if that creature would die this turn, exile it instead",
         ),
+        (
+            " role token attached to it",
+            " role token attached to that creature",
+        ),
+        (
+            "if that creature or planeswalker would die this turn, exile it instead",
+            "if that creature would die this turn, exile it instead",
+        ),
         // CR 301.6: a Fortification's "fortified land" is what it's attached to.
         ("fortified land", "enchanted land"),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
@@ -2457,6 +2465,40 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "each player gains control of all {} they own",
             filter_phrase(f, true)
         );
+    }
+    if let Effect::CreateRole {
+        role,
+        on: ObjectRef::Target(i),
+        that,
+    } = e
+    {
+        let name = role.trim_end_matches(" Role").to_lowercase();
+        let article = if name.starts_with(['a', 'e', 'i', 'o', 'u']) {
+            "an"
+        } else {
+            "a"
+        };
+        let on = if *that {
+            "that creature".to_owned()
+        } else {
+            target_phrase(t, *i)
+        };
+        return format!("create {article} {name} role token attached to {on}");
+    }
+    // Grinning Totem.
+    if let Effect::Seq(v) = e
+        && let [
+            Effect::Search {
+                library: Some(PlayerRef::Target(_)),
+                to: Destination::Exile,
+                ..
+            },
+            Effect::Shuffle(PlayerRef::Target(_)),
+            Effect::MayPlayUntilYourUpkeep(_),
+            Effect::Delayed { .. },
+        ] = v.as_slice()
+    {
+        return "search target opponent's library for a card and exile it. then that player shuffles. until the beginning of your next upkeep, you may play that card. at the beginning of your next upkeep, if you haven't played it, put it into its owner's graveyard".into();
     }
     // Rowan, Scion of War.
     if let Effect::CostLessThisTurn { spells, amount } = e
@@ -6781,6 +6823,15 @@ fn static_effect(s: &StaticEffect) -> String {
         {
             "lands you control and land cards in your library are basic".into()
         }
+        StaticEffect::Rule(RuleMod::OneOfEach(kinds)) => {
+            let k: Vec<String> = kinds.iter().map(|x| x.to_lowercase()).collect();
+            let list = match k.as_slice() {
+                [a, b] => format!("{a} or {b}"),
+                [init @ .., last] => format!("{}, or {last}", init.join(", ")),
+                [] => String::new(),
+            };
+            format!("if you would create a {list} token, instead create one of each")
+        }
         StaticEffect::Rule(RuleMod::ExtraTokenCreated(name)) => format!(
             "if one or more tokens would be created under your control, those tokens plus an additional {} token are created instead",
             name.to_lowercase()
@@ -6880,6 +6931,10 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CantBeBlockedByMoreThanOne) => {
             "~ can't be blocked by more than one creature".into()
         }
+        StaticEffect::Rule(RuleMod::CrewPowerBonus { n, saddles }) => format!(
+            "~ {}crews vehicles as though its power were {n} greater",
+            if *saddles { "saddles mounts and " } else { "" }
+        ),
         StaticEffect::Rule(RuleMod::CantBeBlockedExceptBy(f)) => {
             // "creatures with flying or reach": each alternative one keyword.
             let alts: Option<Vec<String>> = (f.any_of.len() == 2)

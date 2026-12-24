@@ -2320,6 +2320,15 @@ pub fn token_key(spec: &ir::TokenSpec) -> String {
 fn token_specs(abilities: &[Ability]) -> Vec<ir::TokenSpec> {
     let mut out = Vec::new();
     for a in abilities {
+        // Academy Manufactor's Clues, Food and Treasures.
+        if let Ability::Static(ir::StaticAbility {
+            effect: ir::StaticEffect::Rule(ir::RuleMod::OneOfEach(kinds)),
+            ..
+        }) = a
+        {
+            out.extend(kinds.iter().cloned().map(ir::TokenSpec::Predefined));
+            continue;
+        }
         // Peregrin Took's extra Food.
         if let Ability::Static(ir::StaticAbility {
             effect: ir::StaticEffect::Rule(ir::RuleMod::ExtraTokenCreated(name)),
@@ -2336,6 +2345,9 @@ fn token_specs(abilities: &[Ability]) -> Vec<ir::TokenSpec> {
             _ => continue,
         };
         e.walk(&mut |e| match e {
+            ir::Effect::CreateRole { role, .. } => {
+                out.push(ir::TokenSpec::Predefined(role.clone()));
+            }
             ir::Effect::CreateToken { token, .. } | ir::Effect::CreateTokenSized { token, .. } => {
                 out.push(token.clone());
             }
@@ -3859,6 +3871,39 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
         })
     };
     let (ch, abilities) = match spec {
+        // CR 111.10j–r: colorless Aura Role enchantment tokens with enchant
+        // creature; their abilities come from the parser.
+        ir::TokenSpec::Predefined(name) if name.ends_with(" Role") => {
+            let short = name.trim_end_matches(" Role");
+            let text = match short {
+                "Cursed" => "enchanted creature has base power and toughness 1/1.",
+                "Monster" => "enchanted creature gets +1/+1 and has trample.",
+                "Royal" => "enchanted creature gets +1/+1 and has ward {1}.",
+                "Sorcerer" => {
+                    "enchanted creature gets +1/+1 and has \"whenever this creature attacks, scry 1.\""
+                }
+                "Virtuous" => "enchanted creature gets +1/+1 for each enchantment you control.",
+                "Wicked" => {
+                    "enchanted creature gets +1/+1.\nwhen ~ is put into a graveyard from the battlefield, each opponent loses 1 life."
+                }
+                "Young Hero" => {
+                    "enchanted creature has \"whenever this creature attacks, if its toughness is 3 or less, put a +1/+1 counter on it.\""
+                }
+                _ => "",
+            };
+            let parsed =
+                kiln_cards::parse::parse_face(&format!("enchant creature\n{text}"), short, false);
+            if text.is_empty() || !parsed.complete() {
+                return Err(Unsupported {
+                    name: name.clone(),
+                    reason: "Role token the engine doesn't define yet".into(),
+                });
+            }
+            (
+                synthetic(short, None, "Enchantment — Aura Role", None),
+                parsed.abilities,
+            )
+        }
         ir::TokenSpec::Predefined(name) => {
             let ability = match name.as_str() {
                 // CR 111.10a

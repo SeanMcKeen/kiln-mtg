@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Royal Treatment: hexproof and a Royal Role token attached (+1/+1, ward {1}); a second Royal Role replaces the first (CR 111.10m, 303.7a, 704.5y)"
+cr: ["111.10m", "303.7a", "704.5y", "303.4i"]
+verifies: [Royal Treatment]
+players:
+  - battlefield: [Forest, Forest, Grizzly Bears]
+    hand: [Royal Treatment, Royal Treatment]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Royal Treatment
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Forest
+  - pass_all
+  - check:
+      zones: { P1.battlefield: [Forest, Forest, Grizzly Bears, Royal] }
+      pt: { Grizzly Bears: [3, 3] }
+  - choose: Cast Royal Treatment
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Forest
+  - pass_all
+# The older Role is put into the graveyard and, as a token, ceases to exist.
+expect:
+  zones:
+    P1.battlefield: [Forest, Forest, Grizzly Bears, Royal]
+    P1.graveyard: [Royal Treatment, Royal Treatment]
+  pt: { Grizzly Bears: [3, 3] }

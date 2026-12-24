@@ -190,6 +190,10 @@ impl Game {
                     kiln_cards::ir::StaticEffect::Rule(
                         kiln_cards::ir::RuleMod::ExtraTokenCreated(_),
                     ) => Some((id, r.def, r.ability, 1, false)),
+                    // Commutes with multipliers (a linear map of the counts).
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::OneOfEach(_)) => {
+                        Some((id, r.def, r.ability, 1, true))
+                    }
                     _ => None,
                 },
                 _ => None,
@@ -212,10 +216,10 @@ impl Game {
         if n > 0 && self.pool.has_rule_statics() {
             let reps = self.token_replacements(def, owner);
             for r in reps.iter().filter(|r| r.4) {
-                self.apply_token_rep(&mut n, &mut extra, r);
+                self.apply_token_rep(def, &mut n, &mut extra, r);
             }
             for r in reps.iter().filter(|r| !r.4) {
-                self.apply_token_rep(&mut n, &mut extra, r);
+                self.apply_token_rep(def, &mut n, &mut extra, r);
             }
         }
         let made = self.create_tokens_raw(def, owner, n);
@@ -243,11 +247,46 @@ impl Game {
     /// tokens, or one extra token of another kind (Peregrin Took).
     pub(crate) fn apply_token_rep(
         &self,
+        token: DefId,
         n: &mut u32,
         extra: &mut Vec<(DefId, u32)>,
         r: &(ObjectId, DefId, u8, u32, bool),
     ) {
         let &(_, def, ability, k, times) = r;
+        // Academy Manufactor: the tokens of these kinds, in all, become that
+        // many of each kind.
+        if let Some(kiln_cards::ir::Ability::Static(kiln_cards::ir::StaticAbility {
+            effect: kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::OneOfEach(kinds)),
+            ..
+        })) = self.def(def).abilities.get(usize::from(ability))
+        {
+            let ids: Vec<DefId> = kinds
+                .iter()
+                .filter_map(|k| {
+                    self.pool
+                        .token(&kiln_cards::ir::TokenSpec::Predefined(k.clone()))
+                })
+                .collect();
+            let main = ids.contains(&token);
+            let total = extra
+                .iter()
+                .filter(|e| ids.contains(&e.0))
+                .fold(if main { *n } else { 0 }, |a, e| a.saturating_add(e.1));
+            if total == 0 {
+                return;
+            }
+            if main {
+                *n = total;
+                extra.retain(|e| e.0 != token);
+            }
+            for &kind in ids.iter().filter(|x| !main || **x != token) {
+                match extra.iter_mut().find(|e| e.0 == kind) {
+                    Some(e) => e.1 = total,
+                    None => extra.push((kind, total)),
+                }
+            }
+            return;
+        }
         if times {
             *n = n.saturating_mul(k);
             for e in extra.iter_mut() {

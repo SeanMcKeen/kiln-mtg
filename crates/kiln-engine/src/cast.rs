@@ -855,9 +855,12 @@ impl Game {
             // CR 601.2f, 601.2h: cost increases and additional costs still
             // apply (Thalia's {1}), so it must be payable.
             let free = CastCost::WithoutPaying;
-            return if self
-                .spell_shape(def, None, free, ctx.source, p)
-                .is_some_and(|s| self.payable_with_some_option(def, ctx, p, &s))
+            // CR 601.2c: a spell with no legal target can't be cast, free
+            // or not.
+            return if targets_ok
+                && self
+                    .spell_shape(def, None, free, ctx.source, p)
+                    .is_some_and(|s| self.payable_with_some_option(def, ctx, p, &s))
             {
                 vec![free]
             } else {
@@ -2483,6 +2486,40 @@ impl Game {
                         matches!(c, Target::Object(id) if self.matches_filter(*id, f, t.caster, None))
                     });
                 }
+                // "costs {2} less to cast if it targets a black permanent"
+                // (CR 601.2f): a first target that forfeits the reduction
+                // must leave the cost payable.
+                if item.is_spell()
+                    && chosen.is_empty()
+                    && let Some(f) = def
+                        .spell()
+                        .and_then(|s| s.cost_reduction.as_ref())
+                        .and_then(|q| match q {
+                            Quantity::Expr(kiln_cards::ir::QuantityExpr::IfTargets {
+                                target,
+                                filter,
+                                ..
+                            }) if usize::from(*target) == slot => Some(filter),
+                            _ => None,
+                        })
+                {
+                    let hit = |c: &Target| matches!(c, Target::Object(id) if self.matches_filter(*id, f, t.caster, Some(t.spell)));
+                    if let Some(miss) = candidates.iter().find(|c| !hit(c)).copied() {
+                        let mut g = self.clone();
+                        if let Some(it) = g.item_mut(t.spell) {
+                            it.targets.push(miss);
+                            it.slots.push(t.index);
+                        }
+                        let ok = g
+                            .spell_shape(def, None, item.cost, item.object, item.controller)
+                            .is_some_and(|s| {
+                                g.shape_payable(t.caster, &ctx, &s, item.x, &item.pays, except)
+                            });
+                        if !ok {
+                            candidates.retain(|c| hit(c));
+                        }
+                    }
+                }
                 // Strive: a target beyond the first must leave the cost payable.
                 if item.is_spell()
                     && !item.targets.is_empty()
@@ -2999,7 +3036,7 @@ impl Game {
                 })
                 && let Ok(i) = u8::try_from(i)
             {
-                let ctx = crate::effects::EffectCtx::new(
+                let mut ctx = crate::effects::EffectCtx::new(
                     crate::effects::AbilityRef {
                         def: o.def,
                         ability: i,
@@ -3009,6 +3046,18 @@ impl Game {
                     // player (Ragavan's exiled card).
                     caster,
                 );
+                // "if it targets …" (CR 601.2f): the targets chosen so far.
+                if o.zone == ZoneId::Stack
+                    && let Some(it) = self.item(object)
+                {
+                    for (tg, s) in it.targets.iter().zip(&it.slots) {
+                        let s = usize::from(*s);
+                        while ctx.targets.len() <= s {
+                            ctx.targets.push(SmallVec::new());
+                        }
+                        ctx.targets[s].push(*tg);
+                    }
+                }
                 // CR 601.2f: the total cost is locked in with the spell on the
                 // stack, so the card doesn't count itself where it was
                 // (Emrakul cast from a graveyard).

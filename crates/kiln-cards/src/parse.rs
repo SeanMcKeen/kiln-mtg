@@ -487,6 +487,28 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 continue;
             }
         }
+        // "This spell costs {2} less to cast if it targets a black permanent"
+        // (Bouncer's Beatdown; CR 601.2f): its first target slot.
+        if reduction.is_none()
+            && let Some(rest) = line.trim_end_matches('.').strip_prefix("~ costs {")
+            && let Some((n, tail)) = rest.split_once("} less to cast if it targets ")
+            && let Ok(n) = n.parse::<i64>()
+            && n >= 1
+        {
+            let mut c = Cur::new(tail);
+            if (c.lit("a ") || c.lit("an "))
+                && let Some((f, false)) = filter(&mut c)
+                && c.done()
+            {
+                reduction = Some(Quantity::Expr(QuantityExpr::IfTargets {
+                    target: 0,
+                    filter: f,
+                    then: Box::new(Quantity::Fixed(n)),
+                }));
+                out.lines.push((line, true));
+                continue;
+            }
+        }
         // "Affinity for artifacts" (CR 702.41a): this spell costs {1} less for
         // each artifact you control.
         if line == "affinity for artifacts" {
@@ -3235,6 +3257,51 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             },
         ]));
     }
+    if let Some(e) = create_role(text, ctx) {
+        return Some(e);
+    }
+    // Grinning Totem.
+    if text
+        == "search target opponent's library for a card and exile it. then that player shuffles. until the beginning of your next upkeep, you may play that card. at the beginning of your next upkeep, if you haven't played it, put it into its owner's graveyard"
+    {
+        let mut c = Cur::new("target opponent");
+        let slot = target(&mut c, ctx)?;
+        let them = PlayerRef::Target(slot);
+        let card = ObjectSet::One(ObjectRef::Remembered("searched".into()));
+        return Some(Effect::Seq(vec![
+            Effect::Search {
+                who: PlayerRef::You,
+                filter: ObjectFilter::default(),
+                count: Quantity::Fixed(1),
+                to: Destination::Exile,
+                reveal: false,
+                max_mana_value: None,
+                graveyard: false,
+                rest_to: None,
+                remember: Some("searched".into()),
+                up_to: false,
+                different_names: false,
+                split: None,
+                library: Some(them.clone()),
+                hold: false,
+                min_mana_value: None,
+            },
+            Effect::Shuffle(them),
+            Effect::MayPlayUntilYourUpkeep(card.clone()),
+            Effect::Delayed {
+                at: Trigger::BeginningOf {
+                    step: StepName::Upkeep,
+                    whose: PlayerRel::You,
+                },
+                effect: Box::new(Effect::Move {
+                    what: card,
+                    to: Destination::Graveyard,
+                    under_owners: false,
+                }),
+                about: None,
+            },
+        ]));
+    }
     // Rowan, Scion of War.
     if text
         == "spells you cast this turn that are black and/or red cost {x} less to cast, where x is the amount of life you lost this turn"
@@ -4684,6 +4751,7 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
         // "If that creature would die this turn, exile it instead" (CR 614.1a).
         if (sentence == "if that creature would die this turn, exile it instead"
+            || sentence == "if that creature or planeswalker would die this turn, exile it instead"
             || sentence == "if it would die this turn, exile it instead")
             && let Some(t) = ctx.last()
         {
@@ -6063,7 +6131,51 @@ pub(crate) fn hellkite_commander() -> Effect {
 /// basic land card, put it onto the battlefield, then shuffle" (Path to
 /// Exile, Ghost Quarter) and "each player shuffles their hand and graveyard
 /// into their library, then draws seven cards" (Timetwister).
+/// "create a royal role token attached to target creature you control"
+/// (CR 111.10j–r).
+fn create_role(text: &str, ctx: &mut Ctx) -> Option<Effect> {
+    let text = text.trim_end_matches('.');
+    if let Some(rest) = text
+        .strip_prefix("create a ")
+        .or_else(|| text.strip_prefix("create an "))
+        && let Some((role, on)) = rest.split_once(" role token attached to ")
+        && !role.is_empty()
+        && role.chars().all(|ch| ch.is_ascii_lowercase() || ch == ' ')
+    {
+        let role = role
+            .split(' ')
+            .map(|w| {
+                let mut ch = w.chars();
+                ch.next()
+                    .map(|f| f.to_uppercase().chain(ch).collect::<String>())
+                    .unwrap_or_default()
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        let that = on == "that creature" || on == "it";
+        let on = if that {
+            ObjectRef::Target(ctx.last()?)
+        } else {
+            let mut c = Cur::new(on);
+            let slot = target(&mut c, ctx)?;
+            if !c.done() {
+                return None;
+            }
+            ObjectRef::Target(slot)
+        };
+        return Some(Effect::CreateRole {
+            role: format!("{role} Role"),
+            on,
+            that,
+        });
+    }
+    None
+}
+
 fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
+    if let Some(e) = create_role(s, ctx) {
+        return Some(e);
+    }
     // "each creature that convoked ~ connives" (Lethal Scheme; CR 701.50c).
     if let Some(what) = s
         .trim_end_matches('.')
@@ -9440,6 +9552,14 @@ fn multiplier_line(l: &str) -> Option<RuleMod> {
         }
         return Some(RuleMod::TokensAdded { subtype, extra: 1 });
     }
+    // Academy Manufactor.
+    if l == "if you would create a clue, food, or treasure token, instead create one of each" {
+        return Some(RuleMod::OneOfEach(vec![
+            "Clue".into(),
+            "Food".into(),
+            "Treasure".into(),
+        ]));
+    }
     // Peregrin Took.
     if let Some(kind) = l
         .strip_prefix("if one or more tokens would be created under your control, those tokens plus an additional ")
@@ -11612,6 +11732,22 @@ fn static_line(line: &str) -> Option<Ability> {
                 by_you: true,
                 to_zero: false,
             },
+            condition: None,
+        }));
+    }
+    if let Some((saddles, rest)) = l
+        .strip_prefix("~ saddles mounts and crews vehicles as though its power were ")
+        .map(|r| (true, r))
+        .or_else(|| {
+            l.strip_prefix("~ crews vehicles as though its power were ")
+                .map(|r| (false, r))
+        })
+        && let Some(n) = rest.strip_suffix(" greater")
+        && let Ok(n) = n.parse::<i32>()
+        && n >= 1
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::CrewPowerBonus { n, saddles }),
             condition: None,
         }));
     }

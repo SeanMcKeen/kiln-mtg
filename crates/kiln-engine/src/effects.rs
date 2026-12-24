@@ -1246,7 +1246,7 @@ impl Game {
             ) => {
                 if option < left.len() {
                     let r = left.remove(option);
-                    self.apply_token_rep(&mut n, &mut extra, &r);
+                    self.apply_token_rep(def, &mut n, &mut extra, &r);
                 }
                 t.frames.push(Frame::TokenOrder {
                     def,
@@ -1473,7 +1473,7 @@ impl Game {
                 }
                 // One kind left: any order gives the same count.
                 for r in &left {
-                    self.apply_token_rep(&mut n, &mut extra, r);
+                    self.apply_token_rep(def, &mut n, &mut extra, r);
                 }
                 let made = self.create_tokens_raw(def, player, n);
                 self.create_extra_tokens(player, &extra);
@@ -3035,6 +3035,7 @@ impl Game {
                         group: Some(group),
                         next_turn_after: None,
                         until_end_step: false,
+                        until_upkeep: false,
                         free: false,
                         owner_draws: false,
                         after_turn: None,
@@ -4618,6 +4619,27 @@ impl Game {
                         group: None,
                         next_turn_after: None,
                         until_end_step: false,
+                        until_upkeep: false,
+                        free: false,
+                        owner_draws: false,
+                        after_turn: None,
+                        exiled_with: None,
+                        cond: None,
+                    });
+                }
+            }
+            Effect::MayPlayUntilYourUpkeep(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    self.cast_permissions.push(crate::state::Permission {
+                        card: id,
+                        player: t.ctx.controller,
+                        lands: true,
+                        any_mana: false,
+                        this_turn: false,
+                        group: None,
+                        next_turn_after: None,
+                        until_end_step: false,
+                        until_upkeep: true,
                         free: false,
                         owner_draws: false,
                         after_turn: None,
@@ -4677,6 +4699,7 @@ impl Game {
                         group: None,
                         next_turn_after: until_next_turn.then_some(turn),
                         until_end_step: *until_end_step,
+                        until_upkeep: false,
                         free: *free,
                         owner_draws: *owner_draws,
                         after_turn: None,
@@ -4975,6 +4998,25 @@ impl Game {
                 let n = self.amount(&t.ctx, amount);
                 for id in self.set_now(&t.ctx, what) {
                     self.remove_counters(id, *counter, n);
+                }
+            }
+            // CR 111.10j–r, 303.4i: a Role is created attached; with no
+            // creature to enchant it isn't created. Several Roles from
+            // token replacements leave only the newest (CR 704.5y), so
+            // their order (CR 616.1) changes nothing but the count.
+            Effect::CreateRole { role, on, .. } => {
+                let host = self
+                    .set_now(&t.ctx, &ObjectSet::One(on.clone()))
+                    .into_iter()
+                    .find(|id| self.on_battlefield_now(*id) && self.is_creature(*id));
+                if let (Some(host), Some(def)) = (
+                    host,
+                    self.pool
+                        .token(&kiln_cards::ir::TokenSpec::Predefined(role.clone())),
+                ) {
+                    for id in self.create_tokens(def, t.ctx.controller, 1) {
+                        self.attach(id, Target::Object(host), false);
+                    }
                 }
             }
             Effect::CreateToken {
@@ -5354,6 +5396,37 @@ impl Game {
                 }
                 QuantityExpr::HalfRoundedDown(q) => self.quantity(ctx, q) / 2,
                 QuantityExpr::Sum(v) => v.iter().map(|q| self.quantity(ctx, q)).sum(),
+                // CR 601.2f: "if it targets [filter]"; while the slot is
+                // still empty, whether some legal target matches.
+                QuantityExpr::IfTargets {
+                    target,
+                    filter,
+                    then,
+                } => {
+                    let hits = |v: &[Target]| {
+                        v.iter().any(|x| {
+                            matches!(x, Target::Object(id)
+                                if self.matches_filter(*id, filter, ctx.controller, Some(ctx.source)))
+                        })
+                    };
+                    let hit = match ctx.targets.get(usize::from(*target)) {
+                        Some(v) if !v.is_empty() => hits(v),
+                        _ => {
+                            let def = self.pool.get(ctx.ability.def);
+                            crate::cast::targets_of(def, None)
+                                .get(usize::from(*target))
+                                .is_some_and(|spec| {
+                                    hits(&self.legal_targets(
+                                        &spec.what,
+                                        ctx.controller,
+                                        Some(ctx.source),
+                                        Some(def),
+                                    ))
+                                })
+                        }
+                    };
+                    if hit { self.quantity(ctx, then) } else { 0 }
+                }
                 QuantityExpr::IfAtLeast {
                     value,
                     at_least,
@@ -6883,6 +6956,7 @@ impl Game {
                 group: None,
                 next_turn_after: None,
                 until_end_step: false,
+                until_upkeep: false,
                 free: false,
                 owner_draws: false,
                 after_turn: Some(turn),
@@ -7980,11 +8054,7 @@ impl Game {
         }
         // Crew: stopping is allowed once the total power is enough.
         if let AfterPick::TapPower { need } = p.then {
-            let total: i64 = p
-                .picked
-                .iter()
-                .map(|id| i64::from(self.power(*id).max(0)))
-                .sum();
+            let total: i64 = p.picked.iter().map(|id| self.crew_power(*id)).sum();
             p.max = u32::try_from(p.candidates.len()).unwrap_or(u32::MAX);
             p.min = u32::from(total < need);
         }
@@ -8577,6 +8647,26 @@ impl Game {
     /// cost; not the source if the cost also taps it.
     /// Other untapped creatures `who` controls (crew, CR 702.122a); not a
     /// {T} cost, so summoning sickness doesn't matter (CR 302.6).
+    /// The power a creature tapped for crew counts with: "as though its
+    /// power were N greater" (CR 702.122a) is added to its power, and the
+    /// total counts as no less than 0.
+    fn crew_power(&self, id: ObjectId) -> i64 {
+        let bonus: i64 = if self.pool.has_rule_statics() {
+            self.active_rule_statics()
+                .iter()
+                .filter_map(|(s, _, e)| match e {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::CrewPowerBonus { n, .. },
+                    ) if *s == id => Some(i64::from(*n)),
+                    _ => None,
+                })
+                .sum()
+        } else {
+            0
+        };
+        (i64::from(self.power(id)) + bonus).max(0)
+    }
+
     fn crew_candidates(&self, ctx: &EffectCtx, who: PlayerId) -> Vec<ObjectId> {
         let f = ObjectFilter {
             types: vec!["creature".into()],
@@ -8744,7 +8834,7 @@ impl Game {
             CostPart::TapPower(n) => {
                 self.crew_candidates(ctx, who)
                     .iter()
-                    .map(|id| i64::from(self.power(*id).max(0)))
+                    .map(|id| self.crew_power(*id))
                     .sum::<i64>()
                     >= i64::from(*n)
             }
