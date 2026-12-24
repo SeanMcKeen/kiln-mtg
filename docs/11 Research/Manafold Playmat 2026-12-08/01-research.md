@@ -30,6 +30,8 @@ Hashes and sizes are in [the source manifest](evidence/source-manifest.json). Pu
 
 ![Publisher promotional image, not a live-game capture](evidence/manafold-public-og.jpg)
 
+The image is a third-party publisher asset, so it is kept only in local checkouts (gitignored). Its hash and size are in the source manifest.
+
 ## Findings and decisions
 
 | Finding | Evidence | Why it matters | Kiln decision |

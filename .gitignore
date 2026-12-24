@@ -31,3 +31,6 @@ ui/dist/
 ui/native-bench/target/
 ui/egui-bench/target/
 ui/desktop/target/
+
+# Third-party images kept as local research evidence only (public repo).
+docs/11 Research/Manafold Playmat 2026-12-08/evidence/*.jpg
