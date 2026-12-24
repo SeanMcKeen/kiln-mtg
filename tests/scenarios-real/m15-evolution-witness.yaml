@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Evolution Witness: adapt 2; +1/+1 counters put on it return target permanent card from your graveyard (CR 701.46a)"
+cr: ["701.46a", "603.2"]
+verifies: [Evolution Witness]
+players:
+  - battlefield: [Evolution Witness, Forest, Forest]
+    graveyard: [Sol Ring, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Evolution Witness ability 1"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - check: { decision: { options_include: ["Target Sol Ring"], options_exclude: ["Target Lightning Bolt"] } }
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Lightning Bolt] }
+  counters: { Evolution Witness: { +1/+1: 2 } }

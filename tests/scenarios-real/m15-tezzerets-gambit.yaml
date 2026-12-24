@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tezzeret's Gambit: {U/P} paid with 2 life; draw two, then proliferate (CR 107.4f, 701.34a)"
+cr: ["107.4f", "701.34a"]
+verifies: ["Tezzeret's Gambit"]
+players:
+  - battlefield: [Island, Island, Island, Mossborn Hydra]
+    hand: ["Tezzeret's Gambit"]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tezzeret's Gambit"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 18 }

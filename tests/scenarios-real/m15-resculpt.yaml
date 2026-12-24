@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Resculpt: exile target artifact or creature; its controller creates a 4/4 Elemental (CR 111.2)"
+cr: ["111.2", "406.1"]
+verifies: [Resculpt]
+players:
+  - battlefield: [Island, Island]
+    hand: [Resculpt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Resculpt
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Elemental Token], exile: [Grizzly Bears] }
+  pt: { Elemental Token: [4, 4] }

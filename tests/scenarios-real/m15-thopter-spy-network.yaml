@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Thopter Spy Network: your artifact creatures dealing combat damage to a player draw a card (CR 510.3a, 603.2c)"
+cr: ["510.3a", "603.2c"]
+verifies: [Thopter Spy Network]
+players:
+  - battlefield: [Thopter Spy Network, Memnite]
+    library: [Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Memnite attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Ornithopter] }
+  life: { P2: 19 }

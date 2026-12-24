@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dragon Tempest: a flying creature entering gains haste; a Dragon entering deals X damage, X the number of Dragons (CR 603.2, 702.10b)"
+cr: ["603.2", "702.10b"]
+verifies: [Dragon Tempest]
+players:
+  - battlefield: [Dragon Tempest, Island, Island, Island, Mountain, Mountain, Mountain]
+    hand: ["Niv-Mizzet, Parun"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Niv-Mizzet, Parun"
+  - choose: "Pay with Island, Island, Island, Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: "Put Dragon Tempest ability 1 on the stack"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Niv-Mizzet, Parun attacks P2"] } }

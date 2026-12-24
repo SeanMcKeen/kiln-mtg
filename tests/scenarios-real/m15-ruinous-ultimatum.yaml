@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ruinous Ultimatum: destroy all nonland permanents your opponents control (CR 701.8a)"
+cr: ["701.8a", "110.1"]
+verifies: [Ruinous Ultimatum]
+players:
+  - battlefield: [Mountain, Mountain, Plains, Plains, Plains, Swamp, Swamp, Grizzly Bears]
+    hand: [Ruinous Ultimatum]
+  - battlefield: [Memnite, Sol Ring, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ruinous Ultimatum
+  - choose: "Pay with Mountain, Mountain, Plains, Plains, Plains, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Plains, Plains, Plains, Swamp, Swamp, Grizzly Bears], P2.battlefield: [Forest], P2.graveyard: [Memnite, Sol Ring] }

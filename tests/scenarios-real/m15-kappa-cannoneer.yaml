@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kappa Cannoneer: another artifact entering puts a +1/+1 counter on it, and it can't be blocked this turn (CR 509.1b)"
+cr: ["509.1b", "122.1"]
+verifies: [Kappa Cannoneer]
+players:
+  - battlefield: [Kappa Cannoneer]
+    hand: [Memnite]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Kappa Cannoneer attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+expect:
+  counters: { Kappa Cannoneer: { +1/+1: 1 } }
