@@ -1330,6 +1330,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Splice { onto, cost } => format!("splice onto {onto} {}", costs(cost)),
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
+        Keyword::MoreThanMeetsTheEye(c) => format!("more than meets the eye {}", costs(c)),
+        Keyword::LivingMetal => "living metal".into(),
         Keyword::Warp(c) => format!("warp {}", costs(c)),
         Keyword::Blitz(c) => format!("blitz {}", costs(c)),
         Keyword::Surge(c) => format!("surge {}", costs(c)),
@@ -2488,6 +2490,19 @@ fn jolted_text(v: &[Effect], t: &[TargetSpec]) -> Option<String> {
 fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if let Some(s) = others_create_text(e, t) {
         return s;
+    }
+    // "[effect] at end of combat" (CR 511.2).
+    if let Effect::Delayed {
+        at:
+            Trigger::BeginningOf {
+                step: StepName::EndOfCombat,
+                whose: PlayerRel::Any,
+            },
+        effect: d,
+        about: None,
+    } = e
+    {
+        return format!("{} at end of combat", effect(d, t));
     }
     // "each creature that convoked ~ connives" (Lethal Scheme).
     if let Effect::ForEachObject {
@@ -4962,6 +4977,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             target_phrase(t, *b)
         ),
         Effect::Transform(ObjectSet::One(ObjectRef::This)) => "transform ~".into(),
+        Effect::Convert(ObjectSet::One(ObjectRef::This)) => "convert ~".into(),
+        Effect::CantBeSacrificedThisTurn(what) => {
+            format!("{} can't be sacrificed this turn", objects(what, t))
+        }
         Effect::Monstrosity(n) => format!("monstrosity {}", qty(n)),
         Effect::ExileIfDiesThisTurn(_) => {
             "if that creature would die this turn, exile it instead".into()

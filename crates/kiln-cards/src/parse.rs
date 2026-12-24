@@ -7087,6 +7087,28 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         c.s = "";
         return Some(Effect::RingTemptsYou);
     }
+    // "[effect] at end of combat" (CR 511.2): a delayed trigger.
+    if let Some(head) = c.s.strip_suffix(" at end of combat") {
+        let mut p = Cur::new(head);
+        if let Some(e) = clause(&mut p, ctx)
+            && p.done()
+        {
+            c.s = "";
+            return Some(Effect::Delayed {
+                at: Trigger::BeginningOf {
+                    step: StepName::EndOfCombat,
+                    whose: PlayerRel::Any,
+                },
+                effect: Box::new(e),
+                about: None,
+            });
+        }
+    }
+    // "convert ~" / "convert it" (CR 701.28a).
+    if c.s == "convert ~" || c.s == "convert it" {
+        c.s = "";
+        return Some(Effect::Convert(ObjectSet::One(ObjectRef::This)));
+    }
     // "that token attacks this combat if able" (Howlsquad Heavy; CR 508.1d).
     for tail in [
         " attacks this combat if able",
@@ -10076,7 +10098,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 28] = [
+    static PLAIN: [(&str, Keyword); 29] = [
         ("exalted", Keyword::Exalted),
         ("battle cry", Keyword::BattleCry),
         ("phasing", Keyword::Phasing),
@@ -10091,6 +10113,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("persist", Keyword::Persist),
         ("ascend", Keyword::Ascend),
         ("start your engines!", Keyword::StartYourEngines),
+        ("living metal", Keyword::LivingMetal),
         ("fear", Keyword::Fear),
         ("intimidate", Keyword::Intimidate),
         ("shadow", Keyword::Shadow),
@@ -10176,7 +10199,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 30] = [
+    const COSTED: [(&str, CostKw); 31] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -10199,6 +10222,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("eternalize ", Keyword::Eternalize),
         ("buyback ", Keyword::Buyback),
         ("dash ", Keyword::Dash),
+        ("more than meets the eye ", Keyword::MoreThanMeetsTheEye),
         ("warp ", Keyword::Warp),
         ("blitz ", Keyword::Blitz),
         ("flashback ", Keyword::Flashback),

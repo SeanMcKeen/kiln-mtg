@@ -643,6 +643,22 @@ impl CardDef {
                 abilities.push(tap_for(ManaType::of_color(color)));
             }
         }
+        // CR 702.161a: living metal is "during your turn, this permanent is
+        // an artifact creature in addition to its other types".
+        if abilities.contains(&Ability::Keyword(ir::Keyword::LivingMetal)) {
+            abilities.push(Ability::Static(ir::StaticAbility {
+                effect: ir::StaticEffect::AddTypes {
+                    affected: ir::ObjectFilter {
+                        this: true,
+                        ..ir::ObjectFilter::default()
+                    },
+                    types: vec!["artifact".into(), "creature".into()],
+                    subtypes: Vec::new(),
+                    outside: false,
+                },
+                condition: Some(ir::Condition::YourTurn),
+            }));
+        }
         // CR 702.40a: storm is a triggered ability that functions on the stack.
         if abilities.contains(&Ability::Keyword(ir::Keyword::Storm)) {
             abilities.push(storm());
@@ -1177,6 +1193,14 @@ impl CardDef {
     pub fn blitz_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Blitz(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
+    /// Its More Than Meets the Eye cost (CR 702.162a).
+    pub fn mtmte_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::MoreThanMeetsTheEye(c)) => Some(c.as_slice()),
             _ => None,
         })
     }

@@ -128,6 +128,12 @@ pub enum Keyword {
     /// CR 702.109: an alternative cost; the permanent gains haste and
     /// returns to its owner's hand at the beginning of the next end step.
     Dash(Vec<CostPart>),
+    /// More Than Meets the Eye [cost] (CR 702.162a): you may cast this card
+    /// converted (back face up) by paying [cost] rather than its mana cost.
+    MoreThanMeetsTheEye(Vec<CostPart>),
+    /// Living metal (CR 702.161a): during your turn, this permanent is an
+    /// artifact creature in addition to its other types.
+    LivingMetal,
     /// Warp [cost] (CR 702.185a): an alternative cost from its owner's
     /// hand; the permanent is exiled at the beginning of the next end step,
     /// and its owner may cast it from exile after that turn.
@@ -1987,6 +1993,10 @@ pub enum Effect {
     /// "Transform [permanents]" (CR 701.27a): a double-faced permanent turns
     /// over to its other face, staying the same object (CR 712.18).
     Transform(ObjectSet),
+    /// "Convert [permanents]" (CR 701.28a): as transforming.
+    Convert(ObjectSet),
+    /// "[objects] can't be sacrificed this turn" (Slicer, Hired Muscle).
+    CantBeSacrificedThisTurn(ObjectSet),
     /// "[You] get an emblem with [ability]" (CR 114.2): an emblem the
     /// effect's controller owns and controls, in the command zone.
     CreateEmblem(Box<Ability>),

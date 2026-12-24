@@ -410,6 +410,7 @@ impl GameBuilder {
             must_attack_combat: Vec::new(),
             ring_tempted: Vec::new(),
             ring_bearer: Vec::new(),
+            cant_sacrifice: Vec::new(),
             gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),

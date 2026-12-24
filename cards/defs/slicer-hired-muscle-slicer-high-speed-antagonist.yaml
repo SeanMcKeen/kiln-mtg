@@ -1,0 +1,39 @@
+card: "Slicer, Hired Muscle // Slicer, High-Speed Antagonist"
+faces:
+  # Slicer, Hired Muscle.
+  - abilities:
+      # CR 702.162a: cast it converted for {2}{R}.
+      - keyword: { more_than_meets_the_eye: [{ mana: "{2}{R}" }] }
+      - keyword: double_strike
+      - keyword: haste
+      # "At the beginning of each opponent's upkeep, you may have that player
+      # gain control of Slicer until end of turn. If you do, untap Slicer,
+      # goad it, and it can't be sacrificed this turn. If you don't, convert
+      # it." You goad it (CR 701.15a), so it attacks a player other than you
+      # if able.
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: opponent } }
+          effect:
+            if_does:
+              who: you
+              action: { gain_control: { what: { one: this }, until_end_of_turn: true, to: triggering } }
+              then:
+                seq:
+                  - untap: { one: this }
+                  - goad: { one: this }
+                  - cant_be_sacrificed_this_turn: { one: this }
+              otherwise: { convert: { one: this } }
+  # Slicer, High-Speed Antagonist.
+  - abilities:
+      # CR 702.161a.
+      - keyword: living_metal
+      - keyword: first_strike
+      - keyword: haste
+      # "Whenever Slicer deals combat damage to a player, convert it at end
+      # of combat" (CR 511.2).
+      - triggered:
+          trigger: { deals_combat_damage_to_player: { this: true } }
+          effect:
+            delayed:
+              at: { beginning_of: { step: end_of_combat, whose: any } }
+              effect: { convert: { one: this } }

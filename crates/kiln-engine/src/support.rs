@@ -143,6 +143,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::HexproofFrom(_)) => {}
             // CR 702.109: an alternative cost for a permanent card.
             Ability::Keyword(kiln_cards::ir::Keyword::Dash(c)) => cast_cost(c)?,
+            // CR 702.162a: cast converted; offered only with a back face (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::MoreThanMeetsTheEye(c)) => cast_cost(c)?,
             // CR 702.185a: an alternative cost from the hand.
             Ability::Keyword(kiln_cards::ir::Keyword::Warp(c)) => cast_cost(c)?,
             Ability::Keyword(kiln_cards::ir::Keyword::Blitz(c)) => cast_cost(c)?,
@@ -234,6 +236,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Ascend
                 // CR 702.179a on permanents; rejected on spells below.
                 | kiln_cards::ir::Keyword::StartYourEngines
+                // CR 702.161a: a static ability added in CardDef::new.
+                | kiln_cards::ir::Keyword::LivingMetal
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),
@@ -672,7 +676,10 @@ fn effect(e: &Effect) -> Check {
         }
         // Only triggered abilities of emblems function yet (CR 114.4); the
         // emblem's definition checks the ability itself.
-        Effect::Transform(s) | Effect::ExileUntilSourceLeaves(s) => set(s),
+        Effect::Transform(s)
+        | Effect::Convert(s)
+        | Effect::CantBeSacrificedThisTurn(s)
+        | Effect::ExileUntilSourceLeaves(s) => set(s),
         Effect::SourceCantActivateThisTurn(_) | Effect::ChooseRandomOpponent { .. } => Ok(()),
         Effect::NextSpellUncounterable(who) => player(who),
         Effect::Mill { who, count, .. } => {

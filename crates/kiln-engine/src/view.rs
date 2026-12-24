@@ -616,6 +616,7 @@ impl Game {
                 CastCost::Prowl => "Pay the prowl cost".into(),
                 CastCost::Blitz => "Pay the blitz cost".into(),
                 CastCost::Warp => "Pay the warp cost".into(),
+                CastCost::Converted => "Cast it converted (More Than Meets the Eye)".into(),
                 CastCost::Sneak => "Pay the sneak cost".into(),
                 CastCost::Surge => "Pay the surge cost".into(),
                 CastCost::FaceDown => "Cast it face down".into(),

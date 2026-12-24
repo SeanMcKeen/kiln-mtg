@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Slicer, Hired Muscle: if you don't give it away, convert it; on an opponent's turn living metal doesn't make the Vehicle a creature (CR 701.28a, 702.161a)"
+cr: ["701.28a", "702.161a", "301.7"]
+verifies: ["Slicer, Hired Muscle // Slicer, High-Speed Antagonist"]
+players:
+  - battlefield: ["Slicer, Hired Muscle"]
+  - {}
+turn: { number: 4, active: P2, step: upkeep }
+script:
+  - pass_all
+  - { player: P1, choose: "No" }
+expect:
+  zones: { P1.battlefield: ["Slicer, High-Speed Antagonist"] }
+  # Not P1's turn: a noncreature Vehicle.
+  pt: { "Slicer, High-Speed Antagonist": null }
+  types: { "Slicer, High-Speed Antagonist": [Legendary, Artifact] }

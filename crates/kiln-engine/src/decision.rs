@@ -268,6 +268,8 @@ pub enum CastCost {
     WithoutPaying,
     /// The dash cost (CR 702.109a).
     Dash,
+    /// Converted, for its More Than Meets the Eye cost (CR 702.162a).
+    Converted,
     /// A prowl cost a permanent grants (CR 702.76a).
     Prowl,
     /// The warp cost, from its owner's hand (CR 702.185a).

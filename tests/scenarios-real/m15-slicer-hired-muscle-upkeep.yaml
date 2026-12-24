@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Slicer, Hired Muscle: at an opponent's upkeep they may gain control of it; untapped and goaded by you, it attacks another player (CR 701.15b, 613.1b)"
+cr: ["701.15a", "701.15b", "613.1b", "508.1d"]
+verifies: ["Slicer, Hired Muscle // Slicer, High-Speed Antagonist"]
+players:
+  - battlefield: [{ card: "Slicer, Hired Muscle", tapped: true }]
+  - battlefield: ["Ashnod's Altar"]
+  - {}
+turn: { number: 5, active: P2, step: upkeep }
+script:
+  - pass_all
+  - { player: P1, choose: "Yes" }
+  # P2 controls it until end of turn, untapped.
+  - check: { zones: { P1.battlefield: [], P2.battlefield: ["Slicer, Hired Muscle", "Ashnod's Altar"] }, tapped: { "Slicer, Hired Muscle": false } }
+  # It can't be sacrificed this turn: Ashnod's Altar has nothing to sacrifice.
+  - check: { decision: { options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  # Goaded by P1: it must attack, and a player other than P1 if able.
+  - check: { decision: { options: ["Slicer, Hired Muscle attacks P3"] } }
+  - choose: "Slicer, Hired Muscle attacks P3"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 20, P3: 14 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  # CR 514.2: the control effect ends in the cleanup step; at P3's upkeep
+  # Slicer's trigger asks P1 again.
+  - check: { step: upkeep, zones: { P1.battlefield: ["Slicer, Hired Muscle"] } }

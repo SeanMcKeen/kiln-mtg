@@ -2520,7 +2520,7 @@ impl Game {
                 };
                 if let ObjectSet::ChosenFrom { filter, count, .. } = what {
                     let count = self.amount(&t.ctx, count);
-                    let candidates = self.own_permanents(&t.ctx, who, filter);
+                    let candidates = self.own_sacrificeable(&t.ctx, who, filter);
                     t.frames.push(Frame::Pick(exact_pick(
                         who,
                         CardPurpose::Sacrifice,
@@ -3552,7 +3552,15 @@ impl Game {
                     }
                 }
             }
-            Effect::Transform(set) => {
+            Effect::CantBeSacrificedThisTurn(set) => {
+                for id in self.set_now(&t.ctx, set) {
+                    if !self.cant_sacrifice.contains(&id) {
+                        self.cant_sacrifice.push(id);
+                    }
+                }
+            }
+            // CR 701.28a: converting follows the transform rules.
+            Effect::Transform(set) | Effect::Convert(set) => {
                 for id in self.set_now(&t.ctx, set) {
                     if !self.on_battlefield_now(id) {
                         continue;
@@ -6507,6 +6515,15 @@ impl Game {
         ))
     }
 
+    /// [`Game::own_permanents`] that can be sacrificed now.
+    fn own_sacrificeable(&self, ctx: &EffectCtx, who: PlayerId, f: &ObjectFilter) -> Vec<ObjectId> {
+        let mut v = self.own_permanents(ctx, who, f);
+        if !self.cant_sacrifice.is_empty() {
+            v.retain(|id| !self.cant_sacrifice.contains(id));
+        }
+        v
+    }
+
     fn own_permanents(&self, ctx: &EffectCtx, who: PlayerId, f: &ObjectFilter) -> Vec<ObjectId> {
         self.battlefield
             .iter()
@@ -6922,7 +6939,7 @@ impl Game {
             let Some(o) = self.obj(id).copied() else {
                 continue;
             };
-            if o.zone != ZoneId::Battlefield {
+            if o.zone != ZoneId::Battlefield || self.cant_sacrifice.contains(&id) {
                 continue;
             }
             if for_spell && let Some(k) = self.known(ctx, id) {
@@ -8864,9 +8881,13 @@ impl Game {
             },
             Effect::Sacrifice { what, .. } => match what {
                 ObjectSet::ChosenFrom { filter, count, .. } => {
-                    self.own_permanents(ctx, who, filter).len() >= self.amount(ctx, count) as usize
+                    self.own_sacrificeable(ctx, who, filter).len()
+                        >= self.amount(ctx, count) as usize
                 }
-                other => !self.set_now(ctx, other).is_empty(),
+                other => self
+                    .set_now(ctx, other)
+                    .iter()
+                    .any(|id| !self.cant_sacrifice.contains(id)),
             },
             Effect::Reveal(ObjectSet::ChosenFrom {
                 zone: ZoneName::Hand,
@@ -8979,7 +9000,7 @@ impl Game {
             // CR 201.2a: enough different names among the candidates.
             CostPart::SacrificeDifferentNames { what, count } => {
                 let names: std::collections::BTreeSet<&str> = self
-                    .own_permanents(ctx, who, what)
+                    .own_sacrificeable(ctx, who, what)
                     .into_iter()
                     .filter_map(|id| self.object_name(id))
                     .collect();
@@ -8987,12 +9008,13 @@ impl Game {
             }
             CostPart::Sacrifice(set) => match set {
                 ObjectSet::ChosenFrom { filter, count, .. } => {
-                    self.own_permanents(ctx, who, filter).len() >= self.amount(ctx, count) as usize
+                    self.own_sacrificeable(ctx, who, filter).len()
+                        >= self.amount(ctx, count) as usize
                 }
                 other => self
                     .set_now(ctx, other)
                     .iter()
-                    .any(|id| self.on_battlefield_now(*id)),
+                    .any(|id| self.on_battlefield_now(*id) && !self.cant_sacrifice.contains(id)),
             },
             // A spell can't discard itself for its own cost: it's on the stack
             // by then (CR 601.2a); "discard this card" (channel) names it.
@@ -9208,7 +9230,7 @@ impl Game {
             CostPart::SacrificeDifferentNames { what, count } => {
                 // Nameless objects can't satisfy "different names" (CR 201.2a).
                 let candidates = self
-                    .own_permanents(&t.ctx, who, &what)
+                    .own_sacrificeable(&t.ctx, who, &what)
                     .into_iter()
                     .filter(|id| self.object_name(*id).is_some())
                     .collect();
@@ -9224,7 +9246,7 @@ impl Game {
             CostPart::Sacrifice(set) => {
                 if let ObjectSet::ChosenFrom { filter, count, .. } = &set {
                     let count = self.amount(&t.ctx, count);
-                    let candidates = self.own_permanents(&t.ctx, who, filter);
+                    let candidates = self.own_sacrificeable(&t.ctx, who, filter);
                     t.frames.push(Frame::Pick(exact_pick(
                         who,
                         CardPurpose::Sacrifice,

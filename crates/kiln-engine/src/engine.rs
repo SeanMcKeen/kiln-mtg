@@ -488,6 +488,8 @@ pub struct Game {
     pub(crate) ring_bearer: Vec<(PlayerId, ObjectId)>,
     /// Creatures that attack this combat if able (CR 508.1d).
     pub(crate) must_attack_combat: Vec<ObjectId>,
+    /// Permanents that can't be sacrificed this turn (Slicer, Hired Muscle).
+    pub(crate) cant_sacrifice: Vec<ObjectId>,
     /// Players who gained life this turn, recorded only when a card asks
     /// (CR 119.3).
     pub(crate) gained_life_turn: Vec<PlayerId>,
@@ -766,6 +768,7 @@ impl Game {
             must_attack_combat: Vec::new(),
             ring_tempted: Vec::new(),
             ring_bearer: Vec::new(),
+            cant_sacrifice: Vec::new(),
             gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
@@ -1312,6 +1315,9 @@ impl Game {
         }
         if self.combats_ended > 0 {
             self.combats_ended.hash(&mut h);
+        }
+        if !self.cant_sacrifice.is_empty() {
+            self.cant_sacrifice.hash(&mut h);
         }
         if !self.ring_tempted.is_empty() {
             self.ring_tempted.hash(&mut h);
@@ -3542,6 +3548,7 @@ impl Game {
         self.combats_ended = 0;
         self.gained_life_turn.clear();
         self.must_attack_combat.clear();
+        self.cant_sacrifice.clear();
         // "Until your next turn" effects end as that turn begins (CR 611.2b).
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.retain(|x| x.0 != next);

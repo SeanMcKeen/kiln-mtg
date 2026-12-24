@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "Slicer: cast converted for {2}{R} (More Than Meets the Eye); living metal on your turn; combat damage converts it at end of combat (CR 702.162a, 702.161a, 701.28a, 511.2)"
+cr: ["702.162a", "702.161a", "701.28a", "511.2", "712.9"]
+verifies: ["Slicer, Hired Muscle // Slicer, High-Speed Antagonist"]
+players:
+  - hand: ["Slicer, Hired Muscle"]
+    battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Slicer, Hired Muscle"
+  - check: { decision: { options_include: ["Cast it converted (More Than Meets the Eye)"] } }
+  - choose: "Cast it converted (More Than Meets the Eye)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  # It enters converted; living metal makes it an artifact creature on P1's turn.
+  - check: { zones: { P1.battlefield: ["Slicer, High-Speed Antagonist", Mountain, Mountain, Mountain, Mountain, Mountain] }, types: { "Slicer, High-Speed Antagonist": [Legendary, Artifact, Creature] } }
+  - pass_all
+  - pass_all
+  - choose: "Slicer, High-Speed Antagonist attacks P2"
+  - pass_all
+  - pass_all
+  # First strike damage: its trigger sets up "convert it at end of combat".
+  - check: { life: { P2: 17 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end_of_combat, zones: { P1.battlefield: ["Slicer, High-Speed Antagonist", Mountain, Mountain, Mountain, Mountain, Mountain] } }
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Slicer, Hired Muscle", Mountain, Mountain, Mountain, Mountain, Mountain] }
+  life: { P2: 17 }

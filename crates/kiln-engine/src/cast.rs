@@ -477,6 +477,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 118.9: no mana cost (and so X is 0, CR 107.3b); additional costs remain.
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
+        CastCost::Converted => add(def.mtmte_cost()?, &mut symbols),
         // The granted cost is added by the game (it depends on the battlefield).
         CastCost::Prowl => {}
         CastCost::Warp => add(def.warp_cost()?, &mut symbols),
@@ -910,6 +911,10 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.162a: cast converted, if it has a back face to show.
+            if def.mtmte_cost().is_some() && def.back.is_some() {
+                candidates.push(CastCost::Converted);
             }
             // CR 702.76a: prowl, granted, once a source of a shared
             // creature type dealt combat damage to a player this turn.
@@ -3273,6 +3278,28 @@ impl Game {
         self.bump_layers();
     }
 
+    /// CR 702.162a, 701.28a: cast converted, the spell is its back face (its
+    /// cost and what it was cast as stay the front face's).
+    fn apply_converted(&mut self, spell: ObjectId) {
+        let Some(item) = self
+            .stack
+            .iter()
+            .find(|s| s.object == spell && s.is_spell())
+        else {
+            return;
+        };
+        if item.cost != CastCost::Converted {
+            return;
+        }
+        let Some(back) = self.def(item.source_def).back else {
+            return;
+        };
+        if let Some(o) = self.objects.get_mut(spell) {
+            o.def = back;
+        }
+        self.bump_layers();
+    }
+
     fn apply_bestow(&mut self, spell: ObjectId) {
         let Some(item) = self
             .stack
@@ -3341,6 +3368,7 @@ impl Game {
                 }
                 self.apply_bestow(t.spell);
                 self.apply_face_down(t.spell);
+                self.apply_converted(t.spell);
                 self.advance(t, CastStage::Splice);
             }
             DecisionKind::ChooseCard {
