@@ -334,6 +334,10 @@ pub enum Keyword {
     Wither,
     /// Toxic N (CR 702.164): combat damage to a player also gives N poison counters.
     Toxic(u32),
+    /// Ascend on a permanent (CR 702.131b): any time its controller controls
+    /// ten or more permanents, they get the city's blessing for the rest of
+    /// the game.
+    Ascend,
     /// Casualty N (CR 702.153a): as an additional cost, you may sacrifice a
     /// creature with power N or greater; when you do, copy the spell.
     Casualty(u32),
@@ -1089,6 +1093,9 @@ pub enum RuleMod {
     CantBeBlockedExceptBy(ObjectFilter),
     /// "[This] can't be blocked by more than one creature" (CR 509.1b).
     CantBeBlockedByMoreThanOne,
+    /// "[This] can't be blocked by [creatures of that color]" (Skrelv; CR
+    /// 509.1b): no blocker matching the filter.
+    CantBeBlockedBy(ObjectFilter),
     /// "If a triggered ability of a [permanent] you control triggers, that
     /// ability triggers an additional time" (CR 603.2d): the filter names
     /// the trigger's source.
@@ -2321,6 +2328,10 @@ pub enum Effect {
     ProtectionFromChosenColor {
         what: ObjectSet,
         store: String,
+        /// What the chosen color gives: protection (the default), hexproof
+        /// from it, or "can't be blocked by creatures of that color" (Skrelv).
+        #[serde(default, skip_serializing_if = "is_default")]
+        kind: ChosenColorKind,
     },
     /// Suspend's special action: exile this card from the hand with N time
     /// counters on it (CR 702.62a).
@@ -2677,6 +2688,19 @@ pub enum ZoneName {
     Exile,
     Stack,
     Command,
+}
+
+/// What [`Effect::ProtectionFromChosenColor`] gives from the chosen color.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum ChosenColorKind {
+    /// Protection from it (CR 702.16a).
+    #[default]
+    Protection,
+    /// Hexproof from it (CR 702.11d).
+    Hexproof,
+    /// Can't be blocked by creatures of that color (CR 509.1b).
+    CantBeBlockedBy,
 }
 
 /// Where moved cards go.
@@ -3283,6 +3307,9 @@ pub struct ObjectFilter {
     /// that could legally be attached to this object (CR 303.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub could_enchant_this: bool,
+    /// "[permanent] that entered this turn" (Ocelot Pride).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub entered_this_turn: bool,
     /// "with [one of these keywords]" ("with flash or haste", Shadow the
     /// Hedgehog). In a leaves-the-battlefield trigger, the card's printed
     /// keywords.
@@ -3552,6 +3579,16 @@ pub enum Condition {
     ThisInGraveyard,
     /// "If ~ is still on the battlefield" (Auratouched Mage).
     ThisOnBattlefield,
+    /// "If you have the city's blessing" (CR 702.131c).
+    CitysBlessing,
+    /// "If you gained life this turn" (Ocelot Pride; CR 119.3).
+    GainedLifeThisTurn,
+    /// The option this object chose under `store` as it entered is one of
+    /// `indices` (Greymond: "each of the chosen abilities"; CR 614.12).
+    ChoiceIn {
+        store: String,
+        indices: Vec<i64>,
+    },
     /// "Activate only during combat" (the combat phase, CR 506.1).
     InCombat,
     /// "if this creature is attacking" (declared as an attacker, CR 508.1).

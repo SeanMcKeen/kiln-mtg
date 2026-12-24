@@ -39,6 +39,17 @@ pub fn canonical(text: &str) -> Vec<String> {
     if let Some(rest) = lower.strip_prefix("as long as ~ is untapped, ") {
         lower = format!("{} as long as it's untapped", rest.trim_end_matches('.'));
     }
+    // "As long as you control four or more Humans, Humans you control get
+    // +2/+2" (Greymond) means "[static] as long as you control …".
+    if let Some(rest) = lower.strip_prefix("as long as you control ")
+        && let Some((cond, effect)) = rest.split_once(", ")
+        && !effect.contains(". ")
+    {
+        lower = format!(
+            "{} as long as you control {cond}",
+            effect.trim_end_matches('.')
+        );
+    }
     // "Create a token that's a copy of …. It gains haste": "it" is the token
     // (CR 111.10), which the renderer names "that token".
     if lower.contains("create a token that's a copy of ") {
@@ -1378,6 +1389,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
         Keyword::Toxic(n) => format!("toxic {n}"),
+        Keyword::Ascend => "ascend".into(),
         Keyword::Casualty(n) => format!("casualty {n}"),
         Keyword::Persist => "persist".into(),
         Keyword::Intimidate => "intimidate".into(),
@@ -6420,6 +6432,8 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
         Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
+        Condition::CitysBlessing => "you have the city's blessing".into(),
+        Condition::GainedLifeThisTurn => "you gained life this turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
             Quantity::Fixed(4),
@@ -6484,6 +6498,8 @@ fn activation_phrase(c: &Condition) -> String {
         }
         Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
+        Condition::CitysBlessing => "you have the city's blessing".into(),
+        Condition::GainedLifeThisTurn => "you gained life this turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
             Quantity::Fixed(4),

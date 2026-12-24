@@ -334,9 +334,16 @@ impl Game {
             || !self.legend_groups().is_empty()
             || !self.protector_choices().is_empty()
             || self.commander_offer_pending()
+            || self.city_blessing_due(None).is_some()
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
+        // CR 702.131b: ascend gives the city's blessing for good.
+        while let Some(p) = self.city_blessing_due(None) {
+            self.city_blessed.push(p);
+            self.city_blessed.sort();
+            self.bump_layers();
+        }
         if self.pool.has_day_night() {
             self.day_night_sync();
         }

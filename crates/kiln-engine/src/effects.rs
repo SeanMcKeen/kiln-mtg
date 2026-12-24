@@ -4300,7 +4300,7 @@ impl Game {
                     }
                 }
             }
-            Effect::ProtectionFromChosenColor { what, store } => {
+            Effect::ProtectionFromChosenColor { what, store, kind } => {
                 let i = t
                     .ctx
                     .vars
@@ -4312,7 +4312,7 @@ impl Game {
                     crate::card::protection_from_colorless()
                 } else {
                     let color = kiln_types::Color::ALL[usize::try_from(i).unwrap_or(0).min(4)];
-                    crate::card::protection_from_color(color)
+                    crate::card::chosen_color_ability(color, *kind)
                 };
                 let affected: SmallVec<[ObjectId; 4]> = self
                     .set_now(&t.ctx, what)
@@ -5766,6 +5766,12 @@ impl Game {
                 .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_))),
             // CR 400.7: a permanent that left and came back is a new object.
             Condition::ThisOnBattlefield => self.on_battlefield_now(ctx.source),
+            Condition::CitysBlessing => self.has_city_blessing(ctx.controller),
+            Condition::GainedLifeThisTurn => self.gained_life_turn.contains(&ctx.controller),
+            Condition::ChoiceIn { store, indices } => self
+                .object_vars
+                .iter()
+                .any(|v| v.0 == ctx.source && v.1 == *store && indices.contains(&v.2)),
             Condition::InCombat => {
                 use crate::state::Step;
                 matches!(

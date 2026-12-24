@@ -390,6 +390,8 @@ impl GameBuilder {
             turn_reductions: Vec::new(),
             life_lost_turn: Vec::new(),
             combats_ended: 0,
+            city_blessed: Vec::new(),
+            gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
             free_casts: Vec::new(),

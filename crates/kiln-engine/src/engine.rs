@@ -477,6 +477,12 @@ pub struct Game {
     /// Combat phases that ended this turn, counted only when a card asks
     /// (CR 500.8; Raph & Leo).
     pub(crate) combats_ended: u8,
+    /// Players with the city's blessing, for the rest of the game (CR
+    /// 702.131c).
+    pub(crate) city_blessed: Vec<PlayerId>,
+    /// Players who gained life this turn, recorded only when a card asks
+    /// (CR 119.3).
+    pub(crate) gained_life_turn: Vec<PlayerId>,
     /// "Until your next turn, [spells] cost {N} more" (Tax Collector):
     /// (player, source, spells relative to that player, amount), ended as
     /// that player's next turn begins.
@@ -747,6 +753,8 @@ impl Game {
             turn_reductions: Vec::new(),
             life_lost_turn: Vec::new(),
             combats_ended: 0,
+            city_blessed: Vec::new(),
+            gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
             free_casts: Vec::new(),
@@ -1292,6 +1300,10 @@ impl Game {
         }
         if self.combats_ended > 0 {
             self.combats_ended.hash(&mut h);
+        }
+        if !self.city_blessed.is_empty() || !self.gained_life_turn.is_empty() {
+            self.city_blessed.hash(&mut h);
+            self.gained_life_turn.hash(&mut h);
         }
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.hash(&mut h);
@@ -2307,7 +2319,42 @@ impl Game {
         if self.pool.has_layer_statics() {
             self.bump_layers();
         }
+        if self.pool.tracks_life_gained() && !self.gained_life_turn.contains(&p) {
+            self.gained_life_turn.push(p);
+        }
         self.log(Event::LifeGained { player: p, amount });
+    }
+
+    /// A player who controls a permanent with ascend and ten or more
+    /// permanents but doesn't have the city's blessing yet (CR 702.131b).
+    pub(crate) fn city_blessing_due(&self, only: Option<PlayerId>) -> Option<PlayerId> {
+        if !self.pool.has_ascend() {
+            return None;
+        }
+        self.players
+            .iter()
+            .map(|pl| pl.id)
+            .filter(|p| only.is_none_or(|o| o == *p) && !self.city_blessed.contains(p))
+            .find(|p| {
+                let mine: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| self.on_battlefield_now(*id))
+                    .filter(|id| self.chars(*id).is_some_and(|c| c.controller() == *p))
+                    .collect();
+                mine.len() >= 10
+                    && mine.iter().any(|id| {
+                        self.abilities_of(*id)
+                            .iter()
+                            .any(|(_, a)| matches!(a, ir::Ability::Keyword(ir::Keyword::Ascend)))
+                    })
+            })
+    }
+
+    /// Whether `p` has the city's blessing, or gets it now (CR 702.131b-c).
+    pub(crate) fn has_city_blessing(&self, p: PlayerId) -> bool {
+        self.city_blessed.contains(&p) || self.city_blessing_due(Some(p)).is_some()
     }
 
     /// CR 701.19a: uses a regeneration shield on `id` instead of destroying
@@ -2964,8 +3011,12 @@ impl Game {
             return None;
         }
         let kind = match spec {
-            // Rejected by support.rs.
-            ir::ChoiceSpec::Named(_) => return None,
+            // One of several named options, stored as its index (Greymond's
+            // pairs of abilities).
+            ir::ChoiceSpec::Named(names) => DecisionKind::ChooseCreatureType {
+                source: id,
+                types: names.clone(),
+            },
             ir::ChoiceSpec::Color => DecisionKind::ChooseColor {
                 source: id,
                 colors: kiln_types::Color::ALL.to_vec(),
@@ -3338,6 +3389,7 @@ impl Game {
         self.player_mut(next).last_turn = number;
         self.life_lost_turn.clear();
         self.combats_ended = 0;
+        self.gained_life_turn.clear();
         // "Until your next turn" effects end as that turn begins (CR 611.2b).
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.retain(|x| x.0 != next);
@@ -5141,15 +5193,12 @@ impl Game {
         n
     }
 
-    /// CR 702.164b: a creature's total toxic value.
+    /// CR 702.164b: a creature's total toxic value, granted toxic included
+    /// (Skrelv).
     fn toxic_value(&self, source: ObjectId) -> u32 {
-        let Some(c) = self.chars(source) else {
-            return 0;
-        };
-        self.def(c.def_id())
-            .abilities
+        self.abilities_of(source)
             .iter()
-            .map(|a| match a {
+            .map(|(_, a)| match a {
                 ir::Ability::Keyword(ir::Keyword::Toxic(n)) => *n,
                 _ => 0,
             })

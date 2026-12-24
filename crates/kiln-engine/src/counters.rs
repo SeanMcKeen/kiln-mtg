@@ -339,6 +339,11 @@ impl Game {
             });
             self.battlefield.push(id);
             made.push(id);
+            // A token enters the battlefield as it's created (CR 111.1):
+            // "that entered this turn" (Ocelot Pride, power-up) counts it.
+            if self.pool.tracks_power_up() {
+                self.entered_this_turn.push(id);
+            }
             // CR 614.1c, 111.1: a token enters too (Metallic Mimic).
             if self.pool.has_replacements() {
                 self.add_extra_entering_counters(id);

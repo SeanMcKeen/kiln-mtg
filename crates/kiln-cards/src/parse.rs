@@ -9106,6 +9106,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             Effect::ProtectionFromChosenColor {
                 what,
                 store: "protection_color".into(),
+                kind: crate::ir::ChosenColorKind::Protection,
             },
         ]));
     }
@@ -10026,7 +10027,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 26] = [
+    static PLAIN: [(&str, Keyword); 27] = [
         ("exalted", Keyword::Exalted),
         ("battle cry", Keyword::BattleCry),
         ("phasing", Keyword::Phasing),
@@ -10039,6 +10040,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("infect", Keyword::Infect),
         ("wither", Keyword::Wither),
         ("persist", Keyword::Persist),
+        ("ascend", Keyword::Ascend),
         ("fear", Keyword::Fear),
         ("intimidate", Keyword::Intimidate),
         ("shadow", Keyword::Shadow),
@@ -13527,6 +13529,12 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     }
     if text == "it's the first combat phase of the turn" {
         return Some(Condition::FirstCombatPhase);
+    }
+    if text == "you have the city's blessing" {
+        return Some(Condition::CitysBlessing);
+    }
+    if text == "you gained life this turn" {
+        return Some(Condition::GainedLifeThisTurn);
     }
     if text == "you have a full party" {
         return Some(full_party());

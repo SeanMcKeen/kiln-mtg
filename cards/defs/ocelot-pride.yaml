@@ -1,0 +1,23 @@
+card: Ocelot Pride
+faces:
+  - abilities:
+      - keyword: first_strike
+      - keyword: lifelink
+      # CR 702.131b.
+      - keyword: ascend
+      # "At the beginning of your end step, if you gained life this turn,
+      # create a 1/1 white Cat creature token. Then if you have the city's
+      # blessing, for each token you control that entered this turn, create a
+      # token that's a copy of it." The Cat just made entered this turn too.
+      - triggered:
+          trigger: { beginning_of: { step: end, whose: you } }
+          condition: gained_life_this_turn
+          effect:
+            seq:
+              - create_token: { token: { creature: { power: 1, toughness: 1, colors: W, subtypes: [Cat] } }, count: 1, controller: you }
+              - if:
+                  condition: citys_blessing
+                  then:
+                    for_each_object:
+                      what: { all: { token: true, controller: you, entered_this_turn: true } }
+                      effect: { create_token_copy: { of: { one: { remembered: each_object } } } }

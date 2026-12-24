@@ -1,0 +1,38 @@
+scenario: kiln-scenario/1
+name: "Skrelv: another creature gains toxic 1 and hexproof from the chosen color, and can't be blocked by creatures of that color (CR 702.164, 509.1b)"
+cr: ["702.164c", "702.11d", "509.1b", "608.2d"]
+verifies: ["Skrelv, Defector Mite"]
+players:
+  - battlefield: ["Skrelv, Defector Mite", Grizzly Bears, Plains]
+  - battlefield: [Grizzly Bears, Mother of Runes, Forest, Forest, Forest]
+    hand: [Beast Within]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skrelv, Defector Mite ability 3"
+  - choose: "Pay {W/P} with 2 life"
+  # "Another target creature you control": not Skrelv.
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P1)"] } }
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - choose: Choose Green
+  - check: { life: { P1: 18 } }
+  # Hexproof from green: P2's Beast Within can't target the Bears.
+  - pass: 1
+  - { player: P2, choose: Cast Beast Within }
+  - check: { decision: { player: P2, options_exclude: ["Target Grizzly Bears (P1)"], options_include: ["Target Skrelv, Defector Mite (P1)"] } }
+  - choose: "Target Skrelv, Defector Mite (P1)"
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  # P2's green Grizzly Bears can't block it (not asked); white Mother of
+  # Runes can.
+  - check: { decision: { player: P2, options: ["Mother of Runes doesn't block", "Mother of Runes blocks Grizzly Bears (P1)"] } }
+  - choose: "Mother of Runes doesn't block"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18, P2: 18 }
+  poison: { P2: 1 }

@@ -73,6 +73,13 @@ fn outside_delayed_json(a: &Ability) -> Option<String> {
 pub(crate) fn check(def: &CardDef) -> Check {
     permanent_kind(def)?;
     let instant_or_sorcery = def.is(CardType::Instant) || def.is(CardType::Sorcery);
+    if instant_or_sorcery
+        && def
+            .abilities
+            .contains(&Ability::Keyword(kiln_cards::ir::Keyword::Ascend))
+    {
+        return Err("ascend on an instant or sorcery (CR 702.131a)".into());
+    }
     let mut spells = 0;
     for a in &def.abilities {
         // "That card" / "that player" mean something only in a triggered
@@ -216,6 +223,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Ninjutsu(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
+                // CR 702.131b on permanents; spells (CR 702.131a) are rejected below.
+                | kiln_cards::ir::Keyword::Ascend
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),
@@ -296,9 +305,10 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::ChoiceSpec::BasicLandType
                 | kiln_cards::ir::ChoiceSpec::CardName
                 | kiln_cards::ir::ChoiceSpec::NonlandCardName => {}
-                kiln_cards::ir::ChoiceSpec::Named(_) => {
-                    return Err("choosing a named option as a permanent enters".into());
+                kiln_cards::ir::ChoiceSpec::Named(v) if v.is_empty() => {
+                    return Err("choosing among no options as a permanent enters".into());
                 }
+                kiln_cards::ir::ChoiceSpec::Named(_) => {}
                 kiln_cards::ir::ChoiceSpec::Opponent => {
                     return Err("choosing a player as a permanent enters".into());
                 }
@@ -1322,6 +1332,9 @@ fn condition(c: &Condition) -> Check {
         | Condition::ThisInCommandZoneOrOnBattlefield
         | Condition::ThisInGraveyard
         | Condition::ThisOnBattlefield
+        | Condition::CitysBlessing
+        | Condition::GainedLifeThisTurn
+        | Condition::ChoiceIn { .. }
         | Condition::InCombat
         | Condition::ThisAttacking
         | Condition::UnusedThisTurn

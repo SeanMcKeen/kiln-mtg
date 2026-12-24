@@ -1,0 +1,18 @@
+card: Skrelv, Defector Mite
+faces:
+  - abilities:
+      - keyword: { toxic: 1 }
+      - keyword: cant_block
+      # "{W/P}, {T}: Choose a color. Another target creature you control
+      # gains toxic 1 and hexproof from that color until end of turn. It
+      # can't be blocked by creatures of that color this turn." The color is
+      # chosen as it resolves (CR 608.2d).
+      - activated:
+          cost: [{ mana: "{W/P}" }, tap]
+          targets: [{ what: { object: { other: true, types: [creature], controller: you } } }]
+          effect:
+            seq:
+              - choose: { what: color, store: skrelv_color }
+              - gain_keyword: { what: { one: { target: 0 } }, keyword: { toxic: 1 } }
+              - protection_from_chosen_color: { what: { one: { target: 0 } }, store: skrelv_color, kind: hexproof }
+              - protection_from_chosen_color: { what: { one: { target: 0 } }, store: skrelv_color, kind: cant_be_blocked_by }

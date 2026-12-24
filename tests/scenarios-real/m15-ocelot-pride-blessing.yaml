@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Ocelot Pride: with the city's blessing (ascend), copy each token that entered this turn (CR 702.131b, 707.2)"
+cr: ["702.131b", "702.131c", "707.2", "111.10"]
+players:
+  # Ten permanents: ascend gives the city's blessing.
+  - battlefield: [Ocelot Pride, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Treasure]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Ocelot Pride attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+  - pass_all
+  - pass_all
+expect:
+  # The Cat entered this turn and is copied; the Treasure didn't.
+  zones: { P1.battlefield: [Ocelot Pride, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Treasure, Cat Token, Cat Token] }

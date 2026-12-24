@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Greymond: choose two of first strike, vigilance and lifelink as it enters; Humans have them, and +2/+2 with four Humans (CR 614.12)"
+cr: ["614.12", "702.20b", "702.15b", "613.4c"]
+verifies: ["Greymond, Avacyn's Stalwart"]
+players:
+  - battlefield: [Mother of Runes, "Winota, Joiner of Forces", "Yuffie, Materia Hunter", Plains, Plains, Plains, Plains]
+    hand: ["Greymond, Avacyn's Stalwart"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Greymond, Avacyn's Stalwart"
+  - choose: Pay with Plains, Plains, Plains, Plains
+  - pass_all
+  - check: { decision: { player: P1, options: ["Choose first strike and vigilance", "Choose first strike and lifelink", "Choose vigilance and lifelink"] } }
+  - choose: Choose vigilance and lifelink
+  # Four Humans: each gets +2/+2.
+  - check: { pt: { Mother of Runes: [3, 3], "Greymond, Avacyn's Stalwart": [5, 6] } }
+  - pass_all
+  - pass_all
+  - choose: Mother of Runes attacks P2
+  - choose: "Winota, Joiner of Forces doesn't attack"
+  - choose: "Yuffie, Materia Hunter doesn't attack"
+  # Vigilance: attacking doesn't tap her.
+  - check: { tapped: { Mother of Runes: false } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  # Lifelink: 3 damage dealt, 3 life gained.
+  life: { P1: 23, P2: 17 }

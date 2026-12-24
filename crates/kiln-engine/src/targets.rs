@@ -236,6 +236,9 @@ impl Game {
         if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
             return false;
         }
+        if f.entered_this_turn && !self.entered_this_turn.contains(&id) {
+            return false;
+        }
         // CR 303.4: an Aura that could enchant `this`.
         if f.could_enchant_this
             && !this.is_some_and(|s| {

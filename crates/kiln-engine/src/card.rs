@@ -1959,6 +1959,12 @@ pub struct CardPool {
     /// (Raph & Leo): games count the combat phases that ended.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_combats: bool,
+    /// Some definition has ascend (CR 702.131b).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_ascend: bool,
+    /// Some definition asks whether a player gained life this turn.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_life_gained: bool,
     /// Whether any card has daybound or nightbound (CR 731).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_day_night: bool,
@@ -2072,12 +2078,14 @@ fn granted_abilities(abilities: &[Ability]) -> Vec<Ability> {
             {
                 out.push(Ability::Keyword(keyword.clone()));
             }
-            // The color is chosen as it resolves: protection from each.
-            ir::Effect::ProtectionFromChosenColor { .. } => {
+            // The color is chosen as it resolves: what each color gives.
+            ir::Effect::ProtectionFromChosenColor { kind, .. } => {
                 for c in kiln_types::Color::ALL {
-                    out.push(protection_from_color(c));
+                    out.push(chosen_color_ability(c, *kind));
                 }
-                out.push(protection_from_colorless());
+                if *kind == ir::ChosenColorKind::Protection {
+                    out.push(protection_from_colorless());
+                }
             }
             _ => {}
         });
@@ -2104,6 +2112,25 @@ pub(crate) fn protection_from_color(c: kiln_types::Color) -> Ability {
         color: Some(c.letter().to_string()),
         ..ir::ObjectFilter::default()
     }))
+}
+
+/// What a chosen color gives (Skrelv: hexproof from it, and "can't be
+/// blocked by creatures of that color"; CR 702.11d, 509.1b).
+pub(crate) fn chosen_color_ability(c: kiln_types::Color, kind: ir::ChosenColorKind) -> Ability {
+    match kind {
+        ir::ChosenColorKind::Protection => protection_from_color(c),
+        ir::ChosenColorKind::Hexproof => {
+            Ability::Keyword(ir::Keyword::HexproofFrom(kiln_types::Colors::single(c)))
+        }
+        ir::ChosenColorKind::CantBeBlockedBy => Ability::Static(ir::StaticAbility {
+            effect: ir::StaticEffect::Rule(ir::RuleMod::CantBeBlockedBy(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                color: Some(c.letter().to_string()),
+                ..ir::ObjectFilter::default()
+            })),
+            condition: None,
+        }),
+    }
 }
 
 /// Protection from colorless (Giver of Runes; CR 105.2c, 702.16a).
@@ -4374,6 +4401,12 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"life_lost_this_turn\"")));
+        self.has_ascend |= def
+            .abilities
+            .contains(&Ability::Keyword(ir::Keyword::Ascend));
+        self.tracks_life_gained |= def.abilities.iter().any(|a| {
+            serde_json::to_string(a).is_ok_and(|j| j.contains("\"gained_life_this_turn\""))
+        });
         self.tracks_combats |= def
             .abilities
             .iter()
@@ -4429,8 +4462,9 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| matches!(a, Ability::Activated(x) if x.power_up))
-            || serde_json::to_string(&def.abilities)
-                .is_ok_and(|j| j.contains("\"this_entered_this_turn\""));
+            || serde_json::to_string(&def.abilities).is_ok_and(|j| {
+                j.contains("\"this_entered_this_turn\"") || j.contains("\"entered_this_turn\":true")
+            });
         let id = DefId(u32::try_from(self.defs.len()).unwrap_or(u32::MAX));
         self.defs.push(def);
         id
@@ -4529,6 +4563,16 @@ impl CardPool {
     /// Whether games count the combat phases that ended this turn.
     pub fn tracks_combats(&self) -> bool {
         self.tracks_combats
+    }
+
+    /// Whether some definition has ascend (CR 702.131b).
+    pub fn has_ascend(&self) -> bool {
+        self.has_ascend
+    }
+
+    /// Whether games record who gained life this turn.
+    pub fn tracks_life_gained(&self) -> bool {
+        self.tracks_life_gained
     }
 
     /// Whether any card has daybound or nightbound (CR 731).

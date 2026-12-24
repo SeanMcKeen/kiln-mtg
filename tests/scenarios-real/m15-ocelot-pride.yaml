@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Ocelot Pride: if you gained life this turn, a Cat at your end step (CR 603.4, 119.3)"
+cr: ["603.4", "119.3", "702.15b", "513.1a"]
+verifies: [Ocelot Pride]
+players:
+  - battlefield: [Ocelot Pride, Plains]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Ocelot Pride attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  # Lifelink: P1 gained life this turn.
+  - check: { life: { P1: 21, P2: 19 } }
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+  - pass_all
+  # The end step trigger is on the stack (intervening if, CR 603.4).
+  - check: { step: end, zones: { P1.battlefield: [Ocelot Pride, Plains] } }
+  - pass_all
+expect:
+  # No city's blessing (two permanents): no copies.
+  zones: { P1.battlefield: [Ocelot Pride, Plains, Cat Token] }

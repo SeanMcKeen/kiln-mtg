@@ -1,0 +1,23 @@
+card: Greymond, Avacyn's Stalwart
+faces:
+  - abilities:
+      # "As Greymond enters, choose two abilities from among first strike,
+      # vigilance, and lifelink" (CR 614.12): one of the three pairs.
+      - as_enters:
+          choose: { named: ["first strike and vigilance", "first strike and lifelink", "vigilance and lifelink"] }
+          store: abilities
+      # "Humans you control have each of the chosen abilities."
+      - static:
+          effect: { grant: { affected: { subtypes: [Human], controller: you }, keyword: first_strike } }
+          condition: { choice_in: { store: abilities, indices: [0, 1] } }
+      - static:
+          effect: { grant: { affected: { subtypes: [Human], controller: you }, keyword: vigilance } }
+          condition: { choice_in: { store: abilities, indices: [0, 2] } }
+      - static:
+          effect: { grant: { affected: { subtypes: [Human], controller: you }, keyword: lifelink } }
+          condition: { choice_in: { store: abilities, indices: [1, 2] } }
+      # "As long as you control four or more Humans, Humans you control get
+      # +2/+2."
+      - static:
+          effect: { pump: { affected: { subtypes: [Human], controller: you }, power: 2, toughness: 2 } }
+          condition: { at_least: [{ count: { subtypes: [Human], controller: you } }, 4] }
