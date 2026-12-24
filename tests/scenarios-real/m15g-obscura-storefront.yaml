@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Obscura Storefront: when it enters, sacrifice it; when you do, search for a basic Plains, Island or Swamp and gain 1 life (CR 603.12)"
+cr: ["603.12", "701.23a"]
+verifies: ["Obscura Storefront"]
+players:
+  - hand: ["Obscura Storefront"]
+    library: [Plains, Island, Swamp, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Obscura Storefront"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Find Plains", "Find Island", "Find Swamp"], options_exclude: ["Find Mountain"] } }
+  - choose: "Find Island"
+expect:
+  zones: { P1.battlefield: [Island], P1.graveyard: ["Obscura Storefront"] }
+  tapped: { Island: true }
+  life: { P1: 21 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Helpful Hunter: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Helpful Hunter"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Helpful Hunter"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Helpful Hunter"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Plains, Plains, "Helpful Hunter"] }

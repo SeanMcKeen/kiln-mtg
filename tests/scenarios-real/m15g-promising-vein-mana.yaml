@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Promising Vein taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Promising Vein"]
+players:
+  - battlefield: ["Promising Vein"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Promising Vein for {C}"
+expect:
+  pool: { P1: "{C}" }

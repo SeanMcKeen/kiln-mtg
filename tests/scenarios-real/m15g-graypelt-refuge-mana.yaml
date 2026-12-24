@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Graypelt Refuge taps for {W} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Graypelt Refuge"]
+players:
+  - battlefield: ["Graypelt Refuge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Graypelt Refuge for mana"
+  - check: { decision: { options: ["Add {W}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

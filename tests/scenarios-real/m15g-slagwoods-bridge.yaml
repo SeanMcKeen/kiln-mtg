@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Slagwoods Bridge enters tapped"
+cr: ["614.1c"]
+verifies: ["Slagwoods Bridge"]
+players:
+  - hand: ["Slagwoods Bridge"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Slagwoods Bridge"
+expect:
+  tapped: { "Slagwoods Bridge": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Molten Tributary taps for {U} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Molten Tributary"]
+players:
+  - battlefield: ["Molten Tributary"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Molten Tributary for {U}", "Tap Molten Tributary for {R}"] } }
+  - choose: "Tap Molten Tributary for {R}"
+expect:
+  pool: { P1: "{R}" }

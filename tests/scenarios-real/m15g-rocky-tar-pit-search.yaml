@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rocky Tar Pit: {T}, sacrifice it: search for a Swamp or Mountain card, put it onto the battlefield untapped (CR 701.23a)"
+cr: ["701.23a"]
+verifies: ["Rocky Tar Pit"]
+players:
+  - battlefield: ["Rocky Tar Pit"]
+    library: [Swamp, Mountain, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rocky Tar Pit ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Swamp", "Find Mountain"], options_exclude: ["Find Plains"] } }
+  - choose: "Find Mountain"
+expect:
+  zones: { P1.battlefield: [Mountain], P1.graveyard: ["Rocky Tar Pit"] }
+  tapped: { Mountain: false }

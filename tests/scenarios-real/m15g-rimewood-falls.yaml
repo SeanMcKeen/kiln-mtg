@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rimewood Falls enters tapped"
+cr: ["614.1c"]
+verifies: ["Rimewood Falls"]
+players:
+  - hand: ["Rimewood Falls"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Rimewood Falls"
+expect:
+  tapped: { "Rimewood Falls": true }

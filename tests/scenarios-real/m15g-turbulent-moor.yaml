@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Turbulent Moor enters tapped while opponents control fewer than eight lands (CR 614.1c)"
+cr: ["614.1c"]
+verifies: ["Turbulent Moor"]
+players:
+  - hand: ["Turbulent Moor"]
+  - battlefield: [Forest, Forest, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Turbulent Moor"
+expect:
+  tapped: { "Turbulent Moor": true }

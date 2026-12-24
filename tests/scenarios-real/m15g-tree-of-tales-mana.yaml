@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tree of Tales taps for {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Tree of Tales"]
+players:
+  - battlefield: ["Tree of Tales"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Tree of Tales for {G}"
+expect:
+  pool: { P1: "{G}" }

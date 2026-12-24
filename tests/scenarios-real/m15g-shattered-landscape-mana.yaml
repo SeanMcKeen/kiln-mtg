@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Shattered Landscape taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Shattered Landscape"]
+players:
+  - battlefield: ["Shattered Landscape"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Shattered Landscape for {C}"
+expect:
+  pool: { P1: "{C}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Tainted Field: without a Swamp it only taps for {C} (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Tainted Field"]
+players:
+  - battlefield: ["Tainted Field"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Tainted Field for {C}"], options_exclude: ["Tap Tainted Field for mana"] } }
+  - choose: "Tap Tainted Field for {C}"
+expect:
+  pool: { P1: "{C}" }

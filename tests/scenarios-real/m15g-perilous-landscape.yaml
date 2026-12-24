@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Perilous Landscape: {T}, sacrifice it: search for a basic Island, Mountain or Plains, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: ["Perilous Landscape"]
+players:
+  - battlefield: ["Perilous Landscape"]
+    library: [Island, Mountain, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Perilous Landscape ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Island", "Find Mountain", "Find Plains"], options_exclude: ["Find Swamp"] } }
+  - choose: "Find Island"
+expect:
+  zones: { P1.battlefield: [Island], P1.graveyard: ["Perilous Landscape"] }
+  tapped: { Island: true }

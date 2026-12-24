@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Maestros Theater: when it enters, sacrifice it; when you do, search for a basic Island, Swamp or Mountain and gain 1 life (CR 603.12)"
+cr: ["603.12", "701.23a"]
+verifies: ["Maestros Theater"]
+players:
+  - hand: ["Maestros Theater"]
+    library: [Island, Swamp, Mountain, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Maestros Theater"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Find Island", "Find Swamp", "Find Mountain"], options_exclude: ["Find Plains"] } }
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Swamp], P1.graveyard: ["Maestros Theater"] }
+  tapped: { Swamp: true }
+  life: { P1: 21 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Wastewood Verge: {T}: Add {G}; its {B} ability needs a Swamp or a Forest (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Wastewood Verge"]
+players:
+  - battlefield: ["Wastewood Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Wastewood Verge for {G}"], options_exclude: ["Tap Wastewood Verge for {B}"] } }
+  - choose: "Tap Wastewood Verge for {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Riverpyre Verge taps for {U} while you control a Mountain (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Riverpyre Verge"]
+players:
+  - battlefield: ["Riverpyre Verge", Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Riverpyre Verge for {U}"
+expect:
+  pool: { P1: "{U}" }

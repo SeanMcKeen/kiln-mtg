@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rain-Slicked Copse taps for {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Rain-Slicked Copse"]
+players:
+  - battlefield: ["Rain-Slicked Copse"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Rain-Slicked Copse for {U}", "Tap Rain-Slicked Copse for {G}"] } }
+  - choose: "Tap Rain-Slicked Copse for {G}"
+expect:
+  pool: { P1: "{G}" }

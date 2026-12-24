@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Glittering Massif taps for {W} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Glittering Massif"]
+players:
+  - battlefield: ["Glittering Massif"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Glittering Massif for {W}", "Tap Glittering Massif for {R}"] } }
+  - choose: "Tap Glittering Massif for {R}"
+expect:
+  pool: { P1: "{R}" }

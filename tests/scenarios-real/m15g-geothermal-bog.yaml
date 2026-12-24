@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Geothermal Bog enters tapped"
+cr: ["614.1c"]
+verifies: ["Geothermal Bog"]
+players:
+  - hand: ["Geothermal Bog"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Geothermal Bog"
+expect:
+  tapped: { "Geothermal Bog": true }

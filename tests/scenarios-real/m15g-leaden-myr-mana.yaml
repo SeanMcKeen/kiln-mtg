@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Leaden Myr taps for {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Leaden Myr"]
+players:
+  - battlefield: ["Leaden Myr"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Leaden Myr for {B}"
+expect:
+  pool: { P1: "{B}" }

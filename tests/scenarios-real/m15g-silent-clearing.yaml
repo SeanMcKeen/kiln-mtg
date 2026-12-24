@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Silent Clearing: {1}, {T}, sacrifice it: draw a card (CR 121.1)"
+cr: ["121.1"]
+verifies: ["Silent Clearing"]
+players:
+  - battlefield: ["Silent Clearing", Plains]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Silent Clearing ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Silent Clearing"] }

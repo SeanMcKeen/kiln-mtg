@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Graypelt Refuge enters tapped; when it enters, you gain 1 life"
+cr: ["614.1c", "603.2"]
+verifies: ["Graypelt Refuge"]
+players:
+  - hand: ["Graypelt Refuge"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Graypelt Refuge"
+  - pass_all
+expect:
+  tapped: { "Graypelt Refuge": true }
+  life: { P1: 21 }

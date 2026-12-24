@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sheltering Landscape: {T}, sacrifice it: search for a basic Mountain, Forest or Plains, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: ["Sheltering Landscape"]
+players:
+  - battlefield: ["Sheltering Landscape"]
+    library: [Mountain, Forest, Plains, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sheltering Landscape ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Mountain", "Find Forest", "Find Plains"], options_exclude: ["Find Island"] } }
+  - choose: "Find Mountain"
+expect:
+  zones: { P1.battlefield: [Mountain], P1.graveyard: ["Sheltering Landscape"] }
+  tapped: { Mountain: true }

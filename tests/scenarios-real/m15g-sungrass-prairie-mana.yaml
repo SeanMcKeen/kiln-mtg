@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sungrass Prairie: {1}, {T}: add {W}{G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Sungrass Prairie"]
+players:
+  - battlefield: ["Sungrass Prairie", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sungrass Prairie for {W}{G}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{W}{G}" }

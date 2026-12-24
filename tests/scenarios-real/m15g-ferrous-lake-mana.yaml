@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Ferrous Lake: {1}, {T}: add {U}{R} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Ferrous Lake"]
+players:
+  - battlefield: ["Ferrous Lake", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ferrous Lake for {U}{R}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{U}{R}" }

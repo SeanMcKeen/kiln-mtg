@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Riverpyre Verge: {T}: Add {R}; its {U} ability needs a Island or a Mountain (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Riverpyre Verge"]
+players:
+  - battlefield: ["Riverpyre Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Riverpyre Verge for {R}"], options_exclude: ["Tap Riverpyre Verge for {U}"] } }
+  - choose: "Tap Riverpyre Verge for {R}"
+expect:
+  pool: { P1: "{R}" }

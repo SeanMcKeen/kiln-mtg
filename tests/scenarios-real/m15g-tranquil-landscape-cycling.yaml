@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tranquil Landscape: cycling {G}{W}{U}, discard it to draw a card (CR 702.29a)"
+cr: ["702.29a", "121.1"]
+verifies: ["Tranquil Landscape"]
+players:
+  - battlefield: [Forest, Plains, Island]
+    hand: ["Tranquil Landscape"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tranquil Landscape ability 4"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Tranquil Landscape"] }

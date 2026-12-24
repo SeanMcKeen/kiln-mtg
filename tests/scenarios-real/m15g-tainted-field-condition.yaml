@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tainted Field taps for {W} or {B} while you control a Swamp (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Tainted Field"]
+players:
+  - battlefield: ["Tainted Field", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Tainted Field for mana"
+  - check: { decision: { options: ["Add {W}", "Add {B}"] } }
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

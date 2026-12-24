@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Goldmire Bridge enters tapped"
+cr: ["614.1c"]
+verifies: ["Goldmire Bridge"]
+players:
+  - hand: ["Goldmire Bridge"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Goldmire Bridge"
+expect:
+  tapped: { "Goldmire Bridge": true }

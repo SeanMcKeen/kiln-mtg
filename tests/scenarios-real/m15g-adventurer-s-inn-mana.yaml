@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Adventurer's Inn taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Adventurer's Inn"]
+players:
+  - battlefield: ["Adventurer's Inn"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Adventurer's Inn for {C}"
+expect:
+  pool: { P1: "{C}" }

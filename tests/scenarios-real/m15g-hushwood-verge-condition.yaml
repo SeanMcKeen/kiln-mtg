@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Hushwood Verge taps for {W} while you control a Plains (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Hushwood Verge"]
+players:
+  - battlefield: ["Hushwood Verge", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Hushwood Verge for {W}"
+expect:
+  pool: { P1: "{W}" }

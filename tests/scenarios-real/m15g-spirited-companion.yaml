@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spirited Companion: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Spirited Companion"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Spirited Companion"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spirited Companion"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Plains, Plains, "Spirited Companion"] }

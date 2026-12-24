@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Triton Shorestalker can't be blocked (CR 509.1b)"
+cr: ["509.1b", "510.1a"]
+verifies: ["Triton Shorestalker"]
+players:
+  - battlefield: ["Triton Shorestalker"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Triton Shorestalker attacks P2"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

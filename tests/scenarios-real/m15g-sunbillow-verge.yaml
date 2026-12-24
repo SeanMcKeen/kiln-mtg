@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sunbillow Verge: {T}: Add {W}; its {R} ability needs a Mountain or a Plains (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Sunbillow Verge"]
+players:
+  - battlefield: ["Sunbillow Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Sunbillow Verge for {W}"], options_exclude: ["Tap Sunbillow Verge for {R}"] } }
+  - choose: "Tap Sunbillow Verge for {W}"
+expect:
+  pool: { P1: "{W}" }

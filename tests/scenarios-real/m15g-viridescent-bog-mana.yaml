@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Viridescent Bog: {1}, {T}: add {B}{G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Viridescent Bog"]
+players:
+  - battlefield: ["Viridescent Bog", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viridescent Bog for {B}{G}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{B}{G}" }

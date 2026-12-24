@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Desert of the Fervent enters tapped"
+cr: ["614.1c"]
+verifies: ["Desert of the Fervent"]
+players:
+  - hand: ["Desert of the Fervent"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Desert of the Fervent"
+expect:
+  tapped: { "Desert of the Fervent": true }

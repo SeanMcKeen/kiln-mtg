@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Krenko's Command creates two 1/1 red Goblin tokens (CR 111.1)"
+cr: ["111.1", "111.4"]
+verifies: ["Krenko's Command"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: ["Krenko's Command"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Krenko's Command"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Goblin Token, Goblin Token] }

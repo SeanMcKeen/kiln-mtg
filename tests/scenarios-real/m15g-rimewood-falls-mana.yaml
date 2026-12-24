@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rimewood Falls taps for {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Rimewood Falls"]
+players:
+  - battlefield: ["Rimewood Falls"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Rimewood Falls for {U}", "Tap Rimewood Falls for {G}"] } }
+  - choose: "Tap Rimewood Falls for {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mossfire Valley: {1}, {T}: add {R}{G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Mossfire Valley"]
+players:
+  - battlefield: ["Mossfire Valley", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mossfire Valley for {R}{G}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{R}{G}" }

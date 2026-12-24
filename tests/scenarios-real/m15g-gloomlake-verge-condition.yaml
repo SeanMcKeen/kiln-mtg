@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Gloomlake Verge taps for {B} while you control a Swamp (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Gloomlake Verge"]
+players:
+  - battlefield: ["Gloomlake Verge", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gloomlake Verge for {B}"
+expect:
+  pool: { P1: "{B}" }

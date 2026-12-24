@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mist-Cloaked Herald can't be blocked (CR 509.1b)"
+cr: ["509.1b", "510.1a"]
+verifies: ["Mist-Cloaked Herald"]
+players:
+  - battlefield: ["Mist-Cloaked Herald"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Mist-Cloaked Herald attacks P2"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

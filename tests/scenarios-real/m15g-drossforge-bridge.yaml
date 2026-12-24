@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Drossforge Bridge enters tapped"
+cr: ["614.1c"]
+verifies: ["Drossforge Bridge"]
+players:
+  - hand: ["Drossforge Bridge"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Drossforge Bridge"
+expect:
+  tapped: { "Drossforge Bridge": true }

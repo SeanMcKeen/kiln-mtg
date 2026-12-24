@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Floodfarm Verge: {T}: Add {W}; its {U} ability needs a Plains or a Island (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Floodfarm Verge"]
+players:
+  - battlefield: ["Floodfarm Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Floodfarm Verge for {W}"], options_exclude: ["Tap Floodfarm Verge for {U}"] } }
+  - choose: "Tap Floodfarm Verge for {W}"
+expect:
+  pool: { P1: "{W}" }

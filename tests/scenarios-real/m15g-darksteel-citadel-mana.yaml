@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Darksteel Citadel is indestructible and taps for {C} (CR 702.12b)"
+cr: ["702.12b", "106.4"]
+verifies: ["Darksteel Citadel"]
+players:
+  - battlefield: ["Darksteel Citadel"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Darksteel Citadel for {C}"
+expect:
+  pool: { P1: "{C}" }

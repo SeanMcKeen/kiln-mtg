@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twisted Landscape: {T}, sacrifice it: search for a basic Swamp, Mountain or Forest, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: ["Twisted Landscape"]
+players:
+  - battlefield: ["Twisted Landscape"]
+    library: [Swamp, Mountain, Forest, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Twisted Landscape ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Swamp", "Find Mountain", "Find Forest"], options_exclude: ["Find Plains"] } }
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Swamp], P1.graveyard: ["Twisted Landscape"] }
+  tapped: { Swamp: true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Radiant Fountain: when it enters, you gain 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: ["Radiant Fountain"]
+players:
+  - hand: ["Radiant Fountain"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Radiant Fountain"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  tapped: { "Radiant Fountain": false }

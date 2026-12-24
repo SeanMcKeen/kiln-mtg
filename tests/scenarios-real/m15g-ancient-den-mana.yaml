@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ancient Den taps for {W} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Ancient Den"]
+players:
+  - battlefield: ["Ancient Den"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Ancient Den for {W}"
+expect:
+  pool: { P1: "{W}" }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Riveteers Overlook: when it enters, sacrifice it; when you do, search for a basic Swamp, Mountain or Forest and gain 1 life (CR 603.12)"
+cr: ["603.12", "701.23a"]
+verifies: ["Riveteers Overlook"]
+players:
+  - hand: ["Riveteers Overlook"]
+    library: [Swamp, Mountain, Forest, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Riveteers Overlook"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Find Swamp", "Find Mountain", "Find Forest"], options_exclude: ["Find Plains"] } }
+  - choose: "Find Mountain"
+expect:
+  zones: { P1.battlefield: [Mountain], P1.graveyard: ["Riveteers Overlook"] }
+  tapped: { Mountain: true }
+  life: { P1: 21 }

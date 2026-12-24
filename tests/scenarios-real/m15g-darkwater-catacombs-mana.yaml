@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Darkwater Catacombs: {1}, {T}: add {U}{B} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Darkwater Catacombs"]
+players:
+  - battlefield: ["Darkwater Catacombs", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darkwater Catacombs for {U}{B}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{U}{B}" }

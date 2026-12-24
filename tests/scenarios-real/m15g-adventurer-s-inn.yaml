@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Adventurer's Inn: when it enters, you gain 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: ["Adventurer's Inn"]
+players:
+  - hand: ["Adventurer's Inn"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Adventurer's Inn"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  tapped: { "Adventurer's Inn": false }

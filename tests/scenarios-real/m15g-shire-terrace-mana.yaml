@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Shire Terrace taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Shire Terrace"]
+players:
+  - battlefield: ["Shire Terrace"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Shire Terrace for {C}"
+expect:
+  pool: { P1: "{C}" }

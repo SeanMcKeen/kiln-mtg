@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nurturing Peatland: {T}, pay 1 life: add {B} or {G} (CR 605.1a, 119.4)"
+cr: ["605.1a", "119.4"]
+verifies: ["Nurturing Peatland"]
+players:
+  - battlefield: ["Nurturing Peatland"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Nurturing Peatland for mana"
+  - check: { decision: { options: ["Add {B}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }
+  life: { P1: 19 }

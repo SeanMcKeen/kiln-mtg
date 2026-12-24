@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Geothermal Bog taps for {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Geothermal Bog"]
+players:
+  - battlefield: ["Geothermal Bog"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Geothermal Bog for {B}", "Tap Geothermal Bog for {R}"] } }
+  - choose: "Tap Geothermal Bog for {R}"
+expect:
+  pool: { P1: "{R}" }

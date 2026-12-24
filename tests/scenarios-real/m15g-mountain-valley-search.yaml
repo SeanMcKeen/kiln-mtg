@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mountain Valley: {T}, sacrifice it: search for a Mountain or Forest card, put it onto the battlefield untapped (CR 701.23a)"
+cr: ["701.23a"]
+verifies: ["Mountain Valley"]
+players:
+  - battlefield: ["Mountain Valley"]
+    library: [Mountain, Forest, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mountain Valley ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Mountain", "Find Forest"], options_exclude: ["Find Plains"] } }
+  - choose: "Find Forest"
+expect:
+  zones: { P1.battlefield: [Forest], P1.graveyard: ["Mountain Valley"] }
+  tapped: { Forest: false }

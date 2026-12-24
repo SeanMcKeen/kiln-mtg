@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Thornspire Verge taps for {G} while you control a Forest (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Thornspire Verge"]
+players:
+  - battlefield: ["Thornspire Verge", Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Thornspire Verge for {G}"
+expect:
+  pool: { P1: "{G}" }

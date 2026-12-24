@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cabaretti Courtyard: when it enters, sacrifice it; when you do, search for a basic Mountain, Forest or Plains and gain 1 life (CR 603.12)"
+cr: ["603.12", "701.23a"]
+verifies: ["Cabaretti Courtyard"]
+players:
+  - hand: ["Cabaretti Courtyard"]
+    library: [Mountain, Forest, Plains, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Cabaretti Courtyard"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Find Mountain", "Find Forest", "Find Plains"], options_exclude: ["Find Island"] } }
+  - choose: "Find Forest"
+expect:
+  zones: { P1.battlefield: [Forest], P1.graveyard: ["Cabaretti Courtyard"] }
+  tapped: { Forest: true }
+  life: { P1: 21 }

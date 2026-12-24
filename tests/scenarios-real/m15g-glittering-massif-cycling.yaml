@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Glittering Massif: cycling {2}, discard it to draw a card (CR 702.29a)"
+cr: ["702.29a", "121.1"]
+verifies: ["Glittering Massif"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Glittering Massif"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Glittering Massif ability 5"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Glittering Massif"] }

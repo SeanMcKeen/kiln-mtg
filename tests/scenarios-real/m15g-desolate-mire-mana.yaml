@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Desolate Mire: {1}, {T}: add {W}{B} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Desolate Mire"]
+players:
+  - battlefield: ["Desolate Mire", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Desolate Mire for {W}{B}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{W}{B}" }

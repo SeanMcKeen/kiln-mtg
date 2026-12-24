@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Hushwood Verge: {T}: Add {G}; its {W} ability needs a Forest or a Plains (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Hushwood Verge"]
+players:
+  - battlefield: ["Hushwood Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Hushwood Verge for {G}"], options_exclude: ["Tap Hushwood Verge for {W}"] } }
+  - choose: "Tap Hushwood Verge for {G}"
+expect:
+  pool: { P1: "{G}" }

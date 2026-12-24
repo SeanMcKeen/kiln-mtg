@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wall of Omens: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Wall of Omens"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Wall of Omens"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wall of Omens"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Plains, Plains, "Wall of Omens"] }

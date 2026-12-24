@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wall of Blossoms: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Wall of Blossoms"]
+players:
+  - battlefield: [Forest, Forest]
+    hand: ["Wall of Blossoms"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wall of Blossoms"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Forest, Forest, "Wall of Blossoms"] }

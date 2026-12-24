@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Brokers Hideout: when it enters, sacrifice it; when you do, search for a basic Forest, Plains or Island and gain 1 life (CR 603.12)"
+cr: ["603.12", "701.23a"]
+verifies: ["Brokers Hideout"]
+players:
+  - hand: ["Brokers Hideout"]
+    library: [Forest, Plains, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Brokers Hideout"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Find Forest", "Find Plains", "Find Island"], options_exclude: ["Find Swamp"] } }
+  - choose: "Find Plains"
+expect:
+  zones: { P1.battlefield: [Plains], P1.graveyard: ["Brokers Hideout"] }
+  tapped: { Plains: true }
+  life: { P1: 21 }

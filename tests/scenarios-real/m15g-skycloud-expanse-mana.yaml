@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Skycloud Expanse: {1}, {T}: add {W}{U} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Skycloud Expanse"]
+players:
+  - battlefield: ["Skycloud Expanse", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skycloud Expanse for {W}{U}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{W}{U}" }

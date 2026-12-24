@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tainted Peak taps for {B} or {R} while you control a Swamp (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Tainted Peak"]
+players:
+  - battlefield: ["Tainted Peak", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Tainted Peak for mana"
+  - check: { decision: { options: ["Add {B}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

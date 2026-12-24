@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rain-Slicked Copse enters tapped"
+cr: ["614.1c"]
+verifies: ["Rain-Slicked Copse"]
+players:
+  - hand: ["Rain-Slicked Copse"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Rain-Slicked Copse"
+expect:
+  tapped: { "Rain-Slicked Copse": true }

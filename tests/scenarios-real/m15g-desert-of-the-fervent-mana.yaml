@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Desert of the Fervent taps for {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Desert of the Fervent"]
+players:
+  - battlefield: ["Desert of the Fervent"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Desert of the Fervent for {R}"] } }
+  - choose: "Tap Desert of the Fervent for {R}"
+expect:
+  pool: { P1: "{R}" }

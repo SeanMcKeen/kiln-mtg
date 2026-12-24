@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Thornspire Verge: {T}: Add {R}; its {G} ability needs a Mountain or a Forest (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Thornspire Verge"]
+players:
+  - battlefield: ["Thornspire Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Thornspire Verge for {R}"], options_exclude: ["Tap Thornspire Verge for {G}"] } }
+  - choose: "Tap Thornspire Verge for {R}"
+expect:
+  pool: { P1: "{R}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Desert of the True enters tapped"
+cr: ["614.1c"]
+verifies: ["Desert of the True"]
+players:
+  - hand: ["Desert of the True"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Desert of the True"
+expect:
+  tapped: { "Desert of the True": true }

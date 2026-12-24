@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Woodland Chasm taps for {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Woodland Chasm"]
+players:
+  - battlefield: ["Woodland Chasm"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Woodland Chasm for {B}", "Tap Woodland Chasm for {G}"] } }
+  - choose: "Tap Woodland Chasm for {G}"
+expect:
+  pool: { P1: "{G}" }

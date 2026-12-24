@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Overflowing Basin: {1}, {T}: add {U}{G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Overflowing Basin"]
+players:
+  - battlefield: ["Overflowing Basin", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Overflowing Basin for {U}{G}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{U}{G}" }

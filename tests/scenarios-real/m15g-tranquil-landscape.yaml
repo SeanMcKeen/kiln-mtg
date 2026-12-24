@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tranquil Landscape: {T}, sacrifice it: search for a basic Forest, Plains or Island, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: ["Tranquil Landscape"]
+players:
+  - battlefield: ["Tranquil Landscape"]
+    library: [Forest, Plains, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tranquil Landscape ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Forest", "Find Plains", "Find Island"], options_exclude: ["Find Swamp"] } }
+  - choose: "Find Forest"
+expect:
+  zones: { P1.battlefield: [Forest], P1.graveyard: ["Tranquil Landscape"] }
+  tapped: { Forest: true }

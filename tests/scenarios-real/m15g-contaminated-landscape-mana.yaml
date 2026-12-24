@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Contaminated Landscape taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Contaminated Landscape"]
+players:
+  - battlefield: ["Contaminated Landscape"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Contaminated Landscape for {C}"
+expect:
+  pool: { P1: "{C}" }

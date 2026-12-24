@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Sunbillow Verge taps for {R} while you control a Plains (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: ["Sunbillow Verge"]
+players:
+  - battlefield: ["Sunbillow Verge", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Sunbillow Verge for {R}"
+expect:
+  pool: { P1: "{R}" }

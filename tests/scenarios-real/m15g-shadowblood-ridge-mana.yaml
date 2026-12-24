@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Shadowblood Ridge: {1}, {T}: add {B}{R} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Shadowblood Ridge"]
+players:
+  - battlefield: ["Shadowblood Ridge", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadowblood Ridge for {B}{R}"
+  - choose: "Pay with Plains"
+expect:
+  pool: { P1: "{B}{R}" }
