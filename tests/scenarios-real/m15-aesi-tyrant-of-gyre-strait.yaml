@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Aesi, Tyrant of Gyre Strait: an additional land each turn; landfall may draw a card (CR 305.2)"
+cr: ["305.2", "207.2c"]
+verifies: ["Aesi, Tyrant of Gyre Strait"]
+players:
+  - battlefield: ["Aesi, Tyrant of Gyre Strait"]
+    hand: [Forest, Island]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+  - choose: "Yes"
+  - choose: Play Island
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: ["Aesi, Tyrant of Gyre Strait", Forest, Island], P1.hand: [Memnite, Ornithopter] }

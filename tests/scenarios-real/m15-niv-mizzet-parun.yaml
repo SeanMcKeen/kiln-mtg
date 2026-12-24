@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Niv-Mizzet, Parun: a player casting an instant or sorcery draws you a card; each draw deals 1 damage to any target (CR 603.2)"
+cr: ["603.2", "121.2"]
+verifies: ["Niv-Mizzet, Parun"]
+players:
+  - battlefield: ["Niv-Mizzet, Parun"]
+    library: [Memnite]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 17, P2: 19 }

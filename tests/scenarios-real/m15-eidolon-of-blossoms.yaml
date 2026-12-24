@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Eidolon of Blossoms: constellation, it or another enchantment entering draws a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Eidolon of Blossoms]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Mountain, Mountain]
+    hand: [Eidolon of Blossoms, Impact Tremors]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Eidolon of Blossoms
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: Cast Impact Tremors
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

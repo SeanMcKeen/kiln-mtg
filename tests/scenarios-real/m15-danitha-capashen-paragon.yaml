@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Danitha Capashen, Paragon: Aura and Equipment spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "702.15b"]
+verifies: ["Danitha Capashen, Paragon"]
+players:
+  - battlefield: ["Danitha Capashen, Paragon", Plains, Plains]
+    hand: [Darksteel Plate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Darksteel Plate
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Danitha Capashen, Paragon", Plains, Plains, Darksteel Plate] }

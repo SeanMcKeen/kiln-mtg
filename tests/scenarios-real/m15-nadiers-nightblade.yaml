@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nadier's Nightblade: whenever a token you control leaves the battlefield, drain 1 (CR 603.6c)"
+cr: ["603.6c", "111.7"]
+verifies: ["Nadier's Nightblade"]
+players:
+  - battlefield: ["Nadier's Nightblade", Treasure]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Treasure for mana"
+  - choose: "Add {B}"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

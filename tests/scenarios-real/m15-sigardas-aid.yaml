@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sigarda's Aid: Equipment spells as though they had flash; an Equipment entering may attach to your creature (CR 702.8a)"
+cr: ["702.8a", "301.5c"]
+verifies: ["Sigarda's Aid"]
+players:
+  - battlefield: ["Sigarda's Aid", Plains, Plains, Plains, Grizzly Bears]
+    hand: [Darksteel Plate]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: Cast Darksteel Plate
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: ["Sigarda's Aid", Plains, Plains, Plains, Grizzly Bears, Darksteel Plate] }

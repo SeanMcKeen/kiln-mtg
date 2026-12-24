@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tocasia's Welcome: creatures with mana value 3 or less entering draw a card, once each turn (CR 603.4)"
+cr: ["603.2", "603.4"]
+verifies: ["Tocasia's Welcome"]
+players:
+  - battlefield: ["Tocasia's Welcome"]
+    hand: [Memnite, Ornithopter]
+    library: [Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - choose: Cast Ornithopter
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes] }

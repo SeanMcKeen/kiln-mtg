@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Temur Ascendancy: your creatures have haste; one with power 4 or greater entering may draw a card (CR 702.10b)"
+cr: ["702.10b", "603.2"]
+verifies: [Temur Ascendancy]
+players:
+  - battlefield: [Temur Ascendancy, Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Rampaging Baloths]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rampaging Baloths
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Rampaging Baloths attacks P2"] } }

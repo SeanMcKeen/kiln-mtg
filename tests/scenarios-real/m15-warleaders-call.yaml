@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Warleader's Call: your creatures get +1/+1; a creature entering deals 1 damage to each opponent (CR 603.2)"
+cr: ["603.2", "613.4c"]
+verifies: ["Warleader's Call"]
+players:
+  - battlefield: ["Warleader's Call"]
+    hand: [Memnite]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }
+  pt: { Memnite: [2, 2] }

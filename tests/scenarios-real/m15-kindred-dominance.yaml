@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kindred Dominance: choose a creature type; destroy all creatures that aren't of that type (CR 608.2d)"
+cr: ["608.2d", "701.8a"]
+verifies: [Kindred Dominance]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    hand: [Kindred Dominance]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kindred Dominance
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: Choose Bear
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Grizzly Bears], P2.battlefield: [Grizzly Bears], P2.graveyard: [Memnite] }

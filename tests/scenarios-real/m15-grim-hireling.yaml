@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Grim Hireling: whenever your creatures deal combat damage to a player, two Treasures (CR 510.3a, 603.2c)"
+cr: ["510.3a", "603.2c"]
+verifies: [Grim Hireling]
+players:
+  - battlefield: [Grim Hireling, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grim Hireling attacks P2
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grim Hireling, Grizzly Bears, Treasure, Treasure] }
+  life: { P2: 15 }

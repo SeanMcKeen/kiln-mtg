@@ -25,6 +25,22 @@ impl Game {
         }
     }
 
+    /// The object a zone-change trigger's source became (CR 400.7e), for a
+    /// triggered ability of `src` waiting to be put on the stack or on it.
+    fn became_of(&self, src: ObjectId) -> Option<ObjectId> {
+        self.pending_triggers
+            .iter()
+            .filter(|p| p.source == src)
+            .find_map(|p| p.info.became)
+            .or_else(|| {
+                self.stack
+                    .iter()
+                    .rev()
+                    .filter(|s| s.object == src)
+                    .find_map(|s| s.trigger.as_ref().and_then(|t| t.became))
+            })
+    }
+
     /// Whether object `id` matches `f`, evaluated for an ability controlled by
     /// `you` whose source is `this`. The filter's zone, if any, must match too.
     pub(crate) fn matches_filter(
@@ -41,6 +57,16 @@ impl Game {
         };
         let t = c.type_line();
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
+            return false;
+        }
+        // "When ~ dies, return another target artifact card from your
+        // graveyard" (Myr Retriever): the card it became isn't "another"
+        // (CR 400.7e).
+        if f.other
+            && self.pool.tracks_became()
+            && let Some(src) = this
+            && self.became_of(src) == Some(id)
+        {
             return false;
         }
         // An amount needs the resolving effect ([`Game::matches_card`]).

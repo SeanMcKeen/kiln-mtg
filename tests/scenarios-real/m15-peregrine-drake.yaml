@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Peregrine Drake: when it enters, untap up to five lands (CR 701.26b)"
+cr: ["701.26b", "603.2"]
+verifies: [Peregrine Drake]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Peregrine Drake]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Peregrine Drake
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+  - pass_all
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+expect:
+  tapped: { Island: false, "Island#5": false }

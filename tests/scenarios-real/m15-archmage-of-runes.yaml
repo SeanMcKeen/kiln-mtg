@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Archmage of Runes: instants and sorceries cost {1} less; casting one draws a card (CR 601.2f, 603.2)"
+cr: ["601.2f", "603.2"]
+verifies: [Archmage of Runes]
+players:
+  - battlefield: [Archmage of Runes, Forest, Forest, Forest]
+    hand: [Harmonize]
+    library: [Memnite, Ornithopter, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Harmonize
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes, Grizzly Bears] }

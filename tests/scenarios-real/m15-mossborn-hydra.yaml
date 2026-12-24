@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mossborn Hydra: enters with a +1/+1 counter; landfall doubles them (CR 701.10e, 614.1c)"
+cr: ["701.10e", "614.1c"]
+verifies: [Mossborn Hydra]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Mossborn Hydra, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mossborn Hydra
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - check: { counters: { Mossborn Hydra: { +1/+1: 1 } } }
+  - choose: Play Forest
+  - pass_all
+expect:
+  counters: { Mossborn Hydra: { +1/+1: 2 } }

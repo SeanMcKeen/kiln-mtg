@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pull from Tomorrow: draw X cards, then discard a card (CR 107.3a)"
+cr: ["107.3a", "701.9a"]
+verifies: [Pull from Tomorrow]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Pull from Tomorrow]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pull from Tomorrow
+  - choose: Choose 2
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - choose: Discard Memnite
+expect:
+  zones: { P1.hand: [Ornithopter], P1.graveyard: [Memnite, Pull from Tomorrow] }

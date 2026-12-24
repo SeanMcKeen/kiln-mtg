@@ -4534,6 +4534,13 @@ impl CardPool {
         });
         self.tracks_became |=
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"became\""));
+        // "When ~ dies, return another target …": the card it became isn't
+        // "another" (CR 400.7e), so its new object is recorded.
+        self.tracks_became |= def.abilities.iter().any(|a| {
+            matches!(a, Ability::Triggered(t)
+                if matches!(&t.trigger, ir::Trigger::Dies(f) if f.this)
+                    && t.targets.iter().any(|s| matches!(&s.what, ir::TargetKind::Object(f) if f.other)))
+        });
         self.tracks_blocked_by |=
             serde_json::to_string(&def.abilities).is_ok_and(|j| j.contains("\"blocked_by_this\""));
         self.tracks_artifact_mana |= serde_json::to_string(&def.abilities)

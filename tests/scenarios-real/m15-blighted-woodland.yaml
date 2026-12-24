@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Blighted Woodland: {3}{G}, {T}, sacrifice it: search for up to two basic lands, put them onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a"]
+verifies: [Blighted Woodland]
+players:
+  - battlefield: [Blighted Woodland, Forest, Forest, Forest, Forest]
+    library: [Island, Swamp, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blighted Woodland ability 2"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { decision: { options_exclude: ["Find Memnite"] } }
+  - choose: Find Island
+  - choose: Find Swamp
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Island, Swamp], P1.graveyard: [Blighted Woodland] }
+  tapped: { Island: true, Swamp: true }

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Ayara, First of Locthwain: it or another black creature entering drains 1; {T}, sacrifice another black creature: draw (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: ["Ayara, First of Locthwain"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: ["Ayara, First of Locthwain", "Stitcher's Supplier"]
+    library: [Memnite, Ornithopter, Test Wastes, Grizzly Bears, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ayara, First of Locthwain"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 21, P2: 19 } }
+  - choose: "Cast Stitcher's Supplier"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Put Ayara, First of Locthwain ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

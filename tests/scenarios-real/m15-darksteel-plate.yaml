@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Darksteel Plate: indestructible; the equipped creature has indestructible (CR 702.12b)"
+cr: ["702.12b", "702.6a"]
+verifies: [Darksteel Plate]
+players:
+  - battlefield: [Darksteel Plate, Grizzly Bears, Plains, Plains, Swamp, Forest, Forest]
+    hand: [Putrefy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darksteel Plate ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: Cast Putrefy
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Darksteel Plate, Grizzly Bears, Plains, Plains, Swamp, Forest, Forest] }
