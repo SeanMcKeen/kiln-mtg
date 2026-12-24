@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Contaminated Aquifer taps for {U} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Contaminated Aquifer"]
+players:
+  - battlefield: ["Contaminated Aquifer"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Contaminated Aquifer for {U}", "Tap Contaminated Aquifer for {B}"] } }
+  - choose: "Tap Contaminated Aquifer for {B}"
+expect:
+  pool: { P1: "{B}" }

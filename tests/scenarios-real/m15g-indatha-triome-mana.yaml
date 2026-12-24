@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Indatha Triome taps for {W} or {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Indatha Triome"]
+players:
+  - battlefield: ["Indatha Triome"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Indatha Triome for {W}", "Tap Indatha Triome for {B}", "Tap Indatha Triome for {G}"] } }
+  - choose: "Tap Indatha Triome for {G}"
+expect:
+  pool: { P1: "{G}" }

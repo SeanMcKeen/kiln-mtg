@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Seaside Citadel taps for {W} or {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Seaside Citadel"]
+players:
+  - battlefield: ["Seaside Citadel"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Seaside Citadel for mana"
+  - check: { decision: { options: ["Add {W}", "Add {U}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

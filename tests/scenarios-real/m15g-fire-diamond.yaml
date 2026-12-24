@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fire Diamond enters tapped"
+cr: ["614.1c"]
+verifies: ["Fire Diamond"]
+players:
+  - battlefield: [Sol Ring]
+    hand: ["Fire Diamond"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fire Diamond"
+  - choose: "Pay with Sol Ring"
+  - pass_all
+expect:
+  tapped: { "Fire Diamond": true }

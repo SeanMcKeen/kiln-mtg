@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Inspiring Vantage taps for {W} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Inspiring Vantage"]
+players:
+  - battlefield: ["Inspiring Vantage"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Inspiring Vantage for mana"
+  - check: { decision: { options: ["Add {W}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

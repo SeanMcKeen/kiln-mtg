@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Copperline Gorge enters tapped with three other lands"
+cr: ["614.1c"]
+verifies: ["Copperline Gorge"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: ["Copperline Gorge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Copperline Gorge"
+expect:
+  tapped: { "Copperline Gorge": true }

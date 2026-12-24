@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Xander's Lounge taps for {U} or {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Xander's Lounge"]
+players:
+  - battlefield: ["Xander's Lounge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Xander's Lounge for {U}", "Tap Xander's Lounge for {B}", "Tap Xander's Lounge for {R}"] } }
+  - choose: "Tap Xander's Lounge for {R}"
+expect:
+  pool: { P1: "{R}" }

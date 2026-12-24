@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Simic Guildgate taps for {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Simic Guildgate"]
+players:
+  - battlefield: ["Simic Guildgate"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Simic Guildgate for mana"
+  - check: { decision: { options: ["Add {U}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

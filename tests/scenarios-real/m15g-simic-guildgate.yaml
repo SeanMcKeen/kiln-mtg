@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Simic Guildgate enters tapped"
+cr: ["614.1c"]
+verifies: ["Simic Guildgate"]
+players:
+  - hand: ["Simic Guildgate"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Simic Guildgate"
+expect:
+  tapped: { "Simic Guildgate": true }

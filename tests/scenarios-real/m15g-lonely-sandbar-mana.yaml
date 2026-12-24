@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lonely Sandbar taps for {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Lonely Sandbar"]
+players:
+  - battlefield: ["Lonely Sandbar"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Lonely Sandbar for {U}"] } }
+  - choose: "Tap Lonely Sandbar for {U}"
+expect:
+  pool: { P1: "{U}" }

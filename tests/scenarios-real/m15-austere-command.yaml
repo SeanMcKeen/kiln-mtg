@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Austere Command: choose two; artifacts and creatures with mana value 3 or less are destroyed, enchantments stay (CR 700.2)"
+cr: ["700.2", "701.8a", "202.3"]
+verifies: [Austere Command]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Austere Command]
+  - battlefield: [Sol Ring, Grizzly Bears, Phyrexian Arena]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Austere Command
+  - choose: Mode 1
+  - choose: Mode 3
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones:
+    P2.battlefield: [Phyrexian Arena]
+    P2.graveyard: [Sol Ring, Grizzly Bears]

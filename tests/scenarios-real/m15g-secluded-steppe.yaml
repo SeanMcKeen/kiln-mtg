@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Secluded Steppe enters tapped"
+cr: ["614.1c"]
+verifies: ["Secluded Steppe"]
+players:
+  - hand: ["Secluded Steppe"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Secluded Steppe"
+expect:
+  tapped: { "Secluded Steppe": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Savai Triome taps for {W} or {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Savai Triome"]
+players:
+  - battlefield: ["Savai Triome"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Savai Triome for {W}", "Tap Savai Triome for {B}", "Tap Savai Triome for {R}"] } }
+  - choose: "Tap Savai Triome for {R}"
+expect:
+  pool: { P1: "{R}" }

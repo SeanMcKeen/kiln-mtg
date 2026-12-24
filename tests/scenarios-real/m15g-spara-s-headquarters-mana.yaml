@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Spara's Headquarters taps for {W} or {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Spara's Headquarters"]
+players:
+  - battlefield: ["Spara's Headquarters"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Spara's Headquarters for {W}", "Tap Spara's Headquarters for {U}", "Tap Spara's Headquarters for {G}"] } }
+  - choose: "Tap Spara's Headquarters for {G}"
+expect:
+  pool: { P1: "{G}" }

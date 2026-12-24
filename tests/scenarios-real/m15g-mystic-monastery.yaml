@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mystic Monastery enters tapped"
+cr: ["614.1c"]
+verifies: ["Mystic Monastery"]
+players:
+  - hand: ["Mystic Monastery"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mystic Monastery"
+expect:
+  tapped: { "Mystic Monastery": true }

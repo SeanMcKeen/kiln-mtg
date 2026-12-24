@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Golgari Rot Farm enters tapped and returns a land you control to its owner's hand"
+cr: ["614.1c", "603.2"]
+verifies: ["Golgari Rot Farm"]
+players:
+  - battlefield: [Forest]
+    hand: ["Golgari Rot Farm"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Golgari Rot Farm"
+  - pass_all
+  - choose: "Return to hand Forest (P1)"
+expect:
+  tapped: { "Golgari Rot Farm": true }
+  zones: { P1.hand: [Forest], P1.battlefield: ["Golgari Rot Farm"] }

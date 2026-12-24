@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Temple of Mystery enters tapped; when it enters, scry 1"
+cr: ["614.1c", "701.22a"]
+verifies: ["Temple of Mystery"]
+players:
+  - hand: ["Temple of Mystery"]
+    library: [Grizzly Bears, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Temple of Mystery"
+  - pass_all
+  - choose: "Put on bottom Grizzly Bears"
+expect:
+  tapped: { "Temple of Mystery": true }
+  zones: { P1.library: [Test Wastes, Grizzly Bears] }

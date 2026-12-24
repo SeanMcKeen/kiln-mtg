@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mystic Monastery taps for {W} or {U} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Mystic Monastery"]
+players:
+  - battlefield: ["Mystic Monastery"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mystic Monastery for mana"
+  - check: { decision: { options: ["Add {W}", "Add {U}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

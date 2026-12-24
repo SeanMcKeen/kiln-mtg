@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Canyon Slough taps for {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Canyon Slough"]
+players:
+  - battlefield: ["Canyon Slough"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Canyon Slough for {B}", "Tap Canyon Slough for {R}"] } }
+  - choose: "Tap Canyon Slough for {R}"
+expect:
+  pool: { P1: "{R}" }

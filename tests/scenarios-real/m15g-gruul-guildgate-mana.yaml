@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gruul Guildgate taps for {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Gruul Guildgate"]
+players:
+  - battlefield: ["Gruul Guildgate"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gruul Guildgate for mana"
+  - check: { decision: { options: ["Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

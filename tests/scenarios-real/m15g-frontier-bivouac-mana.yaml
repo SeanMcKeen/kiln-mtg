@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Frontier Bivouac taps for {U} or {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Frontier Bivouac"]
+players:
+  - battlefield: ["Frontier Bivouac"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Frontier Bivouac for mana"
+  - check: { decision: { options: ["Add {U}", "Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

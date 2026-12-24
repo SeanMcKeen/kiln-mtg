@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Tangled Islet taps for {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Tangled Islet"]
+players:
+  - battlefield: ["Tangled Islet"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Tangled Islet for {U}", "Tap Tangled Islet for {G}"] } }
+  - choose: "Tap Tangled Islet for {G}"
+expect:
+  pool: { P1: "{G}" }

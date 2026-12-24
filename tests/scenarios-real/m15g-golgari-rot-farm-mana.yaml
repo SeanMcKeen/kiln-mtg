@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Golgari Rot Farm taps for {B}{G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Golgari Rot Farm"]
+players:
+  - battlefield: ["Golgari Rot Farm"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Golgari Rot Farm for {B}{G}"] } }
+  - choose: "Tap Golgari Rot Farm for {B}{G}"
+expect:
+  pool: { P1: "{B}{G}" }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Orzhov Basilica enters tapped and returns a land you control to its owner's hand"
+cr: ["614.1c", "603.2"]
+verifies: ["Orzhov Basilica"]
+players:
+  - battlefield: [Forest]
+    hand: ["Orzhov Basilica"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Orzhov Basilica"
+  - pass_all
+  - choose: "Return to hand Forest (P1)"
+expect:
+  tapped: { "Orzhov Basilica": true }
+  zones: { P1.hand: [Forest], P1.battlefield: ["Orzhov Basilica"] }

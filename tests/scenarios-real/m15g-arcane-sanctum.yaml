@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Arcane Sanctum enters tapped"
+cr: ["614.1c"]
+verifies: ["Arcane Sanctum"]
+players:
+  - hand: ["Arcane Sanctum"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Arcane Sanctum"
+expect:
+  tapped: { "Arcane Sanctum": true }

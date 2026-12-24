@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rugged Highlands enters tapped; when it enters, you gain 1 life"
+cr: ["614.1c", "603.2"]
+verifies: ["Rugged Highlands"]
+players:
+  - hand: ["Rugged Highlands"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Rugged Highlands"
+  - pass_all
+expect:
+  tapped: { "Rugged Highlands": true }
+  life: { P1: 21 }

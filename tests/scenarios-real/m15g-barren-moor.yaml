@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Barren Moor enters tapped"
+cr: ["614.1c"]
+verifies: ["Barren Moor"]
+players:
+  - hand: ["Barren Moor"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Barren Moor"
+expect:
+  tapped: { "Barren Moor": true }

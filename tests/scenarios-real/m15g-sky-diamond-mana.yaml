@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sky Diamond taps for {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Sky Diamond"]
+players:
+  - battlefield: ["Sky Diamond"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Sky Diamond for {U}"] } }
+  - choose: "Tap Sky Diamond for {U}"
+expect:
+  pool: { P1: "{U}" }

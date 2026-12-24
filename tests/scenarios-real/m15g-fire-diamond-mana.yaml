@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fire Diamond taps for {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Fire Diamond"]
+players:
+  - battlefield: ["Fire Diamond"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Fire Diamond for {R}"] } }
+  - choose: "Tap Fire Diamond for {R}"
+expect:
+  pool: { P1: "{R}" }

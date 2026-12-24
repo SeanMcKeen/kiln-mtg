@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Temple of Abandon enters tapped; when it enters, scry 1"
+cr: ["614.1c", "701.22a"]
+verifies: ["Temple of Abandon"]
+players:
+  - hand: ["Temple of Abandon"]
+    library: [Grizzly Bears, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Temple of Abandon"
+  - pass_all
+  - choose: "Put on bottom Grizzly Bears"
+expect:
+  tapped: { "Temple of Abandon": true }
+  zones: { P1.library: [Test Wastes, Grizzly Bears] }

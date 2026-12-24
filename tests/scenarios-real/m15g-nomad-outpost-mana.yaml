@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nomad Outpost taps for {W} or {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Nomad Outpost"]
+players:
+  - battlefield: ["Nomad Outpost"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Nomad Outpost for mana"
+  - check: { decision: { options: ["Add {W}", "Add {B}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

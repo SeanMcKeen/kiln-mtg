@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dimir Aqueduct taps for {U}{B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Dimir Aqueduct"]
+players:
+  - battlefield: ["Dimir Aqueduct"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Dimir Aqueduct for {U}{B}"] } }
+  - choose: "Tap Dimir Aqueduct for {U}{B}"
+expect:
+  pool: { P1: "{U}{B}" }

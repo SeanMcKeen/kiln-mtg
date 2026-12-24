@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gruul Turf enters tapped and returns a land you control to its owner's hand"
+cr: ["614.1c", "603.2"]
+verifies: ["Gruul Turf"]
+players:
+  - battlefield: [Forest]
+    hand: ["Gruul Turf"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Gruul Turf"
+  - pass_all
+  - choose: "Return to hand Forest (P1)"
+expect:
+  tapped: { "Gruul Turf": true }
+  zones: { P1.hand: [Forest], P1.battlefield: ["Gruul Turf"] }

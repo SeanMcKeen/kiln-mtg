@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Jetmir's Garden enters tapped"
+cr: ["614.1c"]
+verifies: ["Jetmir's Garden"]
+players:
+  - hand: ["Jetmir's Garden"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Jetmir's Garden"
+expect:
+  tapped: { "Jetmir's Garden": true }

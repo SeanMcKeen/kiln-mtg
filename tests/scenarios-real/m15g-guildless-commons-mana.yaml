@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Guildless Commons taps for {C}{C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Guildless Commons"]
+players:
+  - battlefield: ["Guildless Commons"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Guildless Commons for {C}{C}"] } }
+  - choose: "Tap Guildless Commons for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

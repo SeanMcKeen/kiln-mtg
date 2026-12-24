@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Meticulous Archive taps for {W} or {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Meticulous Archive"]
+players:
+  - battlefield: ["Meticulous Archive"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Meticulous Archive for {W}", "Tap Meticulous Archive for {U}"] } }
+  - choose: "Tap Meticulous Archive for {U}"
+expect:
+  pool: { P1: "{U}" }

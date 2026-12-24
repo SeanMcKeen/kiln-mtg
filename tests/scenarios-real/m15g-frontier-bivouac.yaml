@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Frontier Bivouac enters tapped"
+cr: ["614.1c"]
+verifies: ["Frontier Bivouac"]
+players:
+  - hand: ["Frontier Bivouac"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Frontier Bivouac"
+expect:
+  tapped: { "Frontier Bivouac": true }

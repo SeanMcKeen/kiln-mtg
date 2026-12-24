@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Temple of Abandon taps for {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Temple of Abandon"]
+players:
+  - battlefield: ["Temple of Abandon"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Temple of Abandon for mana"
+  - check: { decision: { options: ["Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Ziatora's Proving Ground taps for {B} or {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Ziatora's Proving Ground"]
+players:
+  - battlefield: ["Ziatora's Proving Ground"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Ziatora's Proving Ground for {B}", "Tap Ziatora's Proving Ground for {R}", "Tap Ziatora's Proving Ground for {G}"] } }
+  - choose: "Tap Ziatora's Proving Ground for {G}"
+expect:
+  pool: { P1: "{G}" }

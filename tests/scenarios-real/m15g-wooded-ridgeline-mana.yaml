@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Wooded Ridgeline taps for {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Wooded Ridgeline"]
+players:
+  - battlefield: ["Wooded Ridgeline"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Wooded Ridgeline for {R}", "Tap Wooded Ridgeline for {G}"] } }
+  - choose: "Tap Wooded Ridgeline for {G}"
+expect:
+  pool: { P1: "{G}" }

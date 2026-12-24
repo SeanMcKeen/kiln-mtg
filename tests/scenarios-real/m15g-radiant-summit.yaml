@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Radiant Summit enters tapped with only one basic land"
+cr: ["614.1c"]
+verifies: ["Radiant Summit"]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Radiant Summit"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Radiant Summit"
+expect:
+  tapped: { "Radiant Summit": true }

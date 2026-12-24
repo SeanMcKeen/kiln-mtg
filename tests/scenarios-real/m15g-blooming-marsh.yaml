@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Blooming Marsh enters tapped with three other lands"
+cr: ["614.1c"]
+verifies: ["Blooming Marsh"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: ["Blooming Marsh"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Blooming Marsh"
+expect:
+  tapped: { "Blooming Marsh": true }

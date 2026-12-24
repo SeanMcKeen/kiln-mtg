@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Canyon Slough enters tapped"
+cr: ["614.1c"]
+verifies: ["Canyon Slough"]
+players:
+  - hand: ["Canyon Slough"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Canyon Slough"
+expect:
+  tapped: { "Canyon Slough": true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Scute Swarm: landfall makes a 1/1 Insect; with six or more lands, a token copy of itself instead (CR 207.2c, 707.2)"
+cr: ["207.2c", "707.2", "111.1"]
+verifies: [Scute Swarm]
+players:
+  - battlefield: [Scute Swarm, Forest, Forest, Forest, Forest]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Scute Swarm, Forest, Forest, Forest, Forest, Forest, Insect Token] }

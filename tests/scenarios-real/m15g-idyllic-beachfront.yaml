@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Idyllic Beachfront enters tapped"
+cr: ["614.1c"]
+verifies: ["Idyllic Beachfront"]
+players:
+  - hand: ["Idyllic Beachfront"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Idyllic Beachfront"
+expect:
+  tapped: { "Idyllic Beachfront": true }

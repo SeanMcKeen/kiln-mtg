@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sandsteppe Citadel enters tapped"
+cr: ["614.1c"]
+verifies: ["Sandsteppe Citadel"]
+players:
+  - hand: ["Sandsteppe Citadel"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Sandsteppe Citadel"
+expect:
+  tapped: { "Sandsteppe Citadel": true }

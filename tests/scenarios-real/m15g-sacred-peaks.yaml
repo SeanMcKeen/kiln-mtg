@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sacred Peaks enters tapped"
+cr: ["614.1c"]
+verifies: ["Sacred Peaks"]
+players:
+  - hand: ["Sacred Peaks"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Sacred Peaks"
+expect:
+  tapped: { "Sacred Peaks": true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wind-Scarred Crag taps for {W} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Wind-Scarred Crag"]
+players:
+  - battlefield: ["Wind-Scarred Crag"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Wind-Scarred Crag for mana"
+  - check: { decision: { options: ["Add {W}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

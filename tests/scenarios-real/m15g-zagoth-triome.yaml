@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Zagoth Triome enters tapped"
+cr: ["614.1c"]
+verifies: ["Zagoth Triome"]
+players:
+  - hand: ["Zagoth Triome"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Zagoth Triome"
+expect:
+  tapped: { "Zagoth Triome": true }

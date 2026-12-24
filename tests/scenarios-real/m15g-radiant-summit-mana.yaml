@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Radiant Summit taps for {W} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Radiant Summit"]
+players:
+  - battlefield: ["Radiant Summit"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Radiant Summit for {W}", "Tap Radiant Summit for {R}"] } }
+  - choose: "Tap Radiant Summit for {R}"
+expect:
+  pool: { P1: "{R}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Raffine's Tower taps for {W} or {U} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Raffine's Tower"]
+players:
+  - battlefield: ["Raffine's Tower"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Raffine's Tower for {W}", "Tap Raffine's Tower for {U}", "Tap Raffine's Tower for {B}"] } }
+  - choose: "Tap Raffine's Tower for {B}"
+expect:
+  pool: { P1: "{B}" }

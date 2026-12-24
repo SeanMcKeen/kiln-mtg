@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mistvault Bridge taps for {U} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Mistvault Bridge"]
+players:
+  - battlefield: ["Mistvault Bridge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mistvault Bridge for mana"
+  - check: { decision: { options: ["Add {U}", "Add {B}"] } }
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

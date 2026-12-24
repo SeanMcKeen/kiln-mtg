@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Ketria Triome taps for {U} or {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Ketria Triome"]
+players:
+  - battlefield: ["Ketria Triome"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Ketria Triome for {U}", "Tap Ketria Triome for {R}", "Tap Ketria Triome for {G}"] } }
+  - choose: "Tap Ketria Triome for {G}"
+expect:
+  pool: { P1: "{G}" }

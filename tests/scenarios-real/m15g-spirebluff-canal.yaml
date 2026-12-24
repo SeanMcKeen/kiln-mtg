@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Spirebluff Canal enters tapped with three other lands"
+cr: ["614.1c"]
+verifies: ["Spirebluff Canal"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: ["Spirebluff Canal"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Spirebluff Canal"
+expect:
+  tapped: { "Spirebluff Canal": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Orzhov Basilica taps for {W}{B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Orzhov Basilica"]
+players:
+  - battlefield: ["Orzhov Basilica"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Orzhov Basilica for {W}{B}"] } }
+  - choose: "Tap Orzhov Basilica for {W}{B}"
+expect:
+  pool: { P1: "{W}{B}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vernal Fen taps for {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Vernal Fen"]
+players:
+  - battlefield: ["Vernal Fen"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Vernal Fen for {B}", "Tap Vernal Fen for {G}"] } }
+  - choose: "Tap Vernal Fen for {G}"
+expect:
+  pool: { P1: "{G}" }

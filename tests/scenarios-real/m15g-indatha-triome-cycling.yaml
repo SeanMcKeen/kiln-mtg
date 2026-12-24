@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Indatha Triome: cycling {3}, discard it to draw a card (CR 702.29a)"
+cr: ["702.29a", "121.1"]
+verifies: ["Indatha Triome"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: ["Indatha Triome"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Indatha Triome ability 6"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Indatha Triome"] }

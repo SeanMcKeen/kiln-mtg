@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Orzhov Guildgate enters tapped"
+cr: ["614.1c"]
+verifies: ["Orzhov Guildgate"]
+players:
+  - hand: ["Orzhov Guildgate"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Orzhov Guildgate"
+expect:
+  tapped: { "Orzhov Guildgate": true }

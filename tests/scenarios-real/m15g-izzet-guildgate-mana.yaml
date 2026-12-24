@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Izzet Guildgate taps for {U} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Izzet Guildgate"]
+players:
+  - battlefield: ["Izzet Guildgate"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Izzet Guildgate for mana"
+  - check: { decision: { options: ["Add {U}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

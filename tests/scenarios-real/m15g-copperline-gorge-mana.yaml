@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Copperline Gorge taps for {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Copperline Gorge"]
+players:
+  - battlefield: ["Copperline Gorge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Copperline Gorge for mana"
+  - check: { decision: { options: ["Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

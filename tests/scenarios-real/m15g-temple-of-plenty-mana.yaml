@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Temple of Plenty taps for {W} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Temple of Plenty"]
+players:
+  - battlefield: ["Temple of Plenty"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Temple of Plenty for mana"
+  - check: { decision: { options: ["Add {W}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

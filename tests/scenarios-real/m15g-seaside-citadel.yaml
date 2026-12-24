@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Seaside Citadel enters tapped"
+cr: ["614.1c"]
+verifies: ["Seaside Citadel"]
+players:
+  - hand: ["Seaside Citadel"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Seaside Citadel"
+expect:
+  tapped: { "Seaside Citadel": true }

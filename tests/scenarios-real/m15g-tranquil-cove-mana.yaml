@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tranquil Cove taps for {W} or {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Tranquil Cove"]
+players:
+  - battlefield: ["Tranquil Cove"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Tranquil Cove for mana"
+  - check: { decision: { options: ["Add {W}", "Add {U}"] } }
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

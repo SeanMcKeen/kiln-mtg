@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Haunted Mire taps for {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Haunted Mire"]
+players:
+  - battlefield: ["Haunted Mire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Haunted Mire for {B}", "Tap Haunted Mire for {G}"] } }
+  - choose: "Tap Haunted Mire for {G}"
+expect:
+  pool: { P1: "{G}" }

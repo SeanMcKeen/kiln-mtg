@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Impact Tremors: whenever a creature you control enters, 1 damage to each opponent (CR 603.2, 603.6a)"
+cr: ["603.2", "603.6a", "120.3a"]
+verifies: [Impact Tremors]
+players:
+  - battlefield: [Impact Tremors, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 19, P3: 19 }

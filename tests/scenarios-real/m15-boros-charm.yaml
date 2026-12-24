@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Boros Charm: choose one; 4 damage to target player, or a creature gains double strike (CR 700.2, 702.4b)"
+cr: ["700.2", "120.3a", "702.4b"]
+verifies: [Boros Charm]
+players:
+  - battlefield: [Mountain, Plains, Mountain, Plains, Grizzly Bears]
+    hand: [Boros Charm, Boros Charm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Boros Charm
+  - choose: Mode 1
+  - choose: Target P2
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - check: { life: { P2: 16 } }
+  - choose: Cast Boros Charm
+  - choose: Mode 3
+  - choose: Target Grizzly Bears (P1)
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

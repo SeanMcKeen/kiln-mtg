@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Jetmir's Garden taps for {W} or {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Jetmir's Garden"]
+players:
+  - battlefield: ["Jetmir's Garden"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Jetmir's Garden for {W}", "Tap Jetmir's Garden for {R}", "Tap Jetmir's Garden for {G}"] } }
+  - choose: "Tap Jetmir's Garden for {G}"
+expect:
+  pool: { P1: "{G}" }

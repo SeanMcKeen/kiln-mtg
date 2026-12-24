@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sheltered Thicket taps for {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Sheltered Thicket"]
+players:
+  - battlefield: ["Sheltered Thicket"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Sheltered Thicket for {R}", "Tap Sheltered Thicket for {G}"] } }
+  - choose: "Tap Sheltered Thicket for {G}"
+expect:
+  pool: { P1: "{G}" }

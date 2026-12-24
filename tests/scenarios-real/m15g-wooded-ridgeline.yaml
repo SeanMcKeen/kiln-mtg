@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Wooded Ridgeline enters tapped"
+cr: ["614.1c"]
+verifies: ["Wooded Ridgeline"]
+players:
+  - hand: ["Wooded Ridgeline"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Wooded Ridgeline"
+expect:
+  tapped: { "Wooded Ridgeline": true }

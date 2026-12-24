@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Opulent Palace enters tapped"
+cr: ["614.1c"]
+verifies: ["Opulent Palace"]
+players:
+  - hand: ["Opulent Palace"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Opulent Palace"
+expect:
+  tapped: { "Opulent Palace": true }

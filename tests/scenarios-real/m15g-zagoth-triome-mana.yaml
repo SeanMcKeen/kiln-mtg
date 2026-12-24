@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Zagoth Triome taps for {U} or {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Zagoth Triome"]
+players:
+  - battlefield: ["Zagoth Triome"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Zagoth Triome for {U}", "Tap Zagoth Triome for {B}", "Tap Zagoth Triome for {G}"] } }
+  - choose: "Tap Zagoth Triome for {G}"
+expect:
+  pool: { P1: "{G}" }

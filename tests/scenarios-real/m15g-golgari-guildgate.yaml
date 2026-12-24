@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Golgari Guildgate enters tapped"
+cr: ["614.1c"]
+verifies: ["Golgari Guildgate"]
+players:
+  - hand: ["Golgari Guildgate"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Golgari Guildgate"
+expect:
+  tapped: { "Golgari Guildgate": true }

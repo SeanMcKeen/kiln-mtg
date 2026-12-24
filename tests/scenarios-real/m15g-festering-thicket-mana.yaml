@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Festering Thicket taps for {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Festering Thicket"]
+players:
+  - battlefield: ["Festering Thicket"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Festering Thicket for {B}", "Tap Festering Thicket for {G}"] } }
+  - choose: "Tap Festering Thicket for {G}"
+expect:
+  pool: { P1: "{G}" }

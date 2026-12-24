@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Jungle Hollow taps for {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Jungle Hollow"]
+players:
+  - battlefield: ["Jungle Hollow"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Jungle Hollow for mana"
+  - check: { decision: { options: ["Add {B}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

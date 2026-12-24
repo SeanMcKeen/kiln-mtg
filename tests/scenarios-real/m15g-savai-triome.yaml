@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Savai Triome enters tapped"
+cr: ["614.1c"]
+verifies: ["Savai Triome"]
+players:
+  - hand: ["Savai Triome"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Savai Triome"
+expect:
+  tapped: { "Savai Triome": true }

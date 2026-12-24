@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Idyllic Beachfront taps for {W} or {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Idyllic Beachfront"]
+players:
+  - battlefield: ["Idyllic Beachfront"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Idyllic Beachfront for {W}", "Tap Idyllic Beachfront for {U}"] } }
+  - choose: "Tap Idyllic Beachfront for {U}"
+expect:
+  pool: { P1: "{U}" }

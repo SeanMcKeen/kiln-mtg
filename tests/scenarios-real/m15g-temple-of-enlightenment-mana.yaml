@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Temple of Enlightenment taps for {W} or {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Temple of Enlightenment"]
+players:
+  - battlefield: ["Temple of Enlightenment"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Temple of Enlightenment for mana"
+  - check: { decision: { options: ["Add {W}", "Add {U}"] } }
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

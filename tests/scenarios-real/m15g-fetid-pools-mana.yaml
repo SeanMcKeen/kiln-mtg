@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fetid Pools taps for {U} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Fetid Pools"]
+players:
+  - battlefield: ["Fetid Pools"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Fetid Pools for {U}", "Tap Fetid Pools for {B}"] } }
+  - choose: "Tap Fetid Pools for {B}"
+expect:
+  pool: { P1: "{B}" }

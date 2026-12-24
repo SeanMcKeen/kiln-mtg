@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sodden Verdure taps for {U} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Sodden Verdure"]
+players:
+  - battlefield: ["Sodden Verdure"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Sodden Verdure for {U}", "Tap Sodden Verdure for {G}"] } }
+  - choose: "Tap Sodden Verdure for {G}"
+expect:
+  pool: { P1: "{G}" }

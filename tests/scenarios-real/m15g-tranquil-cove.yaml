@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tranquil Cove enters tapped; when it enters, you gain 1 life"
+cr: ["614.1c", "603.2"]
+verifies: ["Tranquil Cove"]
+players:
+  - hand: ["Tranquil Cove"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Tranquil Cove"
+  - pass_all
+expect:
+  tapped: { "Tranquil Cove": true }
+  life: { P1: 21 }

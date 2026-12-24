@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Marble Diamond enters tapped"
+cr: ["614.1c"]
+verifies: ["Marble Diamond"]
+players:
+  - battlefield: [Sol Ring]
+    hand: ["Marble Diamond"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Marble Diamond"
+  - choose: "Pay with Sol Ring"
+  - pass_all
+expect:
+  tapped: { "Marble Diamond": true }

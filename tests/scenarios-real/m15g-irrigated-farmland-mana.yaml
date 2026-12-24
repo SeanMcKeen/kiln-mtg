@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Irrigated Farmland taps for {W} or {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Irrigated Farmland"]
+players:
+  - battlefield: ["Irrigated Farmland"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Irrigated Farmland for {W}", "Tap Irrigated Farmland for {U}"] } }
+  - choose: "Tap Irrigated Farmland for {U}"
+expect:
+  pool: { P1: "{U}" }

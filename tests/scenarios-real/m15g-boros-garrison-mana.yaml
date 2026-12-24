@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Boros Garrison taps for {W}{R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Boros Garrison"]
+players:
+  - battlefield: ["Boros Garrison"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Boros Garrison for {W}{R}"] } }
+  - choose: "Tap Boros Garrison for {W}{R}"
+expect:
+  pool: { P1: "{W}{R}" }

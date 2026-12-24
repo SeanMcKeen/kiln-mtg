@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Forgotten Cave taps for {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Forgotten Cave"]
+players:
+  - battlefield: ["Forgotten Cave"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Forgotten Cave for {R}"] } }
+  - choose: "Tap Forgotten Cave for {R}"
+expect:
+  pool: { P1: "{R}" }

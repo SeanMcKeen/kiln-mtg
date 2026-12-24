@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Azorius Chancery taps for {W}{U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Azorius Chancery"]
+players:
+  - battlefield: ["Azorius Chancery"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Azorius Chancery for {W}{U}"] } }
+  - choose: "Tap Azorius Chancery for {W}{U}"
+expect:
+  pool: { P1: "{W}{U}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Simic Growth Chamber taps for {U}{G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Simic Growth Chamber"]
+players:
+  - battlefield: ["Simic Growth Chamber"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Simic Growth Chamber for {U}{G}"] } }
+  - choose: "Tap Simic Growth Chamber for {U}{G}"
+expect:
+  pool: { P1: "{U}{G}" }

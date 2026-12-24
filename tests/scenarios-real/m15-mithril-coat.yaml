@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Mithril Coat: flash; as it enters it attaches to your legendary creature, which has indestructible (CR 702.12b, 301.5)"
+cr: ["702.8a", "702.12b", "301.5c"]
+verifies: [Mithril Coat]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, "Skrelv, Defector Mite", Memnite]
+    hand: [Mithril Coat, Austere Command]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mithril Coat
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: Target Skrelv, Defector Mite (P1)
+  - pass_all
+  - choose: Cast Austere Command
+  - choose: Mode 1
+  - choose: Mode 3
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, "Skrelv, Defector Mite", Mithril Coat]
+    P1.graveyard: [Memnite, Austere Command]

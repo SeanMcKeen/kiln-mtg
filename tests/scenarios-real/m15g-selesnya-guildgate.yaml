@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Selesnya Guildgate enters tapped"
+cr: ["614.1c"]
+verifies: ["Selesnya Guildgate"]
+players:
+  - hand: ["Selesnya Guildgate"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Selesnya Guildgate"
+expect:
+  tapped: { "Selesnya Guildgate": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rakdos Carnarium taps for {B}{R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Rakdos Carnarium"]
+players:
+  - battlefield: ["Rakdos Carnarium"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Rakdos Carnarium for {B}{R}"] } }
+  - choose: "Tap Rakdos Carnarium for {B}{R}"
+expect:
+  pool: { P1: "{B}{R}" }

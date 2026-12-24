@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Underground Mortuary taps for {B} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Underground Mortuary"]
+players:
+  - battlefield: ["Underground Mortuary"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Underground Mortuary for {B}", "Tap Underground Mortuary for {G}"] } }
+  - choose: "Tap Underground Mortuary for {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dimir Guildgate enters tapped"
+cr: ["614.1c"]
+verifies: ["Dimir Guildgate"]
+players:
+  - hand: ["Dimir Guildgate"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Dimir Guildgate"
+expect:
+  tapped: { "Dimir Guildgate": true }

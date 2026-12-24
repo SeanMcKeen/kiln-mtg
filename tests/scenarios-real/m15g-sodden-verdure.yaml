@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sodden Verdure enters tapped with only one basic land"
+cr: ["614.1c"]
+verifies: ["Sodden Verdure"]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Sodden Verdure"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Sodden Verdure"
+expect:
+  tapped: { "Sodden Verdure": true }

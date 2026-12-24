@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lonely Sandbar enters tapped"
+cr: ["614.1c"]
+verifies: ["Lonely Sandbar"]
+players:
+  - hand: ["Lonely Sandbar"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Lonely Sandbar"
+expect:
+  tapped: { "Lonely Sandbar": true }

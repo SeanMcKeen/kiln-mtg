@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bloodfell Caves taps for {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Bloodfell Caves"]
+players:
+  - battlefield: ["Bloodfell Caves"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Bloodfell Caves for mana"
+  - check: { decision: { options: ["Add {B}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

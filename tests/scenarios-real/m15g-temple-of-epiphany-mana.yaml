@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Temple of Epiphany taps for {U} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Temple of Epiphany"]
+players:
+  - battlefield: ["Temple of Epiphany"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Temple of Epiphany for mana"
+  - check: { decision: { options: ["Add {U}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

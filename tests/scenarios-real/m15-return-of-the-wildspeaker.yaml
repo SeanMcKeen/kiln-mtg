@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Return of the Wildspeaker: draw cards equal to the greatest power among your non-Human creatures, or they get +3/+3 (CR 700.2)"
+cr: ["700.2", "121.1", "613.4c"]
+verifies: [Return of the Wildspeaker]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Grizzly Bears, Memnite]
+    hand: [Return of the Wildspeaker, Return of the Wildspeaker]
+    library: [Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Return of the Wildspeaker
+  - choose: Mode 1
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { zones: { P1.hand: [Return of the Wildspeaker, Test Wastes, Test Wastes] } }
+  - choose: Cast Return of the Wildspeaker
+  - choose: Mode 2
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5], Memnite: [4, 4] }

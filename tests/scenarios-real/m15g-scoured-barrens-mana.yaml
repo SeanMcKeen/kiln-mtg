@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Scoured Barrens taps for {W} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Scoured Barrens"]
+players:
+  - battlefield: ["Scoured Barrens"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Scoured Barrens for mana"
+  - check: { decision: { options: ["Add {W}", "Add {B}"] } }
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

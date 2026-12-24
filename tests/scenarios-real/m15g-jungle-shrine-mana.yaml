@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Jungle Shrine taps for {W} or {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Jungle Shrine"]
+players:
+  - battlefield: ["Jungle Shrine"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Jungle Shrine for mana"
+  - check: { decision: { options: ["Add {W}", "Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

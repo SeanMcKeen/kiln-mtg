@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rakdos Carnarium enters tapped and returns a land you control to its owner's hand"
+cr: ["614.1c", "603.2"]
+verifies: ["Rakdos Carnarium"]
+players:
+  - battlefield: [Forest]
+    hand: ["Rakdos Carnarium"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Rakdos Carnarium"
+  - pass_all
+  - choose: "Return to hand Forest (P1)"
+expect:
+  tapped: { "Rakdos Carnarium": true }
+  zones: { P1.hand: [Forest], P1.battlefield: ["Rakdos Carnarium"] }

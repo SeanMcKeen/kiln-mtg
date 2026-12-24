@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Savage Lands taps for {B} or {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Savage Lands"]
+players:
+  - battlefield: ["Savage Lands"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Savage Lands for mana"
+  - check: { decision: { options: ["Add {B}", "Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

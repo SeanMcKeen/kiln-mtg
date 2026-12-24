@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Raugrin Triome taps for {W} or {U} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Raugrin Triome"]
+players:
+  - battlefield: ["Raugrin Triome"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Raugrin Triome for {W}", "Tap Raugrin Triome for {U}", "Tap Raugrin Triome for {R}"] } }
+  - choose: "Tap Raugrin Triome for {R}"
+expect:
+  pool: { P1: "{R}" }

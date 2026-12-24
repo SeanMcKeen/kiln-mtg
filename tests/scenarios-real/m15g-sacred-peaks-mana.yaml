@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sacred Peaks taps for {W} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Sacred Peaks"]
+players:
+  - battlefield: ["Sacred Peaks"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Sacred Peaks for {W}", "Tap Sacred Peaks for {R}"] } }
+  - choose: "Tap Sacred Peaks for {R}"
+expect:
+  pool: { P1: "{R}" }

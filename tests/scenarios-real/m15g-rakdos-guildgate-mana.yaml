@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rakdos Guildgate taps for {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Rakdos Guildgate"]
+players:
+  - battlefield: ["Rakdos Guildgate"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Rakdos Guildgate for mana"
+  - check: { decision: { options: ["Add {B}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sunlit Marsh taps for {W} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Sunlit Marsh"]
+players:
+  - battlefield: ["Sunlit Marsh"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Sunlit Marsh for {W}", "Tap Sunlit Marsh for {B}"] } }
+  - choose: "Tap Sunlit Marsh for {B}"
+expect:
+  pool: { P1: "{B}" }
