@@ -2011,6 +2011,10 @@ pub struct CardPool {
     /// present once a card in the pool has start your engines!.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     speed: Option<DefId>,
+    /// The Ring emblem (CR 701.54c), present once a card in the pool says
+    /// "the Ring tempts you".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ring: Option<DefId>,
     /// The creature types on creature cards and tokens in the pool, sorted:
     /// the options for "choose a creature type" (CR 205.3m). Derived from
     /// the definitions, so it stays out of the serialized pool and its hash.
@@ -2239,6 +2243,32 @@ fn monarch_def() -> Result<CardDef, Unsupported> {
             ),
         ],
     )?;
+    d.emblem = true;
+    Ok(d)
+}
+
+/// The Ring emblem (CR 701.54c): "Your Ring-bearer is legendary and can't
+/// be blocked by creatures with greater power." Its other three abilities
+/// are there as long as the Ring has tempted its owner two, three or four
+/// or more times; the tempt count only grows, so each is a triggered
+/// ability with that condition.
+fn ring_def() -> Result<CardDef, Unsupported> {
+    const RING: &str = r#"[
+        {"static":{"effect":{"add_supertype":{"affected":{"ring_bearer":true},"supertype":"legendary"}}}},
+        {"static":{"effect":{"grant_ability":{"affected":{"ring_bearer":true},"ability":{"static":{"effect":{"rule":"cant_be_blocked_by_greater_power"}}}}}}},
+        {"triggered":{"trigger":{"attacks":{"ring_bearer":true}},"condition":{"ring_tempted_at_least":2},
+          "effect":{"seq":[{"draw":{"who":"you","amount":1}},{"discard":{"who":"you","what":{"chosen":{"count":1}}}}]}}},
+        {"triggered":{"trigger":{"attacker_blocked_by":{"attacker":{"ring_bearer":true},"blocker":{"types":["creature"]}}},"condition":{"ring_tempted_at_least":3},
+          "effect":{"delayed":{"at":{"beginning_of":{"step":"end_of_combat","whose":"any"}},
+            "effect":{"sacrifice":{"who":{"controller_of":"triggering"},"what":{"one":"triggering"}}}}}}},
+        {"triggered":{"trigger":{"deals_combat_damage_to_player":{"ring_bearer":true}},"condition":{"ring_tempted_at_least":4},
+          "effect":{"for_each_player":{"players":"opponent","effect":{"lose_life":{"who":"each","amount":3}}}}}}
+    ]"#;
+    let abilities: Vec<Ability> = serde_json::from_str(RING).map_err(|e| Unsupported {
+        name: "The Ring".into(),
+        reason: format!("its abilities: {e}"),
+    })?;
+    let mut d = CardDef::new(synthetic("The Ring", None, "", None), abilities)?;
     d.emblem = true;
     Ok(d)
 }
@@ -4183,10 +4213,21 @@ impl CardPool {
             && def
                 .abilities
                 .contains(&Ability::Keyword(ir::Keyword::StartYourEngines));
+        let ring = self.ring.is_none()
+            && def
+                .abilities
+                .iter()
+                .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"ring_tempts_you\"")));
         let id = self.push(def);
         if monarch {
             let m = self.push(monarch_def()?);
             self.monarch = Some(m);
+        }
+        // Added like a card, so the ability it grants its Ring-bearer is
+        // registered too.
+        if ring {
+            let r = self.try_add(ring_def()?)?;
+            self.ring = Some(r);
         }
         if speed {
             let s = self.push(speed_def()?);
@@ -4532,6 +4573,12 @@ impl CardPool {
     /// has start your engines!.
     pub(crate) fn speed(&self) -> Option<DefId> {
         self.speed
+    }
+
+    /// The Ring emblem's definition (CR 701.54c), if any card in the pool
+    /// says "the Ring tempts you".
+    pub(crate) fn ring(&self) -> Option<DefId> {
+        self.ring
     }
 
     /// Whether games record the mana spent to cast each spell; see the field.

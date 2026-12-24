@@ -1,0 +1,43 @@
+scenario: kiln-scenario/1
+name: "Birthday Escape: each time the Ring tempts you, choose your Ring-bearer; four tempts and its combat damage drains each opponent for 3 (CR 701.54a, 701.54c)"
+cr: ["701.54a", "701.54c", "510.2"]
+verifies: [Birthday Escape]
+players:
+  - hand: [Birthday Escape, Birthday Escape, Birthday Escape, Birthday Escape]
+    battlefield: [Island, Island, Island, Island, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - check: { decision: { options: ["Choose Grizzly Bears (P1)", "Choose Memnite (P1)"] } }
+  - choose: Choose Memnite (P1)
+  - check: { types: { Memnite: [Legendary, Artifact, Creature] } }
+  # Another creature becomes the Ring-bearer (CR 701.54a).
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - choose: Choose Grizzly Bears (P1)
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - choose: Choose Grizzly Bears (P1)
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - choose: Choose Grizzly Bears (P1)
+  - check: { types: { Grizzly Bears: [Legendary, Creature] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Memnite doesn't attack
+  - pass_all
+  - choose: Discard Test Wastes
+  - pass_all
+  - pass_all
+  # Combat damage to a player: each opponent loses 3 life.
+  - check: { life: { P2: 18 } }
+  - pass_all
+expect:
+  life: { P2: 15 }

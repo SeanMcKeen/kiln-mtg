@@ -335,6 +335,17 @@ impl Game {
             Event::BecameMonstrous { object } => format!("{} became monstrous", name(object)?),
             Event::Exploited { object, .. } => format!("{} exploited a creature", name(object)?),
             Event::BecameMonarch { player } => format!("{player} becomes the monarch"),
+            Event::RingTempted {
+                player,
+                bearer: Some(b),
+            } => format!(
+                "the Ring tempts {player}; {} is their Ring-bearer",
+                name(b)?
+            ),
+            Event::RingTempted {
+                player,
+                bearer: None,
+            } => format!("the Ring tempts {player}"),
         })
     }
 

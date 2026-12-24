@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Boromir, Warden of the Tower: sacrificed, the Ring tempts you; your Ring-bearer can't be blocked by creatures with greater power (CR 701.54a, 701.54c)"
+cr: ["701.54a", "701.54c", "602.2", "509.1b"]
+verifies: ["Boromir, Warden of the Tower"]
+players:
+  - battlefield: ["Boromir, Warden of the Tower", Grizzly Bears]
+  - battlefield: [Opposition Agent]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Boromir, Warden of the Tower ability 3"
+  - pass_all
+  # CR 701.54c: P1 gets The Ring; the only creature is the Ring-bearer.
+  - check: { zones: { command: [The Ring], P1.graveyard: ["Boromir, Warden of the Tower"] } }
+  # "Your Ring-bearer is legendary."
+  - check: { types: { Grizzly Bears: [Legendary, Creature] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  # Opposition Agent (power 3) can't block the 2-power Ring-bearer.
+  - check: { decision: { options_exclude: ["Opposition Agent blocks Grizzly Bears (P1)"] } }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

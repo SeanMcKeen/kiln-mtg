@@ -1,0 +1,45 @@
+scenario: kiln-scenario/1
+name: "Birthday Escape: the Ring tempts you three times; your Ring-bearer loots as it attacks, and its blocker is sacrificed at end of combat (CR 701.54c, 511.2)"
+cr: ["701.54a", "701.54c", "511.2", "603.7a"]
+verifies: [Birthday Escape]
+players:
+  - hand: [Birthday Escape, Birthday Escape, Birthday Escape]
+    battlefield: [Island, Island, Island, Grizzly Bears]
+  - battlefield: [Wall of Roots]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Each: draw a card, then the Ring tempts P1 (the Bears is the only choice).
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - choose: Cast Birthday Escape
+  - choose: Pay with Island
+  - pass_all
+  - check: { zones: { command: [The Ring] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  # Tempted twice or more: "whenever your Ring-bearer attacks, draw a card,
+  # then discard a card."
+  - pass_all
+  - choose: Discard Test Wastes
+  - pass_all
+  - { player: P2, choose: "Wall of Roots blocks Grizzly Bears (P1)" }
+  # The Ring's block trigger resolves: a delayed trigger for end of combat.
+  - pass_all
+  - pass_all
+  # Three or more: the blocker's controller sacrifices it at end of combat.
+  - check: { zones: { P2.battlefield: [Wall of Roots] } }
+  - pass_all
+  - check: { step: end_of_combat }
+  - pass_all
+expect:
+  zones:
+    P2.battlefield: []
+    P2.graveyard: [Wall of Roots]
+    P1.hand: [Test Wastes, Test Wastes, Test Wastes]
+  # Blocked: no combat damage to P2, and only three tempts, so no drain.
+  life: { P2: 20 }

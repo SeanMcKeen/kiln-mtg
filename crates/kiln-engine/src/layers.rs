@@ -1111,6 +1111,33 @@ impl Game {
                     });
                 }
             }
+            // CR 114.4: an emblem's static abilities function from the
+            // command zone (The Ring's, CR 701.54c); it isn't on the board,
+            // so it's no source there.
+            for &id in &self.cmd.zone {
+                let Some(o) = self.obj(id) else { continue };
+                if !self.def(o.def).emblem {
+                    continue;
+                }
+                for a in self.def(o.def).printed_abilities() {
+                    let Ability::Static(s) = a else { continue };
+                    if !is_layer_static(&s.effect) || s.condition.is_some() {
+                        continue;
+                    }
+                    let parts: SmallVec<[Part<'_>; 2]> = match &s.effect {
+                        StaticEffect::Multi(v) => v.iter().map(Part::Static).collect(),
+                        e => SmallVec::from_elem(Part::Static(e), 1),
+                    };
+                    out.push(Live {
+                        timestamp: o.timestamp,
+                        source: None,
+                        controller: o.controller,
+                        condition: None,
+                        parts,
+                        set: None,
+                    });
+                }
+            }
         }
         out.sort_by_key(|l| l.timestamp);
         out
@@ -1210,6 +1237,10 @@ impl Game {
         this: Option<ObjectId>,
     ) -> bool {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
+            return false;
+        }
+        // "your Ring-bearer" (CR 701.54e).
+        if f.ring_bearer && !(c.controller == you && self.ring_bearer_raw(you) == Some(id)) {
             return false;
         }
         // "each creature that convoked ~" (CR 702.51a).
@@ -2220,14 +2251,16 @@ impl Game {
         })
     }
 
-    /// A permanent's current card types after the layers (CR 205.2, 613.1d),
-    /// e.g. `["Artifact", "Creature"]`. For judge tools and tests.
+    /// A permanent's current supertypes and card types after the layers (CR 205.2, 205.4, 613.1d),
+    /// e.g. `["Legendary", "Artifact", "Creature"]`. For judge tools and tests.
     pub fn card_types(&self, id: ObjectId) -> Vec<String> {
         self.chars(id).map_or_else(Vec::new, |c| {
-            c.type_line()
-                .card_types
+            let tl = c.type_line();
+            // Supertypes too ("Legendary"; CR 205.4).
+            tl.supertypes
                 .iter()
                 .map(|t| format!("{t:?}"))
+                .chain(tl.card_types.iter().map(|t| format!("{t:?}")))
                 .collect()
         })
     }

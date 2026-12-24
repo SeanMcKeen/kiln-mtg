@@ -1848,6 +1848,16 @@ const COLORS: [(&str, &str); 5] = [
 /// A noun phrase describing objects: "another nonland permanent you control",
 /// "artifact or enchantment", "creatures". Returns the filter and whether it was plural.
 fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
+    // "your Ring-bearer" (CR 701.54e).
+    if c.lit("your ring-bearer") {
+        return Some((
+            ObjectFilter {
+                ring_bearer: true,
+                ..ObjectFilter::default()
+            },
+            false,
+        ));
+    }
     // "enchanted creature", "equipped creature": what this is attached to.
     if c.lit("enchanted creature") || c.lit("equipped creature") {
         return Some((
@@ -7072,6 +7082,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = counter_or_counter(c, ctx) {
         return Some(e);
     }
+    // CR 701.54a.
+    if c.s == "the ring tempts you" {
+        c.s = "";
+        return Some(Effect::RingTemptsYou);
+    }
     // "that token attacks this combat if able" (Howlsquad Heavy; CR 508.1d).
     for tail in [
         " attacks this combat if able",
@@ -10858,6 +10873,10 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             ..ObjectFilter::default()
         }));
     }
+    // CR 701.54d.
+    if s == "the ring tempts you" {
+        return Some(Trigger::RingTemptsYou);
+    }
     if s == "~ becomes monstrous" {
         return Some(Trigger::BecomesMonstrous);
     }
@@ -11220,7 +11239,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         // "equipped creature deals combat damage" (what this is attached to).
         let attached = c.s.starts_with("equipped creature")
             || c.s.starts_with("enchanted ")
-            || c.s.starts_with("fortified land");
+            || c.s.starts_with("fortified land")
+            || c.s.starts_with("your ring-bearer");
         if !another && !one_or_more && !attached {
             c.number()?;
             c.lit(" ");

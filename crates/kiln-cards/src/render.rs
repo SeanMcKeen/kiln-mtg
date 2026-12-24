@@ -584,9 +584,16 @@ pub fn render_costs(c: &[CostPart]) -> String {
 }
 
 pub fn render_line(l: &LineIr) -> String {
-    match l {
+    let s = match l {
         LineIr::Abilities(a) => render_abilities(a),
         LineIr::Spell(targets, e) => effect(e, targets),
+    };
+    // "your Ring-bearer" takes no article (CR 701.54e).
+    if s.contains("your ring-bearer") {
+        s.replace("a your ring-bearer", "your ring-bearer")
+            .replace("an your ring-bearer", "your ring-bearer")
+    } else {
+        s
     }
 }
 
@@ -1841,6 +1848,9 @@ fn number_word(n: u32) -> String {
 pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.this {
         return "~".into();
+    }
+    if f.ring_bearer {
+        return "your ring-bearer".into();
     }
     // "enchanted creature" / "equipped creature" (the lint reads them alike).
     if f.attached && f.types == ["creature"] {
@@ -5153,6 +5163,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::Goad(what) => format!("goad {}", objects(what, t)),
+        Effect::RingTemptsYou => "the ring tempts you".into(),
         Effect::AttackThisCombatIfAble(what) => {
             let who = objects(what, t);
             let plural = who.starts_with("those ") || who.starts_with("they");
@@ -6174,6 +6185,13 @@ fn trigger_raw(tr: &Trigger) -> String {
             format!("whenever {s} {} life", verb(s, "lose"))
         }
         Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
+        Trigger::RingTemptsYou => "whenever the ring tempts you".into(),
+        Trigger::AttackerBlockedBy { attacker, blocker } => format!(
+            "whenever {} becomes blocked by {} {}",
+            filter_phrase(attacker, false),
+            article(&filter_phrase(blocker, false)),
+            filter_phrase(blocker, false)
+        ),
         Trigger::BecomesBlocked(f) => {
             format!("whenever a {} becomes blocked", filter_phrase(f, false))
         }
@@ -6416,6 +6434,7 @@ fn trigger_raw(tr: &Trigger) -> String {
                 StepName::Main => "main phase",
                 StepName::BeginningOfCombat => "combat",
                 StepName::Cleanup => "the next cleanup step",
+                StepName::EndOfCombat => "the next end of combat step",
             };
             format!("at the beginning of {w} {s}")
         }
@@ -6464,6 +6483,9 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
         Condition::CitysBlessing => "you have the city's blessing".into(),
         Condition::MaxSpeed => "you have max speed".into(),
+        Condition::RingTemptedAtLeast(n) => {
+            format!("the ring has tempted you {} or more times", number_word(*n))
+        }
         Condition::GainedLifeThisTurn => "you gained life this turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
@@ -6531,6 +6553,9 @@ fn activation_phrase(c: &Condition) -> String {
         Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
         Condition::CitysBlessing => "you have the city's blessing".into(),
         Condition::MaxSpeed => "you have max speed".into(),
+        Condition::RingTemptedAtLeast(n) => {
+            format!("the ring has tempted you {} or more times", number_word(*n))
+        }
         Condition::GainedLifeThisTurn => "you gained life this turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),

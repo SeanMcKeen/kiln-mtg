@@ -287,6 +287,7 @@ pub(crate) fn step_is(s: StepName, step: Step) -> bool {
             | (StepName::PrecombatMain, Step::PrecombatMain)
             | (StepName::PostcombatMain, Step::PostcombatMain)
             | (StepName::BeginningOfCombat, Step::BeginCombat)
+            | (StepName::EndOfCombat, Step::EndCombat)
             | (StepName::End, Step::End)
             | (StepName::Cleanup, Step::Cleanup)
     )
@@ -1292,6 +1293,20 @@ impl Game {
             (Trigger::BecomesBlockedBy(f), Event::BlockerDeclared { blocker, attacker }) => {
                 (*attacker == source && self.matches_filter(*blocker, f, you, Some(source)))
                     .then(|| seen(Some(*blocker), None))
+            }
+            // The Ring (CR 701.54c): the blocker is the triggering object.
+            (
+                Trigger::AttackerBlockedBy {
+                    attacker: af,
+                    blocker: bf,
+                },
+                Event::BlockerDeclared { blocker, attacker },
+            ) => (self.matches_filter(*attacker, af, you, Some(source))
+                && self.matches_filter(*blocker, bf, you, Some(source)))
+            .then(|| seen(Some(*blocker), None)),
+            // CR 701.54d.
+            (Trigger::RingTemptsYou, Event::RingTempted { player, .. }) => {
+                (*player == you).then(|| seen(None, Some(*player)))
             }
             (Trigger::Attacks(f), Event::AttackerDeclared { object, defending }) => {
                 let ok = if f.this {

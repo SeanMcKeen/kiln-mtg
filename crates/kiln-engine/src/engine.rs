@@ -482,6 +482,10 @@ pub struct Game {
     pub(crate) city_blessed: Vec<PlayerId>,
     /// Each player's speed, for those who have one, sorted (CR 702.179b).
     pub(crate) speed: Vec<(PlayerId, u8)>,
+    /// How many times the Ring has tempted each player, sorted (CR 701.54c).
+    pub(crate) ring_tempted: Vec<(PlayerId, u32)>,
+    /// Each player's Ring-bearer, sorted by player (CR 701.54a).
+    pub(crate) ring_bearer: Vec<(PlayerId, ObjectId)>,
     /// Creatures that attack this combat if able (CR 508.1d).
     pub(crate) must_attack_combat: Vec<ObjectId>,
     /// Players who gained life this turn, recorded only when a card asks
@@ -760,6 +764,8 @@ impl Game {
             city_blessed: Vec::new(),
             speed: Vec::new(),
             must_attack_combat: Vec::new(),
+            ring_tempted: Vec::new(),
+            ring_bearer: Vec::new(),
             gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
@@ -1306,6 +1312,10 @@ impl Game {
         }
         if self.combats_ended > 0 {
             self.combats_ended.hash(&mut h);
+        }
+        if !self.ring_tempted.is_empty() {
+            self.ring_tempted.hash(&mut h);
+            self.ring_bearer.hash(&mut h);
         }
         if !self.speed.is_empty() || !self.must_attack_combat.is_empty() {
             self.speed.hash(&mut h);
@@ -2360,6 +2370,77 @@ impl Game {
                             .any(|(_, a)| matches!(a, ir::Ability::Keyword(ir::Keyword::Ascend)))
                     })
             })
+    }
+
+    /// The object designated `p`'s Ring-bearer, wherever it is now; the
+    /// filters check it's still on the battlefield under their control (CR
+    /// 701.54e).
+    pub(crate) fn ring_bearer_raw(&self, p: PlayerId) -> Option<ObjectId> {
+        self.ring_bearer
+            .iter()
+            .find(|(q, _)| *q == p)
+            .map(|(_, id)| *id)
+    }
+
+    /// How many times the Ring has tempted `p` (CR 701.54c).
+    pub fn ring_tempted(&self, p: PlayerId) -> u32 {
+        self.ring_tempted
+            .iter()
+            .find(|(q, _)| *q == p)
+            .map_or(0, |(_, n)| *n)
+    }
+
+    /// The Ring tempts `p` (CR 701.54a, 701.54c): they get The Ring emblem
+    /// if they have none, and the count goes up. Choosing the Ring-bearer
+    /// is the caller's.
+    pub(crate) fn ring_tempts(&mut self, p: PlayerId) {
+        if let Some(e) = self.ring_tempted.iter_mut().find(|(q, _)| *q == p) {
+            e.1 = e.1.saturating_add(1);
+        } else {
+            self.ring_tempted.push((p, 1));
+            self.ring_tempted.sort();
+            if let Some(def) = self.pool.ring() {
+                let timestamp = self.next_timestamp();
+                let id = self.objects.alloc(crate::state::GameObject {
+                    def,
+                    owner: p,
+                    controller: p,
+                    zone: ZoneId::Command,
+                    tapped: false,
+                    damage: 0,
+                    deathtouch_damage: false,
+                    control_since: self.turn.number,
+                    timestamp,
+                });
+                self.cmd.zone.push(id);
+            }
+        }
+        self.bump_layers();
+    }
+
+    /// `bearer` becomes `p`'s Ring-bearer (CR 701.54a), and the Ring has
+    /// tempted them (CR 701.54d).
+    pub(crate) fn choose_ring_bearer(&mut self, p: PlayerId, bearer: Option<ObjectId>) {
+        if let Some(id) = bearer {
+            self.ring_bearer.retain(|(q, _)| *q != p);
+            self.ring_bearer.push((p, id));
+            self.ring_bearer.sort();
+            self.bump_layers();
+        }
+        self.log(Event::RingTempted { player: p, bearer });
+    }
+
+    /// Ring-bearers that left the battlefield or their player's control
+    /// (CR 701.54a): the designation ends.
+    pub(crate) fn lost_ring_bearers(&self) -> Vec<PlayerId> {
+        self.ring_bearer
+            .iter()
+            .filter(|(p, id)| {
+                !(self.on_battlefield_now(*id)
+                    && self.chars(*id).is_some_and(|c| c.controller() == *p))
+            })
+            .map(|(p, _)| *p)
+            .collect()
     }
 
     /// `p`'s speed; 0 if they have none (CR 702.179f).
@@ -5086,7 +5167,11 @@ impl Game {
                 // CR 603.7: a delayed trigger runs its effect in its creator's context.
                 let mut dctx = d.ctx.clone();
                 if let Some(info) = item.trigger {
-                    dctx.triggering_object = info.object;
+                    // "At end of combat" has no triggering object: "that
+                    // creature" stays the creator's (The Ring, CR 701.54c).
+                    if info.object.is_some() {
+                        dctx.triggering_object = info.object;
+                    }
                     dctx.triggering_player = info.player;
                     dctx.triggering_mana = info.mana;
                     dctx.triggering_amount = info.amount;

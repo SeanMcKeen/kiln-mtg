@@ -336,6 +336,7 @@ impl Game {
             || self.commander_offer_pending()
             || self.city_blessing_due(None).is_some()
             || self.speed_due().is_some()
+            || (!self.ring_bearer.is_empty() && !self.lost_ring_bearers().is_empty())
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
@@ -344,6 +345,15 @@ impl Game {
             self.city_blessed.push(p);
             self.city_blessed.sort();
             self.bump_layers();
+        }
+        // CR 701.54a: a Ring-bearer that left, or that another player
+        // gained control of, isn't one again if it comes back.
+        if !self.ring_bearer.is_empty() {
+            let lost = self.lost_ring_bearers();
+            if !lost.is_empty() {
+                self.ring_bearer.retain(|(p, _)| !lost.contains(p));
+                self.bump_layers();
+            }
         }
         // CR 704.5z: start your engines! gives a player with no speed 1.
         while let Some(p) = self.speed_due() {

@@ -30,6 +30,12 @@ pub enum Event {
     StepBegan {
         step: Step,
     },
+    /// The Ring tempted a player (CR 701.54a, 701.54d); `bearer` is the
+    /// creature they chose, if they had one.
+    RingTempted {
+        player: PlayerId,
+        bearer: Option<ObjectId>,
+    },
     /// A card was drawn (CR 121.1). `object` is the new hand object.
     Drew {
         player: PlayerId,
@@ -362,6 +368,7 @@ impl Event {
             Event::Mulligan { .. } | Event::Kept { .. } => "103.5",
             Event::TurnBegan { .. } => "500.1",
             Event::StepBegan { .. } => "500.1",
+            Event::RingTempted { .. } => "701.54a",
             Event::Drew { .. } => "121.1",
             Event::ZoneChange { .. } => "400.7",
             Event::LandPlayed { .. } => "305.1",

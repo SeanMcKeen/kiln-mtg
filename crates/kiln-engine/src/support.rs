@@ -474,6 +474,7 @@ fn effect(e: &Effect) -> Check {
             effect(x)
         }
         Effect::BecomeMonarch(who) | Effect::IncreaseSpeed(who) => player(who),
+        Effect::RingTemptsYou => Ok(()),
         Effect::Goad(what) => set(what),
         Effect::Pay { who, cost: c } => {
             player(who)?;
@@ -1139,6 +1140,8 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
         T::ThisTurn(t) => trigger(t),
         T::Cycled
+        | T::RingTemptsYou
+        | T::AttackerBlockedBy { .. }
         | T::Exerted
         | T::TransformsIntoThis
         | T::BecomesClassLevel(_)
@@ -1345,6 +1348,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::ThisOnBattlefield
         | Condition::CitysBlessing
         | Condition::MaxSpeed
+        | Condition::RingTemptedAtLeast(_)
         | Condition::GainedLifeThisTurn
         | Condition::ChoiceIn { .. }
         | Condition::InCombat

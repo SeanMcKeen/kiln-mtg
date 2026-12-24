@@ -688,6 +688,14 @@ pub enum Trigger {
     /// "Whenever this creature becomes blocked by a creature [filter]": once
     /// per such blocker, which is the triggering object (flanking, CR 702.25a).
     BecomesBlockedBy(ObjectFilter),
+    /// "Whenever [attacker] becomes blocked by a [blocker]": once per such
+    /// blocker, which is the triggering object (The Ring, CR 701.54c).
+    AttackerBlockedBy {
+        attacker: ObjectFilter,
+        blocker: ObjectFilter,
+    },
+    /// "Whenever the Ring tempts you" (CR 701.54d).
+    RingTemptsYou,
     /// "Whenever enchanted player is attacked" (Curse of Opulence): once
     /// each combat they're attacked; the triggering player is the attacker.
     EnchantedPlayerAttacked,
@@ -808,6 +816,8 @@ pub enum StepName {
     /// Either main phase ("your next main phase").
     Main,
     BeginningOfCombat,
+    /// "At end of combat": as the end of combat step begins (CR 511.2).
+    EndOfCombat,
     End,
     /// "At the beginning of the next cleanup step" (CR 514.3a).
     Cleanup,
@@ -2431,6 +2441,10 @@ pub enum Effect {
     AttackThisTurnIfAble(ObjectSet),
     /// "[objects] attack this combat if able" (Howlsquad Heavy; CR 508.1d).
     AttackThisCombatIfAble(ObjectSet),
+    /// "The Ring tempts you" (CR 701.54a, 701.54c): you get The Ring emblem
+    /// if you have none, then choose a creature you control as your
+    /// Ring-bearer.
+    RingTemptsYou,
     /// "[player]'s speed increases by 1" (CR 702.179c-d): from none, it
     /// becomes 1. The inherent speed trigger uses it.
     IncreaseSpeed(PlayerRef),
@@ -3318,6 +3332,10 @@ pub struct ObjectFilter {
     /// "[permanent] that entered this turn" (Ocelot Pride).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub entered_this_turn: bool,
+    /// "your Ring-bearer": on the battlefield under your control with the
+    /// Ring-bearer designation (CR 701.54e).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ring_bearer: bool,
     /// "with [one of these keywords]" ("with flash or haste", Shadow the
     /// Hedgehog). In a leaves-the-battlefield trigger, the card's printed
     /// keywords.
@@ -3589,6 +3607,8 @@ pub enum Condition {
     ThisOnBattlefield,
     /// "If you have the city's blessing" (CR 702.131c).
     CitysBlessing,
+    /// The Ring has tempted you N or more times (CR 701.54c).
+    RingTemptedAtLeast(u32),
     /// The ability's controller has max speed: their speed is 4 (CR
     /// 702.179e; "max speed — [ability]", CR 702.178a).
     MaxSpeed,

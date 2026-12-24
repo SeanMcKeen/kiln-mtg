@@ -66,7 +66,7 @@ Option labels come from `Game::option_label`, for example:
 - `zones`: `P1.hand`, `P1.library`, `P1.graveyard`, `P1.battlefield` (permanents P1 controls), `stack`, `exile`, `command`. Each is compared as a multiset of card names.
 - `commander_damage`: player → commander name → combat damage dealt (CR 903.10a).
 - `tapped`: card name → expected state.
-- `pt` (card name → `[power, toughness]`), `subtypes` and `types` (card name → subtypes or card types it must have after the layers, e.g. `[Bear, Phyrexian]`, `[Artifact, Creature]`), `counters` (card name → kind → count), `pool` (player → mana string such as `"{C}{C}"`), `energy` (player → energy counters), `poison` (player → poison counters), `speed` (player → speed, 0 for none; CR 702.179f) and `library_top` (player → names, top first).
+- `pt` (card name → `[power, toughness]`), `subtypes` and `types` (card name → subtypes, or supertypes and card types, it must have after the layers, e.g. `[Bear, Phyrexian]`, `[Legendary, Artifact, Creature]`), `counters` (card name → kind → count), `pool` (player → mana string such as `"{C}{C}"`), `energy` (player → energy counters), `poison` (player → poison counters), `speed` (player → speed, 0 for none; CR 702.179f) and `library_top` (player → names, top first).
 - In `tapped`, `pt` and `counters`, `"Name#2"` is the second permanent with that name, in battlefield order (a copy and its original).
 - `step`: the current step.
 - `decision`: `player`, `kind` (`priority`, `declare_blocker`, `assign_damage`, …), `options` (exact, in order), `options_include` and `options_exclude`.

@@ -239,6 +239,14 @@ impl Game {
         if f.entered_this_turn && !self.entered_this_turn.contains(&id) {
             return false;
         }
+        // CR 701.54e: on the battlefield under your control, designated.
+        if f.ring_bearer
+            && !(o.zone == ZoneId::Battlefield
+                && c.controller() == you
+                && self.ring_bearer_raw(you) == Some(id))
+        {
+            return false;
+        }
         // CR 303.4: an Aura that could enchant `this`.
         if f.could_enchant_this
             && !this.is_some_and(|s| {

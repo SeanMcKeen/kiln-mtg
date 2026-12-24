@@ -330,6 +330,8 @@ pub(crate) enum AfterPick {
     PlaceCounted(Destination, String),
     /// The picks are remembered under this name.
     Remember(String),
+    /// The pick becomes this player's Ring-bearer (CR 701.54a).
+    RingBearer(PlayerId),
     /// The picks are added to those remembered under this name.
     RememberMore(String),
     /// Craft's materials (CR 702.167a): exiled and recorded as "crafted".
@@ -2202,6 +2204,34 @@ impl Game {
                     if !self.must_attack_combat.contains(&id) {
                         self.must_attack_combat.push(id);
                     }
+                }
+            }
+            // CR 701.54a, 701.54c-d: the emblem first, then the choice; the
+            // Ring tempts you even with no creature to choose.
+            Effect::RingTemptsYou => {
+                let p = t.ctx.controller;
+                self.ring_tempts(p);
+                let candidates: Vec<ObjectId> = self
+                    .battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.on_battlefield_now(*id)
+                            && self.chars(*id).is_some_and(|c| {
+                                c.controller() == p && c.is(kiln_types::CardType::Creature)
+                            })
+                    })
+                    .collect();
+                if candidates.is_empty() {
+                    self.choose_ring_bearer(p, None);
+                } else {
+                    t.frames.push(Frame::Pick(exact_pick(
+                        p,
+                        CardPurpose::Choose,
+                        candidates,
+                        1,
+                        AfterPick::RingBearer(p),
+                    )));
                 }
             }
             // CR 702.179c-d.
@@ -5782,6 +5812,7 @@ impl Game {
             Condition::ThisOnBattlefield => self.on_battlefield_now(ctx.source),
             Condition::CitysBlessing => self.has_city_blessing(ctx.controller),
             Condition::MaxSpeed => self.speed_of(ctx.controller) >= 4,
+            Condition::RingTemptedAtLeast(n) => self.ring_tempted(ctx.controller) >= *n,
             Condition::GainedLifeThisTurn => self.gained_life_turn.contains(&ctx.controller),
             Condition::ChoiceIn { store, indices } => self
                 .object_vars
@@ -8416,6 +8447,7 @@ impl Game {
                         .push((name, picked.iter().copied().collect())),
                 }
             }
+            AfterPick::RingBearer(p) => self.choose_ring_bearer(p, picked.first().copied()),
             AfterPick::Doomsday { pool } => {
                 let rest: Vec<ObjectId> =
                     pool.into_iter().filter(|id| !picked.contains(id)).collect();

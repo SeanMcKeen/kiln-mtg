@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Boromir, Warden of the Tower: counter an opponent's spell if no mana was spent to cast it (CR 603.4, 601.2h)"
+cr: ["603.4", "601.2h", "701.6a"]
+verifies: ["Boromir, Warden of the Tower"]
+players:
+  - battlefield: ["Boromir, Warden of the Tower"]
+  - hand: [Ornithopter, Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  # No mana spent: Boromir's trigger counters it.
+  - choose: Cast Ornithopter
+  - pass_all
+  - check: { zones: { P2.graveyard: [Ornithopter] } }
+  # Mana spent: the intervening "if" is false, so it doesn't trigger.
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones:
+    P2.graveyard: [Ornithopter]
+    P2.battlefield: [Forest, Forest, Grizzly Bears]
