@@ -100,6 +100,10 @@ pub(crate) struct EffectCtx {
     /// ("with a flying counter on it"; CR 122.6).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub entering_extra: Option<(kiln_cards::ir::CounterKind, u32)>,
+    /// Creatures just put onto the battlefield attacking, whose attack
+    /// choices are still to be asked (CR 508.4).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub entered_attacking: Vec<ObjectId>,
 }
 
 impl EffectCtx {
@@ -127,6 +131,7 @@ impl EffectCtx {
             paying: false,
             applied: SmallVec::new(),
             entering_extra: None,
+            entered_attacking: Vec::new(),
         }
     }
 }
@@ -819,7 +824,20 @@ impl Game {
     // ---- the task --------------------------------------------------------
 
     pub(crate) fn effect_step(&mut self, mut t: Box<EffectTask>) {
-        while let Some(frame) = t.frames.pop() {
+        loop {
+            // CR 508.4: creatures put onto the battlefield attacking choose
+            // what they attack before the effect goes on.
+            if !t.ctx.entered_attacking.is_empty() {
+                for id in std::mem::take(&mut t.ctx.entered_attacking)
+                    .into_iter()
+                    .rev()
+                {
+                    t.frames.push(Frame::EnterAttacking { creature: id });
+                }
+            }
+            let Some(frame) = t.frames.pop() else {
+                break;
+            };
             match self.exec_frame(&mut t, frame) {
                 Flow::Continue => {}
                 Flow::Decide(player, kind, cr) => {
@@ -1054,7 +1072,9 @@ impl Game {
                             // "if you put a Cave onto the battlefield this way".
                             if matches!(
                                 to,
-                                Destination::Battlefield | Destination::BattlefieldTapped
+                                Destination::Battlefield
+                                    | Destination::BattlefieldTapped
+                                    | Destination::BattlefieldAttacking
                             ) {
                                 remember_more(&mut t.ctx, "put_onto_battlefield", id);
                             }
@@ -1673,7 +1693,9 @@ impl Game {
                 // CR 614.12: "as this enters, choose" before it's put onto the battlefield.
                 if matches!(
                     to,
-                    Destination::Battlefield | Destination::BattlefieldTapped
+                    Destination::Battlefield
+                        | Destination::BattlefieldTapped
+                        | Destination::BattlefieldAttacking
                 ) && let Some((p, kind)) =
                     ids.iter().find_map(|id| self.entering_question(*id, who))
                 {
@@ -1683,7 +1705,9 @@ impl Game {
                 // CR 303.4f: an Aura not cast chooses what it enchants as it enters.
                 if matches!(
                     to,
-                    Destination::Battlefield | Destination::BattlefieldTapped
+                    Destination::Battlefield
+                        | Destination::BattlefieldTapped
+                        | Destination::BattlefieldAttacking
                 ) && let Some((aura, hosts)) = ids.iter().find_map(|id| {
                     self.aura_hosts(*id)
                         .filter(|h| h.len() > 1)
@@ -1705,7 +1729,9 @@ impl Game {
                 let mut ids = ids;
                 if matches!(
                     to,
-                    Destination::Battlefield | Destination::BattlefieldTapped
+                    Destination::Battlefield
+                        | Destination::BattlefieldTapped
+                        | Destination::BattlefieldAttacking
                 ) {
                     ids.sort_by_key(|id| self.aura_hosts(*id).is_none());
                 }
@@ -1973,11 +1999,21 @@ impl Game {
                 t.frames.push(Frame::Run(with(path, 0)));
             }
             // CR 611.2b: what the rest creates lasts while the source stays tapped.
-            Effect::WhileSourceTapped { control, .. } => {
+            Effect::WhileSourceTapped {
+                control,
+                control_only,
+                ..
+            } => {
                 set_var(
                     &mut t.ctx,
                     "while_tapped".into(),
-                    if *control { 2 } else { 1 },
+                    if *control_only {
+                        3
+                    } else if *control {
+                        2
+                    } else {
+                        1
+                    },
                 );
                 t.frames.push(Frame::Run(with(path, 0)));
             }
@@ -3701,9 +3737,29 @@ impl Game {
                     }
                 }
             }
-            Effect::Attach { to, bound } => {
-                if let Some(&host) = self.object_refs(&t.ctx, to).first() {
-                    self.attach_source(t.ctx.source, host, *bound);
+            Effect::Attach { what, to, bound } => {
+                let what = match what {
+                    None => Some(t.ctx.source),
+                    Some(r) => self.object_refs(&t.ctx, r).first().copied(),
+                };
+                if let (Some(what), Some(&host)) = (what, self.object_refs(&t.ctx, to).first()) {
+                    self.attach_source(what, host, *bound);
+                }
+            }
+            // CR 303.4f-g: attached to that object as it enters, if legal.
+            Effect::PutAttached { what, to } => {
+                let host = self.object_refs(&t.ctx, to).first().copied();
+                for id in self.set_now(&t.ctx, what) {
+                    let Some(h) = host.filter(|h| {
+                        self.on_battlefield_now(*h)
+                            && self.aura_legal(id, Target::Object(*h), false)
+                    }) else {
+                        continue;
+                    };
+                    self.entering_hosts.push((id, Target::Object(h)));
+                    let who = t.ctx.controller;
+                    self.place(&mut t.ctx, id, Destination::Battlefield, who);
+                    self.entering_hosts.retain(|(a, _)| *a != id);
                 }
             }
             Effect::ReturnAttached => t.frames.push(Frame::ReturnAttached { tapped: false }),
@@ -5708,6 +5764,8 @@ impl Game {
             Condition::ThisInGraveyard => self
                 .obj(ctx.source)
                 .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_))),
+            // CR 400.7: a permanent that left and came back is a new object.
+            Condition::ThisOnBattlefield => self.on_battlefield_now(ctx.source),
             Condition::InCombat => {
                 use crate::state::Step;
                 matches!(
@@ -6462,7 +6520,9 @@ impl Game {
             Destination::Hand => ZoneId::Hand(owner),
             Destination::Graveyard => ZoneId::Graveyard(owner),
             Destination::Exile | Destination::ExileFaceDown => ZoneId::Exile,
-            Destination::Battlefield | Destination::BattlefieldTapped => ZoneId::Battlefield,
+            Destination::Battlefield
+            | Destination::BattlefieldTapped
+            | Destination::BattlefieldAttacking => ZoneId::Battlefield,
             Destination::CommandZone => ZoneId::Command,
         })
     }
@@ -6475,7 +6535,9 @@ impl Game {
             .is_some_and(|z| self.commander_choice_needed(id, z).is_some())
             || (matches!(
                 to,
-                Destination::Battlefield | Destination::BattlefieldTapped
+                Destination::Battlefield
+                    | Destination::BattlefieldTapped
+                    | Destination::BattlefieldAttacking
             ) && (self.entering_question(id, who).is_some()
                 || self.aura_hosts(id).is_some_and(|h| h.len() > 1)));
         if needs {
@@ -6530,7 +6592,9 @@ impl Game {
                     self.face_down.push(new);
                 }
             }
-            Destination::Battlefield | Destination::BattlefieldTapped => {
+            Destination::Battlefield
+            | Destination::BattlefieldTapped
+            | Destination::BattlefieldAttacking => {
                 // Grafdigger's Cage: it stays where it is.
                 if self.entering_prohibited(id) {
                     return;
@@ -6561,10 +6625,13 @@ impl Game {
                 if let Some(k) = self.known(ctx, id) {
                     ctx.lki.push(k);
                 }
-                let tapped = to == Destination::BattlefieldTapped
-                    && !self
-                        .obj(id)
-                        .is_some_and(|o| self.enters_untapped(o.def, who));
+                let attacking = to == Destination::BattlefieldAttacking;
+                // "Tapped and attacking" enters tapped (CR 508.4).
+                let tapped = attacking
+                    || to == Destination::BattlefieldTapped
+                        && !self
+                            .obj(id)
+                            .is_some_and(|o| self.enters_untapped(o.def, who));
                 let counters = self.entering_counters(id, ZoneId::Battlefield);
                 let extra = ctx.entering_extra;
                 // CR 110.2: it enters under the control of the player putting
@@ -6585,6 +6652,11 @@ impl Game {
                 }
                 follow_source(ctx, id, new, ZoneId::Battlefield);
                 follow_remembered(ctx, id, new, ZoneId::Battlefield);
+                // CR 508.4: what it attacks is chosen once the move is done.
+                if attacking && let Some(new) = new {
+                    ctx.entered_attacking.push(new);
+                    self.bump_state_statics();
+                }
             }
         }
     }
@@ -7308,6 +7380,11 @@ impl Game {
         default: crate::layers::Duration,
     ) -> crate::layers::Duration {
         match ctx.vars.iter().find(|(k, _)| k == "while_tapped") {
+            // "For as long as you control ~" (CR 611.2b).
+            Some((_, 3)) => crate::layers::Duration::WhileControlled {
+                source: ctx.source,
+                controller: ctx.controller,
+            },
             Some((_, v)) => crate::layers::Duration::WhileTapped {
                 source: ctx.source,
                 controller: (*v == 2).then_some(ctx.controller),
@@ -8208,7 +8285,9 @@ impl Game {
                         }
                         if matches!(
                             to,
-                            Destination::Battlefield | Destination::BattlefieldTapped
+                            Destination::Battlefield
+                                | Destination::BattlefieldTapped
+                                | Destination::BattlefieldAttacking
                         ) {
                             remember_more(&mut t.ctx, "put_onto_battlefield", id);
                         }
@@ -9393,9 +9472,9 @@ fn exact_pick(
 fn purpose_for(to: Destination) -> CardPurpose {
     match to {
         Destination::Hand => CardPurpose::ReturnToHand,
-        Destination::Battlefield | Destination::BattlefieldTapped => {
-            CardPurpose::PutOntoBattlefield
-        }
+        Destination::Battlefield
+        | Destination::BattlefieldTapped
+        | Destination::BattlefieldAttacking => CardPurpose::PutOntoBattlefield,
         Destination::TopOfLibrary => CardPurpose::PutOnTop,
         Destination::BottomOfLibrary => CardPurpose::PutOnBottom,
         Destination::Graveyard => CardPurpose::PutIntoGraveyard,

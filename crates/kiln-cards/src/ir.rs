@@ -2091,6 +2091,10 @@ pub enum Effect {
         effect: Box<Effect>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         control: bool,
+        /// "For as long as you control ~" (Yuffie): only the control part;
+        /// the source may untap (CR 611.2b).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        control_only: bool,
     },
     /// Turns this face-down permanent face up (CR 702.37e, 708.8); with
     /// `megamorph`, a +1/+1 counter as it turns (CR 702.37b, 708.11).
@@ -2117,8 +2121,11 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         otherwise: Option<Box<Effect>>,
     },
-    /// "Attach this to [object]" (CR 701.3).
+    /// "Attach this to [object]" (CR 701.3); with `what`, attach that
+    /// object instead ("attach an Equipment you control to ~").
     Attach {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        what: Option<ObjectRef>,
         to: ObjectRef,
         /// The Aura may enchant only that object from now on (Necromancy's
         /// "enchant creature put onto the battlefield with Necromancy").
@@ -2128,6 +2135,13 @@ pub enum Effect {
     /// "Return enchanted creature card to the battlefield under your control
     /// and attach this to it" (Animate Dead).
     ReturnAttached,
+    /// "Put [Aura card] onto the battlefield attached to [object]" (CR
+    /// 303.4f): it stays where it is if it couldn't legally enchant that
+    /// object (CR 303.4g).
+    PutAttached {
+        what: ObjectSet,
+        to: ObjectRef,
+    },
     /// [`Effect::ReturnAttached`], tapped (Dance of the Dead).
     ReturnAttachedTapped,
     /// "Unattach this" (CR 701.3d; reconfigure).
@@ -2673,6 +2687,9 @@ pub enum Destination {
     Battlefield,
     /// "Put it onto the battlefield tapped" (CR 110.5b).
     BattlefieldTapped,
+    /// "Onto the battlefield tapped and attacking" (CR 508.4): its
+    /// controller chooses what it attacks; it was never declared.
+    BattlefieldAttacking,
     TopOfLibrary,
     BottomOfLibrary,
     Graveyard,
@@ -3262,6 +3279,10 @@ pub struct ObjectFilter {
     /// it; CR 301.5, 303.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attached_to_this: bool,
+    /// "an Aura card that could enchant it" (Auratouched Mage): an Aura
+    /// that could legally be attached to this object (CR 303.4).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub could_enchant_this: bool,
     /// "with [one of these keywords]" ("with flash or haste", Shadow the
     /// Hedgehog). In a leaves-the-battlefield trigger, the card's printed
     /// keywords.
@@ -3529,6 +3550,8 @@ pub enum Condition {
     /// owner's graveyard (CR 113.6m). The effect's wording carries it, so
     /// it renders as no "if" clause.
     ThisInGraveyard,
+    /// "If ~ is still on the battlefield" (Auratouched Mage).
+    ThisOnBattlefield,
     /// "Activate only during combat" (the combat phase, CR 506.1).
     InCombat,
     /// "if this creature is attacking" (declared as an attacker, CR 508.1).

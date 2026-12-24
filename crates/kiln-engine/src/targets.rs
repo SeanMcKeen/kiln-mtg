@@ -236,6 +236,15 @@ impl Game {
         if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
             return false;
         }
+        // CR 303.4: an Aura that could enchant `this`.
+        if f.could_enchant_this
+            && !this.is_some_and(|s| {
+                self.on_battlefield(s)
+                    && self.aura_legal(id, crate::state::Target::Object(s), false)
+            })
+        {
+            return false;
+        }
         if !f.with_keyword.is_empty() {
             let kw = self.keywords(id);
             if !f.with_keyword.iter().any(|k| match Keywords::of_ir(k) {

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Yuffie: gain control of a noncreature artifact for as long as you control her, then attach an Equipment to her (CR 611.2b, 701.3a)"
+cr: ["611.2b", "701.3a", "608.2d", "110.2a"]
+verifies: ["Yuffie, Materia Hunter"]
+players:
+  - battlefield: [Lightning Greaves, Mountain, Mountain, Mountain]
+    hand: ["Yuffie, Materia Hunter"]
+  - battlefield: [Sol Ring, Plains]
+    hand: [Swords to Plowshares]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yuffie, Materia Hunter"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - choose: Target Sol Ring (P2)
+  - pass_all
+  # "Then you may attach an Equipment you control to Yuffie."
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  - check: { zones: { P1.battlefield: ["Yuffie, Materia Hunter", Lightning Greaves, Sol Ring, Mountain, Mountain, Mountain], P2.battlefield: [Plains] } }
+  # Lightning Greaves gives her shroud: Swords to Plowshares can't target her.
+  - pass: 1
+  - check: { decision: { player: P2, options: [Pass, "Tap Plains for {W}"] } }

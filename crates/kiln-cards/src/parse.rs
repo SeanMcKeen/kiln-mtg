@@ -5920,18 +5920,28 @@ fn granted_to_token(e: Option<&Effect>) -> bool {
 /// "for as long as ~ remains tapped, target creature gets +1/+1": the effect
 /// read with "until end of turn", wrapped in [`Effect::WhileSourceTapped`].
 fn while_tapped(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
-    const TAIL: [(&str, bool); 2] = [
-        (" for as long as you control ~ and ~ remains tapped", true),
-        (" for as long as ~ remains tapped", false),
+    const TAIL: [(&str, bool, bool); 3] = [
+        (
+            " for as long as you control ~ and ~ remains tapped",
+            true,
+            false,
+        ),
+        (" for as long as ~ remains tapped", false, false),
+        // Yuffie: "gain control of target noncreature artifact for as long
+        // as you control ~".
+        (" for as long as you control ~", true, true),
     ];
-    let (body, control) = TAIL
+    let (body, control, control_only) = TAIL
         .iter()
-        .find_map(|(t, c)| sentence.strip_suffix(t).map(|b| (b.to_owned(), *c)))
+        .find_map(|(t, c, o)| sentence.strip_suffix(t).map(|b| (b.to_owned(), *c, *o)))
         .or_else(|| {
             sentence
                 .strip_prefix("for as long as ~ remains tapped, ")
-                .map(|b| (b.to_owned(), false))
+                .map(|b| (b.to_owned(), false, false))
         })?;
+    if control_only && !body.starts_with("gain control of ") {
+        return None;
+    }
     let body = match body.strip_prefix("that creature ") {
         Some(rest) => format!("it {rest}"),
         None => body,
@@ -5952,6 +5962,7 @@ fn while_tapped(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
         Some(e) if c.done() => Some(Effect::WhileSourceTapped {
             effect: Box::new(e),
             control,
+            control_only,
         }),
         _ => {
             ctx.targets.truncate(mark);
@@ -6727,6 +6738,26 @@ fn reordered_effect(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "Look at the top N cards of your library. Put M of them into your hand
 /// and the rest on the bottom of your library in any order" (Stock Up).
+/// ". it gains indestructible until end of turn" between the take and the
+/// rest (Winota): an effect on the taken card, remembered as "taken".
+/// `Some(None)` when there's no such sentence.
+fn look_taken_then(c: &mut Cur) -> Option<Option<Effect>> {
+    let Some(body) = c.s.strip_prefix(". it ") else {
+        return Some(None);
+    };
+    let end = body.find(". put the rest")?;
+    // Parsed about ~, then pointed at the taken card.
+    let e = effect_text(&format!("~ {}", &body[..end]), &mut Ctx::default())?;
+    let json = serde_json::to_string(&e).ok()?;
+    let this = r#"{"one":"this"}"#;
+    if json.matches(this).count() != 1 || json.matches("\"this\"").count() != 1 {
+        return None;
+    }
+    let e = serde_json::from_str(&json.replace(this, r#"{"one":{"remembered":"taken"}}"#)).ok()?;
+    c.s = &body[end..];
+    Some(Some(e))
+}
+
 fn look_put_rest(text: &str) -> Option<Effect> {
     let mut c = Cur::new(text);
     // "reveal the top four cards of your library. you may put a permanent
@@ -6786,6 +6817,8 @@ fn look_put_rest(text: &str) -> Option<Effect> {
             probe
                 .lit("and put it into your hand")
                 .then_some(Destination::Hand)
+        } else if probe.lit("onto the battlefield tapped and attacking") {
+            Some(Destination::BattlefieldAttacking)
         } else if probe.lit("onto the battlefield tapped") {
             Some(Destination::BattlefieldTapped)
         } else if probe.lit("onto the battlefield") {
@@ -6793,7 +6826,9 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         } else {
             None
         }
-        && probe.lit(". put the rest on the bottom of your library in ")
+        && let Some(then) = look_taken_then(&mut probe)
+        && (probe.lit(". put the rest on the bottom of your library in ")
+            || probe.lit(". put the rest of the cards on the bottom of your library in "))
     {
         let rest = if probe.lit("any order") {
             RestOrder::BottomAnyOrder
@@ -6802,17 +6837,24 @@ fn look_put_rest(text: &str) -> Option<Effect> {
         } else {
             return None;
         };
-        return probe.done().then_some(Effect::LookAtTop {
+        if !probe.done() {
+            return None;
+        }
+        let look = Effect::LookAtTop {
             who: PlayerRef::You,
             count,
             take: Some(TakeSpec {
                 filter,
                 up_to: 1,
                 to,
-                remember: None,
+                remember: then.is_some().then(|| "taken".into()),
                 exactly: false,
             }),
             rest,
+        };
+        return Some(match then {
+            Some(then) => Effect::Seq(vec![look, then]),
+            None => look,
         });
     }
     // "put any number of land cards from among them onto the battlefield
@@ -7873,9 +7915,35 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("attach ~ to ") || c.lit("attach it to ") {
         let t = target(c, ctx)?;
         return Some(Effect::Attach {
+            what: None,
             to: ObjectRef::Target(t),
             bound: false,
         });
+    }
+    // "attach an Equipment you control to ~" (Yuffie): one chosen as it
+    // resolves, not targeted (CR 608.2d, 701.3a).
+    {
+        let mut p = *c;
+        if p.lit("attach ")
+            && (p.lit("an ") || p.lit("a "))
+            && let Some((f, false)) = filter(&mut p)
+            && f.controller == PlayerRel::You
+            && f.subtypes == ["Equipment"]
+            && p.lit(" to ~")
+        {
+            *c = p;
+            return Some(Effect::Seq(vec![
+                Effect::ChooseOneOf {
+                    what: ObjectSet::All(f),
+                    remember: "attach".into(),
+                },
+                Effect::Attach {
+                    what: Some(ObjectRef::Remembered("attach".into())),
+                    to: ObjectRef::This,
+                    bound: false,
+                },
+            ]));
+        }
     }
     // "target artifact creature's controller sacrifices it" (Arcum Dagsson;
     // CR 701.21a).
@@ -11249,6 +11317,10 @@ fn trigger_about_other(t: &Trigger) -> bool {
         | Trigger::BecomesTapped(f)
         | Trigger::AttacksAlone(f)
         | Trigger::BecomesBlocked(f)
+        // "when enchanted creature deals combat damage to a player,
+        // sacrifice it" (Breath of Fury): the creature that dealt it.
+        | Trigger::DealsCombatDamageToPlayer(f)
+        | Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f)
         | Trigger::Sacrifices { what: f, .. } => !f.this,
         _ => false,
     }

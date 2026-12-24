@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Winota: a non-Human attacks, so a Human from the top six enters tapped and attacking with indestructible (CR 508.4)"
+cr: ["508.4", "506.3", "603.2", "401.4"]
+verifies: ["Winota, Joiner of Forces"]
+players:
+  - battlefield: ["Winota, Joiner of Forces", Grizzly Bears]
+    library: [Island, Mother of Runes, Forest, Plains, Island, Swamp, Mountain]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Winota, Joiner of Forces attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  # A Human creature card among the top six; the others aren't offered.
+  - check: { decision: { player: P1, options: [Stop, Take Mother of Runes] } }
+  - choose: Take Mother of Runes
+  - check: { tapped: { Mother of Runes: true }, library_top: { P1: [Mountain] } }
+  - pass_all
+  - choose: Grizzly Bears blocks Mother of Runes (P1)
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  # 4 + 2 unblocked; the blocked 1/1 survives 2 damage: indestructible.
+  life: { P2: 14 }
+  zones: { P1.battlefield: ["Winota, Joiner of Forces", Grizzly Bears, Mother of Runes], P2.battlefield: [Grizzly Bears] }

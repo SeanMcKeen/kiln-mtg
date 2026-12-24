@@ -194,6 +194,13 @@ pub(crate) enum Duration {
         source: ObjectId,
         controller: Option<PlayerId>,
     },
+    /// "For as long as you control [source]": ends for good once the
+    /// source leaves the battlefield or `controller` stops controlling it
+    /// (CR 611.2b).
+    WhileControlled {
+        source: ObjectId,
+        controller: PlayerId,
+    },
 }
 
 /// A continuous effect from a resolved spell or ability (CR 611.2).
@@ -2002,6 +2009,12 @@ impl Game {
                     && self.attached_to(aura) == Some(crate::state::Target::Object(*h))
             }),
             Duration::WhileTapped { source, controller } => !self.still_tapped(source, controller),
+            Duration::WhileControlled { source, controller } => {
+                !(self.on_battlefield(source)
+                    && self
+                        .chars(source)
+                        .is_some_and(|c| c.controller() == controller))
+            }
             _ => false,
         }
     }

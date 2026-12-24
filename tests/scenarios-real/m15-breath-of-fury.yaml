@@ -1,0 +1,39 @@
+scenario: kiln-scenario/1
+name: "Breath of Fury: sacrifice the enchanted creature, move the Aura, untap and get an additional combat phase (CR 701.3a, 500.8)"
+cr: ["701.3a", "500.8", "608.2d", "510.3a"]
+verifies: [Breath of Fury]
+players:
+  - battlefield: [Grizzly Bears, Mother of Runes, Mountain, Mountain, Mountain, Mountain]
+    hand: [Breath of Fury]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Breath of Fury
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Mother of Runes doesn't attack
+  - pass_all
+  - pass_all
+  - pass_all
+  # The enchanted Bears are sacrificed; the Aura moves to Mother of Runes.
+  - check: { life: { P2: 18 }, zones: { P1.graveyard: [Grizzly Bears], P1.battlefield: [Breath of Fury, Mother of Runes, Mountain, Mountain, Mountain, Mountain] } }
+  - pass_all
+  - pass_all
+  - check: { step: beginning_of_combat }
+  - pass_all
+  # The additional combat phase.
+  - check: { decision: { player: P1, options: ["Mother of Runes doesn't attack", "Mother of Runes attacks P2"] } }
+  - choose: Mother of Runes attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  # No other creature to move to: no untap or additional combat, and the
+  # Aura goes to the graveyard (CR 704.5m).
+  - check: { life: { P2: 17 }, zones: { P1.graveyard: [Grizzly Bears, Mother of Runes, Breath of Fury] } }
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }

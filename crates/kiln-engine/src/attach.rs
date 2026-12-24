@@ -112,7 +112,7 @@ impl Game {
         )
     }
 
-    fn aura_legal(&self, aura: ObjectId, host: Target, bound: bool) -> bool {
+    pub(crate) fn aura_legal(&self, aura: ObjectId, host: Target, bound: bool) -> bool {
         let Some(c) = self.chars(aura) else {
             return false;
         };

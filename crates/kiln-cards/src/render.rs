@@ -111,6 +111,10 @@ pub fn canonical(text: &str) -> Vec<String> {
             "you may exert it as it attacks",
             "you may exert ~ as it attacks",
         ),
+        (
+            "put the rest of the cards on the bottom of your library",
+            "put the rest on the bottom of your library",
+        ),
         ("whenever ~ attack,", "whenever ~ attacks,"),
         (
             "if that creature or planeswalker would die this turn, exile it instead",
@@ -3835,6 +3839,42 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("{}, then draws {draws}", effect(scry, t))
         }
+        // "attach an Equipment you control to ~" (Yuffie).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::ChooseOneOf { what: ObjectSet::All(_), remember: r },
+                Effect::Attach { what: Some(ObjectRef::Remembered(w)), to: ObjectRef::This, bound: false },
+            ] if r == "attach" && w == "attach") =>
+        {
+            let Effect::ChooseOneOf { what: ObjectSet::All(f), .. } = &v[0] else {
+                return String::new();
+            };
+            let p = filter_phrase(f, false);
+            format!("attach {} {p} to ~", article(&p))
+        }
+        // Winota: ". it gains indestructible until end of turn" on the taken card.
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::LookAtTop {
+                take: Some(crate::ir::TakeSpec { remember: Some(r), .. }),
+                ..
+            }, _] if r == "taken") =>
+        {
+            let mut look = v[0].clone();
+            if let Effect::LookAtTop { take: Some(t), .. } = &mut look {
+                t.remember = None;
+            }
+            let then = serde_json::to_string(&v[1])
+                .ok()
+                .map(|j| j.replace(r#"{"one":{"remembered":"taken"}}"#, r#"{"one":"this"}"#))
+                .and_then(|j| serde_json::from_str::<Effect>(&j).ok())
+                .map(|e| effect(&e, t))
+                .unwrap_or_default();
+            let look = effect(&look, t);
+            match (look.split_once(". put the rest"), then.strip_prefix("~ ")) {
+                (Some((a, b)), Some(then)) => format!("{a}. it {then}. put the rest{b}"),
+                _ => String::new(),
+            }
+        }
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
             let mut parts = Vec::new();
@@ -3911,8 +3951,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::WithX { x, effect: e } => {
             format!("{}, where x is {}", effect(e, t), equal_qty(x).unwrap_or_default())
         }
-        Effect::WhileSourceTapped { effect: x, control } => {
-            let tail = if *control {
+        Effect::WhileSourceTapped {
+            effect: x,
+            control,
+            control_only,
+        } => {
+            let tail = if *control_only {
+                "for as long as you control ~"
+            } else if *control {
                 "for as long as you control ~ and ~ remains tapped"
             } else {
                 "for as long as ~ remains tapped"
@@ -4120,7 +4166,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             take:
                 Some(crate::ir::TakeSpec {
                     up_to: 1,
-                    to: to @ (Destination::Hand | Destination::Battlefield | Destination::BattlefieldTapped),
+                    to: to @ (Destination::Hand | Destination::Battlefield | Destination::BattlefieldTapped | Destination::BattlefieldAttacking),
                     exactly: false,
                     remember: None,
                     filter,
@@ -4131,6 +4177,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 Destination::Hand => {
                     format!("reveal a {} from among them and put it into your hand", card_phrase(filter))
                 }
+                Destination::BattlefieldAttacking => format!(
+                    "put a {} from among them onto the battlefield tapped and attacking",
+                    card_phrase(filter)
+                ),
                 Destination::BattlefieldTapped => {
                     format!("put a {} from among them onto the battlefield tapped", card_phrase(filter))
                 }
@@ -5327,6 +5377,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             objects(&ObjectSet::One(b.clone()), t)
         ),
         Effect::Attach {
+            what: None,
             to: ObjectRef::Target(i),
             bound: false,
         } => format!("attach ~ to {}", target_phrase(t, *i)),

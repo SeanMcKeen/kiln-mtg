@@ -1,0 +1,27 @@
+card: Breath of Fury
+faces:
+  - abilities:
+      - keyword: { enchant: { object: { types: [creature], controller: you } } }
+      # "When enchanted creature deals combat damage to a player, sacrifice it
+      # and attach this Aura to a creature you control. If you do, untap all
+      # creatures you control and after this phase, there is an additional
+      # combat phase."
+      - triggered:
+          trigger: { deals_combat_damage_to_player: { attached: true, types: [creature] } }
+          effect:
+            seq:
+              # "it": the enchanted creature that dealt the damage.
+              - sacrifice: { who: you, what: { one: triggering } }
+              # A creature you control, chosen as it resolves (not targeted;
+              # CR 608.2d), then the Aura moves to it (CR 701.3a).
+              - choose_one_of: { what: { all: { types: [creature], controller: you } }, remember: attach }
+              - attach: { to: { remembered: attach } }
+              # "If you do": only if the Aura is now attached to a creature;
+              # with no creature left it goes to the graveyard as a
+              # state-based action and nothing else happens (CR 704.5m).
+              - if:
+                  condition: { attached_to_matches: { types: [creature] } }
+                  then:
+                    seq:
+                      - untap: { all: { types: [creature], controller: you } }
+                      - additional_combat_phase

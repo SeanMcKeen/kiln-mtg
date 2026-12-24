@@ -1,0 +1,20 @@
+card: Auratouched Mage
+faces:
+  - abilities:
+      # "When this creature enters, search your library for an Aura card that
+      # could enchant it. If this creature is still on the battlefield, put
+      # that Aura card onto the battlefield attached to it. Otherwise, reveal
+      # the Aura card and put it into your hand. Then shuffle."
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            seq:
+              # Found and held in the library, then moved as the condition
+              # says. It's revealed as it's found: it goes to the battlefield
+              # (public) or is revealed going to the hand.
+              - search: { who: you, filter: { subtypes: [Aura], could_enchant_this: true }, count: 1, to: hand, reveal: true, hold: true, remember: aura }
+              - if:
+                  condition: this_on_battlefield
+                  then: { put_attached: { what: { one: { remembered: aura } }, to: this } }
+                  otherwise: { move: { what: { one: { remembered: aura } }, to: hand } }
+              - shuffle: you

@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Yuffie: the control effect ends once she leaves the battlefield (CR 611.2b)"
+cr: ["611.2b", "701.3a", "608.2d", "110.2a"]
+players:
+  - battlefield: [Lightning Greaves, Mountain, Mountain, Mountain]
+    hand: ["Yuffie, Materia Hunter"]
+  - battlefield: [Sol Ring, Plains]
+    hand: [Swords to Plowshares]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yuffie, Materia Hunter"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - choose: Target Sol Ring (P2)
+  - pass_all
+  - choose: "No"
+  - check: { zones: { P1.battlefield: ["Yuffie, Materia Hunter", Lightning Greaves, Sol Ring, Mountain, Mountain, Mountain] } }
+  - pass: 1
+  - { player: P2, choose: Cast Swords to Plowshares }
+  - choose: "Target Yuffie, Materia Hunter (P1)"
+  - choose: Pay with Plains
+  - pass_all
+expect:
+  # Yuffie left the battlefield, so Sol Ring returns to P2.
+  zones: { P1.battlefield: [Lightning Greaves, Mountain, Mountain, Mountain], P2.battlefield: [Sol Ring, Plains], exile: ["Yuffie, Materia Hunter"] }
+  life: { P1: 23 }

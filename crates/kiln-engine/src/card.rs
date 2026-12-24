@@ -2396,6 +2396,7 @@ fn equip(cost: Vec<CostPart>) -> Ability {
             at_least: None,
         }],
         effect: ir::Effect::Attach {
+            what: None,
             to: ir::ObjectRef::Target(0),
             bound: false,
         },
@@ -3653,6 +3654,7 @@ fn living_weapon() -> Ability {
                 Some("germ".into()),
             ),
             ir::Effect::Attach {
+                what: None,
                 to: ir::ObjectRef::Remembered("germ".into()),
                 bound: false,
             },
@@ -3672,6 +3674,7 @@ fn job_select() -> Ability {
                 Some("hero".into()),
             ),
             ir::Effect::Attach {
+                what: None,
                 to: ir::ObjectRef::Remembered("hero".into()),
                 bound: false,
             },

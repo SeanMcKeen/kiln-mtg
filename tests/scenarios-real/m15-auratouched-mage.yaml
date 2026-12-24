@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Auratouched Mage: find an Aura that could enchant it and put it onto the battlefield attached to it (CR 303.4f)"
+cr: ["303.4f", "303.4", "701.23a", "704.5m"]
+verifies: [Auratouched Mage]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Auratouched Mage]
+    library: [Island, Animate Dead, Breath of Fury, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Auratouched Mage
+  - choose: Pay with Plains, Plains, Plains, Plains, Plains, Plains
+  - pass_all
+  - pass_all
+  # Animate Dead can't enchant it (it enchants a creature card in a graveyard).
+  - check: { decision: { player: P1, options: [Stop, Find Breath of Fury] } }
+  - choose: Find Breath of Fury
+  - pass: 1
+expect:
+  # Still there after state-based actions: attached (CR 704.5m).
+  zones: { P1.battlefield: [Auratouched Mage, Breath of Fury, Plains, Plains, Plains, Plains, Plains, Plains], P1.hand: [] }
