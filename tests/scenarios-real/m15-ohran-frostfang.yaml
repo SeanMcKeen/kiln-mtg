@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Ohran Frostfang: attacking creatures you control have deathtouch; combat damage to a player draws a card (CR 702.2b, 510.3a)"
+cr: ["702.2b", "510.3a"]
+verifies: [Ohran Frostfang]
+players:
+  - battlefield: [Ohran Frostfang, Grizzly Bears, Memnite]
+    library: [Test Wastes, Ornithopter]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ohran Frostfang doesn't attack
+  - choose: Grizzly Bears attacks P2
+  - choose: Memnite attacks P2
+  - pass_all
+  - { player: P2, choose: "Wall of Omens blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Wall of Omens], P1.hand: [Test Wastes] }
+  life: { P2: 19 }

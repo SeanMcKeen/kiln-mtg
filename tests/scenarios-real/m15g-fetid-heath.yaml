@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fetid Heath: {W/B}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Fetid Heath"]
+players:
+  - battlefield: ["Fetid Heath", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fetid Heath for mana"
+  - choose: "Pay with Plains"
+  - check: { decision: { options_include: ["Add {W}{W}", "Add {W}{B}", "Add {B}{B}"] } }
+  - choose: "Add {B}{B}"
+expect:
+  pool: { P1: "{B}{B}" }

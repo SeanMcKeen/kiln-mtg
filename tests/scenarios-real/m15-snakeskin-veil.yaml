@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Snakeskin Veil: a +1/+1 counter and hexproof until end of turn; opponents can't target it (CR 702.11b)"
+cr: ["702.11b", "122.1"]
+verifies: [Snakeskin Veil]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Snakeskin Veil]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Snakeskin Veil
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - check: { counters: { Grizzly Bears: { +1/+1: 1 } } }
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_exclude: ["Target Grizzly Bears (P1)"] } }

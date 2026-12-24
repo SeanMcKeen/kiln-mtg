@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hall of Heliod's Generosity: {1}{W}, {T}: put target enchantment card from your graveyard on top of your library (CR 115.1)"
+cr: ["115.1", "401.4"]
+verifies: ["Hall of Heliod's Generosity"]
+players:
+  - battlefield: ["Hall of Heliod's Generosity", Plains, Plains]
+    graveyard: [Impact Tremors, Grizzly Bears]
+    library: [Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hall of Heliod's Generosity ability 2"
+  - check: { decision: { options_include: ["Target Impact Tremors"], options_exclude: ["Target Grizzly Bears"] } }
+  - choose: "Target Impact Tremors"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.library: [Impact Tremors, Test Wastes], P1.graveyard: [Grizzly Bears] }

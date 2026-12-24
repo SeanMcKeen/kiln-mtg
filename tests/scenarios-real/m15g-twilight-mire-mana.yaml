@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Twilight Mire taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Twilight Mire"]
+players:
+  - battlefield: ["Twilight Mire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Twilight Mire for {C}"
+expect:
+  pool: { P1: "{C}" }

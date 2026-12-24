@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Twilight Mire: {B/G}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Twilight Mire"]
+players:
+  - battlefield: ["Twilight Mire", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Twilight Mire for mana"
+  - choose: "Pay with Swamp"
+  - check: { decision: { options_include: ["Add {B}{B}", "Add {B}{G}", "Add {G}{G}"] } }
+  - choose: "Add {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Accursed Marauder: when it enters, each player sacrifices a nontoken creature of their choice (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Accursed Marauder]
+players:
+  - battlefield: [Swamp, Swamp, Grizzly Bears]
+    hand: [Accursed Marauder]
+  - battlefield: [Memnite, Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Accursed Marauder
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - { player: P2, choose: "Sacrifice Memnite (P2)" }
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Accursed Marauder], P2.battlefield: [Wall of Omens] }

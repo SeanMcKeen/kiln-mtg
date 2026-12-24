@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Supreme Verdict: can't be countered; destroy all creatures (CR 701.8a)"
+cr: ["701.8a", "101.2"]
+verifies: [Supreme Verdict]
+players:
+  - battlefield: [Plains, Plains, Island, Plains, Memnite]
+    hand: [Supreme Verdict]
+  - battlefield: [Grizzly Bears, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Supreme Verdict
+  - choose: "Pay with Plains, Plains, Plains, Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Island, Plains], P2.battlefield: [Sol Ring], P2.graveyard: [Grizzly Bears] }

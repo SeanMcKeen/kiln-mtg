@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Rugged Prairie taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Rugged Prairie"]
+players:
+  - battlefield: ["Rugged Prairie"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Rugged Prairie for {C}"
+expect:
+  pool: { P1: "{C}" }

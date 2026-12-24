@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Mystic Gate taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Mystic Gate"]
+players:
+  - battlefield: ["Mystic Gate"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mystic Gate for {C}"
+expect:
+  pool: { P1: "{C}" }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flooded Grove: {G/U}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Flooded Grove"]
+players:
+  - battlefield: ["Flooded Grove", Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flooded Grove for mana"
+  - choose: "Pay with Forest"
+  - check: { decision: { options_include: ["Add {G}{G}", "Add {U}{G}", "Add {U}{U}"] } }
+  - choose: "Add {U}{U}"
+expect:
+  pool: { P1: "{U}{U}" }

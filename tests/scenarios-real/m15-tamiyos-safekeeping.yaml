@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Tamiyo's Safekeeping: hexproof and indestructible until end of turn, and you gain 2 life (CR 702.12b)"
+cr: ["702.12b", "702.11b", "119.3"]
+verifies: ["Tamiyo's Safekeeping"]
+players:
+  - battlefield: [Forest, Swamp, Forest, Forest, Grizzly Bears]
+    hand: ["Tamiyo's Safekeeping", Putrefy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tamiyo's Safekeeping"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: Cast Putrefy
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.battlefield: [Forest, Swamp, Forest, Forest, Grizzly Bears] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Welcoming Vampire: whenever other creatures with power 2 or less enter under your control, draw a card, once each turn (CR 603.4)"
+cr: ["603.2", "603.4"]
+verifies: [Welcoming Vampire]
+players:
+  - battlefield: [Welcoming Vampire]
+    hand: [Memnite, Ornithopter]
+    library: [Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - choose: Cast Ornithopter
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes], P1.battlefield: [Welcoming Vampire, Memnite, Ornithopter] }

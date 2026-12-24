@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sunken Ruins: {U/B}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Sunken Ruins"]
+players:
+  - battlefield: ["Sunken Ruins", Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sunken Ruins for mana"
+  - choose: "Pay with Island"
+  - check: { decision: { options_include: ["Add {U}{U}", "Add {U}{B}", "Add {B}{B}"] } }
+  - choose: "Add {B}{B}"
+expect:
+  pool: { P1: "{B}{B}" }

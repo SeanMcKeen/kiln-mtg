@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rugged Prairie: {R/W}, {T}: add {R}{R}, {R}{W} or {W}{W} (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: [Rugged Prairie]
+players:
+  - battlefield: [Rugged Prairie, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rugged Prairie for mana"
+  - choose: "Pay with Mountain"
+  - check: { decision: { options: ["Add {W}{W}", "Add {W}{R}", "Add {R}{R}"] } }
+  - choose: "Add {W}{W}"
+expect:
+  pool: { P1: "{W}{W}" }

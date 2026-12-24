@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mondrak, Glory Dominus: tokens created under your control are doubled (CR 614.1a)"
+cr: ["614.1a", "111.1"]
+verifies: ["Mondrak, Glory Dominus"]
+players:
+  - battlefield: ["Mondrak, Glory Dominus", Mountain, Mountain]
+    hand: [Dragon Fodder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dragon Fodder
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Mondrak, Glory Dominus", Mountain, Mountain, Goblin Token, Goblin Token, Goblin Token, Goblin Token] }

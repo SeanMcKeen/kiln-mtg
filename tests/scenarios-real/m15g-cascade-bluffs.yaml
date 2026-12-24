@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cascade Bluffs: {U/R}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Cascade Bluffs"]
+players:
+  - battlefield: ["Cascade Bluffs", Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cascade Bluffs for mana"
+  - choose: "Pay with Island"
+  - check: { decision: { options_include: ["Add {U}{U}", "Add {U}{R}", "Add {R}{R}"] } }
+  - choose: "Add {R}{R}"
+expect:
+  pool: { P1: "{R}{R}" }

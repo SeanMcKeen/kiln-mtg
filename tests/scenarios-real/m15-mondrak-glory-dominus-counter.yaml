@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mondrak, Glory Dominus: {1}{W/P}{W/P}, sacrifice two other artifacts and/or creatures: an indestructible counter (CR 107.4f, 122.1b)"
+cr: ["107.4f", "122.1b"]
+verifies: ["Mondrak, Glory Dominus"]
+players:
+  - battlefield: ["Mondrak, Glory Dominus", Plains, Plains, Plains, Memnite, Ornithopter, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mondrak, Glory Dominus ability 2"
+  - choose: "Pay {W/P} with {W}"
+  - choose: "Pay {W/P} with 2 life"
+  - choose: "Pay with Plains, Plains"
+  - check: { decision: { options_exclude: ["Sacrifice Mondrak, Glory Dominus (P1)"] } }
+  - choose: "Sacrifice Memnite (P1)"
+  - choose: "Sacrifice Sol Ring (P1)"
+  - pass_all
+expect:
+  counters: { "Mondrak, Glory Dominus": { indestructible: 1 } }
+  life: { P1: 18 }
+  zones: { P1.graveyard: [Memnite, Sol Ring] }

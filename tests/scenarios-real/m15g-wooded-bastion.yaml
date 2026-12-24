@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wooded Bastion: {G/W}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Wooded Bastion"]
+players:
+  - battlefield: ["Wooded Bastion", Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wooded Bastion for mana"
+  - choose: "Pay with Forest"
+  - check: { decision: { options_include: ["Add {G}{G}", "Add {W}{G}", "Add {W}{W}"] } }
+  - choose: "Add {W}{W}"
+expect:
+  pool: { P1: "{W}{W}" }

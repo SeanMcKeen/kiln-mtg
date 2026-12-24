@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Vault of the Archangel: {2}{W}{B}, {T}: creatures you control gain deathtouch and lifelink until end of turn (CR 611.2c)"
+cr: ["611.2c", "702.2b", "702.15b"]
+verifies: [Vault of the Archangel]
+players:
+  - battlefield: [Vault of the Archangel, Plains, Swamp, Plains, Plains, Grizzly Bears]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vault of the Archangel ability 2"
+  - choose: "Pay with Plains, Plains, Plains, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - { player: P2, choose: "Wall of Omens blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P2.graveyard: [Wall of Omens] }

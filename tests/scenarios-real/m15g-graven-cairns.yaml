@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Graven Cairns: {B/R}, {T}: add two mana in its colors (CR 605.1a, 107.4e)"
+cr: ["605.1a", "107.4e"]
+verifies: ["Graven Cairns"]
+players:
+  - battlefield: ["Graven Cairns", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Graven Cairns for mana"
+  - choose: "Pay with Swamp"
+  - check: { decision: { options_include: ["Add {B}{B}", "Add {B}{R}", "Add {R}{R}"] } }
+  - choose: "Add {R}{R}"
+expect:
+  pool: { P1: "{R}{R}" }

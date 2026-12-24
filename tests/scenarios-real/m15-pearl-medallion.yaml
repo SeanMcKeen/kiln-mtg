@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pearl Medallion: white spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Pearl Medallion]
+players:
+  - battlefield: [Pearl Medallion, Plains, Plains]
+    hand: [Welcoming Vampire]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Welcoming Vampire
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Pearl Medallion, Plains, Plains, Welcoming Vampire] }

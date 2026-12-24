@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Academy Ruins: {1}{U}, {T}: put target artifact card from your graveyard on top of your library (CR 115.1)"
+cr: ["115.1", "401.4"]
+verifies: [Academy Ruins]
+players:
+  - battlefield: [Academy Ruins, Island, Island]
+    graveyard: [Sol Ring, Grizzly Bears]
+    library: [Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Academy Ruins ability 2"
+  - check: { decision: { options_include: ["Target Sol Ring"], options_exclude: ["Target Grizzly Bears"] } }
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.library: [Sol Ring, Test Wastes], P1.graveyard: [Grizzly Bears] }

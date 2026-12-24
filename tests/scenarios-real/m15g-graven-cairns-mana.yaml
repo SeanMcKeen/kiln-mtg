@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Graven Cairns taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Graven Cairns"]
+players:
+  - battlefield: ["Graven Cairns"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Graven Cairns for {C}"
+expect:
+  pool: { P1: "{C}" }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Sunken Ruins taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Sunken Ruins"]
+players:
+  - battlefield: ["Sunken Ruins"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Sunken Ruins for {C}"
+expect:
+  pool: { P1: "{C}" }
