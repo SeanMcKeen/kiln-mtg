@@ -50,7 +50,7 @@ Initial structured local choice controls are implemented for all 29 native decis
 - [ ] Deck/coverage browser and spec editor: basic form and complete raw spec workflow implemented; document round trips preserve advanced inputs. Additional form seats/variants and native walkthroughs remain.
 - [ ] Run queue, progress, resource controls and lost-reply recovery are implemented and DOM-tested; native walkthroughs remain.
 - [ ] Complete log delivery/memory/disk gates; original captures, compressed bundles and owner indexed game/log queries are implemented.
-- [ ] Capture every original choice; historical inspection must never rerun a model/policy. Resolve bounded engine history before claiming long-game memory support (Q56).
+- [ ] Capture every original choice; historical inspection must never rerun a model/policy. Resolve bounded engine history before claiming long-game memory support (Q76).
 - [ ] Production-preview log viewer/live flush are implemented; native accessibility/performance acceptance remains; owner log filters, independent job subscriptions and original-boundary seek operations are implemented.
 - [x] Displayed chart JSON/CSV/SVG exports preserve counters, scope/revision, method and frozen engine/data identity; native download/visual acceptance remains.
 - [x] Owner complete run/game exports: durable service journal, finite committed snapshot, portable inputs/ready reports, per-file digests, GUI/CLI recovery and cancellation. Filtered/seat/public exports, large-load/native acceptance and archive/import/restore remain.
@@ -70,7 +70,7 @@ Initial structured local choice controls are implemented for all 29 native decis
 - [ ] Invitations/seat identity, viewer-specific snapshots/logs and hidden-information isolation.
 - [ ] Reconnect cursors, timeouts/concession, spectators and documented undo behavior.
 - [ ] Human/AI mixed seats with server-side legal-choice validation.
-- [ ] Restrict external seat-agent artifact access for fairness claims; label unrestricted local analysis otherwise (Q57).
+- [ ] Restrict external seat-agent artifact access for fairness claims; label unrestricted local analysis otherwise (Q77).
 
 ### 14.5 Optional integrations and release
 

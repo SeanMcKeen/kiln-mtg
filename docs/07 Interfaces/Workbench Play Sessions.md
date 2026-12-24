@@ -113,7 +113,7 @@ Define application behavior now: private invitations, host-authoritative engine,
 
 Invitation tokens are random high-entropy, single-use and role/seat-bound, expiring after 15 minutes. Store token hashes; never put tokens in logs. Successful join issues a revocable reconnect token stored in the client OS credential store. Reject full/version-incompatible lobbies without changing seat assignment. A host can revoke invitations/reconnect tokens; handoff increments assignment revision.
 
-Transport contract for later work: authenticated TLS WebSocket, sequence/revision framing and bounded payloads, heartbeat/reconnect, same seat authorization checks on every request, only `sessions.*` plus projected logs. LAN/direct host and internet relay share this application protocol. Before implementing internet delivery, resolve Q55: operated relay provider, TLS identity/pairing, deployment ownership, relay visibility of payloads and cost. Do not ask a simpler model to invent NAT traversal or a cryptographic protocol. An unresolved relay blocks internet friend delivery, not local play or the simulation workbench.
+Transport contract for later work: authenticated TLS WebSocket, sequence/revision framing and bounded payloads, heartbeat/reconnect, same seat authorization checks on every request, only `sessions.*` plus projected logs. LAN/direct host and internet relay share this application protocol. Before implementing internet delivery, resolve Q75: operated relay provider, TLS identity/pairing, deployment ownership, relay visibility of payloads and cost. Do not ask a simpler model to invent NAT traversal or a cryptographic protocol. An unresolved relay blocks internet friend delivery, not local play or the simulation workbench.
 
 ## Acceptance scenarios
 

@@ -1222,13 +1222,13 @@ The current backend additions compile and pass workspace Clippy; generated schem
 
 Event buffers use `Arc<Vec<Event>>` with copy-on-write appends. `Game::clone` can share immutable history; determinization replaces the shared buffer with an empty probe log instead of cloning then clearing the whole history. Public buffered slices and state hashing remain structurally unchanged. This removes an identified redundant copy; no throughput percentage is claimed and functional equivalence checks are still pending.
 
-**Activation status at this checkpoint:** managed `play_captured` was still buffered. The subsequent streamed-capture checkpoint below replaces that execution detail. No production path calls prefix release yet. Before enabling it, finish streamed decisions/replay/event bundle writing, archive-backed names/causes and fact-object retention, migrate every history consumer and demonstrate unchanged choices/hashes/reports. Provisional live flush and low-disk admission remain separate tasks. Do not mark Q56 resolved or claim bounded long-game/replay memory from these foundations.
+**Activation status at this checkpoint:** managed `play_captured` was still buffered. The subsequent streamed-capture checkpoint below replaces that execution detail. No production path calls prefix release yet. Before enabling it, finish streamed decisions/replay/event bundle writing, archive-backed names/causes and fact-object retention, migrate every history consumer and demonstrate unchanged choices/hashes/reports. Provisional live flush and low-disk admission remain separate tasks. Do not mark Q76 resolved or claim bounded long-game/replay memory from these foundations.
 
 Latest static checks passed: root workspace/all-target compilation (without executing tests), all-target Clippy, formatting, generated schema/type regeneration checks, Node syntax check of generated declarations and diff whitespace checks. The headless CLI binary builds offline. The optional GUI measurement projects remain unbuilt because registry DNS is unavailable. All W04–W06 functional/process/privacy/performance acceptance remains pending.
 
 ### W06 original log streaming checkpoint (2026-11-03)
 
-Prerequisites/source inventory: accepted W00 architecture, W03 immutable bundle format, existing `Experiment::play_inner`, `CaptureTrace`, original `Recorder`, `ArtifactStore::prepare` and executor batch cancellation/publication boundaries. Changed `kiln-sim/src/experiment/{capture,play}.rs` and `kiln-runtime/src/{executor,artifacts/{mod,write,stream}}.rs`. This implements the original-capture sink seam and incremental canonical log writing; it does not complete Q56.
+Prerequisites/source inventory: accepted W00 architecture, W03 immutable bundle format, existing `Experiment::play_inner`, `CaptureTrace`, original `Recorder`, `ArtifactStore::prepare` and executor batch cancellation/publication boundaries. Changed `kiln-sim/src/experiment/{capture,play}.rs` and `kiln-runtime/src/{executor,artifacts/{mod,write,stream}}.rs`. This implements the original-capture sink seam and incremental canonical log writing; it does not complete Q76.
 
 - `CaptureSink` receives setup events, then each accepted decision and its resulting original engine events. It is synchronous/fallible and owns no engine or policy. `play_captured_to` distinguishes explicit cancellation (`None`) from capture I/O failure (`Err`). A failed write aborts the attempt; it does not create a statistical capped game or ask a policy again. Legacy buffered callers retain their API and path.
 - Managed workers now use `ArtifactStore::capture` and `play_captured_to`. Decisions stream into a level-1 zstd JSONL writer. Detailed event rows stream into independent segments capped at 1,024 rows / 1 MiB decoded, with a 1 MiB single-row limit. Turn/step context survives draining the output. Compact retention still captures original decisions and uses identical engine logging flags. Streamed execution avoids the additional `CaptureTrace.events` vector and optional duplicate raw-event copy.
@@ -1241,14 +1241,14 @@ Evidence: offline workspace/all-target compilation and Clippy with warnings deni
 
 ### W06 archive consumers and metric scratch checkpoint (2026-11-03)
 
-Source inventory: engine `history.rs`, `describe.rs`, `view.rs` and event variants; runtime `EventSpool`; simulation fact accumulator and streamed play completion. Changed those history/description/spool/fact/capture/play modules and added `runtime/artifacts/fact_objects.rs`. This advances Q56 consumer migration; prefix release remains inactive.
+Source inventory: engine `history.rs`, `describe.rs`, `view.rs` and event variants; runtime `EventSpool`; simulation fact accumulator and streamed play completion. Changed those history/description/spool/fact/capture/play modules and added `runtime/artifacts/fact_objects.rs`. This advances Q76 consumer migration; prefix release remains inactive.
 
 - `EventArchive` has fallible historical object-definition and nearby-cause lookups. Default implementations stream and check contiguous coverage with constant auxiliary memory; runtime SQLite indexes avoid rescanning the entire archived prefix for each lookup. Object mentions and causal rows are inserted in the same transaction as the original scratch event before acknowledgement advances. Indexed reads verify the selected original row's checksum/type/association. These ephemeral indexes are derived scratch, not a new authoritative artifact or a tamper-proof metadata system.
 - `Game::historical_definition_at` and `historical_cause_before` combine retained absolute ranges with the archive. `visit_described_history` streams owner-analysis descriptions and propagates storage errors before emitting the affected row. Description text and the existing nearby-cause heuristic share implementations with legacy buffered methods. The heuristic is not proof of rules causality. Buffered APIs retain their behavior and still guard explicit archival; new owner-history APIs do not grant seat/public access. Existing authorized description logic was preserved, not certified as a complete friend-session information boundary.
 - `ObjectFactStore` separates fact counters from historical object retention. The default `MemoryObjectFacts` preserves library extraction. `extract_history_with_objects` reads original retained/archived events once and discards the accumulator on failure. Managed streamed capture supplies `DiskObjectFacts`: a private disposable SQLite map with a 2 MiB page-cache setting, latest association semantics and checked row payloads. Card, interaction and mana counters still use one accumulator implementation. This replaces the managed historical object BTreeMap; card summary maps remain bounded by the pinned pool, not historical object generations.
 - Metric scratch uses one disposable transaction with journaling/sync disabled. It is never a durable acknowledgement, never recovered and never used as original evidence. Original event/capture durability rules remain separate. Its connection closes before owned directory removal. Scratch write/read failure aborts the attempt before publication; no partial metric result is reported.
 
-Static evidence: offline workspace/all-target compilation and Clippy with warnings denied pass. No tests were added or run. Required follow-up validation includes buffered versus disk-backed metric equivalence (zone changes, casts, counters, targets, tokens, commanders, opening hands), descriptions/causes across archive boundaries and corrupt/missing rows, archive-handle clone lifetime, player visibility, injected storage failure, and actual RSS/throughput under long games. Full per-game memory remains unbounded by engine history, decisions/replay and segment metadata; no performance or Q56 completion claim is made. Next unblocked work is original replay/decision retention, followed by safe prefix-release integration and the remaining live/disk-budget tasks.
+Static evidence: offline workspace/all-target compilation and Clippy with warnings denied pass. No tests were added or run. Required follow-up validation includes buffered versus disk-backed metric equivalence (zone changes, casts, counters, targets, tokens, commanders, opening hands), descriptions/causes across archive boundaries and corrupt/missing rows, archive-handle clone lifetime, player visibility, injected storage failure, and actual RSS/throughput under long games. Full per-game memory remains unbounded by engine history, decisions/replay and segment metadata; no performance or Q76 completion claim is made. Next unblocked work is original replay/decision retention, followed by safe prefix-release integration and the remaining live/disk-budget tasks.
 
 ### W06 streamed original replay/decision retention checkpoint (2026-11-03)
 
@@ -1277,7 +1277,7 @@ The optional configuration is strict, regular-file-only, limited to 4,096 bytes 
 
 Unix capacity uses `statvfs` unprivileged writable blocks × fragment size with checked conversion. Non-Unix capacity discovery is not implemented: admission pauses as unknown with the default policy; a future Windows adapter is required for shipping that platform. An explicit zero reserve bypasses the check but cannot make writes reliable. No portability/performance claim is inferred from the macOS build.
 
-Limits: a check is not a reservation against other jobs/apps; an in-flight game, finalization, index/report work or another process can still consume remaining space. Per-game estimates from compatible prior runs are not implemented and must remain unknown in future views. Selected-game timed flush and mid-game low-space handling remain pending; actual failed writes retain the existing recoverable failure behavior and never become statistical caps. Required acceptance includes below/exactly-at/above reserve, unknown filesystem capacity, config errors/zero reserve/restart, concurrent cancel/pause, explicit resume, and shared-disk consumption under multiple jobs. No tests were added or run. Offline workspace/all-target compilation and warnings-denied Clippy pass; build/format/whitespace checks are recorded for this checkpoint. This does not pass Q54/Q56 or GUI gates.
+Limits: a check is not a reservation against other jobs/apps; an in-flight game, finalization, index/report work or another process can still consume remaining space. Per-game estimates from compatible prior runs are not implemented and must remain unknown in future views. Selected-game timed flush and mid-game low-space handling remain pending; actual failed writes retain the existing recoverable failure behavior and never become statistical caps. Required acceptance includes below/exactly-at/above reserve, unknown filesystem capacity, config errors/zero reserve/restart, concurrent cancel/pause, explicit resume, and shared-disk consumption under multiple jobs. No tests were added or run. Offline workspace/all-target compilation and warnings-denied Clippy pass; build/format/whitespace checks are recorded for this checkpoint. This does not pass Q74/Q76 or GUI gates.
 
 ### W06 replay-input streaming checkpoint (2026-11-03)
 
@@ -1392,7 +1392,7 @@ The pending copy is **scratch, not a committed segment**, has no report/recovery
 
 Any pending-copy error is stored as a sticky I/O failure. Subsequent decision/event/checkpoint/replay-finalization/bundle-finalization checks return it, abandoning the attempt rather than producing a statistical cap or complete bundle. Finalization flushes canonical rows, checks failure and closes the target before moving artifacts. Cancellation/drop leave only private scratch and clear the attempt; process-death partials are not recovered as evidence. No additional policy call occurs. Wall-clock caps remain timing dependent; viewing overhead is not claimed to preserve wall-clock-capped trajectories.
 
-Acceptance pending: timer fires while a policy is blocked and no new rows arrive; attach/detach/multiple viewers/overflow/mid-game selection; exact canonical bytes with and without selection; concurrent row/segment/finalization/close; cancellation/unwind cleanup; disk/create/encode/sync/rename errors; compact capture; long-lived weak registration pruning; selected/unselected RSS and throughput; actual dirty-to-file-sync p95/tail with many selected games and slow disks. No tests were added or run. Offline workspace/all-target compilation and warnings-denied Clippy passed at this checkpoint; final combined build/schema/format checks are recorded below. Q54/Q56, deterministic behavior and native desktop gates remain unpassed.
+Acceptance pending: timer fires while a policy is blocked and no new rows arrive; attach/detach/multiple viewers/overflow/mid-game selection; exact canonical bytes with and without selection; concurrent row/segment/finalization/close; cancellation/unwind cleanup; disk/create/encode/sync/rename errors; compact capture; long-lived weak registration pruning; selected/unselected RSS and throughput; actual dirty-to-file-sync p95/tail with many selected games and slow disks. No tests were added or run. Offline workspace/all-target compilation and warnings-denied Clippy passed at this checkpoint; final combined build/schema/format checks are recorded below. Q74/Q76, deterministic behavior and native desktop gates remain unpassed.
 
 ### W06 paged card and deck report statistics checkpoint (2026-11-04)
 
@@ -1787,7 +1787,7 @@ The calculation copy drops its card-fact vector after folding; original SQLite
 rows, bundles and JSONL/CSV remain intact. Legacy per-card reporting shares the
 same fold/finalizer. One compact configuration record vector, current scratch row,
 result structures, bootstrap distributions and ordered paired differences still
-grow; legacy standalone reporting still retains all raw records. Q56 remains open.
+grow; legacy standalone reporting still retains all raw records. Q76 remains open.
 
 Evidence: workspace/all-target compilation and warnings-denied Clippy passed for
 the partitioned path and first accumulator integration; the later lookup/pruning
@@ -1940,7 +1940,7 @@ Other simulation modes still retain one compact configuration and A/B difference
 No tests were added or run. Combined compilation/lint evidence is recorded below;
 exact output equivalence, Unicode/case/duplicate membership, empty features/hands,
 mulligan/seating semantics, cancellation and actual RSS/throughput remain pending.
-This does not pass Q56 or enable W07.
+This does not pass Q76 or enable W07.
 
 ### W06 report reply-size counting phase (2026-11-05)
 
@@ -2061,7 +2061,7 @@ No tests were added/run. Compilation/lint evidence will follow this phase;
 acceptance remains all four outcomes, counts around byte boundaries, empty/all-
 excluded/single/power-of-two/large sample sets, exact fixed-seed old/new report
 bytes, cancellation and actual RSS/throughput. Statistical equivalence is not
-established by compilation. Q56/W04/W06 acceptance remain open.
+established by compilation. Q76/W04/W06 acceptance remain open.
 
 ### W06 policy-provenance folding phase (2026-11-05)
 
@@ -2080,7 +2080,7 @@ Offline workspace/all-target Clippy with warnings denied passes. No tests or
 runtime/report comparisons were added/run. Acceptance remains seeded report
 byte equivalence, mixed/absent counters, all-cap records, variant/default recipes,
 repeated labels, distinct-error ordering/seat-prefix matching, overflow, cancelled
-fold/finalize and actual memory/throughput. Compilation does not pass Q56 or the
+fold/finalize and actual memory/throughput. Compilation does not pass Q76 or the
 statistical/behavioral gates.
 
 ### W02/W05 streaming identity-hash phase (2026-11-05)
@@ -2565,7 +2565,7 @@ Expose existing judge/scenario/playbook/coverage functions as domain commands. I
 
 Read play-session contract and actual `DecisionKind` variants. Implement actor/journal/assignment semantics before human widgets. Then deliver generic legal option list and specialized controls. Exit evidence: all current decision variants usable; simultaneous stale commands apply once; handoff revokes old controller; crash recovers prepared choice without reasking model; goldfish/human-vs-AI and hot-seat concealment work. Full observer and hidden-information tests precede any remote exposure.
 
-### W11 — Friend matches (depends W10 and resolved Q55)
+### W11 — Friend matches (depends W10 and resolved Q75)
 
 Implement seat-scoped transport and lobby per play spec, using the chosen network/authentication deployment. Do not expose workspace job/admin operations. Exit evidence: reconnect survives lost replies, wrong-seat commands fail, public spectators cannot receive private identifiers/choices/replays, host abort is not a game win, invitation expiry/revocation works. Internet friends additionally require actual cross-network connection evidence; a localhost demo does not complete this task.
 
@@ -2620,10 +2620,10 @@ For A13, use fixed seeds/decks/policies, same release build, worker count and lo
 
 ## Explicit decision gates
 
-- **Q53 / W00:** toolkit and architecture acceptance; baseline recommendation is Tauri/Svelte. No repeated framework debates in later tasks.
-- **Q54 / W03–W06:** measured logging/storage budgets; detailed events remain the functional default until evidence supports an explicit reviewed change.
-- **Q55 / W11:** relay/TLS/pairing deployment. Local friend-session semantics are specified; internet hosting needs this separate decision.
-- **Q56 / W03–W06:** event sink/history retention and original-choice capture must meet determinism/memory requirements. This is required refactoring, not permission to discard logs.
-- **Q57 / W10:** restricted execution environment for fair external-agent seat pilots. Until isolation exists, label unrestricted analysis and make no fairness claim.
+- **Q73 / W00:** toolkit and architecture acceptance; baseline recommendation is Tauri/Svelte. No repeated framework debates in later tasks.
+- **Q74 / W03–W06:** measured logging/storage budgets; detailed events remain the functional default until evidence supports an explicit reviewed change.
+- **Q75 / W11:** relay/TLS/pairing deployment. Local friend-session semantics are specified; internet hosting needs this separate decision.
+- **Q76 / W03–W06:** event sink/history retention and original-choice capture must meet determinism/memory requirements. This is required refactoring, not permission to discard logs.
+- **Q77 / W10:** restricted execution environment for fair external-agent seat pilots. Until isolation exists, label unrestricted analysis and make no fairness claim.
 
 All other initial defaults are in the contracts. New code should not choose a different retry, billing, retention, privacy or statistical policy silently.

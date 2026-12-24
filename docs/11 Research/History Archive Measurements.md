@@ -60,7 +60,7 @@ Before selecting an implementation:
    keep segment identity/checksums, clone lifetime and incomplete-acknowledgement
    failure semantics.
 4. Repeat size scaling with event-rich games, search/determinization, long
-   histories and observers, then perform the broader Q56/W06 acceptance matrix.
+   histories and observers, then perform the broader Q76/W06 acceptance matrix.
 
 The raw [measurement artifact](benchmarks/2026-11-06-history-boundary.json)
 contains every observation and process CPU usage.
