@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use kiln_data::{BuildInput, CardDb, DEFAULT_CACHE_DIR};
 use kiln_sim::deck::{DeckReport, ValidateOptions, parse_deck, validate_with};
 use serde::Serialize;
@@ -17,9 +17,12 @@ use serde::Serialize;
 mod audit;
 mod game;
 mod judge;
+mod managed_errors;
 mod mcp;
 mod playbook;
+mod service;
 mod sim;
+mod workspace;
 
 #[derive(Debug, Parser)]
 #[command(name = "kiln", version, about = "MTG rules engine and simulation lab", long_about = None)]
@@ -30,6 +33,15 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
+    /// Independent local workbench service lifecycle.
+    #[command(subcommand)]
+    Service(service::ServiceCmd),
+    /// Managed job status and lifecycle through the shared service.
+    #[command(subcommand)]
+    Jobs(service::JobsCmd),
+    /// Local workbench workspace identity and durable registry.
+    #[command(subcommand)]
+    Workspace(workspace::WorkspaceCmd),
     /// Card data: fetch, build and inspect the card database.
     #[command(subcommand)]
     Data(DataCmd),
@@ -351,11 +363,17 @@ struct FuzzArgs {
 }
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    let matches = Cli::command().get_matches();
+    let json_error = managed_errors::requested(&matches);
+    let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
     match run(cli) {
         Ok(code) => code,
         Err(e) => {
-            eprintln!("error: {e:#}");
+            if json_error {
+                eprintln!("{}", managed_errors::encode(&e));
+            } else {
+                eprintln!("error: {e:#}");
+            }
             ExitCode::from(2)
         }
     }
@@ -363,6 +381,9 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<ExitCode> {
     match cli.command {
+        Command::Workspace(cmd) => workspace::run(cmd),
+        Command::Service(cmd) => service::service(cmd),
+        Command::Jobs(cmd) => service::jobs(cmd),
         #[cfg(feature = "fetch")]
         Command::Data(DataCmd::Fetch {
             cache,

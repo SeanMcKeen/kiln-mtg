@@ -10,6 +10,8 @@ updated: 2026-11-03
 ## Why this matters
 Simulation results are only valid if no policy can see what its player couldn't see. A search AI that peeks at opponents' hands or library order inflates the results. So does an LLM that's shown the full state. Fairness has to be **enforced by construction**: policies receive only a `PlayerView`.
 
+For the proposed GUI and external terminal agents, this must also cover transport, log search, exports, original replay files and filesystem access. A general coding agent running as the host user can read host artifacts despite a redacted MCP response. [[Workbench Play Sessions]] defines viewer/controller scope and distinguishes unrestricted analysis from isolated seat evaluation; [[Workbench Logs and Reports]] defines projected historical logs. These are additional M14 requirements, not a claim that the current process boundary is a sandbox.
+
 ## What a player knows
 | Information | Visible to |
 |---|---|

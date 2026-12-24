@@ -9,6 +9,7 @@ pub mod parse;
 pub mod record;
 pub mod report;
 pub mod spec;
+pub mod workspace;
 
 pub use parse::{ResolvedSpec, SpecError, load_spec, parse_spec, validate};
 pub use record::{GameRecord, Outcome, RunManifest, RunStatus};

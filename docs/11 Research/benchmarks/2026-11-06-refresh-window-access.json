@@ -1,0 +1,18 @@
+{
+  "scope": "tool-session graphical access attempts; not a GUI acceptance result",
+  "user_reports_window_open": true,
+  "system_events": {
+    "error": -10827,
+    "also_attempted_outside_sandbox": true
+  },
+  "chromium_headless": {
+    "bootstrap_registration_error": 141,
+    "started_before_failing": true
+  },
+  "coregraphics_window_enumeration": {
+    "visible_windows": 0,
+    "kiln_windows": 0,
+    "also_attempted_outside_sandbox": true
+  },
+  "native_visual_qa_verified": false
+}

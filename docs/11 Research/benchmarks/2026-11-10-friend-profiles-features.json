@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "command": "cargo test --offline -p kiln-friends --all-features",
+  "scope": "Native immutable vault and durable profile storage fixtures; no real Keychain or graphics acceptance",
+  "passed_tests": 29,
+  "failed_tests": 0,
+  "ignored_tests": 0,
+  "log": "/private/tmp/kiln-friend-profiles-features-20261110-06.log",
+  "log_sha256": "40268e81bdbc8299bb446f609c60452afbbe9fc411ef5f3acf16fd50f8b5fab3",
+  "checks": [
+    "nonsecret profile references with FULL/WAL, bounded roster, checksums and CAS",
+    "OS file lease excludes independent handles; cancellation keeps lease while blocking OS call runs",
+    "stage before credential write, read-back before publication and publication before network send",
+    "parent/session/root scope and wrong/stale references fail closed",
+    "stored pending request/key survives acknowledgement loss and cannot be replaced",
+    "only exact acknowledgement or definite nonretryable rejection clears a pending action",
+    "old credential deletion follows publication; interrupted cleanup retains discoverable reference",
+    "explicit Forget tombstone survives restart and blocks reconnect/new work",
+    "failed unpublished write is retained for recovery or explicit unsent-change discard"
+  ],
+  "notes": [
+    "29 total groups: 17 vault/status groups plus 12 profile/ordered-session groups. 28 overlap default workspace tests; the macOS status-map group is feature-only.",
+    "Separate loopback TLS fixture drives published Join, original pending mutation, lost acknowledgement, reconnect, same-key recovery and saved acknowledgement.",
+    "Process kill/power-loss, actual Keychain, native connection actor/background heartbeat, guest UI and cross-device acceptance remain separate gates.",
+    "Current feature run includes the Keychain request fix and explicit errSecParam classification."
+  ],
+  "rusqlite": "0.41.1",
+  "bundled_sqlite_header_version": "3.54.1",
+  "all_features_clippy": "passed",
+  "prior_pre_upgrade_log": "/private/tmp/kiln-friend-profiles-features-20261110-03.log"
+}

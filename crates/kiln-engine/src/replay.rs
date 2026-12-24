@@ -34,6 +34,30 @@ pub struct Replay {
     pub annotations: Vec<(usize, String)>,
 }
 
+/// Bounded original replay envelope. Streaming hosts retain choices and
+/// annotations separately, then write the unchanged kiln-replay/1 object.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReplayMetadata {
+    pub format: String,
+    pub engine: String,
+    pub pool_hash: u64,
+    pub setup: GameSetup,
+    pub final_hash: u64,
+    pub result: Option<GameResult>,
+}
+impl ReplayMetadata {
+    pub fn capture(game: &Game, setup: GameSetup) -> Self {
+        Self {
+            format: REPLAY_FORMAT.into(),
+            engine: env!("CARGO_PKG_VERSION").into(),
+            pool_hash: pool_hash(game.card_pool()),
+            setup,
+            final_hash: game.state_hash(),
+            result: game.result().copied(),
+        }
+    }
+}
+
 /// Where a replay stopped matching.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Divergence {
@@ -117,15 +141,16 @@ impl Recorder {
     }
 
     pub fn finish(self, game: &Game, setup: GameSetup) -> Replay {
+        let metadata = ReplayMetadata::capture(game, setup);
         Replay {
-            format: REPLAY_FORMAT.into(),
-            engine: env!("CARGO_PKG_VERSION").into(),
-            pool_hash: pool_hash(game.card_pool()),
-            setup,
+            format: metadata.format,
+            engine: metadata.engine,
+            pool_hash: metadata.pool_hash,
+            setup: metadata.setup,
             choices: self.choices,
             concessions: self.concessions,
-            final_hash: game.state_hash(),
-            result: game.result().copied(),
+            final_hash: metadata.final_hash,
+            result: metadata.result,
             annotations: self.annotations,
         }
     }

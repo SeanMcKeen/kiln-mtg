@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "scope": "relocated bundle signatures/resources/real IPC; no graphics claim",
+  "checks": [
+    "resource manifest",
+    "ad-hoc signature verification",
+    "launch cwd outside checkout",
+    "sibling engine discovery",
+    "service autostart",
+    "installed card data and play capability"
+  ],
+  "required_capabilities": [
+    "sessions.lobby.host:local_owner",
+    "sessions.lobby.view:local_owner",
+    "sessions.admission:nonblocking_fifo_v1",
+    "sessions.view:temporal_events_v1"
+  ],
+  "engine_build": "0dd457662d1699f813033ab014293a89034134430d73ccc143fc38ad8b27e002",
+  "app": "/Users/smckeen/Documents/Programming/github.com/seanmckeen/mtg rules engine/work/packages/Kiln-friend-routing.app"
+}

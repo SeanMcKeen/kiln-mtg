@@ -34,7 +34,11 @@ impl Game {
     pub(crate) fn determinized(&self, me: PlayerId, seed: u64) -> Game {
         let mut g = self.clone();
         let mut rng = GameRng::new(splitmix64(seed ^ 0xDE7E_A11A));
-        g.events.clear();
+        // A probe owns only its local event delta; never retain/read or append
+        // the real game's host archive while determinizing a hidden state.
+        g.events = std::sync::Arc::new(Vec::new());
+        g.event_base = 0;
+        g.event_archive = None;
         g.rules.log_events = false;
         // Cards the viewer's own pending choice shows them (a library they
         // search, cards they look at) are known: they stay as they are.

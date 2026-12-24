@@ -13,6 +13,7 @@ kiln-cards.workspace = true
 kiln-data.workspace = true
 kiln-engine.workspace = true
 kiln-protocol.workspace = true
+kiln-client.workspace = true
 kiln-sim.workspace = true
 kiln-testkit.workspace = true
 rmcp.workspace = true

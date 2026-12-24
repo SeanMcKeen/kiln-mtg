@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "kiln-friends all-features deterministic credential tests; fake store, not real Keychain acceptance",
+  "command": "cargo test --offline -p kiln-friends --all-features",
+  "passed_tests": 13,
+  "failed_tests": 0,
+  "ignored_tests": 0,
+  "log": "/private/tmp/kiln-friend-vault-feature-tests-20261109.log",
+  "log_sha256": "3dec961dfbb52ce3fe78cff5149a60b1817f79426d349ec208c4caf75a6eba0e",
+  "result_blocks": 2,
+  "notes": [
+    "The 13 feature-enabled credential groups include 12 generic/peer tests already present in the workspace run plus one macOS status-map test. Do not add these counts as independent coverage.",
+    "Eight real loopback TLS groups include saved proof gating, wrong-root no-send and original reconnect recovery.",
+    "Native Keychain acceptance is Unavailable in this tool session; no plaintext fallback.",
+    "Latest packaged host GUI checkpoint remains the separately verified LAN build; the new native vault is not wired into the guest desktop UI."
+  ]
+}

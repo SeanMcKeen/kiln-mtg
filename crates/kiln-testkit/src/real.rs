@@ -28,6 +28,18 @@ pub fn repo_root() -> PathBuf {
         let exe = std::env::current_exe()
             .ok()
             .and_then(|e| std::fs::canonicalize(e).ok());
+        // macOS application bundles ship immutable engine definitions beside
+        // the executable, independent of checkout paths or the launch cwd.
+        if let Some(resources) = exe
+            .as_ref()
+            .and_then(|path| path.parent())
+            .and_then(|path| path.parent())
+            .map(|path| path.join("Resources"))
+            && resources.join("cards/defs").is_dir()
+            && resources.join("tests/scenarios-real").is_dir()
+        {
+            return resources;
+        }
         let cwd = std::env::current_dir().ok();
         exe.iter()
             .chain(cwd.iter())

@@ -1,0 +1,207 @@
+{
+  "$defs": {
+    "GameKey": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "game_index": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "config_id",
+        "game_index"
+      ],
+      "type": "object"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "LiveLogAttempt": {
+      "properties": {
+        "attempt_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "next_decision": {
+          "$ref": "#/$defs/U64"
+        },
+        "next_event": {
+          "$ref": "#/$defs/U64"
+        },
+        "retention": {
+          "$ref": "#/$defs/Retention"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "retention",
+        "next_decision",
+        "next_event"
+      ],
+      "type": "object"
+    },
+    "LiveLogEndStatus": {
+      "enum": [
+        "committed",
+        "failed",
+        "superseded",
+        "abandoned"
+      ],
+      "type": "string"
+    },
+    "LiveLogPayload": {
+      "oneOf": [
+        {
+          "properties": {
+            "attempt": {
+              "$ref": "#/$defs/LiveLogAttempt"
+            },
+            "event": {
+              "const": "began",
+              "type": "string"
+            }
+          },
+          "required": [
+            "event",
+            "attempt"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "attempt_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "category": {
+              "$ref": "#/$defs/LiveLogRowKind"
+            },
+            "committed": {
+              "type": "boolean"
+            },
+            "event": {
+              "const": "row",
+              "type": "string"
+            },
+            "jsonl": {
+              "description": "Canonical original JSONL, including LF. Owner-only hidden data.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "event",
+            "attempt_id",
+            "category",
+            "jsonl",
+            "committed"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "attempt_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "bundle_hash": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "event": {
+              "const": "ended",
+              "type": "string"
+            },
+            "saved_attempt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "$ref": "#/$defs/LiveLogEndStatus"
+            }
+          },
+          "required": [
+            "event",
+            "attempt_id",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LiveLogRowKind": {
+      "enum": [
+        "decision",
+        "event"
+      ],
+      "type": "string"
+    },
+    "Protocol": {
+      "enum": [
+        "kiln-workspace/1"
+      ],
+      "type": "string"
+    },
+    "Retention": {
+      "enum": [
+        "detailed",
+        "compact"
+      ],
+      "type": "string"
+    },
+    "U64": {
+      "description": "Canonical decimal u64 (0 through 18446744073709551615); never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "game": {
+      "$ref": "#/$defs/GameKey"
+    },
+    "payload": {
+      "$ref": "#/$defs/LiveLogPayload"
+    },
+    "protocol": {
+      "$ref": "#/$defs/Protocol"
+    },
+    "service_epoch": {
+      "$ref": "#/$defs/Id"
+    },
+    "subscription_id": {
+      "$ref": "#/$defs/Id"
+    },
+    "topic_sequence": {
+      "$ref": "#/$defs/U64"
+    }
+  },
+  "required": [
+    "protocol",
+    "subscription_id",
+    "service_epoch",
+    "topic_sequence",
+    "game",
+    "payload"
+  ],
+  "title": "LiveLogNotification",
+  "type": "object"
+}

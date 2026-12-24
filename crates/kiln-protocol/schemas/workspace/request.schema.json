@@ -1,0 +1,2616 @@
+{
+  "$defs": {
+    "AnalysisViewer": {
+      "enum": [
+        "workspace_owner"
+      ],
+      "type": "string"
+    },
+    "ArtifactExportParams": {
+      "additionalProperties": false,
+      "properties": {
+        "destination": {
+          "type": "string"
+        },
+        "expected_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "include_inputs": {
+          "type": "boolean"
+        },
+        "include_reports": {
+          "type": "boolean"
+        },
+        "selection": {
+          "$ref": "#/$defs/ArtifactSelection"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "selection",
+        "viewer",
+        "expected_revision",
+        "include_inputs",
+        "include_reports",
+        "destination",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "ArtifactSelection": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "run",
+              "type": "string"
+            },
+            "run_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "run_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "game": {
+              "$ref": "#/$defs/GameKey"
+            },
+            "kind": {
+              "const": "game",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "game"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "BillingRoute": {
+      "description": "API execution is intentionally absent until its budget/recovery adapter\nexists. The capability surface must not advertise future functionality.",
+      "enum": [
+        "local_or_external"
+      ],
+      "type": "string"
+    },
+    "ChartId": {
+      "enum": [
+        "outcome_counts",
+        "win_turn_histogram",
+        "deck_win_rate",
+        "seat_win_rate",
+        "mulligans",
+        "opening_features",
+        "paired_delta",
+        "loss_destinations"
+      ],
+      "type": "string"
+    },
+    "ChartQueryParams": {
+      "additionalProperties": false,
+      "properties": {
+        "chart_id": {
+          "$ref": "#/$defs/ChartId"
+        },
+        "filters": {
+          "$ref": "#/$defs/GamesListParams"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chart_id",
+        "filters"
+      ],
+      "type": "object"
+    },
+    "EmptyParams": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "EventTopic": {
+      "enum": [
+        "jobs",
+        "game_logs"
+      ],
+      "type": "string"
+    },
+    "EventsSubscribeParams": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "game": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GameKey"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "topic": {
+          "$ref": "#/$defs/EventTopic"
+        }
+      },
+      "required": [
+        "topic"
+      ],
+      "type": "object"
+    },
+    "EventsUnsubscribeParams": {
+      "additionalProperties": false,
+      "properties": {
+        "subscription_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "subscription_id"
+      ],
+      "type": "object"
+    },
+    "ExecutionProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "billing_route": {
+          "$ref": "#/$defs/BillingRoute"
+        },
+        "retention": {
+          "$ref": "#/$defs/Retention"
+        },
+        "worker_slots": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "worker_slots",
+        "retention",
+        "billing_route"
+      ],
+      "type": "object"
+    },
+    "FriendHostAction": {
+      "description": "Host-only command on the local owner service. Never a friend endpoint method.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "open",
+              "type": "string"
+            },
+            "remote_seats": {
+              "items": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "remote_seats"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "ready",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "ready": {
+              "type": "boolean"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "ready"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "start",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "FriendHostParams": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_lobby_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None only for Open; all later commands use the observed lobby revision."
+        },
+        "expected_session_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/FriendHostAction"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "expected_session_revision",
+        "idempotency_key",
+        "input"
+      ],
+      "type": "object"
+    },
+    "FriendInviteParams": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/FriendInviteRole"
+        }
+      },
+      "required": [
+        "session_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "FriendInviteRole": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "role": {
+              "const": "seat",
+              "type": "string"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "role",
+            "seat",
+            "assignment_revision"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "const": "spectator",
+              "type": "string"
+            }
+          },
+          "required": [
+            "role"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "FriendListenParams": {
+      "additionalProperties": false,
+      "properties": {
+        "bind_address": {
+          "type": "string"
+        },
+        "expected_session_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "bind_address",
+        "expected_session_revision",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "FriendListenStopParams": {
+      "additionalProperties": false,
+      "properties": {
+        "hosting_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "hosting_id"
+      ],
+      "type": "object"
+    },
+    "FriendViewParams": {
+      "additionalProperties": false,
+      "description": "Read scope is taken from the authenticated connection, never a seat parameter.",
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "GameGetParams": {
+      "additionalProperties": false,
+      "properties": {
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "game",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "GameKey": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "game_index": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "config_id",
+        "game_index"
+      ],
+      "type": "object"
+    },
+    "GamesListParams": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outcomes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Outcome"
+          },
+          "type": "array"
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "participant_deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "participant_seat": {
+          "description": "One-based seat occupied by participant_deck, or any deck if omitted.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        },
+        "winner_deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "winner_own_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "HelloParams": {
+      "additionalProperties": false,
+      "properties": {
+        "client_build": {
+          "type": "string"
+        },
+        "client_name": {
+          "type": "string"
+        },
+        "requested_capabilities": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "supported_protocols": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "client_name",
+        "client_build",
+        "supported_protocols"
+      ],
+      "type": "object"
+    },
+    "I64": {
+      "description": "Canonical decimal i64; never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|([1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0})|-([1-9][0-9]{0,17}|9223372036854775808|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}))$",
+      "type": "string"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "IndexEnsureParams": {
+      "additionalProperties": false,
+      "properties": {
+        "retry": {
+          "default": false,
+          "type": "boolean"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "JobGetParams": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "JobMutationParams": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "expected_revision",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "JobState": {
+      "enum": [
+        "queued",
+        "running",
+        "pause_requested",
+        "paused",
+        "cancelling",
+        "cancelled",
+        "complete",
+        "failed",
+        "interrupted"
+      ],
+      "type": "string"
+    },
+    "JobSubmitParams": {
+      "additionalProperties": false,
+      "properties": {
+        "idempotency_key": {
+          "type": "string"
+        },
+        "input_hash": {
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/ExecutionProfile"
+        },
+        "validation_token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "validation_token",
+        "input_hash",
+        "profile"
+      ],
+      "type": "object"
+    },
+    "JobsListParams": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "states": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/JobState"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "LogCategory": {
+      "enum": [
+        "engine",
+        "decision"
+      ],
+      "type": "string"
+    },
+    "LogsPageParams": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogCategory"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "search": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "step": {
+          "description": "Exact recorded step name. Absent on older clients and when unfiltered.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "game",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "OperationGetParams": {
+      "additionalProperties": false,
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "operation_id"
+      ],
+      "type": "object"
+    },
+    "Outcome": {
+      "oneOf": [
+        {
+          "enum": [
+            "win",
+            "draw"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "capped",
+          "description": "Stopped by a harness limit; excluded from win-rate denominators.",
+          "type": "string"
+        },
+        {
+          "const": "not_played",
+          "description": "No game was played (`mode: opening_hands`).",
+          "type": "string"
+        },
+        {
+          "const": "lost",
+          "description": "`mode: goldfish`: the measured deck left the game, which the passive\nopponents could never finish. A loss for it, in win-rate denominators.",
+          "type": "string"
+        }
+      ]
+    },
+    "PlayOptionGroup": {
+      "description": "Stable presentation categories, never instructions to synthesize an action.\nNew engine decision kinds can use Other and their original indexed label.",
+      "enum": [
+        "keep",
+        "mulligan",
+        "pass",
+        "play_land",
+        "cast",
+        "activate",
+        "pay_mana",
+        "manual_mana",
+        "target",
+        "no_target",
+        "select_card",
+        "stop",
+        "attack",
+        "no_attack",
+        "block",
+        "no_block",
+        "assign_damage",
+        "choose_value",
+        "choose_mode",
+        "order_trigger",
+        "replacement",
+        "shortcut",
+        "accept",
+        "decline",
+        "cost",
+        "other"
+      ],
+      "type": "string"
+    },
+    "PlayReferenceId": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "object",
+              "type": "string"
+            },
+            "object_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object_ref"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "player",
+              "type": "string"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "seat"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "stack",
+              "type": "string"
+            },
+            "stack_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "stack_ref"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ProgressListParams": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "run_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "Protocol": {
+      "enum": [
+        "kiln-workspace/1"
+      ],
+      "type": "string"
+    },
+    "ReplaySeekParams": {
+      "additionalProperties": false,
+      "properties": {
+        "choice_offset": {
+          "$ref": "#/$defs/U64"
+        },
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "game",
+        "viewer",
+        "choice_offset"
+      ],
+      "type": "object"
+    },
+    "ReportCardsParams": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "search": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "run_id",
+        "config_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "ReportDecksParams": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "run_id",
+        "config_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "ReportGetParams": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "run_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "Retention": {
+      "enum": [
+        "detailed",
+        "compact"
+      ],
+      "type": "string"
+    },
+    "SeatController": {
+      "enum": [
+        "human",
+        "rust_policy",
+        "external_agent"
+      ],
+      "type": "string"
+    },
+    "ServiceStopParams": {
+      "additionalProperties": false,
+      "properties": {
+        "service_epoch": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "service_epoch"
+      ],
+      "type": "object"
+    },
+    "SessionAction": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "choose",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "decision_id": {
+              "$ref": "#/$defs/U64"
+            },
+            "option": {
+              "$ref": "#/$defs/U64"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "decision_id",
+            "option"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "automate",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "decision_id": {
+              "$ref": "#/$defs/U64"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "decision_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "handoff",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "controller": {
+              "$ref": "#/$defs/SeatController"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "controller"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "concede",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "pause",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "resume",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "end",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SessionCreateParams": {
+      "additionalProperties": false,
+      "properties": {
+        "controllers": {
+          "items": {
+            "$ref": "#/$defs/SeatController"
+          },
+          "type": "array"
+        },
+        "game_index": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "game_index",
+        "controllers",
+        "idempotency_key"
+      ],
+      "type": "object"
+    },
+    "SessionMutateParams": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/SessionAction"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "expected_revision",
+        "idempotency_key",
+        "input"
+      ],
+      "type": "object"
+    },
+    "SessionOptionsParams": {
+      "additionalProperties": false,
+      "properties": {
+        "assignment_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "decision_id": {
+          "$ref": "#/$defs/U64"
+        },
+        "expected_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayOptionGroup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "$ref": "#/$defs/U64"
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayReferenceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "search": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "seat",
+        "assignment_revision",
+        "expected_revision",
+        "decision_id",
+        "offset"
+      ],
+      "type": "object"
+    },
+    "SessionTraceParams": {
+      "additionalProperties": false,
+      "properties": {
+        "after_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "after_revision"
+      ],
+      "type": "object"
+    },
+    "SessionViewParams": {
+      "additionalProperties": false,
+      "properties": {
+        "seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "SessionsListParams": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SpecValidateParams": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/ExecutionProfile"
+        },
+        "source_directory": {
+          "type": "string"
+        },
+        "spec_text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_text",
+        "source_directory",
+        "profile"
+      ],
+      "type": "object"
+    },
+    "ToolParams": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "operation": {
+              "const": "card",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "commands": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "operation": {
+              "const": "scenario",
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "text",
+            "commands"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "operation": {
+              "const": "policy",
+              "type": "string"
+            },
+            "publish": {
+              "type": "boolean"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "name",
+            "text",
+            "publish"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "observations": {
+              "$ref": "#/$defs/U64"
+            },
+            "operation": {
+              "const": "reference",
+              "type": "string"
+            },
+            "population": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "wins": {
+              "$ref": "#/$defs/U64"
+            }
+          },
+          "required": [
+            "operation",
+            "label",
+            "source",
+            "population",
+            "wins",
+            "observations"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "data",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "U64": {
+      "description": "Canonical decimal u64 (0 through 18446744073709551615); never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "artifacts.export",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ArtifactExportParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "tools.inspect",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ToolParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.trace",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SessionTraceParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.lobby.host",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendHostParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.lobby.view",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendViewParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.host.start",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendListenParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.host.stop",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendListenStopParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.host.status",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendViewParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.invite",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendInviteParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.create",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SessionCreateParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.list",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SessionsListParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.view",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SessionViewParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.options",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SessionOptionsParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.mutate",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SessionMutateParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "hello",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/HelloParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "replays.seek",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ReplaySeekParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "charts.query",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ChartQueryParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "reports.get",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ReportGetParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "reports.cards",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ReportCardsParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "reports.decks",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ReportDecksParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "reports.retry",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobMutationParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "reports.cancel",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobMutationParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "games.get",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/GameGetParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "games.list",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/GamesListParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "logs.page",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/LogsPageParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "indexes.ensure",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/IndexEnsureParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "events.subscribe",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/EventsSubscribeParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "events.unsubscribe",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/EventsUnsubscribeParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "specs.validate",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/SpecValidateParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "operations.get",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/OperationGetParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "operations.cancel",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/OperationGetParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "service.stop",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ServiceStopParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "workspace.get",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/EmptyParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.submit",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobSubmitParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.get",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobGetParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.progress",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ProgressListParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.list",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobsListParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.pause",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobMutationParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.cancel",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobMutationParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "jobs.resume",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/JobMutationParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "params"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Request"
+}

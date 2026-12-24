@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "scope": "relocated bundle signatures/resources/real IPC; no graphics claim",
+  "checks": [
+    "resource manifest",
+    "ad-hoc signature verification",
+    "launch cwd outside checkout",
+    "sibling engine discovery",
+    "service autostart",
+    "installed card data and play capability"
+  ],
+  "engine_build": "3c63dc81d96bdec3f7316c4140a5506f4e5dc9416653f4705996c8406e0a3fe5",
+  "app": "/Users/smckeen/Documents/Programming/github.com/seanmckeen/mtg rules engine/work/packages/Kiln-qa.app"
+}

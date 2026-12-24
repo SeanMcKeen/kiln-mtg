@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression with synthetic and canned localhost fixtures; no real provider calls",
+  "passed_tests": 340,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 62,
+  "log": "/private/tmp/kiln-friend-data-workspace-tests-20261109.log",
+  "log_sha256": "60252a0729eafd17b7e13ee34885ad04ef7de011de51abb276828b0b890ba6a3",
+  "new_service_data_groups": 7,
+  "new_runtime_groups": 2,
+  "notes": [
+    "Typed friend data dispatch shares the original native actor and 32-call owner queue; no friend listener/JSON method is advertised.",
+    "Configured-lobby/capacity preflight, exact join/choice recovery, scoped DTOs, control/actor lifecycle, CPU admission, RAII queue accounting and idle activity.",
+    "Service data fixtures execute the same call-processing function as the native worker; this is not end-to-end remote or cross-device evidence."
+  ]
+}

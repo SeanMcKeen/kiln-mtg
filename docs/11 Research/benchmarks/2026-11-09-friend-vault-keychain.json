@@ -1,0 +1,19 @@
+{
+  "scope": "Native Keychain acceptance probe; canned unique entry, no real credentials, prompts disabled only in probe process",
+  "passed": false,
+  "status": "unavailable",
+  "stage": "atomic_create",
+  "nonsecret_probe_record_id": "f0416ea0-77c4-4c5c-8e68-0b92f26c13e3",
+  "command": "cargo run --offline -p kiln-friends --features credentials --example vault_probe",
+  "exit_code": 1,
+  "output": [
+    "Keychain atomic create failed: native credential storage is unavailable; no file fallback is permitted",
+    "Error: Unavailable"
+  ],
+  "notes": [
+    "The probe reports its unique nonsecret record id before writing; atomic create failure is reported separately from cleanup.",
+    "No existing credentials were read; no keychain unlock, trust changes or plaintext fallback attempted.",
+    "A prior probe returned Unavailable without a stage; this follow-up confirms atomic create is unavailable in the tool session.",
+    "Run acceptance again from the actual macOS login session before enabling native guest delivery."
+  ]
+}

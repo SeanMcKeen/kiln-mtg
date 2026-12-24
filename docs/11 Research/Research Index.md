@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [research, index]
-updated: 2026-11-03
+updated: 2026-11-06
 ---
 
 # Research Index
@@ -29,8 +29,11 @@ updated: 2026-11-03
 - [[cEDH Meta Snapshot 2026-11]]: the top 30 commanders' real tournament lists (≈59% of the meta), their coverage (53.6% of slots verified) and the engine features that block them; the evidence for [[M15 Tournament Meta Decks]].
 
 ## Engineering
+
+- [[History Archive Measurements]]: release-mode synthetic archive/RSS tradeoffs, raw samples and next profiling work (2026-11-06).
 - [[Rust Ecosystem]]: candidate crates.
 - [[AI-Agent Integration Research]] (in 07): MCP, CLI, Python. Tool-design guidance.
+- [[Visual Workbench Design Research]]: source audit, primary-source GUI/runtime/accessibility research and implications for [[Workbench Implementation Guide]].
 
 ## Research backlog
 - [x] Read phase.rs source: parser, decision model, AI (M1) → [[phase.rs Evaluation]]
@@ -40,3 +43,15 @@ updated: 2026-11-03
 - [ ] Verify the ⚠ entries in the [[Tricky Interactions Catalog]] against Scryfall rulings
 - [ ] Magarena architecture (low priority)
 - [ ] LLM authorability: Rhai vs. Lua vs. YAML playbooks (M8)
+
+### Desktop continuation evidence (2026-11-06)
+
+Real Tauri/Svelte workbench, owner tools and durable local play are implemented.
+See [[Workbench Implementation Guide]] and the `benchmarks/2026-11-06-desktop-*.json`
+summaries: 233 workspace tests, actual service/DOM workflows and relocated bundle
+IPC checks. Native graphics/performance/accessibility acceptance remains unverified;
+LaunchServices/bootstrap failures are recorded separately from successful builds.
+
+- [[Secure LAN Transport]] — implemented TLS/WebSocket host/client, trust research, exact bounds and remaining native Join/credential-store slice.
+
+- [[Native Guest Profiles]] — implemented nonsecret durable references, OS leases, pending-action publication/recovery and ordered native storage controller; SQLite WAL fix and next actor/GUI contract.

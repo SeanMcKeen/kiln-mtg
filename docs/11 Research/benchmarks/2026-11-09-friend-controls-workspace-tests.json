@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression with synthetic and canned localhost fixtures; no real provider calls",
+  "passed_tests": 331,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 62,
+  "log": "/private/tmp/kiln-friend-controls-workspace-tests-20261109.log",
+  "log_sha256": "e59031eb0e4795eb8808e34ce5bf9f69bddbc09e36b2252cbb4cbff72e3deaf2",
+  "new_runtime_control_groups": 9,
+  "new_service_control_groups": 3,
+  "notes": [
+    "Dedicated read-only heartbeat/disconnect path; no native cache recovery or prepared choice settlement.",
+    "Prepared same-seat handoff denial, other-seat/spectator continuity, revocation/replacement, expiry/drop/restart, corruption and cross-workspace isolation.",
+    "Real typed service worker tested with all workspace CPU slots held, plus bounded queue and shutdown/worker loss.",
+    "Fixture reply deadlines are liveness checks, not production latency/load or cross-device claims."
+  ]
+}

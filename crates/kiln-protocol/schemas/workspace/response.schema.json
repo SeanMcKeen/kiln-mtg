@@ -1,0 +1,4269 @@
+{
+  "$defs": {
+    "AnalysisViewer": {
+      "enum": [
+        "workspace_owner"
+      ],
+      "type": "string"
+    },
+    "ArtifactExportKind": {
+      "enum": [
+        "artifact_export"
+      ],
+      "type": "string"
+    },
+    "ArtifactExportOperation": {
+      "properties": {
+        "bytes": {
+          "$ref": "#/$defs/U64"
+        },
+        "cancel_requested": {
+          "type": "boolean"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "$ref": "#/$defs/U64"
+        },
+        "games": {
+          "$ref": "#/$defs/U64"
+        },
+        "include_inputs": {
+          "type": "boolean"
+        },
+        "include_reports": {
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactExportKind"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactExportResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selection": {
+          "$ref": "#/$defs/ArtifactSelection"
+        },
+        "source_job": {
+          "$ref": "#/$defs/Job"
+        },
+        "status": {
+          "$ref": "#/$defs/OperationStatus"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "kind",
+        "operation_id",
+        "status",
+        "selection",
+        "viewer",
+        "destination",
+        "include_inputs",
+        "include_reports",
+        "source_job",
+        "files",
+        "bytes",
+        "games",
+        "cancel_requested"
+      ],
+      "type": "object"
+    },
+    "ArtifactExportResult": {
+      "properties": {
+        "bytes": {
+          "$ref": "#/$defs/U64"
+        },
+        "files": {
+          "$ref": "#/$defs/U64"
+        },
+        "games": {
+          "$ref": "#/$defs/U64"
+        },
+        "inventory_bytes": {
+          "$ref": "#/$defs/U64"
+        },
+        "inventory_sha256": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "manifest",
+        "inventory_sha256",
+        "inventory_bytes",
+        "files",
+        "bytes",
+        "games"
+      ],
+      "type": "object"
+    },
+    "ArtifactSelection": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "run",
+              "type": "string"
+            },
+            "run_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "run_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "game": {
+              "$ref": "#/$defs/GameKey"
+            },
+            "kind": {
+              "const": "game",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "game"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "BillingRoute": {
+      "description": "API execution is intentionally absent until its budget/recovery adapter\nexists. The capability surface must not advertise future functionality.",
+      "enum": [
+        "local_or_external"
+      ],
+      "type": "string"
+    },
+    "BoardCounter": {
+      "properties": {
+        "count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "count"
+      ],
+      "type": "object"
+    },
+    "BoardObject": {
+      "properties": {
+        "attacking": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "blocking": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commander": {
+          "type": "boolean"
+        },
+        "controller": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "counters": {
+          "items": {
+            "$ref": "#/$defs/BoardCounter"
+          },
+          "type": "array"
+        },
+        "damage": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "object_ref": {
+          "type": "string"
+        },
+        "owner": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "power": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tapped": {
+          "type": "boolean"
+        },
+        "token": {
+          "type": "boolean"
+        },
+        "toughness": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_ref",
+        "name",
+        "owner",
+        "controller",
+        "zone",
+        "tapped",
+        "damage",
+        "counters",
+        "token",
+        "commander"
+      ],
+      "type": "object"
+    },
+    "BoardPlayer": {
+      "properties": {
+        "deck": {
+          "type": "string"
+        },
+        "hand": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "hand_count": {
+          "$ref": "#/$defs/U64"
+        },
+        "in_game": {
+          "type": "boolean"
+        },
+        "library_count": {
+          "$ref": "#/$defs/U64"
+        },
+        "life": {
+          "$ref": "#/$defs/I64"
+        },
+        "mana_pool": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        },
+        "poison": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seat",
+        "deck",
+        "in_game",
+        "life",
+        "poison",
+        "hand_count",
+        "library_count",
+        "mana_pool",
+        "hand"
+      ],
+      "type": "object"
+    },
+    "BoardStackEntry": {
+      "properties": {
+        "ability": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "controller": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "object_ref": {
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "object_ref",
+        "name",
+        "controller",
+        "targets"
+      ],
+      "type": "object"
+    },
+    "CardFaceView": {
+      "properties": {
+        "cost": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "oracle_text": {
+          "type": "string"
+        },
+        "type_line": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type_line",
+        "oracle_text"
+      ],
+      "type": "object"
+    },
+    "CardReportPage": {
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/ReportSectionAvailability"
+        },
+        "cards": {
+          "items": {
+            "$ref": "#/$defs/CardStatsView"
+          },
+          "type": "array"
+        },
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/CardReportPageKind"
+        },
+        "matching_cards": {
+          "$ref": "#/$defs/U64"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_cancel_requested": {
+          "default": false,
+          "type": "boolean"
+        },
+        "report_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_status": {
+          "$ref": "#/$defs/ReportStatus"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "kind",
+        "run_id",
+        "config_id",
+        "viewer",
+        "revision",
+        "report_status",
+        "availability",
+        "matching_cards",
+        "cards"
+      ],
+      "type": "object"
+    },
+    "CardReportPageKind": {
+      "enum": [
+        "per_card"
+      ],
+      "type": "string"
+    },
+    "CardStatsView": {
+      "properties": {
+        "cast": {
+          "$ref": "#/$defs/RateView"
+        },
+        "cast_wr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dead": {
+          "$ref": "#/$defs/RateView"
+        },
+        "deck": {
+          "type": "string"
+        },
+        "first_cast_turn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DistributionView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "games": {
+          "$ref": "#/$defs/U64"
+        },
+        "gih_wr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "iwd": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "iwd_q": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "oh_wr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seen": {
+          "$ref": "#/$defs/RateView"
+        }
+      },
+      "required": [
+        "deck",
+        "name",
+        "games",
+        "seen",
+        "cast",
+        "dead"
+      ],
+      "type": "object"
+    },
+    "ChartAvailability": {
+      "enum": [
+        "available",
+        "building",
+        "failed",
+        "not_recorded",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "ChartCompleteness": {
+      "enum": [
+        "preliminary",
+        "final"
+      ],
+      "type": "string"
+    },
+    "ChartId": {
+      "enum": [
+        "outcome_counts",
+        "win_turn_histogram",
+        "deck_win_rate",
+        "seat_win_rate",
+        "mulligans",
+        "opening_features",
+        "paired_delta",
+        "loss_destinations"
+      ],
+      "type": "string"
+    },
+    "ChartPoint": {
+      "properties": {
+        "ci95": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "count": {
+          "$ref": "#/$defs/U64"
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "excluded": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fraction": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "games_filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GamesListParams"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "series": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "series",
+        "count"
+      ],
+      "type": "object"
+    },
+    "ChartView": {
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/ChartAvailability"
+        },
+        "chart_id": {
+          "$ref": "#/$defs/ChartId"
+        },
+        "completeness": {
+          "$ref": "#/$defs/ChartCompleteness"
+        },
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "failed_attempts_run": {
+          "$ref": "#/$defs/U64"
+        },
+        "method": {
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ChartPoint"
+          },
+          "type": "array"
+        },
+        "report_cancel_requested": {
+          "default": false,
+          "type": "boolean"
+        },
+        "report_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_committed_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "run_planned_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "sample_count": {
+          "$ref": "#/$defs/U64"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "chart_id",
+        "run_id",
+        "config_id",
+        "viewer",
+        "revision",
+        "availability",
+        "completeness",
+        "unit",
+        "method",
+        "run_committed_games",
+        "run_planned_games",
+        "failed_attempts_run",
+        "sample_count",
+        "points",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "ConfigReportView": {
+      "properties": {
+        "capped": {
+          "$ref": "#/$defs/RateView"
+        },
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "config_name": {
+          "type": "string"
+        },
+        "deck_shape": {
+          "items": {
+            "$ref": "#/$defs/DeckShapeView"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "deck_win_rates": {
+          "items": {
+            "$ref": "#/$defs/DeckRateView"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "draws": {
+          "$ref": "#/$defs/RateView"
+        },
+        "games": {
+          "$ref": "#/$defs/U64"
+        },
+        "loss_destinations": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/U64"
+            },
+            "type": "object"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "mulligans": {
+          "items": {
+            "$ref": "#/$defs/MulligansView"
+          },
+          "type": "array"
+        },
+        "seat_win_rates": {
+          "items": {
+            "$ref": "#/$defs/RateView"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "turns": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DistributionView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "config_id",
+        "config_name",
+        "games",
+        "capped",
+        "draws",
+        "mulligans"
+      ],
+      "type": "object"
+    },
+    "DeckRateView": {
+      "properties": {
+        "by_seat": {
+          "items": {
+            "$ref": "#/$defs/RateView"
+          },
+          "type": "array"
+        },
+        "deck": {
+          "type": "string"
+        },
+        "vs_baseline": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "win": {
+          "$ref": "#/$defs/RateView"
+        }
+      },
+      "required": [
+        "deck",
+        "win",
+        "by_seat"
+      ],
+      "type": "object"
+    },
+    "DeckReportPage": {
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/ReportSectionAvailability"
+        },
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "decks": {
+          "items": {
+            "$ref": "#/$defs/DeckStatsView"
+          },
+          "type": "array"
+        },
+        "interaction_recorded": {
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/DeckReportPageKind"
+        },
+        "mana_recorded": {
+          "type": "boolean"
+        },
+        "matching_decks": {
+          "$ref": "#/$defs/U64"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policies_recorded": {
+          "type": "boolean"
+        },
+        "report_cancel_requested": {
+          "default": false,
+          "type": "boolean"
+        },
+        "report_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_status": {
+          "$ref": "#/$defs/ReportStatus"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "kind",
+        "run_id",
+        "config_id",
+        "viewer",
+        "revision",
+        "report_status",
+        "availability",
+        "matching_decks",
+        "policies_recorded",
+        "interaction_recorded",
+        "mana_recorded",
+        "decks"
+      ],
+      "type": "object"
+    },
+    "DeckReportPageKind": {
+      "enum": [
+        "per_deck"
+      ],
+      "type": "string"
+    },
+    "DeckShapeView": {
+      "properties": {
+        "deck": {
+          "type": "string"
+        },
+        "loss_turn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DistributionView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "win_turn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DistributionView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "deck"
+      ],
+      "type": "object"
+    },
+    "DeckStatsView": {
+      "properties": {
+        "deck": {
+          "type": "string"
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InteractionStatsView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mana": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManaStatsView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyStatsView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "deck"
+      ],
+      "type": "object"
+    },
+    "DistributionView": {
+      "properties": {
+        "mean": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "median": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "median_ci95": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "n": {
+          "$ref": "#/$defs/U64"
+        },
+        "p10": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "p90": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "n"
+      ],
+      "type": "object"
+    },
+    "EngineIdentity": {
+      "properties": {
+        "build_hash": {
+          "type": "string"
+        },
+        "card_db_hash": {
+          "type": "string"
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "pool_hash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine_version",
+        "build_hash",
+        "card_db_hash",
+        "pool_hash"
+      ],
+      "type": "object"
+    },
+    "ErrorCode": {
+      "enum": [
+        "VALIDATION_FAILED",
+        "NOT_FOUND",
+        "PERMISSION_DENIED",
+        "REVISION_CONFLICT",
+        "STALE_DECISION",
+        "IDEMPOTENCY_CONFLICT",
+        "WORKSPACE_BUSY",
+        "RESOURCE_LIMIT",
+        "DISK_FULL",
+        "ARTIFACT_CORRUPT",
+        "VERSION_MISMATCH",
+        "INCOMPATIBLE_PROTOCOL",
+        "CURSOR_EXPIRED",
+        "CONTROLLER_REQUIRED",
+        "AUTH_REQUIRED",
+        "USAGE_LIMIT",
+        "SERVICE_START_FAILED",
+        "INVALID_TRANSITION",
+        "OPERATION_CANCELLED",
+        "INTERNAL"
+      ],
+      "type": "string"
+    },
+    "EventAvailability": {
+      "enum": [
+        "stored",
+        "not_stored"
+      ],
+      "type": "string"
+    },
+    "ExecutionProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "billing_route": {
+          "$ref": "#/$defs/BillingRoute"
+        },
+        "retention": {
+          "$ref": "#/$defs/Retention"
+        },
+        "worker_slots": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "worker_slots",
+        "retention",
+        "billing_route"
+      ],
+      "type": "object"
+    },
+    "ExecutionProfileView": {
+      "description": "Presentation projection accepts additive fields from a newer service;\nmutation parameters above remain strict.",
+      "properties": {
+        "billing_route": {
+          "$ref": "#/$defs/BillingRoute"
+        },
+        "retention": {
+          "$ref": "#/$defs/Retention"
+        },
+        "worker_slots": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "worker_slots",
+        "retention",
+        "billing_route"
+      ],
+      "type": "object"
+    },
+    "FriendHostStatus": {
+      "properties": {
+        "hosting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FriendHostingInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/FriendHostStatusKind"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "FriendHostStatusKind": {
+      "enum": [
+        "friend_host_status"
+      ],
+      "type": "string"
+    },
+    "FriendHostingInfo": {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "ephemeral_identity": {
+          "description": "Initial transport slice: no private keys are saved to workspace files.",
+          "type": "boolean"
+        },
+        "hosting_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "root_certificate": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "root_sha256": {
+          "type": "string"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "hosting_id",
+        "session_id",
+        "address",
+        "root_certificate",
+        "root_sha256",
+        "ephemeral_identity"
+      ],
+      "type": "object"
+    },
+    "FriendInvitationInfo": {
+      "properties": {
+        "expires_at_unix": {
+          "$ref": "#/$defs/U64"
+        },
+        "invitation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "secret": {
+          "$ref": "#/$defs/FriendSecret"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/FriendViewer"
+        }
+      },
+      "required": [
+        "invitation_id",
+        "session_id",
+        "viewer",
+        "expires_at_unix",
+        "secret"
+      ],
+      "type": "object"
+    },
+    "FriendLobbyPhase": {
+      "enum": [
+        "lobby",
+        "started",
+        "ended"
+      ],
+      "type": "string"
+    },
+    "FriendLobbySeat": {
+      "properties": {
+        "assignment_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "controller": {
+          "$ref": "#/$defs/SeatController"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "remote": {
+          "type": "boolean"
+        },
+        "seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seat",
+        "assignment_revision",
+        "controller",
+        "remote",
+        "connected",
+        "ready"
+      ],
+      "type": "object"
+    },
+    "FriendLobbyView": {
+      "description": "Safe for participants: no membership identifiers, credentials or game setup.",
+      "properties": {
+        "lobby_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "phase": {
+          "$ref": "#/$defs/FriendLobbyPhase"
+        },
+        "seats": {
+          "items": {
+            "$ref": "#/$defs/FriendLobbySeat"
+          },
+          "type": "array"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "session_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "session_state": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "waiting_for_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "session_revision",
+        "session_state",
+        "lobby_revision",
+        "phase",
+        "seats"
+      ],
+      "type": "object"
+    },
+    "FriendSecret": {
+      "description": "Serialized only for an explicit credential exchange. Never Debug/log a frame.",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "FriendViewer": {
+      "oneOf": [
+        {
+          "properties": {
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "role": {
+              "const": "seat",
+              "type": "string"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "role",
+            "seat",
+            "assignment_revision"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "role": {
+              "const": "spectator",
+              "type": "string"
+            }
+          },
+          "required": [
+            "role"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "GameKey": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "game_index": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "config_id",
+        "game_index"
+      ],
+      "type": "object"
+    },
+    "GameRowView": {
+      "properties": {
+        "capped": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "config_name": {
+          "type": "string"
+        },
+        "decisions": {
+          "$ref": "#/$defs/U64"
+        },
+        "key": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "mulligans": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "seats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seed": {
+          "$ref": "#/$defs/U64"
+        },
+        "turns": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "win_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "winner": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "winner_deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "config_name",
+        "seed",
+        "seats",
+        "outcome",
+        "turns",
+        "decisions",
+        "mulligans"
+      ],
+      "type": "object"
+    },
+    "GamesListParams": {
+      "additionalProperties": false,
+      "properties": {
+        "config_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outcomes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Outcome"
+          },
+          "type": "array"
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "participant_deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "participant_seat": {
+          "description": "One-based seat occupied by participant_deck, or any deck if omitted.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        },
+        "winner_deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "winner_own_turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "viewer"
+      ],
+      "type": "object"
+    },
+    "GamesPage": {
+      "properties": {
+        "index_complete": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "indexed_games": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/GameRowView"
+          },
+          "type": "array"
+        },
+        "run_committed_games": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "total": {
+          "$ref": "#/$defs/U64"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "run_id",
+        "viewer",
+        "revision",
+        "total",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "HelloResult": {
+      "properties": {
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "formats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EngineIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_frame_bytes": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "modes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "selected_protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "service_build": {
+          "type": "string"
+        },
+        "service_epoch": {
+          "$ref": "#/$defs/Id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "selected_protocol",
+        "workspace_id",
+        "service_epoch",
+        "service_build",
+        "capabilities",
+        "modes",
+        "formats",
+        "max_frame_bytes",
+        "max_page_size"
+      ],
+      "type": "object"
+    },
+    "I64": {
+      "description": "Canonical decimal i64; never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|([1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0})|-([1-9][0-9]{0,17}|9223372036854775808|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}))$",
+      "type": "string"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "IndexState": {
+      "enum": [
+        "building",
+        "ready",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "IndexStatus": {
+      "properties": {
+        "committed_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "index_state": {
+          "$ref": "#/$defs/IndexState"
+        },
+        "indexed_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "index_state",
+        "indexed_games",
+        "committed_games"
+      ],
+      "type": "object"
+    },
+    "InteractionStatsView": {
+      "properties": {
+        "counterspells_cast_per_game": {
+          "format": "double",
+          "type": "number"
+        },
+        "removal_targets_per_game": {
+          "format": "double",
+          "type": "number"
+        },
+        "spells_countered_per_game": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "counterspells_cast_per_game",
+        "spells_countered_per_game",
+        "removal_targets_per_game"
+      ],
+      "type": "object"
+    },
+    "Job": {
+      "properties": {
+        "checkpointed_active_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "committed_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "identity": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "input_hash": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "planned_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "profile": {
+          "$ref": "#/$defs/ExecutionProfileView"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recoverable": {
+          "type": "boolean"
+        },
+        "report_cancel_requested": {
+          "default": false,
+          "type": "boolean"
+        },
+        "report_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "report_status": {
+          "$ref": "#/$defs/ReportStatus"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "$ref": "#/$defs/JobState"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "run_id",
+        "workspace_id",
+        "name",
+        "revision",
+        "state",
+        "committed_games",
+        "planned_games",
+        "report_status",
+        "input_hash",
+        "identity",
+        "profile",
+        "recoverable"
+      ],
+      "type": "object"
+    },
+    "JobState": {
+      "enum": [
+        "queued",
+        "running",
+        "pause_requested",
+        "paused",
+        "cancelling",
+        "cancelled",
+        "complete",
+        "failed",
+        "interrupted"
+      ],
+      "type": "string"
+    },
+    "JobsPage": {
+      "properties": {
+        "jobs": {
+          "items": {
+            "$ref": "#/$defs/Job"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "jobs",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "LegalOption": {
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/U64"
+        },
+        "label": {
+          "type": "string"
+        },
+        "presentation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayOptionPresentation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "label"
+      ],
+      "type": "object"
+    },
+    "LiveLogAttempt": {
+      "properties": {
+        "attempt_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "next_decision": {
+          "$ref": "#/$defs/U64"
+        },
+        "next_event": {
+          "$ref": "#/$defs/U64"
+        },
+        "retention": {
+          "$ref": "#/$defs/Retention"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "retention",
+        "next_decision",
+        "next_event"
+      ],
+      "type": "object"
+    },
+    "LiveLogSnapshot": {
+      "properties": {
+        "attempt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LiveLogAttempt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "kind": {
+          "$ref": "#/$defs/LiveLogSnapshotKind"
+        },
+        "service_epoch": {
+          "$ref": "#/$defs/Id"
+        },
+        "subscription_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "topic_sequence": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "kind",
+        "subscription_id",
+        "service_epoch",
+        "topic_sequence",
+        "game"
+      ],
+      "type": "object"
+    },
+    "LiveLogSnapshotKind": {
+      "enum": [
+        "game_logs"
+      ],
+      "type": "string"
+    },
+    "LogCategory": {
+      "enum": [
+        "engine",
+        "decision"
+      ],
+      "type": "string"
+    },
+    "LogRowView": {
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/LogCategory"
+        },
+        "committed": {
+          "type": "boolean"
+        },
+        "decision_offset": {
+          "$ref": "#/$defs/U64"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "row_id": {
+          "type": "string"
+        },
+        "rule_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        },
+        "step": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "row_id",
+        "seq",
+        "turn",
+        "step",
+        "category",
+        "kind",
+        "text",
+        "rule_refs",
+        "decision_offset",
+        "committed"
+      ],
+      "type": "object"
+    },
+    "LogsPage": {
+      "properties": {
+        "commit_hash": {
+          "type": "string"
+        },
+        "events": {
+          "$ref": "#/$defs/EventAvailability"
+        },
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/LogRowView"
+          },
+          "type": "array"
+        },
+        "total": {
+          "$ref": "#/$defs/U64"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "game",
+        "viewer",
+        "commit_hash",
+        "events",
+        "total",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "ManaStatsView": {
+      "properties": {
+        "lands_played_per_game": {
+          "format": "double",
+          "type": "number"
+        },
+        "mana_produced_per_game": {
+          "format": "double",
+          "type": "number"
+        },
+        "missed_land_drops": {
+          "$ref": "#/$defs/RateView"
+        }
+      },
+      "required": [
+        "lands_played_per_game",
+        "mana_produced_per_game",
+        "missed_land_drops"
+      ],
+      "type": "object"
+    },
+    "MulligansView": {
+      "properties": {
+        "deck": {
+          "type": "string"
+        },
+        "hand_sizes": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "kept_at": {
+          "items": {
+            "$ref": "#/$defs/RateView"
+          },
+          "type": "array"
+        },
+        "win_rate_by_mulligans": {
+          "items": {
+            "$ref": "#/$defs/RateView"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "deck",
+        "hand_sizes",
+        "kept_at",
+        "win_rate_by_mulligans"
+      ],
+      "type": "object"
+    },
+    "NumberRange": {
+      "properties": {
+        "max": {
+          "$ref": "#/$defs/I64"
+        },
+        "min": {
+          "$ref": "#/$defs/I64"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "OpeningHandsView": {
+      "properties": {
+        "config_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "deck": {
+          "type": "string"
+        },
+        "features": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RateView"
+          },
+          "type": "object"
+        },
+        "hand_sizes": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "hands": {
+          "$ref": "#/$defs/U64"
+        },
+        "kept_at": {
+          "items": {
+            "$ref": "#/$defs/RateView"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "config_id",
+        "deck",
+        "hands",
+        "hand_sizes",
+        "kept_at",
+        "features"
+      ],
+      "type": "object"
+    },
+    "OperationCancelKind": {
+      "enum": [
+        "cancel_request"
+      ],
+      "type": "string"
+    },
+    "OperationCancelResult": {
+      "properties": {
+        "cancel_requested": {
+          "description": "The worker remains running until it observes the request and exits.",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/OperationCancelKind"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "$ref": "#/$defs/OperationStatus"
+        }
+      },
+      "required": [
+        "kind",
+        "operation_id",
+        "status",
+        "cancel_requested"
+      ],
+      "type": "object"
+    },
+    "OperationStatus": {
+      "enum": [
+        "running",
+        "complete",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "Outcome": {
+      "oneOf": [
+        {
+          "enum": [
+            "win",
+            "draw"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "capped",
+          "description": "Stopped by a harness limit; excluded from win-rate denominators.",
+          "type": "string"
+        },
+        {
+          "const": "not_played",
+          "description": "No game was played (`mode: opening_hands`).",
+          "type": "string"
+        },
+        {
+          "const": "lost",
+          "description": "`mode: goldfish`: the measured deck left the game, which the passive\nopponents could never finish. A loss for it, in win-rate denominators.",
+          "type": "string"
+        }
+      ]
+    },
+    "PairedComparisonView": {
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/RateView"
+        },
+        "base_deck": {
+          "type": "string"
+        },
+        "difference": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "difference_ci95": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "excluded_pairs": {
+          "$ref": "#/$defs/U64"
+        },
+        "paired_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "variant_rate": {
+          "$ref": "#/$defs/RateView"
+        }
+      },
+      "required": [
+        "variant",
+        "base_deck",
+        "paired_games",
+        "excluded_pairs",
+        "base",
+        "variant_rate"
+      ],
+      "type": "object"
+    },
+    "PlayDecision": {
+      "properties": {
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayDecisionContext"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "controlling_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "deciding_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "decision_id": {
+          "$ref": "#/$defs/U64"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "number_range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumberRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "option_count": {
+          "$ref": "#/$defs/U64"
+        },
+        "rule": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision_id",
+        "kind",
+        "rule",
+        "deciding_seat",
+        "controlling_seat",
+        "option_count"
+      ],
+      "type": "object"
+    },
+    "PlayDecisionContext": {
+      "properties": {
+        "current_target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/PlayOptionGroup"
+          },
+          "type": "array"
+        },
+        "hand_count": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mulligans_taken": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remaining": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "remaining_mana": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayManaCost"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_slot": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "prompt",
+        "groups"
+      ],
+      "type": "object"
+    },
+    "PlayManaActivation": {
+      "properties": {
+        "ability": {
+          "description": "One-based printed ability number; indices submitted to the engine remain unchanged.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "contribution": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "contribution"
+      ],
+      "type": "object"
+    },
+    "PlayManaCost": {
+      "properties": {
+        "colored": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        },
+        "colorless": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "generic": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "colored",
+        "colorless",
+        "generic"
+      ],
+      "type": "object"
+    },
+    "PlayOptionGroup": {
+      "description": "Stable presentation categories, never instructions to synthesize an action.\nNew engine decision kinds can use Other and their original indexed label.",
+      "enum": [
+        "keep",
+        "mulligan",
+        "pass",
+        "play_land",
+        "cast",
+        "activate",
+        "pay_mana",
+        "manual_mana",
+        "target",
+        "no_target",
+        "select_card",
+        "stop",
+        "attack",
+        "no_attack",
+        "block",
+        "no_block",
+        "assign_damage",
+        "choose_value",
+        "choose_mode",
+        "order_trigger",
+        "replacement",
+        "shortcut",
+        "accept",
+        "decline",
+        "cost",
+        "other"
+      ],
+      "type": "string"
+    },
+    "PlayOptionPresentation": {
+      "properties": {
+        "card_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "details_omitted": {
+          "description": "A large payment plan falls back to its full engine label, never a partial summary.",
+          "type": "boolean"
+        },
+        "group": {
+          "$ref": "#/$defs/PlayOptionGroup"
+        },
+        "mana": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "payment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayPaymentPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/PlayReference"
+          },
+          "type": "array"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "group",
+        "references",
+        "details_omitted"
+      ],
+      "type": "object"
+    },
+    "PlayPaymentPlan": {
+      "properties": {
+        "activations": {
+          "items": {
+            "$ref": "#/$defs/PlayManaActivation"
+          },
+          "type": "array"
+        },
+        "spend": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        }
+      },
+      "required": [
+        "activations",
+        "spend"
+      ],
+      "type": "object"
+    },
+    "PlayReference": {
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PlayReferenceId"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "PlayReferenceId": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "object",
+              "type": "string"
+            },
+            "object_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object_ref"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "player",
+              "type": "string"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "seat"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "stack",
+              "type": "string"
+            },
+            "stack_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "stack_ref"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PlaySession": {
+      "properties": {
+        "assignments": {
+          "items": {
+            "$ref": "#/$defs/SeatAssignment"
+          },
+          "type": "array"
+        },
+        "choice_offset": {
+          "$ref": "#/$defs/U64"
+        },
+        "identity": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "name": {
+          "type": "string"
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "setup_hash": {
+          "type": "string"
+        },
+        "source_run": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "$ref": "#/$defs/SessionState"
+        }
+      },
+      "required": [
+        "session_id",
+        "name",
+        "revision",
+        "state",
+        "identity",
+        "source_run",
+        "setup_hash",
+        "choice_offset",
+        "assignments"
+      ],
+      "type": "object"
+    },
+    "PolicyStatsView": {
+      "properties": {
+        "counters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/U64"
+          },
+          "type": "object"
+        },
+        "errors": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "playbook_share": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recipe": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "recipe",
+        "counters",
+        "errors"
+      ],
+      "type": "object"
+    },
+    "ProgressPage": {
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/Job"
+        },
+        "kind": {
+          "$ref": "#/$defs/ProgressPageKind"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/ProgressSample"
+          },
+          "type": "array"
+        },
+        "through_sequence": {
+          "$ref": "#/$defs/U64"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "job",
+        "viewer",
+        "through_sequence",
+        "samples",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "ProgressPageKind": {
+      "enum": [
+        "run_progress"
+      ],
+      "type": "string"
+    },
+    "ProgressSample": {
+      "properties": {
+        "checkpointed_active_ms": {
+          "$ref": "#/$defs/U64"
+        },
+        "committed_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "sequence": {
+          "$ref": "#/$defs/U64"
+        },
+        "state": {
+          "$ref": "#/$defs/JobState"
+        }
+      },
+      "required": [
+        "sequence",
+        "revision",
+        "checkpointed_active_ms",
+        "committed_games",
+        "state"
+      ],
+      "type": "object"
+    },
+    "Protocol": {
+      "enum": [
+        "kiln-workspace/1"
+      ],
+      "type": "string"
+    },
+    "RateView": {
+      "properties": {
+        "ci95": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "k": {
+          "$ref": "#/$defs/U64"
+        },
+        "n": {
+          "$ref": "#/$defs/U64"
+        },
+        "value": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "k",
+        "n"
+      ],
+      "type": "object"
+    },
+    "ReplayOperation": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "kind": {
+          "$ref": "#/$defs/ReplayOperationKind"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "$ref": "#/$defs/OperationStatus"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReplaySeekView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "operation_id",
+        "status",
+        "game"
+      ],
+      "type": "object"
+    },
+    "ReplayOperationKind": {
+      "enum": [
+        "replay_seek"
+      ],
+      "type": "string"
+    },
+    "ReplaySeekView": {
+      "properties": {
+        "active_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "battlefield": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "boundary_label": {
+          "type": "string"
+        },
+        "choice_offset": {
+          "$ref": "#/$defs/U64"
+        },
+        "command": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "commit_hash": {
+          "type": "string"
+        },
+        "exile": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "game": {
+          "$ref": "#/$defs/GameKey"
+        },
+        "graveyards": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/BoardObject"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "players": {
+          "items": {
+            "$ref": "#/$defs/BoardPlayer"
+          },
+          "type": "array"
+        },
+        "stack": {
+          "items": {
+            "$ref": "#/$defs/BoardStackEntry"
+          },
+          "type": "array"
+        },
+        "state_hash": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string"
+        },
+        "total_choices": {
+          "$ref": "#/$defs/U64"
+        },
+        "turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        }
+      },
+      "required": [
+        "game",
+        "viewer",
+        "commit_hash",
+        "choice_offset",
+        "total_choices",
+        "boundary_label",
+        "state_hash",
+        "turn",
+        "step",
+        "active_seat",
+        "players",
+        "battlefield",
+        "stack",
+        "graveyards",
+        "exile",
+        "command"
+      ],
+      "type": "object"
+    },
+    "ReportPage": {
+      "properties": {
+        "committed_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "configs": {
+          "items": {
+            "$ref": "#/$defs/ConfigReportView"
+          },
+          "type": "array"
+        },
+        "failed_attempts": {
+          "$ref": "#/$defs/U64"
+        },
+        "identity": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opening_hands": {
+          "items": {
+            "$ref": "#/$defs/OpeningHandsView"
+          },
+          "type": "array"
+        },
+        "paired": {
+          "items": {
+            "$ref": "#/$defs/PairedComparisonView"
+          },
+          "type": "array"
+        },
+        "planned_games": {
+          "$ref": "#/$defs/U64"
+        },
+        "report_cancel_requested": {
+          "default": false,
+          "type": "boolean"
+        },
+        "report_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_status": {
+          "$ref": "#/$defs/ReportStatus"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "supported_sections": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "viewer": {
+          "$ref": "#/$defs/AnalysisViewer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "viewer",
+        "revision",
+        "report_status",
+        "mode",
+        "identity",
+        "committed_games",
+        "planned_games",
+        "failed_attempts",
+        "warnings",
+        "configs",
+        "opening_hands",
+        "paired",
+        "supported_sections"
+      ],
+      "type": "object"
+    },
+    "ReportSectionAvailability": {
+      "enum": [
+        "pending",
+        "failed",
+        "available",
+        "not_recorded",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "ReportStatus": {
+      "enum": [
+        "pending",
+        "building",
+        "ready",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "ResultPayload": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactExportOperation"
+        },
+        {
+          "$ref": "#/$defs/ToolResult"
+        },
+        {
+          "$ref": "#/$defs/SessionTracePage"
+        },
+        {
+          "$ref": "#/$defs/FriendLobbyView"
+        },
+        {
+          "$ref": "#/$defs/FriendHostingInfo"
+        },
+        {
+          "$ref": "#/$defs/FriendHostStatus"
+        },
+        {
+          "$ref": "#/$defs/FriendInvitationInfo"
+        },
+        {
+          "$ref": "#/$defs/PlaySession"
+        },
+        {
+          "$ref": "#/$defs/SessionsPage"
+        },
+        {
+          "$ref": "#/$defs/SessionView"
+        },
+        {
+          "$ref": "#/$defs/SessionOptions"
+        },
+        {
+          "$ref": "#/$defs/HelloResult"
+        },
+        {
+          "$ref": "#/$defs/ProgressPage"
+        },
+        {
+          "$ref": "#/$defs/ReportPage"
+        },
+        {
+          "$ref": "#/$defs/CardReportPage"
+        },
+        {
+          "$ref": "#/$defs/DeckReportPage"
+        },
+        {
+          "$ref": "#/$defs/ChartView"
+        },
+        {
+          "$ref": "#/$defs/GamesPage"
+        },
+        {
+          "$ref": "#/$defs/GameRowView"
+        },
+        {
+          "$ref": "#/$defs/LogsPage"
+        },
+        {
+          "$ref": "#/$defs/IndexStatus"
+        },
+        {
+          "$ref": "#/$defs/SubscriptionSnapshot"
+        },
+        {
+          "$ref": "#/$defs/LiveLogSnapshot"
+        },
+        {
+          "$ref": "#/$defs/Unsubscribed"
+        },
+        {
+          "$ref": "#/$defs/OperationCancelResult"
+        },
+        {
+          "$ref": "#/$defs/ReplayOperation"
+        },
+        {
+          "$ref": "#/$defs/ValidationOperation"
+        },
+        {
+          "$ref": "#/$defs/ServiceStopResult"
+        },
+        {
+          "$ref": "#/$defs/WorkspaceSummary"
+        },
+        {
+          "$ref": "#/$defs/Job"
+        },
+        {
+          "$ref": "#/$defs/JobsPage"
+        }
+      ]
+    },
+    "Retention": {
+      "enum": [
+        "detailed",
+        "compact"
+      ],
+      "type": "string"
+    },
+    "SeatAssignment": {
+      "properties": {
+        "controller": {
+          "$ref": "#/$defs/SeatController"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seat",
+        "controller",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "SeatController": {
+      "enum": [
+        "human",
+        "rust_policy",
+        "external_agent"
+      ],
+      "type": "string"
+    },
+    "ServiceStopResult": {
+      "properties": {
+        "service_epoch": {
+          "$ref": "#/$defs/Id"
+        },
+        "stopping": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "service_epoch",
+        "stopping"
+      ],
+      "type": "object"
+    },
+    "SessionAction": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "choose",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "decision_id": {
+              "$ref": "#/$defs/U64"
+            },
+            "option": {
+              "$ref": "#/$defs/U64"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "decision_id",
+            "option"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "automate",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "decision_id": {
+              "$ref": "#/$defs/U64"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "decision_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "handoff",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "controller": {
+              "$ref": "#/$defs/SeatController"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision",
+            "controller"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "concede",
+              "type": "string"
+            },
+            "assignment_revision": {
+              "$ref": "#/$defs/U64"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "seat",
+            "assignment_revision"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "pause",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "resume",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "end",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SessionOptions": {
+      "properties": {
+        "decision_id": {
+          "$ref": "#/$defs/U64"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/LegalOption"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "total": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "kind",
+        "session_id",
+        "revision",
+        "decision_id",
+        "options",
+        "total"
+      ],
+      "type": "object"
+    },
+    "SessionState": {
+      "enum": [
+        "running",
+        "paused",
+        "complete",
+        "abandoned"
+      ],
+      "type": "string"
+    },
+    "SessionTraceEntry": {
+      "properties": {
+        "controller": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeatController"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input": {
+          "$ref": "#/$defs/SessionAction"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "post_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pre_hash": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "revision",
+        "input",
+        "pre_hash"
+      ],
+      "type": "object"
+    },
+    "SessionTracePage": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/SessionTraceEntry"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "next_after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "session_id",
+        "entries"
+      ],
+      "type": "object"
+    },
+    "SessionView": {
+      "properties": {
+        "active_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "battlefield": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "command": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "controlling_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayDecision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_log_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exile": {
+          "items": {
+            "$ref": "#/$defs/BoardObject"
+          },
+          "type": "array"
+        },
+        "graveyards": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/BoardObject"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "pending_decision_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "players": {
+          "items": {
+            "$ref": "#/$defs/BoardPlayer"
+          },
+          "type": "array"
+        },
+        "priority_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "recent_events": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "session": {
+          "$ref": "#/$defs/PlaySession"
+        },
+        "stack": {
+          "items": {
+            "$ref": "#/$defs/BoardStackEntry"
+          },
+          "type": "array"
+        },
+        "step": {
+          "type": "string"
+        },
+        "turn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "viewer_seat": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "session",
+        "turn",
+        "step",
+        "active_seat",
+        "players",
+        "battlefield",
+        "stack",
+        "graveyards",
+        "exile",
+        "command",
+        "recent_events"
+      ],
+      "type": "object"
+    },
+    "SessionsPage": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "next_before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessions": {
+          "items": {
+            "$ref": "#/$defs/PlaySession"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "sessions"
+      ],
+      "type": "object"
+    },
+    "SpecValidationResult": {
+      "properties": {
+        "execution_spec_hash": {
+          "type": "string"
+        },
+        "expires_at_unix": {
+          "$ref": "#/$defs/U64"
+        },
+        "identity": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "input_hash": {
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/ExecutionProfile"
+        },
+        "submitted_spec_hash": {
+          "type": "string"
+        },
+        "validation_token": {
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "validation_token",
+        "input_hash",
+        "submitted_spec_hash",
+        "execution_spec_hash",
+        "identity",
+        "profile",
+        "warnings",
+        "expires_at_unix"
+      ],
+      "type": "object"
+    },
+    "SubscriptionSnapshot": {
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "service_epoch": {
+          "$ref": "#/$defs/Id"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/JobsPage"
+        },
+        "subscription_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "topic_sequence": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "subscription_id",
+        "service_epoch",
+        "topic_sequence",
+        "cursor",
+        "snapshot"
+      ],
+      "type": "object"
+    },
+    "ToolResult": {
+      "oneOf": [
+        {
+          "properties": {
+            "coverage": {
+              "type": "string"
+            },
+            "faces": {
+              "items": {
+                "$ref": "#/$defs/CardFaceView"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "card",
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "oracle_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provenance": {
+              "type": "string"
+            },
+            "reasons": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "suggestions": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "faces",
+            "coverage",
+            "provenance",
+            "reasons",
+            "suggestions"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "expectations_held": {
+              "type": "boolean"
+            },
+            "explanation_scope": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "scenario",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "output": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "expectations_held",
+            "output",
+            "explanation_scope"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "artifact": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "column": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/U64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "compiled": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hooks": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "policy",
+              "type": "string"
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/U64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            },
+            "validation_scope": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "compiled",
+            "hooks",
+            "sha256",
+            "validation_scope"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "ci95": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "estimate": {
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "reference",
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "observations": {
+              "$ref": "#/$defs/U64"
+            },
+            "population": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "wins": {
+              "$ref": "#/$defs/U64"
+            }
+          },
+          "required": [
+            "kind",
+            "label",
+            "source",
+            "population",
+            "wins",
+            "observations",
+            "method"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "card_db_hash": {
+              "type": "string"
+            },
+            "cards": {
+              "$ref": "#/$defs/U64"
+            },
+            "engine_build": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "data",
+              "type": "string"
+            },
+            "parsed": {
+              "$ref": "#/$defs/U64"
+            },
+            "pool_hash": {
+              "type": "string"
+            },
+            "unsupported": {
+              "$ref": "#/$defs/U64"
+            },
+            "verified": {
+              "$ref": "#/$defs/U64"
+            }
+          },
+          "required": [
+            "kind",
+            "card_db_hash",
+            "pool_hash",
+            "engine_build",
+            "cards",
+            "verified",
+            "parsed",
+            "unsupported"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "U64": {
+      "description": "Canonical decimal u64 (0 through 18446744073709551615); never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$",
+      "type": "string"
+    },
+    "Unsubscribed": {
+      "properties": {
+        "subscription_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "subscription_id"
+      ],
+      "type": "object"
+    },
+    "ValidationOperation": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkspaceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "$ref": "#/$defs/OperationStatus"
+        },
+        "validation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpecValidationResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "operation_id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "WorkspaceError": {
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "current_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/U64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "field_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "type": "object"
+    },
+    "WorkspaceSummary": {
+      "properties": {
+        "canonical_path": {
+          "type": "string"
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "worker_budget": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "canonical_path",
+        "worker_budget",
+        "capabilities"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "not": {
+        "required": [
+          "error"
+        ]
+      },
+      "properties": {
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/ResultPayload"
+        }
+      },
+      "required": [
+        "protocol",
+        "request_id",
+        "result"
+      ],
+      "type": "object"
+    },
+    {
+      "not": {
+        "required": [
+          "result"
+        ]
+      },
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/WorkspaceError"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "protocol",
+        "request_id",
+        "error"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "WorkspaceResponse_ResultPayload"
+}

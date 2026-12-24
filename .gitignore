@@ -21,3 +21,13 @@ runs/
 
 # kiln mcp serve default work directory (runs, decks, live games)
 work/
+
+# Local workspace identity, locks, private inputs and job registry.
+.kiln/
+
+# Optional frontend/toolkit measurement builds.
+node_modules/
+ui/dist/
+ui/native-bench/target/
+ui/egui-bench/target/
+ui/desktop/target/

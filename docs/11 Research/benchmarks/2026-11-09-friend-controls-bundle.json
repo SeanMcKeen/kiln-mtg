@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "scope": "relocated bundle signatures/resources/real IPC; no graphics claim",
+  "checks": [
+    "resource manifest",
+    "ad-hoc signature verification",
+    "launch cwd outside checkout",
+    "sibling engine discovery",
+    "service autostart",
+    "installed card data and play capability"
+  ],
+  "required_capabilities": [
+    "sessions.lobby.host:local_owner",
+    "sessions.lobby.view:local_owner",
+    "sessions.admission:nonblocking_fifo_v1",
+    "sessions.view:temporal_events_v1"
+  ],
+  "engine_build": "04a224b611a2a16e80905ce901f2ebe10068925c2704020a9bdba9160bde6d6e",
+  "app": "/Users/smckeen/Documents/Programming/github.com/seanmckeen/mtg rules engine/work/packages/Kiln-friend-controls.app"
+}

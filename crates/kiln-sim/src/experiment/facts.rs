@@ -1,30 +1,24 @@
-//! Per-seat facts from a finished game's event log (Metrics Catalog
-//! `per_card`, `interaction`, `mana`; M7 plan S9).
-
-use std::collections::BTreeMap;
-
+//! Incremental per-seat facts (Metrics Catalog `per_card`, `interaction`,
+//! `mana`). Legacy extraction and future archive consumers share one collector.
+use kiln_engine::history::HistoryResult;
 use kiln_engine::ir::Effect;
 use kiln_engine::{CardPool, DefId, Event, Game, ZoneId};
 use kiln_protocol::record::{CardFact, SeatCards, SeatInteraction, SeatMana};
 use kiln_types::ObjectId;
+use std::{borrow::Borrow, collections::BTreeMap};
 
-/// What to extract.
 #[derive(Debug, Clone, Copy)]
 pub struct Want<'a> {
-    /// Seats whose cards are tracked (`per_card`); empty = none.
     pub card_seats: &'a [bool],
     pub interaction: bool,
     pub mana: bool,
 }
-
 #[derive(Debug, Default)]
 pub struct Facts {
     pub cards: Option<Vec<SeatCards>>,
     pub interaction: Option<Vec<SeatInteraction>>,
     pub mana: Option<Vec<SeatMana>>,
 }
-
-/// Whether a spell counters something (Counterspell, Force of Will, …).
 fn is_counterspell(pool: &CardPool, def: DefId) -> bool {
     pool.get(def).spell().is_some_and(|s| {
         let mut found = false;
@@ -35,59 +29,133 @@ fn is_counterspell(pool: &CardPool, def: DefId) -> bool {
     })
 }
 
-/// Walks the events. `hands` is each seat's opening hand (turn 0);
-/// `commanders` are left out of card facts.
-pub fn extract(
-    game: &Game,
-    hands: &[Vec<DefId>],
-    commanders: &[Vec<DefId>],
-    want: Want<'_>,
-) -> Facts {
-    let pool = game.card_pool();
-    let n = game.player_count();
-    let tracked = |seat: usize| want.card_seats.get(seat).copied().unwrap_or(false);
-    // seat → card → (seen turn, cast turn)
-    let mut cards: Vec<BTreeMap<DefId, (u32, Option<u32>)>> = vec![BTreeMap::new(); n];
-    for (seat, hand) in hands.iter().enumerate() {
-        if tracked(seat) {
-            for d in hand {
-                cards[seat].entry(*d).or_insert((0, None));
+/// Historical object association storage. Hosts may keep this scratch lookup
+/// on disk; failures abort fact extraction rather than publishing partial data.
+pub trait ObjectFactStore: std::fmt::Debug {
+    fn remember(&mut self, object: ObjectId, def: DefId, seat: usize) -> HistoryResult<()>;
+    fn lookup(&self, object: ObjectId) -> HistoryResult<Option<(DefId, usize)>>;
+}
+
+impl<S: ObjectFactStore + ?Sized> ObjectFactStore for Box<S> {
+    fn remember(&mut self, object: ObjectId, def: DefId, seat: usize) -> HistoryResult<()> {
+        (**self).remember(object, def, seat)
+    }
+    fn lookup(&self, object: ObjectId) -> HistoryResult<Option<(DefId, usize)>> {
+        (**self).lookup(object)
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct MemoryObjectFacts(BTreeMap<ObjectId, (DefId, usize)>);
+impl ObjectFactStore for MemoryObjectFacts {
+    fn remember(&mut self, object: ObjectId, def: DefId, seat: usize) -> HistoryResult<()> {
+        self.0.insert(object, (def, seat));
+        Ok(())
+    }
+    fn lookup(&self, object: ObjectId) -> HistoryResult<Option<(DefId, usize)>> {
+        Ok(self.0.get(&object).copied())
+    }
+}
+
+/// Feed original events exactly once and in order. A fallible archive reader
+/// can stop without publishing partial facts. The default map retains historical
+/// associations; managed hosts can supply disk storage with with_objects.
+#[derive(Debug)]
+pub struct FactsAccumulator<'a, S = MemoryObjectFacts> {
+    pool: &'a CardPool,
+    commanders: &'a [Vec<DefId>],
+    want: Want<'a>,
+    cards: Vec<BTreeMap<DefId, (u32, Option<u32>)>>,
+    inter: Vec<SeatInteraction>,
+    mana: Vec<SeatMana>,
+    objects: S,
+    turn: u32,
+    active: Option<usize>,
+    own_turns: Vec<u32>,
+    landed: bool,
+}
+impl<'a> FactsAccumulator<'a> {
+    pub fn new(
+        pool: &'a CardPool,
+        n: usize,
+        hands: &[Vec<DefId>],
+        commanders: &'a [Vec<DefId>],
+        want: Want<'a>,
+    ) -> Self {
+        Self::with_objects(
+            pool,
+            n,
+            hands,
+            commanders,
+            want,
+            MemoryObjectFacts::default(),
+        )
+    }
+    pub fn push(&mut self, event: &Event) {
+        self.try_push(event)
+            .expect("in-memory object facts perform no I/O");
+    }
+}
+impl<'a, S: ObjectFactStore> FactsAccumulator<'a, S> {
+    pub fn with_objects(
+        pool: &'a CardPool,
+        n: usize,
+        hands: &[Vec<DefId>],
+        commanders: &'a [Vec<DefId>],
+        want: Want<'a>,
+        objects: S,
+    ) -> Self {
+        let mut cards: Vec<BTreeMap<DefId, (u32, Option<u32>)>> = vec![BTreeMap::new(); n];
+        for (seat, hand) in hands.iter().enumerate() {
+            if want.card_seats.get(seat).copied().unwrap_or(false) {
+                for def in hand {
+                    cards[seat].entry(*def).or_insert((0, None));
+                }
             }
+        }
+        Self {
+            pool,
+            commanders,
+            want,
+            cards,
+            inter: vec![SeatInteraction::default(); n],
+            mana: vec![SeatMana::default(); n],
+            objects,
+            turn: 0,
+            active: None,
+            own_turns: vec![0; n],
+            landed: false,
         }
     }
-    let mut inter = vec![SeatInteraction::default(); n];
-    let mut mana = vec![SeatMana::default(); n];
-    let mut objects: BTreeMap<ObjectId, (DefId, usize)> = BTreeMap::new();
-    let mut turn = 0u32;
-    let mut active: Option<usize> = None;
-    let mut own_turns = vec![0u32; n];
-    let mut landed = false;
-    let close_turn = |active: Option<usize>, landed: bool, own: &[u32], mana: &mut [SeatMana]| {
-        if let Some(a) = active
-            && own[a] <= 5
-            && !landed
+    fn tracked(&self, seat: usize) -> bool {
+        self.want.card_seats.get(seat).copied().unwrap_or(false)
+    }
+    fn close_turn(&mut self) {
+        if let Some(active) = self.active
+            && self.own_turns[active] <= 5
+            && !self.landed
         {
-            mana[a].missed_land_drops += 1;
+            self.mana[active].missed_land_drops += 1;
         }
-    };
-    let cast =
-        |seat: usize, def: DefId, turn: u32, cards: &mut [BTreeMap<DefId, (u32, Option<u32>)>]| {
-            if tracked(seat) && !pool.get(def).token && !commanders[seat].contains(&def) {
-                let e = cards[seat].entry(def).or_insert((turn, None));
-                e.1.get_or_insert(turn);
-            }
-        };
-    for e in game.events() {
-        match e {
-            Event::TurnBegan { number, active: a } => {
-                close_turn(active, landed, &own_turns, &mut mana);
-                turn = *number;
-                let a = a.0 as usize;
-                active = Some(a);
-                landed = false;
-                own_turns[a] += 1;
-                if own_turns[a] <= 5 {
-                    mana[a].early_turns += 1;
+    }
+    fn cast(&mut self, seat: usize, def: DefId) {
+        if self.tracked(seat) && !self.pool.get(def).token && !self.commanders[seat].contains(&def)
+        {
+            let entry = self.cards[seat].entry(def).or_insert((self.turn, None));
+            entry.1.get_or_insert(self.turn);
+        }
+    }
+    pub fn try_push(&mut self, event: &Event) -> HistoryResult<()> {
+        match event {
+            Event::TurnBegan { number, active } => {
+                self.close_turn();
+                self.turn = *number;
+                let seat = usize::from(active.0);
+                self.active = Some(seat);
+                self.landed = false;
+                self.own_turns[seat] += 1;
+                if self.own_turns[seat] <= 5 {
+                    self.mana[seat].early_turns += 1;
                 }
             }
             Event::ZoneChange {
@@ -97,15 +165,16 @@ pub fn extract(
                 new,
                 ..
             } => {
-                objects.insert(*new, (*def, controller.0 as usize));
-                if let ZoneId::Hand(p) = to {
-                    let seat = p.0 as usize;
-                    if turn >= 1
-                        && tracked(seat)
-                        && !pool.get(*def).token
-                        && !commanders[seat].contains(def)
+                self.objects
+                    .remember(*new, *def, usize::from(controller.0))?;
+                if let ZoneId::Hand(player) = to {
+                    let seat = usize::from(player.0);
+                    if self.turn >= 1
+                        && self.tracked(seat)
+                        && !self.pool.get(*def).token
+                        && !self.commanders[seat].contains(def)
                     {
-                        cards[seat].entry(*def).or_insert((turn, None));
+                        self.cards[seat].entry(*def).or_insert((self.turn, None));
                     }
                 }
             }
@@ -114,64 +183,126 @@ pub fn extract(
                 object,
                 def,
             } => {
-                let seat = player.0 as usize;
-                objects.insert(*object, (*def, seat));
-                cast(seat, *def, turn, &mut cards);
-                if want.interaction && is_counterspell(pool, *def) {
-                    inter[seat].counterspells += 1;
+                let seat = usize::from(player.0);
+                self.objects.remember(*object, *def, seat)?;
+                self.cast(seat, *def);
+                if self.want.interaction && is_counterspell(self.pool, *def) {
+                    self.inter[seat].counterspells += 1;
                 }
             }
             Event::LandPlayed { player, object, .. } => {
-                let seat = player.0 as usize;
-                mana[seat].lands_played += 1;
-                if active == Some(seat) {
-                    landed = true;
+                let seat = usize::from(player.0);
+                self.mana[seat].lands_played += 1;
+                if self.active == Some(seat) {
+                    self.landed = true;
                 }
-                if let Some((def, _)) = objects.get(object).copied() {
-                    cast(seat, def, turn, &mut cards);
+                if let Some((def, _)) = self.objects.lookup(*object)? {
+                    self.cast(seat, def);
                 }
             }
             Event::Countered { object } => {
-                if let Some((_, seat)) = objects.get(object) {
-                    inter[*seat].countered += 1;
+                if let Some((_, seat)) = self.objects.lookup(*object)? {
+                    self.inter[seat].countered += 1;
                 }
             }
             Event::BecameTarget {
                 target, controller, ..
             } => {
-                if let Some((_, owner)) = objects.get(target)
-                    && *owner != controller.0 as usize
+                if let Some((_, owner)) = self.objects.lookup(*target)?
+                    && owner != usize::from(controller.0)
                 {
-                    inter[controller.0 as usize].targeted_opponents += 1;
+                    self.inter[usize::from(controller.0)].targeted_opponents += 1;
                 }
             }
-            Event::ManaAdded { player, .. } => {
-                mana[player.0 as usize].mana_produced += 1;
-            }
+            Event::ManaAdded { player, .. } => self.mana[usize::from(player.0)].mana_produced += 1,
             _ => {}
         }
+        Ok(())
     }
-    close_turn(active, landed, &own_turns, &mut mana);
-    Facts {
-        cards: want.card_seats.iter().any(|t| *t).then(|| {
-            cards
-                .into_iter()
-                .enumerate()
-                .filter(|(seat, _)| tracked(*seat))
-                .map(|(seat, m)| SeatCards {
-                    seat,
-                    cards: m
-                        .into_iter()
-                        .map(|(def, (seen, cast))| CardFact {
-                            name: pool.get(def).name.clone(),
-                            seen,
-                            cast,
-                        })
-                        .collect(),
-                })
-                .collect()
-        }),
-        interaction: want.interaction.then_some(inter),
-        mana: want.mana.then_some(mana),
+    pub fn finish(mut self) -> Facts {
+        self.close_turn();
+        let want = self.want;
+        let pool = self.pool;
+        Facts {
+            cards: want.card_seats.iter().any(|t| *t).then(|| {
+                self.cards
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(seat, _)| want.card_seats.get(*seat).copied().unwrap_or(false))
+                    .map(|(seat, cards)| SeatCards {
+                        seat,
+                        cards: cards
+                            .into_iter()
+                            .map(|(def, (seen, cast))| CardFact {
+                                name: pool.get(def).name.clone(),
+                                seen,
+                                cast,
+                            })
+                            .collect(),
+                    })
+                    .collect()
+            }),
+            interaction: want.interaction.then_some(self.inter),
+            mana: want.mana.then_some(self.mana),
+        }
     }
+}
+/// Legacy entry point: complete buffered events, identical collector semantics.
+pub fn extract(
+    game: &Game,
+    hands: &[Vec<DefId>],
+    commanders: &[Vec<DefId>],
+    want: Want<'_>,
+) -> Facts {
+    extract_events(
+        game.card_pool(),
+        game.player_count(),
+        game.events(),
+        hands,
+        commanders,
+        want,
+    )
+}
+/// Borrowed and owned event iterators share the same incremental collector.
+pub fn extract_events<I>(
+    pool: &CardPool,
+    n: usize,
+    events: I,
+    hands: &[Vec<DefId>],
+    commanders: &[Vec<DefId>],
+    want: Want<'_>,
+) -> Facts
+where
+    I: IntoIterator,
+    I::Item: Borrow<Event>,
+{
+    let mut accumulator = FactsAccumulator::new(pool, n, hands, commanders, want);
+    for event in events {
+        accumulator.push(event.borrow());
+    }
+    accumulator.finish()
+}
+
+/// Fallible original-history extraction. The host controls object-map storage;
+/// all rows must be acknowledged/readable before returning any report facts.
+/// Partial accumulations are discarded on archive/storage failure.
+pub fn extract_history_with_objects<S: ObjectFactStore>(
+    game: &Game,
+    hands: &[Vec<DefId>],
+    commanders: &[Vec<DefId>],
+    want: Want<'_>,
+    objects: S,
+) -> HistoryResult<Facts> {
+    let mut accumulator = FactsAccumulator::with_objects(
+        game.card_pool(),
+        game.player_count(),
+        hands,
+        commanders,
+        want,
+        objects,
+    );
+    game.visit_event_history(0..game.logged_event_count(), |_, event| {
+        accumulator.try_push(event)
+    })?;
+    Ok(accumulator.finish())
 }

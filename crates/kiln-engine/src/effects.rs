@@ -6393,10 +6393,21 @@ impl Game {
         to: ZoneId,
         top: bool,
     ) -> Option<ObjectId> {
+        self.fx_move_with(ctx, id, to, top, |_, _| {})
+    }
+
+    fn fx_move_with(
+        &mut self,
+        ctx: &mut EffectCtx,
+        id: ObjectId,
+        to: ZoneId,
+        top: bool,
+        entering: impl FnOnce(&mut Self, ObjectId),
+    ) -> Option<ObjectId> {
         if let Some(k) = self.known(ctx, id) {
             ctx.lki.push(k);
         }
-        let new = self.move_object(id, to, top);
+        let new = self.move_object_with(id, to, top, entering);
         follow_source(ctx, id, new, to);
         follow_remembered(ctx, id, new, to);
         new
@@ -6571,11 +6582,12 @@ impl Game {
         let mut new_ids = SmallVec::new();
         for &id in ids {
             if self.obj(id).is_some_and(|o| o.zone != ZoneId::Exile)
-                && let Some(new) = self.fx_move(ctx, id, ZoneId::Exile, true)
+                && let Some(new) = self.fx_move_with(ctx, id, ZoneId::Exile, true, |game, new| {
+                    if face_down {
+                        game.face_down.push(new);
+                    }
+                })
             {
-                if face_down {
-                    self.face_down.push(new);
-                }
                 new_ids.push(new);
             }
         }

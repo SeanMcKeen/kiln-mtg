@@ -14,6 +14,20 @@ use crate::{DbArgs, card_library, print_json};
 
 #[derive(Debug, Subcommand)]
 pub enum SimCmd {
+    /// Submit to an already running independent workspace service.
+    Submit {
+        spec: PathBuf,
+        #[arg(long)]
+        workspace: PathBuf,
+        #[arg(long)]
+        request_id: String,
+        #[arg(long, default_value_t = 1)]
+        workers: u32,
+        #[arg(long)]
+        compact: bool,
+        #[arg(long)]
+        json: bool,
+    },
     /// Run an experiment spec (kiln-spec/1). Running it again resumes.
     Run {
         spec: PathBuf,
@@ -61,6 +75,14 @@ fn fail(e: &ExperimentError) -> ExitCode {
 
 pub fn sim(cmd: SimCmd) -> Result<ExitCode> {
     match cmd {
+        SimCmd::Submit {
+            spec,
+            workspace,
+            request_id,
+            workers,
+            compact,
+            json,
+        } => crate::service::submit(&spec, &workspace, request_id, workers, compact, json),
         SimCmd::Run {
             spec,
             threads,

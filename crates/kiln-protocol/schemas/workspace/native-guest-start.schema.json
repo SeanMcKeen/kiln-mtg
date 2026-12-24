@@ -1,0 +1,191 @@
+{
+  "$defs": {
+    "FriendHostingInfo": {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "ephemeral_identity": {
+          "description": "Initial transport slice: no private keys are saved to workspace files.",
+          "type": "boolean"
+        },
+        "hosting_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "root_certificate": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "root_sha256": {
+          "type": "string"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "hosting_id",
+        "session_id",
+        "address",
+        "root_certificate",
+        "root_sha256",
+        "ephemeral_identity"
+      ],
+      "type": "object"
+    },
+    "FriendSecret": {
+      "description": "Serialized only for an explicit credential exchange. Never Debug/log a frame.",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "join",
+          "type": "string"
+        },
+        "approved_root_sha256": {
+          "type": "string"
+        },
+        "info": {
+          "$ref": "#/$defs/FriendHostingInfo"
+        },
+        "invitation": {
+          "$ref": "#/$defs/FriendSecret"
+        }
+      },
+      "required": [
+        "action",
+        "info",
+        "approved_root_sha256",
+        "invitation"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "resume",
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "profile_id"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "retry_preparation",
+          "type": "string"
+        },
+        "approved_root_sha256": {
+          "type": "string"
+        },
+        "info": {
+          "$ref": "#/$defs/FriendHostingInfo"
+        },
+        "invitation": {
+          "$ref": "#/$defs/FriendSecret"
+        },
+        "profile_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "profile_id",
+        "info",
+        "approved_root_sha256",
+        "invitation"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "replace_pin",
+          "type": "string"
+        },
+        "approved_root_sha256": {
+          "type": "string"
+        },
+        "info": {
+          "$ref": "#/$defs/FriendHostingInfo"
+        },
+        "profile_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "profile_id",
+        "info",
+        "approved_root_sha256"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "discard_unpublished",
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "profile_id"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "forget",
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "profile_id"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "GuestStart"
+}

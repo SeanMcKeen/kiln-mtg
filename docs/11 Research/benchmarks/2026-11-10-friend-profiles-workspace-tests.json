@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Full Rust workspace regression against fixed bundled SQLite; local TLS and canned fixtures only, no real provider calls",
+  "passed_tests": 382,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 64,
+  "rusqlite": "0.41.1",
+  "libsqlite3_sys": "0.39.1",
+  "bundled_sqlite_header_version": "3.54.1",
+  "linked_sqlite_fix_test": "bundled_sqlite_contains_the_wal_reset_corruption_fix passed; actual SQL sqlite_version matches linked library and is >=3.51.3",
+  "log": "/private/tmp/kiln-friend-profiles-workspace-final-20261110.log",
+  "log_sha256": "84fcc825be72d77a29c026a6199560ca9fafd75d2a889bbe058a2bcbb63995b8",
+  "notes": [
+    "29 feature-enabled vault/profile groups overlap 28 workspace tests plus one macOS status-map group. Do not add them as independent coverage.",
+    "Eight actual TLS groups include durable published Join/move recovery and exactly one native choice.",
+    "Earlier pre-upgrade workspace logs are preserved; they do not establish the SQLite fix.",
+    "Native guest actor/background heartbeat/Tauri/GUI and actual Keychain/cross-device acceptance remain open.",
+    "Final run includes the corrected default-Keychain binding/exclusive add and explicit invalid-request classification; real no-prompt Keychain probe reports Locked."
+  ],
+  "additional_checks": {
+    "root_clippy_all_targets": "passed",
+    "friends_all_features_clippy": "passed",
+    "rust_format": "passed",
+    "generated_schemas": "passed",
+    "svelte_errors": 0,
+    "svelte_warnings": 0
+  }
+}

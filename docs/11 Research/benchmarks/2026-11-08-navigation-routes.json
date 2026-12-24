@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "scope": "route parsing and DOM history state; no native layout claim",
+  "checks": [
+    "all destinations round trip",
+    "game keys and boundaries retain max u64 exactly",
+    "reject unsupported, duplicate and secret parameters",
+    "reject malformed paths and unsafe integers",
+    "reject invalid game filters",
+    "malformed stored pagers reset safely",
+    "connected routes bind workspace without adding history",
+    "navigation adds history and leaves queue state intact",
+    "stale components cannot change the current route",
+    "Back restores the run entry and pager",
+    "Back restores queue cursor, filter and scroll",
+    "Forward restores exact replay boundary and filters",
+    "tool tab changes add an entry, filter edits replace it"
+  ]
+}

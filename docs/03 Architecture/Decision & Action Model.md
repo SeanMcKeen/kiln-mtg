@@ -2,7 +2,7 @@
 type: architecture
 status: proposed
 tags: [architecture, decisions, api, core]
-updated: 2026-10-20
+updated: 2026-11-03
 ---
 
 # Decision & Action Model
@@ -11,6 +11,9 @@ updated: 2026-10-20
 > Policies, the search AI, the LLM bridge, the judge REPL, Python users and the MCP server all interact with games **only** through `PendingDecision → Choice`. Getting it right is what delivers "illegal actions are impossible, legal choices are all available."
 
 ## Core contract
+
+For GUI implementation, inspect the current `kiln-engine/src/decision.rs`: all implemented choices are sequential indexed options. The sketch below is historical design, not the current enum. [[Workbench Play Sessions]] maps every current variant to a proposed human input control while preserving the engine's `Choice { decision, option }` contract.
+
 1. The engine runs until some player must choose. It then returns a `PendingDecision`.
 2. The `PendingDecision` holds **the complete set of legal options**, either enumerated or as a compact, validated constraint (see "Large option spaces" below).
 3. A client returns a `Choice` that references an option. The engine **re-validates** it and rejects anything not offered. That rejection means a client bug. It is never a way to probe the rules.

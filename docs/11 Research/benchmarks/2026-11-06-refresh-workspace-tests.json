@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "counts": {
+    "passed": 234,
+    "failed": 0,
+    "ignored": 3
+  },
+  "command": "env -u KILN_BLESS cargo test --offline --workspace",
+  "log": "/private/tmp/kiln-refresh-workspace-tests-final-20261106.log",
+  "scope": "root workspace regression suite; local canned-provider mocks only; no graphics claim"
+}

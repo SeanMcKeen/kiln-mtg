@@ -14,10 +14,29 @@ use kiln_protocol::report::{
 use kiln_protocol::spec::{Mode, PolicySpec, Seating, Spec};
 use kiln_protocol::{GameRecord, Outcome, RunManifest, RunStatus};
 
-use super::stats::{
-    benjamini_hochberg, mean, median_ci, paired_mean_ci, quantile, r4, two_proportion_p, wilson,
-};
+use super::stats::{Distribution, benjamini_hochberg, r4, two_proportion_p, wilson};
 use super::{ExperimentError, OPPONENT, store};
+mod partitioned;
+pub use partitioned::PartitionedReport;
+mod cards;
+pub use cards::PerCardAccumulator;
+mod opening;
+pub use opening::OpeningHandAccumulator;
+mod paired;
+pub use paired::PairedOutcomeAccumulator;
+mod policies;
+pub use policies::PolicyAccumulator;
+mod decisions;
+pub use decisions::DecisionKindAccumulator;
+
+/// Optional folds of immutable originals. None preserves the legacy record
+/// calculation; Some(empty) is an explicitly recorded empty summary.
+#[derive(Debug, Default)]
+pub struct ConfigurationSummaries {
+    pub cards: Option<PerCardReport>,
+    pub policies: Option<Vec<kiln_protocol::report::DeckPolicy>>,
+    pub decision_kinds: Option<BTreeMap<String, u64>>,
+}
 
 /// The Comprehensive Rules version the engine implements.
 pub const CR_VERSION: &str = "2026-06-19";
@@ -39,17 +58,34 @@ fn label_seed(seed: u64, label: &str) -> u64 {
     })
 }
 
-fn dist(mut v: Vec<u32>, seed: u64) -> Dist {
-    v.sort_unstable();
-    let (lo, hi) = median_ci(&v, seed);
-    Dist {
-        n: v.len() as u64,
-        mean: r4(mean(&v)),
-        median: quantile(&v, 0.5),
-        median_ci95: [lo, hi],
-        p10: quantile(&v, 0.1),
-        p90: quantile(&v, 0.9),
+fn dist(
+    values: impl IntoIterator<Item = u32>,
+    seed: u64,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Dist, ExperimentError> {
+    let mut data = Distribution::default();
+    for (index, value) in values.into_iter().enumerate() {
+        if index % 128 == 0 {
+            super::control::check(cancel)?;
+        }
+        data.push(value);
     }
+    distribution(data, seed, cancel)
+}
+fn distribution(
+    values: Distribution,
+    seed: u64,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Dist, ExperimentError> {
+    let summary = values.summary_controlled(seed, cancel)?;
+    Ok(Dist {
+        n: summary.n,
+        mean: r4(summary.mean),
+        median: summary.median,
+        median_ci95: summary.median_ci95,
+        p10: summary.p10,
+        p90: summary.p90,
+    })
 }
 
 /// How many turns seat `seat` (0 = first) has begun by game turn `turn`:
@@ -107,15 +143,23 @@ fn finish_positions(r: &GameRecord) -> Vec<usize> {
         .collect()
 }
 
-fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigReport {
+fn config_report(
+    spec: &Spec,
+    config: &str,
+    records: &[&GameRecord],
+    cancel: &std::sync::atomic::AtomicBool,
+    summaries: ConfigurationSummaries,
+) -> Result<ConfigReport, ExperimentError> {
+    super::control::check(cancel)?;
     let m = &spec.metrics;
     let total = records.len() as u64;
-    let played: Vec<&GameRecord> = records
-        .iter()
-        .copied()
-        .filter(|r| r.outcome != Outcome::Capped)
-        .collect();
-    let n_played = played.len() as u64;
+    let played = || {
+        records
+            .iter()
+            .copied()
+            .filter(|r| r.outcome != Outcome::Capped)
+    };
+    let n_played = played().count() as u64;
     let seats = records.first().map_or(0, |r| r.seats.len());
     let decks = deck_order(spec, records);
     let seed = |label: &str| label_seed(spec.seed, &format!("{config}/{label}"));
@@ -123,7 +167,7 @@ fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigRe
 
     let win_rates = m.win_rates.then(|| {
         let mut head_to_head: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
-        for r in &played {
+        for r in played() {
             if let Some(w) = deck_of_winner(r) {
                 for (seat, d) in r.seats.iter().enumerate() {
                     if Some(seat) != r.winner && d != OPPONENT {
@@ -139,27 +183,28 @@ fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigRe
         let deck_rates = decks
             .iter()
             .map(|d| {
-                let mine: Vec<&&GameRecord> =
-                    played.iter().filter(|r| r.seats.contains(d)).collect();
-                let wins = mine
-                    .iter()
-                    .filter(|r| deck_of_winner(r).as_deref() == Some(d.as_str()))
-                    .count() as u64;
-                let by_seat = (0..seats)
-                    .map(|s| {
-                        let here: Vec<&&&GameRecord> =
-                            mine.iter().filter(|r| r.seats[s] == *d).collect();
-                        let k = here.iter().filter(|r| r.winner == Some(s)).count() as u64;
-                        rate(k, here.len() as u64)
-                    })
-                    .collect();
+                let mut samples = 0u64;
+                let mut wins = 0u64;
+                let mut seats_acc = vec![(0u64, 0u64); seats];
                 let mut finish = vec![0u64; seats];
-                for r in &mine {
+                for r in played() {
+                    if !r.seats.contains(d) {
+                        continue;
+                    }
+                    samples += 1;
+                    wins += u64::from(deck_of_winner(r).as_deref() == Some(d.as_str()));
+                    for (s, (k, n)) in seats_acc.iter_mut().enumerate() {
+                        if r.seats[s] == *d {
+                            *n += 1;
+                            *k += u64::from(r.winner == Some(s));
+                        }
+                    }
                     if let Some(seat) = r.seats.iter().position(|x| x == d) {
                         finish[finish_positions(r)[seat]] += 1;
                     }
                 }
-                let win = rate(wins, mine.len() as u64);
+                let by_seat = seats_acc.into_iter().map(|(k, n)| rate(k, n)).collect();
+                let win = rate(wins, samples);
                 DeckWinRate {
                     deck: d.clone(),
                     vs_baseline: r4(win.rate - 1.0 / seats.max(1) as f64),
@@ -171,7 +216,7 @@ fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigRe
             .collect();
         let by_seat = (0..seats)
             .map(|s| {
-                let k = played.iter().filter(|r| r.winner == Some(s)).count() as u64;
+                let k = played().filter(|r| r.winner == Some(s)).count() as u64;
                 rate(k, n_played)
             })
             .collect();
@@ -182,94 +227,91 @@ fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigRe
         }
     });
 
-    let game_shape = m.game_shape.then(|| {
-        let turns: Vec<u32> = played.iter().map(|r| r.turns).collect();
-        let rounds: Vec<u32> = played
-            .iter()
-            .map(|r| r.turns.div_ceil(u32::try_from(seats.max(1)).unwrap_or(1)))
-            .collect();
-        let decks = decks
-            .iter()
-            .map(|d| {
-                let won: Vec<&&GameRecord> = played
-                    .iter()
-                    .filter(|r| deck_of_winner(r).as_deref() == Some(d.as_str()))
-                    .collect();
-                let mut types: BTreeMap<String, u64> = BTreeMap::new();
-                for r in &won {
-                    if let Some(t) = &r.win_type {
-                        *types.entry(t.clone()).or_default() += 1;
+    let game_shape = m
+        .game_shape
+        .then(|| -> Result<GameShape, ExperimentError> {
+            super::control::check(cancel)?;
+            let turns = played().map(|r| r.turns);
+            let rounds =
+                played().map(|r| r.turns.div_ceil(u32::try_from(seats.max(1)).unwrap_or(1)));
+            let decks = decks
+                .iter()
+                .map(|d| {
+                    super::control::check(cancel)?;
+                    let mut won = 0u64;
+                    let mut win_turns = Distribution::default();
+                    let mut types: BTreeMap<String, u64> = BTreeMap::new();
+                    for r in played() {
+                        super::control::check(cancel)?;
+                        if deck_of_winner(r).as_deref() != Some(d.as_str()) {
+                            continue;
+                        }
+                        won += 1;
+                        win_turns.push(own_turn(r.turns, r.winner.unwrap_or(0), r.seats.len()));
+                        if let Some(t) = &r.win_type {
+                            *types.entry(t.clone()).or_default() += 1;
+                        }
                     }
-                }
-                let loss_turns: Vec<u32> = played
-                    .iter()
-                    .flat_map(|r| {
-                        r.eliminations
-                            .iter()
-                            .filter(|e| r.seats[e.seat] == *d)
-                            .map(|e| own_turn(e.turn, e.seat, r.seats.len()))
+                    let loss_turns: Distribution = played()
+                        .flat_map(|r| {
+                            r.eliminations
+                                .iter()
+                                .filter(|e| r.seats[e.seat] == *d)
+                                .map(|e| own_turn(e.turn, e.seat, r.seats.len()))
+                        })
+                        .collect();
+                    Ok(DeckShape {
+                        deck: d.clone(),
+                        win_turn: (!win_turns.is_empty())
+                            .then(|| distribution(win_turns, seed(d), cancel))
+                            .transpose()?,
+                        win_types: types.into_iter().map(|(t, k)| (t, rate(k, won))).collect(),
+                        loss_turn: (!loss_turns.is_empty())
+                            .then(|| distribution(loss_turns, seed(&format!("{d}/loss")), cancel))
+                            .transpose()?,
                     })
-                    .collect();
-                DeckShape {
-                    deck: d.clone(),
-                    win_turn: (!won.is_empty()).then(|| {
-                        dist(
-                            won.iter()
-                                .map(|r| own_turn(r.turns, r.winner.unwrap_or(0), r.seats.len()))
-                                .collect(),
-                            seed(d),
-                        )
-                    }),
-                    win_types: types
-                        .into_iter()
-                        .map(|(t, k)| (t, rate(k, won.len() as u64)))
-                        .collect(),
-                    loss_turn: (!loss_turns.is_empty())
-                        .then(|| dist(loss_turns, seed(&format!("{d}/loss")))),
-                }
+                })
+                .collect::<Result<_, ExperimentError>>()?;
+            Ok(GameShape {
+                turns: dist(turns, seed("turns"), cancel)?,
+                rounds: dist(rounds, seed("rounds"), cancel)?,
+                decks,
             })
-            .collect();
-        GameShape {
-            turns: dist(turns, seed("turns")),
-            rounds: dist(rounds, seed("rounds")),
-            decks,
-        }
-    });
+        })
+        .transpose()?;
 
     let mulligans = if m.mulligans {
         decks
             .iter()
             .map(|d| {
-                let mut taken: Vec<(u32, Option<bool>)> = Vec::new();
+                let mut taken: BTreeMap<u32, (u64, u64, u64)> = BTreeMap::new();
+                let mut n = 0u64;
                 for r in records {
                     for (seat, x) in r.seats.iter().enumerate() {
                         if x == d {
-                            let won =
-                                (r.outcome != Outcome::Capped).then_some(r.winner == Some(seat));
-                            taken.push((r.mulligans[seat], won));
+                            n += 1;
+                            let entry = taken.entry(r.mulligans[seat]).or_default();
+                            entry.0 += 1;
+                            if r.outcome != Outcome::Capped {
+                                entry.1 += 1;
+                                entry.2 += u64::from(r.winner == Some(seat));
+                            }
                         }
                     }
                 }
-                let most = taken.iter().map(|t| t.0).max().unwrap_or(0) as usize;
-                let n = taken.len() as u64;
+                let most = taken.last_key_value().map_or(0, |(k, _)| *k) as usize;
                 let players = records.first().map_or(4, |r| r.seats.len());
                 DeckMulligans {
                     deck: d.clone(),
                     hand_sizes: hand_sizes(most, players),
                     kept_at: (0..=most)
-                        .map(|k| rate(taken.iter().filter(|t| t.0 as usize == k).count() as u64, n))
+                        .map(|k| rate(taken.get(&(k as u32)).map_or(0, |v| v.0), n))
                         .collect(),
                     win_rate_by_mulligans: (0..=most)
                         .map(|k| {
-                            let games: Vec<bool> = taken
-                                .iter()
-                                .filter(|t| t.0 as usize == k)
-                                .filter_map(|t| t.1)
-                                .collect();
-                            rate(
-                                games.iter().filter(|w| **w).count() as u64,
-                                games.len() as u64,
-                            )
+                            let (_, games, wins) =
+                                taken.get(&(k as u32)).copied().unwrap_or_default();
+                            rate(wins, games)
                         })
                         .collect(),
                 }
@@ -279,52 +321,60 @@ fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigRe
         Vec::new()
     };
 
-    let decision_stats = m.decision_stats.then(|| {
-        let mut by_kind: BTreeMap<String, u64> = BTreeMap::new();
-        for r in records {
-            for (k, n) in r.decision_kinds.iter().flatten() {
-                *by_kind.entry(k.clone()).or_default() += n;
-            }
-        }
-        DecisionStats {
-            decisions_per_game: dist(
-                records
-                    .iter()
-                    .map(|r| u32::try_from(r.decisions).unwrap_or(u32::MAX))
-                    .collect(),
-                seed("decisions"),
-            ),
-            by_kind,
-        }
-    });
+    let decision_stats = m
+        .decision_stats
+        .then(|| -> Result<DecisionStats, ExperimentError> {
+            let by_kind = if let Some(counts) = summaries.decision_kinds {
+                counts
+            } else {
+                let mut counts = DecisionKindAccumulator::new(config);
+                for record in records {
+                    counts.observe(record, cancel)?;
+                }
+                counts.finish(cancel)?
+            };
+            Ok(DecisionStats {
+                decisions_per_game: dist(
+                    records
+                        .iter()
+                        .map(|r| u32::try_from(r.decisions).unwrap_or(u32::MAX)),
+                    seed("decisions"),
+                    cancel,
+                )?,
+                by_kind,
+            })
+        })
+        .transpose()?;
 
     let timing = m.timing.then(|| {
-        let timed: Vec<&kiln_protocol::record::Timing> =
-            records.iter().filter_map(|r| r.timing.as_ref()).collect();
-        let total: u64 = timed.iter().map(|t| t.total_us).sum();
-        let mean_us = total as f64 / timed.len().max(1) as f64;
+        let mut n = 0u64;
+        let mut total = 0u64;
+        let mut policy = vec![0u64; seats];
+        for timing in records.iter().filter_map(|r| r.timing.as_ref()) {
+            n += 1;
+            total += timing.total_us;
+            for (s, value) in policy.iter_mut().enumerate() {
+                *value += timing.policy_us.get(s).copied().unwrap_or(0);
+            }
+        }
+        let mean_us = total as f64 / n.max(1) as f64;
         TimingStats {
             note: "wall-clock time: varies by machine and run (not deterministic)".into(),
             games_per_second_per_core: r4(if mean_us > 0.0 { 1e6 / mean_us } else { 0.0 }),
             mean_game_ms: r4(mean_us / 1000.0),
-            policy_share_by_seat: (0..seats)
-                .map(|s| {
-                    let p: u64 = timed
-                        .iter()
-                        .map(|t| t.policy_us.get(s).copied().unwrap_or(0))
-                        .sum();
-                    r4(p as f64 / total.max(1) as f64)
-                })
+            policy_share_by_seat: policy
+                .into_iter()
+                .map(|p| r4(p as f64 / total.max(1) as f64))
                 .collect(),
         }
     });
 
-    ConfigReport {
+    let report = ConfigReport {
         config: config.to_owned(),
         games: total,
         capped: rate(total - n_played, total),
         draws: rate(
-            played.iter().filter(|r| r.outcome == Outcome::Draw).count() as u64,
+            played().filter(|r| r.outcome == Outcome::Draw).count() as u64,
             n_played,
         ),
         win_rates,
@@ -334,12 +384,25 @@ fn config_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> ConfigRe
         per_card: m
             .per_card
             .enabled
-            .then(|| per_card_report(spec, config, records)),
+            .then(|| {
+                if let Some(report) = summaries.cards {
+                    Ok(report)
+                } else {
+                    per_card_report(spec, config, records, cancel)
+                }
+            })
+            .transpose()?,
         interaction: m.interaction.then(|| interaction_report(spec, records)),
         mana: m.mana.then(|| mana_report(spec, records)),
         timing,
-        policies: policy_report(spec, records),
-    }
+        policies: if let Some(policies) = summaries.policies {
+            policies
+        } else {
+            policy_report(spec, config, records, cancel)?
+        },
+    };
+    super::control::check(cancel)?;
+    Ok(report)
 }
 
 /// A policy recipe in words ("playbook(kinnan.rhai) → greedy").
@@ -378,51 +441,17 @@ pub fn recipe(p: &PolicySpec) -> String {
 
 /// Each deck's recipe and component counts (Policy Composition: "the report
 /// states each seat's policy recipe, and how often each component answered").
-fn policy_report(spec: &Spec, records: &[&GameRecord]) -> Vec<kiln_protocol::report::DeckPolicy> {
-    deck_order(spec, records)
-        .into_iter()
-        .map(|d| {
-            let base = spec.variants.get(&d).map(|v| v.base.clone());
-            let p = spec
-                .policies
-                .get(&d)
-                .or_else(|| base.as_ref().and_then(|b| spec.policies.get(b)))
-                .or_else(|| spec.policies.get("default"))
-                .cloned()
-                .unwrap_or_default();
-            let mut counters: BTreeMap<String, u64> = BTreeMap::new();
-            let mut errors: Vec<String> = Vec::new();
-            for r in records {
-                let Some(seat) = r.seats.iter().position(|s| *s == d) else {
-                    continue;
-                };
-                if let Some(s) = r.policy_stats.as_ref().and_then(|v| v.get(seat)) {
-                    for (k, n) in s {
-                        *counters.entry(k.clone()).or_default() += n;
-                    }
-                }
-                let prefix = format!("seat {}: ", seat + 1);
-                for e in r.policy_errors.iter().flatten() {
-                    if let Some(msg) = e.strip_prefix(&prefix)
-                        && errors.len() < 5
-                        && !errors.iter().any(|x| x == msg)
-                    {
-                        errors.push(msg.to_owned());
-                    }
-                }
-            }
-            let answered = counters.get("playbook:answered").copied().unwrap_or(0);
-            let fallback = counters.get("fallback:answered").copied().unwrap_or(0);
-            kiln_protocol::report::DeckPolicy {
-                deck: d,
-                recipe: recipe(&p),
-                playbook_share: (answered + fallback > 0)
-                    .then(|| r4(answered as f64 / (answered + fallback) as f64)),
-                counters,
-                errors,
-            }
-        })
-        .collect()
+fn policy_report(
+    spec: &Spec,
+    config: &str,
+    records: &[&GameRecord],
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Vec<kiln_protocol::report::DeckPolicy>, ExperimentError> {
+    let mut accumulator = PolicyAccumulator::new(spec, config);
+    for record in records {
+        accumulator.observe(record, cancel)?;
+    }
+    accumulator.finish(cancel)
 }
 
 /// Playbook runtime errors per this many decisions the playbook was asked
@@ -756,8 +785,22 @@ fn next_hints(spec: &Spec, dir: &str, records: &[GameRecord]) -> Vec<String> {
 
 /// Builds the detailed report.
 pub fn build(spec: &Spec, manifest: &RunManifest, records: &[GameRecord]) -> Report {
+    build_controlled(spec, manifest, records, &super::control::NEVER)
+        .expect("uncancelled report construction")
+}
+
+/// Checks between configuration-level calculations; a current statistical
+/// calculation remains synchronous. The compatibility builder is uncancelled.
+pub fn build_controlled(
+    spec: &Spec,
+    manifest: &RunManifest,
+    records: &[GameRecord],
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Report, ExperimentError> {
+    super::control::check(cancel)?;
     let mut names: Vec<&str> = Vec::new();
     for r in records {
+        super::control::check(cancel)?;
         if !names.contains(&r.config.as_str()) {
             names.push(&r.config);
         }
@@ -769,13 +812,49 @@ pub fn build(spec: &Spec, manifest: &RunManifest, records: &[GameRecord]) -> Rep
         .iter()
         .filter(|_| !opening)
         .map(|name| {
-            let mine: Vec<&GameRecord> = records.iter().filter(|r| r.config == *name).collect();
-            config_report(spec, name, &mine)
+            super::control::check(cancel)?;
+            let mut mine = Vec::new();
+            for r in records {
+                super::control::check(cancel)?;
+                if r.config == *name {
+                    mine.push(r);
+                }
+            }
+            let report =
+                config_report(spec, name, &mine, cancel, ConfigurationSummaries::default())?;
+            super::control::check(cancel)?;
+            Ok(report)
         })
-        .collect();
+        .collect::<Result<_, ExperimentError>>()?;
+    let dir = spec.outputs.dir.as_deref().unwrap_or_default();
+    let parts = ReportParts {
+        configs,
+        next: next_hints(spec, dir, records),
+        ab: if spec.mode == Mode::Ab {
+            ab_report(spec, records, cancel)?
+        } else {
+            Vec::new()
+        },
+        opening_hands: if opening {
+            opening_report(spec, records, cancel)?
+        } else {
+            Vec::new()
+        },
+    };
+    let report = assemble(spec, manifest, parts);
+    super::control::check(cancel)?;
+    Ok(report)
+}
+
+struct ReportParts {
+    configs: Vec<ConfigReport>,
+    ab: Vec<AbComparison>,
+    opening_hands: Vec<OpeningHandStats>,
+    next: Vec<String>,
+}
+fn assemble(spec: &Spec, manifest: &RunManifest, parts: ReportParts) -> Report {
     let mut warnings = manifest.warnings.clone();
-    warnings.extend(result_warnings(spec, manifest, &configs));
-    let dir = spec.outputs.dir.clone().unwrap_or_default();
+    warnings.extend(result_warnings(spec, manifest, &parts.configs));
     Report {
         report: REPORT_VERSION.into(),
         run_id: manifest.run.clone(),
@@ -789,20 +868,12 @@ pub fn build(spec: &Spec, manifest: &RunManifest, records: &[GameRecord]) -> Rep
             cr: CR_VERSION.into(),
             spec_hash: manifest.spec_hash.clone(),
         },
-        notable: notable(&configs, spec.mode),
-        next: next_hints(spec, &dir, records),
+        notable: notable(&parts.configs, spec.mode),
+        next: parts.next,
         warnings,
-        configs,
-        ab: if spec.mode == Mode::Ab {
-            ab_report(spec, records)
-        } else {
-            Vec::new()
-        },
-        opening_hands: if opening {
-            opening_report(spec, records)
-        } else {
-            Vec::new()
-        },
+        configs: parts.configs,
+        ab: parts.ab,
+        opening_hands: parts.opening_hands,
     }
 }
 
@@ -1160,68 +1231,187 @@ pub fn markdown(r: &Report) -> String {
 /// Rebuilds a run's report from its directory and writes `report.json`,
 /// `report.md` (and `games.csv` for `outputs.tables: csv`).
 pub fn write_report(dir: &Path) -> Result<Report, ExperimentError> {
+    write_report_controlled(dir, &super::control::NEVER)
+}
+
+pub fn write_report_controlled(
+    dir: &Path,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Report, ExperimentError> {
+    use std::io::Read;
+    super::control::check(cancel)?;
     let spec_path = dir.join(store::SPEC);
-    let text = std::fs::read_to_string(&spec_path)
+    let spec_file = std::fs::File::open(&spec_path)
+        .map_err(|e| ExperimentError::Run(format!("{}: {e}", spec_path.display())))?;
+    let mut text = String::new();
+    super::control::Reader(spec_file, cancel)
+        .read_to_string(&mut text)
         .map_err(|e| ExperimentError::Run(format!("{}: {e}", spec_path.display())))?;
     let spec = kiln_protocol::parse_spec(&text)?;
     let manifest = store::read_manifest(dir)?;
-    let records = store::read_records(dir)?;
-    let report = build(&spec, &manifest, &records);
-    let write = |name: &str, body: String| {
-        let p = dir.join(name);
-        std::fs::write(&p, body).map_err(|e| ExperimentError::Run(format!("{}: {e}", p.display())))
-    };
-    write(
-        "report.json",
-        serde_json::to_string_pretty(&report).unwrap_or_default() + "\n",
-    )?;
-    write("report.md", markdown(&report))?;
+    super::control::check(cancel)?;
+    let records = store::read_records_controlled(dir, cancel)?;
+    let report = build_controlled(&spec, &manifest, &records, cancel)?;
+    write_report_artifacts(dir, &report, cancel)?;
     if spec.outputs.tables == kiln_protocol::spec::TableFormat::Csv {
-        write("games.csv", games_csv(&records))?;
+        let path = dir.join("games.csv");
+        let file = std::fs::File::create(&path)
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+        games_csv(&records, super::control::Writer(file, cancel))
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
     }
+    super::control::check(cancel)?;
     Ok(report)
 }
 
+/// Write the same JSON/Markdown representation for either in-memory or
+/// partitioned calculation. CSV is a separate streamed record projection.
+pub fn write_report_artifacts(
+    dir: &Path,
+    report: &Report,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<(), ExperimentError> {
+    write_report_artifacts_checked(dir, report, cancel, || Ok(()))
+}
+
+/// The caller may check resources while serialized output is written. Checks
+/// occur before writing, at roughly 1 MiB intervals and when flushing; they are
+/// cooperative checks, not a reservation or a hard write-size/latency bound.
+pub fn write_report_artifacts_checked(
+    dir: &Path,
+    report: &Report,
+    cancel: &std::sync::atomic::AtomicBool,
+    mut checkpoint: impl FnMut() -> Result<(), ExperimentError>,
+) -> Result<(), ExperimentError> {
+    use std::io::Write;
+    super::control::check(cancel)?;
+    checkpoint()?;
+    let path = dir.join("report.json");
+    {
+        let file = std::fs::File::create(&path)
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+        let mut output = super::control::CheckpointWriter::new(
+            super::control::Writer(std::io::BufWriter::new(file), cancel),
+            &mut checkpoint,
+        );
+        serde_json::to_writer_pretty(&mut output, report)
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+        output
+            .write_all(b"\n")
+            .and_then(|()| output.flush())
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+    }
+    super::control::check(cancel)?;
+    checkpoint()?;
+    let path = dir.join("report.md");
+    let body = markdown(report);
+    super::control::check(cancel)?;
+    checkpoint()?;
+    {
+        let file = std::fs::File::create(&path)
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+        let mut output = super::control::CheckpointWriter::new(
+            super::control::Writer(file, cancel),
+            &mut checkpoint,
+        );
+        for bytes in body.as_bytes().chunks(64 * 1024) {
+            output
+                .write_all(bytes)
+                .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+        }
+        output
+            .flush()
+            .map_err(|e| ExperimentError::Run(format!("{}: {e}", path.display())))?;
+    }
+    super::control::check(cancel)
+}
+
 /// The games table as CSV (seats joined with `|`).
-fn games_csv(records: &[GameRecord]) -> String {
-    let mut s = String::from(
-        "config,index,seed,seats,outcome,winner,winner_deck,win_type,turns,mulligans,first_out,decisions,capped\n",
-    );
-    for r in records {
+fn games_csv(records: &[GameRecord], output: impl std::io::Write) -> Result<(), csv::Error> {
+    let mut writer = GameCsvWriter::new(output)?;
+    for record in records {
+        writer.write_game(record)?;
+    }
+    writer.finish()?;
+    Ok(())
+}
+
+/// Stream the existing CSV schema without retaining a run's records.
+#[derive(Debug)]
+pub struct GameCsvWriter<W: std::io::Write> {
+    writer: csv::Writer<W>,
+}
+impl<W: std::io::Write> GameCsvWriter<W> {
+    pub fn new(output: W) -> std::io::Result<Self> {
+        let mut writer = csv::WriterBuilder::new()
+            .terminator(csv::Terminator::Any(b'\n'))
+            .from_writer(output);
+        writer
+            .write_record([
+                "config",
+                "index",
+                "seed",
+                "seats",
+                "outcome",
+                "winner",
+                "winner_deck",
+                "win_type",
+                "turns",
+                "mulligans",
+                "first_out",
+                "decisions",
+                "capped",
+            ])
+            .map_err(csv_io)?;
+        Ok(Self { writer })
+    }
+    pub fn write_game(&mut self, r: &GameRecord) -> std::io::Result<()> {
         let winner_deck = r.winner.map(|w| r.seats[w].clone()).unwrap_or_default();
         let first_out = r
             .eliminations
             .first()
             .map(|e| r.seats[e.seat].clone())
             .unwrap_or_default();
-        let _ = writeln!(
-            s,
-            "{},{},{},{},{:?},{},{},{},{},{},{},{},{}",
-            r.config,
-            r.index,
-            r.seed,
-            r.seats.join("|"),
-            r.outcome,
-            r.winner.map(|w| w.to_string()).unwrap_or_default(),
-            winner_deck,
-            r.win_type.clone().unwrap_or_default(),
-            r.turns,
-            r.mulligans
-                .iter()
-                .map(u32::to_string)
-                .collect::<Vec<_>>()
-                .join("|"),
-            first_out,
-            r.decisions,
-            r.capped.clone().unwrap_or_default()
-        );
+        self.writer
+            .write_record([
+                r.config.clone(),
+                r.index.to_string(),
+                r.seed.to_string(),
+                r.seats.join("|"),
+                format!("{:?}", r.outcome),
+                r.winner.map(|w| w.to_string()).unwrap_or_default(),
+                winner_deck,
+                r.win_type.clone().unwrap_or_default(),
+                r.turns.to_string(),
+                r.mulligans
+                    .iter()
+                    .map(u32::to_string)
+                    .collect::<Vec<_>>()
+                    .join("|"),
+                first_out,
+                r.decisions.to_string(),
+                r.capped.clone().unwrap_or_default(),
+            ])
+            .map_err(csv_io)?;
+        Ok(())
     }
-    s
+    pub fn finish(mut self) -> std::io::Result<()> {
+        self.writer.flush()?;
+        Ok(())
+    }
+}
+
+fn csv_io(error: csv::Error) -> std::io::Error {
+    let message = error.to_string();
+    match error.into_kind() {
+        csv::ErrorKind::Io(error) => error,
+        _ => std::io::Error::new(std::io::ErrorKind::InvalidData, message),
+    }
 }
 
 // ---- per_card, interaction, mana, A/B, opening hands (M7 7.4) -------------
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 struct CardAcc {
     seen: u64,
     seen_wins: u64,
@@ -1229,99 +1419,20 @@ struct CardAcc {
     oh_wins: u64,
     cast: u64,
     cast_wins: u64,
-    cast_turns: Vec<u32>,
+    cast_turns: Distribution,
 }
 
-fn per_card_report(spec: &Spec, config: &str, records: &[&GameRecord]) -> PerCardReport {
-    let pc = &spec.metrics.per_card;
-    let mut decks_out = Vec::new();
-    for d in deck_order(spec, records) {
-        if !(pc.decks.is_empty() || pc.decks.contains(&d)) {
-            continue;
-        }
-        let mut games = 0u64;
-        let mut wins = 0u64;
-        let mut acc: BTreeMap<String, CardAcc> = BTreeMap::new();
-        for r in records.iter().filter(|r| r.outcome != Outcome::Capped) {
-            let Some(seat) = r.seats.iter().position(|x| *x == d) else {
-                continue;
-            };
-            let Some(facts) = r
-                .cards
-                .iter()
-                .flatten()
-                .find(|c| c.seat == seat)
-                .map(|c| &c.cards)
-            else {
-                continue;
-            };
-            let won = r.winner == Some(seat);
-            games += 1;
-            wins += u64::from(won);
-            for f in facts {
-                let a = acc.entry(f.name.clone()).or_default();
-                a.seen += 1;
-                a.seen_wins += u64::from(won);
-                if f.seen == 0 {
-                    a.oh += 1;
-                    a.oh_wins += u64::from(won);
-                }
-                if let Some(t) = f.cast {
-                    a.cast += 1;
-                    a.cast_wins += u64::from(won);
-                    // The deck's own turn, like win turns.
-                    a.cast_turns.push(own_turn(t, seat, r.seats.len()));
-                }
-            }
-        }
-        let mut cards: Vec<CardStats> = acc
-            .into_iter()
-            .map(|(name, a)| {
-                let enough = a.seen >= pc.min_samples;
-                let (unseen, unseen_wins) = (games - a.seen, wins - a.seen_wins);
-                let gih = rate(a.seen_wins, a.seen);
-                let iwd = (enough && unseen > 0)
-                    .then(|| r4(gih.rate - unseen_wins as f64 / unseen as f64));
-                CardStats {
-                    seen: rate(a.seen, games),
-                    cast: rate(a.cast, a.seen),
-                    gih_wr: enough.then_some(gih),
-                    oh_wr: (enough && a.oh > 0).then(|| rate(a.oh_wins, a.oh)),
-                    iwd,
-                    // Filled below from p-values across the deck's cards.
-                    iwd_q: iwd.map(|_| two_proportion_p(a.seen_wins, a.seen, unseen_wins, unseen)),
-                    cast_wr: (enough && a.cast > 0).then(|| rate(a.cast_wins, a.cast)),
-                    first_cast_turn: (!a.cast_turns.is_empty()).then(|| {
-                        dist(
-                            a.cast_turns,
-                            label_seed(spec.seed, &format!("{config}/{d}/{name}")),
-                        )
-                    }),
-                    dead: rate(a.seen - a.cast, a.seen),
-                    name,
-                }
-            })
-            .collect();
-        // Benjamini–Hochberg across the cards with enough samples.
-        let ps: Vec<f64> = cards.iter().filter_map(|c| c.iwd_q).collect();
-        let qs = benjamini_hochberg(&ps);
-        let mut qi = qs.into_iter();
-        for c in &mut cards {
-            if c.iwd_q.is_some() {
-                c.iwd_q = qi.next().map(r4);
-            }
-        }
-        cards.sort_by(|a, b| b.seen.k.cmp(&a.seen.k).then(a.name.cmp(&b.name)));
-        decks_out.push(DeckCards {
-            deck: d,
-            games,
-            cards,
-        });
+fn per_card_report(
+    spec: &Spec,
+    config: &str,
+    records: &[&GameRecord],
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<PerCardReport, ExperimentError> {
+    let mut accumulator = PerCardAccumulator::new(spec, config);
+    for record in records {
+        accumulator.observe(record, cancel)?;
     }
-    PerCardReport {
-        note: "correlational: long games see more cards, and tutors and wheels bias what's seen; use mode: ab for causal answers".into(),
-        decks: decks_out,
-    }
+    accumulator.finish(cancel)
 }
 
 fn per_game(total: u64, games: u64) -> f64 {
@@ -1385,7 +1496,12 @@ fn mana_report(spec: &Spec, records: &[&GameRecord]) -> BTreeMap<String, ManaSta
 }
 
 /// mode: ab — each variant against its base deck on the same seeds.
-fn ab_report(spec: &Spec, records: &[GameRecord]) -> Vec<AbComparison> {
+fn ab_report(
+    spec: &Spec,
+    records: &[GameRecord],
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Vec<AbComparison>, ExperimentError> {
+    super::control::check(cancel)?;
     let base: BTreeMap<u64, &GameRecord> = records
         .iter()
         .filter(|r| r.config == kiln_protocol::record::BASE_CONFIG)
@@ -1394,10 +1510,11 @@ fn ab_report(spec: &Spec, records: &[GameRecord]) -> Vec<AbComparison> {
     spec.variants
         .iter()
         .map(|(name, v)| {
+            super::control::check(cancel)?;
             let won = |r: &GameRecord, deck: &str| r.winner.is_some_and(|w| r.seats[w] == deck);
-            let (mut n, mut kb, mut kv) = (0u64, 0u64, 0u64);
-            let mut diffs = Vec::new();
+            let mut outcomes = PairedOutcomeAccumulator::default();
             for r in records.iter().filter(|r| r.config == *name) {
+                super::control::check(cancel)?;
                 let Some(b) = base.get(&r.index) else {
                     continue;
                 };
@@ -1405,69 +1522,109 @@ fn ab_report(spec: &Spec, records: &[GameRecord]) -> Vec<AbComparison> {
                     continue;
                 }
                 let (wb, wv) = (won(b, &v.base), won(r, name));
-                n += 1;
-                kb += u64::from(wb);
-                kv += u64::from(wv);
-                diffs.push(i32::from(wv) - i32::from(wb));
+                outcomes.observe(wb, wv)?;
             }
-            let (lo, hi) = paired_mean_ci(&diffs, label_seed(spec.seed, name));
-            AbComparison {
-                variant: name.clone(),
-                base_deck: v.base.clone(),
-                paired_games: n,
-                base: rate(kb, n),
-                variant_rate: rate(kv, n),
-                difference: r4((kv as f64 - kb as f64) / n.max(1) as f64),
-                difference_ci95: [r4(lo), r4(hi)],
-            }
+            outcomes.finish(spec, name, &v.base, cancel)
         })
         .collect()
 }
 
+/// Summarize original ordered paired differences without changing bootstrap
+/// draw order. Callers retain the difference vector, not whole paired records.
+pub fn paired_comparison(
+    spec: &Spec,
+    name: &str,
+    base: &str,
+    base_wins: u64,
+    variant_wins: u64,
+    diffs: &[i32],
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<AbComparison, ExperimentError> {
+    paired_comparison_indexed(
+        spec,
+        name,
+        base,
+        base_wins,
+        variant_wins,
+        diffs.len(),
+        |index| diffs[index],
+        cancel,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn paired_comparison_indexed(
+    spec: &Spec,
+    name: &str,
+    base: &str,
+    base_wins: u64,
+    variant_wins: u64,
+    length: usize,
+    at: impl Fn(usize) -> i32,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<AbComparison, ExperimentError> {
+    super::control::check(cancel)?;
+    let n = length as u64;
+    if base_wins > n || variant_wins > n {
+        return Err(ExperimentError::Run(
+            "paired wins exceed observations".into(),
+        ));
+    }
+    let mut sum = 0i128;
+    for index in 0..length {
+        let difference = at(index);
+        if index.is_multiple_of(128) {
+            super::control::check(cancel)?;
+        }
+        if !(-1..=1).contains(&difference) {
+            return Err(ExperimentError::Run(
+                "paired difference is outside the outcome domain".into(),
+            ));
+        }
+        sum += i128::from(difference);
+    }
+    if sum != i128::from(variant_wins) - i128::from(base_wins) {
+        return Err(ExperimentError::Run(
+            "paired counts differ from their ordered differences".into(),
+        ));
+    }
+    let (lo, hi) = super::stats::paired_mean_ci_indexed_controlled(
+        length,
+        at,
+        label_seed(spec.seed, name),
+        cancel,
+    )?;
+    Ok(AbComparison {
+        variant: name.into(),
+        base_deck: base.into(),
+        paired_games: n,
+        base: rate(base_wins, n),
+        variant_rate: rate(variant_wins, n),
+        difference: r4((variant_wins as f64 - base_wins as f64) / n.max(1) as f64),
+        difference_ci95: [r4(lo), r4(hi)],
+    })
+}
+
 /// mode: opening_hands — keep rates and feature rates per deck.
-fn opening_report(spec: &Spec, records: &[GameRecord]) -> Vec<OpeningHandStats> {
-    let features = spec
-        .opening_hands
-        .as_ref()
-        .map(|o| o.features.clone())
-        .unwrap_or_default();
+fn opening_report(
+    spec: &Spec,
+    records: &[GameRecord],
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<Vec<OpeningHandStats>, ExperimentError> {
     spec.decks
         .iter()
-        .map(|d| {
-            let mine: Vec<&GameRecord> = records.iter().filter(|r| r.config == d.id).collect();
-            let n = mine.len() as u64;
-            let most = mine.iter().map(|r| r.mulligans[0]).max().unwrap_or(0) as usize;
-            let kept_at = (0..=most)
-                .map(|k| {
-                    rate(
-                        mine.iter().filter(|r| r.mulligans[0] as usize == k).count() as u64,
-                        n,
-                    )
-                })
-                .collect();
-            let features = features
-                .iter()
-                .map(|(f, cards)| {
-                    let wanted: Vec<String> = cards.iter().map(|c| c.to_lowercase()).collect();
-                    let k = mine
-                        .iter()
-                        .filter(|r| {
-                            r.hand
-                                .iter()
-                                .flatten()
-                                .any(|c| wanted.contains(&c.to_lowercase()))
-                        })
-                        .count() as u64;
-                    (f.clone(), rate(k, n))
-                })
-                .collect();
-            OpeningHandStats {
-                deck: d.id.clone(),
-                hands: n,
-                hand_sizes: hand_sizes(most, mine.first().map_or(4, |r| r.seats.len())),
-                kept_at,
-                features,
+        .map(|deck| {
+            super::control::check(cancel)?;
+            let mut accumulator = OpeningHandAccumulator::new(spec, &deck.id)?;
+            for (index, record) in records.iter().enumerate() {
+                if index.is_multiple_of(128) {
+                    super::control::check(cancel)?;
+                }
+                if record.config == deck.id {
+                    accumulator.observe(record, cancel)?;
+                }
             }
+            accumulator.finish(cancel)
         })
         .collect()
 }

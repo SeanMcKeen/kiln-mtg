@@ -2,10 +2,13 @@
 type: vision
 status: accepted
 tags: [vision, scope]
-updated: 2026-10-20
+updated: 2026-11-03
 ---
 
 # Scope & Non-Goals
+
+> [!note] Accepted scope expansion (2026-11-03)
+> [[ADR-0016 Visual Workbench and Shared Runtime]] expands scope to a simulation workbench, detailed per-game logs, bulk statistics/graphs and eventual goldfish, AI and friend play. These replace the earlier GUI and human multiplayer exclusions. Delivery is staged in [[M14 Visual Workbench]]; shared workspace/protocol/registry implementation has begun.
 
 ## In scope
 - **Rules engine:**
@@ -44,13 +47,13 @@ updated: 2026-10-20
 
   See [[ADR-0008 AI-Agent and External Interfaces]].
 - **Rules judge tool:** scenario setup, stepping through actions, CR-cited explanations.
+- **Visual workbench and eventual playable sessions:** desktop simulation/report/replay UI, terminal-agent integration, human goldfish/AI/local play, then private friend matches. See [[Workbench Implementation Guide]] for separate release gates.
 - **Card data ingestion** from Scryfall and/or MTGJSON ([[ADR-0009 Card Data Source of Truth]]).
 
 ## Out of scope (non-goals)
 | Non-goal | Why | Note |
 |---|---|---|
-| Playable game client / GUI | Not the product. Others can build one on the library. | — |
-| Hosting online multiplayer for humans | Same reason as above. The JSON protocol makes it possible for others. | — |
+| Public ranked matchmaking / operated multiplayer hosting | Private friend play is planned; a public hosted service needs its own deployment/product decision. | [[Workbench Play Sessions]] |
 | Bundling card data, images, or CR text | Fan Content Policy and licensing. Everything is fetched. | [[Legal & Licensing]] |
 | Deck building / optimization AI | It may come later as a consumer of the sim lab, not part of the core. | [[12 Open Questions]] |
 | Un-sets, Acorn cards, silver-border | They don't follow the CR. Possibly later behind a flag. | — |

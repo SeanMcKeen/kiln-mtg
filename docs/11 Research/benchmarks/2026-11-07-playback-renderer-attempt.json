@@ -1,0 +1,8 @@
+{
+  "passed": false,
+  "scope": "agent-session browser launch; no rendered page",
+  "browser": "chromium",
+  "error": "macOS bootstrap_check_in MachPortRendezvousServer error 141, process SIGTRAP",
+  "output": "/private/tmp/kiln-renderer-playback-20261107",
+  "baseline_note": "Prior user-launched Terminal-03 baseline screenshot review remains valid; new playback screenshot acceptance is pending"
+}

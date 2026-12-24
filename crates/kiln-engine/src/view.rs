@@ -129,6 +129,24 @@ impl Game {
         PlayerView { game: self, me }
     }
 
+    /// Public-only object visibility, independent of any player's private
+    /// hand, search choice or library-top permission. No arbitrary seat is used
+    /// as a spectator authority.
+    pub fn public_object(&self, id: ObjectId) -> Option<VisibleObject> {
+        self.is_object_public(id)
+            .then(|| self.view(PlayerId(0)).object(id))
+            .flatten()
+    }
+
+    /// Cheap visibility predicate for public projections; no object/card clone.
+    pub fn is_object_public(&self, id: ObjectId) -> bool {
+        self.obj(id).is_some_and(|object| match object.zone {
+            ZoneId::Hand(_) | ZoneId::Library(_) => false,
+            ZoneId::Exile => !self.face_down.contains(&id),
+            _ => true,
+        })
+    }
+
     /// Invariant 5: the view snapshot for `me` exposes no hidden object
     /// (another player's hand, any library).
     pub fn audit_view(&self, me: PlayerId) -> Result<(), String> {
@@ -185,7 +203,15 @@ impl Game {
     }
 
     fn label(&self, d: &PendingDecision, i: usize) -> String {
-        let name = |id: ObjectId| self.name_of(id);
+        self.label_with_names(d, i, |id| self.name_of(id))
+    }
+
+    fn label_with_names(
+        &self,
+        d: &PendingDecision,
+        i: usize,
+        name: impl Fn(ObjectId) -> String,
+    ) -> String {
         let who = |id: ObjectId| {
             let n = name(id);
             match self.obj(id) {
@@ -636,7 +662,31 @@ impl<'g> PlayerView<'g> {
     }
 
     pub fn option_label(&self, i: usize) -> Option<String> {
-        self.pending().and_then(|_| self.game.option_label(i))
+        let pending = self.pending().filter(|d| i < d.option_count())?;
+        Some(self.game.label_with_names(pending, i, |id| {
+            if self.can_see(id) {
+                self.game.object_name(id).unwrap_or("a card").to_owned()
+            } else {
+                "a hidden card".to_owned()
+            }
+        }))
+    }
+
+    /// The authorized decider's exact remaining manual mana cost. This reads
+    /// the suspended casting task; clients must not reconstruct payment rules.
+    pub fn remaining_mana_cost(&self) -> Option<crate::mana::CostReq> {
+        let pending = self.pending()?;
+        let DecisionKind::ManaStep { spell, .. } = pending.kind else {
+            return None;
+        };
+        match self.game.tasks.last()? {
+            crate::engine::Task::ManualPay(task)
+                if task.spell == spell && task.payer == pending.player =>
+            {
+                Some(task.remaining)
+            }
+            _ => None,
+        }
     }
 
     pub fn player(&self, p: PlayerId) -> PublicPlayer {
@@ -675,18 +725,14 @@ impl<'g> PlayerView<'g> {
 
     /// Whether the viewer may see object `id` (CR 400.2).
     pub fn can_see(&self, id: ObjectId) -> bool {
-        // The cards the viewer's own pending choice offers are in front of
-        // them: a library they search (CR 701.23a), cards they look at
-        // (Brainstorm, scry), a hand they look through. The option labels
-        // name them already.
-        let offered = self.pending().is_some_and(|d| {
-            matches!(&d.kind, DecisionKind::ChooseCard { cards, .. } if cards.contains(&Some(id)))
-        });
-        if offered {
-            return true;
-        }
-        self.game.obj(id).is_some_and(|o| match o.zone {
-            // Bolas's Citadel: its controller may look at their top card.
+        let Some(object) = self.game.obj(id) else {
+            return false;
+        };
+        // Public objects and whole-hand access do not require a linear scan of
+        // a potentially large private search choice.
+        let ordinary = match object.zone {
+            // Bolas's Citadel: its controller may look at their top card; a
+            // revealed top card (Oracle of Mul Daya) is public.
             ZoneId::Library(p) => {
                 (self.game.sees_as(self.me, p) && self.game.top_card_visible(p) == Some(id))
                     || self.game.top_card_revealed(p) == Some(id)
@@ -696,6 +742,16 @@ impl<'g> PlayerView<'g> {
             // CR 406.3
             ZoneId::Exile => !self.game.face_down.contains(&id),
             _ => true,
+        };
+        if ordinary {
+            return true;
+        }
+        // The cards the viewer's own pending choice offers are in front of
+        // them: a library they search (CR 701.23a), cards they look at
+        // (Brainstorm, scry), a hand they look through. The option labels
+        // name them already.
+        self.pending().is_some_and(|d| {
+            matches!(&d.kind, DecisionKind::ChooseCard { cards, .. } if cards.contains(&Some(id)))
         })
     }
 
@@ -779,14 +835,50 @@ impl<'g> PlayerView<'g> {
     /// (a card moving between hidden zones is "a card"). Empty unless the
     /// game logs events.
     pub fn events_since(&self, from: usize) -> Vec<crate::describe::DescribedEvent> {
-        let mut v = self.game.describe_events_for(Some(self.me));
-        v.drain(..from.min(v.len()));
-        v
+        if self.game.retained_event_range().start == 0 {
+            let mut v = self.game.describe_events_for(Some(self.me));
+            v.drain(..from.min(v.len()));
+            return v;
+        }
+        let mut out = Vec::new();
+        self.visit_events(
+            (from as u64).min(self.logged_event_count())..self.logged_event_count(),
+            |row| {
+                out.push(crate::describe::DescribedEvent {
+                    index: usize::try_from(row.index)
+                        .map_err(|_| crate::history::HistoryError::Range)?,
+                    cr: row.cr,
+                    text: row.text,
+                });
+                Ok(())
+            },
+        )
+        .expect("archived history unavailable; use fallible PlayerView::visit_events");
+        out
+    }
+
+    /// Project a bounded absolute history range through the same description
+    /// visibility rules as events_since. Does not expose raw Event payloads.
+    /// Archive errors propagate; consumers must discard incomplete results.
+    /// This preserves existing view semantics, not a friend-session security
+    /// certification of every event kind or historical information transition.
+    pub fn visit_events(
+        &self,
+        range: std::ops::Range<u64>,
+        visitor: impl FnMut(crate::describe::HistoryDescription) -> crate::history::HistoryResult<()>,
+    ) -> crate::history::HistoryResult<()> {
+        self.game
+            .visit_described_history_for(range, Some(self.me), visitor)
+    }
+
+    pub fn logged_event_count(&self) -> u64 {
+        self.game.logged_event_count()
     }
 
     /// How many events the game has logged.
     pub fn event_count(&self) -> usize {
-        self.game.events.len()
+        usize::try_from(self.game.logged_event_count())
+            .expect("legacy event cursor exceeds usize; use absolute archive cursors")
     }
 
     /// The exile zone (public, CR 406.3; face-down cards hide themselves
@@ -819,6 +911,27 @@ impl<'g> PlayerView<'g> {
 
     pub fn hand(&self) -> &'g [ObjectId] {
         &self.game.player(self.me).hand
+    }
+
+    /// Whole-hand visibility is independent of who currently decides. A player
+    /// still sees their own hand while controlled, and a controller may also
+    /// see the controlled player's hand (CR 723.4). A search/look choice does
+    /// not grant visibility of an entire unrelated hand.
+    pub fn visible_hand(&self, player: PlayerId) -> Option<&'g [ObjectId]> {
+        self.game
+            .sees_as(self.me, player)
+            .then(|| self.game.player(player).hand.as_slice())
+    }
+
+    /// A top library card the viewer may look at, including a controlled
+    /// player's authorized top card. Callers must not expose library identity
+    /// or order when projecting this known card for remote clients.
+    pub fn visible_library_top(&self, player: PlayerId) -> Option<VisibleObject> {
+        self.game
+            .sees_as(self.me, player)
+            .then(|| self.game.top_card_visible(player))
+            .flatten()
+            .and_then(|id| self.object(id))
     }
 
     /// What visible object `id` is attached to (public, CR 701.3).
@@ -930,5 +1043,165 @@ impl<'g> PlayerView<'g> {
                 _ => Vec::new(),
             },
         }
+    }
+}
+
+#[cfg(test)]
+mod hand_visibility_tests {
+    use super::*;
+    #[test]
+    fn own_and_controlled_hands_follow_engine_visibility_without_granting_other_hands() {
+        use std::sync::Arc;
+        let pool = Arc::new(crate::CardPool::test_set());
+        let forest = pool.by_name("Test Forest").expect("forest");
+        let mut game = crate::GameBuilder::new(pool, 3)
+            .hand(PlayerId(0), vec![forest])
+            .hand(PlayerId(1), vec![forest, forest])
+            .hand(PlayerId(2), vec![forest])
+            .build();
+        assert_eq!(
+            game.view(PlayerId(0))
+                .visible_hand(PlayerId(0))
+                .expect("own")
+                .len(),
+            1
+        );
+        assert!(game.view(PlayerId(0)).visible_hand(PlayerId(1)).is_none());
+        game.controlled = Some((PlayerId(1), PlayerId(0)));
+        assert_eq!(
+            game.view(PlayerId(0))
+                .visible_hand(PlayerId(1))
+                .expect("controlled")
+                .len(),
+            2
+        );
+        assert_eq!(
+            game.view(PlayerId(1))
+                .visible_hand(PlayerId(1))
+                .expect("own while controlled")
+                .len(),
+            2
+        );
+        assert!(game.view(PlayerId(1)).visible_hand(PlayerId(0)).is_none());
+        assert!(game.view(PlayerId(0)).visible_hand(PlayerId(2)).is_none());
+    }
+}
+
+#[cfg(test)]
+mod public_visibility_tests {
+    use super::*;
+    use std::sync::Arc;
+    fn fixture() -> Game {
+        let pool = Arc::new(crate::CardPool::test_set());
+        let forest = pool.by_name("Test Forest").expect("forest");
+        let bear = pool.by_name("Test Bear").expect("bear");
+        crate::GameBuilder::new(pool, 2)
+            .hand(PlayerId(0), vec![forest])
+            .hand(PlayerId(1), vec![bear])
+            .library(PlayerId(0), vec![bear; 10])
+            .library(PlayerId(1), vec![forest; 10])
+            .build()
+    }
+    #[test]
+    fn public_visibility_never_inherits_seat_zero_private_choice() {
+        let mut game = fixture();
+        let own = game.player(PlayerId(0)).hand[0];
+        let library = game.player(PlayerId(0)).library[0];
+        let hidden = game
+            .move_object(game.player(PlayerId(1)).hand[0], ZoneId::Exile, true)
+            .expect("exile");
+        game.face_down.push(hidden);
+        game.decide(
+            PlayerId(0),
+            DecisionKind::ChooseCard {
+                source: own,
+                purpose: CardPurpose::Take,
+                cards: vec![Some(hidden), Some(library)],
+            },
+            "701.23a",
+        );
+        assert!(game.view(PlayerId(0)).object(hidden).is_some());
+        assert!(game.view(PlayerId(0)).object(library).is_some());
+        let hash = game.state_hash();
+        for id in [own, library, hidden] {
+            assert!(!game.is_object_public(id));
+            assert!(game.public_object(id).is_none());
+        }
+        assert!(!game.view(PlayerId(1)).can_see(hidden));
+        assert_eq!(game.state_hash(), hash);
+        game.face_down.clear();
+        assert!(game.public_object(hidden).is_some());
+    }
+    #[test]
+    fn authorized_option_labels_redact_hidden_targets_and_dead_id_fallback() {
+        let mut game = fixture();
+        let source = game.player(PlayerId(0)).hand[0];
+        let hidden = game
+            .move_object(game.player(PlayerId(1)).hand[0], ZoneId::Exile, true)
+            .expect("exile");
+        game.face_down.push(hidden);
+        game.decide(
+            PlayerId(0),
+            DecisionKind::ChooseTarget {
+                spell: source,
+                slot: 0,
+                targets: vec![Some(Target::Object(hidden))],
+            },
+            "601.2c",
+        );
+        assert!(
+            game.option_label(0)
+                .expect("owner label")
+                .contains("Test Bear")
+        );
+        let label = game.view(PlayerId(0)).option_label(0).expect("seat label");
+        assert!(label.contains("a hidden card"));
+        assert!(!label.contains("Test Bear"));
+        assert!(!label.contains(&hidden.to_string()));
+        assert!(game.view(PlayerId(1)).option_label(0).is_none());
+        assert!(game.view(PlayerId(0)).option_label(1).is_none());
+        let old = source;
+        game.move_object(source, ZoneId::Graveyard(PlayerId(0)), true)
+            .expect("move");
+        game.decide(
+            PlayerId(0),
+            DecisionKind::ChooseTarget {
+                spell: old,
+                slot: 0,
+                targets: vec![Some(Target::Object(old))],
+            },
+            "601.2c",
+        );
+        let label = game
+            .view(PlayerId(0))
+            .option_label(0)
+            .expect("dead target label");
+        assert!(!label.contains(&old.to_string()));
+    }
+    #[test]
+    fn own_private_search_labels_keep_names_without_granting_public_visibility() {
+        let mut game = fixture();
+        let source = game.player(PlayerId(0)).hand[0];
+        let library = game.player(PlayerId(0)).library[0];
+        game.decide(
+            PlayerId(0),
+            DecisionKind::ChooseCard {
+                source,
+                purpose: CardPurpose::Search,
+                cards: vec![Some(library)],
+            },
+            "701.23a",
+        );
+        let hash = game.state_hash();
+        assert_eq!(game.view(PlayerId(0)).option_label(0), game.option_label(0));
+        assert!(
+            game.view(PlayerId(0))
+                .option_label(0)
+                .expect("label")
+                .contains("Test Bear")
+        );
+        assert!(game.public_object(library).is_none());
+        assert!(game.view(PlayerId(1)).option_label(0).is_none());
+        assert_eq!(game.state_hash(), hash);
     }
 }

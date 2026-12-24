@@ -2,10 +2,13 @@
 type: design
 status: proposed
 tags: [simulation, report, schema, agents]
-updated: 2026-10-27
+updated: 2026-11-04
 ---
 
 # Output Formats & Report Schema
+
+> [!note] Proposed visual workbench formats
+> [[Workbench Logs and Reports]] defines future managed game bundles and original-choice retention; [[Workbench Runtime Contract]] defines a separate `kiln-workspace/1` protocol. Existing v1 Rust structs use `deny_unknown_fields`: do not append workspace fields to these files and assume old readers accept them. The illustrative sketches below are not a substitute for current `kiln-protocol` types. The managed UI will preserve legacy exports and expose richer metadata separately.
 
 ## Run directory
 ```
@@ -66,6 +69,12 @@ runs/<run-id>/
   events/<config>-<index>.jsonl   # with metrics.raw_events
 ```
 Per-card statistics are in `report.json` (there's no separate cards table yet). Parquet is deferred (Q38): DuckDB reads `games.jsonl` directly. `kiln sim report <dir>` rebuilds every report file from `games.jsonl`.
+
+### Games CSV encoding
+
+The implemented header is `config,index,seed,seats,outcome,winner,winner_deck,win_type,turns,mulligans,first_out,decisions,capped`. Records use LF endings and standard CSV quoting: fields containing commas, double quotes or line breaks are quoted, and embedded double quotes are doubled. Seat labels and mulligan counts retain their existing pipe-joined values inside a field. Integer fields are exact decimal text; consumers must not round wide seeds/indices/decision counts through JavaScript numbers.
+
+Report input now reads JSONL line-wise, and JSON/CSV output streams to buffered writers. Legacy `read_records`/statistics still retain the complete observation vector; this is not a bounded-memory report implementation. Managed workspace staging/publication and current acceptance limits are recorded in [[Workbench Implementation Guide]].
 
 ## Schema governance
 JSON Schemas are generated from `kiln-protocol` (`schemars`). Versions bump on breaking changes. Readers accept older minor versions.

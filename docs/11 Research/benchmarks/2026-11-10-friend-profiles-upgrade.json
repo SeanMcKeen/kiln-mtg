@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "scope": "stopped older QA workspace copied before use; no provider calls or simulations",
+  "source": "/private/tmp/kiln-friend-lan-service-20261109-01/workspace",
+  "copied_workspace": "/private/tmp/kiln-friend-profiles-upgrade-20261110-03/workspace",
+  "engine_sha256": "9a927539cbbf800097a7d838ccda30767b1f6d0e2a53f82d495d427a80a3581b",
+  "original_jobs": 2,
+  "committed_evidence_rows": 24,
+  "checks": [
+    "inactive source owner lock",
+    "source file hashes unchanged",
+    "copied SQLite quick_check",
+    "old original job metadata identical through actual new service/CLI",
+    "no new committed evidence",
+    "original artifacts unchanged",
+    "cooperative shutdown of copied service only"
+  ],
+  "source_summary": "/private/tmp/kiln-friend-profiles-upgrade-20261110-03/summary.json"
+}

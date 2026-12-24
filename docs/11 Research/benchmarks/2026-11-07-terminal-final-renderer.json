@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "run_id": "abdb154f-e425-4153-b3b1-c67deaf56f27",
+  "checks": [
+    "actual renderer and Rust IPC operations",
+    "workspace autostart",
+    "validated max-u64 seeded submission",
+    "completed report and original game navigation",
+    "saved-choice end replay",
+    "server log search",
+    "immutable deck library draft reuse",
+    "external agent setup",
+    "workspace isolation and stale generation rejection"
+  ],
+  "page_errors": []
+}

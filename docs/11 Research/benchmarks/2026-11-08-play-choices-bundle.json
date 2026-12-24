@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "relocated bundle signatures/resources/real IPC; no graphics claim",
+  "checks": [
+    "resource manifest",
+    "ad-hoc signature verification",
+    "launch cwd outside checkout",
+    "sibling engine discovery",
+    "service autostart",
+    "installed card data and play capability"
+  ],
+  "required_capabilities": [
+    "sessions.options:presentation_v1"
+  ],
+  "engine_build": "42cf24546d7747e44cc93b3ca495427f9e620ba461ea8e0104cd492c740398e3",
+  "app": "/Users/smckeen/Documents/Programming/github.com/seanmckeen/mtg rules engine/work/packages/Kiln-play-choices.app"
+}

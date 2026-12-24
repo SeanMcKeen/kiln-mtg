@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression with synthetic and canned localhost fixtures; no real provider calls",
+  "passed_tests": 314,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 62,
+  "log": "/private/tmp/kiln-friend-lobby-workspace-tests-20261109.log",
+  "log_sha256": "921adfd01610066b39ee5f98bc6db63c4be0f71a855a4410a8e7f6a5d5cfe59f",
+  "lobby_test_groups": 10,
+  "protocol_test_groups_added": 1,
+  "notes": [
+    "Lobby start/readiness, connection replacement, timeout/revocation/spectators, restart, original receipt recovery after concession completes game, bounded in-memory connection admission, checksummed metadata and independent enrollment/head loss rejection.",
+    "No LAN listener, friend GUI or cross-device/native graphical acceptance is claimed."
+  ]
+}

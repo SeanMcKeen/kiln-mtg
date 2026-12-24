@@ -1,0 +1,43 @@
+{
+  "acceptance_passed": false,
+  "adapter_request_fixed": true,
+  "scope": "Canned native Keychain probe with prompts disabled; no existing credentials read",
+  "status": "Locked",
+  "stage": "atomic_create",
+  "exit_code": 1,
+  "nonsecret_probe_record_id": "0f1904c5-838a-4e56-a48b-ae35ca1d8045",
+  "command": "cargo run --offline -p kiln-friends --features credentials --example vault_probe",
+  "diagnostics": [
+    {
+      "default_keychain": "available"
+    },
+    {
+      "api": "ItemAddOptions/SecItemAdd full and minimal generic-password requests",
+      "osstatus": -50,
+      "meaning": "errSecParam; prior Unavailable classification masked a request error"
+    },
+    {
+      "api": "SecKeychainAddGenericPassword exclusive local-file add",
+      "osstatus": -25308,
+      "meaning": "errSecInteractionNotAllowed when prompts disabled"
+    },
+    {
+      "api": "same-Keychain scoped delete on a fresh absent account",
+      "osstatus": -25300,
+      "meaning": "errSecItemNotFound; query accepted, no unrelated entry deleted"
+    }
+  ],
+  "output": [
+    "Keychain atomic create failed: credential storage is locked or requires an interactive login",
+    "Error: Locked"
+  ],
+  "changes": [
+    "Bind one default file Keychain handle per OsCredentialStore; never silently switch within a store instance.",
+    "Use the supported exclusive local-file add API; no upsert.",
+    "Read that same Keychain and preserve scoped delete errors instead of using a wrapper that discards delete status.",
+    "Invalid parameter errors now report NativeRequestRejected, not Unavailable.",
+    "No unlock, trust change, actual credential read, file fallback or GUI prompt was attempted.",
+    "Store initialization binds a single default local Keychain handle; OS errors never unlock it or switch to another store."
+  ],
+  "remaining": "Actual create/read-back/duplicate/recovery/delete acceptance requires real interactive Keychain permission; not marked passed."
+}

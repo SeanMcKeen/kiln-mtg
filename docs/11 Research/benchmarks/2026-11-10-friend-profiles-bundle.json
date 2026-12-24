@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scope": "relocated bundle signatures/resources/real IPC; no graphics claim",
+  "checks": [
+    "resource manifest",
+    "ad-hoc signature verification",
+    "launch cwd outside checkout",
+    "sibling engine discovery",
+    "service autostart",
+    "installed card data and play capability"
+  ],
+  "required_capabilities": [
+    "sessions.host:tls_websocket_v1",
+    "sessions.host:ephemeral_identity_v1",
+    "sessions.invite:local_owner",
+    "sessions.view:temporal_events_v1"
+  ],
+  "engine_build": "befb5e6f3e616b2d060a45c3fdd2ba3b4249629fd63e047977ce425d187f70fc",
+  "app": "/Users/smckeen/Documents/Programming/github.com/seanmckeen/mtg rules engine/work/packages/Kiln-native-profiles.app",
+  "source_summary": "/private/tmp/kiln-friend-profiles-bundle-20261110-02/summary.json"
+}

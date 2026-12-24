@@ -1,0 +1,16 @@
+{
+  "format": "kiln-desktop-regression-evidence/1",
+  "date": "2026-11-06",
+  "command": "env -u KILN_BLESS cargo test --offline --workspace",
+  "environment": "macOS arm64; localhost mock-server socket access enabled; offline Cargo; no live providers",
+  "passed": 233,
+  "failed": 0,
+  "ignored": 3,
+  "suite_summaries": 62,
+  "log_sha256": "e5ae5eae9cab1e3a3b31eca1b0216cd98159498474b5d077783bed61cfd294e4",
+  "notes": [
+    "Two ignored crash subprocess helpers run through parent scenarios; third ignored test is the existing trace_puzzle diagnostic",
+    "An earlier sandboxed run denied bind(127.0.0.1) in three canned-provider fixtures; unrestricted local rerun passed",
+    "An intermediate schema check ran concurrently with DTO regeneration; final generated artifacts and tests now agree"
+  ]
+}

@@ -2,7 +2,7 @@
 //! `games.jsonl`, appended as games finish so a run can resume.
 
 use std::collections::BTreeSet;
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -50,27 +50,80 @@ fn io(path: &Path, e: impl std::fmt::Display) -> ExperimentError {
 
 /// Reads a run's game records, sorted by (configuration, index).
 pub fn read_records(dir: &Path) -> Result<Vec<GameRecord>, ExperimentError> {
+    read_records_controlled(dir, &super::control::NEVER)
+}
+
+pub fn read_records_controlled(
+    dir: &Path,
+    cancel: &AtomicBool,
+) -> Result<Vec<GameRecord>, ExperimentError> {
+    super::control::check(cancel)?;
+    let mut out = Vec::new();
+    visit_records_controlled(dir, cancel, |record| {
+        out.push(record);
+        Ok(())
+    })?;
+    out.sort_by(|a, b| (&a.config, a.index).cmp(&(&b.config, b.index)));
+    out.dedup_by(|a, b| a.config == b.config && a.index == b.index);
+    super::control::check(cancel)?;
+    Ok(out)
+}
+
+/// Visit legacy JSONL in file order with one line resident. Duplicate keys are
+/// not removed here; read_records retains its sorted/deduplicated contract.
+/// A malformed final line is ignored for legacy crash recovery, even with a
+/// final LF. Earlier malformed lines and UTF-8/read failures remain errors.
+/// Visitors must discard partial derived work if a later row/read fails.
+pub fn visit_records(
+    dir: &Path,
+    visit: impl FnMut(GameRecord) -> Result<(), ExperimentError>,
+) -> Result<(), ExperimentError> {
+    visit_records_controlled(dir, &super::control::NEVER, visit)
+}
+
+pub fn visit_records_controlled(
+    dir: &Path,
+    cancel: &AtomicBool,
+    mut visit: impl FnMut(GameRecord) -> Result<(), ExperimentError>,
+) -> Result<(), ExperimentError> {
+    super::control::check(cancel)?;
     let path = dir.join(GAMES);
-    let text = match std::fs::read_to_string(&path) {
-        Ok(t) => t,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+    let file = match std::fs::File::open(&path) {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(e) => return Err(io(&path, e)),
     };
-    let mut out = Vec::new();
-    for (i, line) in text.lines().enumerate() {
+    let mut reader = BufReader::new(super::control::Reader(file, cancel));
+    let mut line = String::new();
+    let mut number = 0u64;
+    loop {
+        super::control::check(cancel)?;
+        line.clear();
+        if reader.read_line(&mut line).map_err(|e| io(&path, e))? == 0 {
+            break;
+        }
+        number = number
+            .checked_add(1)
+            .ok_or_else(|| io(&path, "record line count overflow"))?;
         if line.trim().is_empty() {
             continue;
         }
         // A line cut short by a crash is dropped; that game is played again.
-        match serde_json::from_str::<GameRecord>(line) {
-            Ok(r) => out.push(r),
-            Err(_) if i + 1 == text.lines().count() => {}
-            Err(e) => return Err(io(&path, format!("line {}: {e}", i + 1))),
+        match serde_json::from_str::<GameRecord>(&line) {
+            Ok(record) => visit(record)?,
+            Err(e) => {
+                if !reader
+                    .fill_buf()
+                    .map_err(|error| io(&path, error))?
+                    .is_empty()
+                {
+                    return Err(io(&path, format!("line {number}: {e}")));
+                }
+                return Ok(());
+            }
         }
     }
-    out.sort_by(|a, b| (&a.config, a.index).cmp(&(&b.config, b.index)));
-    out.dedup_by(|a, b| a.config == b.config && a.index == b.index);
-    Ok(out)
+    Ok(())
 }
 
 pub fn read_manifest(dir: &Path) -> Result<RunManifest, ExperimentError> {

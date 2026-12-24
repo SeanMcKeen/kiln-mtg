@@ -2,12 +2,15 @@
 type: architecture
 status: proposed
 tags: [architecture, determinism, replay, reproducibility]
-updated: 2026-10-22
+updated: 2026-11-03
 ---
 
 # Determinism & Replay
 
 Decision record: [[ADR-0005 Determinism and Replay]].
+
+> [!note] Visual workbench implementation requirement
+> [[Workbench Logs and Reports]] requires original choices for every managed game. Today's batch replay writer and inspect path can rerun policies; that cannot recover an original API/human/time-budgeted game reliably and may repeat paid calls. Use the original trace through `Replay::walk`, matching setup/pool/build identities. Preserve `log_events` in the recorded rules because rules participate in the state hash. The JSON below is an illustrative sketch; actual `Replay` fields are in `kiln-engine/src/replay.rs`.
 
 ## The determinism contract
 ```

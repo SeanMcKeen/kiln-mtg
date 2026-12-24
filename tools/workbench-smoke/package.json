@@ -1,0 +1,5 @@
+{
+  "name":"kiln-workbench-verification",
+  "private":true,
+  "devDependencies":{"esbuild":"0.28.2","jsdom":"23.0.1"}
+}

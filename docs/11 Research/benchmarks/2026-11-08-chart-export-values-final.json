@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "pure chart export values, escaping and SVG structure; no native download or raster inspection claim",
+  "checks": [
+    "JSON pins exact values, query scope, revision and engine/data identity",
+    "CSV round trips embedded quotes, commas, line breaks and wide integers",
+    "CSV neutralizes formula-like text labels",
+    "SVG is well-formed standalone XML and cannot inject elements",
+    "SVG embeds the complete exact source and provenance",
+    "paired effects retain negative estimates and unresolved intervals",
+    "empty/unavailable charts preserve metadata without inventing zeros",
+    "null estimates have no plotted estimate or interval",
+    "SVG mark limit rejects instead of dropping observations",
+    "every chart identifier exports without changing exact source"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "counts": {
+    "passed": 236,
+    "failed": 0,
+    "ignored": 3
+  },
+  "command": "env -u KILN_BLESS cargo test --offline --workspace",
+  "log": "/private/tmp/kiln-step-workspace-tests-20261107.log",
+  "scope": "root workspace including optional log-step compatibility and detailed/compact filtered paging; canned local mocks only"
+}

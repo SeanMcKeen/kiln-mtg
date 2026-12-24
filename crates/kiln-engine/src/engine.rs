@@ -228,8 +228,11 @@ pub struct Game {
     pub(crate) pending: Option<PendingDecision>,
     pub(crate) next_decision: u64,
     pub(crate) result: Option<GameResult>,
-    pub(crate) events: Vec<Event>,
+    pub(crate) events: Arc<Vec<Event>>,
+    pub(crate) event_base: u64,
+    pub(crate) event_archive: Option<Arc<dyn crate::history::EventArchive>>,
     pub(crate) event_count: u64,
+    pub(crate) temporal: crate::temporal::TemporalCapture,
     /// Until-end-of-turn power/toughness changes (layer 7c, CR 613.4c), ended in cleanup (CR 514.2).
     /// Continuous effects from resolved spells and abilities (CR 611.2).
     pub(crate) effects: Vec<crate::layers::ContinuousEffect>,
@@ -569,6 +572,23 @@ pub struct Game {
 impl Game {
     /// Sets up a game (CR 103) and runs it to the first decision.
     pub fn new(pool: Arc<CardPool>, setup: &GameSetup) -> Result<Game, SetupError> {
+        Self::new_configured(pool, setup, false)
+    }
+
+    /// Opt-in host event-time capture starting before setup events. The host
+    /// must drain bounded batches and select one audience before transmission.
+    pub fn new_with_temporal_capture(
+        pool: Arc<CardPool>,
+        setup: &GameSetup,
+    ) -> Result<Game, SetupError> {
+        Self::new_configured(pool, setup, true)
+    }
+
+    fn new_configured(
+        pool: Arc<CardPool>,
+        setup: &GameSetup,
+        temporal: bool,
+    ) -> Result<Game, SetupError> {
         let n = setup.decks.len();
         if n < 2 {
             return Err(SetupError::TooFewPlayers(n));
@@ -622,8 +642,15 @@ impl Game {
             pending: None,
             next_decision: 0,
             result: None,
-            events: Vec::new(),
+            events: Arc::new(Vec::new()),
+            event_base: 0,
+            event_archive: None,
             event_count: 0,
+            temporal: if temporal {
+                crate::temporal::TemporalCapture::new(0)
+            } else {
+                crate::temporal::TemporalCapture::default()
+            },
             effects: Vec::new(),
             timestamp: 0,
             layer_epoch: 0,
@@ -849,6 +876,10 @@ impl Game {
     }
 
     pub fn events(&self) -> &[Event] {
+        assert_eq!(
+            self.event_base, 0,
+            "archived Game: use visit_event_history or retained_events with absolute cursors"
+        );
         &self.events
     }
 
@@ -938,6 +969,7 @@ impl Game {
             });
         }
         let decision = self.pending.take().unwrap_or_else(|| unreachable!());
+        self.temporal_selection(&decision, choice.option as usize);
         // A loop of only passes is mandatory (CR 732.4); count everything else.
         // A decision with one option isn't a choice either.
         let pass = matches!(decision.kind, DecisionKind::Priority { .. }) && choice.option == 0;
@@ -1486,13 +1518,18 @@ impl Game {
     // ---- mutation primitives ----------------------------------------------
 
     pub(crate) fn log(&mut self, e: Event) {
+        self.log_with_visibility(e, None);
+    }
+
+    fn log_with_visibility(&mut self, e: Event, old_visibility: Option<u16>) {
+        self.capture_temporal(&e, old_visibility);
         self.event_count += 1;
         // CR 603.2: events trigger abilities whether or not they're logged.
         if self.pool.has_triggers() {
             self.match_triggers(&e);
         }
         if self.rules.log_events {
-            self.events.push(e);
+            Arc::make_mut(&mut self.events).push(e);
         }
     }
 
@@ -1731,6 +1768,7 @@ impl Game {
         entering: impl FnOnce(&mut Self, ObjectId),
     ) -> Option<ObjectId> {
         let old = *self.objects.get(id)?;
+        let old_visibility = self.temporal_visibility(id);
         // CR 111.8: a token that has left the battlefield stays where it is.
         if !self.tokens_off_field.is_empty() && self.tokens_off_field.contains(&id) {
             return None;
@@ -2145,19 +2183,22 @@ impl Game {
                 );
             }
         }
-        self.log(Event::ZoneChange {
-            def: lki_def,
-            owner: old.owner,
-            controller: old.controller,
-            power,
-            toughness,
-            from: old.zone,
-            to,
-            old: id,
-            new,
-            noncreature,
-            keywords,
-        });
+        self.log_with_visibility(
+            Event::ZoneChange {
+                def: lki_def,
+                owner: old.owner,
+                controller: old.controller,
+                power,
+                toughness,
+                from: old.zone,
+                to,
+                old: id,
+                new,
+                noncreature,
+                keywords,
+            },
+            Some(old_visibility),
+        );
         Some(new)
     }
 

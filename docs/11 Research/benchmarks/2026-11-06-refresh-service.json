@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "racing autostarts, detached completion, owner reconnect and durable submission deduplication",
+    "structured CLI conflict errors preserve current revision without mutation",
+    "complete game/log pagination and independent readers",
+    "chart denominators, all-capped null estimates and progress history",
+    "asynchronous original-choice setup/final board seeks without new observations",
+    "actual MCP stdio observation and job survival after adapter termination",
+    "pause/drain, service restart, frozen-input resume and cooperative cancellation",
+    "exclusive export, relocation verification and managed identity metadata"
+  ],
+  "completed_run": "f429597c-e059-4b13-86ff-f36d17becaba",
+  "cancelled_run": "bfe2e6f1-e258-40f8-a01a-fe27aee9a65e",
+  "log_rows_first_game": 123,
+  "binary_sha256": "6b226e3b5496ff5600bffdbd8d96a8d31f4917bb21685ce6fcbc80f0b9701992"
+}

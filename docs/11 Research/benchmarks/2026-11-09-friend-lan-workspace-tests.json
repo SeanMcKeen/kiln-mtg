@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression with actual loopback TLS and canned localhost provider fixtures; no real provider calls",
+  "passed_tests": 352,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 64,
+  "log": "/private/tmp/kiln-friend-lan-workspace-tests-20261109.log",
+  "log_sha256": "937a5a794440f8f9c60011812b05c44e3e03cfe2ae570dc24d20c6c096cf6b73",
+  "new_transport_groups": 7,
+  "new_queue_cancellation_groups": 2,
+  "new_protocol_groups": 3,
+  "notes": [
+    "First targeted transport attempt was denied loopback bind by sandbox; all seven pass with local socket permission.",
+    "One follow-up managed MCP instruction string was refreshed after suite launch; no behavioral code changed afterward.",
+    "No cross-device, native graphics, OS credential store or guest UI acceptance is claimed."
+  ],
+  "additional_checks": {
+    "root_clippy_all_targets": "passed",
+    "native_clippy_all_targets": "passed",
+    "native_buffer_tests": 2,
+    "svelte_check_errors": 0,
+    "svelte_check_warnings": 0,
+    "generated_schema_freshness": "passed",
+    "rust_format": "passed"
+  }
+}

@@ -1,0 +1,39 @@
+[package]
+name = "kiln-runtime"
+description = "Durable workspace and managed-job orchestration, independent of UI and agent clients."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+kiln-protocol.workspace = true
+kiln-engine.workspace = true
+kiln-policy.workspace = true
+kiln-playbook.workspace = true
+kiln-testkit.workspace = true
+kiln-types.workspace = true
+kiln-sim.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+zstd.workspace = true
+rayon.workspace = true
+kiln-data.workspace = true
+tempfile.workspace = true
+getrandom = "0.3.4"
+subtle = "2.6.1"
+ring = "0.17.14"
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.31.3", default-features = false, features = ["fs"] }
+
+[build-dependencies]
+sha2.workspace = true
+
+[lints]
+workspace = true
