@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fomori Vault: look at the top X cards (X artifacts you control), put one into your hand"
+cr: ["401.4", "701.9a"]
+verifies: [Fomori Vault]
+players:
+  - battlefield: [Fomori Vault, Sol Ring, Mind Stone]
+    hand: [Forest]
+    library: [Island, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fomori Vault ability 2"
+  - choose: Pay with Sol Ring, Mind Stone
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Take Island, Take Grizzly Bears], options_exclude: [Take Mountain] } }
+  - choose: Take Grizzly Bears
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Forest] }

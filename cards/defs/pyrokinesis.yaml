@@ -1,0 +1,9 @@
+card: Pyrokinesis
+faces:
+  - abilities:
+      - spell:
+          # "any number of target creatures": each needs at least 1 of the 4.
+          targets: [{ what: { object: { types: [creature] } }, up_to: 4 }]
+          effect: { deal_divided_damage: { slot: 0, amount: 4 } }
+          alternative_costs:
+            - cost: [{ exile_from_hand: { color: R } }]

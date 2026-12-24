@@ -1,0 +1,7 @@
+card: Mirage Mirror
+faces:
+  - abilities:
+      - activated:
+          cost: [{ mana: "{2}" }]
+          targets: [{ what: { object: { types: [artifact, creature, enchantment, land] } } }]
+          effect: { become_copy: { what: { one: this }, of: { one: { target: 0 } } } }

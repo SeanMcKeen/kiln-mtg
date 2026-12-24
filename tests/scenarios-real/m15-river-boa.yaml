@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "River Boa: islandwalk; {G}: regenerate"
+cr: ["702.14c", "701.19a"]
+verifies: [River Boa]
+players:
+  - battlefield: [River Boa]
+  - battlefield: [Island, Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: River Boa attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, kind: priority } }
+expect:
+  zones: { P2.battlefield: [Island, Grizzly Bears] }

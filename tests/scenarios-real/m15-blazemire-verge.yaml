@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Blazemire Verge: {T}: {R} only if you control a Swamp or a Mountain"
+cr: ["602.5b", "605.1a"]
+verifies: ["Blazemire Verge"]
+players:
+  - battlefield: [Blazemire Verge, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Blazemire Verge for {R}"
+expect:
+  pool: { P1: "{R}" }

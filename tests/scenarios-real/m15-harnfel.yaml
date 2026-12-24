@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Birgi // Harnfel: cast the back face; discard a card to exile the top two and play them this turn"
+cr: ["712.11", "712.8a", "601.3", "305.1"]
+verifies: ["Birgi, God of Storytelling // Harnfel, Horn of Bounty"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Birgi, God of Storytelling // Harnfel, Horn of Bounty", Opt]
+    library: [Island, Lightning Bolt, Ponder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Birgi, God of Storytelling"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Cast Birgi, God of Storytelling", "Cast Harnfel, Horn of Bounty"] } }
+  - choose: "Cast Harnfel, Horn of Bounty"
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - check: { zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, "Harnfel, Horn of Bounty"] } }
+  - choose: "Activate Harnfel, Horn of Bounty ability 1"
+  - pass_all
+  - check: { zones: { exile: [Island, Lightning Bolt] }, decision: { player: P1, options_include: [Play Island] } }
+  - choose: Play Island
+expect:
+  zones: { P1.graveyard: [Opt], P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, "Harnfel, Horn of Bounty", Island] }

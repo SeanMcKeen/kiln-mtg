@@ -1,0 +1,12 @@
+card: Hexing Squelcher
+faces:
+  - abilities:
+      - static: { effect: { rule: cant_be_countered } }
+      - keyword: { ward: [{ pay_life: 2 }] }
+      - static: { effect: { spells_cant_be_countered: { spells: { controller: you } } } }
+      # Layer 6: other creatures you control have "Ward—Pay 2 life" (CR 613.1f, 702.21a).
+      - static:
+          effect:
+            grant_ability:
+              affected: { types: [creature], other: true, controller: you }
+              ability: { keyword: { ward: [{ pay_life: 2 }] } }

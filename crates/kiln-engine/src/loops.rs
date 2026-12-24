@@ -181,12 +181,18 @@ impl Game {
             (&e.affected, &e.effect, e.duration).hash(&mut h);
         }
         self.activated_this_turn.hash(&mut h);
+        self.triggered_this_turn.hash(&mut h);
+        // Not `resolved_this_turn`: it grows each iteration, and once past the
+        // count an ability asks about, more resolutions change nothing.
         self.pending_triggers.hash(&mut h);
         self.delayed.hash(&mut h);
         self.face_down.hash(&mut h);
+        self.morphed.hash(&mut h);
+        self.held_tapped.hash(&mut h);
+        self.prepared.hash(&mut h);
         self.linked.hash(&mut h);
         self.copies.hash(&mut h);
-        (self.drew_in_draw_step, self.combat_damaged).hash(&mut h);
+        (self.drew_in_draw_step, self.combat_damaged, self.damaged).hash(&mut h);
         // Which kinds of counters are where, not how many.
         for (id, kind, n) in &self.counters {
             if *n > 0 {
@@ -460,6 +466,10 @@ impl Game {
             let poison = i64::from(p.poison).saturating_add(d.poison[i].saturating_mul(n));
             p.poison = u32::try_from(poison.max(0)).unwrap_or(u32::MAX);
         }
+        // Life-conditioned statics may change (see `lose_life`).
+        if d.life.iter().any(|x| *x != 0) && self.pool.has_layer_statics() {
+            self.bump_layers();
+        }
         for &(id, kind, per) in &d.counters {
             let amount = u32::try_from(per.unsigned_abs().saturating_mul(n.unsigned_abs()))
                 .unwrap_or(u32::MAX);
@@ -488,6 +498,7 @@ impl Game {
                     mana: key.1,
                     ability: key.2,
                     uncounterable: key.3,
+                    source: key.4,
                     amount: next,
                 }),
                 None => {}

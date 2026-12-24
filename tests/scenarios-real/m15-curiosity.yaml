@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Curiosity: whenever enchanted creature deals damage to an opponent, you may draw a card"
+cr: ["303.4a", "120.3", "603.2"]
+verifies: [Curiosity]
+players:
+  - battlefield: [Island, Grizzly Bears]
+    hand: [Curiosity]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Curiosity
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Island
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Island] }

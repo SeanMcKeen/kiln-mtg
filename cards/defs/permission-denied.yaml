@@ -1,0 +1,9 @@
+card: Permission Denied
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { spell: { not_types: [creature] } } }]
+          effect:
+            seq:
+              - counter: { one: { target: 0 } }
+              - for_each_player: { players: opponent, effect: { player_rule: { who: each, rule: cant_cast_noncreature_spells, until_end_of_turn: true } } }

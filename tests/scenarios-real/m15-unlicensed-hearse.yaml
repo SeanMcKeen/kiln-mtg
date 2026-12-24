@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Unlicensed Hearse: up to two target cards from a single graveyard; its P/T counts the cards exiled with it (CR 601.2c, 604.3, 607.2a)"
+cr: ["601.2c", "604.3", "607.2a"]
+verifies: [Unlicensed Hearse]
+players:
+  - battlefield: [Unlicensed Hearse, Grizzly Bears]
+    graveyard: [Island]
+  - graveyard: [Grizzly Bears, Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Unlicensed Hearse ability 1
+  - check: { decision: { player: P1, options: ["No more targets", "Target Island", "Target Grizzly Bears", "Target Lightning Bolt"] } }
+  - choose: Target Grizzly Bears
+  # A second target must be in the same graveyard: not P1's Island.
+  - check: { decision: { player: P1, options: ["No more targets", "Target Lightning Bolt"] } }
+  - choose: Target Lightning Bolt
+  - pass_all
+  - choose: Activate Unlicensed Hearse ability 3
+  - pass_all
+  - check: { pt: { Unlicensed Hearse: [2, 2] } }
+expect:
+  zones: { exile: [Grizzly Bears, Lightning Bolt], P1.graveyard: [Island] }

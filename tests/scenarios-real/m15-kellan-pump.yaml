@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kellan, the Fae-Blooded: other creatures you control get +1/+0 for each Aura and Equipment attached to it"
+cr: ["613.4c", "702.4b"]
+verifies: ["Kellan, the Fae-Blooded // Birthright Boon"]
+players:
+  - battlefield: ["Kellan, the Fae-Blooded // Birthright Boon", Lightning Greaves, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lightning Greaves ability 4"
+  - choose: "Target Kellan, the Fae-Blooded (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], "Kellan, the Fae-Blooded": [2, 2] }

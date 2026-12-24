@@ -1,0 +1,12 @@
+card: Abstergo Entertainment
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated: { cost: [{ mana: "{1}" }, tap], effect: { add_mana: { mana: { any_color: 1 } } } }
+      - activated:
+          cost: [{ mana: "{3}" }, tap, { exile: { what: { this: true }, remember: abstergo } }]
+          targets: [{ what: { object: { historic: true, zone: graveyard, controller: you } }, up_to: 1 }]
+          effect:
+            seq:
+              - move: { what: { one: { target: 0 } }, to: hand }
+              - for_each_player: { players: any, effect: { exile: { what: { zone: { owner: each, zone: graveyard } } } } }

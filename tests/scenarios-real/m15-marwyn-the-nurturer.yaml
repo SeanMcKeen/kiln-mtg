@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Marwyn, the Nurturer: another Elf entering puts a +1/+1 counter on it; {T}: add an amount of {G} equal to its power"
+cr: ["106.4", "605.1a", "122.1"]
+verifies: ["Marwyn, the Nurturer"]
+players:
+  - battlefield: ["Marwyn, the Nurturer", Forest]
+    hand: [Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Forest
+  - pass_all
+  - pass_all
+  - check: { pt: { "Marwyn, the Nurturer": [2, 2] } }
+  - choose: "Tap Marwyn, the Nurturer for {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Metalworker can't reveal the artifact card being cast: it's on the stack before mana abilities are activated (CR 601.2a, 601.2g, 701.20a)"
+cr: ["601.2a", "601.2g", "701.20a"]
+verifies: [Metalworker]
+players:
+  - battlefield: [{ card: Metalworker, sick: false }]
+    hand: [Lavaspur Boots, Island]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # The only artifact card in hand is the one that would be cast: no cast.
+  - check: { decision: { player: P1, options: ["Pass", "Play Island", "Tap Metalworker for {C}{C}"] } }
+  # Revealed first, while it's still in hand, the mana floats and pays for it.
+  - choose: Tap Metalworker for {C}{C}
+  - check: { pool: { P1: "{C}{C}" } }
+  - choose: Cast Lavaspur Boots
+  - choose: Pay with 1 from pool
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Metalworker, Lavaspur Boots] }

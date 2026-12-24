@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Geosurge: add {R}x7, spendable only on artifact or creature spells"
+cr: ["106.6"]
+verifies: [Geosurge]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Geosurge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Geosurge
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}{R}{R}{R}{R}{R}" }

@@ -1,4 +1,6 @@
 // Name: Kinnan with an unsupported card (coverage gate test)
+// Gemrazer (mutate, CR 702.140) is the unsupported card; swap in another
+// when it becomes supported.
 // A cEDH-style Kinnan, Bonder Prodigy list for exercising deck import and
 // Commander validation (M1 exit criterion). Not a tuned competitive list.
 Commander
@@ -67,7 +69,7 @@ Deck
 1 Nature's Claim
 1 Cyclonic Rift
 1 Chain of Vapor
-1 The One Ring
+1 Gemrazer
 1 Snapback
 1 Rhystic Study
 1 Mystic Remora

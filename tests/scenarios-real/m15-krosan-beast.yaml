@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Krosan Beast: threshold: +7/+7 with seven or more cards in your graveyard"
+cr: ["207.2c", "604.1"]
+verifies: [Krosan Beast]
+players:
+  - battlefield: [Krosan Beast, Goblin Bombardment, Memnite]
+    graveyard: [Opt, Opt, Opt, Forest, Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Krosan Beast: [1, 1] } }
+  - choose: Activate Goblin Bombardment ability 1
+  - choose: Target P2
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Krosan Beast: [8, 8] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Leaf-Crowned Visionary: whenever you cast an Elf spell, you may pay {G}; if you do, draw a card"
+cr: ["603.2", "118.1", "608.2c"]
+verifies: [Leaf-Crowned Visionary]
+players:
+  - battlefield: [Leaf-Crowned Visionary, Forest, Forest]
+    hand: [Llanowar Elves]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Forest
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: [Leaf-Crowned Visionary, Forest, Forest, Llanowar Elves] }
+  pt: { Llanowar Elves: [2, 2], Leaf-Crowned Visionary: [1, 1] }

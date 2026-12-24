@@ -1,0 +1,9 @@
+card: Hex Magic
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - exile: { what: { zone: { owner: you, zone: hand } }, remember: hexed }
+              - draw: { who: you, amount: { number_remembered: hexed } }
+              - may_play: { what: { one: { remembered: hexed } }, lands: true, until_next_turn: true }

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Tranquilize: tap target creature an opponent controls and put three stun counters on it; in its controller's untap step one is removed instead of untapping"
+cr: ["122.1d", "701.26a", "502.3"]
+verifies: [Tranquilize]
+players:
+  - battlefield: [Island, Island]
+    hand: [Tranquilize]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tranquilize
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  tapped: { Grizzly Bears: true }
+  counters: { Grizzly Bears: { stun: 2 } }

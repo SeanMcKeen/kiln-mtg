@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Grasp of Darkness: -4/-4 until end of turn"
+cr: ["611.2a"]
+verifies: ["Grasp of Darkness"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Grasp of Darkness]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grasp of Darkness
+  - choose: "Target Seedborn Muse (P2)"
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Seedborn Muse] }

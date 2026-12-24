@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "K'rrik: each {B} in a cost may be paid with 2 life; casting a black spell puts a +1/+1 counter on him"
+cr: ["107.4f", "118.3", "122.1a"]
+verifies: ["K'rrik, Son of Yawgmoth"]
+players:
+  - battlefield: ["K'rrik, Son of Yawgmoth"]
+    hand: [Dark Ritual]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dark Ritual
+  # No Swamp: the {B} is paid with 2 life.
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }
+  pool: { P1: "{B}{B}{B}" }
+  counters: { "K'rrik, Son of Yawgmoth": { +1/+1: 1 } }

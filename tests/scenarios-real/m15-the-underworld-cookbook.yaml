@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "The Underworld Cookbook: {T}, discard a card: create a Food token"
+cr: ["111.10b", "701.9a"]
+verifies: ["The Underworld Cookbook"]
+players:
+  - battlefield: [The Underworld Cookbook]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Underworld Cookbook ability 1"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Forest], P1.battlefield: [The Underworld Cookbook, Food] }

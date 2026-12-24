@@ -1,0 +1,11 @@
+card: Necrotic Ooze
+faces:
+  - abilities:
+      # "As long as this creature is on the battlefield, it has all activated
+      # abilities of all creature cards in all graveyards" (layer 6, CR
+      # 613.1f): their printed activated abilities, used as its own (CR 113.6).
+      - static:
+          effect:
+            grant_activated_abilities_of:
+              affected: { this: true }
+              from: { types: [creature], zone: graveyard }

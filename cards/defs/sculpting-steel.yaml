@@ -1,0 +1,6 @@
+card: Sculpting Steel
+faces:
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: { enter_as_copy: { of: { types: [artifact] }, except: {} } }

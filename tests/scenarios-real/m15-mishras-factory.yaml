@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mishra's Factory: {1}: it becomes a 2/2 Assembly-Worker artifact creature; {T}: an Assembly-Worker gets +1/+1"
+cr: ["305.7", "613.1d"]
+verifies: ["Mishra's Factory"]
+players:
+  - battlefield: [Mishra's Factory, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Mishra's Factory ability 2
+  - choose: Pay with Island
+  - pass_all
+  - choose: Activate Mishra's Factory ability 3
+  - choose: "Target Mishra's Factory (P1)"
+  - pass_all
+expect:
+  pt: { Mishra's Factory: [3, 3] }
+  tapped: { Mishra's Factory: true }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Psychic Frog: discard a card for a +1/+1 counter; combat damage to a player draws a card"
+cr: ["510.2", "506.3", "603.2"]
+verifies: [Psychic Frog]
+players:
+  - battlefield: [Psychic Frog]
+    hand: [Island]
+    library: [Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Psychic Frog ability 2
+  - pass_all
+  - check: { pt: { Psychic Frog: [2, 3] }, zones: { P1.graveyard: [Island] } }
+  - pass_all
+  - pass_all
+  - choose: Psychic Frog attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [Forest] } }
+expect:
+  life: { P2: 18 }

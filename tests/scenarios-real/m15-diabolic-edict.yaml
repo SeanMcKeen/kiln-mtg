@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Diabolic Edict: target player sacrifices a creature of their choice"
+cr: ["701.21a"]
+verifies: ["Diabolic Edict"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Diabolic Edict]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Diabolic Edict
+  - choose: Target P2
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Sacrifice Grizzly Bears (P2)", "Sacrifice Memnite (P2)"] } }
+  - choose: "Sacrifice Memnite (P2)"
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Grizzly Bears] }

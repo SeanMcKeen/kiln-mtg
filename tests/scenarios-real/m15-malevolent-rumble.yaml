@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Malevolent Rumble: reveals the top four, may put a permanent card into hand (not an instant), the rest go to the graveyard, then a 0/1 Eldrazi Spawn"
+cr: ["701.20a", "608.2c", "111.1"]
+verifies: [Malevolent Rumble]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Malevolent Rumble]
+    library: [Island, Grizzly Bears, Lightning Bolt, Sol Ring, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Malevolent Rumble
+  - choose: Pay with Forest, Forest
+  - pass_all
+  # Lands are permanent cards; the instant isn't. "Stop" takes none.
+  - check: { decision: { player: P1, options: ["Stop", "Take Island", "Take Grizzly Bears", "Take Sol Ring"] } }
+  - choose: Take Sol Ring
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Island, Grizzly Bears, Lightning Bolt, Malevolent Rumble], P1.library: [Plains], P1.battlefield: [Forest, Forest, Eldrazi Spawn Token] }

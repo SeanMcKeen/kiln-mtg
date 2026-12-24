@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Scab-Clan Mauler: bloodthirst 2: an opponent was dealt damage this turn, so it enters with two +1/+1 counters"
+cr: ["702.54a"]
+verifies: ["Scab-Clan Mauler"]
+players:
+  - battlefield: [Mountain, Mountain, Forest]
+    hand: [Lightning Bolt, Scab-Clan Mauler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Cast Scab-Clan Mauler
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  pt: { Scab-Clan Mauler: [3, 3] }
+  counters: { Scab-Clan Mauler: { +1/+1: 2 } }

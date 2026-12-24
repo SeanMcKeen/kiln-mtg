@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Emerald Charm: untap target permanent"
+cr: ["700.2a", "701.26b"]
+verifies: [Emerald Charm]
+players:
+  - battlefield: [Forest, { card: Sol Ring, tapped: true }]
+    hand: [Emerald Charm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Emerald Charm
+  - choose: Mode 1
+  - choose: "Target Sol Ring (P1)"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  tapped: { Sol Ring: false }

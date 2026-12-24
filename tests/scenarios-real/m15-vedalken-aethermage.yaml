@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vedalken Aethermage: wizardcycling {3}: search for a Wizard card"
+cr: ["702.29e", "205.3m"]
+verifies: ["Vedalken Aethermage"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Vedalken Aethermage]
+    library: [Grizzly Bears, Bloodline Necromancer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Vedalken Aethermage ability 4
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Bloodline Necromancer
+expect:
+  zones: { P1.hand: [Bloodline Necromancer], P1.graveyard: [Vedalken Aethermage] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Volcanic Fissure: as it enters, pay 3 life or it enters tapped"
+cr: ["712.11b", "614.12", "305.1"]
+verifies: ["Sundering Eruption // Volcanic Fissure"]
+players:
+  - hand: ["Sundering Eruption // Volcanic Fissure"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Sundering Eruption
+  - choose: "Yes"
+  - choose: "Tap Volcanic Fissure for {R}"
+expect:
+  life: { P1: 17 }
+  pool: { P1: "{R}" }

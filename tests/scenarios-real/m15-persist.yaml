@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Persist: return target nonlegendary creature card from your graveyard to the battlefield with a -1/-1 counter on it"
+cr: ["122.6", "614.1c"]
+verifies: [Persist]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Persist]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Persist
+  - choose: Target Grizzly Bears
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1] }
+  zones: { P1.graveyard: [Persist] }

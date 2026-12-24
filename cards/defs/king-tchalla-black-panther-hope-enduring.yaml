@@ -1,0 +1,21 @@
+card: "King T'Challa // Black Panther, Hope Enduring"
+faces:
+  # King T'Challa.
+  - abilities:
+      - keyword: flash
+      - triggered:
+          trigger: { draws: { by: any, second_each_turn: true } }
+          effect: { draw: { who: you, amount: 1 } }
+      # A modal double-faced card that transforms (CR 712.3).
+      - activated:
+          cost: [{ mana: "{4}{W}{U}" }]
+          timing: sorcery
+          effect: { transform: { one: this } }
+  # Black Panther, Hope Enduring (the back face).
+  - abilities:
+      - keyword: flash
+      - keyword: double_strike
+      - static: { effect: { rule: prevent_all_damage_to_this } }
+      - triggered:
+          trigger: { deals_combat_damage_to_player: { this: true } }
+          effect: { draw: { who: you, amount: 1 } }

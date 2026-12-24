@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "Six: attacking mills three, one land card may go to hand (CR 701.13a); during your turn nonland permanent cards in your graveyard have retrace (CR 702.81a)"
+cr: ["701.13a", "702.81a", "604.1"]
+verifies: [Six]
+players:
+  - battlefield: [Six, Forest, Forest]
+    hand: [Plains]
+    library: [Island, Grizzly Bears, Swamp]
+  - battlefield: []
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Six attacks P2
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options: ["Return to hand Island", "Return to hand Swamp"] } }
+  - choose: Return to hand Swamp
+  - check: { zones: { P1.hand: [Plains, Swamp], P1.graveyard: [Island, Grizzly Bears] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  # Main phase 2: Grizzly Bears can be cast from the graveyard; Island can't
+  # (it's a land card).
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  # Retrace's additional cost: discard a land card (CR 702.81a).
+  - check: { decision: { player: P1, options: ["Discard Plains", "Discard Swamp"] } }
+  - choose: Discard Plains
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.battlefield: [Six, Forest, Forest, Grizzly Bears], P1.hand: [Swamp], P1.graveyard: [Island, Plains] }

@@ -1,0 +1,8 @@
+card: The Reality Chip
+faces:
+  - abilities:
+      - static: { effect: { rule: look_at_top } }
+      - static:
+          condition: this_attached
+          effect: { rule: { play_from_top: {} } }
+      - keyword: { reconfigure: [{ mana: "{2}{U}" }] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Snow-Covered Forest: a basic snow land: {T}: {G}"
+cr: ["305.6", "205.4g"]
+verifies: ["Snow-Covered Forest"]
+players:
+  - battlefield: [Snow-Covered Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Snow-Covered Forest for {G}"
+expect:
+  pool: { P1: "{G}" }

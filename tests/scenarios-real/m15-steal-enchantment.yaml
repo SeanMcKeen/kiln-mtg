@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Steal Enchantment: you control the enchanted enchantment while it stays attached"
+cr: ["303.4", "613.1b"]
+verifies: [Steal Enchantment]
+players:
+  - battlefield: [Island, Island]
+    hand: [Steal Enchantment]
+  - battlefield: [Blind Obedience, Island, Island]
+    hand: [Boomerang]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Steal Enchantment
+  - choose: "Target Blind Obedience (P2)"
+  - choose: Pay with Island, Island
+  - pass_all
+  - check: { zones: { P1.battlefield: [Island, Island, Steal Enchantment, Blind Obedience] } }
+  - pass: 1
+  - { player: P2, choose: Cast Boomerang }
+  - { player: P2, choose: "Target Steal Enchantment (P1)" }
+  - { player: P2, choose: "Pay with Island, Island" }
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Blind Obedience, Island, Island], P1.hand: [Steal Enchantment] }

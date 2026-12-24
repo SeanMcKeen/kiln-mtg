@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abandon Attachments: you may discard a card; if you do, draw two"
+cr: ["608.2c", "701.9a"]
+verifies: ["Abandon Attachments"]
+players:
+  - battlefield: [Island, Mountain]
+    hand: [Abandon Attachments, Forest]
+    library: [Opt, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Abandon Attachments
+  - choose: "Pay {U/R} with {U}"
+  - choose: "Pay with Island, Mountain"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Opt, Plains], P1.graveyard: [Forest, Abandon Attachments] }

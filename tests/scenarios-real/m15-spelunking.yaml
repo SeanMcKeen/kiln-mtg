@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Spelunking: draw, then put a land from hand onto the battlefield; a Cave that would enter tapped enters untapped, and you gain 4 life (CR 614.1c, 614.12)"
+cr: ["614.1c", "614.12", "305.4"]
+verifies: ["Spelunking", "Hidden Nursery"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Spelunking, Hidden Nursery]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Spelunking
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  # The drawn Island is a choice too.
+  - check: { decision: { player: P1, options: ["Put onto the battlefield Hidden Nursery", "Put onto the battlefield Island"] } }
+  - choose: Put onto the battlefield Hidden Nursery
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Spelunking, Hidden Nursery], P1.hand: [Island] }
+  tapped: { Hidden Nursery: false }
+  life: { P1: 24 }

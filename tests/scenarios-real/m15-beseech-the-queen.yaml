@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Beseech the Queen: {2/B} symbols; search for a card with mana value up to your land count"
+cr: ["107.4e", "701.23a"]
+verifies: [Beseech the Queen]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Beseech the Queen]
+    library: [Sol Ring, Hullbreaker Horror]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Beseech the Queen
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Sol Ring], options_exclude: [Find Hullbreaker Horror] } }
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring] }

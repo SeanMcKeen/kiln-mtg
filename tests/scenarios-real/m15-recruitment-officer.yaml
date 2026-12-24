@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Recruitment Officer: {3}{W}: look at the top four; you may take a creature card with mana value 3 or less"
+cr: ["701.20a", "401.4"]
+verifies: ["Recruitment Officer"]
+players:
+  - battlefield: [Recruitment Officer, Plains, Plains, Plains, Plains]
+    library: [Seedborn Muse, Grizzly Bears, Island, Opt, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Recruitment Officer ability 1
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Take Grizzly Bears], options_exclude: [Take Seedborn Muse, Take Opt] } }
+  - choose: Take Grizzly Bears
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
+  library_top: { P1: [Swamp] }

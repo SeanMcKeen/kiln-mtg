@@ -276,6 +276,13 @@ enum DevCmd {
 struct FuzzArgs {
     #[arg(long, default_value_t = 1000)]
     games: u64,
+    /// The first game index: `--first 207 --games 1` replays game 207 of a run.
+    #[arg(long, default_value_t = 0)]
+    first: u64,
+    /// End a game (as aborted) once it has more permanents than this; random
+    /// play can keep a repeatable combo going until each decision is slow.
+    #[arg(long, default_value_t = 200)]
+    permanent_limit: usize,
     #[arg(long, default_value_t = 4)]
     players: usize,
     #[arg(long, default_value_t = 1)]
@@ -663,6 +670,7 @@ fn fuzz(a: &FuzzArgs) -> Result<ExitCode> {
     };
     let cfg = BatchConfig {
         games: a.games,
+        first: a.first,
         seed: a.seed,
         rules: GameRules {
             starting_life: a.life.unwrap_or(if commander { 40 } else { 20 }),
@@ -676,6 +684,7 @@ fn fuzz(a: &FuzzArgs) -> Result<ExitCode> {
             replay_every: a.replay_every,
             concede_per_mille: a.concede,
             decision_limit: Some(a.decision_limit),
+            permanent_limit: Some(a.permanent_limit),
         },
         threads: a.threads,
         commanders: commander,

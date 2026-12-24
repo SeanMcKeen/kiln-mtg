@@ -1,0 +1,45 @@
+card: "Teferi, Who Slows the Sunset"
+faces:
+  - abilities:
+      # +1: up to one target artifact, creature and land (CR 115.1); untap
+      # those you control, tap those you don't; gain 2 life.
+      - activated:
+          cost: [{ loyalty: 1 }]
+          targets:
+            - { what: { object: { types: [artifact] } }, up_to: 1 }
+            - { what: { object: { types: [creature] } }, up_to: 1 }
+            - { what: { object: { types: [land] } }, up_to: 1 }
+          effect:
+            seq:
+              - if:
+                  condition: { target_matches: { target: 0, filter: { controller: you } } }
+                  then: { untap: { one: { target: 0 } } }
+                  otherwise: { tap: { one: { target: 0 } } }
+              - if:
+                  condition: { target_matches: { target: 1, filter: { controller: you } } }
+                  then: { untap: { one: { target: 1 } } }
+                  otherwise: { tap: { one: { target: 1 } } }
+              - if:
+                  condition: { target_matches: { target: 2, filter: { controller: you } } }
+                  then: { untap: { one: { target: 2 } } }
+                  otherwise: { tap: { one: { target: 2 } } }
+              - gain_life: { who: you, amount: 2 }
+      # −2: put one of the top three into your hand, the rest on the bottom.
+      - activated:
+          cost: [{ loyalty: -2 }]
+          effect:
+            look_at_top:
+              who: you
+              count: 3
+              take: { filter: {}, up_to: 1, to: hand, exactly: true }
+              rest: bottom_any_order
+      # −7: an emblem with two static abilities (CR 114.4; made as two
+      # emblems, one per ability, which play identically).
+      - activated:
+          cost: [{ loyalty: -7 }]
+          effect:
+            seq:
+              - create_emblem:
+                  static: { effect: { player_rule: { who: you, rule: untap_during_others_untap_steps } } }
+              - create_emblem:
+                  static: { effect: { player_rule: { who: you, rule: draw_during_opponents_draw_steps } } }

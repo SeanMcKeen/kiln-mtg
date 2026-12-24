@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Village Bell-Ringer: flash; as it enters, untap all creatures you control"
+cr: ["702.8a", "701.26b"]
+verifies: ["Village Bell-Ringer"]
+players:
+  - battlefield: [Plains, Plains, Plains, { card: Grizzly Bears, tapped: true }]
+    hand: [Village Bell-Ringer]
+  - {}
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: Cast Village Bell-Ringer
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

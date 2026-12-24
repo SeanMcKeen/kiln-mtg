@@ -1,0 +1,8 @@
+card: Rain of Filth
+faces:
+  - abilities:
+      - spell:
+          effect:
+            gain_ability:
+              what: { all: { types: [land], controller: you } }
+              ability: { activated: { cost: [{ sacrifice: { one: this } }], effect: { add_mana: { mana: { fixed: "{B}" } } } } }

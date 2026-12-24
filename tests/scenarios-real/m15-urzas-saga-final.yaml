@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Urza's Saga: chapter III puts an artifact with mana cost {0} or {1} onto the battlefield, then the Saga is sacrificed"
+cr: ["714.2b", "714.4", "704.5s", "202.1b"]
+verifies: ["Urza's Saga"]
+players:
+  - battlefield: [{ card: "Urza's Saga", counters: { lore: 2 } }]
+    library: [Basalt Monolith, Mox Opal, Sol Ring]
+  - {}
+turn: { number: 5, active: P1, step: draw }
+script:
+  - pass_all
+  - check: { counters: { "Urza's Saga": { lore: 3 } }, zones: { P1.battlefield: ["Urza's Saga"] } }
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Basalt Monolith] } }
+  - choose: Find Mox Opal
+expect:
+  zones: { P1.battlefield: [Mox Opal], P1.graveyard: ["Urza's Saga"] }

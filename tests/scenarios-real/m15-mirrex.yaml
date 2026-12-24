@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Mirrex: any color only the turn it entered; {3},{T}: a 1/1 Phyrexian Mite with toxic 1 that can't block"
+cr: ["602.5b", "111.4", "702.164a"]
+verifies: [Mirrex]
+players:
+  - battlefield: [Mirrex, Island, Island, Island]
+    hand: [Mirrex]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Mirrex
+  # Only the Mirrex that entered this turn taps for any color ("Tap Mirrex for mana").
+  - check:
+      decision:
+        player: P1
+        options: [Pass, "Tap Mirrex for {C}", Activate Mirrex ability 3, "Tap Island for {U}", "Tap Island for {U}", "Tap Island for {U}", "Tap Mirrex for {C}", Tap Mirrex for mana, Activate Mirrex ability 3]
+  - choose: Tap Mirrex for mana
+  - choose: "Add {G}"
+  - choose: Activate Mirrex ability 3
+  - choose: Pay with Island, Island, Island
+  - pass_all
+expect:
+  pool: { P1: "{G}" }
+  zones: { P1.battlefield: [Mirrex, Mirrex, Island, Island, Island, Phyrexian Mite Token] }
+  tapped: { Mirrex: true, "Mirrex#2": true }

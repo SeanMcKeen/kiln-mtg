@@ -1,0 +1,29 @@
+card: "Sundering Eruption // Volcanic Fissure"
+faces:
+  # Sundering Eruption.
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [land] } } }]
+          effect:
+            seq:
+              - destroy: { one: { target: 0 } }
+              # "Its controller may search ...": last known information (CR 608.2h).
+              - if_does:
+                  who: { controller_of: { target: 0 } }
+                  action:
+                    search: { who: { controller_of: { target: 0 } }, filter: { types: [land], supertypes: [basic] }, count: 1, to: battlefield_tapped, reveal: false }
+                  then: { shuffle: { controller_of: { target: 0 } } }
+              - for_each_player:
+                  players: any
+                  effect: { player_rule: { who: each, rule: creatures_without_flying_cant_block, until_end_of_turn: true } }
+  # Volcanic Fissure (the back face).
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{R}" } } } }

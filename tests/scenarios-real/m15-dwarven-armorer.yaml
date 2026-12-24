@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Dwarven Armorer: {R}, {T}, discard a card: its controller chooses a +0/+1 or a +1/+0 counter for the target as it resolves"
+cr: ["122.1a", "608.2d", "613.4c"]
+verifies: [Dwarven Armorer]
+players:
+  - battlefield: [Dwarven Armorer, Mountain, Grizzly Bears]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Dwarven Armorer ability 1
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain
+  - pass_all
+  # Yes: the +0/+1 counter; No: the +1/+0 counter (CR 608.2d).
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "No"
+  - check: { pt: { Grizzly Bears: [3, 2] } }
+expect:
+  counters: { Grizzly Bears: { +1/+0: 1 } }
+  zones: { P1.hand: [], P1.graveyard: [Lightning Bolt] }
+  tapped: { Dwarven Armorer: true }

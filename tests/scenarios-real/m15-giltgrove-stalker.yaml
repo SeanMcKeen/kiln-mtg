@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Giltgrove Stalker: can't be blocked by creatures with power 2 or less"
+cr: ["509.1b"]
+verifies: ["Giltgrove Stalker"]
+players:
+  - battlefield: [Giltgrove Stalker]
+  - battlefield: [Grizzly Bears, Albino Troll]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Giltgrove Stalker attacks P2
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Albino Troll blocks Giltgrove Stalker (P1)"], options_exclude: ["Grizzly Bears blocks Giltgrove Stalker (P1)"] } }
+expect:
+  zones: { P1.battlefield: [Giltgrove Stalker] }

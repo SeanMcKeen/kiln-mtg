@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Birthing Ritual: at your end step, look at the top seven, then you may sacrifice a creature to put a creature card with mana value up to 1 plus its mana value onto the battlefield; the rest go to the bottom in a random order"
+cr: ["603.4", "701.21a", "608.2c", "107.3a"]
+verifies: ["Birthing Ritual"]
+players:
+  - battlefield: [Birthing Ritual, Grizzly Bears]
+    library: [Plains, Skyclave Apparition, Famished Worldsire, Llanowar Elves, Swamp, Island, Forest, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - check: { step: end, library_top: { P1: [Plains] } }
+  - pass_all
+  # Sacrifice Grizzly Bears (mana value 2): X is 3, so not Famished Worldsire.
+  - choose: "Yes"
+  - check: { zones: { P1.graveyard: [Grizzly Bears] } }
+  - check: { decision: { player: P1, options: ["Stop", "Take Skyclave Apparition", "Take Llanowar Elves"] } }
+  - choose: Take Skyclave Apparition
+expect:
+  zones:
+    P1.battlefield: [Birthing Ritual, Skyclave Apparition]
+    P1.graveyard: [Grizzly Bears]
+    P1.library: [Mountain, Plains, Famished Worldsire, Llanowar Elves, Swamp, Island, Forest]
+  library_top: { P1: [Mountain] }

@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Ninja of the Deep Hours: ninjutsu returns an unblocked attacker and puts it onto the battlefield tapped and attacking the same player"
+cr: ["702.49a", "702.49c", "509.1h"]
+verifies: ["Ninja of the Deep Hours"]
+players:
+  - battlefield: [Memnite, Island, Island]
+    hand: [Ninja of the Deep Hours]
+    library: [Opt, Plains]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker } }
+  - choose: Memnite attacks P2
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Ninja of the Deep Hours ability 3] } }
+  - pass_all
+  - choose: Activate Ninja of the Deep Hours ability 3
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - check:
+      zones: { P1.hand: [Memnite], P1.battlefield: [Island, Island, Ninja of the Deep Hours] }
+      tapped: { Ninja of the Deep Hours: true }
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite, Opt] }

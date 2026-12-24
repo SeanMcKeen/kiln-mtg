@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kessig Flamebreather: a noncreature spell deals 1 damage to each opponent"
+cr: ["603.2"]
+verifies: ["Kessig Flamebreather"]
+players:
+  - battlefield: [Kessig Flamebreather, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16, P3: 19 }

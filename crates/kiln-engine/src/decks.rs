@@ -29,7 +29,7 @@ pub fn test_deck(pool: &CardPool, pair: usize, size: usize) -> Vec<DefId> {
     let (ca, cb) = (color_of(a), color_of(b));
     let spells: Vec<DefId> = pool
         .iter()
-        .filter(|(_, d)| d.mana_cost.is_some())
+        .filter(|(_, d)| d.mana_cost.is_some() && d.front.is_none())
         .filter(|(_, d)| {
             d.colors.iter().all(|c| {
                 let l = c.letter();

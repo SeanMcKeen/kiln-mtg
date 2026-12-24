@@ -1,0 +1,23 @@
+card: "Deadpool, Trading Card"
+faces:
+  - abilities:
+      # "As Deadpool enters, you may exchange his text box and another
+      # creature's" (CR 614.12, 612.1): choose up to one other creature.
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            seq:
+              - choose_permanents:
+                  who: you
+                  filter: { types: [creature], other: true }
+                  up_to: 1
+                  remember: swap
+              - move: { what: { one: this }, to: battlefield }
+              - exchange_text_boxes: { a: this, b: { remembered: swap }, entering: true }
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: you } }
+          effect: { lose_life: { who: you, amount: 3 } }
+      # "{3}, Sacrifice this creature: Each other player draws a card."
+      - activated:
+          cost: [{ mana: "{3}" }, { sacrifice: { one: this } }]
+          effect: { for_each_player: { players: opponent, effect: { draw: { who: each, amount: 1 } } } }

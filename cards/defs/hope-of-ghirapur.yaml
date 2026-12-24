@@ -1,0 +1,11 @@
+card: Hope of Ghirapur
+faces:
+  - abilities:
+      - keyword: flying
+      # "Sacrifice Hope of Ghirapur: Until your next turn, target player who
+      # was dealt combat damage by Hope of Ghirapur this turn can't cast
+      # noncreature spells."
+      - activated:
+          cost: [{ sacrifice: { one: this } }]
+          targets: [{ what: player_dealt_combat_damage_by_this }]
+          effect: { player_rule: { who: { target: 0 }, rule: cant_cast_noncreature_spells } }

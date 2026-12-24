@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Liquimetal Torque: {T}: target nonland permanent becomes an artifact until end of turn"
+cr: ["205.1b", "613.1d"]
+verifies: ["Liquimetal Torque"]
+players:
+  - battlefield: [Liquimetal Torque, Mountain, Mountain]
+    hand: [Smash to Smithereens]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Liquimetal Torque ability 2
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: Cast Smash to Smithereens
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P2: 17 }

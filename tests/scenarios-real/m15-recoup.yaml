@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Recoup: a sorcery card in P1's graveyard gains flashback for its mana cost this turn (an instant can't be targeted); Recoup itself has flashback {3}{R}"
+cr: ["702.34a"]
+verifies: [Recoup]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Recoup]
+    graveyard: [Rift Bolt, Rift Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Recoup
+  - check: { decision: { player: P1, options: ["Target Rift Bolt", "Target Rift Bolt"] } }
+  - choose: Target Rift Bolt
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  # Rift Bolt now has flashback {2}{R}: cast from the graveyard (CR 702.34a).
+  - check: { decision: { player: P1, options_include: ["Cast Rift Bolt"] } }
+  - choose: Cast Rift Bolt
+  - choose: Target P2
+  - check: { decision: { player: P1, options: ["Pay with Mountain, Mountain, Mountain", "Pay manually"] } }
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  # Flashed back: exiled instead (CR 702.34a). Then Recoup's own flashback.
+  - check: { life: { P2: 17 }, zones: { exile: [Rift Bolt], P1.graveyard: [Recoup, Rift Bolt, Lightning Bolt] } }
+  - choose: Cast Recoup
+  - choose: Target Rift Bolt
+  # Flashback {3}{R} (CR 702.34a).
+  - check: { decision: { player: P1, options: ["Pay with Mountain, Mountain, Mountain, Mountain", "Pay manually"] } }
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { exile: [Rift Bolt, Recoup], P1.graveyard: [Rift Bolt, Lightning Bolt] }

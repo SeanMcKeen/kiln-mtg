@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Searing Touch: buyback is offered only if the total cost can be paid; unpaid, it goes to the graveyard"
+cr: ["702.27a", "601.2b"]
+verifies: ["Searing Touch"]
+players:
+  - battlefield: [Mountain]
+    hand: [Searing Touch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Searing Touch
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Searing Touch] }

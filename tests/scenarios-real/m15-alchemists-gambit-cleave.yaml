@@ -1,0 +1,36 @@
+scenario: kiln-scenario/1
+name: "Alchemist's Gambit: cast for its cleave cost, an extra turn without the bracketed loss"
+cr: ["702.148a", "500.7", "615.12"]
+verifies: ["Alchemist's Gambit"]
+players:
+  - battlefield: [Island, Island, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Alchemist's Gambit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Alchemist's Gambit
+  - choose: Pay alternative cost 1
+  - choose: "Pay with Island, Island, Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - check: { zones: { exile: [Alchemist's Gambit] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, kind: priority } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  result: in_progress

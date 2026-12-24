@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Arc Lightning: 3 damage divided among one, two, or three targets (CR 601.2d), here the opponent and two Elves"
+cr: ["601.2d", "120.1"]
+verifies: [Arc Lightning]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Arc Lightning]
+  - battlefield: [Llanowar Elves, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arc Lightning
+  - choose: Target P2
+  - choose: Target Llanowar Elves (P2)
+  - choose: Target Llanowar Elves (P2)
+  # Three targets, 3 damage: 1 each.
+  - check: { decision: { player: P1, options: ["Choose 1"] } }
+  - choose: Choose 1
+  - choose: Choose 1
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Arc Lightning], P2.battlefield: [], P2.graveyard: [Llanowar Elves, Llanowar Elves] }

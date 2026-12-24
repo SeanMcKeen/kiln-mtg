@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Lazotep Quarry: exile a creature card with mana value X; the token copy is a 4/4 black Zombie, the Zombie type replacing its creature types (CR 707.9b, 205.1a)"
+cr: ["707.9b", "205.1a", "107.3a"]
+verifies: ["Lazotep Quarry"]
+players:
+  - battlefield: [Lazotep Quarry, Mountain, Mountain, Mountain, Mountain]
+    graveyard: [Grizzly Bears, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Lazotep Quarry ability 3
+  # X is 1 or 2: only those values have a legal target (CR 601.2c).
+  - check: { decision: { player: P1, options: ["Choose 1", "Choose 2"] } }
+  - choose: Choose 2
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears"] } }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Grizzly Bears], P1.graveyard: [Llanowar Elves, Lazotep Quarry], exile: [Grizzly Bears] }
+  pt: { Grizzly Bears: [4, 4] }
+  subtypes: { Grizzly Bears: [Zombie] }

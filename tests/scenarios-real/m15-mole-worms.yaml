@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Mole Worms: tap target land; it doesn't untap while Mole Worms remains tapped"
+cr: ["611.2b", "502.3"]
+verifies: ["Mole Worms"]
+players:
+  - battlefield: [Mole Worms]
+    library: [Island, Island, Island]
+  - battlefield: [Forest]
+    library: [Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Mole Worms ability 2
+  - choose: "Target Forest (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Keep Mole Worms tapped
+expect:
+  tapped: { Forest: true }

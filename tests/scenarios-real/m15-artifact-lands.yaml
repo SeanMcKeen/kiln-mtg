@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Great Furnace and Seat of the Synod: artifact lands that tap for {R} and {U}"
+cr: ["605.1a", "205.2a"]
+verifies: [Great Furnace, Seat of the Synod]
+players:
+  - battlefield: [Great Furnace, Seat of the Synod]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Great Furnace for {R}"
+  - choose: "Tap Seat of the Synod for {U}"
+expect:
+  pool: { P1: "{U}{R}" }

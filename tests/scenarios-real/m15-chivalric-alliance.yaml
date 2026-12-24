@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chivalric Alliance: whenever you attack with two or more creatures, draw a card"
+cr: ["508.3c", "508.3d"]
+verifies: [Chivalric Alliance]
+players:
+  - battlefield: [Chivalric Alliance, Grizzly Bears, Llanowar Elves]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Llanowar Elves attacks P2
+  - pass_all
+  - check: { zones: { P1.hand: [Island] } }
+expect:
+  result: in_progress

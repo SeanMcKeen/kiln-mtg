@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Howling Mine: tapped, its intervening 'if' fails and it doesn't trigger"
+cr: ["603.4"]
+verifies: [Howling Mine]
+players:
+  - battlefield: [{ card: Howling Mine, tapped: true }]
+    library: [Plains, Plains]
+  - library: [Island, Forest, Swamp]
+turn: { number: 4, active: P2, step: upkeep }
+script:
+  - pass_all
+  - check: { step: draw }
+expect:
+  zones: { P2.hand: [Island], P2.library: [Forest, Swamp] }

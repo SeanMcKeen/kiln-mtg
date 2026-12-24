@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Legion Extruder: enters: 2 damage to any target; sacrifice another artifact: a 3/3 Golem"
+cr: ["111.4", "120.3"]
+verifies: ["Legion Extruder"]
+players:
+  - battlefield: [Mountain, Mountain, Sol Ring, Memnite]
+    hand: [Legion Extruder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Legion Extruder
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+  - choose: Activate Legion Extruder ability 2
+  - choose: Pay with Sol Ring
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  pt: { Golem Token: [3, 3] }

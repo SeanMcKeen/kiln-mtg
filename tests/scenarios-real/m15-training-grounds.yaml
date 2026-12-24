@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Training Grounds: creatures' activated abilities cost {2} less"
+cr: ["601.2f", "602.2b"]
+verifies: [Training Grounds]
+players:
+  - battlefield: [Training Grounds, "Thrasios, Triton Hero", Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thrasios, Triton Hero ability 1"
+  - check: { decision: { player: P1, options_include: ["Pay with Island, Island"] } }
+  - choose: Pay with Island, Island
+expect:
+  tapped: { Island: true, "Island#2": true }

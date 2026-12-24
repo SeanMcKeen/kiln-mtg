@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Turntimber, Serpentine Wood: pay 3 life or it enters tapped"
+cr: ["712.11b", "614.12"]
+verifies: ["Turntimber Symbiosis // Turntimber, Serpentine Wood"]
+players:
+  - hand: ["Turntimber Symbiosis // Turntimber, Serpentine Wood"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Turntimber Symbiosis
+  - choose: "Yes"
+  - choose: "Tap Turntimber, Serpentine Wood for {G}"
+expect:
+  pool: { P1: "{G}" }
+  life: { P1: 17 }

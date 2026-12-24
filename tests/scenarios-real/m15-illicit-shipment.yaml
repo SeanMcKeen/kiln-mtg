@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Illicit Shipment: casualty 3 sacrifices a creature with power 3 or greater as it's cast, and the copy tutors a second card (CR 702.153a)"
+cr: ["702.153a", "707.10", "701.23a"]
+verifies: [Illicit Shipment]
+players:
+  - battlefield: [Charging Rhino, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Illicit Shipment]
+    library: [Plains, Island, Forest, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Illicit Shipment
+  - choose: Pay casualty
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - check: { zones: { P1.graveyard: [Charging Rhino] } }
+  - pass_all
+  - pass_all
+  # The copy resolves first.
+  - check: { zones: { stack: [Illicit Shipment, Illicit Shipment] } }
+  - choose: Find Island
+  - pass_all
+  - choose: Find Mountain
+expect:
+  zones:
+    P1.hand: [Island, Mountain]
+    P1.graveyard: [Charging Rhino, Illicit Shipment]

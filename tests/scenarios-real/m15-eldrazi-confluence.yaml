@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Confluence: choose three with a mode repeated: +3/-3 on two different creatures, then an Eldrazi Scion"
+cr: ["700.2d", "700.2a", "601.2c"]
+verifies: [Eldrazi Confluence]
+players:
+  - battlefield: [Sol Ring, Sol Ring]
+    hand: [Eldrazi Confluence]
+  - battlefield: [Grizzly Bears, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Eldrazi Confluence
+  # The ten ways to choose three of three modes with repeats (CR 700.2d),
+  # in printed order: Mode 3 is +3/-3, +3/-3, Scion.
+  - check: { decision: { player: P1, options: ["Mode 1", "Mode 2", "Mode 3", "Mode 4", "Mode 5", "Mode 6", "Mode 7", "Mode 8", "Mode 9", "Mode 10"] } }
+  - choose: Mode 3
+  - choose: Target Grizzly Bears (P2)
+  # The repeated mode has its own target (CR 700.2d).
+  - check: { decision: { player: P1, options_include: [Target Grizzly Bears (P2), Target Llanowar Elves (P2)] } }
+  - choose: Target Llanowar Elves (P2)
+  - choose: Pay with Sol Ring, Sol Ring
+  - pass_all
+expect:
+  zones:
+    P2.graveyard: [Grizzly Bears, Llanowar Elves]
+    P1.battlefield: [Sol Ring, Sol Ring, Eldrazi Scion Token]
+    P1.graveyard: [Eldrazi Confluence]
+  pt: { Eldrazi Scion Token: [1, 1] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Threaten: untap target creature and gain control of it until end of turn; it gains haste"
+cr: ["613.1b", "702.10b"]
+verifies: ["Threaten"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Threaten]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Threaten
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Grizzly Bears], P1.graveyard: [Threaten] }
+  tapped: { Grizzly Bears: false }

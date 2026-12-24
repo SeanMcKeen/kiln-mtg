@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Heal: prevent the next 1 damage; the shield is used up by the first damage"
+cr: ["615.7", "603.7a"]
+verifies: ["Heal"]
+players:
+  - battlefield: [Plains, Mountain, Mountain]
+    hand: [Heal, Lightning Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Heal
+  - choose: Target P2
+  - choose: Pay with Plains
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 15 }

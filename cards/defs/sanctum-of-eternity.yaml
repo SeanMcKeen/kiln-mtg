@@ -1,0 +1,11 @@
+card: Sanctum of Eternity
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      # "Activate only during your turn" (CR 602.5b); a commander P1 owns,
+      # whoever controls it (CR 903.3).
+      - activated:
+          cost: [{ mana: "{2}" }, tap]
+          condition: your_turn
+          targets: [{ what: { object: { commander: true, owner: you } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: hand } }

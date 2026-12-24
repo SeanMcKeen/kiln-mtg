@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Balthor the Defiled: exile it: every black or red creature card in every graveyard returns under its owner's control; others stay"
+cr: ["101.4", "201.5", "601.2h", "105.2"]
+verifies: [Balthor the Defiled]
+players:
+  - battlefield: [Balthor the Defiled, Swamp, Swamp, Swamp]
+    graveyard: [Zulaport Cutthroat, Grizzly Bears, Lightning Bolt]
+  - graveyard: ["Ragavan, Nimble Pilferer", Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Balthor the Defiled ability 2
+  - choose: Pay with Swamp, Swamp, Swamp
+  - check: { zones: { exile: [Balthor the Defiled] } }
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Swamp, Zulaport Cutthroat]
+    P1.graveyard: [Grizzly Bears, Lightning Bolt]
+    P2.battlefield: ["Ragavan, Nimble Pilferer"]
+    P2.graveyard: [Llanowar Elves]

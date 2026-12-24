@@ -38,6 +38,12 @@ pub struct Checks {
     /// report it, so a loop nothing breaks can't run forever.
     #[serde(default)]
     pub decision_limit: Option<u64>,
+    /// Harness guard (not a rule): end a game, as aborted, once the
+    /// battlefield holds more permanents than this (a repeatable combo a
+    /// random player keeps going, e.g. Kiki-Jiki copying Hazel's Brewmaster
+    /// whose Foods have Kiki-Jiki's ability, makes each decision slower).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permanent_limit: Option<usize>,
 }
 
 /// One batch of games.
@@ -52,6 +58,14 @@ pub struct BatchConfig {
     /// Give each seat a commander that fits its deck ([`pick_commander`]).
     #[serde(default)]
     pub commanders: bool,
+    /// The first game index (games `first..first + games`): replays a
+    /// reported game alone, with the same seed and decks.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub first: u64,
+}
+
+fn is_zero(n: &u64) -> bool {
+    *n == 0
 }
 
 /// How each player left and how the game ended (see [`GameOutcome::endings`]).
@@ -100,9 +114,11 @@ pub fn pick_commander(pool: &CardPool, deck: &[DefId], seed: u64) -> Option<DefI
     let fits: Vec<DefId> = pool
         .iter()
         .filter(|(_, d)| {
+            // A back face isn't a card of its own (CR 712.2).
             d.is_legendary()
                 && d.is(CardType::Creature)
                 && !d.token
+                && d.front.is_none()
                 && d.mana_cost.is_some()
                 && d.color_identity.is_subset_of(colors)
         })
@@ -303,6 +319,12 @@ pub fn run_game(
             ));
             break;
         }
+        if checks
+            .permanent_limit
+            .is_some_and(|cap| game.permanent_count() > cap)
+        {
+            break;
+        }
         if checks.invariants
             && let Err(e) = game.check_invariants(&sizes)
         {
@@ -398,7 +420,7 @@ where
 {
     let start = Instant::now();
     let work = || {
-        (0..cfg.games)
+        (cfg.first..cfg.first + cfg.games)
             .into_par_iter()
             .map(|index| {
                 let seed = game_seed(cfg.seed, index);

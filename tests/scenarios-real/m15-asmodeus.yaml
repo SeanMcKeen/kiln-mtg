@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Asmodeus the Archfiend: draws are replaced by face-down exiles linked to it; {B} returns them all to hand for that much life; again, with none left, costs no life"
+cr: ["614.11", "607.2a", "406.3"]
+verifies: [Asmodeus the Archfiend]
+players:
+  - battlefield: [Asmodeus the Archfiend, Swamp, Swamp, Swamp, Swamp, Swamp]
+    library: [Island, Island, Island, Plains, Plains, Plains, Forest, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Asmodeus the Archfiend ability 2
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - check: { zones: { P1.hand: [], P1.library: [Mountain] } }
+  - choose: Activate Asmodeus the Archfiend ability 3
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { life: { P1: 13 }, zones: { P1.hand: [Island, Island, Island, Plains, Plains, Plains, Forest] } }
+  - choose: Activate Asmodeus the Archfiend ability 3
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  life: { P1: 13 }
+  zones: { P1.hand: [Island, Island, Island, Plains, Plains, Plains, Forest], P1.library: [Mountain] }

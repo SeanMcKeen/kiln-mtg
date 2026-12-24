@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Insatiable Avarice: spree from Oracle text; both modes ({B} + {2} + {B}{B}): tutor a card to the top, then the target player draws three and loses 3 life"
+cr: ["702.172a", "700.2a", "601.2f"]
+verifies: [Insatiable Avarice]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Insatiable Avarice]
+    library: [Island, Plains, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Insatiable Avarice
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: Target P1
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Plains
+expect:
+  life: { P1: 17 }
+  zones: { P1.hand: [Plains, Island, Island], P1.library: [], P1.graveyard: [Insatiable Avarice] }

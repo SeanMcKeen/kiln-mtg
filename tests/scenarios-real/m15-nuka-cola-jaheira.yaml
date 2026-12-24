@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Nuka-Cola Vending Machine makes a Food; with Jaheira the token taps for {G}; sacrificing the Food makes a tapped Treasure"
+cr: ["111.10", "613.1f", "605.1a"]
+verifies: [Nuka-Cola Vending Machine, "Jaheira, Friend of the Forest"]
+players:
+  - battlefield: [Nuka-Cola Vending Machine, "Jaheira, Friend of the Forest", Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Nuka-Cola Vending Machine ability 1
+  - choose: Pay with Island
+  - pass_all
+  # Jaheira: the Food token has "{T}: Add {G}".
+  - check: { decision: { player: P1, options: ["Pass", "Tap Island for {U}", "Tap Island for {U}", "Tap Food for {G}", "Activate Food ability 1"] } }
+  - choose: Activate Food ability 1
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }
+  tapped: { Treasure: true }

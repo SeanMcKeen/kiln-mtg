@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Firestorm: discard X cards to deal X damage to each of X targets"
+cr: ["107.3a", "601.2b", "601.2c"]
+verifies: [Firestorm]
+players:
+  - battlefield: [Mountain]
+    hand: [Firestorm, Forest, Island, Swamp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Firestorm
+  - choose: Choose 2
+  - choose: Target P2
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Mountain
+  - choose: Discard Forest
+  - choose: Discard Island
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.hand: [Swamp] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Time Sieve: tap and sacrifice five artifacts to take an extra turn"
+cr: ["500.7", "701.21a"]
+verifies: [Time Sieve]
+players:
+  - battlefield: [Time Sieve, Sol Ring, Sol Ring, Sol Ring, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: end }
+script:
+  - choose: Activate Time Sieve ability 1
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority }, step: precombat_main }
+expect:
+  zones: { P1.graveyard: [Time Sieve, Sol Ring, Sol Ring, Sol Ring, Sol Ring] }

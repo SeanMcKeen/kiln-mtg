@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Apprentice Necromancer: the returned creature has haste (it may attack) and is sacrificed at the beginning of the next end step"
+cr: ["603.7a", "702.10b", "400.7j", "701.21a"]
+verifies: [Apprentice Necromancer]
+players:
+  - battlefield: [Apprentice Necromancer, Swamp]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Apprentice Necromancer ability 1
+  - choose: Target Grizzly Bears
+  - choose: Pay with Swamp
+  - pass_all
+  - check: { zones: { P1.battlefield: [Swamp, Grizzly Bears], P1.graveyard: [Apprentice Necromancer] } }
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: [Grizzly Bears attacks P2] } }
+  - choose: Grizzly Bears doesn't attack
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Apprentice Necromancer, Grizzly Bears] }

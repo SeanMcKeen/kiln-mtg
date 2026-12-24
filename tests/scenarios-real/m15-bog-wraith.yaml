@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Bog Wraith: swampwalk: unblockable while the defender controls a Swamp"
+cr: ["702.14c"]
+verifies: ["Bog Wraith"]
+players:
+  - battlefield: [Bog Wraith]
+  - battlefield: [Swamp, Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Bog Wraith attacks P2"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, kind: priority } }

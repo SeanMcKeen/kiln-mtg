@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Embercleave: costs {1} less for each attacking creature you control; flash; attached as it enters; +1/+1, double strike and trample"
+cr: ["601.2f", "702.4b", "702.19b", "301.5c"]
+verifies: [Embercleave]
+players:
+  - battlefield: [Grizzly Bears, Memnite, Mountain, Mountain, Mountain, Mountain]
+    hand: [Embercleave]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Memnite attacks P2
+  - check: { decision: { player: P1, options_include: [Cast Embercleave] } }
+  - choose: Cast Embercleave
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }

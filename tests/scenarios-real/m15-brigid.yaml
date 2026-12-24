@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Brigid: at your first main phase pay {G} to transform; Doun's Mind taps for X {G} or X {W}, X the other creatures you control"
+cr: ["701.27a", "106.1"]
+verifies: ["Brigid, Clachan's Heart // Brigid, Doun's Mind"]
+players:
+  - battlefield: ["Brigid, Clachan's Heart // Brigid, Doun's Mind", Grizzly Bears, Forest]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: draw }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Forest
+  - check: { zones: { P1.battlefield: ["Brigid, Doun's Mind", Grizzly Bears, Forest] } }
+  # A mana ability (CR 605.1a): X = 1 other creature.
+  - choose: "Tap Brigid, Doun's Mind for mana"
+  - check: { decision: { player: P1, options: ["Add {G}", "Add {W}"] } }
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

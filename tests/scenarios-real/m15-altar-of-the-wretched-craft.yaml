@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Altar of the Wretched: craft with creatures from the battlefield and the graveyard; Wretched Bonemass is the total of their power and has their flying and haste"
+cr: ["702.167a", "702.167b", "702.167c", "712.14a"]
+verifies: ["Altar of the Wretched // Wretched Bonemass"]
+players:
+  - battlefield: ["Altar of the Wretched // Wretched Bonemass", Grizzly Bears, Swamp, Swamp, Swamp, Swamp]
+    graveyard: [Boggart Ram-Gang, Birds of Paradise]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Altar of the Wretched ability 2
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - check: { decision: { player: P1, options: ["Exile Grizzly Bears (P1)", "Exile Boggart Ram-Gang", "Exile Birds of Paradise"] } }
+  - choose: "Exile Grizzly Bears (P1)"
+  - choose: "Exile Boggart Ram-Gang"
+  - choose: "Exile Birds of Paradise"
+  - pass_all
+  - check: { pt: { Wretched Bonemass: [5, 5] } }
+  - pass_all
+  - pass_all
+  # Haste from Boggart Ram-Gang.
+  - choose: "Wretched Bonemass attacks P2"
+  - pass_all
+  # Flying from Birds of Paradise: Memnite can't block it.
+  - check: { step: declare_blockers }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.battlefield: [Wretched Bonemass, Swamp, Swamp, Swamp, Swamp], P1.graveyard: [] }

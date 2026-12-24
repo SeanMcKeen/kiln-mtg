@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Warren Warleader: whenever you attack, create a 1/1 Rabbit token that's tapped and attacking"
+cr: ["508.3d", "508.4", "700.2"]
+verifies: [Warren Warleader]
+players:
+  - battlefield: [Warren Warleader]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Warren Warleader attacks P2
+  - choose: Mode 1
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 15 } }
+expect:
+  tapped: { Rabbit Token: true }

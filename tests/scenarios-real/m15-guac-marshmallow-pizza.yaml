@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Guac & Marshmallow Pizza: flash; enters: target creature gets +2/+2, untap it"
+cr: ["702.8a", "603.2", "701.26b"]
+verifies: ["Guac & Marshmallow Pizza"]
+players:
+  - battlefield: [Forest, { card: Grizzly Bears, tapped: true }]
+    hand: ["Guac & Marshmallow Pizza"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guac & Marshmallow Pizza"
+  - choose: Pay with Forest
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  tapped: { Grizzly Bears: false }

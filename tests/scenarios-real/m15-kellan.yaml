@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Kellan, the Fae-Blooded: Birthright Boon as an Adventure, exiled; then Kellan cast from exile"
+cr: ["715.3", "715.3d", "715.4"]
+verifies: ["Kellan, the Fae-Blooded // Birthright Boon"]
+players:
+  - battlefield: [Plains, Plains, Mountain, Mountain, Mountain]
+    hand: ["Kellan, the Fae-Blooded // Birthright Boon"]
+    library: [Grizzly Bears, Lightning Greaves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kellan, the Fae-Blooded"
+  - check: { decision: { player: P1, kind: choose_face } }
+  - choose: Cast Birthright Boon
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - choose: Find Lightning Greaves
+  - check: { zones: { exile: ["Kellan, the Fae-Blooded"], P1.hand: [Lightning Greaves] } }
+  - check: { decision: { player: P1, kind: priority, options_include: ["Cast Kellan, the Fae-Blooded"] } }
+  - choose: "Cast Kellan, the Fae-Blooded"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Mountain, Mountain, Mountain, "Kellan, the Fae-Blooded"], exile: [] }

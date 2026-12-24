@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Zoyowa's Justice: the owner shuffles the target into their library, then discovers its mana value, and may cast the hit free (CR 701.24a, 701.57a)"
+cr: ["701.24a", "701.57a", "118.9"]
+verifies: ["Zoyowa's Justice"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: ["Zoyowa's Justice"]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Zoyowa's Justice"
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  # The owner discovers 2: Island is skipped, Grizzly Bears is the hit, and
+  # its owner may cast it (CR 701.57a).
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - { player: P2, choose: "Yes" }
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.library: [Island], P1.graveyard: ["Zoyowa's Justice"] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Treasonous Ogre: dethrone against the player with the most life; pay 3 life for {R}"
+cr: ["702.105a", "605.1a"]
+verifies: [Treasonous Ogre]
+players:
+  - battlefield: [Treasonous Ogre]
+  - life: 25
+  - life: 10
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Treasonous Ogre attacks P2
+  - pass_all
+  - choose: "Activate Treasonous Ogre for {R}"
+expect:
+  counters: { Treasonous Ogre: { "+1/+1": 1 } }
+  life: { P1: 17 }
+  pool: { P1: "{R}" }

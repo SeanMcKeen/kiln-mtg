@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Plundering Barbarian: enters, choose one: destroy target artifact or create a Treasure"
+cr: ["700.2", "111.10a"]
+verifies: [Plundering Barbarian]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Plundering Barbarian]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Plundering Barbarian
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: Mode 2
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Plundering Barbarian, Treasure], P2.battlefield: [Sol Ring] }

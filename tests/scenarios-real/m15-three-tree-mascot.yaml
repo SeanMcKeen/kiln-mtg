@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Three Tree Mascot: changeling; {1}: one mana of any color, once each turn"
+cr: ["702.73a", "605.1a", "602.5b"]
+verifies: [Three Tree Mascot]
+players:
+  - battlefield: [Plains, Plains, Plains, Sol Ring, Three Tree Mascot]
+    hand: [Patchwork Banner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Patchwork Banner
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: Choose Elf
+  - check: { pt: { Three Tree Mascot: [3, 2] } }
+  - choose: "Tap Sol Ring for {C}{C}"
+  - choose: Activate Three Tree Mascot for mana
+  - choose: Pay with 1 from pool
+  - choose: "Add {G}"
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Three Tree Mascot for mana] } }
+expect:
+  pool: { P1: "{G}{C}" }

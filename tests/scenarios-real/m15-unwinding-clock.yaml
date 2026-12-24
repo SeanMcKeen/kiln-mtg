@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Unwinding Clock: your artifacts untap during another player's untap step; your lands don't"
+cr: ["502.3"]
+verifies: [Unwinding Clock]
+players:
+  - battlefield: [Unwinding Clock, { card: Sol Ring, tapped: true }, { card: Forest, tapped: true }]
+  - battlefield: [{ card: Island, tapped: true }]
+    library: [Plains, Plains]
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  tapped: { Sol Ring: false, Forest: true, Island: false }

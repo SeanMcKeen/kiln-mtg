@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Tayam: remove three counters of any kinds from among creatures you control, one at a time; mill three, then return a permanent card with mana value 3 or less (CR 118.3)"
+cr: ["118.3", "701.17a"]
+verifies: ["Tayam, Luminous Enigma"]
+players:
+  - battlefield:
+      - "Tayam, Luminous Enigma"
+      - { card: Grizzly Bears, counters: { +1/+1: 2 } }
+      - { card: Llanowar Elves, counters: { vigilance: 1 } }
+      - Forest
+      - Forest
+      - Forest
+    library: [Island, Mountain, Swamp, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tayam, Luminous Enigma ability 2"
+  - choose: Pay with Forest, Forest, Forest
+  - check: { decision: { player: P1, options: ["Remove a +1/+1 counter from Grizzly Bears", "Remove a vigilance counter from Llanowar Elves"] } }
+  - choose: Remove a vigilance counter from Llanowar Elves
+  # Elves has none left, so only Grizzly Bears' counters remain.
+  - check: { decision: { player: P1, options: ["Remove a +1/+1 counter from Grizzly Bears"] } }
+  - choose: Remove a +1/+1 counter from Grizzly Bears
+  - choose: Remove a +1/+1 counter from Grizzly Bears
+  - pass_all
+  - check: { decision: { player: P1, options: ["Put onto the battlefield Island", "Put onto the battlefield Mountain", "Put onto the battlefield Swamp"] } }
+  - choose: Put onto the battlefield Swamp
+expect:
+  zones: { P1.graveyard: [Island, Mountain], P1.library: [Plains] }
+  counters: { Grizzly Bears: {}, Llanowar Elves: {} }
+  pt: { Grizzly Bears: [2, 2] }

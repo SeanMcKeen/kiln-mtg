@@ -1,0 +1,5 @@
+card: Past in Flames
+faces:
+  - abilities:
+      - spell: { effect: { gain_flashback: { all: { types: [instant, sorcery], zone: graveyard, owner: you } } } }
+      - keyword: { flashback: [{ mana: "{4}{R}" }] }

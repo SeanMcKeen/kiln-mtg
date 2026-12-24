@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Retraction Helix: the creature gains a {T} bounce ability until end of turn"
+cr: ["613.1f", "611.2a"]
+verifies: [Retraction Helix]
+players:
+  - battlefield: [Island, Llanowar Elves]
+    hand: [Retraction Helix]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Retraction Helix
+  - choose: "Target Llanowar Elves (P1)"
+  - choose: Pay with Island
+  - pass_all
+  - choose: "Activate Llanowar Elves ability 2"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Sol Ring] }

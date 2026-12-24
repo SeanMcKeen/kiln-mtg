@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Leather Armor: equip {0} only once each turn; the equipped creature gets +0/+1 and ward {1}, countering a Bolt its caster can't pay for"
+cr: ["702.6a", "602.5b", "702.21a", "301.5a"]
+verifies: [Leather Armor]
+players:
+  - battlefield: [Leather Armor, Grizzly Bears, Llanowar Elves]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Leather Armor ability 3
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - check: { pt: { Grizzly Bears: [2, 3] } }
+  # Only once each turn (CR 602.5b): no second equip to the Elves.
+  - check: { decision: { player: P1, options: ["Pass", "Tap Llanowar Elves for {G}"] } }
+  - pass: 1
+  - choose: Cast Lightning Bolt
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain
+  # Ward triggers (CR 702.21a); P2 has no mana left for {1}.
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Leather Armor, Grizzly Bears, Llanowar Elves], P2.graveyard: [Lightning Bolt], stack: [] }
+  pt: { Grizzly Bears: [2, 3] }

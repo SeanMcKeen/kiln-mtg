@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Cloudfin Raptor: evolve — a bigger creature entering puts a +1/+1 counter on it; one no bigger doesn't trigger it"
+cr: ["702.100a", "603.4"]
+verifies: [Cloudfin Raptor]
+players:
+  - battlefield: [Cloudfin Raptor, Forest, Forest, Forest]
+    hand: [Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { pt: { Cloudfin Raptor: [1, 2] } }
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  pt: { Cloudfin Raptor: [1, 2] }
+  counters: { Cloudfin Raptor: { "+1/+1": 1 } }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ley Weaver: partner with Lore Weaver: when it enters, target player may put Lore Weaver into their hand from their library"
+cr: ["702.124j", "701.23b"]
+verifies: ["Ley Weaver"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: [Ley Weaver]
+    library: [Opt, Lore Weaver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ley Weaver
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: Target P1
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Lore Weaver], options_exclude: [Find Opt] } }
+  - choose: Find Lore Weaver
+expect:
+  zones: { P1.hand: [Lore Weaver], P1.library: [Opt] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cavern of Souls put onto the battlefield by an effect still asks its creature type"
+cr: ["614.12", "701.23a"]
+verifies: [Cavern of Souls]
+players:
+  - battlefield: [Forest]
+    hand: [Crop Rotation]
+    library: [Cavern of Souls]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Crop Rotation
+  - choose: Pay with Forest
+  - pass_all
+  - choose: Find Cavern of Souls
+  - check: { decision: { player: P1, kind: choose_creature_type } }
+  - choose: Choose Elf
+expect:
+  zones: { P1.battlefield: [Cavern of Souls] }

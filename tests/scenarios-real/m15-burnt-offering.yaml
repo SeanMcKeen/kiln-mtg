@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Burnt Offering: sacrifice a creature; add its mana value in any combination of {B} and {R}"
+cr: ["601.2b", "106.1a", "400.7j"]
+verifies: [Burnt Offering]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Burnt Offering]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Burnt Offering
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: "Add {B}{R}"
+expect:
+  pool: { P1: "{B}{R}" }
+  zones: { P1.graveyard: [Grizzly Bears, Burnt Offering] }

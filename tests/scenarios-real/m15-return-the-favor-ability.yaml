@@ -1,0 +1,39 @@
+scenario: kiln-scenario/1
+name: "Return the Favor: both spree modes ({R}{R} plus {1} plus {1}): copy an opponent's triggered ability with a new target, and change the target of the original"
+cr: ["702.172a", "707.10", "707.10c", "115.7a", "115.10a"]
+verifies: [Return the Favor]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Return the Favor]
+  - battlefield: [Swamp, Swamp]
+    hand: [Orcish Bowmasters]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - choose: Cast Orcish Bowmasters
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - choose: Target P1
+  - pass: 1
+  - choose: Cast Return the Favor
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: Target Orcish Bowmasters ability 2
+  - choose: Target Orcish Bowmasters ability 2
+  # {R}{R} plus {1} for each chosen mode (CR 702.172a).
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  # The copy (CR 707.10c): aimed at P2.
+  - choose: New target P2
+  # The original, which had a single target (CR 115.10a).
+  - choose: Change the target to P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 18 }
+  zones:
+    stack: []
+    P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Orc Army Token]
+    P2.battlefield: [Swamp, Swamp, Orcish Bowmasters, Orc Army Token]
+    P1.graveyard: [Return the Favor]
+  counters: { Orc Army Token: { "+1/+1": 1 } }

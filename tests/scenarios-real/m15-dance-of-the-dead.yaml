@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Dance of the Dead: the creature card returns tapped under your control, +1/+1; it doesn't untap in its controller's untap step, but at that player's upkeep they may pay {1}{B} to untap it"
+cr: ["303.4a", "110.5b", "502.3", "603.10a"]
+verifies: [Dance of the Dead]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Dance of the Dead]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dance of the Dead
+  - choose: Target Grizzly Bears
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - pass_all
+  - check:
+      zones: { P1.battlefield: [Swamp, Swamp, Swamp, Dance of the Dead, Grizzly Bears], P2.graveyard: [] }
+      pt: { Grizzly Bears: [3, 3] }
+      tapped: { Grizzly Bears: true }
+  # No upkeep trigger on P2's turn 4: P1 controls the creature.
+  # P1's turn 5: the untap step leaves it tapped (CR 502.3); the trigger is on the stack.
+  - pass: 28
+  - check: { step: upkeep, tapped: { Grizzly Bears: true, Swamp: false } }
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Swamp, Swamp
+expect:
+  tapped: { Grizzly Bears: false }
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Dance of the Dead, Grizzly Bears] }

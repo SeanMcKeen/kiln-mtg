@@ -1,0 +1,6 @@
+card: Clever Impersonator
+faces:
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: { enter_as_copy: { of: { not_types: [land] }, except: {} } }

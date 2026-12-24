@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dizzy Spell: target creature gets -3/-0 until end of turn"
+cr: ["611.2a"]
+verifies: [Dizzy Spell]
+players:
+  - battlefield: [Island]
+    hand: [Dizzy Spell]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dizzy Spell
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Island
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [-1, 2] }

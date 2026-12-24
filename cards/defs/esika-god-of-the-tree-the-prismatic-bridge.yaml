@@ -1,0 +1,17 @@
+card: "Esika, God of the Tree // The Prismatic Bridge"
+faces:
+  # Esika, God of the Tree.
+  - abilities:
+      - keyword: vigilance
+      - activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } }
+      - static: { effect: { grant: { affected: { types: [creature], supertypes: [legendary], controller: you, other: true }, keyword: vigilance } } }
+      - static:
+          effect:
+            grant_ability:
+              affected: { types: [creature], supertypes: [legendary], controller: you, other: true }
+              ability: { activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } } }
+  # The Prismatic Bridge (the back face).
+  - abilities:
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: you } }
+          effect: { reveal_until: { who: you, filter: { types: [creature, planeswalker] }, found_to: battlefield, rest_to: bottom_of_library } }

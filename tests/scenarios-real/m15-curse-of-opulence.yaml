@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Curse of Opulence: when the enchanted player is attacked, its controller and an attacking opponent each create a Gold token"
+cr: ["303.4", "508.1", "111.10c"]
+verifies: [Curse of Opulence]
+players:
+  - battlefield: [Mountain]
+    hand: [Curse of Opulence]
+  - battlefield: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Curse of Opulence
+  - choose: Target P3
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: declare_attackers }
+  - { player: P2, choose: Grizzly Bears attacks P3 }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Curse of Opulence, Gold], P2.battlefield: [Grizzly Bears, Gold] }

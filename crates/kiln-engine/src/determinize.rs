@@ -61,19 +61,38 @@ impl Game {
             } else {
                 player.hand.iter().chain(&player.library).copied().collect()
             };
+            // A revealed top card (Oracle of Mul Daya) is known to all.
+            let revealed = g.top_card_revealed(pid);
             let hidden: Vec<_> = hidden
                 .into_iter()
-                .filter(|id| !offered.contains(id))
+                .filter(|id| !offered.contains(id) && Some(*id) != revealed)
                 .collect();
             let mut defs: Vec<_> = hidden
                 .iter()
                 .filter_map(|id| g.objects.get(*id).map(|o| o.def))
                 .collect();
+            // CR 708.5: this player's face-down spells and permanents are
+            // cards the viewer can't see either.
+            let morphs: Vec<usize> = if g.sees_as(me, pid) {
+                Vec::new()
+            } else {
+                g.morphed
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, (m, _))| g.objects.get(*m).is_some_and(|o| o.controller == pid))
+                    .map(|(i, _)| i)
+                    .collect()
+            };
+            defs.extend(morphs.iter().map(|&i| g.morphed[i].1));
             rng.shuffle(&mut defs);
-            for (id, def) in hidden.iter().zip(defs) {
+            let (hand_defs, morph_defs) = defs.split_at(hidden.len());
+            for (id, def) in hidden.iter().zip(hand_defs) {
                 if let Some(o) = g.objects.get_mut(*id) {
-                    o.def = def;
+                    o.def = *def;
                 }
+            }
+            for (&i, def) in morphs.iter().zip(morph_defs) {
+                g.morphed[i].1 = *def;
             }
         }
         g.rng = GameRng::new(rng.next_u64());

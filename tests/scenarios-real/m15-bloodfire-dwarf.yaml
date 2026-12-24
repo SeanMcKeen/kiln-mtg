@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bloodfire Dwarf: {R}, sacrifice it: 1 damage to each creature without flying"
+cr: ["120.3", "702.9a"]
+verifies: ["Bloodfire Dwarf"]
+players:
+  - battlefield: [Bloodfire Dwarf, Mountain, Memnite]
+  - battlefield: [Ornithopter, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Bloodfire Dwarf ability 1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Bloodfire Dwarf, Memnite], P2.graveyard: [Llanowar Elves], P2.battlefield: [Ornithopter] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Nettlecyst: living weapon: a 0/0 Germ, equipped, gets +1/+1 per artifact and enchantment"
+cr: ["702.92a", "301.5"]
+verifies: ["Nettlecyst"]
+players:
+  - battlefield: [Sol Ring, Mountain]
+    hand: [Nettlecyst]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Nettlecyst
+  - choose: "Pay with Sol Ring, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Phyrexian Germ Token: [2, 2] }

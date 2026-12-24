@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "White Orchid Phantom: enters: destroy up to one target nonbasic land; its controller may fetch a basic tapped"
+cr: ["701.8a", "701.23a"]
+verifies: ["White Orchid Phantom"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [White Orchid Phantom]
+  - battlefield: [Ancient Tomb]
+    library: [Forest, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast White Orchid Phantom
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Target Ancient Tomb (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P2.graveyard: [Ancient Tomb], P2.battlefield: [Forest] }
+  tapped: { Forest: true }

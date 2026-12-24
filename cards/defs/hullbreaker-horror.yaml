@@ -1,0 +1,18 @@
+card: Hullbreaker Horror
+faces:
+  - abilities:
+      - keyword: flash
+      - static: { effect: { rule: cant_be_countered } }
+      # CR 700.2b: "choose up to one" as the trigger goes on the stack.
+      - triggered:
+          trigger: { cast: { by: you, spell: {} } }
+          targets:
+            - { what: { spell: { controller: opponent } } }
+            - { what: { object: { not_types: [land] } } }
+          effect:
+            modal:
+              min: 0
+              max: 1
+              modes:
+                - { move: { what: { one: { target: 0 } }, to: hand } }
+                - { move: { what: { one: { target: 1 } }, to: hand } }

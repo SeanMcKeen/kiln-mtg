@@ -1,0 +1,13 @@
+card: Echoing Deeps
+faces:
+  - abilities:
+      # CR 614.1c, 707.9, 707.9b: enter tapped as a copy of a land card in
+      # any graveyard, with the Cave subtype added.
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            enter_as_copy:
+              of: { types: [land], zone: graveyard }
+              except: { subtypes: [Cave] }
+              tapped: true
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }

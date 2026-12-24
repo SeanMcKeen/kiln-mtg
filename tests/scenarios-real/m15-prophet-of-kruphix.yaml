@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Prophet of Kruphix: cast a creature spell as though it had flash (in the beginning of combat step)"
+cr: ["601.3b", "307.1"]
+verifies: [Prophet of Kruphix]
+players:
+  - battlefield: [Prophet of Kruphix, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: beginning_of_combat }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Prophet of Kruphix, Forest, Forest, Grizzly Bears], P1.hand: [] }

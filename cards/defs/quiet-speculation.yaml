@@ -1,0 +1,11 @@
+card: Quiet Speculation
+faces:
+  - abilities:
+      # CR 701.23a, 701.23d: up to three cards with flashback (any flashback
+      # cost), into their owner's graveyard; then that player shuffles.
+      - spell:
+          targets: [{ what: { player: any } }]
+          effect:
+            seq:
+              - search: { who: you, library: { target: 0 }, filter: { with_keyword: [{ flashback: [] }] }, count: 3, up_to: true, to: graveyard, reveal: false }
+              - shuffle: { target: 0 }

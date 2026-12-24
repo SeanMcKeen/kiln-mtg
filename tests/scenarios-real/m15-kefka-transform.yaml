@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Kefka, Court Mage: {8} makes each opponent sacrifice a permanent and transforms it; Ruler of Ruin draws for life lost on your turn"
+cr: ["701.27a", "712.18", "701.21a", "119.3"]
+verifies: ["Kefka, Court Mage // Kefka, Ruler of Ruin"]
+players:
+  - battlefield: ["Kefka, Court Mage", Sol Ring, Sol Ring, Sol Ring, Sol Ring, Mountain]
+    hand: [Lightning Bolt]
+    library: [Forest, Forest, Forest, Forest]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kefka, Court Mage ability 2"
+  - choose: Pay with Sol Ring, Sol Ring, Sol Ring, Sol Ring
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones:
+    P2.graveyard: [Island]
+    P1.hand: [Forest, Forest, Forest]
+  pt: { "Kefka, Ruler of Ruin": [5, 7] }

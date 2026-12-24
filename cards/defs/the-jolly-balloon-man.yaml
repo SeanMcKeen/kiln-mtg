@@ -1,0 +1,27 @@
+card: "The Jolly Balloon Man"
+faces:
+  - abilities:
+      - keyword: haste
+      # "{1}, {T}: Create a token that's a copy of another target creature you
+      # control, except it's a 1/1 red Balloon creature in addition to its
+      # other colors and types and it has flying and haste. Sacrifice it at
+      # the beginning of the next end step. Activate only as a sorcery"
+      # (CR 707.9b, 603.7).
+      - activated:
+          cost: [{ mana: "{1}" }, tap]
+          timing: sorcery
+          targets: [{ what: { object: { types: [creature], controller: you, other: true } } }]
+          effect:
+            seq:
+              - create_token_copy:
+                  of: { one: { target: 0 } }
+                  except:
+                    types: [creature]
+                    subtypes: [Balloon]
+                    base_pt: [1, 1]
+                    add_colors: R
+                    abilities: [{ keyword: flying }, { keyword: haste }]
+                  remember: balloon
+              - delayed:
+                  at: { beginning_of: { step: end, whose: any } }
+                  effect: { sacrifice: { who: you, what: { one: { remembered: balloon } } } }

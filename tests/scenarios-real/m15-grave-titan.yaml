@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Grave Titan: whenever it enters or attacks, create two 2/2 black Zombie tokens (attack half)"
+cr: ["603.2", "508.3a", "111.4"]
+verifies: [Grave Titan]
+players:
+  - battlefield: [Grave Titan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grave Titan attacks P2
+  - pass_all
+  - check: { pt: { "Zombie Token": [2, 2], "Zombie Token#2": [2, 2] } }
+expect:
+  result: in_progress

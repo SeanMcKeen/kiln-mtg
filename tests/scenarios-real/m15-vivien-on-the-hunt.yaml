@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vivien on the Hunt: +1 mills five, then any number of the creature cards milled this way go to her controller's hand (zero is allowed)"
+cr: ["701.13a", "606.4", "608.2d"]
+verifies: [Vivien on the Hunt]
+players:
+  - battlefield: [{ card: Vivien on the Hunt, counters: { loyalty: 4 } }]
+    library: [Grizzly Bears, Island, Llanowar Elves, Lightning Bolt, Birds of Paradise, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Vivien on the Hunt ability 2
+  - pass_all
+  # Only the three creature cards milled this way are offered, and stopping is allowed.
+  - check: { decision: { player: P1, options: ["Stop", "Return to hand Grizzly Bears", "Return to hand Llanowar Elves", "Return to hand Birds of Paradise"] } }
+  - choose: Return to hand Birds of Paradise
+  - choose: Return to hand Grizzly Bears
+  - choose: Stop
+expect:
+  zones: { P1.hand: [Birds of Paradise, Grizzly Bears], P1.graveyard: [Island, Llanowar Elves, Lightning Bolt], P1.library: [Forest] }
+  counters: { Vivien on the Hunt: { loyalty: 5 } }

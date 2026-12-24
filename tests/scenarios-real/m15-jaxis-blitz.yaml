@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Blitz (Jaxis): cast for its blitz cost, it has haste and attacks; it's sacrificed at the beginning of the next end step and its controller draws a card"
+cr: ["702.152a", "601.2b", "603.7a", "603.10a"]
+verifies: ["Jaxis, the Troublemaker"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: ["Jaxis, the Troublemaker"]
+    library: [Forest, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jaxis, the Troublemaker"
+  - check: { decision: { player: P1, kind: choose_cost, options_include: [Pay the blitz cost] } }
+  - choose: Pay the blitz cost
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_attacker, options: ["Jaxis, the Troublemaker doesn't attack", "Jaxis, the Troublemaker attacks P2"] } }
+  - choose: "Jaxis, the Troublemaker attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain], P1.hand: [Forest], P1.graveyard: ["Jaxis, the Troublemaker"] }

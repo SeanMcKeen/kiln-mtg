@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Final Parting: search for two cards, one to your hand and the other to your graveyard"
+cr: ["701.23a"]
+verifies: [Final Parting]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Final Parting]
+    library: [Grizzly Bears, Sol Ring, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Final Parting
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Grizzly Bears
+  - choose: Find Sol Ring
+  - choose: Put into graveyard Grizzly Bears
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Final Parting, Grizzly Bears] }

@@ -1,0 +1,10 @@
+card: Starting Town
+faces:
+  - abilities:
+      # "This land enters tapped unless it's your first, second, or third turn of the game" (CR 614.1c).
+      - replacement:
+          event: { would_enter: { this: true } }
+          condition: { not: { your_turn_number_at_most: 3 } }
+          instead: enters_tapped
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated: { cost: [tap, { pay_life: 1 }], effect: { add_mana: { mana: { any_color: 1 } } } }

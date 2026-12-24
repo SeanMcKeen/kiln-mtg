@@ -1,0 +1,15 @@
+card: Mockingbird
+faces:
+  - abilities:
+      - keyword: flying
+      # "You may have this creature enter as a copy of any creature on the
+      # battlefield with mana value less than or equal to the amount of mana
+      # spent to cast this creature, except it's a Bird in addition to its
+      # other types and it has flying" (CR 707.9, 614.1c, 601.2h).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            enter_as_copy:
+              of: { types: [creature] }
+              except: { subtypes: [Bird], abilities: [{ keyword: flying }] }
+              max_mana_value: { mana_spent_to_cast: this }

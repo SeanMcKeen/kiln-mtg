@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ripples of Undeath: at your first main phase mill three, then you may pay {1} and 3 life to put one of them into your hand"
+cr: ["505.1", "701.13a", "118.1"]
+verifies: [Ripples of Undeath]
+players:
+  - battlefield: [Ripples of Undeath, Swamp]
+    library: [Plains, Island, Grizzly Bears, Memnite, Forest]
+  - {}
+turn: { number: 3, active: P1, step: draw }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Swamp
+  # Only the three milled cards.
+  - check: { decision: { player: P1, options: ["Return to hand Island", "Return to hand Grizzly Bears", "Return to hand Memnite"] } }
+  - choose: "Return to hand Grizzly Bears"
+expect:
+  life: { P1: 17 }
+  zones: { P1.graveyard: [Island, Memnite] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Skittering Cicada: colorless spells have flash, and casting one gives it trample and +X/+X for the spell's mana value until end of turn (CR 702.8a, 603.2)"
+cr: ["702.8a", "603.2", "702.19a", "105.2c"]
+verifies: [Skittering Cicada]
+players:
+  - battlefield: [Skittering Cicada, Mountain]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  # On P2's turn: Sol Ring has flash through the Cicada.
+  - pass: 1
+  - choose: Cast Sol Ring
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { pt: { Skittering Cicada: [3, 3] } }
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Skittering Cicada, Mountain, Sol Ring]
+  pt: { Skittering Cicada: [3, 3] }

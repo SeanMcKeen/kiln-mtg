@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Archmage Emeritus (magecraft): whenever you cast or copy an instant or sorcery spell, draw a card"
+cr: ["603.2", "601.2i"]
+verifies: [Archmage Emeritus]
+players:
+  - battlefield: [Island, Archmage Emeritus]
+    hand: [Opt]
+    library: [Plains, Swamp, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - pass_all
+  - choose: Put on bottom Swamp
+expect:
+  zones: { P1.hand: [Plains, Forest], P1.library: [Swamp], P1.graveyard: [Opt] }

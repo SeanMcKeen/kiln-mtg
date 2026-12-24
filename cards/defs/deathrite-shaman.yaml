@@ -1,0 +1,26 @@
+card: Deathrite Shaman
+faces:
+  - abilities:
+      # A mana-producing ability with a target isn't a mana ability (CR 605.1a).
+      - activated:
+          cost: [tap]
+          timing: instant
+          targets: [{ what: { object: { types: [land], zone: graveyard } } }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } } }
+              - add_mana: { mana: { any_color: 1 } }
+      - activated:
+          cost: [{ mana: "{B}" }, tap]
+          targets: [{ what: { object: { types: [instant, sorcery], zone: graveyard } } }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } } }
+              - for_each_player: { players: opponent, effect: { lose_life: { who: each, amount: 2 } } }
+      - activated:
+          cost: [{ mana: "{G}" }, tap]
+          targets: [{ what: { object: { types: [creature], zone: graveyard } } }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } } }
+              - gain_life: { who: you, amount: 2 }

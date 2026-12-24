@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Eden, Seat of the Sanctum: mill two, then you may sacrifice it; when you do, return another target permanent card from your graveyard to your hand"
+cr: ["603.12", "701.13a"]
+verifies: ["Eden, Seat of the Sanctum"]
+players:
+  - battlefield: ["Eden, Seat of the Sanctum", Plains, Plains, Plains, Plains, Plains]
+    graveyard: [Grizzly Bears]
+    library: [Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Eden, Seat of the Sanctum ability 2"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Yes"
+  # Islands milled: lands are permanent cards too.
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears", "Target Island", "Target Island"] } }
+  - choose: Target Grizzly Bears
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Island, Island, "Eden, Seat of the Sanctum"] }

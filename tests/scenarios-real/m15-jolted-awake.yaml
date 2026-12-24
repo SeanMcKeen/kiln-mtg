@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Jolted Awake: you get {E}{E}, then may pay energy equal to the target card's mana value (Grizzly Bears, 2) to return it from your graveyard to the battlefield"
+cr: ["107.14", "122.1", "608.2c", "115.1"]
+verifies: [Jolted Awake]
+players:
+  - battlefield: [Plains]
+    hand: [Jolted Awake]
+    graveyard: [Grizzly Bears, Basalt Monolith, Silence]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Jolted Awake
+  - check: { decision: { player: P1, options: ["No more targets", "Target Grizzly Bears", "Target Basalt Monolith"] } }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Plains
+  - pass_all
+  - check: { energy: { P1: 2 } }
+  - choose: "Yes"
+expect:
+  energy: { P1: 0 }
+  zones:
+    P1.battlefield: [Plains, Grizzly Bears]
+    P1.graveyard: [Basalt Monolith, Silence, Jolted Awake]

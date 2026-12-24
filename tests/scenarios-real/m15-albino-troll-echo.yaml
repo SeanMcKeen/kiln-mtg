@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Albino Troll: echo: at the next upkeep, sacrificed unless its echo cost is paid"
+cr: ["702.30a", "603.4"]
+verifies: ["Albino Troll"]
+players:
+  - battlefield: [{ card: Albino Troll, sick: true }, Forest, Forest]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: Don't pay
+expect:
+  zones: { P1.graveyard: [Albino Troll] }

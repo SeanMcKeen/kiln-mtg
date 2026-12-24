@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crashing Drawbridge: {T}: creatures you control gain haste"
+cr: ["702.10a", "302.6"]
+verifies: ["Crashing Drawbridge"]
+players:
+  - battlefield: [Crashing Drawbridge, { card: Grizzly Bears, sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Crashing Drawbridge ability 2
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: declare_attacker, options_include: [Grizzly Bears attacks P2] }
+expect:
+  tapped: { Crashing Drawbridge: true }

@@ -1,0 +1,11 @@
+card: "Biomancer's Familiar"
+faces:
+  - abilities:
+      - static: { effect: { activation_cost_reduction: { affected: { types: [creature], controller: you }, amount: 2 } } }
+      # "The next time target creature adapts this turn, it adapts as though it
+      # had no +1/+1 counters on it": no supported card adapts (CR 701.46), so
+      # it can be activated but never changes the game.
+      - activated:
+          cost: [tap]
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect: { seq: [] }

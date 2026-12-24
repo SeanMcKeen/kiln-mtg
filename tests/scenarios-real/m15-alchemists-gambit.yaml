@@ -1,0 +1,34 @@
+scenario: kiln-scenario/1
+name: "Alchemist's Gambit: cast normally, an extra turn, and you lose at the beginning of its end step"
+cr: ["500.7", "603.7", "104.3e"]
+verifies: ["Alchemist's Gambit"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Alchemist's Gambit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Alchemist's Gambit
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, kind: priority } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  result: win P2

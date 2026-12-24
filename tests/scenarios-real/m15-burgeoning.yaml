@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Burgeoning: whenever an opponent plays a land, you may put a land card from your hand onto the battlefield"
+cr: ["305.1", "603.2"]
+verifies: [Burgeoning]
+players:
+  - battlefield: [Burgeoning]
+    hand: [Forest]
+  - hand: [Island]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Play Island }
+  - pass_all
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Burgeoning, Forest], P2.battlefield: [Island], P1.hand: [] }

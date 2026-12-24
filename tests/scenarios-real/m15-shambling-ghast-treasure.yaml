@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shambling Ghast: dies: the Treasure mode"
+cr: ["700.2b", "111.10a"]
+verifies: ["Shambling Ghast"]
+players:
+  - battlefield: [Shambling Ghast, Goblin Bombardment]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Bombardment ability 1"
+  - choose: Target P2
+  - choose: Mode 2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Goblin Bombardment, Treasure] }

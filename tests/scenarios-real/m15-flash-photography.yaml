@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flash Photography: at instant speed it must target a permanent you control; it makes a token copy"
+cr: ["601.3", "707.2", "111.10"]
+verifies: [Flash Photography]
+players:
+  - battlefield: [Island, Island, Island, Island, Sol Ring]
+    hand: [Flash Photography]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Pass }
+  - choose: Cast Flash Photography
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: ["Target Grizzly Bears (P2)"], options_include: ["Target Sol Ring (P1)"] } }
+  - choose: "Target Sol Ring (P1)"
+  - choose: Pay with Island, Island, Island, Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Island, Sol Ring, Sol Ring], P1.graveyard: [Flash Photography] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vedalken Infiltrator: can't be blocked; metalcraft: +1/+0 with three or more artifacts"
+cr: ["207.2c", "604.1"]
+verifies: ["Vedalken Infiltrator"]
+players:
+  - battlefield: [Vedalken Infiltrator, Sol Ring, Memnite]
+    hand: [Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Vedalken Infiltrator: [1, 3] } }
+  - choose: Cast Ornithopter
+  - pass_all
+expect:
+  pt: { Vedalken Infiltrator: [2, 3] }

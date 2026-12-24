@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Akrasan Squire: exalted: a creature attacking alone gets +1/+1"
+cr: ["702.83a", "506.5"]
+verifies: [Akrasan Squire]
+players:
+  - battlefield: [Akrasan Squire, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Akrasan Squire doesn't attack
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

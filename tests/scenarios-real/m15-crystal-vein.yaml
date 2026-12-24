@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Crystal Vein: {T}, sacrifice it for {C}{C}"
+cr: ["605.1a"]
+verifies: [Crystal Vein]
+players:
+  - battlefield: [Crystal Vein]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Crystal Vein for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }
+  zones: { P1.graveyard: [Crystal Vein] }

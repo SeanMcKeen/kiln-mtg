@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Horizon Explorer: attacking a player creates a Lander; the Lander's basic land, put onto the battlefield tapped, enters untapped (CR 111.10u, 614.1c)"
+cr: ["111.10u", "614.1c", "508.1"]
+verifies: ["Horizon Explorer"]
+players:
+  - battlefield: [Horizon Explorer, Forest, Forest]
+    library: [Island, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Horizon Explorer attacks P2
+  - pass_all
+  - check: { zones: { P1.battlefield: [Horizon Explorer, Forest, Forest, Lander] } }
+  - choose: Activate Lander ability 1
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Horizon Explorer, Forest, Forest, Island], P1.library: [Forest] }
+  tapped: { Island: false }

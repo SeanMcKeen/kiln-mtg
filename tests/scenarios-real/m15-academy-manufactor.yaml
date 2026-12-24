@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Academy Manufactor: a Treasure becomes a Clue, a Food and a Treasure (CR 614.1a, 111.10)"
+cr: ["614.1a", "111.10a", "111.10b", "111.10f"]
+verifies: [Academy Manufactor]
+players:
+  - battlefield: [Swamp, Swamp, Sol Ring, Academy Manufactor]
+    hand: [Deadly Dispute]
+    library: [Opt, Ponder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deadly Dispute
+  - choose: "Pay with Swamp, Swamp"
+  - choose: Sacrifice Sol Ring (P1)
+  - pass_all
+expect:
+  zones:
+    P1.hand: [Opt, Ponder]
+    P1.graveyard: [Sol Ring, Deadly Dispute]
+    P1.battlefield: [Swamp, Swamp, Academy Manufactor, Treasure, Clue, Food]

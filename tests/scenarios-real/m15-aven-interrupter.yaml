@@ -1,0 +1,39 @@
+scenario: kiln-scenario/1
+name: "Aven Interrupter: flashed in, its trigger exiles an opponent's spell and plots it; cast from exile on its owner's later turn, it costs {2} more"
+cr: ["702.8a", "702.170c", "702.170d", "601.2f", "118.9"]
+verifies: [Aven Interrupter]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Aven Interrupter]
+    library: [Plains, Plains, Plains]
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt]
+    library: [Mountain, Mountain, Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass: 1
+  # Flash: in response (CR 702.8a).
+  - choose: Cast Aven Interrupter
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: Target Lightning Bolt
+  - pass_all
+  - check: { zones: { exile: [Lightning Bolt], stack: [], P1.battlefield: [Aven Interrupter, Plains, Plains, Plains] } }
+  # Plotted this turn: P2 can't cast it now (CR 702.170d).
+  - check: { decision: { player: P2, options_exclude: ["Cast Lightning Bolt"] } }
+  - pass: 20
+  - choose: Aven Interrupter doesn't attack
+  - pass: 12
+  - check: { step: precombat_main, decision: { player: P2, options_include: ["Cast Lightning Bolt"] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  # Free (CR 702.170d), plus Aven Interrupter's {2} (CR 601.2f).
+  - check: { decision: { player: P2, options: ["Pay with Mountain, Mountain", "Pay manually"] } }
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones: { P2.graveyard: [Lightning Bolt], exile: [] }

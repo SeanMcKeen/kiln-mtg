@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leafcrown Dryad: cast for its bestow cost it's an Aura; enchanted creature gets +2/+2 and has reach"
+cr: ["702.103a", "702.103b"]
+verifies: ["Leafcrown Dryad"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Grizzly Bears]
+    hand: [Leafcrown Dryad]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Leafcrown Dryad
+  - choose: Pay alternative cost 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Grizzly Bears, Leafcrown Dryad] }

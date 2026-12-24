@@ -1,0 +1,16 @@
+card: Jeskai Ascendancy
+faces:
+  - abilities:
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect:
+            seq:
+              - pump: { what: { all: { types: [creature], controller: you } }, power: 1, toughness: 1 }
+              - untap: { all: { types: [creature], controller: you } }
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect:
+            if_does:
+              who: you
+              action: { draw: { who: you, amount: 1 } }
+              then: { discard: { who: you, what: { chosen: { count: 1 } } } }

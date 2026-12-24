@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vengeance: destroy target tapped creature"
+cr: ["110.5", "115.1"]
+verifies: ["Vengeance"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Vengeance]
+  - battlefield: [Grizzly Bears, { card: Memnite, tapped: true }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vengeance
+  - check: { decision: { player: P1, kind: choose_target, options: ["Target Memnite (P2)"] } }
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Mishra's Bauble: {T}, sacrifice it: look at the top card of target player's library; draw at the next turn's upkeep"
+cr: ["603.7a", "401.5"]
+verifies: ["Mishra's Bauble"]
+players:
+  - battlefield: [Mishra's Bauble]
+    library: [Opt, Island]
+  - library: [Plains, Swamp, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Mishra's Bauble ability 1
+  - choose: Target P2
+  - pass_all
+  - check:
+      zones: { P1.graveyard: [Mishra's Bauble], P1.hand: [] }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+
+expect:
+  zones: { P1.hand: [Opt] }

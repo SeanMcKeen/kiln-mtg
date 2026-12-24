@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Crystal, Inhuman Princess: a noncreature spell deals X damage to each opponent, X its number of colors"
+cr: ["105.2", "603.2"]
+verifies: ["Crystal, Inhuman Princess"]
+players:
+  - battlefield: ["Crystal, Inhuman Princess", Forest, Swamp]
+    hand: [Abrupt Decay]
+  - battlefield: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Abrupt Decay
+  - choose: "Target Sol Ring (P2)"
+  - choose: Pay with Forest, Swamp
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18, P3: 18 }

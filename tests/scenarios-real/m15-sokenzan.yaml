@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Sokenzan: channel from the hand, {1} cheaper per legendary creature; two Spirit tokens with haste until end of turn"
+cr: ["207.2c", "602.1", "601.2f", "702.10a"]
+verifies: ["Sokenzan, Crucible of Defiance"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, { card: "Rograkh, Son of Rohgahh", sick: true }]
+    hand: ["Sokenzan, Crucible of Defiance"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Sokenzan, Crucible of Defiance ability 2
+  # {3}{R} less {1} for Rograkh (CR 601.2f).
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check: { zones: { P1.graveyard: ["Sokenzan, Crucible of Defiance"], P1.battlefield: [Mountain, Mountain, Mountain, "Rograkh, Son of Rohgahh", Spirit Token, Spirit Token] } }
+  - pass: 4
+  # Haste (CR 702.10a): the new Spirits can attack; summoning-sick Rograkh isn't offered.
+  - check: { decision: { player: P1, options: ["Spirit Token doesn't attack", "Spirit Token attacks P2"] } }
+  - choose: Spirit Token attacks P2
+  - choose: Spirit Token attacks P2
+  - pass_all
+  - pass_all
+  - check: { step: combat_damage, life: { P2: 18 } }
+expect:
+  life: { P2: 18 }

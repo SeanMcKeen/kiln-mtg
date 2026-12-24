@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Serra Ascendant: with 30 or more life it's a 6/6 flier"
+cr: ["604.1", "613.4c"]
+verifies: ["Serra Ascendant"]
+players:
+  - battlefield: [Serra Ascendant]
+    life: 30
+  - battlefield: [Serra Ascendant]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Serra Ascendant: [6, 6], "Serra Ascendant#2": [1, 1] } }
+expect:
+  pt: { Serra Ascendant: [6, 6] }

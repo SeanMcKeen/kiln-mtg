@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Gleaming Splendor: two different target players draw; an opponent's second draw makes a Treasure"
+cr: ["601.2c", "121.1"]
+verifies: [Gleaming Splendor]
+players:
+  - battlefield: [Gleaming Splendor, Plains, Plains, Plains, Plains, Plains, Plains]
+  - library: [Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gleaming Splendor ability 2"
+  - choose: Target P2
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: [Target P2] } }
+  - choose: Target P1
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: "Activate Gleaming Splendor ability 2"
+  - choose: Target P2
+  - choose: Target P1
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gleaming Splendor, Plains, Plains, Plains, Plains, Plains, Plains, Treasure] }

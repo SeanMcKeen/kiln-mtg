@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Collective Unconscious: draw a card for each creature you control"
+cr: ["121.1"]
+verifies: ["Collective Unconscious"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Grizzly Bears, Memnite]
+    hand: [Collective Unconscious]
+    library: [Opt, Island, Swamp]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Collective Unconscious
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt, Island], P1.library: [Swamp] }

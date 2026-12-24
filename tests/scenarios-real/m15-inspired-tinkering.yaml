@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Inspired Tinkering: exile the top three, you may play them until the end of your next turn; create three Treasures"
+cr: ["601.2", "111.10a"]
+verifies: ["Inspired Tinkering"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Inspired Tinkering]
+    library: [Island, Opt, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Inspired Tinkering
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: Play Island
+expect:
+  zones: { exile: [Opt, Plains], P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Treasure, Treasure, Treasure, Island] }

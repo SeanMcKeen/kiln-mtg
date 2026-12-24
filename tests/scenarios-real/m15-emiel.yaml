@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Emiel the Blessed: pay {G/W} as another creature enters for a +1/+1 counter"
+cr: ["107.4e", "603.2"]
+verifies: [Emiel the Blessed]
+players:
+  - battlefield: [Emiel the Blessed, Forest, Forest, Plains]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Pay with Plains
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

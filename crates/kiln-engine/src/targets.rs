@@ -8,6 +8,13 @@ use crate::card::{CardDef, Keywords};
 use crate::engine::Game;
 use crate::state::{Target, ZoneId};
 
+/// CR 700.6: legendary, an artifact, or a Saga.
+pub(crate) fn historic(t: &kiln_types::TypeLine) -> bool {
+    t.has_type(CardType::Artifact)
+        || t.has_supertype(Supertype::Legendary)
+        || t.subtypes.iter().any(|s| s.0 == "Saga")
+}
+
 impl Game {
     /// Whether player `p` stands in relation `rel` to `you`.
     pub(crate) fn player_rel(&self, rel: PlayerRel, you: PlayerId, p: PlayerId) -> bool {
@@ -36,7 +43,15 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // An amount needs the resolving effect ([`Game::matches_card`]).
+        if f.mana_value_is.is_some() {
+            return false;
+        }
         if f.attached && !self.is_attached_to(this, id) {
+            return false;
+        }
+        // "nontoken" / "token" (CR 111.1).
+        if f.token.is_some_and(|tok| self.def(o.def).token != tok) {
             return false;
         }
         if f.attacking
@@ -44,6 +59,22 @@ impl Game {
                 .combat
                 .as_ref()
                 .is_none_or(|c| c.attacker(id).is_none())
+        {
+            return false;
+        }
+        // CR 509.1h: unblocked only once blockers have been declared.
+        if f.unblocked
+            && (!matches!(
+                self.turn.step,
+                crate::Step::DeclareBlockers
+                    | crate::Step::FirstStrikeDamage
+                    | crate::Step::CombatDamage
+                    | crate::Step::EndCombat
+            ) || self
+                .combat
+                .as_ref()
+                .and_then(|c| c.attacker(id))
+                .is_none_or(|a| a.blocked))
         {
             return false;
         }
@@ -70,6 +101,9 @@ impl Game {
         {
             return false;
         }
+        if f.different_name && this.is_some_and(|s| self.object_name(s) == self.object_name(id)) {
+            return false;
+        }
         // CR 201.2: "named [this card]".
         if f.same_name
             && this.is_none_or(|s| {
@@ -86,7 +120,7 @@ impl Game {
         if !f.types.is_empty() && !f.types.iter().any(has_type) {
             return false;
         }
-        if f.not_types.iter().any(has_type) {
+        if f.not_types.iter().any(has_type) || !f.also_types.iter().all(has_type) {
             return false;
         }
         let has_sub = |w: &String| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w));
@@ -107,12 +141,18 @@ impl Game {
         if f.not_supertypes.iter().any(has_super) {
             return false;
         }
+        if f.historic && !historic(t) {
+            return false;
+        }
         if let Some(letters) = &f.color
             && !letters
                 .chars()
                 .filter_map(Color::from_letter)
                 .any(|col| c.colors().contains(col))
         {
+            return false;
+        }
+        if f.colorless && c.colors() != kiln_types::Colors::COLORLESS {
             return false;
         }
         if !self.player_rel(f.controller, you, c.controller()) {
@@ -130,6 +170,213 @@ impl Game {
                 return false;
             }
         }
+        // "with a +1/+1 counter on it".
+        if let Some(k) = f.with_counter
+            && self.counters_on(id, k) == 0
+        {
+            return false;
+        }
+        // "with a mana ability" (CR 605.1a).
+        if f.with_mana_ability && self.mana_ability_count(id) == 0 {
+            return false;
+        }
+        // "of the chosen color": the color `this` chose as it entered.
+        if f.chosen_color {
+            let chosen = this
+                .and_then(|s| self.object_var(s, "chosen_color"))
+                .and_then(|i| {
+                    kiln_types::Color::ALL
+                        .get(usize::try_from(i).ok()?)
+                        .copied()
+                });
+            if !chosen.is_some_and(|col| c.colors().contains(col)) {
+                return false;
+            }
+        }
+        // "of the chosen type": the creature type `this` chose as it entered.
+        if let Some(store) = &f.chosen_subtype {
+            let chosen = self.chosen_creature_type(this, store);
+            let has = |w: &str| {
+                c.type_line()
+                    .subtypes
+                    .iter()
+                    .any(|s| s.0.eq_ignore_ascii_case(w))
+            };
+            if chosen.is_some_and(has) == f.not_chosen_subtype {
+                return false;
+            }
+        }
+        // "with the chosen name": the name `this` chose as it entered (CR 201.4).
+        // "with mana value equal to the chosen number" (CR 202.3).
+        if let Some(store) = &f.mana_value_chosen {
+            let chosen = this.and_then(|s| {
+                self.object_vars
+                    .iter()
+                    .find(|v| v.0 == s && v.1 == *store)
+                    .map(|v| v.2)
+            });
+            if chosen != Some(i64::from(self.mana_value_of(id))) {
+                return false;
+            }
+        }
+        if let Some(store) = &f.chosen_name {
+            let chosen = this.and_then(|s| {
+                self.object_vars
+                    .iter()
+                    .find(|v| v.0 == s && v.1 == *store)
+                    .map(|v| v.2)
+            });
+            let named = chosen
+                .and_then(|i| u32::try_from(i).ok())
+                .is_some_and(|i| self.def(crate::DefId(i)).name == self.def(c.name_def()).name);
+            if !named {
+                return false;
+            }
+        }
+        if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
+            return false;
+        }
+        if !f.with_keyword.is_empty() {
+            let kw = self.keywords(id);
+            if !f.with_keyword.iter().any(|k| match Keywords::of_ir(k) {
+                Some(b) => kw.has(b),
+                // A keyword with a cost ("it has unearth"): any of that kind.
+                None => self.abilities_of(id).into_iter().any(|(_, a)| {
+                    matches!(a, kiln_cards::ir::Ability::Keyword(x)
+                        if std::mem::discriminant(x) == std::mem::discriminant(k))
+                }),
+            }) {
+                return false;
+            }
+        }
+        if f.without_keyword
+            .iter()
+            .any(|k| self.has_keyword_ability(id, k))
+        {
+            return false;
+        }
+        // Soulbond (CR 702.95b).
+        if f.unpaired && self.partner(id).is_some() {
+            return false;
+        }
+        // "your commander" (CR 903.3d).
+        if f.commander && !self.is_commander(id) {
+            return false;
+        }
+        if f.paired_with_this
+            && !this.is_some_and(|s| self.partner(s).is_some_and(|p| id == s || id == p))
+        {
+            return false;
+        }
+        // "a double-faced card" (CR 712.1).
+        if f.double_faced && {
+            let d = self.def(o.def);
+            (d.back.is_none() && d.front.is_none())
+                || d.split.is_some()
+                || d.front.is_some_and(|w| self.def(w).split.is_some())
+        } {
+            return false;
+        }
+        // "creature it's blocking" (CR 509.1, 113.7a).
+        if f.blocked_by_this
+            && !this.is_some_and(|s| {
+                self.combat
+                    .as_ref()
+                    .is_some_and(|c| c.blocks.contains(&(s, id)))
+                    || self.left_blocks.contains(&(s, id))
+            })
+        {
+            return false;
+        }
+        // "a spell with a single target" (CR 115.10a).
+        if f.single_target
+            && !self
+                .stack
+                .iter()
+                .any(|s| s.object == id && s.targets.len() == 1)
+        {
+            return false;
+        }
+        // "an artifact, enchantment, or token": one of these matches too.
+        if !f.any_of.is_empty()
+            && !f
+                .any_of
+                .iter()
+                .any(|g| self.matches_filter(id, g, you, this))
+        {
+            return false;
+        }
+        // "with mana cost {0} or {1}": the printed mana cost (CR 202.1).
+        if !f.mana_cost_in.is_empty() {
+            let def = self.def(c.def_id());
+            let cost = def.mana_cost.as_ref().map(ToString::to_string);
+            if !cost.is_some_and(|m| f.mana_cost_in.contains(&m)) {
+                return false;
+            }
+        }
+        // CR 208.1: in any zone, a card's power and toughness are its printed values.
+        if f.min_power.is_some_and(|m| self.power(id) < m)
+            || (f.power_above_base && self.power(id) <= self.base_power(id))
+            || f.tapped
+                .is_some_and(|t| self.obj(id).is_none_or(|o| o.tapped != t))
+            || (f.attacking_or_blocking
+                && !self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|c| c.attacker(id).is_some() || c.is_blocking(id)))
+        {
+            return false;
+        }
+        if f.max_power.is_some_and(|m| self.power(id) > m)
+            || f.max_toughness.is_some_and(|m| self.toughness(id) > m)
+        {
+            return false;
+        }
+        // "a spell that targets ~" (heroic): the spell's targets, as chosen.
+        if f.targets_this
+            && !this.is_some_and(|src| {
+                self.stack.iter().any(|s| {
+                    s.object == id && s.targets.contains(&crate::state::Target::Object(src))
+                })
+            })
+        {
+            return false;
+        }
+        // "that player controls" / "defending player controls": unknown
+        // before the trigger or attack exists, so unchecked then.
+        if (f.controller_triggering || f.controller_defending)
+            && !self.controlled_by_named(id, f, this, None)
+        {
+            return false;
+        }
+        // "with power greater than this creature's power" (training).
+        if f.power_greater_than_this
+            && let Some(src) = this
+            && self.power(id) <= self.power(src)
+        {
+            return false;
+        }
+        // "with power less than this creature's power" (mentor, CR 702.134a).
+        if f.power_less_than_this
+            && let Some(src) = this
+            && self.power(id) >= self.power(src)
+        {
+            return false;
+        }
+        // "with power X or less" (CR 107.3a): the X announced for the spell
+        // or ability being put on the stack or resolving; unbounded before
+        // it's announced.
+        if (f.max_power_x || f.max_mana_value_x || f.mana_value_x)
+            && let Some(x) = self.announced_x(this)
+        {
+            let x = i64::from(x);
+            if (f.max_power_x && i64::from(self.power(id)) > x)
+                || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x)
+                || (f.mana_value_x && i64::from(self.mana_value_of(id)) != x)
+            {
+                return false;
+            }
+        }
         true
     }
 
@@ -137,7 +384,16 @@ impl Game {
     pub(crate) fn mana_value_of(&self, id: ObjectId) -> u32 {
         let Some(o) = self.obj(id) else { return 0 };
         // A copy has the copied mana cost (CR 707.2).
-        let def = self.def(self.chars(id).map_or(o.def, |c| c.def_id()));
+        let copied = self.chars(id).map_or(o.def, |c| c.def_id());
+        // "It has no mana cost" (CR 707.9b, 202.3a): a copy exception.
+        if copied != o.def
+            && self
+                .copiable_values(id)
+                .is_some_and(|cv| cv.extra.no_mana_cost)
+        {
+            return 0;
+        }
+        let def = self.def(copied);
         let mut mv = def.mana_value();
         if o.zone == ZoneId::Stack
             && let Some(item) = self.stack.iter().find(|s| s.is_spell() && s.object == id)
@@ -157,6 +413,99 @@ impl Game {
     /// ability controlled by `you` whose stack object is `this` (a spell is an
     /// illegal target for itself, CR 115.5). Players first in seat order, then
     /// permanents in battlefield order, then spells from the top of the stack.
+    /// Whether `id` has keyword `k` now: a bitset keyword, or one kept as an
+    /// ability (flanking).
+    pub(crate) fn has_keyword_ability(&self, id: ObjectId, k: &kiln_cards::ir::Keyword) -> bool {
+        match Keywords::of_ir(k) {
+            Some(bit) => self.keywords(id).has(bit),
+            None => self
+                .abilities_of(id)
+                .into_iter()
+                .any(|(_, a)| a == &kiln_cards::ir::Ability::Keyword(k.clone())),
+        }
+    }
+
+    /// For `controller_triggering` / `controller_defending`: whether `id` is
+    /// controlled by the player the trigger names (`trig`, else from the
+    /// trigger on the stack) or by `this` attacker's defending player.
+    pub(crate) fn controlled_by_named(
+        &self,
+        id: ObjectId,
+        f: &ObjectFilter,
+        this: Option<ObjectId>,
+        trig: Option<PlayerId>,
+    ) -> bool {
+        let Some(o) = self.obj(id) else {
+            return false;
+        };
+        if f.controller_triggering {
+            let p = trig.or_else(|| {
+                let this = this?;
+                self.stack
+                    .iter()
+                    .rev()
+                    .find(|s| s.object == this && s.trigger.is_some())
+                    .and_then(|s| s.trigger.as_ref().and_then(|i| i.player))
+            });
+            if p.is_some_and(|p| o.controller != p) {
+                return false;
+            }
+        }
+        if f.controller_defending {
+            let p = this.and_then(|a| {
+                self.combat
+                    .as_ref()
+                    .and_then(|c| c.attacker(a))
+                    .map(|x| x.defending)
+            });
+            if p.is_some_and(|p| o.controller != p) {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// Whether target `t` fits a "with power / mana value X or less" bound
+    /// for X = `x` (CR 107.3a); any target fits a slot without one.
+    pub(crate) fn within_x(&self, what: &TargetKind, t: Target, x: u32) -> bool {
+        let (TargetKind::Object(f), Target::Object(id)) = (what, t) else {
+            return true;
+        };
+        let x = i64::from(x);
+        !((f.max_power_x && i64::from(self.power(id)) > x)
+            || (f.max_mana_value_x && i64::from(self.mana_value_of(id)) > x)
+            || (f.mana_value_x && i64::from(self.mana_value_of(id)) != x))
+    }
+
+    /// The X announced for the topmost stack item from `this` (the spell
+    /// itself, or an ability's source), if one is on the stack and its X has
+    /// been announced.
+    pub(crate) fn announced_x(&self, this: Option<ObjectId>) -> Option<u32> {
+        let this = this?;
+        // Unbounded until X is announced (CR 601.2b comes before targets,
+        // 601.2c).
+        self.stack
+            .iter()
+            .rev()
+            .find(|s| s.object == this)
+            .filter(|s| s.x_announced.0)
+            .map(|s| s.x)
+    }
+
+    /// The creature type `this` chose as it entered, stored as `store`
+    /// (CR 614.12).
+    pub(crate) fn chosen_creature_type(&self, this: Option<ObjectId>, store: &str) -> Option<&str> {
+        this.and_then(|s| {
+            self.object_vars
+                .iter()
+                .find(|v| v.0 == s && v.1 == store)
+                .map(|v| v.2)
+        })
+        .and_then(|i| usize::try_from(i).ok())
+        .and_then(|i| self.pool.creature_types().get(i))
+        .map(String::as_str)
+    }
+
     pub(crate) fn legal_targets(
         &self,
         kind: &TargetKind,
@@ -179,6 +528,17 @@ impl Game {
             );
         };
         match kind {
+            TargetKind::PlayerDealtCombatDamageByThis => out.extend(
+                self.players
+                    .iter()
+                    .filter(|p| {
+                        p.in_game()
+                            && this.is_some_and(|s| self.combat_damage_by.contains(&(s, p.id)))
+                            && !self.player_protected(p.id)
+                            && !self.player_hexproof_against(p.id, you, src)
+                    })
+                    .map(|p| Target::Player(p.id)),
+            ),
             TargetKind::Any => {
                 // CR 115.4: a creature, player, planeswalker or battle.
                 players(PlayerRel::Any, &mut out);
@@ -193,21 +553,48 @@ impl Game {
                 );
             }
             TargetKind::Player(rel) => players(*rel, &mut out),
+            // "target player or planeswalker" (CR 115.1).
+            TargetKind::PlayerOrPlaneswalker => {
+                players(PlayerRel::Any, &mut out);
+                out.extend(
+                    self.battlefield
+                        .iter()
+                        .copied()
+                        .filter(|id| {
+                            self.chars(*id)
+                                .is_some_and(|c| c.is(CardType::Planeswalker))
+                                && self.targetable_by(*id, you, src)
+                        })
+                        .map(Target::Object),
+                );
+            }
             // Cards in graveyards (an Aura's "enchant creature card in a graveyard").
             TargetKind::Object(f) if f.zone == Some(kiln_cards::ir::ZoneName::Graveyard) => out
                 .extend(
                     self.players
                         .iter()
                         .flat_map(|p| p.graveyard.iter().copied())
-                        .filter(|id| self.matches_filter(*id, f, you, None))
+                        // CR 115.5: a card being cast can't target itself.
+                        .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, this))
                         .map(Target::Object),
                 ),
+            // "target instant or sorcery card from your graveyard or exiled
+            // card with flashback you own" (Sorceress's Schemes).
+            TargetKind::Object(f) if off_battlefield_choice(f) => out.extend(
+                self.players
+                    .iter()
+                    .flat_map(|p| p.graveyard.iter().copied())
+                    .chain(self.exile.iter().copied())
+                    .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, this))
+                    .map(Target::Object),
+            ),
+            // The source is `this` for "another target ..." and "it's blocking".
             TargetKind::Object(f) => out.extend(
                 self.battlefield
                     .iter()
                     .copied()
                     .filter(|id| {
-                        self.matches_filter(*id, f, you, None) && self.targetable_by(*id, you, src)
+                        self.matches_filter(*id, f, you, this) && self.targetable_by(*id, you, src)
                     })
                     .map(Target::Object),
             ),
@@ -219,7 +606,33 @@ impl Game {
                     .filter(|id| Some(*id) != this && self.is_spell_matching(*id, f, you))
                     .map(Target::Object),
             ),
+            TargetKind::SpellOrPermanent(f) => {
+                out.extend(
+                    self.stack
+                        .iter()
+                        .rev()
+                        .filter(|s| s.is_spell())
+                        .map(|s| s.object)
+                        .filter(|id| Some(*id) != this && self.is_spell_matching(*id, f, you))
+                        .map(Target::Object),
+                );
+                out.extend(
+                    self.battlefield
+                        .iter()
+                        .copied()
+                        .filter(|id| {
+                            self.matches_filter(*id, f, you, this)
+                                && self.targetable_by(*id, you, src)
+                        })
+                        .map(Target::Object),
+                );
+            }
             TargetKind::Ability => out.extend(self.stack_ability_targets(this)),
+            TargetKind::AbilityControlledBy(rel) => out.extend(
+                self.stack_ability_targets(this)
+                    .into_iter()
+                    .filter(|t| self.ability_controlled_by(*t, *rel, you)),
+            ),
             TargetKind::SpellOrAbility(f) => {
                 out.extend(
                     self.stack
@@ -230,7 +643,12 @@ impl Game {
                         .filter(|id| Some(*id) != this && self.is_spell_matching(*id, f, you))
                         .map(Target::Object),
                 );
-                out.extend(self.stack_ability_targets(this));
+                // "with a single target" applies to abilities too (CR 115.10a).
+                out.extend(
+                    self.stack_ability_targets(this)
+                        .into_iter()
+                        .filter(|t| !f.single_target || self.single_target_ability(*t)),
+                );
             }
         }
         out
@@ -238,6 +656,13 @@ impl Game {
 
     /// Abilities on the stack as targets, top first (CR 115.1; an ability
     /// being put on the stack can't target itself, CR 115.5).
+    /// An ability on the stack with exactly one target (CR 115.10a).
+    fn single_target_ability(&self, t: Target) -> bool {
+        self.stack_position(t)
+            .and_then(|i| self.stack.get(i))
+            .is_some_and(|s| s.targets.len() == 1)
+    }
+
     fn stack_ability_targets(&self, this: Option<ObjectId>) -> Vec<Target> {
         let mut out = Vec::new();
         let mut seen: Vec<(ObjectId, u8)> = Vec::new();
@@ -265,6 +690,13 @@ impl Game {
     }
 
     /// The stack position of a spell (by object) or an ability target.
+    /// Whether stack ability `t` is controlled by a player related to `you`
+    /// by `rel` (CR 113.8: an ability's controller).
+    fn ability_controlled_by(&self, t: Target, rel: PlayerRel, you: PlayerId) -> bool {
+        self.stack_position(t)
+            .is_some_and(|i| self.player_rel(rel, you, self.stack[i].controller))
+    }
+
     pub(crate) fn stack_position(&self, t: Target) -> Option<usize> {
         match t {
             Target::Object(id) => self
@@ -309,6 +741,41 @@ impl Game {
         {
             return false;
         }
+        // Hexproof from activated and triggered abilities: a source that's a
+        // permanent card (not an Aura spell enchanting) is targeting with an
+        // ability; spells are instants, sorceries or Auras.
+        if opponent
+            && src.is_some_and(|s| {
+                s.is_permanent_card() && s.enchant.is_none() && !s.is(CardType::Instant)
+            })
+            && self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(source, _, e)| {
+                *source == id
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::HexproofFromAbilities
+                        )
+                    )
+            })
+        {
+            return false;
+        }
+        // Autumn's Veil: its controller's creatures can't be the targets of
+        // spells of those colors, whoever controls them.
+        if let Some(s) = src
+            && (s.is(CardType::Instant) || s.is(CardType::Sorcery) || s.enchant.is_some())
+            && !self.player_rules_eot.is_empty()
+            && self.is_creature(id)
+            && let Some(controller) = self.obj(id).map(|o| o.controller)
+            && self.player_rules_eot.iter().any(|(q, r)| {
+                *q == controller
+                    && matches!(r, kiln_cards::ir::PlayerRuleKind::CreaturesUntargetableBySpells(cs)
+                        if Color::ALL.iter().any(|c| cs.contains(*c) && s.colors.contains(*c)))
+            })
+        {
+            return false;
+        }
         !(kw.has(Keywords::HEXPROOF) && opponent)
     }
 
@@ -345,10 +812,19 @@ impl Game {
         t: Target,
         you: PlayerId,
         src: Option<&CardDef>,
+        this: Option<ObjectId>,
     ) -> bool {
         match (kind, t) {
-            (TargetKind::Any, Target::Player(p)) => {
+            (TargetKind::Any | TargetKind::PlayerOrPlaneswalker, Target::Player(p)) => {
                 self.in_game(p)
+                    && !self.player_protected(p)
+                    && !self.player_hexproof_against(p, you, src)
+            }
+            // The record outlives the source: its object id still names it
+            // after it was sacrificed (CR 400.7, 608.2b).
+            (TargetKind::PlayerDealtCombatDamageByThis, Target::Player(p)) => {
+                self.in_game(p)
+                    && this.is_some_and(|s| self.combat_damage_by.contains(&(s, p)))
                     && !self.player_protected(p)
                     && !self.player_hexproof_against(p, you, src)
             }
@@ -363,25 +839,48 @@ impl Game {
                     && self.is_any_target_permanent(id)
                     && self.targetable_by(id, you, src)
             }
+            (TargetKind::PlayerOrPlaneswalker, Target::Object(id)) => {
+                self.on_battlefield(id)
+                    && self.chars(id).is_some_and(|c| c.is(CardType::Planeswalker))
+                    && self.targetable_by(id, you, src)
+            }
             (TargetKind::Object(f), Target::Object(id))
                 if f.zone == Some(kiln_cards::ir::ZoneName::Graveyard) =>
             {
                 self.obj(id)
                     .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)))
-                    && self.matches_filter(id, f, you, None)
+                    && self.matches_filter(id, f, you, this)
+            }
+            (TargetKind::Object(f), Target::Object(id)) if off_battlefield_choice(f) => {
+                self.obj(id).is_some_and(|o| {
+                    matches!(o.zone, ZoneId::Graveyard(_)) || o.zone == ZoneId::Exile
+                }) && self.matches_filter(id, f, you, this)
             }
             (TargetKind::Object(f), Target::Object(id)) => {
                 self.on_battlefield(id)
-                    && self.matches_filter(id, f, you, None)
+                    && self.matches_filter(id, f, you, this)
                     && self.targetable_by(id, you, src)
             }
             (TargetKind::Spell(f) | TargetKind::SpellOrAbility(f), Target::Object(id)) => {
                 self.is_spell_matching(id, f, you)
             }
-            (
-                TargetKind::Ability | TargetKind::SpellOrAbility(_),
-                t @ Target::StackAbility { .. },
-            ) => self.stack_position(t).is_some(),
+            (TargetKind::SpellOrPermanent(f), Target::Object(id)) => {
+                if self.on_battlefield(id) {
+                    self.matches_filter(id, f, you, this) && self.targetable_by(id, you, src)
+                } else {
+                    self.is_spell_matching(id, f, you)
+                }
+            }
+            (TargetKind::SpellOrAbility(f), t @ Target::StackAbility { .. }) => {
+                self.stack_position(t).is_some()
+                    && (!f.single_target || self.single_target_ability(t))
+            }
+            (TargetKind::Ability, t @ Target::StackAbility { .. }) => {
+                self.stack_position(t).is_some()
+            }
+            (TargetKind::AbilityControlledBy(rel), t @ Target::StackAbility { .. }) => {
+                self.ability_controlled_by(t, *rel, you)
+            }
             _ => false,
         }
     }
@@ -400,6 +899,13 @@ impl Game {
 
     /// CR 702.11d: player `p` has hexproof from a color of an opponent's source.
     fn player_hexproof_against(&self, p: PlayerId, you: PlayerId, src: Option<&CardDef>) -> bool {
+        // CR 702.18a: shroud stops everyone; CR 702.11c: hexproof, opponents.
+        if self.pool.has_rule_statics()
+            && (self.player_has_rule(p, kiln_cards::ir::PlayerRuleKind::Shroud)
+                || (p != you && self.player_has_rule(p, kiln_cards::ir::PlayerRuleKind::Hexproof)))
+        {
+            return true;
+        }
         p != you
             && src.is_some_and(|s| {
                 self.player_rules_eot.iter().any(|(q, r)| {
@@ -430,4 +936,17 @@ fn zone_is(z: kiln_cards::ir::ZoneName, actual: ZoneId) -> bool {
             | (Z::Stack, ZoneId::Stack)
             | (Z::Command, ZoneId::Command)
     )
+}
+
+/// A target filter whose alternatives are all cards in graveyards or exile
+/// ("… card from your graveyard or exiled card with flashback you own").
+fn off_battlefield_choice(f: &ObjectFilter) -> bool {
+    f.zone.is_none()
+        && !f.any_of.is_empty()
+        && f.any_of.iter().all(|g| {
+            matches!(
+                g.zone,
+                Some(kiln_cards::ir::ZoneName::Graveyard | kiln_cards::ir::ZoneName::Exile)
+            )
+        })
 }

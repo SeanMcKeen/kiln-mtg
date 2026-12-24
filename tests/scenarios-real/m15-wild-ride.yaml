@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wild Ride: target creature gets +3/+0 and gains haste until end of turn"
+cr: ["611.2a", "702.10a"]
+verifies: ["Wild Ride"]
+players:
+  - battlefield: [Mountain, { card: Grizzly Bears, sick: true }]
+    hand: [Wild Ride]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Wild Ride
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: declare_attacker, options_include: [Grizzly Bears attacks P2] }
+expect:
+  pt: { Grizzly Bears: [5, 2] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sun Titan: whenever it enters or attacks, you may return a permanent card with mana value 3 or less from your graveyard (enter half)"
+cr: ["603.2", "603.6a"]
+verifies: [Sun Titan]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Sun Titan]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sun Titan
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: Target Grizzly Bears
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [], P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Sun Titan, Grizzly Bears] }

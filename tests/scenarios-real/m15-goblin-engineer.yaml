@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Goblin Engineer: search an artifact into the graveyard; sacrifice an artifact to return one with mana value 3 or less"
+cr: ["701.23a", "602.2"]
+verifies: [Goblin Engineer]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Sol Ring]
+    hand: [Goblin Engineer]
+    library: [Basalt Monolith, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Engineer
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Basalt Monolith
+expect:
+  zones: { P1.graveyard: [Basalt Monolith] }

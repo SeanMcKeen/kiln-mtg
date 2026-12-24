@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unearth: return a creature card with mana value 3 or less from your graveyard to the battlefield"
+cr: ["202.3", "115.1"]
+verifies: ["Unearth"]
+players:
+  - battlefield: [Swamp]
+    hand: [Unearth]
+    graveyard: [Grizzly Bears, Seedborn Muse]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Unearth
+  - check: { decision: { player: P1, kind: choose_target, options: [Target Grizzly Bears] } }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Grizzly Bears], P1.graveyard: [Seedborn Muse, Unearth] }

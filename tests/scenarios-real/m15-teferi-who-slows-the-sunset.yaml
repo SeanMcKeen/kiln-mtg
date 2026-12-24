@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Teferi, Who Slows the Sunset: +1 untaps your chosen permanents and taps the others, you gain 2 life"
+cr: ["606.3", "115.1", "701.26a"]
+verifies: ["Teferi, Who Slows the Sunset"]
+players:
+  - battlefield: [{ card: "Teferi, Who Slows the Sunset", counters: { loyalty: 4 } }, { card: Island, tapped: true }, Sol Ring]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Teferi, Who Slows the Sunset ability 1"
+  - choose: "Target Sol Ring (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Island (P1)"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  tapped: { Island: false, Grizzly Bears: true, Sol Ring: false }
+  counters: { "Teferi, Who Slows the Sunset": { loyalty: 5 } }

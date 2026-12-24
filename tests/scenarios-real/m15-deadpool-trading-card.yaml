@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Deadpool, Trading Card: exchange text boxes as he enters; he gets the other's abilities (its enters trigger fires), it gets his"
+cr: ["614.12", "612.1", "613.1c", "603.6d"]
+verifies: ["Deadpool, Trading Card"]
+players:
+  - battlefield: [Swamp, Swamp, Mountain, Mountain, Dimir Informant]
+    hand: ["Deadpool, Trading Card"]
+    library: [Opt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deadpool, Trading Card"
+  - choose: Pay with Swamp, Swamp, Mountain, Mountain
+  - pass_all
+  - choose: "Choose Dimir Informant (P1)"
+  # Deadpool now has "When this creature enters, surveil 2".
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_card, options_include: [Put into graveyard Opt] } }
+  - choose: Put into graveyard Opt
+  - choose: Stop
+  # Dimir Informant now has "{3}, Sacrifice this creature: Each other player draws a card".
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Dimir Informant ability 1] } }
+expect:
+  zones: { P1.graveyard: [Opt] }
+  pt: { "Deadpool, Trading Card": [5, 3], Dimir Informant: [1, 4] }

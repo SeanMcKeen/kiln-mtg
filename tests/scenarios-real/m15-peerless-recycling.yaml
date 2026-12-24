@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Peerless Recycling: one permanent card back; with the gift promised, the opponent draws first and two permanent cards come back"
+cr: ["702.174a", "702.174b", "702.174e", "702.174j", "702.174m", "110.4a", "601.2c"]
+verifies: [Peerless Recycling]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: [Peerless Recycling, Peerless Recycling]
+    graveyard: [Grizzly Bears, Sol Ring, Lightning Bolt, Llanowar Elves]
+  - library: [Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Peerless Recycling
+  - choose: Don't promise a gift
+  # Only permanent cards: no Lightning Bolt.
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears", "Target Sol Ring", "Target Llanowar Elves"] } }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - check: { zones: { P1.hand: [Grizzly Bears, Peerless Recycling], P2.hand: [] } }
+  - choose: Cast Peerless Recycling
+  - choose: Promise a gift
+  - choose: Target Sol Ring
+  # Two different targets (CR 601.2c).
+  - check: { decision: { player: P1, options: ["Target Llanowar Elves"] } }
+  - choose: Target Llanowar Elves
+  - choose: Pay with Forest, Forest
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Sol Ring, Llanowar Elves], P1.graveyard: [Lightning Bolt, Peerless Recycling, Peerless Recycling], P2.hand: [Island] }

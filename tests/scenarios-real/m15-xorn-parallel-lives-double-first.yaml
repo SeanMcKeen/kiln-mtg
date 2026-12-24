@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Xorn and Parallel Lives: the creating player orders the replacements; doubling first then adding gives three Treasures (CR 616.1, 614.1a)"
+cr: ["616.1", "616.1e", "614.1a"]
+verifies: ["Xorn"]
+players:
+  - battlefield: [Xorn, Parallel Lives, Mountain]
+    hand: [Strike It Rich]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Strike It Rich
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { decision: { player: P1, options: ["Apply Xorn ability 1", "Apply Parallel Lives ability 1"] } }
+  - choose: Apply Parallel Lives ability 1
+expect:
+  zones: { P1.battlefield: [Xorn, Parallel Lives, Mountain, Treasure, Treasure, Treasure] }

@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Emperor of Bones: it exiles a graveyard card at combat; when it adapts, that creature card returns under your control with a finality counter and haste, and is exiled when sacrificed at the end step (CR 607.2a, 122.1h, 701.46a)"
+cr: ["607.2a", "122.1h", "701.46a"]
+verifies: ["Emperor of Bones"]
+players:
+  - battlefield: [Emperor of Bones, Swamp, Swamp]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: Target Grizzly Bears
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears] } }
+  - choose: Activate Emperor of Bones ability 2
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - check: { counters: { Emperor of Bones: { +1/+1: 2 } } }
+  - pass_all
+  - check: { zones: { P1.battlefield: [Emperor of Bones, Swamp, Swamp, Grizzly Bears], exile: [] }, counters: { Grizzly Bears: { finality: 1 } } }
+  - pass_all
+  - choose: Emperor of Bones doesn't attack
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Emperor of Bones, Swamp, Swamp], exile: [Grizzly Bears], P2.graveyard: [] }
+  life: { P2: 18 }

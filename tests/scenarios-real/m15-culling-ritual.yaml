@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Culling Ritual: destroy each nonland permanent with mana value 2 or less; {B} or {G} for each"
+cr: ["701.8a", "106.1"]
+verifies: [Culling Ritual]
+players:
+  - battlefield: [Forest, Forest, Swamp, Swamp, Sol Ring, Grizzly Bears]
+    hand: [Culling Ritual]
+  - battlefield: [Llanowar Elves, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Culling Ritual
+  - choose: Pay with Forest, Forest, Swamp, Swamp
+  - pass_all
+  - check: { decision: { player: P1, options: ["Add {B}{B}{B}", "Add {B}{B}{G}", "Add {B}{G}{G}", "Add {G}{G}{G}"] } }
+  - choose: "Add {B}{G}{G}"
+expect:
+  pool: { P1: "{B}{G}{G}" }
+  zones: { P1.graveyard: [Culling Ritual, Sol Ring, Grizzly Bears], P2.battlefield: [Seedborn Muse] }

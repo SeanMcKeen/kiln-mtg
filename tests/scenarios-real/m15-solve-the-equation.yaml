@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Solve the Equation: search for an instant or sorcery card"
+cr: ["701.23a"]
+verifies: [Solve the Equation]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Solve the Equation]
+    library: [Grizzly Bears, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Solve the Equation
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Lightning Bolt
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

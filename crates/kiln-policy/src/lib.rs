@@ -261,7 +261,8 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
         | DecisionKind::Discard { .. }
         | DecisionKind::ChooseMode { .. }
         | DecisionKind::ChooseName { .. }
-        | DecisionKind::ChoosePlayer { .. } => d.option_count() >= 2,
+        | DecisionKind::ChoosePlayer { .. }
+        | DecisionKind::ChooseFace { .. } => d.option_count() >= 2,
         DecisionKind::ChooseCard { purpose, .. } => {
             matches!(
                 purpose,
@@ -278,6 +279,9 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
                 | OptionalKind::IfDoes
                 | OptionalKind::PayUnless
                 | OptionalKind::Kicker
+                | OptionalKind::Buyback
+                | OptionalKind::Bargain
+                | OptionalKind::Gift
         ),
         _ => false,
     }
@@ -309,6 +313,9 @@ pub fn is_pilot_decision(d: &PendingDecision) -> bool {
                     | CardPurpose::Copy
                     | CardPurpose::Enchant
                     | CardPurpose::BeginOnBattlefield
+                    | CardPurpose::Splice
+                    | CardPurpose::Choose
+                    | CardPurpose::Encode
             ),
             DecisionKind::ChooseAttacked { .. }
             | DecisionKind::ChooseMana { .. }

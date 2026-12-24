@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Revoker: names a nonland card as it enters (no land names offered); that card's activated abilities, mana abilities included, can't be activated"
+cr: ["614.12", "201.4a", "602.5", "605.1a"]
+verifies: [Phyrexian Revoker]
+players:
+  - battlefield: [Sol Ring, Mind Stone, Forest]
+    hand: [Phyrexian Revoker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Tap Sol Ring for {C}{C}"] } }
+  - choose: Cast Phyrexian Revoker
+  - choose: Pay with Mind Stone, Forest
+  - pass_all
+  # Forest is in the pool, but it's a land (CR 201.4a).
+  - check: { decision: { player: P1, options_include: ["Name Sol Ring", "Name Mind Stone"], options_exclude: ["Name Forest"] } }
+  - choose: Name Sol Ring
+  # Sol Ring is untapped, but its mana ability can't be activated (CR 602.5).
+  - check: { decision: { player: P1, options: ["Pass"] } }
+expect:
+  tapped: { Sol Ring: false }

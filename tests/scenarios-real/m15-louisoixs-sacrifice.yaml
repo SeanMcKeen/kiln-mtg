@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Louisoix's Sacrifice: sacrifice a legendary creature or pay {2}; counter target noncreature spell"
+cr: ["601.2b", "701.6a"]
+verifies: ["Louisoix's Sacrifice"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: ["Louisoix's Sacrifice"]
+  - battlefield: [Mountain, Forest, Forest]
+    hand: [Lightning Bolt, Grizzly Bears]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Louisoix's Sacrifice"
+  - check: { decision: { player: P1, options_include: ["Target Lightning Bolt"] } }
+  - choose: Target Lightning Bolt
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }
+  zones: { P2.graveyard: [Lightning Bolt] }

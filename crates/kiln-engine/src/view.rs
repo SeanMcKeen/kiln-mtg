@@ -157,7 +157,8 @@ impl Game {
             };
             match o.zone {
                 ZoneId::Library(p)
-                    if !(self.sees_as(me, p) && self.top_card_visible(p) == Some(id)) =>
+                    if !(self.sees_as(me, p) && self.top_card_visible(p) == Some(id))
+                        && self.top_card_revealed(p) != Some(id) =>
                 {
                     return Err(format!("view for {me} exposes library object {id}"));
                 }
@@ -217,6 +218,22 @@ impl Game {
                     format!("{verb} {} for {what}", name(source))
                 }
                 // Abilities are numbered from 1 in printed order (labels avoid YAML-hostile brackets).
+                // CR 702.37e: the decider controls it, so they know the card.
+                Action::Activate { source, ability }
+                    if self.face_down_card(source).is_some()
+                        && self
+                            .abilities_of(source)
+                            .get(usize::from(ability))
+                            .is_some_and(|(_, a)| {
+                                matches!(a, kiln_cards::ir::Ability::Activated(x)
+                                if matches!(x.effect, kiln_cards::ir::Effect::TurnFaceUp { .. }))
+                            }) =>
+                {
+                    let real = self
+                        .face_down_card(source)
+                        .map(|d| self.def(d).name.clone());
+                    format!("Turn {} face up", real.unwrap_or_default())
+                }
                 Action::Activate { source, ability } => {
                     format!("Activate {} ability {}", name(source), ability + 1)
                 }
@@ -251,12 +268,28 @@ impl Game {
                     format!("Pay with {}", parts.join(", "))
                 }
             },
-            DecisionKind::ManaStep { steps, .. } => match steps[i] {
+            DecisionKind::ManaStep { steps, spell } => match steps[i] {
+                ManaStep::Activate {
+                    source,
+                    ability: crate::mana::DELVE,
+                    ..
+                } => format!("Delve {}", name(source)),
                 ManaStep::Activate {
                     source,
                     bag,
                     ability: crate::mana::CONVOKE,
-                } => format!("Convoke with {} for {}", name(source), bag_text(&bag)),
+                } => {
+                    // Improvise taps artifacts (CR 702.126a); convoke, creatures.
+                    let improvise = self.obj(*spell).is_some_and(|o| {
+                        self.def(o.def)
+                            .abilities
+                            .contains(&kiln_cards::ir::Ability::Keyword(
+                                kiln_cards::ir::Keyword::Improvise,
+                            ))
+                    });
+                    let how = if improvise { "Improvise" } else { "Convoke" };
+                    format!("{how} with {} for {}", name(source), bag_text(&bag))
+                }
                 ManaStep::Activate { source, bag, .. } => {
                     format!("Tap {} for {}", name(source), bag_text(&bag))
                 }
@@ -304,15 +337,52 @@ impl Game {
                     _ => format!("Put {} into the command zone", name(*commander)),
                 }
             }
-            DecisionKind::Optional { kind, .. } => match (kind, i) {
+            DecisionKind::Optional { kind, source } => match (kind, i) {
                 (OptionalKind::May | OptionalKind::IfDoes, 0) => "No".into(),
                 (OptionalKind::May | OptionalKind::IfDoes, _) => "Yes".into(),
                 (OptionalKind::PayUnless, 0) => "Don't pay".into(),
                 (OptionalKind::PayUnless, _) => "Pay".into(),
+                // Casualty's optional sacrifice is offered as kicker's is
+                // (CR 702.153a).
+                (OptionalKind::Kicker, i)
+                    if self.obj_def(*source).is_some_and(|d| {
+                        d.abilities.iter().any(|a| {
+                            matches!(
+                                a,
+                                kiln_cards::ir::Ability::Keyword(
+                                    kiln_cards::ir::Keyword::Casualty(_)
+                                )
+                            )
+                        })
+                    }) =>
+                {
+                    if i == 0 {
+                        "Don't pay casualty"
+                    } else {
+                        "Pay casualty"
+                    }
+                    .into()
+                }
                 (OptionalKind::Kicker, 0) => "Don't kick".into(),
                 (OptionalKind::Kicker, _) => "Kick".into(),
+                (OptionalKind::Buyback, 0) => "Don't pay buyback".into(),
+                (OptionalKind::Buyback, _) => "Pay buyback".into(),
+                (OptionalKind::ExploreToGraveyard(c), 0) => format!("Keep {} on top", name(*c)),
+                (OptionalKind::ExploreToGraveyard(c), _) => {
+                    format!("Put {} into the graveyard", name(*c))
+                }
+                (OptionalKind::Proliferate(p), 0) => format!("Don't proliferate {p}"),
+                (OptionalKind::Proliferate(p), _) => format!("Proliferate {p}"),
+                (OptionalKind::Bargain, 0) => "Don't bargain".into(),
+                (OptionalKind::Bargain, _) => "Bargain".into(),
+                (OptionalKind::Gift, 0) => "Don't promise a gift".into(),
+                (OptionalKind::Gift, _) => "Promise a gift".into(),
                 (OptionalKind::Repeat, 0) => "Stop".into(),
                 (OptionalKind::Repeat, _) => "Repeat".into(),
+                (OptionalKind::KeepTapped, 0) => format!("Untap {}", name(*source)),
+                (OptionalKind::KeepTapped, _) => format!("Keep {} tapped", name(*source)),
+                (OptionalKind::AssignAsUnblocked, 0) => "Assign to blockers".into(),
+                (OptionalKind::AssignAsUnblocked, _) => "Assign as though unblocked".into(),
                 (OptionalKind::TapOrUntap, 0) => "Tap".into(),
                 (OptionalKind::TapOrUntap, _) => "Untap".into(),
             },
@@ -329,17 +399,74 @@ impl Game {
                         CardPurpose::PutOnBottom => "Put on bottom",
                         CardPurpose::Take => "Take",
                         CardPurpose::ReturnToHand => "Return to hand",
+                        CardPurpose::Untap => "Untap",
                         CardPurpose::PutOntoBattlefield => "Put onto the battlefield",
                         CardPurpose::PutIntoGraveyard => "Put into graveyard",
                         CardPurpose::PutCounters => "Put counters on",
                         CardPurpose::Copy => "Copy",
+                        CardPurpose::Damage => "Damage",
                         CardPurpose::Enchant => "Enchant",
+                        // A Chancellor's opening-hand action is a reveal
+                        // (CR 103.6); a Leyline's begins on the battlefield.
+                        CardPurpose::BeginOnBattlefield
+                            if self.obj_def(id).and_then(|d| d.opening_hand()).is_some_and(
+                                |(_, o)| {
+                                    matches!(&o.effect, kiln_cards::ir::Effect::Seq(v)
+                                        if matches!(v.first(), Some(kiln_cards::ir::Effect::Reveal(_))))
+                                },
+                            ) =>
+                        {
+                            "Reveal from your opening hand"
+                        }
                         CardPurpose::BeginOnBattlefield => "Begin the game with",
+                        CardPurpose::Splice => "Splice",
+                        CardPurpose::Choose => "Choose",
+                        CardPurpose::Encode => "Encode on",
                     };
                     format!("{verb} {}", who(id))
                 }
             },
             DecisionKind::ChoosePlayer { players, .. } => format!("Choose {}", players[i]),
+            DecisionKind::ChooseCreatureType { types, .. } => format!("Choose {}", types[i]),
+            DecisionKind::ChooseAdditionalCost { spell, options } => {
+                let parts = self
+                    .obj(*spell)
+                    .and_then(|o| self.def(o.def).spell())
+                    .and_then(|s| s.additional_cost_options.get(usize::from(options[i])))
+                    .map(|v| {
+                        v.iter()
+                            .map(|p| match p {
+                                kiln_cards::ir::CostPart::Mana(m) => m.clone(),
+                                kiln_cards::ir::CostPart::PayLife(
+                                    kiln_cards::ir::Quantity::Fixed(n),
+                                ) => format!("{n} life"),
+                                // "Discard a card", "Sacrifice an artifact".
+                                other => {
+                                    kiln_cards::render::render_costs(std::slice::from_ref(other))
+                                }
+                            })
+                            .collect::<Vec<_>>()
+                            .join(" and ")
+                    })
+                    .unwrap_or_default();
+                if parts.starts_with('{') || parts.ends_with(" life") {
+                    format!("Pay {parts}")
+                } else {
+                    let mut c = parts.chars();
+                    c.next()
+                        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+                        .unwrap_or_default()
+                }
+            }
+            DecisionKind::ChooseFace { faces, .. } => {
+                let face = self.def(faces[i]);
+                let verb = if face.is(kiln_types::CardType::Land) {
+                    "Play"
+                } else {
+                    "Cast"
+                };
+                format!("{verb} {}", face.name)
+            }
             DecisionKind::ChooseAttacked {
                 creature,
                 players,
@@ -370,17 +497,27 @@ impl Game {
                 Some(d) => format!("Name {}", self.def(d).name),
                 None => "Name a card not in this game".into(),
             },
-            DecisionKind::ChooseNumber { min, .. } => {
-                format!("Choose {}", min + i64::try_from(i).unwrap_or(0))
-            }
-            DecisionKind::ChooseColor { colors, .. } => format!("Choose {:?}", colors[i]),
+            k @ DecisionKind::ChooseNumber { .. } => format!("Choose {}", k.number_at(i)),
+            DecisionKind::ChooseColor { colors, .. } => match colors.get(i) {
+                Some(c) => format!("Choose {c:?}"),
+                None => "Choose colorless".to_owned(),
+            },
             DecisionKind::OrderTriggers { triggers } => {
-                let (_, def, ability) = triggers[i];
-                format!(
-                    "Put {} ability {} on the stack",
-                    self.def(def).name,
-                    ability + 1
-                )
+                let (source, def, ability) = triggers[i];
+                // A granted ability's definition is synthetic: name the
+                // permanent that has it (Tabernacle's creatures).
+                if self.def(def).name == "Granted ability" {
+                    format!(
+                        "Put {}'s granted ability on the stack",
+                        self.name_of(source)
+                    )
+                } else {
+                    format!(
+                        "Put {} ability {} on the stack",
+                        self.def(def).name,
+                        ability + 1
+                    )
+                }
             }
             DecisionKind::ProposeShortcut { counts } => match i {
                 0 => "Don't take a shortcut".into(),
@@ -391,6 +528,19 @@ impl Game {
                 (0, None) => "Let the loop continue".into(),
                 _ if stops[i - 1] == 0 => "Act before the next iteration".into(),
                 _ => format!("Stop after {} iterations", stops[i - 1]),
+            },
+            DecisionKind::ChangeTarget {
+                options,
+                must: true,
+                ..
+            } => match options[i] {
+                Target::Player(p) => format!("Change the target to {p}"),
+                Target::Object(id) => format!("Change the target to {}", who(id)),
+                Target::StackAbility {
+                    source,
+                    ability,
+                    nth,
+                } => stack_ability_label("Change the target to", &name(source), ability, nth),
             },
             DecisionKind::ChangeTarget {
                 current, options, ..
@@ -414,6 +564,14 @@ impl Game {
                     } => stack_ability_label("New target", &name(source), ability, nth),
                 },
             },
+            DecisionKind::RemoveCounterAmong { options } => {
+                let (id, kind) = options[i];
+                format!(
+                    "Remove a {} counter from {}",
+                    kiln_cards::render::counter_word(&kind),
+                    self.name_of(id)
+                )
+            }
             DecisionKind::ChooseReplacement { options } => {
                 let (_, def, ability) = options[i];
                 format!("Apply {} ability {}", self.def(def).name, ability + 1)
@@ -427,8 +585,21 @@ impl Game {
                 CastCost::Alternative(a) => format!("Pay alternative cost {}", a + 1),
                 CastCost::WithoutPaying => "Cast without paying its mana cost".into(),
                 CastCost::Dash => "Pay the dash cost".into(),
+                CastCost::Prowl => "Pay the prowl cost".into(),
+                CastCost::Blitz => "Pay the blitz cost".into(),
+                CastCost::Warp => "Pay the warp cost".into(),
+                CastCost::Sneak => "Pay the sneak cost".into(),
+                CastCost::Surge => "Pay the surge cost".into(),
+                CastCost::FaceDown => "Cast it face down".into(),
+                CastCost::Madness => "Pay the madness cost".into(),
+                CastCost::Retrace => "Retrace (discard a land card)".into(),
+                CastCost::Foretell => "Pay the foretell cost".into(),
                 CastCost::Escape => "Pay the escape cost".into(),
                 CastCost::Flashback => "Pay the flashback cost".into(),
+                CastCost::Harmonize { tap: None } => "Pay the harmonize cost".into(),
+                CastCost::Harmonize { tap: Some(c) } => {
+                    format!("Pay the harmonize cost, tapping {}", name(c))
+                }
                 CastCost::LifeInsteadOfMana => "Pay life equal to its mana value".into(),
             },
             DecisionKind::ChooseSymbolPay {
@@ -481,6 +652,17 @@ impl<'g> PlayerView<'g> {
         }
     }
 
+    /// Whether the pending "keep it tapped" choice's permanent is the source
+    /// of an effect lasting "for as long as it remains tapped" (CR 611.2b).
+    pub fn holds_while_tapped(&self, d: &crate::decision::PendingDecision) -> bool {
+        let DecisionKind::Optional { source, .. } = &d.kind else {
+            return false;
+        };
+        self.game.effects.iter().any(|e| {
+            matches!(e.duration, crate::layers::Duration::WhileTapped { source: s, .. } if s == *source)
+        }) || self.game.held_tapped.iter().any(|(_, s, _)| s == source)
+    }
+
     /// Whether the viewer may see object `id` (CR 400.2).
     pub fn can_see(&self, id: ObjectId) -> bool {
         // The cards the viewer's own pending choice offers are in front of
@@ -496,7 +678,8 @@ impl<'g> PlayerView<'g> {
         self.game.obj(id).is_some_and(|o| match o.zone {
             // Bolas's Citadel: its controller may look at their top card.
             ZoneId::Library(p) => {
-                self.game.sees_as(self.me, p) && self.game.top_card_visible(p) == Some(id)
+                (self.game.sees_as(self.me, p) && self.game.top_card_visible(p) == Some(id))
+                    || self.game.top_card_revealed(p) == Some(id)
             }
             // CR 723.4: also the hand of the player `me` controls.
             ZoneId::Hand(p) => self.game.sees_as(self.me, p),
@@ -519,6 +702,13 @@ impl<'g> PlayerView<'g> {
     /// `Action::Activate` carries.
     pub fn object_ability(&self, id: ObjectId, i: u8) -> Option<&'g kiln_cards::ir::Ability> {
         if !self.can_see(id) {
+            return None;
+        }
+        // CR 708.5: only its controller may look at a face-down permanent.
+        if self.game.face_down_card(id).is_some()
+            && self.game.obj(id).is_some_and(|o| o.controller != self.me)
+            && usize::from(i) >= self.game.characteristic_ability_count(id)
+        {
             return None;
         }
         self.game

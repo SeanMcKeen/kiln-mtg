@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Staff of Domination: {5}, {T}: draw; {1}: untap it; {4}, {T}: tap target creature"
+cr: ["602.2", "701.26a"]
+verifies: [Staff of Domination]
+players:
+  - battlefield: [Staff of Domination, Sol Ring, Sol Ring, Sol Ring, Sol Ring, Sol Ring]
+    library: [Opt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Staff of Domination ability 5
+  - choose: "Pay with Sol Ring, Sol Ring, Sol Ring"
+  - pass_all
+  - choose: Activate Staff of Domination ability 1
+  - choose: Pay with 1 from pool
+  - pass_all
+  - choose: Activate Staff of Domination ability 4
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Sol Ring, Sol Ring
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt] }
+  tapped: { Grizzly Bears: true }

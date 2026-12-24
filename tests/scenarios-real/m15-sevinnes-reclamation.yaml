@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sevinne's Reclamation: cast from a graveyard (flashback), it may copy itself for a second target"
+cr: ["702.34a", "707.10", "707.10c"]
+verifies: ["Sevinne's Reclamation"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains]
+    graveyard: ["Sevinne's Reclamation", Sol Ring, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sevinne's Reclamation"
+  - choose: Target Sol Ring
+  - choose: Pay with Plains, Plains, Plains, Plains, Plains
+  - pass_all
+  - choose: "Yes"
+  - choose: New target Ornithopter
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Sol Ring, Ornithopter], exile: ["Sevinne's Reclamation"] }

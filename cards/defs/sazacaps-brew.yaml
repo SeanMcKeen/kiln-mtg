@@ -1,0 +1,21 @@
+card: "Sazacap's Brew"
+faces:
+  - abilities:
+      - keyword: gift
+      - spell:
+          # CR 601.2b, 601.2f: discard a card as an additional cost.
+          additional_costs: [{ discard: { chosen: { count: 1 } } }]
+          targets:
+            - { what: { player: any } }
+            # Only if the gift was promised (CR 702.174b).
+            - { what: { object: { types: [creature], controller: you } }, when: gift_promised }
+          effect:
+            seq:
+              # Gift a tapped Fish: the gift happens first (CR 702.174f, 702.174j).
+              - if:
+                  condition: gift_promised
+                  then: { create_token: { token: { creature: { power: 1, toughness: 1, colors: U, subtypes: [Fish] } }, count: 1, controller: gift_recipient, tapped: true } }
+              - draw: { who: { target: 0 }, amount: 2 }
+              - if:
+                  condition: gift_promised
+                  then: { pump: { what: { one: { target: 1 } }, power: 2, toughness: 0 } }

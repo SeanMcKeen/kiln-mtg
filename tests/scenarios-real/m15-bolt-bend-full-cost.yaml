@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bolt Bend without a creature with power 4 or greater costs its full {3}{R}"
+cr: ["601.2f"]
+verifies: [Bolt Bend]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Mountain]
+    hand: [Bolt Bend]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: ["Cast Bolt Bend"] } }
+expect:
+  result: in_progress

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Commandeer: exile two blue cards to gain control of an artifact spell, which enters under your control"
+cr: ["110.2", "118.9", "608.3a"]
+verifies: [Commandeer]
+players:
+  - battlefield: [Plains]
+    hand: [Commandeer, Brainstorm, Counterspell]
+  - battlefield: [Swamp]
+    hand: [Sol Ring]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Sol Ring }
+  - { player: P2, choose: Pay with Swamp }
+  - pass: 1
+  - { player: P1, choose: Cast Commandeer }
+  - { player: P1, choose: Target Sol Ring }
+  - pass_all
+  - pass_all
+expect:
+  zones:
+    exile: [Brainstorm, Counterspell]
+    P1.battlefield: [Plains, Sol Ring]
+    P1.graveyard: [Commandeer]

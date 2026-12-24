@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Collective Resistance: with mana for only the base cost, no second mode is offered (CR 702.120a, 601.2b)"
+cr: ["702.120a", "700.2", "601.2b"]
+verifies: [Collective Resistance]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Collective Resistance]
+  - battlefield: [Sol Ring, Oblivion Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Collective Resistance
+  - check: { decision: { player: P1, options: ["Mode 1", "Mode 2"] } }
+  - choose: Mode 1
+  - check: { decision: { player: P1, options_exclude: ["Mode 2"] } }

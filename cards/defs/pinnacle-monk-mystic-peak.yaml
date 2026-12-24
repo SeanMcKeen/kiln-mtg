@@ -1,0 +1,23 @@
+card: "Pinnacle Monk // Mystic Peak"
+faces:
+  # Pinnacle Monk.
+  - abilities:
+      # Prowess (CR 702.108a).
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect: { pump: { what: { one: this }, power: 1, toughness: 1 } }
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [instant, sorcery], zone: graveyard, controller: you } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: hand } }
+  # Mystic Peak (the back face, CR 712.2).
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{R}" } } } }

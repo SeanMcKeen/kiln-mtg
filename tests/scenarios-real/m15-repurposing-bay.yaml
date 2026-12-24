@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Repurposing Bay: sacrificing Sol Ring (mana value 1) finds an artifact card with mana value exactly 2"
+cr: ["602.2", "701.23a", "601.2h"]
+verifies: [Repurposing Bay]
+players:
+  - battlefield: [Repurposing Bay, Sol Ring, Swamp, Swamp]
+    library: [Mox Diamond, Arcane Signet, Chromatic Lantern, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Repurposing Bay ability 1
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  # Only mana value 2: not Mox Diamond (0) or Chromatic Lantern (3).
+  - check: { decision: { player: P1, options: [Stop, Find Arcane Signet] } }
+  - choose: Find Arcane Signet
+expect:
+  zones:
+    P1.battlefield: [Repurposing Bay, Arcane Signet, Swamp, Swamp]
+    P1.graveyard: [Sol Ring]

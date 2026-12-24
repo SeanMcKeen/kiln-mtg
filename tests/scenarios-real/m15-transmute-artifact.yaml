@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Transmute Artifact: sacrifice an artifact; an artifact found with mana value no greater goes onto the battlefield"
+cr: ["701.21a", "701.23a", "202.3"]
+verifies: [Transmute Artifact]
+players:
+  - battlefield: [Island, Island, Time Sieve]
+    hand: [Transmute Artifact]
+    library: [Sol Ring, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Transmute Artifact
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.battlefield: [Island, Island, Sol Ring], P1.graveyard: [Time Sieve, Transmute Artifact] }

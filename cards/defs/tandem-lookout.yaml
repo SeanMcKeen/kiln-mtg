@@ -1,0 +1,14 @@
+card: Tandem Lookout
+faces:
+  - abilities:
+      - keyword: soulbond
+      # "As long as this is paired with another creature, each of those
+      # creatures has ..." (CR 702.95b).
+      - static:
+          effect:
+            grant_ability:
+              affected: { paired_with_this: true }
+              ability:
+                triggered:
+                  trigger: { combat_damage_to_player: { what: { this: true }, to: opponent, one_or_more: true, any_damage: true } }
+                  effect: { draw: { who: you, amount: 1 } }

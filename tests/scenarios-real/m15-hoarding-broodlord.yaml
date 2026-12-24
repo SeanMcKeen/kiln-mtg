@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Hoarding Broodlord: search for a card and exile it face down; you may play it while it stays exiled, and spells you cast from exile have convoke"
+cr: ["406.3", "702.51a", "701.23a"]
+verifies: [Hoarding Broodlord]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Forest]
+    hand: [Hoarding Broodlord]
+    library: [Island, Grizzly Bears, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hoarding Broodlord
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - choose: Find Grizzly Bears
+  # Only one land left: the {1} is paid by convoking Broodlord.
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Hoarding Broodlord"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Forest, Hoarding Broodlord, Grizzly Bears] }
+  tapped: { Hoarding Broodlord: true }

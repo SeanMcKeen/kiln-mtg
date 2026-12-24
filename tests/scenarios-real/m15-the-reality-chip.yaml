@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "The Reality Chip: reconfigure onto a creature; then it isn't a creature and you may play from the top"
+cr: ["702.151a", "702.151b", "601.3"]
+verifies: [The Reality Chip]
+players:
+  - battlefield: [The Reality Chip, Grizzly Bears, Island, Island, Island, Mountain]
+    library: [Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+  - choose: "Activate The Reality Chip ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt] } }
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P1.battlefield: [The Reality Chip, Grizzly Bears, Island, Island, Island, Mountain] }

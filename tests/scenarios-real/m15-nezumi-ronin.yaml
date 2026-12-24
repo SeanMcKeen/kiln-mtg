@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Nezumi Ronin: bushido 1: when it becomes blocked it gets +1/+1"
+cr: ["702.45a", "509.1h"]
+verifies: [Nezumi Ronin]
+players:
+  - battlefield: [Nezumi Ronin]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Nezumi Ronin attacks P2
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Nezumi Ronin (P1)" }
+  - pass_all
+  - check: { pt: { Nezumi Ronin: [4, 2] } }
+expect:
+  step: declare_blockers

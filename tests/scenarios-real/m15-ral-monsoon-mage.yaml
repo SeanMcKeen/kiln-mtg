@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ral, Monsoon Mage: instants and sorceries cost {1} less; casting one on your turn flips a coin (a win transforms him)"
+cr: ["601.2f", "705.1", "712.14a", "306.5b"]
+verifies: ["Ral, Monsoon Mage // Ral, Leyline Prodigy"]
+seed: 1
+players:
+  - battlefield: ["Ral, Monsoon Mage // Ral, Leyline Prodigy", Island, Island]
+    hand: [Intuition]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Intuition
+  - choose: Target P2
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { "Ral, Leyline Prodigy": { loyalty: 3 } }

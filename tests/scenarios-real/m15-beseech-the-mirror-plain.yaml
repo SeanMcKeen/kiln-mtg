@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Beseech the Mirror not bargained: the exiled card goes to your hand"
+cr: ["702.166b", "701.23a"]
+verifies: [Beseech the Mirror]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Sol Ring]
+    hand: [Beseech the Mirror]
+    library: [Grizzly Bears, Rhystic Study]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Beseech the Mirror
+  - choose: "Don't bargain"
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Rhystic Study
+expect:
+  zones: { P1.hand: [Rhystic Study], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Sol Ring] }

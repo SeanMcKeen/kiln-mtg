@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Crucible of Worlds: you may play lands from your graveyard"
+cr: ["305.1", "601.3"]
+verifies: ["Crucible of Worlds"]
+players:
+  - battlefield: [Crucible of Worlds]
+    graveyard: [Forest, Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: [Play Forest], options_exclude: [Cast Opt] } }
+  - choose: Play Forest
+expect:
+  zones: { P1.battlefield: [Crucible of Worlds, Forest], P1.graveyard: [Opt] }

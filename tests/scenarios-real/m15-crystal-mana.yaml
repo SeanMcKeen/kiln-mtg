@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Crystal, Inhuman Princess: {T}: add {R}, {G}, {W}, or {U}"
+cr: ["605.1a"]
+verifies: ["Crystal, Inhuman Princess"]
+players:
+  - battlefield: ["Crystal, Inhuman Princess"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Crystal, Inhuman Princess for mana"
+  - check: { decision: { player: P1, options: ["Add {W}", "Add {U}", "Add {R}", "Add {G}"] } }
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

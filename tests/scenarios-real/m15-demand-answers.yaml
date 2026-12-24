@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Demand Answers: additional cost: sacrifice an artifact or discard a card; draw two"
+cr: ["601.2b", "121.1"]
+verifies: ["Demand Answers"]
+players:
+  - battlefield: [Mountain, Mountain, Sol Ring]
+    hand: [Demand Answers, Opt]
+    library: [Island, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Demand Answers
+  - choose: Discard 1 card
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Plains], P1.graveyard: [Demand Answers, Opt], P1.battlefield: [Mountain, Mountain, Sol Ring] }

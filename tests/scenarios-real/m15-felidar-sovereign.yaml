@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Felidar Sovereign: at the beginning of your upkeep, if you have 40 or more life, you win the game"
+cr: ["603.4", "104.2a"]
+verifies: [Felidar Sovereign]
+players:
+  - battlefield: [Felidar Sovereign]
+    life: 40
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  result: win P1

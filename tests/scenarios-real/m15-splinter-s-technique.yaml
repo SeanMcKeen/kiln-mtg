@@ -1,0 +1,34 @@
+scenario: kiln-scenario/1
+name: "Splinter's Technique: sneak {1}{B} in the declare blockers step, returning an unblocked attacker to hand (CR 702.190a, 506.3)"
+cr: ["702.190a", "509.1h", "701.23a"]
+verifies: ["Splinter's Technique"]
+players:
+  - battlefield: [Swamp, Swamp, Grizzly Bears]
+    hand: ["Splinter's Technique"]
+    library: [Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Its mana cost is {3}{B}: not castable now with two lands.
+  - check: { decision: { player: P1, options_exclude: ["Cast Splinter's Technique"] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { step: declare_blockers }
+  - choose: "Cast Splinter's Technique"
+  # Only the sneak cost is possible now: {1}{B}.
+  - check: { decision: { player: P1, options: ["Pay with Swamp, Swamp", "Pay manually"] } }
+  - choose: Pay with Swamp, Swamp
+  # The only unblocked attacker went back to hand as part of the cost.
+  - check: { zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Swamp, Swamp], stack: ["Splinter's Technique"] } }
+  - pass_all
+  - choose: Find Lightning Bolt
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones:
+    P1.hand: [Grizzly Bears, Lightning Bolt]
+    P1.graveyard: ["Splinter's Technique"]
+    P1.library: [Island]

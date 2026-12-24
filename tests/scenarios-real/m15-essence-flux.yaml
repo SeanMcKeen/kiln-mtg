@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Essence Flux: the creature returns as a new object; a Spirit gets a +1/+1 counter"
+cr: ["400.7", "122.1a"]
+verifies: [Essence Flux]
+players:
+  - battlefield: [Island, Seedborn Muse]
+    hand: [Essence Flux]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Essence Flux
+  - choose: Target Seedborn Muse (P1)
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Seedborn Muse], P1.graveyard: [Essence Flux] }
+  counters: { Seedborn Muse: { "+1/+1": 1 } }

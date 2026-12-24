@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Necrotic Ooze: it has the activated abilities of creature cards in every graveyard (Llanowar Elves's mana ability), not of noncreature cards"
+cr: ["613.1f", "113.6", "605.1a"]
+verifies: [Necrotic Ooze]
+players:
+  - battlefield: [Necrotic Ooze]
+    graveyard: [Mox Diamond]
+  - graveyard: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options: ["Pass", "Tap Necrotic Ooze for {G}"] } }
+  - choose: "Tap Necrotic Ooze for {G}"
+expect:
+  pool: { P1: "{G}" }
+  tapped: { Necrotic Ooze: true }

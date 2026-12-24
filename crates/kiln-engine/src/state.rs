@@ -179,6 +179,8 @@ pub(crate) struct RestrictedMana {
     pub ability: crate::effects::AbilityRef,
     /// "... and that spell can't be countered".
     pub uncounterable: bool,
+    /// The permanent that made it ("of the chosen type" reads its choice).
+    pub source: Option<ObjectId>,
     /// Units of it in the pool.
     pub amount: u32,
 }
@@ -186,7 +188,13 @@ pub(crate) struct RestrictedMana {
 impl RestrictedMana {
     /// What identifies a record (all but the amount).
     pub fn key(&self) -> RestrictedKey {
-        (self.player, self.mana, self.ability, self.uncounterable)
+        (
+            self.player,
+            self.mana,
+            self.ability,
+            self.uncounterable,
+            self.source,
+        )
     }
 }
 
@@ -196,10 +204,59 @@ pub(crate) type RestrictedKey = (
     crate::card::ManaType,
     crate::effects::AbilityRef,
     bool,
+    Option<ObjectId>,
 );
 
 /// A spell cast this turn (CR 601.2i): who, what, the spell object and its
 /// colors as it was cast. Storm, Kraum, Mindbreak Trap and Veil of Summer read these.
+/// An extra turn waiting to be taken (CR 500.7).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct ExtraTurn {
+    pub player: PlayerId,
+    /// A delayed trigger for that turn's end step, registered as it begins.
+    pub at_end: Option<crate::triggers::DelayedTrigger>,
+    /// "Skip the untap step of that turn" (CR 614.10b).
+    pub skip_untap: bool,
+    /// "During that turn, damage can't be prevented" (CR 615.12).
+    pub unpreventable: bool,
+}
+
+/// A permission to cast (or play) a card (CR 601.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct Permission {
+    pub card: ObjectId,
+    pub player: PlayerId,
+    /// Lands among them may be played (CR 305.1).
+    pub lands: bool,
+    /// Mana of any type may pay (Mnemonic Betrayal).
+    pub any_mana: bool,
+    /// Ends in the cleanup step; otherwise while the card stays in its zone.
+    pub this_turn: bool,
+    /// "a spell from among them": casting one ends the others with this group.
+    pub group: Option<u64>,
+    /// "Until the end of your next turn": made on this turn number, it
+    /// ends in the cleanup step of the player's next turn after it.
+    pub next_turn_after: Option<u32>,
+    /// "Until your next end step": it ends as the player's end step begins.
+    pub until_end_step: bool,
+    /// "Until the beginning of your next upkeep": it ends as the player's
+    /// upkeep begins (Grinning Totem).
+    pub until_upkeep: bool,
+    /// "without paying their mana costs" (CR 118.9).
+    pub free: bool,
+    /// Its owner draws a card when it's played or cast this way (Apple of Eden).
+    pub owner_draws: bool,
+    /// "After the current turn has ended" (warp, CR 702.185a): usable only
+    /// in a later turn than this one.
+    pub after_turn: Option<u32>,
+    /// "Until you exile another card with ~" (Unstable Amulet): the source
+    /// whose next such exile ends it.
+    pub exiled_with: Option<ObjectId>,
+    /// Usable only while the player controls a permanent matching this
+    /// entry of `Game::permission_filters` (Flameshape).
+    pub cond: Option<u16>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct CastRecord {
     pub player: PlayerId,
@@ -251,6 +308,9 @@ pub struct Player {
     pub kept: bool,
     /// Number of this player's most recent turn (0 = none yet). CR 302.6.
     pub last_turn: u32,
+    /// How many turns this player has begun ("your third turn of the game";
+    /// Starting Town).
+    pub turns_taken: u32,
 }
 
 impl Player {
@@ -299,6 +359,48 @@ pub struct StackItem {
     pub trigger: Option<crate::triggers::TriggerInfo>,
     /// For a delayed triggered ability: what to do and its creator's context (CR 603.7).
     pub(crate) delayed: Option<Box<crate::triggers::DelayedTrigger>>,
+    /// For an activated ability: what its costs sacrificed, as last known
+    /// information (CR 400.7j: "the sacrificed creature's power").
+    #[serde(default, skip_serializing_if = "PaidCosts::is_empty")]
+    pub(crate) paid: PaidCosts,
+    /// Whether X has been announced (CR 601.2b): "target … with power X or
+    /// less" is bounded from then on (CR 601.2c).
+    #[serde(default, skip_serializing_if = "XAnnounced::is_unset")]
+    pub(crate) x_announced: XAnnounced,
+}
+
+/// [`StackItem::x_announced`]. Hashes nothing: the cast's stage, which
+/// decides it, is in the task stack, so states keep their hashes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(crate) struct XAnnounced(pub(crate) bool);
+
+impl XAnnounced {
+    pub(crate) fn is_unset(&self) -> bool {
+        !self.0
+    }
+}
+
+impl std::hash::Hash for XAnnounced {
+    fn hash<H: std::hash::Hasher>(&self, _state: &mut H) {}
+}
+
+/// Objects an activated ability's costs moved, by name ("sacrificed").
+/// Hashes nothing when empty, so states without it keep their hashes.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(crate) struct PaidCosts(pub(crate) Vec<(String, crate::effects::Lki)>);
+
+impl PaidCosts {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+impl std::hash::Hash for PaidCosts {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        if !self.0.is_empty() {
+            self.0.hash(state);
+        }
+    }
 }
 
 impl StackItem {
@@ -321,6 +423,8 @@ impl StackItem {
             pays: SmallVec::new(),
             trigger: None,
             delayed: None,
+            paid: PaidCosts::default(),
+            x_announced: XAnnounced::default(),
         }
     }
 

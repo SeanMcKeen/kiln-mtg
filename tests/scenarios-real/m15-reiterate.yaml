@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Reiterate: copy target instant or sorcery spell, choosing new targets"
+cr: ["707.10c", "702.27a"]
+verifies: ["Reiterate"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt, Reiterate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: Cast Reiterate
+  - choose: Target Lightning Bolt
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P1.graveyard: [Lightning Bolt, Reiterate] }

@@ -1,0 +1,30 @@
+# Decks in this snapshot that are fully verified (`kiln deck check FILE`
+# reports experiment_ready). `crates/kiln-testkit/tests/meta_corpus.rs`
+# keeps these verified and fails when a newly verified deck isn't listed.
+# One file name per line (M15 Tournament Meta Decks).
+04-rograkh-silas.txt
+18-kefka.txt
+19-tivit.txt
+06-thrasios-tymna.txt
+01-kraum-tymna.txt
+07-ishai-rograkh.txt
+30-glarb.txt
+14-nick-fury.txt
+02-kinnan.txt
+03-rograkh-thrasios.txt
+13-thrasios-yoshimaru.txt
+16-crystal.txt
+20-malcolm-vial-smasher.txt
+05-sisay.txt
+10-vivi.txt
+08-dargo-tymna.txt
+29-inalla.txt
+26-brigid.txt
+24-krrik.txt
+28-zirda.txt
+17-ob-nixilis.txt
+23-arcum-dagsson.txt
+12-magda.txt
+22-lumra.txt
+15-tayam.txt
+25-rowan-scion-of-war.txt

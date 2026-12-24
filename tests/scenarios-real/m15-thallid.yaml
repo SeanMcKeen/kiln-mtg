@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thallid: remove three spore counters to create a 1/1 Saproling (a counter with no rules of its own, CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: [Thallid]
+players:
+  - battlefield: [{ card: Thallid, counters: { spore: 3 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Thallid ability 2
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Thallid, Saproling Token] }
+  counters: { Thallid: {} }

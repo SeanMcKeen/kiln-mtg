@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Prismatic Bridge: at the beginning of your upkeep, reveal until a creature or planeswalker card and put it onto the battlefield"
+cr: ["712.11b", "701.20a", "503.1a"]
+verifies: ["Esika, God of the Tree // The Prismatic Bridge"]
+players:
+  - battlefield: [Plains, Island, Swamp, Mountain, Forest]
+    hand: ["Esika, God of the Tree // The Prismatic Bridge"]
+    library: [Island, Island, Grizzly Bears, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Esika, God of the Tree"
+  - choose: "Pay with Plains, Island, Swamp, Mountain, Forest"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Plains, Island, Swamp, Mountain, Forest, The Prismatic Bridge] } }

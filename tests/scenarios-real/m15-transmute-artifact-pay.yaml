@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Transmute Artifact: a greater mana value goes onto the battlefield if the difference is paid"
+cr: ["701.21a", "701.23a", "107.3"]
+verifies: [Transmute Artifact]
+players:
+  - battlefield: [Island, Island, Plains, Plains, Plains, Sol Ring]
+    hand: [Transmute Artifact]
+    library: [The One Ring, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Transmute Artifact
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Yes"
+  - choose: Find The One Ring
+  - choose: "Yes"
+  - choose: Pay with Plains, Plains, Plains
+expect:
+  zones: { P1.battlefield: [Island, Island, Plains, Plains, Plains, The One Ring], P1.graveyard: [Sol Ring, Transmute Artifact] }

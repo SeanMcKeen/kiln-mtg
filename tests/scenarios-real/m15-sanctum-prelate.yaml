@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Sanctum Prelate: naming 1, noncreature spells with mana value 1 can't be cast by anyone (Lightning Bolt, Sol Ring); creatures and other values can"
+cr: ["101.2", "202.3", "601.2e", "614.12"]
+verifies: [Sanctum Prelate]
+players:
+  - battlefield: [Plains, Plains, Plains, Mountain, Forest, Island, Island]
+    hand: [Sanctum Prelate, Lightning Bolt, Sol Ring, Llanowar Elves, Mind Stone]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sanctum Prelate
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - choose: Choose 1
+  # Mana value 1 noncreature spells: no Lightning Bolt, no Sol Ring.
+  - check: { decision: { player: P1, options: ["Pass", "Cast Llanowar Elves", "Cast Mind Stone", "Tap Mountain for {R}", "Tap Forest for {G}", "Tap Island for {U}", "Tap Island for {U}"] } }
+  - choose: Cast Mind Stone
+  - choose: Pay with Island, Island
+  - pass: 1
+  # The opponent can't cast its Lightning Bolt either.
+  - check: { decision: { player: P2, options: ["Pass", "Tap Mountain for {R}"] } }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Mountain, Forest, Island, Island, Sanctum Prelate, Mind Stone], P2.hand: [Lightning Bolt] }

@@ -1,0 +1,25 @@
+card: Subtlety
+faces:
+  - abilities:
+      - keyword: flash
+      - keyword: flying
+      - spell:
+          effect: { seq: [] }
+          alternative_costs:
+            - cost: [{ exile_from_hand: { color: U } }]
+              evoke: true
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { spell: { types: [creature, planeswalker] } }, up_to: 1 }]
+          # "Its owner puts it on their choice of the top or bottom of their
+          # library": yes is the top, no the bottom.
+          effect:
+            if_does:
+              who: { owner_of: { target: 0 } }
+              action: { move: { what: { one: { target: 0 } }, to: top_of_library } }
+              then: { seq: [] }
+              otherwise: { move: { what: { one: { target: 0 } }, to: bottom_of_library } }
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: evoked
+          effect: { sacrifice: { who: you, what: { one: this } } }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kefka transformed and returned to hand is a Court Mage again, castable only front face up"
+cr: ["712.8a", "712.11", "400.7"]
+verifies: ["Kefka, Court Mage // Kefka, Ruler of Ruin"]
+players:
+  - battlefield: ["Kefka, Court Mage", Sol Ring, Sol Ring, Sol Ring, Sol Ring, Island]
+    hand: [Unsummon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kefka, Court Mage ability 2"
+  - choose: Pay with Sol Ring, Sol Ring, Sol Ring, Sol Ring
+  - pass_all
+  - choose: Cast Unsummon
+  - choose: "Target Kefka, Ruler of Ruin (P1)"
+  - choose: Pay with Island
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Kefka, Ruler of Ruin"] } }
+expect:
+  zones: { P1.hand: ["Kefka, Court Mage"], P1.graveyard: [Unsummon] }

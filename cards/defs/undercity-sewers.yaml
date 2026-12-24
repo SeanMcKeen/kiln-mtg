@@ -1,0 +1,11 @@
+card: Undercity Sewers
+faces:
+  - abilities:
+      # Its Island and Swamp types give it {T}: Add {U} or {B} (CR 305.6).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: enters_tapped
+      # Surveil 1 (CR 701.25a).
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect: { look_at_top: { who: you, count: 1, take: { filter: {}, up_to: 1, to: graveyard }, rest: top_any_order } }

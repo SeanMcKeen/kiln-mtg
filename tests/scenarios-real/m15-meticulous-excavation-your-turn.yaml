@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Meticulous Excavation: activate only during your turn; a permanent without unearth just returns to its owner's hand"
+cr: ["602.5b"]
+verifies: [Meticulous Excavation]
+players:
+  - battlefield: [Meticulous Excavation, Plains, Plains, Plains, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Pass }
+  - check: { decision: { player: P1, options_exclude: ["Activate Meticulous Excavation ability 1"] } }
+  - choose: Pass
+  # P1's own turn.
+  - pass: 14
+  - check: { step: precombat_main, decision: { player: P1, options_include: ["Activate Meticulous Excavation ability 1"] } }
+  - choose: Activate Meticulous Excavation ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Test Wastes], P1.battlefield: [Meticulous Excavation, Plains, Plains, Plains] }

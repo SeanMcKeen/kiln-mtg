@@ -1,0 +1,26 @@
+card: "Kefka, Court Mage // Kefka, Ruler of Ruin"
+faces:
+  - abilities:
+      - triggered:
+          trigger: { any_of: [{ enters: { this: true } }, { attacks: { this: true } }] }
+          effect:
+            seq:
+              - for_each_player: { players: any, effect: { discard: { who: each, what: { chosen: { count: 1 } } } } }
+              - draw: { who: you, amount: { card_types_among: { one: { remembered: discarded_all } } } }
+      - activated:
+          cost: [{ mana: "{8}" }]
+          timing: sorcery
+          effect:
+            seq:
+              - for_each_player:
+                  players: opponent
+                  effect: { sacrifice: { who: each, what: { chosen_from: { who: each, zone: battlefield, filter: {}, count: 1 } } } }
+              - transform: { one: this }
+  - abilities:
+      - keyword: flying
+      - triggered:
+          # "during your turn": checked as the trigger event happens and again
+          # on resolution, the same here since the turn can't end in between.
+          trigger: { loses_life: { by: opponent } }
+          condition: your_turn
+          effect: { draw: { who: you, amount: triggering_amount } }

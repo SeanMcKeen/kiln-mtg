@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Imposter Mech: a copy of an opponent's creature that's only a Vehicle artifact; crew 3 makes it an artifact creature"
+cr: ["707.9", "205.1a", "702.122a", "301.7"]
+verifies: [Imposter Mech]
+players:
+  - battlefield: [Island, Island, Seedborn Muse, { card: Grizzly Bears, sick: true }]
+    hand: [Imposter Mech]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Imposter Mech
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Copy Grizzly Bears (P2)"
+  - check: { decision: { player: P1, kind: priority } }
+  - choose: "Activate Grizzly Bears ability 1"
+  - check: { decision: { player: P1, kind: choose_card, options_include: ["Tap Seedborn Muse (P1)", "Tap Grizzly Bears (P1)"] } }
+  - choose: "Tap Grizzly Bears (P1)"
+  # 2 power isn't enough, and only Seedborn Muse is left: it's tapped too.
+  - pass_all
+expect:
+  tapped: { Seedborn Muse: true }
+  zones: { P1.battlefield: [Island, Island, Seedborn Muse, Grizzly Bears, Grizzly Bears] }

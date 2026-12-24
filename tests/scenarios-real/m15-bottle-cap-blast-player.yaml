@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bottle-Cap Blast: damage to a player makes no Treasures (CR 120.4a, 120.10)"
+cr: ["120.4a", "120.10", "111.10a"]
+verifies: [Bottle-Cap Blast]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Bottle-Cap Blast]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bottle-Cap Blast
+  - choose: Target P2
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+# Damage to a player is never excess damage to a permanent.
+expect:
+  life: { P2: 15 }
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain], P2.battlefield: [Grizzly Bears] }

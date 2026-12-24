@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Will of the Jeskai: with a commander, both modes: wheel and flashback for your graveyard"
+cr: ["700.2a", "702.34a", "903.3d"]
+verifies: [Will of the Jeskai]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Will of the Jeskai, Forest]
+    graveyard: [Lightning Bolt]
+    library: [Island, Island, Island, Island, Island, Island]
+    commanders: [{ card: "Kraum, Ludevic's Opus", zone: battlefield }]
+  - library: [Island, Island, Island, Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Will of the Jeskai
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - choose: "Yes"
+  - { player: P2, choose: "Yes" }
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt] } }
+expect:
+  zones: { P1.hand: [Island, Island, Island, Island, Island], P1.graveyard: [Forest, Lightning Bolt, Will of the Jeskai] }

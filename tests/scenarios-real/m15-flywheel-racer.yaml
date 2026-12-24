@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flywheel Racer: its mana ability works only while it's a creature (crewed)"
+cr: ["602.5b", "702.122a"]
+verifies: ["Flywheel Racer"]
+players:
+  - battlefield: [Flywheel Racer, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Tap Flywheel Racer for mana] } }
+  - choose: Activate Flywheel Racer ability 3
+  - pass_all
+  - choose: Tap Flywheel Racer for mana
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

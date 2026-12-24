@@ -63,14 +63,31 @@ impl Library {
     /// Builds definitions for every deck card in `db`. `overrides` are the
     /// YAML definitions; `verified` names the cards real-card scenarios verify.
     pub fn build(db: &CardDb, overrides: &[CardFile], verified: &BTreeSet<String>) -> Library {
+        set_parser_creature_types(db);
         let by_name: BTreeMap<&str, &CardFile> =
             overrides.iter().map(|f| (f.card.as_str(), f)).collect();
-        let mut cards = BTreeMap::new();
-        for rec in db.cards().iter().filter(|c| c.layout.is_deck_card()) {
-            let card = Self::define(rec, by_name.get(rec.name.as_str()).copied(), verified);
-            cards.insert(rec.oracle_id, card);
-        }
-        Library { cards }
+        let build = || {
+            let mut cards = BTreeMap::new();
+            for rec in db.cards().iter().filter(|c| c.layout.is_deck_card()) {
+                let card = Self::define(rec, by_name.get(rec.name.as_str()).copied(), verified);
+                cards.insert(rec.oracle_id, card);
+            }
+            Library { cards }
+        };
+        // The parser and the renderer lint recurse with the card's text; a
+        // thread with room for the deepest card (debug frames are large, and
+        // test threads get 2 MiB).
+        std::thread::scope(|s| {
+            match std::thread::Builder::new()
+                .name("kiln-library".into())
+                .stack_size(256 << 20)
+                .spawn_scoped(s, build)
+            {
+                Ok(h) => h.join().unwrap_or_else(|e| std::panic::resume_unwind(e)),
+                // No thread to be had: build here.
+                Err(_) => build(),
+            }
+        })
     }
 
     fn define(
@@ -104,8 +121,7 @@ impl Library {
             def: None,
         };
         if let Some(f) = over {
-            let face = f.faces.first().cloned().unwrap_or_default();
-            return match CardDef::from_record_ir(rec, &face) {
+            return match CardDef::from_record_faces(rec, &f.faces) {
                 Ok(def) => done(
                     Provenance::Override {
                         file: format!("cards/defs/{}", f.card),
@@ -116,8 +132,42 @@ impl Library {
                 Err(e) => fail(vec![UnsupportedSpan::whole_card(e.reason)]),
             };
         }
+        // Multi-face cards: every face parses, then the layout's own rules
+        // (CR 709-712, 715) come from `from_record_faces`.
         if rec.faces.len() != 1 {
-            return fail(vec![UnsupportedSpan::whole_card("multi-face layouts")]);
+            let mut faces = Vec::new();
+            let mut reasons = Vec::new();
+            for (i, face) in rec.faces.iter().enumerate() {
+                let is_spell = face.type_line.has_type(CardType::Instant)
+                    || face.type_line.has_type(CardType::Sorcery);
+                let parsed = parse_face_checked(&face.reminder_stripped, &rec.name, is_spell);
+                for (line, _) in parsed.lines.iter().filter(|(_, ok)| !ok) {
+                    reasons.push(UnsupportedSpan {
+                        face: u8::try_from(i).ok(),
+                        text: Some(line.clone()),
+                        reason: if parsed.lint_failures.contains(line) {
+                            "renderer lint mismatch".into()
+                        } else {
+                            "no parser template".into()
+                        },
+                    });
+                }
+                faces.push(FaceIr {
+                    abilities: parsed.abilities,
+                });
+            }
+            if !reasons.is_empty() {
+                return fail(reasons);
+            }
+            return match CardDef::from_record_faces(rec, &faces) {
+                Ok(def) => done(
+                    Provenance::Parser {
+                        grammar_version: GRAMMAR_VERSION.into(),
+                    },
+                    def,
+                ),
+                Err(e) => fail(vec![UnsupportedSpan::whole_card(e.reason)]),
+            };
         }
         let front = rec.front();
         let is_spell = front.type_line.has_type(CardType::Instant)
@@ -232,4 +282,24 @@ impl Library {
         }
         (pool, ids)
     }
+}
+
+/// The creature types in a card database: subtypes on creature and kindred
+/// faces (CR 205.3m), for the parser.
+pub fn set_parser_creature_types(db: &kiln_data::CardDb) {
+    if kiln_cards::parse::creature_types_known() {
+        return;
+    }
+    let mut types = std::collections::BTreeSet::new();
+    for rec in db.cards() {
+        for face in &rec.faces {
+            let tl = &face.type_line;
+            if tl.has_type(CardType::Creature) || tl.has_type(CardType::Kindred) {
+                for s in &tl.subtypes {
+                    types.insert(s.0.clone());
+                }
+            }
+        }
+    }
+    kiln_cards::parse::set_creature_types(types);
 }

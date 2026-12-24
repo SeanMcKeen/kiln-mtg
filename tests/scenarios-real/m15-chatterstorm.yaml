@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Chatterstorm: a 1/1 Squirrel, copied for each spell cast before it this turn"
+cr: ["702.40a", "111.1"]
+verifies: [Chatterstorm]
+players:
+  - battlefield: [Forest, Forest, Mountain]
+    hand: [Chatterstorm, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: Cast Chatterstorm
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Mountain, Squirrel Token, Squirrel Token] }

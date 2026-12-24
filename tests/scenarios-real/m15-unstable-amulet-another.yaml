@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Unstable Amulet: the exiled card stays playable on later turns until the Amulet exiles another card"
+cr: ["107.14", "601.2i"]
+verifies: [Unstable Amulet]
+players:
+  - battlefield: [Unstable Amulet, Island, Island]
+    hand: [Tune the Narrative, Tune the Narrative]
+    library: [Opt, Ponder, Island, Preordain, Brainstorm, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tune the Narrative
+  - choose: Pay with Island
+  - pass_all
+  - choose: Activate Unstable Amulet ability 3
+  - pass_all
+  - check: { zones: { exile: [Ponder] }, decision: { player: P1, options_include: [Cast Ponder] } }
+  - pass: 32
+  - check: { step: precombat_main, decision: { player: P1, options_include: [Cast Ponder] } }
+  - choose: Cast Tune the Narrative
+  - choose: Pay with Island
+  - pass_all
+  - choose: Activate Unstable Amulet ability 3
+  - pass_all
+  - check: { zones: { exile: [Ponder, Brainstorm] }, decision: { player: P1, options_include: [Cast Brainstorm], options_exclude: [Cast Ponder] } }
+expect:
+  zones:
+    P1.hand: [Opt, Island, Preordain]

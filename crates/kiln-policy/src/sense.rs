@@ -144,7 +144,7 @@ pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Op
                 .map(|a| (a.is_none() && lethal).then_some(Folly::LethalUnblocked))
                 .collect()
         }
-        DecisionKind::ChooseNumber { source, min, .. } => {
+        k @ DecisionKind::ChooseNumber { source, .. } => {
             let life = view.player(view.me()).life;
             let pays_x_life = view
                 .card(*source)
@@ -159,7 +159,7 @@ pub fn judge(view: &PlayerView<'_>, d: &PendingDecision, depth: Depth) -> Vec<Op
                 });
             (0..n)
                 .map(|i| {
-                    let x = *min + i64::try_from(i).unwrap_or(i64::MAX);
+                    let x = k.number_at(i);
                     (pays_x_life && x >= life).then_some(Folly::LosesGame)
                 })
                 .collect()
@@ -417,7 +417,7 @@ fn protective_only(e: &Effect) -> bool {
                 | PlayerRuleKind::HexproofFrom(_)
                 | PlayerRuleKind::LifeCantChange
         ),
-        Effect::GainKeyword { .. } | Effect::ChangeTargets(_) => true,
+        Effect::GainKeyword { .. } | Effect::ChangeTargets(_) | Effect::ChangeTarget(_) => true,
         _ => false,
     })
 }
@@ -455,10 +455,9 @@ fn nothing_to_spend(view: &PlayerView<'_>, except: ObjectId) -> bool {
         .hand()
         .iter()
         .any(|id| *id != except && view.card(*id).is_some_and(|d| !d.is(CardType::Land)));
-    let commander = view
-        .command()
-        .iter()
-        .any(|id| view.object(*id).is_some_and(|o| o.owner == me));
+    let commander = view.command().iter().any(|id| {
+        view.object(*id).is_some_and(|o| o.owner == me) && !view.card(*id).is_some_and(|d| d.emblem)
+    });
     let ability = view.battlefield().iter().any(|id| {
         view.object(*id).is_some_and(|o| o.controller == me)
             && view.card(*id).is_some_and(|d| {
@@ -490,6 +489,11 @@ pub fn action_folly(
             let spell = def.spell()?;
             if no_victim(view, &spell.targets, &spell.effect) {
                 return Some(Folly::SelfHarm);
+            }
+            // An extra turn that ends in its caster's loss (Final Fortune):
+            // a pilot without a planned win in that turn just loses.
+            if extra_turn_then_lose(&spell.effect) {
+                return Some(Folly::LosesGame);
             }
             if protective_only(&spell.effect) && !opponent_on_stack(view) {
                 return Some(Folly::OutOfWindow);
@@ -961,6 +965,21 @@ fn owned_by_me(view: &PlayerView<'_>, t: Target) -> bool {
             None => view.object(id).is_some_and(|o| o.controller == me),
         },
     }
+}
+
+/// "Take an extra turn after this one. At the beginning of that turn's end
+/// step, you lose the game" (Final Fortune, Last Chance).
+pub fn extra_turn_then_lose(e: &Effect) -> bool {
+    let mut found = false;
+    e.walk(&mut |x| {
+        if let Effect::ExtraTurn {
+            at_end: Some(end), ..
+        } = x
+        {
+            found |= risks_own_loss(end);
+        }
+    });
+    found
 }
 
 /// Whether an effect can make its own controller lose the game (Pact of

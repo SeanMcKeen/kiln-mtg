@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Haywire Mite: {G}, sacrifice it: exile target noncreature artifact or noncreature enchantment; dying gains 2 life"
+cr: ["406.1", "603.10a"]
+verifies: ["Haywire Mite"]
+players:
+  - battlefield: [Haywire Mite, Forest]
+  - battlefield: [Sol Ring, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Haywire Mite ability 2
+  - check: { decision: { player: P1, options_include: ["Target Sol Ring (P2)"], options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: Pay with Forest
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring], P1.graveyard: [Haywire Mite] }
+  life: { P1: 22 }

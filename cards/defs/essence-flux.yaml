@@ -1,0 +1,13 @@
+card: Essence Flux
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature], controller: you } } }]
+          effect:
+            seq:
+              - { exile: { what: { one: { target: 0 } }, remember: fluxed } }
+              # The new object is followed onto the battlefield (CR 400.7j).
+              - { move: { what: { one: { remembered: fluxed } }, to: battlefield, under_owners: true } }
+              - if:
+                  condition: { remembered_matches: { name: fluxed, filter: { subtypes: [Spirit] } } }
+                  then: { put_counters: { what: { one: { remembered: fluxed } }, counter: +1/+1, amount: 1 } }

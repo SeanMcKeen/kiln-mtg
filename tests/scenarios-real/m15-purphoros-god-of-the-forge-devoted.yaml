@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Purphoros, God of the Forge: with devotion to red five or more it's a 6/5 creature"
+cr: ["700.5", "613.1d"]
+verifies: ["Purphoros, God of the Forge"]
+players:
+  - battlefield: ["Purphoros, God of the Forge", Goblin Wardriver, Keldon Raider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script: []
+expect:
+  pt: { "Purphoros, God of the Forge": [6, 5] }

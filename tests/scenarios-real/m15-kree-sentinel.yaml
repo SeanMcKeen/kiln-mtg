@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kree Sentinel: basic landcycling {2}: discard it, search for a basic land card"
+cr: ["702.29e", "701.23a"]
+verifies: ["Kree Sentinel"]
+players:
+  - battlefield: [Sol Ring]
+    hand: [Kree Sentinel]
+    library: [Opt, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Kree Sentinel ability 3
+  - choose: Pay with Sol Ring
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Opt] } }
+  - choose: Find Forest
+expect:
+  zones: { P1.hand: [Forest], P1.graveyard: [Kree Sentinel] }

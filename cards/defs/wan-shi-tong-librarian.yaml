@@ -1,0 +1,19 @@
+card: "Wan Shi Tong, Librarian"
+faces:
+  - abilities:
+      - keyword: flash
+      - keyword: flying
+      - keyword: vigilance
+      # X is the X it was cast with (CR 107.3m).
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            seq:
+              - put_counters: { what: { one: this }, counter: +1/+1, amount: x }
+              - draw: { who: you, amount: { half_rounded_down: x } }
+      - triggered:
+          trigger: { searches: { by: opponent } }
+          effect:
+            seq:
+              - put_counters: { what: { one: this }, counter: +1/+1, amount: 1 }
+              - draw: { who: you, amount: 1 }

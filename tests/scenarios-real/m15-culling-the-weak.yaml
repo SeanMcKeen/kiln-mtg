@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Culling the Weak: sacrifice a creature as an additional cost, add {B}{B}{B}{B}"
+cr: ["601.2b", "601.2h"]
+verifies: [Culling the Weak]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Culling the Weak]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Culling the Weak
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  pool: { P1: "{B}{B}{B}{B}" }
+  zones: { P1.graveyard: [Grizzly Bears, Culling the Weak] }

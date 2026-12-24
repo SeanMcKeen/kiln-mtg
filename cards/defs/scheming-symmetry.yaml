@@ -1,0 +1,10 @@
+card: Scheming Symmetry
+faces:
+  - abilities:
+      - spell:
+          # "Choose two target players": one "target", two different players.
+          targets: [{ what: { player: any } }, { what: { player: any }, different_from: 0 }]
+          effect:
+            seq:
+              - search: { who: { target: 0 }, filter: {}, count: 1, to: top_of_library, reveal: false }
+              - search: { who: { target: 1 }, filter: {}, count: 1, to: top_of_library, reveal: false }

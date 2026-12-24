@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Moonsnare Prototype's channel ability: the owner of target nonland permanent chooses the bottom of their library"
+cr: ["401.4", "602.2"]
+verifies: [Moonsnare Prototype]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Moonsnare Prototype]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Moonsnare Prototype ability 2
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Island, Island, Island, Island, Island
+  - pass_all
+  # The owner chooses: "Yes" puts it on the bottom, "No" on top.
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Moonsnare Prototype], P2.battlefield: [] }
+  library_top: { P2: [Island, Grizzly Bears] }

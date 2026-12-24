@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Prosper, Tome-Bound: a land it exiled can be played on its controller's next turn, and playing it from exile makes a Treasure"
+cr: ["207.2d", "305.1", "603.2", "111.10a"]
+verifies: ["Prosper, Tome-Bound"]
+players:
+  - battlefield: ["Prosper, Tome-Bound"]
+    library: [Mountain, Swamp, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+  - check: { zones: { exile: [Mountain] } }
+  - pass: 22
+  - check: { step: precombat_main }
+  - choose: Play Mountain
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: ["Prosper, Tome-Bound", Mountain, Treasure]
+    exile: []

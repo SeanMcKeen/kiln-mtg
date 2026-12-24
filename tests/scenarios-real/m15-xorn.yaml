@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Xorn: creating Treasure creates those plus one more (CR 614.1a)"
+cr: ["614.1a", "111.1"]
+verifies: ["Xorn"]
+players:
+  - battlefield: [Xorn, Mountain]
+    hand: [Strike It Rich]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Strike It Rich
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Xorn, Mountain, Treasure, Treasure] }

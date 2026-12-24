@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Magda, Brazen Outlaw: sacrifice five Treasures: search for an artifact or Dragon card onto the battlefield"
+cr: ["205.3m", "701.23a"]
+verifies: ["Magda, Brazen Outlaw"]
+players:
+  - battlefield: ["Magda, Brazen Outlaw", Treasure, Treasure, Treasure, Treasure, Treasure]
+    library: [Grizzly Bears, Worldgorger Dragon, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magda, Brazen Outlaw ability 3"
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Worldgorger Dragon, Find Sol Ring], options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Worldgorger Dragon
+expect:
+  zones: { P1.battlefield: ["Magda, Brazen Outlaw", Worldgorger Dragon] }

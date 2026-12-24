@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kutzil, Malamet Exemplar: a creature whose power equals its base power deals combat damage: no trigger"
+cr: ["208.4", "613.4c"]
+verifies: ["Kutzil, Malamet Exemplar"]
+players:
+  - battlefield: ["Kutzil, Malamet Exemplar", Grizzly Bears]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Kutzil, Malamet Exemplar doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [] }

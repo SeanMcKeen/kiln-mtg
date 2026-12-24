@@ -1,0 +1,16 @@
+card: "Jeska's Will"
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { player: opponent } }]
+          effect:
+            modal:
+              min: 1
+              max: 1
+              # "If you control a commander as you cast this spell, you may choose both instead."
+              max_if: { condition: control_commander, max: 2 }
+              modes:
+                - { add_mana: { mana: { times: { mana: "{R}", times: { cards_in_hand: { target: 0 } } } } } }
+                - seq:
+                    - exile: { what: { top_of_library: { owner: you, count: 3 } }, remember: jeska }
+                    - may_play: { what: { one: { remembered: jeska } }, lands: true }

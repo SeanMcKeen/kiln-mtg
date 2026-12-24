@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Emrakul, the Promised End: you control the target opponent's next turn, then they take an extra turn"
+cr: ["723.1", "500.7"]
+verifies: ["Emrakul, the Promised End"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Emrakul, the Promised End"]
+    graveyard: [Sol Ring, Grizzly Bears, Lightning Bolt, Island]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emrakul, the Promised End"
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain
+  - choose: Target P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  # P2's turn: P1 decides for P2 (CR 723.1).
+  - check: { step: upkeep, decision: { player: P2, decider: P1, kind: priority } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  # P2's extra turn: P2 decides again (CR 500.7).
+  - check: { step: upkeep, decision: { player: P2, decider: P2, kind: priority } }

@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Willow Satyr: gain control of a legendary creature while it stays tapped; choosing not to untap keeps it"
+cr: ["611.2b", "502.3"]
+verifies: ["Willow Satyr"]
+players:
+  - battlefield: [Willow Satyr]
+    library: [Island, Island, Island]
+  - battlefield: ["Thrasios, Triton Hero"]
+    library: [Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Willow Satyr ability 2
+  - choose: "Target Thrasios, Triton Hero (P2)"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Willow Satyr, "Thrasios, Triton Hero"] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Keep Willow Satyr tapped
+expect:
+  zones: { P1.battlefield: [Willow Satyr, "Thrasios, Triton Hero"], P2.battlefield: [] }
+  tapped: { Willow Satyr: true }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Captain America: a creature you control tapped for the first time this turn during your turn untaps"
+cr: ["603.4", "701.26a"]
+verifies: ["Captain America, Living Legend"]
+players:
+  - battlefield: ["Captain America, Living Legend", Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Elves for {G}"
+  - pass_all
+  - check: { tapped: { Llanowar Elves: false }, pool: { P1: "{G}" } }
+  - choose: "Tap Llanowar Elves for {G}"
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Llanowar Elves: true }
+  pool: { P1: "{G}{G}" }

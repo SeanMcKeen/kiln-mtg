@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Artist's Talent: whenever you cast a noncreature spell, you may discard a card to draw a card"
+cr: ["603.2", "701.9a"]
+verifies: ["Artist's Talent"]
+players:
+  - battlefield: ["Artist's Talent", Mountain]
+    hand: [Lightning Bolt, Forest]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.hand: [Island], P1.graveyard: [Forest, Lightning Bolt] }

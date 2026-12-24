@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unmarked Grave: search for a nonlegendary card and put it into the graveyard"
+cr: ["701.23a", "205.4a"]
+verifies: [Unmarked Grave]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Unmarked Grave]
+    library: ["Kinnan, Bonder Prodigy", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Unmarked Grave
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Find Kinnan, Bonder Prodigy"] } }
+  - choose: Find Grizzly Bears
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Unmarked Grave] }

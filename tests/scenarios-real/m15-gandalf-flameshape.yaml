@@ -1,0 +1,34 @@
+scenario: kiln-scenario/1
+name: "Gandalf, Goblins' Bane // Flameshape: the top two cards are exiled face down and playable only while P1 controls a Wizard; casting Gandalf from exile turns the permission on"
+cr: ["406.3a", "715.3d"]
+verifies: ["Gandalf, Goblins' Bane // Flameshape"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Gandalf, Goblins' Bane // Flameshape"]
+    library: [Lightning Bolt, Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gandalf, Goblins' Bane"
+  # As an Adventure (CR 715.3).
+  - choose: Cast Flameshape
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check:
+      zones: { P1.library: [Island] }
+      decision: { player: P1, options_exclude: [Cast Lightning Bolt, Play Forest] }
+  # Gandalf from exile (CR 715.3d), then a Wizard on the battlefield.
+  - choose: "Cast Gandalf, Goblins' Bane"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Cast Lightning Bolt, Play Forest] } }
+  - choose: Play Forest
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  # Gandalf's trigger resolves first, then the Bolt.
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, "Gandalf, Goblins' Bane", Forest], P1.graveyard: [Lightning Bolt] }

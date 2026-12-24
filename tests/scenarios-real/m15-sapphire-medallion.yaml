@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sapphire Medallion: blue spells you cast cost {1} less"
+cr: ["601.2f", "105.2"]
+verifies: ["Sapphire Medallion"]
+players:
+  - battlefield: [Sapphire Medallion, Island, Island]
+    hand: [Rhystic Study]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Rhystic Study] } }
+  - choose: Cast Rhystic Study
+  - choose: Pay with Island, Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Sapphire Medallion, Island, Island, Rhystic Study] }

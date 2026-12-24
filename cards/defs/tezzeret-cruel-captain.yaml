@@ -1,0 +1,40 @@
+card: "Tezzeret, Cruel Captain"
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { types: [artifact], controller: you } }
+          effect: { put_counters: { what: { one: this }, counter: loyalty, amount: 1 } }
+      - activated:
+          cost: [{ loyalty: 0 }]
+          targets: [{ what: { object: { types: [artifact, creature] } } }]
+          effect:
+            seq:
+              - untap: { one: { target: 0 } }
+              - if:
+                  condition:
+                    all:
+                      - { target_matches: { target: 0, filter: { types: [artifact] } } }
+                      - { target_matches: { target: 0, filter: { types: [creature] } } }
+                  then: { put_counters: { what: { one: { target: 0 } }, counter: +1/+1, amount: 1 } }
+      - activated:
+          cost: [{ loyalty: -3 }]
+          effect: { search: { who: you, filter: { types: [artifact], max_mana_value: 1 }, count: 1, to: hand, reveal: true } }
+      - activated:
+          cost: [{ loyalty: -7 }]
+          effect:
+            create_emblem:
+              triggered:
+                trigger: { beginning_of: { step: beginning_of_combat, whose: you } }
+                targets: [{ what: { object: { types: [artifact], controller: you } } }]
+                effect:
+                  seq:
+                    - put_counters: { what: { one: { target: 0 } }, counter: +1/+1, amount: 3 }
+                    - if:
+                        condition: { target_matches: { target: 0, filter: { not_types: [creature] } } }
+                        then:
+                          become:
+                            what: { one: { target: 0 } }
+                            base_pt: [0, 0]
+                            add_types: [artifact, creature]
+                            add_subtypes: [Robot]
+                            permanent: true

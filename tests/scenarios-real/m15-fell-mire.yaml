@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fell Mire: as it enters, pay 3 life or it enters tapped"
+cr: ["712.12", "614.12"]
+verifies: ["Fell the Profane // Fell Mire"]
+players:
+  - hand: ["Fell the Profane // Fell Mire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Fell the Profane
+  - choose: Yes
+  - choose: "Tap Fell Mire for {B}"
+expect:
+  life: { P1: 17 }
+  pool: { P1: "{B}" }

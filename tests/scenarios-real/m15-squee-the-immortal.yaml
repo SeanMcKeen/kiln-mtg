@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Squee, the Immortal: cast from the graveyard; killed, it goes back there and can be cast again"
+cr: ["601.3", "113.6"]
+verifies: ["Squee, the Immortal"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: ["Squee, the Immortal"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Squee, the Immortal"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: "Target Squee, the Immortal (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { zones: { P1.graveyard: ["Squee, the Immortal", Lightning Bolt] } }
+  - choose: "Cast Squee, the Immortal"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, "Squee, the Immortal"], P1.graveyard: [Lightning Bolt] }

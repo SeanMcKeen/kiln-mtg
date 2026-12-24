@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Oboro Breezecaller: {2}, return a land you control to its owner's hand: untap target land"
+cr: ["118.3", "701.26b"]
+verifies: [Oboro Breezecaller]
+players:
+  - battlefield: [Oboro Breezecaller, Sol Ring, { card: Forest, tapped: true }, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Oboro Breezecaller ability 2"
+  - choose: "Target Forest (P1)"
+  - choose: Pay with Sol Ring
+  - choose: "Return to hand Island (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false }
+  zones: { P1.hand: [Island] }

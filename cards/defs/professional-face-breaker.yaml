@@ -1,0 +1,13 @@
+card: Professional Face-Breaker
+faces:
+  - abilities:
+      - keyword: menace
+      - triggered:
+          trigger: { combat_damage_to_player: { one_or_more: true, what: { types: [creature], controller: you }, to: any } }
+          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }
+      - activated:
+          cost: [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { subtypes: [Treasure] }, count: 1 } } }]
+          effect:
+            seq:
+              - exile: { what: { top_of_library: { owner: you, count: 1 } }, remember: faced }
+              - may_play: { what: { one: { remembered: faced } }, lands: true }

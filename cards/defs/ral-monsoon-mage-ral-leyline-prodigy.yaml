@@ -1,0 +1,41 @@
+card: "Ral, Monsoon Mage // Ral, Leyline Prodigy"
+faces:
+  # Ral, Monsoon Mage.
+  - abilities:
+      - static: { effect: { cost_reduction: { spells: { types: [instant, sorcery], controller: you }, amount: 1 } } }
+      - triggered:
+          trigger: { cast: { by: you, spell: { types: [instant, sorcery] } } }
+          condition: your_turn
+          effect:
+            flip_coin:
+              lost: { deal_damage: { to: { player: you }, amount: 1 } }
+              # "you may exile Ral. If you do, return him ... transformed".
+              won:
+                may:
+                  seq:
+                    - exile: { what: { one: this } }
+                    - return_transformed: { one: this }
+  # Ral, Leyline Prodigy (the back face, CR 712.2).
+  - abilities:
+      # On top of his printed loyalty (CR 306.5b, 614.1c).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: { enters_with_counters: { counter: loyalty, amount: { spells_cast_this_turn: { by: you, types: [instant, sorcery] } } } }
+      - activated:
+          cost: [{ loyalty: 1 }]
+          effect: { cost_less_until_your_next_turn: { spells: { types: [instant, sorcery], controller: you }, amount: 1 } }
+      - activated:
+          cost: [{ loyalty: -2 }]
+          targets: [{ what: any, up_to: 2, at_least: 1 }]
+          effect:
+            seq:
+              - deal_divided_damage: { slot: 0, amount: 2 }
+              - if:
+                  condition: { at_least: [{ count: { color: U, controller: you, other: true } }, 1] }
+                  then: { draw: { who: you, amount: 1 } }
+      - activated:
+          cost: [{ loyalty: -8 }]
+          effect:
+            seq:
+              - exile: { what: { top_of_library: { owner: you, count: 8 } }, remember: ral_exiled }
+              - may_play: { what: { one: { remembered: ral_exiled } }, free: true, only: { types: [instant, sorcery] } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ghoulcaller's Accomplice: {3}{B}, exile it from your graveyard: create a 2/2 Zombie (sorcery speed)"
+cr: ["113.6m", "602.5d"]
+verifies: ["Ghoulcaller's Accomplice"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    graveyard: [Ghoulcaller's Accomplice]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Ghoulcaller's Accomplice ability 1
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Ghoulcaller's Accomplice], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Zombie Token] }

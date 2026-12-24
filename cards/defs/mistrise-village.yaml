@@ -1,0 +1,10 @@
+card: Mistrise Village
+faces:
+  - abilities:
+      # "This land enters tapped unless you control a Mountain or a Forest" (CR 614.1c).
+      - replacement:
+          event: { would_enter: { this: true } }
+          condition: { not: { at_least: [{ count: { subtypes: [Mountain, Forest], controller: you } }, 1] } }
+          instead: enters_tapped
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{U}" } } } }
+      - activated: { cost: [{ mana: "{U}" }, tap], effect: { next_spell_uncounterable: you } }

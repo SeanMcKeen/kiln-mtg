@@ -1,0 +1,17 @@
+card: Tataru Taru
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { player: opponent } }]
+          effect:
+            seq:
+              - draw: { who: you, amount: 1 }
+              # "target opponent may draw a card": the opponent chooses.
+              - if_does: { who: { target: 0 }, action: { draw: { who: { target: 0 }, amount: 1 } }, then: { seq: [] } }
+      # Scions' Secretary: "if it isn't that player's turn … This ability triggers only once each turn."
+      - triggered:
+          trigger: { draws: { by: opponent } }
+          condition: { not: triggering_players_turn }
+          once_each_turn: true
+          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you, tapped: true } }

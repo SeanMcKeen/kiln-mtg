@@ -966,6 +966,24 @@ impl Policy for GreedyPolicy {
 
     fn decide(&mut self, view: &PlayerView<'_>, d: &PendingDecision) -> u32 {
         let i = match &d.kind {
+            // Cavern of Souls: the type most of the player's own creatures share.
+            DecisionKind::ChooseCreatureType { types, .. } => creature_type(view, types),
+            // "[A] or [B]": a mana option over life, else the first.
+            DecisionKind::ChooseAdditionalCost { spell, options } => {
+                let parts = view
+                    .card(*spell)
+                    .and_then(|d| d.spell())
+                    .map(|s| s.additional_cost_options.clone())
+                    .unwrap_or_default();
+                options
+                    .iter()
+                    .position(|j| {
+                        parts.get(usize::from(*j)).is_some_and(|v| {
+                            !v.iter().any(|c| matches!(c, ir::CostPart::PayLife(_)))
+                        })
+                    })
+                    .unwrap_or(0)
+            }
             DecisionKind::Mulligan { mulligans_taken } => Self::mulligan(view, *mulligans_taken),
             DecisionKind::BottomCard { cards, .. } | DecisionKind::Discard { cards, .. } => {
                 argmax(cards.iter().map(|c| -Self::keep_value(view, *c)))
@@ -1027,11 +1045,22 @@ impl Policy for GreedyPolicy {
             // "You may", "if you do", and paying to stop an "unless" effect.
             DecisionKind::Optional { kind, .. } => match kind {
                 OptionalKind::May => Self::may(view),
-                OptionalKind::Kicker => 1,
+                // Buyback keeps the spell: pay when the mana allows.
+                OptionalKind::Kicker | OptionalKind::Bargain | OptionalKind::Buyback => 1,
+                // A gift helps an opponent: promise only when the spell needs it.
+                OptionalKind::Gift => 0,
                 OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),
                 OptionalKind::Repeat => self.repeat(view, d),
                 // Pestermite: untap one's own, tap an opponent's.
                 OptionalKind::TapOrUntap => Self::tap_or_untap(view),
+                // Zilortha: damage to the player rather than the blockers.
+                OptionalKind::AssignAsUnblocked => 1,
+                // Keep it tapped while an effect lasts only that long.
+                OptionalKind::KeepTapped => usize::from(view.holds_while_tapped(d)),
+                // More counters for opponents (poison), not oneself.
+                OptionalKind::Proliferate(p) => usize::from(*p != view.me()),
+                // A revealed nonland card stays as the next draw.
+                OptionalKind::ExploreToGraveyard(_) => 0,
             },
             // Keep the commander available (CR 903.9).
             DecisionKind::CommanderZone { .. } => 1,
@@ -1046,13 +1075,31 @@ impl Policy for GreedyPolicy {
                 spell,
                 current,
                 options,
+                must,
                 ..
             } => {
                 let bad = sense::aimed(view, *spell) != sense::Aim::Help;
+                // A mandatory change (CR 115.7a) has no "keep" option.
+                let keep = (!*must).then_some(Some(*current));
+                // A copy of a spell copier aimed at another copier copies it
+                // again and again with nothing changing (Twincast copying
+                // Twincast; Q37): never.
+                let copier = |id: ObjectId| {
+                    view.card(id).and_then(|d| d.spell()).is_some_and(|s| {
+                        let mut found = false;
+                        s.effect.walk(&mut |e| {
+                            found |= matches!(e, Effect::CopySpell { .. });
+                        });
+                        found
+                    })
+                };
+                let loops = |t: Option<Target>| {
+                    copier(*spell) && matches!(t, Some(Target::Object(id)) if copier(id))
+                };
                 argmax(
-                    std::iter::once(Some(*current))
+                    keep.into_iter()
                         .chain(options.iter().map(|t| Some(*t)))
-                        .map(|t| Self::target_score(view, t, bad)),
+                        .map(|t| Self::target_score(view, t, bad) - if loops(t) { 1000 } else { 0 }),
                 )
             }
             // The mana that unlocks the best spell (piloting); else the first.
@@ -1068,12 +1115,14 @@ impl Policy for GreedyPolicy {
             | DecisionKind::ChooseMana { .. }
             | DecisionKind::ChooseColor { .. }
             | DecisionKind::ChoosePlayer { .. }
+            | DecisionKind::ChooseFace { .. }
             | DecisionKind::ChooseAttacked { .. }
             | DecisionKind::Vote { .. }
             | DecisionKind::ChooseCost { .. }
             | DecisionKind::ChooseSymbolPay { .. }
             | DecisionKind::OrderTriggers { .. }
             | DecisionKind::ChooseReplacement { .. }
+            | DecisionKind::RemoveCounterAmong { .. }
             // Accept shortcuts others propose.
             | DecisionKind::RespondShortcut { .. } => 0,
             // Take the longest shortcut on offer.
@@ -1081,4 +1130,60 @@ impl Policy for GreedyPolicy {
         };
         u32::try_from(i.min(d.option_count().saturating_sub(1))).unwrap_or(0)
     }
+}
+
+/// The creature type on the most creature cards the player can see of
+/// their own (hand, battlefield, graveyard); the first on a tie.
+fn creature_type(view: &PlayerView<'_>, types: &[String]) -> usize {
+    let me = view.me();
+    // A basic land type (Multiversal Passage): the color the hand's mana
+    // costs ask for most.
+    if types
+        .iter()
+        .all(|t| kiln_engine::ir::BASIC_LAND_TYPES.contains(&t.as_str()))
+    {
+        let letter = |t: &str| match t {
+            "Plains" => "W",
+            "Island" => "U",
+            "Swamp" => "B",
+            "Mountain" => "R",
+            _ => "G",
+        };
+        return argmax(types.iter().map(|t| {
+            let want = letter(t);
+            let n = view
+                .hand()
+                .iter()
+                .filter_map(|id| view.card(*id))
+                .filter_map(|d| d.mana_cost.as_ref())
+                .flat_map(|m| m.symbols().iter())
+                .filter(|s| {
+                    matches!(s, kiln_types::ManaSymbol::Colored(c) if c.letter().to_string() == want)
+                })
+                .count();
+            i64::try_from(n).unwrap_or(0)
+        }));
+    }
+    let mine: Vec<&kiln_engine::card::CardDef> = view
+        .hand()
+        .iter()
+        .chain(view.graveyard(me))
+        .copied()
+        .chain(
+            view.battlefield()
+                .iter()
+                .copied()
+                .filter(|id| view.object(*id).is_some_and(|o| o.controller == me)),
+        )
+        .filter_map(|id| view.card(id))
+        .filter(|d| d.is(kiln_types::CardType::Creature))
+        .collect();
+    argmax(types.iter().map(|t| {
+        i64::try_from(
+            mine.iter()
+                .filter(|d| d.type_line.subtypes.iter().any(|s| s.0 == *t))
+                .count(),
+        )
+        .unwrap_or(0)
+    }))
 }

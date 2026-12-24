@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Sink into Stupor: return target spell an opponent controls to its owner's hand"
+cr: ["712.11", "115.1", "608.2b"]
+verifies: ["Sink into Stupor // Soporific Springs"]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Island, Island, Island]
+    hand: ["Sink into Stupor"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: "Cast Sink into Stupor" }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: "Pay with Island, Island, Island" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.hand: [Lightning Bolt], P2.graveyard: ["Sink into Stupor"] }

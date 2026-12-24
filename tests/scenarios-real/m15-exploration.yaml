@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Exploration: you may play an additional land on each of your turns"
+cr: ["305.2", "305.2a"]
+verifies: ["Exploration"]
+players:
+  - battlefield: [Exploration]
+    hand: [Forest, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - choose: Play Island
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Play Plains] } }
+expect:
+  zones: { P1.hand: [Plains] }

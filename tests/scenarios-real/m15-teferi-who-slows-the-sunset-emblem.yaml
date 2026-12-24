@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Teferi, Who Slows the Sunset: −2 takes exactly one of three; −7's emblem untaps your permanents and draws a card in each opponent's turn"
+cr: ["114.4", "502.3", "504.1"]
+verifies: ["Teferi, Who Slows the Sunset"]
+players:
+  - battlefield: [{ card: "Teferi, Who Slows the Sunset", counters: { loyalty: 9 } }, { card: Island, tapped: true }]
+    library: [Opt, Forest, Plains, Mountain, Swamp]
+  - library: [Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Teferi, Who Slows the Sunset ability 3"
+  - pass_all
+  - check: { counters: { "Teferi, Who Slows the Sunset": { loyalty: 2 } } }
+  # P2's turn: P1 untaps during P2's untap step and draws during P2's draw step.
+  - pass: 14
+  - check: { step: draw }
+expect:
+  tapped: { Island: false }
+  zones: { P1.hand: [Opt], P2.hand: [Island] }

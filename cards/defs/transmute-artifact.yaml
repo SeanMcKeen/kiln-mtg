@@ -1,0 +1,28 @@
+card: Transmute Artifact
+faces:
+  - abilities:
+      - spell:
+          effect:
+            if_does:
+              who: you
+              action: { sacrifice: { who: you, what: { chosen_from: { who: you, zone: battlefield, filter: { types: [artifact] }, count: 1 } } } }
+              then:
+                seq:
+                  - search: { who: you, filter: { types: [artifact] }, count: 1, to: battlefield, reveal: false, hold: true, remember: transmuted }
+                  - if:
+                      condition: { at_least: [{ mana_value_of: { remembered: sacrificed } }, { mana_value_of: { remembered: transmuted } }] }
+                      then: { move: { what: { one: { remembered: transmuted } }, to: battlefield } }
+                      # "If it's greater, you may pay {X}, where X is the difference."
+                      otherwise:
+                        if_does:
+                          who: you
+                          action:
+                            pay:
+                              who: you
+                              cost:
+                                - mana_repeated:
+                                    mana: "{1}"
+                                    times: { sum: [{ mana_value_of: { remembered: transmuted } }, { neg: { mana_value_of: { remembered: sacrificed } } }] }
+                          then: { move: { what: { one: { remembered: transmuted } }, to: battlefield } }
+                          otherwise: { move: { what: { one: { remembered: transmuted } }, to: graveyard } }
+                  - shuffle: you

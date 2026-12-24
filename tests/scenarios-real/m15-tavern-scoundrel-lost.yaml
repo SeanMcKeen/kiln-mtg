@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tavern Scoundrel: flip a coin (CR 705.1); losing it triggers nothing (CR 705.2)"
+cr: ["705.1", "705.2", "603.2"]
+verifies: [Tavern Scoundrel]
+seed: 2
+players:
+  - battlefield: [Tavern Scoundrel, Mountain, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Tavern Scoundrel ability 2
+  - choose: Pay with Mountain
+  # "Another permanent": not Tavern Scoundrel itself.
+  - check: { decision: { player: P1, options: ["Sacrifice Mountain (P1)", "Sacrifice Island (P1)"] } }
+  - choose: Sacrifice Island (P1)
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Tavern Scoundrel], P1.graveyard: [Island] }

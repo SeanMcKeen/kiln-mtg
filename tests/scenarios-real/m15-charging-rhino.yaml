@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Charging Rhino: can't be blocked by more than one creature: after one blocker, no other block is offered"
+cr: ["509.1b"]
+verifies: ["Charging Rhino"]
+players:
+  - battlefield: [Charging Rhino]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Charging Rhino attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Grizzly Bears blocks Charging Rhino (P1)"] } }
+  - choose: "Grizzly Bears blocks Charging Rhino (P1)"
+  - check: { step: declare_blockers, decision: { player: P1, kind: priority } }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Memnite] }
+  life: { P2: 20 }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Yawgmoth's Will: play lands and cast spells from your graveyard this turn; cards going there are exiled instead"
+cr: ["601.3", "305.1", "614.1a"]
+verifies: ["Yawgmoth's Will"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Yawgmoth's Will"]
+    graveyard: [Dark Ritual, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yawgmoth's Will"
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - check: { zones: { exile: ["Yawgmoth's Will"] } }
+  - choose: Play Swamp
+  - choose: Cast Dark Ritual
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  pool: { P1: "{B}{B}{B}" }
+  zones: { exile: ["Yawgmoth's Will", Dark Ritual], P1.graveyard: [] }

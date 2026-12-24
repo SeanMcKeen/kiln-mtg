@@ -191,6 +191,16 @@ impl Game {
 
     // ---- entering the battlefield (CR 614.1c–d, 614.12) ------------------------
 
+    /// "Lands you control enter untapped" (CR 614.1c): a land card `def`
+    /// entering under `controller`'s control does, whatever would tap it.
+    pub(crate) fn enters_untapped(&self, def: DefId, controller: PlayerId) -> bool {
+        self.pool.has_rule_statics()
+            && self.def(def).is(kiln_types::CardType::Land)
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c == controller && matches!(e, StaticEffect::Rule(ir::RuleMod::LandsEnterUntapped))
+            })
+    }
+
     /// Whether a permanent with definition `def` entering under `controller`'s
     /// control enters tapped: its own "enters tapped" or another permanent's
     /// (CR 614.12: an effect from another source doesn't apply to itself).
@@ -222,6 +232,39 @@ impl Game {
                 })
             })
         })
+    }
+
+    /// "Each other creature you control of the chosen type enters with an
+    /// additional +1/+1 counter on it" (Metallic Mimic; CR 614.1c, 614.12):
+    /// the counters other permanents' replacements give `id` as it enters.
+    /// Run as it enters, before the event is logged, so it enters with them.
+    pub(crate) fn add_extra_entering_counters(&mut self, id: ObjectId) {
+        let mut add: SmallVec<[(ir::CounterKind, u32); 1]> = SmallVec::new();
+        for &source in &self.battlefield {
+            if source == id {
+                continue;
+            }
+            let Some(o) = self.obj(source) else { continue };
+            for (_, a) in self.abilities_of(source) {
+                if let Ability::Replacement(r) = a
+                    && r.condition.is_none()
+                    && let (
+                        ReplaceEvent::WouldEnter(f),
+                        Effect::EntersWithCounters {
+                            counter,
+                            amount: ir::Quantity::Fixed(n),
+                        },
+                    ) = (&r.event, &r.instead)
+                    && !f.this
+                    && self.matches_filter(id, f, o.controller, Some(source))
+                {
+                    add.push((*counter, u32::try_from(*n).unwrap_or(0)));
+                }
+            }
+        }
+        for (kind, n) in add {
+            self.add_counters(id, kind, n);
+        }
     }
 
     /// A self-replacement that replaces this object entering ("If this would
@@ -290,6 +333,28 @@ impl Game {
         to: crate::state::ZoneId,
     ) -> crate::state::ZoneId {
         use crate::state::ZoneId;
+        // "If that creature would die this turn, exile it instead" (CR 614.1a).
+        if from == ZoneId::Battlefield
+            && matches!(to, ZoneId::Graveyard(_))
+            && !self.exile_if_dies.is_empty()
+            && self.exile_if_dies.contains(&id)
+        {
+            return ZoneId::Exile;
+        }
+        // CR 122.1h: a finality counter exiles it instead.
+        if from == ZoneId::Battlefield
+            && matches!(to, ZoneId::Graveyard(_))
+            && self.counters_on(id, ir::CounterKind::Finality) > 0
+        {
+            return ZoneId::Exile;
+        }
+        // Yawgmoth's Will: cards that would go to this player's graveyard are exiled.
+        if let ZoneId::Graveyard(p) = to
+            && from != ZoneId::Exile
+            && self.has_player_rule(p, ir::PlayerRuleKind::GraveyardExileInstead)
+        {
+            return ZoneId::Exile;
+        }
         if !self.pool.has_zone_replacements() {
             return to;
         }
@@ -297,6 +362,18 @@ impl Game {
         let entering = to == ZoneId::Battlefield && from != ZoneId::Stack;
         if !to_graveyard && !entering {
             return to;
+        }
+        // "If this card would be put into a graveyard from anywhere, exile it
+        // instead" works in every zone (CR 113.6b).
+        if to_graveyard
+            && let Some(o) = self.obj(id)
+            && self.def(o.def).abilities.iter().any(|a| {
+                matches!(a, Ability::Replacement(r)
+                    if matches!(&r.event, ReplaceEvent::WouldGoToGraveyard(f) if f.this)
+                        && crate::support::is_exile_instead(&r.instead))
+            })
+        {
+            return ZoneId::Exile;
         }
         for &source in &self.battlefield {
             let Some(o) = self.obj(source) else { continue };
@@ -348,6 +425,12 @@ impl Game {
                 "an effect says this player can't cast spells this turn",
             ));
         }
+        if self.noncreature_cast_forbidden(p, card) {
+            return Some((
+                None,
+                "an effect says this player can't cast noncreature spells this turn",
+            ));
+        }
         let zone = self.obj(card).map(|o| o.zone);
         self.active_rule_statics()
             .iter()
@@ -360,24 +443,54 @@ impl Game {
                     StaticEffect::Rule(ir::RuleMod::OneSpellEachTurn) => {
                         self.cast_this_turn.iter().any(|r| r.player == p)
                     }
+                    StaticEffect::Rule(ir::RuleMod::OneNoncreatureSpellEachTurn) => {
+                        self.another_of_kind(p, card, kiln_types::CardType::Creature)
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
+                        self.another_of_kind(p, card, kiln_types::CardType::Artifact)
+                    }
                     StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                         p != *controller && zone != Some(crate::state::ZoneId::Hand(p))
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands) => {
+                        p != *controller
+                            && !self.is_creature_card(card)
+                            && self.mana_value_of(card) > self.lands_of(p)
                     }
                     StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => matches!(
                         zone,
                         Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_))
                     ),
+                    StaticEffect::Rule(ir::RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+                        !self.is_creature_card(card)
+                            && matches!(
+                                zone,
+                                Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Exile)
+                            )
+                    }
                     _ => false,
                 };
                 let what = match e {
                     StaticEffect::Rule(ir::RuleMod::OneSpellEachTurn) => {
                         "each player can cast only one spell each turn, and this player already has"
                     }
+                    StaticEffect::Rule(ir::RuleMod::OneNoncreatureSpellEachTurn) => {
+                        "each player can cast only one noncreature spell each turn, and this player already has"
+                    }
+                    StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
+                        "this player has cast a nonartifact spell this turn and can't cast another"
+                    }
                     StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                         "its controller's opponents can cast spells only from their hands"
                     }
+                    StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands) => {
+                        "this player can't cast noncreature spells with mana value greater than the number of lands they control"
+                    }
                     StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => {
                         "players can't cast spells from graveyards or libraries"
+                    }
+                    StaticEffect::Rule(ir::RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+                        "players can't cast noncreature spells from graveyards or exile"
                     }
                     _ => "it says this player can't cast this spell now",
                 };
@@ -391,17 +504,90 @@ impl Game {
         self.active_rule_statics()
             .iter()
             .find(|(source, controller, e)| {
-                matches!(e, StaticEffect::CantActivate { who, sources }
+                matches!(e, StaticEffect::CantActivate { who, sources, .. }
                 if self.player_rel(*who, *controller, p)
                     && self.matches_filter(object, sources, *controller, Some(*source)))
             })
             .map(|(source, _, _)| *source)
     }
 
+    /// `card` isn't a `not` card (a "non[type]" spell) and `p` already cast a
+    /// non[type] spell this turn (Deafening Silence, Ethersworn Canonist).
+    fn another_of_kind(&self, p: PlayerId, card: ObjectId, not: kiln_types::CardType) -> bool {
+        self.obj_def(card).is_some_and(|d| !d.is(not))
+            && self
+                .cast_this_turn
+                .iter()
+                .any(|r| r.player == p && !self.def(r.def).is(not))
+    }
+
+    /// "[player] can't cast noncreature spells this turn" applies to `card`.
+    fn noncreature_cast_forbidden(&self, p: PlayerId, card: ObjectId) -> bool {
+        self.has_player_rule(p, ir::PlayerRuleKind::CantCastNoncreatureSpells)
+            && self
+                .obj_def(card)
+                .is_some_and(|d| !d.is(kiln_types::CardType::Creature))
+    }
+
     /// "[who] can't cast [spells]" (Grand Abolisher): whether `p` may cast `card`.
+    /// Agatha's Soul Cauldron: `p` may spend mana as though it were any color
+    /// on abilities of creature `source` they control.
+    pub(crate) fn any_color_for_creature_ability(&self, source: ObjectId, p: PlayerId) -> bool {
+        self.pool.has_rule_statics()
+            && self.obj(source).is_some_and(|o| o.controller == p)
+            && self.is_creature(source)
+            && self.active_rule_statics().iter().any(|(_, c, e)| {
+                *c == p
+                    && matches!(
+                        e,
+                        StaticEffect::Rule(ir::RuleMod::AnyColorForCreatureAbilities)
+                    )
+            })
+    }
+
+    /// Lands `p` controls.
+    pub(crate) fn lands_of(&self, p: PlayerId) -> u32 {
+        let n = self
+            .battlefield
+            .iter()
+            .filter(|id| {
+                self.obj(**id).is_some_and(|o| o.controller == p)
+                    && self
+                        .chars(**id)
+                        .is_some_and(|c| c.is(kiln_types::CardType::Land))
+            })
+            .count();
+        u32::try_from(n).unwrap_or(u32::MAX)
+    }
+
+    fn is_creature_card(&self, card: ObjectId) -> bool {
+        self.chars(card)
+            .is_some_and(|c| c.is(kiln_types::CardType::Creature))
+    }
+
+    /// The greatest mana value `p` may cast `card` with (Lavinia: X can't
+    /// push a noncreature spell past the number of lands its caster controls).
+    pub(crate) fn mana_value_cap(&self, p: PlayerId, card: ObjectId) -> Option<u32> {
+        if !self.pool.has_rule_statics() || self.is_creature_card(card) {
+            return None;
+        }
+        self.active_rule_statics()
+            .iter()
+            .any(|(_, controller, e)| {
+                *controller != p
+                    && matches!(
+                        e,
+                        StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands)
+                    )
+            })
+            .then(|| self.lands_of(p))
+    }
+
     pub(crate) fn cast_allowed(&self, p: PlayerId, card: ObjectId) -> bool {
         // "[player] can't cast spells this turn" (Silence, Orim's Chant).
-        if self.has_player_rule(p, ir::PlayerRuleKind::CantCastSpells) {
+        if self.has_player_rule(p, ir::PlayerRuleKind::CantCastSpells)
+            || self.noncreature_cast_forbidden(p, card)
+        {
             return false;
         }
         let zone = self.obj(card).map(|o| o.zone);
@@ -415,6 +601,17 @@ impl Game {
                 StaticEffect::Rule(ir::RuleMod::OneSpellEachTurn) => {
                     !self.cast_this_turn.iter().any(|r| r.player == p)
                 }
+                StaticEffect::Rule(ir::RuleMod::OneNoncreatureSpellEachTurn) => {
+                    !self.another_of_kind(p, card, kiln_types::CardType::Creature)
+                }
+                StaticEffect::Rule(ir::RuleMod::OneNonartifactSpellEachTurn) => {
+                    !self.another_of_kind(p, card, kiln_types::CardType::Artifact)
+                }
+                StaticEffect::Rule(ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands) => {
+                    p == *controller
+                        || self.is_creature_card(card)
+                        || self.mana_value_of(card) <= self.lands_of(p)
+                }
                 StaticEffect::Rule(ir::RuleMod::OpponentsCastOnlyFromHand) => {
                     p == *controller || zone == Some(crate::state::ZoneId::Hand(p))
                 }
@@ -422,6 +619,13 @@ impl Game {
                     zone,
                     Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_))
                 ),
+                StaticEffect::Rule(ir::RuleMod::NoNoncreatureFromGraveyardOrExile) => {
+                    self.is_creature_card(card)
+                        || !matches!(
+                            zone,
+                            Some(crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Exile)
+                        )
+                }
                 _ => true,
             })
     }
@@ -439,22 +643,38 @@ impl Game {
     }
 
     /// CR 601.2f: generic mana taken off the activation costs of `source`'s
-    /// abilities (Power Artifact).
-    pub(crate) fn activation_cost_reduction(&self, source: ObjectId) -> u32 {
+    /// abilities activated by `activator` (Power Artifact; Zirda: "abilities
+    /// you activate").
+    /// Returns (reductions that leave at least one mana, reductions that can
+    /// take the cost to zero).
+    pub(crate) fn activation_cost_reduction(
+        &self,
+        source: ObjectId,
+        activator: PlayerId,
+    ) -> (u32, u32) {
         if !self.pool.has_rule_statics() {
-            return 0;
+            return (0, 0);
         }
-        self.active_rule_statics()
-            .iter()
-            .filter_map(|(s, controller, e)| match e {
-                StaticEffect::ActivationCostReduction { affected, amount }
-                    if self.matches_filter(source, affected, *controller, Some(*s)) =>
-                {
-                    Some(*amount)
+        let mut keep_one = 0;
+        let mut full = 0;
+        for (s, controller, e) in &self.active_rule_statics() {
+            if let StaticEffect::ActivationCostReduction {
+                affected,
+                amount,
+                by_you,
+                to_zero,
+            } = e
+                && (!*by_you || *controller == activator)
+                && self.matches_filter(source, affected, *controller, Some(*s))
+            {
+                if *to_zero {
+                    full += *amount;
+                } else {
+                    keep_one += *amount;
                 }
-                _ => None,
-            })
-            .sum()
+            }
+        }
+        (keep_one, full)
     }
 
     /// Mirror Gallery: whether the legend rule applies (CR 704.5j).
@@ -485,10 +705,20 @@ impl Game {
     /// CR 601.2f: generic mana taken off the cost of spell `card` by cost
     /// reductions (Grand Arbiter Augustin IV).
     pub(crate) fn cost_reduction(&self, card: ObjectId, caster: PlayerId) -> u32 {
+        let temp: u32 = self
+            .temp_reductions
+            .iter()
+            .chain(&self.turn_reductions)
+            .filter(|(p, source, spells, _)| {
+                *p == caster && self.spell_matches_for_caster(card, spells, *p, *source, caster)
+            })
+            .map(|x| x.3)
+            .sum();
         if !self.pool.has_rule_statics() {
-            return 0;
+            return temp;
         }
-        self.active_rule_statics()
+        temp + self
+            .active_rule_statics()
             .iter()
             .filter_map(|(source, controller, e)| match e {
                 StaticEffect::CostReduction { spells, amount }
@@ -504,20 +734,46 @@ impl Game {
                 }
                 _ => None,
             })
-            .sum()
+            .sum::<u32>()
     }
 
     /// CR 601.2f: generic mana added to the cost of spell `card` by cost
     /// increases (Thalia).
     pub(crate) fn cost_increase(&self, card: ObjectId, caster: PlayerId) -> u32 {
+        // "Until your next turn" increases (Tax Collector; CR 611.2b).
+        let temp: u32 = self
+            .temp_increases
+            .iter()
+            .filter(|(p, source, spells, _)| {
+                self.spell_matches_for_caster(card, spells, *p, *source, caster)
+            })
+            .map(|x| x.3)
+            .sum();
         if !self.pool.has_rule_statics() {
-            return 0;
+            return temp;
         }
-        self.active_rule_statics()
+        // Damping Sphere: {1} for each other spell this player cast this turn.
+        let others = || {
+            u32::try_from(
+                self.cast_this_turn
+                    .iter()
+                    .filter(|r| r.player == caster && r.object != card)
+                    .count(),
+            )
+            .unwrap_or(u32::MAX)
+        };
+        temp + self
+            .active_rule_statics()
             .iter()
             .filter_map(|(source, controller, e)| match e {
-                StaticEffect::CostIncrease { spells, amount }
-                    if self.spell_matches_for_caster(
+                StaticEffect::Rule(ir::RuleMod::CostMorePerOtherSpellThisTurn) => Some(others()),
+                StaticEffect::CostIncrease {
+                    spells,
+                    amount,
+                    from_graveyard_or_exile,
+                } if !(spells.not_on_controllers_turn && caster == self.turn.active)
+                    && (!*from_graveyard_or_exile || self.cast_from_graveyard_or_exile(card))
+                    && self.spell_matches_for_caster(
                         card,
                         spells,
                         *controller,
@@ -529,36 +785,97 @@ impl Game {
                 }
                 _ => None,
             })
-            .sum()
+            .sum::<u32>()
+    }
+
+    /// `card` is (or is being) cast from a graveyard or from exile: still
+    /// there, or a spell cast from there.
+    fn cast_from_graveyard_or_exile(&self, card: ObjectId) -> bool {
+        self.obj(card).is_some_and(|o| {
+            matches!(o.zone, crate::ZoneId::Graveyard(_)) || o.zone == crate::ZoneId::Exile
+        }) || self.exile_casts.contains(&card)
+            || self.graveyard_casts.iter().any(|(s, _)| *s == card)
+    }
+
+    /// Damping Sphere (CR 106.12b, 614.1a): what one activation of a mana
+    /// ability of `source` makes, given what it would make (`bag`).
+    /// `tapped`: the ability's cost includes {T}.
+    pub(crate) fn damped_mana(
+        &self,
+        source: ObjectId,
+        tapped: bool,
+        bag: crate::card::ManaBag,
+    ) -> crate::card::ManaBag {
+        if tapped
+            && bag.iter().map(|n| u32::from(*n)).sum::<u32>() >= 2
+            && self.pool.has_rule_statics()
+            && self
+                .chars(source)
+                .is_some_and(|c| c.is(kiln_types::CardType::Land))
+            && self.active_rule_statics().iter().any(|(_, _, e)| {
+                matches!(
+                    e,
+                    StaticEffect::Rule(ir::RuleMod::LandsTappedForTwoMakeOneColorless)
+                )
+            })
+        {
+            [0, 0, 0, 0, 0, 1]
+        } else {
+            bag
+        }
     }
 
     /// Grafdigger's Cage: creature card `id` in a graveyard or library can't
-    /// enter the battlefield.
+    /// enter the battlefield. Soulless Jailer: no permanent card in a
+    /// graveyard can.
     pub(crate) fn entering_prohibited(&self, id: ObjectId) -> bool {
-        self.pool.has_rule_statics()
-            && self.obj(id).is_some_and(|o| {
-                matches!(
-                    o.zone,
-                    crate::state::ZoneId::Graveyard(_) | crate::state::ZoneId::Library(_)
-                )
-            })
-            && self
-                .chars(id)
-                .is_some_and(|c| c.is(kiln_types::CardType::Creature))
-            && self
-                .active_rule_statics()
-                .iter()
-                .any(|(_, _, e)| matches!(e, StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock)))
+        if !self.pool.has_rule_statics() {
+            return false;
+        }
+        let Some(zone) = self.obj(id).map(|o| o.zone) else {
+            return false;
+        };
+        let graveyard = matches!(zone, crate::state::ZoneId::Graveyard(_));
+        if !graveyard && !matches!(zone, crate::state::ZoneId::Library(_)) {
+            return false;
+        }
+        let creature = self
+            .chars(id)
+            .is_some_and(|c| c.is(kiln_types::CardType::Creature));
+        // CR 110.4a: artifact, creature, enchantment, land, planeswalker, battle.
+        let permanent = self.chars(id).is_some_and(|c| {
+            [
+                kiln_types::CardType::Artifact,
+                kiln_types::CardType::Creature,
+                kiln_types::CardType::Enchantment,
+                kiln_types::CardType::Land,
+                kiln_types::CardType::Planeswalker,
+                kiln_types::CardType::Battle,
+            ]
+            .into_iter()
+            .any(|t| c.is(t))
+        });
+        self.active_rule_statics().iter().any(|(_, _, e)| match e {
+            StaticEffect::Rule(ir::RuleMod::GraveyardLibraryLock) => creature,
+            StaticEffect::Rule(ir::RuleMod::GraveyardPermanentsCantEnter) => graveyard && permanent,
+            _ => false,
+        })
     }
 
     /// "[who] can't activate abilities of [sources]": whether `p` may
-    /// activate an ability of `object` (mana abilities included, CR 605).
-    pub(crate) fn activation_allowed(&self, p: PlayerId, object: ObjectId) -> bool {
+    /// activate an ability of `object` (mana abilities included, CR 605,
+    /// unless the effect excepts them).
+    pub(crate) fn activation_allowed(&self, p: PlayerId, object: ObjectId, mana: bool) -> bool {
+        // Trickbind: its activated abilities can't be activated this turn.
+        if self.no_activations_eot.contains(&object) || self.is_detained(object) {
+            return false;
+        }
         self.active_rule_statics()
             .iter()
             .all(|(source, controller, e)| {
-                !matches!(e, StaticEffect::CantActivate { who, sources }
-                if self.player_rel(*who, *controller, p)
+                !matches!(e, StaticEffect::CantActivate { who, sources, except_mana }
+                if !(mana && *except_mana)
+                    && self.player_rel(*who, *controller, p)
                     && self.matches_filter(object, sources, *controller, Some(*source)))
             })
     }
@@ -604,6 +921,42 @@ impl Game {
             })
     }
 
+    /// The extra cost for `p` to cast exiled card `card` through a permanent
+    /// linked to it with "you may cast [creature] spells from among cards
+    /// you own exiled with ~ by [cost]" (Dawnhand Dissident; CR 607.2a,
+    /// 601.2f), if one lets them.
+    pub(crate) fn linked_cast_cost(
+        &self,
+        card: ObjectId,
+        p: PlayerId,
+    ) -> Option<Vec<ir::CostPart>> {
+        if self.linked.is_empty() {
+            return None;
+        }
+        let o = self.obj(card)?;
+        if o.zone != crate::state::ZoneId::Exile || o.owner != p || self.face_down.contains(&card) {
+            return None;
+        }
+        self.active_rule_statics()
+            .into_iter()
+            .find_map(|(source, controller, e)| {
+                let StaticEffect::Rule(ir::RuleMod::MayCastLinkedExiles { filter, extra }) = e
+                else {
+                    return None;
+                };
+                let name = filter.remembered.as_deref().unwrap_or("exiled");
+                let mut f = filter.clone();
+                f.remembered = None;
+                (controller == p
+                    && self
+                        .linked
+                        .iter()
+                        .any(|(s, n, ids)| *s == source && n == name && ids.contains(&card))
+                    && crate::triggers::def_matches(self, o.def, o.owner, &f, p))
+                .then(|| extra.clone())
+            })
+    }
+
     /// Torpor Orb: whether a creature entering (object `id`) can cause
     /// abilities to trigger.
     pub(crate) fn entering_triggers(&self, id: ObjectId) -> bool {
@@ -626,7 +979,14 @@ impl Game {
 
     /// CR 502.3: permanents that "don't untap during [their controller's] untap step".
     pub(crate) fn untap_exempt(&self) -> SmallVec<[ObjectId; 4]> {
-        let mut out = SmallVec::new();
+        let mut out: SmallVec<[ObjectId; 4]> = self.skip_untap.iter().copied().collect();
+        // CR 611.2b: held while their source remains tapped.
+        out.extend(
+            self.held_tapped
+                .iter()
+                .filter(|(_, s, c)| self.still_tapped(*s, *c))
+                .map(|(id, _, _)| *id),
+        );
         for (source, controller, e) in self.statics() {
             if let StaticEffect::DoesntUntap(f) = e {
                 if f.this {

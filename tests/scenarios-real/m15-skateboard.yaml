@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Skateboard: enters: tap target permanent; equipped creature gets +1/+0 and has haste"
+cr: ["603.2", "702.6a", "613.4c"]
+verifies: ["Skateboard"]
+players:
+  - battlefield: [Plains, Plains, { card: Grizzly Bears, sick: true }]
+    hand: [Skateboard]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Skateboard
+  - choose: Pay with Plains
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - choose: Activate Skateboard ability 4
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+  - pass_all
+  - check:
+      decision: { player: P1, kind: declare_attacker, options_include: [Grizzly Bears attacks P2] }
+expect:
+  tapped: { Memnite: true }
+  pt: { Grizzly Bears: [3, 2] }

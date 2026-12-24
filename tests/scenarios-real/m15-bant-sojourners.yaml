@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bant Sojourners: when you cycle it (or it dies), you may create a 1/1 Soldier"
+cr: ["702.29c", "603.10a"]
+verifies: ["Bant Sojourners"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Bant Sojourners]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bant Sojourners ability 3"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt], P1.battlefield: [Plains, Plains, Plains, Soldier Token] }

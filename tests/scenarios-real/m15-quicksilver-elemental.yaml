@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Quicksilver Elemental: gains Enslaved Dwarf's {R}, sacrifice it ability, and pays its {R} with blue mana"
+cr: ["613.1f", "611.2c", "609.4b"]
+verifies: [Quicksilver Elemental]
+players:
+  - battlefield: [Quicksilver Elemental, Island, Island, Shambling Ghast]
+  - battlefield: [Enslaved Dwarf]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Quicksilver Elemental ability 1
+  - choose: Target Enslaved Dwarf (P2)
+  - choose: Pay with Island
+  - pass_all
+  - choose: Activate Quicksilver Elemental ability 3
+  - choose: "Target Shambling Ghast (P1)"
+  - choose: Pay with Island
+  - pass_all
+expect:
+  pt: { Shambling Ghast: [2, 1] }
+  zones: { P1.graveyard: [Quicksilver Elemental], P2.battlefield: [Enslaved Dwarf] }

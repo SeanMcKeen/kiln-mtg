@@ -1,0 +1,11 @@
+card: Ioreth of the Healing House
+faces:
+  - abilities:
+      - activated:
+          cost: [tap]
+          targets: [{ what: { object: { other: true } } }]
+          effect: { untap: { one: { target: 0 } } }
+      - activated:
+          cost: [tap]
+          targets: [{ what: { object: { types: [creature], supertypes: [legendary], other: true } }, up_to: 2, at_least: 2 }]
+          effect: { untap: { one: { target: 0 } } }

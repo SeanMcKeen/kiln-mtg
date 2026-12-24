@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Cliffhaven Kitesail: when it enters, attach it to target creature you control; equipped creature has flying"
+cr: ["701.3a", "301.5"]
+verifies: [Cliffhaven Kitesail]
+players:
+  - battlefield: [Sol Ring, Grizzly Bears]
+    hand: [Cliffhaven Kitesail]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cliffhaven Kitesail
+  - choose: Pay with Sol Ring
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_target, options: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { step: declare_blockers }
+expect:
+  zones: { P1.battlefield: [Sol Ring, Grizzly Bears, Cliffhaven Kitesail] }

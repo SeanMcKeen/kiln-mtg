@@ -1,0 +1,11 @@
+card: Valley Floodcaller
+faces:
+  - abilities:
+      - keyword: flash
+      - static: { effect: { player_rule: { who: you, rule: cast_noncreature_as_though_flash } } }
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect:
+            seq:
+              - pump: { what: { all: { subtypes: [Bird, Frog, Otter, Rat], controller: you } }, power: 1, toughness: 1 }
+              - untap: { all: { subtypes: [Bird, Frog, Otter, Rat], controller: you } }

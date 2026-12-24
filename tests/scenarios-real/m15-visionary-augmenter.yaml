@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Visionary Augmenter: fabricate 2: two +1/+1 counters"
+cr: ["702.123a"]
+verifies: ["Visionary Augmenter"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Visionary Augmenter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Visionary Augmenter
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Visionary Augmenter: { +1/+1: 2 } }
+  pt: { Visionary Augmenter: [4, 3] }

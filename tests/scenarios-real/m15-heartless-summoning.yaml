@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Heartless Summoning: creature spells cost {2} less; creatures you control get -1/-1"
+cr: ["601.2f", "613.4c", "704.5f"]
+verifies: ["Heartless Summoning"]
+players:
+  - battlefield: [Heartless Summoning, Forest, Memnite]
+    hand: [Grizzly Bears]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1], Ornithopter: [0, 2] }
+  zones: { P1.graveyard: [Memnite] }

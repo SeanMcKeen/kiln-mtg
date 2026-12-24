@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Lore Weaver: partner with Ley Weaver (finding nothing is allowed); {5}{U}{U}: target player draws two cards"
+cr: ["702.124j", "701.23b"]
+verifies: ["Lore Weaver"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island]
+    hand: [Lore Weaver]
+    library: [Opt, Ley Weaver, Ponder]
+  - library: [Plains, Swamp]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lore Weaver
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - choose: Target P1
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Ley Weaver] } }
+  - choose: Stop
+  - choose: Activate Lore Weaver ability 2
+  - choose: Target P2
+  - choose: "Pay with Island, Island, Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [], P2.hand: [Plains, Swamp] }

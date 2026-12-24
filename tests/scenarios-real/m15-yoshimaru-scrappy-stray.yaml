@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Yoshimaru, Scrappy Stray: when it enters, another target creature you control fights up to one target creature an opponent controls"
+cr: ["701.14a", "603.3d", "704.5g"]
+verifies: ["Yoshimaru, Scrappy Stray"]
+players:
+  - battlefield: [Forest, Forest, Grizzly Bears]
+    hand: ["Yoshimaru, Scrappy Stray"]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yoshimaru, Scrappy Stray"
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - check: { decision: { player: P1, options: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Forest, Forest, Grizzly Bears, "Yoshimaru, Scrappy Stray"]
+    P2.graveyard: [Memnite]

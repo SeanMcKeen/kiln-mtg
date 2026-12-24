@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Bog Wraith: without a Swamp, it can be blocked"
+cr: ["702.14c"]
+verifies: ["Bog Wraith"]
+players:
+  - battlefield: [Bog Wraith]
+  - battlefield: [Forest, Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Bog Wraith attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options: ["Grizzly Bears doesn't block", "Grizzly Bears blocks Bog Wraith (P1)"] } }

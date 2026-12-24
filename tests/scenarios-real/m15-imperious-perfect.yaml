@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Imperious Perfect: other Elves you control get +1/+1 (not itself, not an opponent's Elf)"
+cr: ["613.4c", "205.3m"]
+verifies: [Imperious Perfect]
+players:
+  - battlefield: [Imperious Perfect, Llanowar Elves]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script: []
+expect:
+  pt: { Imperious Perfect: [2, 2], Llanowar Elves: [2, 2], "Llanowar Elves#2": [1, 1] }

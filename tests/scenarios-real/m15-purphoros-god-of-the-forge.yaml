@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Purphoros, God of the Forge: with devotion to red below five it isn't a creature (can't attack)"
+cr: ["700.5", "613.1d"]
+verifies: ["Purphoros, God of the Forge"]
+players:
+  - battlefield: ["Purphoros, God of the Forge", Goblin Wardriver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_attacker, options: ["Goblin Wardriver doesn't attack", "Goblin Wardriver attacks P2"] } }
+expect:
+  result: in_progress

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Solitude: evoked, exile up to one other target creature; its controller gains life equal to its power"
+cr: ["702.74a", "608.2h", "119.3"]
+verifies: [Solitude]
+players:
+  - hand: [Solitude, Open the Armory]
+  - battlefield: [Seedborn Muse]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: Cast Solitude
+  - pass_all
+  - choose: "Put Solitude ability 4 on the stack"
+  - choose: "Target Seedborn Muse (P2)"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 22 }
+  zones: { exile: [Open the Armory, Seedborn Muse], P1.graveyard: [Solitude] }

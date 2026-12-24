@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Wandering Archaic: an opponent's instant that its caster doesn't pay {2} for is copied, with a new target"
+cr: ["118.12", "707.10", "707.10c"]
+verifies: ["Wandering Archaic // Explore the Vastlands"]
+players:
+  - battlefield: ["Wandering Archaic // Explore the Vastlands"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+  # P2 has no mana left for {2}: P1 may copy the Bolt.
+  - check: { decision: { player: P1, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  - choose: New target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 17 }
+  zones: { stack: [], P2.graveyard: [Lightning Bolt] }

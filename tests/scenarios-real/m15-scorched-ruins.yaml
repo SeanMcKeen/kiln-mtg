@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Scorched Ruins: entering means sacrificing two untapped lands (a tapped land can't be chosen); then it taps for {C}{C}{C}{C}"
+cr: ["614.1c", "614.12", "701.21a"]
+verifies: [Scorched Ruins]
+players:
+  - battlefield: [Swamp, Island, Plains, { card: Forest, tapped: true }]
+    hand: [Scorched Ruins]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Scorched Ruins
+  - check: { decision: { player: P1, options_exclude: ["Sacrifice Forest (P1)"] } }
+  - choose: Sacrifice Swamp (P1)
+  - choose: Sacrifice Island (P1)
+  - check: { zones: { P1.battlefield: [Plains, Forest, Scorched Ruins], P1.graveyard: [Swamp, Island] } }
+  - choose: "Tap Scorched Ruins for {C}{C}{C}{C}"
+expect:
+  pool: { P1: "{C}{C}{C}{C}" }

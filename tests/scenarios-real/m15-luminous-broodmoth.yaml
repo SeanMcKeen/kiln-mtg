@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Luminous Broodmoth: a creature without flying dies and returns with a flying counter; dying again with flying, it stays dead"
+cr: ["122.6", "603.6c", "603.10a", "702.9a"]
+verifies: [Luminous Broodmoth]
+players:
+  - battlefield: [Luminous Broodmoth, Grizzly Bears, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - pass_all
+  # Back, with a flying counter (CR 122.6).
+  - check: { counters: { Grizzly Bears: { flying: 1 } }, zones: { P1.graveyard: [Lightning Bolt] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Luminous Broodmoth, Mountain, Mountain], P1.graveyard: [Lightning Bolt, Grizzly Bears, Lightning Bolt] }

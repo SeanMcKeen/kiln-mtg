@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Ranger-Captain of Eos: search for a creature with mana value 1 or less; sacrifice it so opponents can't cast noncreature spells"
+cr: ["701.23a", "101.2"]
+verifies: [Ranger-Captain of Eos]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Ranger-Captain of Eos]
+    library: [Grizzly Bears, Birds of Paradise]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ranger-Captain of Eos
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Birds of Paradise
+  - choose: Activate Ranger-Captain of Eos ability 2
+  - pass_all
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+expect:
+  zones: { P1.hand: [Birds of Paradise], P1.graveyard: [Ranger-Captain of Eos] }

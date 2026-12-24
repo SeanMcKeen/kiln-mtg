@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Clarion Conqueror: no player can activate abilities of artifacts or creatures, mana abilities included; lands still tap for mana"
+cr: ["602.5", "605.1a", "702.9a"]
+verifies: [Clarion Conqueror]
+players:
+  - battlefield: [Plains, Plains, Plains, Sol Ring, Llanowar Elves]
+    hand: [Clarion Conqueror]
+  - battlefield: [Birds of Paradise, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Tap Sol Ring for {C}{C}", "Tap Llanowar Elves for {G}"] } }
+  - choose: Cast Clarion Conqueror
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  # Sol Ring and Llanowar Elves: no longer offered (CR 602.5).
+  - check: { decision: { player: P1, options: ["Pass"] } }
+  - pass: 1
+  # The opponent's Birds of Paradise too; their Forest still taps.
+  - check: { decision: { player: P2, options: ["Pass", "Tap Forest for {G}"] } }
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Sol Ring, Llanowar Elves, Clarion Conqueror] }

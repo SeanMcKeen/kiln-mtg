@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Signal Pest: battle cry gives the other attacker +1/+0; only a creature with flying or reach may block the Pest"
+cr: ["702.91a", "509.1b", "702.9b", "702.17b"]
+verifies: [Signal Pest]
+players:
+  - battlefield: [Signal Pest, Grizzly Bears]
+  - battlefield: [Llanowar Elves, Birds of Paradise]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 4
+  - choose: Signal Pest attacks P2
+  - choose: Grizzly Bears attacks P2
+  - pass: 2
+  # Battle cry (CR 702.91a): each other attacking creature gets +1/+0.
+  - check: { pt: { Grizzly Bears: [3, 2], Signal Pest: [0, 1] } }
+  - pass: 2
+  # No flying or reach: the Elves can't block the Pest (CR 509.1b).
+  - check: { decision: { player: P2, options: ["Llanowar Elves doesn't block", "Llanowar Elves blocks Grizzly Bears (P1)"] } }
+  - choose: Llanowar Elves doesn't block
+  # Birds of Paradise has flying: it may.
+  - check: { decision: { player: P2, options: ["Birds of Paradise doesn't block", "Birds of Paradise blocks Signal Pest (P1)", "Birds of Paradise blocks Grizzly Bears (P1)"] } }
+  - choose: Birds of Paradise blocks Signal Pest (P1)
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 17 } }

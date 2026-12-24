@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shinka, the Bloodsoaked Keep: {R}, {T}: target legendary creature gains first strike"
+cr: ["702.7a", "205.4d"]
+verifies: ["Shinka, the Bloodsoaked Keep"]
+players:
+  - battlefield: ["Shinka, the Bloodsoaked Keep", Mountain, Grizzly Bears, "Yoshimaru, Ever Faithful"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shinka, the Bloodsoaked Keep ability 2"
+  - check:
+      decision: { player: P1, kind: choose_target, options: ["Target Yoshimaru, Ever Faithful (P1)"] }
+  - choose: "Target Yoshimaru, Ever Faithful (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  tapped: { "Shinka, the Bloodsoaked Keep": true, Mountain: true }

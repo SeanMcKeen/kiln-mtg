@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Cavern of Souls: choose a creature type as it's played; its colored mana casts that type, which can't be countered"
+cr: ["614.12", "106.6", "101.2"]
+verifies: [Cavern of Souls]
+players:
+  - battlefield: [Island]
+    hand: [Cavern of Souls, Grizzly Bears]
+  - battlefield: [Island, Island]
+    hand: [Counterspell]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Cavern of Souls
+  - choose: Choose Bear
+  - choose: Activate Cavern of Souls for mana
+  - choose: "Add {G}"
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Island, 1 from pool
+  - pass: 1
+  - { player: P2, choose: Cast Counterspell }
+  - choose: Target Grizzly Bears
+  - choose: Pay with Island, Island
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Cavern of Souls, Grizzly Bears], P2.graveyard: [Counterspell] }

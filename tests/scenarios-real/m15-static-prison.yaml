@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Static Prison: exile a nonland permanent until it leaves; two energy; pay {E} each first main phase or sacrifice it"
+cr: ["610.3", "107.14", "505.1a"]
+verifies: [Static Prison]
+players:
+  - battlefield: [Plains]
+    hand: [Static Prison]
+  - battlefield: [Sol Ring, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Static Prison
+  - choose: Pay with Plains
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - check: { zones: { exile: [Sol Ring] } }
+expect:
+  zones: { P2.battlefield: [Forest] }

@@ -1,0 +1,11 @@
+card: "Malcolm, Keen-Eyed Navigator"
+faces:
+  - abilities:
+      - keyword: flying
+      # "Whenever one or more Pirates you control deal damage to your
+      # opponents, you create a Treasure token for each opponent dealt
+      # damage": one trigger for each opponent dealt damage at once.
+      - triggered:
+          trigger: { combat_damage_to_player: { one_or_more: true, any_damage: true, what: { subtypes: [Pirate], controller: you }, to: opponent } }
+          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }
+      - keyword: partner

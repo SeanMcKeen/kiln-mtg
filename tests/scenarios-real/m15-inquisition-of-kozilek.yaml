@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Inquisition of Kozilek: you choose a nonland card with mana value 3 or less from the revealed hand"
+cr: ["701.9b", "202.3"]
+verifies: ["Inquisition of Kozilek"]
+players:
+  - battlefield: [Swamp]
+    hand: [Inquisition of Kozilek]
+  - hand: [Lightning Bolt, Seedborn Muse, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Inquisition of Kozilek
+  - choose: Target P2
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Seedborn Muse, Island] }

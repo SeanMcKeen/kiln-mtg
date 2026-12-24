@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hunted Dragon: when it enters, target opponent creates three 2/2 white Knight tokens with first strike (they control them)"
+cr: ["111.2", "603.3d"]
+verifies: [Hunted Dragon]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Hunted Dragon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hunted Dragon
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Knight Token, Knight Token, Knight Token] }
+  pt: { "Knight Token#3": [2, 2] }

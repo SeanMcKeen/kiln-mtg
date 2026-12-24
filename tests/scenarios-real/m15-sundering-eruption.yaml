@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Sundering Eruption: destroy target land; its controller may fetch a basic land tapped; creatures without flying can't block"
+cr: ["701.8a", "608.2h", "509.1a"]
+verifies: ["Sundering Eruption // Volcanic Fissure"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Grizzly Bears]
+    hand: ["Sundering Eruption // Volcanic Fissure"]
+  - battlefield: [Command Tower, Llanowar Elves]
+    library: [Forest, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sundering Eruption
+  - choose: "Target Command Tower (P2)"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - { player: P2, choose: "Yes" }
+  - { player: P2, choose: Find Forest }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  # No block is offered: Llanowar Elves can't block this turn.
+  - check: { step: declare_blockers, decision: { player: P1, kind: priority } }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Command Tower], P2.battlefield: [Forest, Llanowar Elves] }
+  tapped: { Forest: true }
+  life: { P2: 18 }

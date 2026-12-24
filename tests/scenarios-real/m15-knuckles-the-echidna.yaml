@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Knuckles the Echidna: one or more creatures dealing combat damage to a player make a Treasure"
+cr: ["510.2", "702.4b"]
+verifies: [Knuckles the Echidna]
+players:
+  - battlefield: [Knuckles the Echidna, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Knuckles the Echidna attacks P2
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P1.battlefield: [Knuckles the Echidna, Grizzly Bears, Treasure] }

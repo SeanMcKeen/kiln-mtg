@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Arid Archway returning itself: it is a Desert but not another one, so no surveil"
+cr: ["603.3", "608.2c", "701.25a"]
+verifies: [Arid Archway]
+players:
+  - battlefield: [Plains, Ramunap Ruins]
+    hand: [Arid Archway]
+    library: [Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Arid Archway
+  - pass_all
+  - choose: Return to hand Arid Archway (P1)
+  - check: { decision: { player: P1, options: ["Pass", "Tap Plains for {W}", "Tap Ramunap Ruins for {C}", "Tap Ramunap Ruins for {R}"] } }
+expect:
+  zones: { P1.hand: [Arid Archway], P1.graveyard: [], P1.library: [Island, Swamp] }

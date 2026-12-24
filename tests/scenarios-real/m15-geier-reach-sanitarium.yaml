@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Geier Reach Sanitarium: each player draws a card, then discards a card"
+cr: ["101.4", "701.9a"]
+verifies: [Geier Reach Sanitarium]
+players:
+  - battlefield: [Geier Reach Sanitarium, Sol Ring]
+    library: [Opt]
+  - hand: [Ponder]
+    library: [Preordain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Geier Reach Sanitarium ability 2
+  - choose: Pay with Sol Ring
+  - pass_all
+  - { player: P2, choose: Discard Ponder }
+expect:
+  zones: { P1.graveyard: [Opt], P2.graveyard: [Ponder], P2.hand: [Preordain] }

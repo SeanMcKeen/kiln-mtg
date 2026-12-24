@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Nissa, Resurgent Animist: landfall adds a mana each time; the second resolution this turn also reveals until an Elf or Elemental (CR 207.2c, 701.20a)"
+cr: ["207.2c", "701.20a", "305.2"]
+verifies: ["Nissa, Resurgent Animist"]
+players:
+  - battlefield: ["Nissa, Resurgent Animist", Exploration]
+    hand: [Forest, Island]
+    library: [Grizzly Bears, Llanowar Elves, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+  - choose: Add {G}
+  - check: { zones: { P1.hand: [Island] } }
+  - choose: Play Island
+  - pass_all
+  - choose: Add {G}
+expect:
+  zones: { P1.hand: [Llanowar Elves], P1.library: [Plains, Swamp, Grizzly Bears] }
+  library_top: { P1: [Plains, Swamp, Grizzly Bears] }
+  pool: { P1: "{G}{G}" }

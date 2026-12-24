@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Grinning Totem: unplayed by your next upkeep, the card can't be played and goes to its owner's graveyard (CR 611.2b, 603.7a)"
+cr: ["611.2b", "603.7a", "400.7"]
+verifies: [Grinning Totem]
+players:
+  - battlefield: [Grinning Totem, Mountain, Mountain]
+    library: [Island, Island]
+  - library: [Lightning Bolt, Grizzly Bears, Island, Island]
+turn: { number: 3, active: P1, step: end }
+script:
+  - choose: Activate Grinning Totem ability 1
+  - choose: Target P2
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - choose: Find Lightning Bolt
+  # Through P2's turn to P1's next upkeep.
+  - pass: 18
+  # The permission ended as the upkeep began: untapped Mountains, but no
+  # Lightning Bolt to cast; the delayed trigger is waiting.
+  - check:
+      step: upkeep
+      zones: { exile: [Lightning Bolt] }
+      decision: { player: P1, options: ["Pass", "Tap Mountain for {R}", "Tap Mountain for {R}"] }
+  - pass_all
+expect:
+  zones:
+    exile: []
+    P2.graveyard: [Lightning Bolt]

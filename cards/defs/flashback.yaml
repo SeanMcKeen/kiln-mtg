@@ -1,0 +1,6 @@
+card: Flashback
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [instant, sorcery], zone: graveyard, owner: you } } }]
+          effect: { gain_flashback: { one: { target: 0 } } }

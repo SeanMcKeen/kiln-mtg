@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Razaketh, the Foulblooded: pay 2 life, sacrifice another creature: search for a card"
+cr: ["701.23a", "118.3"]
+verifies: ["Razaketh, the Foulblooded"]
+players:
+  - battlefield: ["Razaketh, the Foulblooded", Memnite]
+    library: [Opt, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Razaketh, the Foulblooded ability 3"
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  life: { P1: 18 }
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Memnite] }

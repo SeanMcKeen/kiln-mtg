@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Goreclaw: a creature spell with power 4 or greater costs {2} less (Grave Titan for four Swamps)"
+cr: ["601.2f", "208.1"]
+verifies: ["Goreclaw, Terror of Qal Sisma"]
+players:
+  - battlefield: ["Goreclaw, Terror of Qal Sisma", Swamp, Swamp, Swamp, Swamp]
+    hand: [Grave Titan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grave Titan
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: ["Goreclaw, Terror of Qal Sisma", Swamp, Swamp, Swamp, Swamp, Grave Titan, Zombie Token, Zombie Token]

@@ -1,0 +1,9 @@
+card: Paradise Mantle
+faces:
+  - abilities:
+      - static:
+          effect:
+            grant_ability:
+              affected: { attached: true }
+              ability: { activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } } }
+      - keyword: { equip: [{ mana: "{1}" }] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Ball Lightning: at the beginning of the end step, sacrifice it"
+cr: ["513.1a", "603.2"]
+verifies: ["Ball Lightning"]
+players:
+  - battlefield: [Ball Lightning]
+  - {}
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Ball Lightning] }

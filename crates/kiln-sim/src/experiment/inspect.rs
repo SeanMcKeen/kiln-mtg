@@ -245,7 +245,7 @@ pub fn describe_events(game: &Game, pool: &CardPool) -> Vec<String> {
             Event::SpellCast { player, def, .. } => {
                 Some(format!("  {player} casts {}", pool.get(*def).name))
             }
-            Event::LandPlayed { player, object } => {
+            Event::LandPlayed { player, object, .. } => {
                 Some(format!("  {player} plays {}", name(object, &names)))
             }
             Event::AbilityActivated {

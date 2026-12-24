@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nimble Thopterist: enters: a 1/1 colorless Thopter artifact creature token with flying"
+cr: ["111.4"]
+verifies: ["Nimble Thopterist"]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Nimble Thopterist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Nimble Thopterist
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Island, Nimble Thopterist, Thopter Token] }
+  pt: { Thopter Token: [1, 1] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Locke, Treasure Hunter: each player mills a card; a land makes a Treasure; one of them may be cast this turn"
+cr: ["701.13a", "508.1", "601.2"]
+verifies: ["Locke, Treasure Hunter"]
+players:
+  - battlefield: ["Locke, Treasure Hunter", Mountain]
+    library: [Forest, Island]
+  - library: [Lightning Bolt, Island]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Locke, Treasure Hunter attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.battlefield: ["Locke, Treasure Hunter", Mountain, Treasure], P1.graveyard: [Forest], P2.graveyard: [Lightning Bolt] }

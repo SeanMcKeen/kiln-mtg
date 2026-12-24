@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Fire // Ice: Fire divides 2 damage among one or two targets (CR 601.2d); the card goes to the graveyard whole"
+cr: ["709.3", "601.2d", "709.4"]
+verifies: [Fire // Ice]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Fire // Ice]
+  - battlefield: [Llanowar Elves, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fire // Ice
+  # Ice ({1}{U}) can't be paid for: Fire is cast without a face choice.
+  - choose: Target Llanowar Elves (P2)
+  - choose: Target Llanowar Elves (P2)
+  # Two targets, 2 damage: 1 each (each target gets at least 1).
+  - check: { decision: { player: P1, options: ["Choose 1"] } }
+  - choose: Choose 1
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Fire // Ice], P2.battlefield: [], P2.graveyard: [Llanowar Elves, Llanowar Elves] }

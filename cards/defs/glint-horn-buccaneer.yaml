@@ -1,0 +1,11 @@
+card: Glint-Horn Buccaneer
+faces:
+  - abilities:
+      - keyword: haste
+      - triggered:
+          trigger: { discards: { by: you } }
+          effect: { for_each_player: { players: opponent, effect: { deal_damage: { to: { player: each }, amount: 1 } } } }
+      - activated:
+          cost: [{ mana: "{1}{R}" }, { discard: { chosen: { count: 1 } } }]
+          condition: this_attacking
+          effect: { draw: { who: you, amount: 1 } }

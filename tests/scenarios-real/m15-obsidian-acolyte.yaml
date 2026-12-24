@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Obsidian Acolyte: target creature gains protection from black until end of turn, so a black spell can't target it"
+cr: ["702.16a", "702.16b", "613.1f"]
+verifies: [Obsidian Acolyte]
+players:
+  - battlefield: [Obsidian Acolyte, Plains, Grizzly Bears]
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Murder]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Pass
+  - check: { decision: { player: P2, options_include: [Cast Murder] } }
+  - choose: Pass
+  - choose: Activate Obsidian Acolyte ability 2
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Plains
+  - pass_all
+  - choose: Pass
+  - check: { decision: { player: P2, options_exclude: [Cast Murder] } }
+expect:
+  zones: { P1.battlefield: [Obsidian Acolyte, Plains, Grizzly Bears] }

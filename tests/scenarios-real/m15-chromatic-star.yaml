@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chromatic Star: {1}, {T}, sacrifice it for one mana of any color; when it goes to the graveyard from the battlefield, draw a card"
+cr: ["605.1a", "603.6c", "700.4"]
+verifies: [Chromatic Star]
+players:
+  - battlefield: [Chromatic Star, Island]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Island for {U}
+  - choose: Activate Chromatic Star for mana
+  - choose: Pay with 1 from pool
+  - choose: "Add {R}"
+  - pass_all
+expect:
+  pool: { P1: "{R}" }
+  zones: { P1.hand: [Opt], P1.graveyard: [Chromatic Star] }

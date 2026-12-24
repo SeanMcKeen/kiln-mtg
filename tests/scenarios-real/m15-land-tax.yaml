@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Land Tax: at your upkeep, if an opponent controls more lands than you, search for up to three basic lands"
+cr: ["503.1a", "603.4", "701.23a"]
+verifies: [Land Tax]
+players:
+  - battlefield: [Land Tax, Plains]
+    library: [Plains, Island, Forest, Swamp]
+  - battlefield: [Mountain, Mountain]
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Plains
+  - choose: Find Island
+  - choose: Find Forest
+  - check: { zones: { P1.hand: [Plains, Island, Forest] } }
+expect:
+  result: in_progress

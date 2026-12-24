@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lotho, Corrupt Shirriff: a player's second spell each turn costs Lotho's controller 1 life and makes a Treasure"
+cr: ["603.2", "111.10a"]
+verifies: ["Lotho, Corrupt Shirriff"]
+players:
+  - battlefield: ["Lotho, Corrupt Shirriff", Swamp, Swamp]
+    hand: [Dark Ritual, Dark Ritual]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dark Ritual
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: Cast Dark Ritual
+  - choose: Pay with Swamp
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: ["Lotho, Corrupt Shirriff", Swamp, Swamp, Treasure] }

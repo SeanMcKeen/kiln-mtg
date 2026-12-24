@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Severed Legion: fear: only artifact or black creatures block it"
+cr: ["702.36b"]
+verifies: ["Severed Legion"]
+players:
+  - battlefield: [Severed Legion]
+  - battlefield: [Grizzly Bears, Memnite, Severed Legion]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Severed Legion attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options_exclude: ["Grizzly Bears blocks Severed Legion (P1)"], options_include: ["Memnite blocks Severed Legion (P1)"] } }

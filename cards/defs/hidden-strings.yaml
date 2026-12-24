@@ -1,0 +1,12 @@
+card: Hidden Strings
+faces:
+  - abilities:
+      - spell:
+          targets:
+            - { what: { object: {} } }
+            - { what: { object: {} }, different_from: 0 }
+          effect:
+            seq:
+              - may: { tap_or_untap: { one: { target: 0 } } }
+              - may: { tap_or_untap: { one: { target: 1 } } }
+      - keyword: cipher

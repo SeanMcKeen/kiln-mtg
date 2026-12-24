@@ -1,0 +1,27 @@
+card: Dance of the Dead
+faces:
+  - abilities:
+      - keyword: { enchant: { object: { types: [creature], zone: graveyard } } }
+      # As Animate Dead, but the creature returns tapped (CR 110.5b). After
+      # returning it, its enchant only allows that creature (bound).
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect: return_attached_tapped
+      - triggered:
+          trigger: { leaves_battlefield: { this: true } }
+          effect: { sacrifice: { who: { controller_of: attached_to }, what: { one: attached_to } } }
+      - static:
+          effect: { pump: { affected: { attached: true }, power: 1, toughness: 1 } }
+      # CR 502.3.
+      - static:
+          effect: { doesnt_untap: { attached: true } }
+      # "At the beginning of the upkeep of enchanted creature's controller,
+      # that player may pay {1}{B}. If the player does, untap that creature."
+      - triggered:
+          trigger: { beginning_of: { step: upkeep, whose: any } }
+          condition: active_player_controls_attached
+          effect:
+            if_does:
+              who: { controller_of: attached_to }
+              action: { pay: { who: { controller_of: attached_to }, cost: [{ mana: "{1}{B}" }] } }
+              then: { untap: { one: attached_to } }

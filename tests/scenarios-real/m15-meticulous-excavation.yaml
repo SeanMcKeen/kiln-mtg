@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Meticulous Excavation: an unearthed permanent is exiled instead, then that card returns from exile to its owner's hand"
+cr: ["702.84a", "608.2c", "400.7"]
+verifies: [Meticulous Excavation]
+players:
+  - battlefield: [Meticulous Excavation, Island, Plains, Plains, Plains]
+    graveyard: [Combat Courier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Combat Courier ability 3
+  - choose: Pay with Island
+  - pass_all
+  - check: { zones: { P1.battlefield: [Meticulous Excavation, Island, Plains, Plains, Plains, Combat Courier] } }
+  - choose: Activate Meticulous Excavation ability 1
+  - choose: "Target Combat Courier (P1)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Combat Courier], exile: [], P1.graveyard: [] }

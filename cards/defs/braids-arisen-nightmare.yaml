@@ -1,0 +1,34 @@
+card: Braids, Arisen Nightmare
+faces:
+  - abilities:
+      # At your end step you may sacrifice a permanent of one of five card
+      # types. If you do, each opponent may sacrifice a permanent sharing a
+      # card type with it (CR 205.2a); each who doesn't loses 2 life and you
+      # draw a card. The sacrificed permanent's types are noted first, so
+      # the opponents' own sacrifices don't change what "it" is.
+      - triggered:
+          trigger: { beginning_of: { step: end, whose: you } }
+          effect:
+            if_does:
+              who: you
+              action:
+                sacrifice:
+                  who: you
+                  what: { chosen_from: { who: you, zone: battlefield, filter: { types: [artifact, creature, enchantment, land, planeswalker] }, count: 1 } }
+              then:
+                seq:
+                  - remember_card_types: { of: { remembered: sacrificed }, store: braids_types }
+                  - for_each_player:
+                      players: opponent
+                      effect:
+                        if_does:
+                          who: each
+                          action:
+                            sacrifice:
+                              who: each
+                              what: { chosen_from: { who: each, zone: battlefield, filter: { card_type_in: braids_types }, count: 1 } }
+                          then: { seq: [] }
+                          otherwise:
+                            seq:
+                              - lose_life: { who: each, amount: 2 }
+                              - draw: { who: you, amount: 1 }

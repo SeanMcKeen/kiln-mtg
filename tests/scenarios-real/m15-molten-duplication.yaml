@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Molten Duplication: a token copy gains haste, attacks, and is sacrificed at the beginning of the next end step"
+cr: ["707.1", "707.2", "603.7a", "302.6"]
+verifies: [Molten Duplication]
+players:
+  - battlefield: [{ card: Grizzly Bears, sick: true }, Mountain, Mountain]
+    hand: [Molten Duplication]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Molten Duplication
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check:
+      zones: { P1.battlefield: [Grizzly Bears, Grizzly Bears, Mountain, Mountain] }
+  - pass_all
+  - pass_all
+  # Only the token has haste.
+  - check: { decision: { player: P1, kind: declare_attacker, options: ["Grizzly Bears doesn't attack", "Grizzly Bears attacks P2"] } }
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end, life: { P2: 18 } }
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Mountain], P1.graveyard: [Molten Duplication] }

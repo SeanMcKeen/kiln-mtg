@@ -1,0 +1,8 @@
+card: Final Parting
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - search: { who: you, filter: {}, count: 2, to: hand, reveal: false, split: { chooser: you, count: 1, chosen_to: graveyard } }
+              - shuffle: you

@@ -1,0 +1,10 @@
+card: "Marvin, Murderous Mimic"
+faces:
+  - abilities:
+      # "Marvin has all activated abilities of creatures you control that
+      # don't have the same name as this creature" (CR 613.1f).
+      - static:
+          effect:
+            grant_activated_abilities_of:
+              affected: { this: true }
+              from: { types: [creature], controller: you, different_name: true }

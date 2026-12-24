@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mayhem Devil: whenever any player sacrifices a permanent, 1 damage to any target"
+cr: ["701.21a", "603.2"]
+verifies: [Mayhem Devil]
+players:
+  - battlefield: [Mayhem Devil]
+  - battlefield: [Lotus Petal]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Activate Lotus Petal for mana" }
+  - { player: P2, choose: "Add {G}" }
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gavony Township: {2}{G}{W}, {T}: a +1/+1 counter on each creature you control"
+cr: ["122.1", "602.2"]
+verifies: [Gavony Township]
+players:
+  - battlefield: [Gavony Township, Forest, Plains, Forest, Forest, Grizzly Bears, Memnite]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Gavony Township ability 2
+  - choose: Pay with Forest, Forest, Forest, Plains
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 }, Memnite: { +1/+1: 1 } }
+  pt: { Ornithopter: [0, 2] }

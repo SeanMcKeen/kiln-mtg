@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Flight-Deck Coordinator: with one tapped creature the intervening if fails"
+cr: ["603.4", "513.1a"]
+verifies: ["Flight-Deck Coordinator"]
+players:
+  - battlefield: [Flight-Deck Coordinator, { card: Grizzly Bears, tapped: true }, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }

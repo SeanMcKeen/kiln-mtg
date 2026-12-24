@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Daze: return an Island you control instead of paying; counter the spell unless its controller pays {1}"
+cr: ["118.9", "118.12"]
+verifies: [Daze]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+  - battlefield: [Island]
+    hand: [Daze]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Daze }
+  - choose: Target Lightning Bolt
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P2.hand: [Island], P2.graveyard: [Daze], P1.graveyard: [Lightning Bolt] }

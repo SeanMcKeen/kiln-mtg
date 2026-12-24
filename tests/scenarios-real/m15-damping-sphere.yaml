@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Damping Sphere: a land tapped for two or more mana makes {C} instead (Ancient Tomb), and the second spell a player casts in a turn costs {1} more"
+cr: ["106.12b", "614.1a", "601.2f"]
+verifies: [Damping Sphere]
+players:
+  - battlefield: [Island, Island, Ancient Tomb]
+    hand: [Opt, Opt]
+    library: [Island, Island, Island, Island]
+  - battlefield: [Damping Sphere]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Tap Ancient Tomb for {C}"], options_exclude: ["Tap Ancient Tomb for {C}{C}"] } }
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: Stop
+  - choose: Cast Opt
+  - check: { decision: { player: P1, options: ["Pay with Island, Ancient Tomb", "Pay manually"] } }
+  - choose: "Pay with Island, Ancient Tomb"
+  - pass_all
+  - choose: Stop
+expect:
+  life: { P1: 18 }
+  pool: { P1: "" }
+  zones: { P1.graveyard: [Opt, Opt] }

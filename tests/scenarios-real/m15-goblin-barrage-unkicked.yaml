@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Goblin Barrage, not kicked: only the creature is targeted; the kicked-only target isn't chosen"
+cr: ["702.33d", "601.2c"]
+verifies: [Goblin Barrage]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Ornithopter]
+    hand: [Goblin Barrage]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Barrage
+  - choose: Don't kick
+  - choose: "Target Grizzly Bears (P2)"
+  - check: { decision: { player: P1, options_include: ["Pay with Mountain, Mountain, Mountain, Mountain"] } }
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones:
+    P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Ornithopter]
+    P2.graveyard: [Grizzly Bears]

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Spire of Industry: without an artifact, only {C}"
+cr: ["602.5b"]
+verifies: [Spire of Industry]
+players:
+  - battlefield: [Spire of Industry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options: [Pass, "Tap Spire of Industry for {C}"] } }
+expect:
+  life: { P1: 20 }

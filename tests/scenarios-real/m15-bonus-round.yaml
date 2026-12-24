@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Bonus Round: until end of turn, each instant or sorcery spell a player casts is copied by that player (CR 603.7b, 707.10)"
+cr: ["603.7b", "707.10", "707.10c"]
+verifies: [Bonus Round]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Bonus Round, Lightning Bolt]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bonus Round
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  # The copy, controlled by Bolt's caster, may change its target.
+  - check: { decision: { player: P1, options: ["Keep target P2", "New target P1"] } }
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 14 }
+  zones: { P1.graveyard: [Bonus Round, Lightning Bolt] }

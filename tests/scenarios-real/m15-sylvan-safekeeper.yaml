@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sylvan Safekeeper: sacrifice a land, target creature you control gains shroud; it can't be targeted"
+cr: ["702.18a", "115.1"]
+verifies: [Sylvan Safekeeper]
+players:
+  - battlefield: [Sylvan Safekeeper, Grizzly Bears, Forest]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Sylvan Safekeeper ability 1
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, kind: choose_target, options_exclude: [Target Grizzly Bears (P1)] } }
+expect:
+  zones: { P1.graveyard: [Forest] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Voice of Victory: mobilize 2 makes two attacking Warriors, sacrificed at the end step; opponents can't cast spells during your turn"
+cr: ["702.181a", "508.4", "603.7", "101.2"]
+verifies: [Voice of Victory]
+players:
+  - battlefield: [Voice of Victory]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Voice of Victory attacks P2
+  - pass_all
+  - check: { zones: { P1.battlefield: [Voice of Victory, Warrior Token, Warrior Token] } }
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+expect:
+  zones: { P1.battlefield: [Voice of Victory, Warrior Token, Warrior Token] }

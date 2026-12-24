@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Haystack: {2}, {T}: target creature you control phases out (it can't be targeted)"
+cr: ["702.26b", "702.26d"]
+verifies: ["Haystack"]
+players:
+  - battlefield: [Haystack, Plains, Plains, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Haystack ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: Pass
+  - choose: Cast Lightning Bolt
+  - check: { decision: { player: P2, options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - choose: Target P1
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P1: 17 }

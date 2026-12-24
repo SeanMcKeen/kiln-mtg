@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Direct Current: jump-start: cast from the graveyard by discarding a card, then it's exiled"
+cr: ["702.133a"]
+verifies: ["Direct Current"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Island]
+    graveyard: [Direct Current]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Direct Current
+  - choose: Target P2
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { exile: [Direct Current], P1.graveyard: [Island], P1.hand: [] }

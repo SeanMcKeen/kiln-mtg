@@ -1,0 +1,16 @@
+card: Colossal Skyturtle
+faces:
+  - abilities:
+      - keyword: flying
+      - keyword: { ward: [{ mana: "{2}" }] }
+      # Channel abilities work from the hand (CR 113.6).
+      - activated:
+          zone: hand
+          cost: [{ mana: "{2}{G}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          targets: [{ what: { object: { zone: graveyard, controller: you } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: hand } }
+      - activated:
+          zone: hand
+          cost: [{ mana: "{1}{U}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: hand } }

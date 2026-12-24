@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Birgi: casting a spell adds {R} that isn't lost as steps and phases end this turn"
+cr: ["603.2", "500.5", "106.4"]
+verifies: ["Birgi, God of Storytelling // Harnfel, Horn of Bounty"]
+players:
+  - battlefield: ["Birgi, God of Storytelling", Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - check: { pool: { P1: "{R}" }, life: { P2: 17 } }
+  - pass_all
+expect:
+  step: beginning_of_combat
+  pool: { P1: "{R}" }

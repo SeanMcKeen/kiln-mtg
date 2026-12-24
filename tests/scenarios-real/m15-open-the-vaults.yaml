@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Open the Vaults: artifact and enchantment cards from every graveyard return under their owners' control"
+cr: ["400.7", "110.2"]
+verifies: [Open the Vaults]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Open the Vaults]
+    graveyard: [Sol Ring, Grizzly Bears]
+  - graveyard: [Arcane Signet]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Open the Vaults
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Sol Ring]
+    P2.battlefield: [Arcane Signet]
+    P1.graveyard: [Grizzly Bears, Open the Vaults]

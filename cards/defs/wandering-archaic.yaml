@@ -1,0 +1,30 @@
+card: "Wandering Archaic // Explore the Vastlands"
+faces:
+  # Wandering Archaic: "they may pay {2}. If they don't, you may copy that
+  # spell" (CR 118.12, 707.10, 707.10c).
+  - abilities:
+      - triggered:
+          trigger: { cast: { by: opponent, spell: { types: [instant, sorcery] } } }
+          effect:
+            unless:
+              payer: triggering
+              cost: [{ mana: "{2}" }]
+              effect: { may: { copy_spell: { what: { one: triggering }, new_targets: true } } }
+  # Explore the Vastlands: each player looks at their top five, takes up to
+  # a land card and up to an instant or sorcery card, the rest on the bottom
+  # in a random order; then each player gains 3 life.
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - for_each_player:
+                  players: any
+                  effect:
+                    look_at_top_each:
+                      who: each
+                      count: 5
+                      takes:
+                        - { filter: { types: [land] }, up_to: 1, to: hand }
+                        - { filter: { types: [instant, sorcery] }, up_to: 1, to: hand }
+                      rest: bottom_random
+              - for_each_player: { players: any, effect: { gain_life: { who: each, amount: 3 } } }

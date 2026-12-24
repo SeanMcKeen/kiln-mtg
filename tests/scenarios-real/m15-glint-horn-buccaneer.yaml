@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Glint-Horn Buccaneer: while attacking, discard to draw; each discard deals 1 damage to each opponent"
+cr: ["508.1", "701.9a", "603.2"]
+verifies: [Glint-Horn Buccaneer]
+players:
+  - battlefield: [Glint-Horn Buccaneer, Mountain, Mountain]
+    hand: [Lightning Bolt]
+    library: [Forest]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Glint-Horn Buccaneer attacks P2
+  - check: { decision: { player: P1, kind: priority, options_include: ["Activate Glint-Horn Buccaneer ability 3"] } }
+  - choose: "Activate Glint-Horn Buccaneer ability 3"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }
+  zones: { P1.hand: [Forest], P1.graveyard: [Lightning Bolt] }

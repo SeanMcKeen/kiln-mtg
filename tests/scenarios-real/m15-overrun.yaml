@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Overrun: creatures you control get +3/+3 and gain trample"
+cr: ["611.2a", "702.19a"]
+verifies: ["Overrun"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Grizzly Bears, Memnite]
+    hand: [Overrun]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Overrun
+  - choose: Pay with Forest, Forest, Forest, Forest, Forest
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5], Memnite: [4, 4], Ornithopter: [0, 2] }

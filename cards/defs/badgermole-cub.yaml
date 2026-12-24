@@ -1,0 +1,20 @@
+card: Badgermole Cub
+faces:
+  - abilities:
+      # Earthbend 1 (CR 701.66a).
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [land], controller: you } } }]
+          effect:
+            seq:
+              - become: { what: { one: { target: 0 } }, base_pt: [0, 0], add_types: [creature], permanent: true }
+              - gain_ability: { what: { one: { target: 0 } }, ability: { keyword: haste }, permanent: true }
+              - put_counters: { what: { one: { target: 0 } }, counter: +1/+1, amount: 1 }
+              - delayed:
+                  at: { any_of: [{ dies: { this: true } }, { exiled: { this: true } }] }
+                  about: { target: 0 }
+                  effect: { move: { what: { one: { remembered: became } }, to: battlefield_tapped } }
+      # A triggered mana ability (CR 605.1b).
+      - triggered:
+          trigger: { taps_for_mana: { by: you, what: { types: [creature] } } }
+          effect: { add_mana: { mana: { fixed: "{G}" } } }

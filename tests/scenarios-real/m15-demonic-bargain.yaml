@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Demonic Bargain: the top thirteen cards are exiled first, so only a card below them can be found"
+cr: ["701.23a", "701.24a"]
+verifies: [Demonic Bargain]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Demonic Bargain]
+    library: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Lightning Bolt, Grizzly Bears, Brainstorm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Demonic Bargain
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  # Lightning Bolt was the thirteenth card: exiled, not findable.
+  - check: { zones: { exile: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Lightning Bolt] }, decision: { player: P1, options: ["Find Grizzly Bears", "Find Brainstorm"] } }
+  - choose: Find Brainstorm
+expect:
+  zones: { P1.hand: [Brainstorm], P1.library: [Grizzly Bears], P1.graveyard: [Demonic Bargain] }

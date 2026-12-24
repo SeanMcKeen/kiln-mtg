@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gryff Rider: training — attacking with a creature of greater power puts a +1/+1 counter on it"
+cr: ["702.149a"]
+verifies: [Gryff Rider]
+players:
+  - battlefield: [Gryff Rider, "Sheoldred, the Apocalypse"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gryff Rider attacks P2
+  - choose: "Sheoldred, the Apocalypse attacks P2"
+  - pass_all
+  - check: { counters: { Gryff Rider: { "+1/+1": 1 } } }

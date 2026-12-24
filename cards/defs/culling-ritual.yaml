@@ -1,0 +1,8 @@
+card: Culling Ritual
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - destroy: { all: { not_types: [land], max_mana_value: 2 } }
+              - add_mana: { mana: { one_of_times: { options: ["{B}", "{G}"], times: { var: destroyed } } } }

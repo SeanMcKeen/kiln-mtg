@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Reassembling Skeleton: {1}{B}: return this card from your graveyard to the battlefield tapped (an ability that works only in the graveyard)"
+cr: ["113.6k", "602.2"]
+verifies: [Reassembling Skeleton]
+players:
+  - battlefield: [Swamp, Swamp]
+    graveyard: [Reassembling Skeleton]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Reassembling Skeleton ability 1
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Reassembling Skeleton], P1.graveyard: [] }
+  tapped: { Reassembling Skeleton: true }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Freedom Fighter Recruit: its power is the number of creatures you control; its toughness stays the printed 2"
+cr: ["604.3", "613.4a"]
+verifies: [Freedom Fighter Recruit]
+players:
+  - battlefield: [Freedom Fighter Recruit, Grizzly Bears, Memnite]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Freedom Fighter Recruit: [3, 2] } }
+expect:
+  pt: { Freedom Fighter Recruit: [3, 2] }

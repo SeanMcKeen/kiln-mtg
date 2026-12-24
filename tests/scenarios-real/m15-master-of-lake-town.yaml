@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "The Master of Lake-town: a player who loses life mills that many cards; when it dies, draw a card for each graveyard with seven or more cards (exactly seven counts)"
+cr: ["701.17a", "404.1", "120.3a"]
+verifies: [The Master of Lake-town]
+players:
+  - battlefield: [The Master of Lake-town, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears]
+    library: [Island, Island, Island]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Llanowar Elves, Llanowar Elves, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  # P2 lost 3 life: P2 mills three (CR 701.17a).
+  - pass_all
+  - check: { life: { P2: 17 }, zones: { P2.graveyard: [Llanowar Elves, Llanowar Elves, Llanowar Elves, Test Wastes, Test Wastes, Test Wastes] } }
+  - choose: Pass
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target The Master of Lake-town (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  # Each graveyard now holds seven cards: draw two.
+  - pass_all
+expect:
+  zones:
+    P1.hand: [Island, Island]
+    P1.library: [Island]

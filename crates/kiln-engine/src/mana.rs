@@ -93,6 +93,9 @@ pub type Bags = SmallVec<[ManaBag; 1]>;
 
 /// The pseudo ability index of convoking a creature (CR 702.51a).
 pub const CONVOKE: u8 = u8::MAX;
+/// The pseudo mana ability of a card in a graveyard exiled to pay {1} for a
+/// spell with delve (CR 702.66a).
+pub const DELVE: u8 = u8::MAX - 1;
 
 /// An untapped mana source a player may activate during payment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -415,6 +418,17 @@ impl Game {
     /// Untapped mana sources `p` can activate during payment (CR 605.3a),
     /// excluding `except` (a permanent whose {T} is part of the cost being paid).
     pub(crate) fn mana_sources(&self, p: PlayerId, except: Option<ObjectId>) -> Vec<Source> {
+        self.mana_sources_paying(p, except, None)
+    }
+
+    /// [`Game::mana_sources`], with the restricted ones (CR 106.6) whose
+    /// mana may be spent on `spell`.
+    fn mana_sources_paying(
+        &self,
+        p: PlayerId,
+        except: Option<ObjectId>,
+        spell: Option<ObjectId>,
+    ) -> Vec<Source> {
         let mut out = Vec::new();
         // CR 119.4: life costs come out of one life total, so sources that
         // cost life (Mana Confluence) count only while it covers all of them.
@@ -445,7 +459,7 @@ impl Game {
                 continue;
             }
             let Some(o) = self.obj(id) else { continue };
-            if o.controller != p || o.tapped || !self.activation_allowed(p, id) {
+            if o.controller != p || o.tapped || !self.activation_allowed(p, id, true) {
                 continue;
             }
             let mana = self.mana_abilities_of(id);
@@ -453,12 +467,23 @@ impl Game {
             if mana.is_empty() || self.tap_sick(id) {
                 continue;
             }
+            let tax = i64::from(self.mana_life_tax(id));
             let abilities: SmallVec<[(u8, Bags); 2]> = mana
                 .iter()
                 .enumerate()
-                .filter(|(_, (_, m))| m.tap_only)
+                .filter(|(_, (r, m))| {
+                    m.tap_only
+                        || (m.restricted
+                            && spell.is_some_and(|s| {
+                                self.restriction_of(*r).is_some_and(|(f, kind)| {
+                                    self.spend_allowed(&f, kind, s, p, Some(id))
+                                })
+                            }))
+                })
                 // CR 119.4: life can be paid only up to the life total.
-                .filter(|(_, (_, m))| m.life == 0 || i64::from(m.life) <= life_left)
+                .filter(|(_, (_, m))| {
+                    (m.life == 0 && tax == 0) || i64::from(m.life) + tax <= life_left
+                })
                 .filter(|(_, (r, _))| self.activation_condition_holds(*r, id, p))
                 .filter_map(|(i, (r, m))| {
                     Some((u8::try_from(i).ok()?, self.mana_ability_bags(*r, m, id, p)))
@@ -475,7 +500,8 @@ impl Game {
                 .iter()
                 .filter_map(|(i, _)| mana.get(usize::from(*i)).map(|(_, m)| i64::from(m.life)))
                 .max()
-                .unwrap_or(0);
+                .unwrap_or(0)
+                + tax;
             let in_combat = self
                 .combat
                 .as_ref()
@@ -499,16 +525,55 @@ impl Game {
         except: Option<ObjectId>,
         spell: Option<ObjectId>,
     ) -> Vec<Source> {
-        let mut out = self.mana_sources(p, except);
-        let convoke = spell.and_then(|s| self.obj(s)).is_some_and(|o| {
-            self.def(o.def).abilities.iter().any(|a| {
-                matches!(
-                    a,
-                    kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::Convoke)
-                )
+        let mut out = self.mana_sources_paying(p, except, spell);
+        // An ability's source (a permanent) may take restricted mana (CR
+        // 106.6); convoke, improvise and delve are for spells only.
+        let spell = spell.filter(|s| !self.on_battlefield(*s));
+        let has = |k: kiln_cards::ir::Keyword| {
+            spell.and_then(|s| self.obj(s)).is_some_and(|o| {
+                self.def(o.def)
+                    .abilities
+                    .contains(&kiln_cards::ir::Ability::Keyword(k))
             })
-        });
-        if !convoke {
+        };
+        // Hoarding Broodlord: "spells you cast from exile have convoke".
+        let convoke = has(kiln_cards::ir::Keyword::Convoke)
+            || spell.is_some_and(|s| {
+                // Being cast from exile, or judged castable there.
+                (self.exile_casts.contains(&s)
+                    || self.obj(s).is_some_and(|o| o.zone == crate::ZoneId::Exile))
+                    && self.pool.has_rule_statics()
+                    && self.active_rule_statics().iter().any(|(_, c, e)| {
+                        *c == p && match e {
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::SpellsCastFromExileHaveConvoke,
+                            ) => true,
+                            // Party Thrasher: only noncreature spells.
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::NoncreatureSpellsCastFromExileHaveConvoke,
+                            ) => self.obj(s).is_some_and(|o| {
+                                !self.def(o.def).is(kiln_types::CardType::Creature)
+                            }),
+                            _ => false,
+                        }
+                    })
+            });
+        // CR 702.126a: each artifact tapped pays for {1}.
+        let improvise = has(kiln_cards::ir::Keyword::Improvise);
+        // CR 702.66a: each card exiled from your graveyard pays for {1}.
+        if has(kiln_cards::ir::Keyword::Delve) {
+            for &id in &self.player(p).graveyard {
+                let Some(o) = self.obj(id) else { continue };
+                let mut generic = [0u8; 6];
+                generic[ManaType::Colorless.index()] = 1;
+                out.push(Source {
+                    object: id,
+                    abilities: SmallVec::from_elem((DELVE, SmallVec::from_elem(generic, 1)), 1),
+                    key: (o.def.0, 1 << 29),
+                });
+            }
+        }
+        if !convoke && !improvise {
             return out;
         }
         for &id in &self.battlefield {
@@ -517,7 +582,9 @@ impl Game {
             }
             let Some(o) = self.obj(id) else { continue };
             let Some(c) = self.chars(id) else { continue };
-            if o.controller != p || o.tapped || !c.is(kiln_types::CardType::Creature) {
+            let creature = convoke && c.is(kiln_types::CardType::Creature);
+            let artifact = improvise && c.is(kiln_types::CardType::Artifact);
+            if o.controller != p || o.tapped || !(creature || artifact) {
                 continue;
             }
             let mut bags: Bags = SmallVec::new();
@@ -525,7 +592,7 @@ impl Game {
             generic[ManaType::Colorless.index()] = 1;
             bags.push(generic);
             for (i, color) in kiln_types::Color::ALL.iter().enumerate() {
-                if c.colors().contains(*color) {
+                if creature && c.colors().contains(*color) {
                     let mut b = [0u8; 6];
                     b[i] = 1;
                     bags.push(b);
@@ -568,15 +635,36 @@ impl Game {
         source: ObjectId,
         p: PlayerId,
     ) -> SmallVec<[crate::card::ManaBag; 1]> {
-        if !m.dynamic {
-            return m.bags.clone();
-        }
-        let mut out: SmallVec<[crate::card::ManaBag; 1]> = SmallVec::new();
-        if let Some(kiln_cards::ir::Ability::Activated(x)) =
-            self.def(r.def).abilities.get(usize::from(r.ability))
+        let tapped = || {
+            matches!(
+                self.def(r.def).abilities.get(usize::from(r.ability)),
+                Some(kiln_cards::ir::Ability::Activated(x))
+                    if x.cost.iter().any(|c| matches!(c, kiln_cards::ir::CostPart::Tap))
+            )
+        };
+        let mut out: SmallVec<[crate::card::ManaBag; 1]> = if m.dynamic {
+            let mut out = SmallVec::new();
+            if let Some(kiln_cards::ir::Ability::Activated(x)) =
+                self.def(r.def).abilities.get(usize::from(r.ability))
+            {
+                let ctx = EffectCtx::new(r, source, p);
+                out.extend(self.mana_effect_bags(&x.effect, &ctx));
+            }
+            out
+        } else {
+            m.bags.clone()
+        };
+        // Damping Sphere (CR 106.12b): a land tapped for two or more makes {C}.
+        if out
+            .iter()
+            .any(|b| b.iter().map(|n| u32::from(*n)).sum::<u32>() >= 2)
+            && tapped()
         {
-            let ctx = EffectCtx::new(r, source, p);
-            out.extend(self.mana_effect_bags(&x.effect, &ctx));
+            for b in &mut out {
+                *b = self.damped_mana(source, true, *b);
+            }
+        } else if !m.dynamic {
+            return out;
         }
         out.sort_unstable();
         out.dedup();
@@ -652,11 +740,45 @@ impl Game {
 
     /// Whether `p` may activate mana ability `ability` (an index into
     /// [`Game::mana_abilities_of`]) of `source` right now (CR 605.3a, 302.6).
+    /// The extra life `source`'s mana abilities cost to activate (Thran
+    /// Portal; CR 118.8).
+    pub(crate) fn mana_life_tax(&self, source: ObjectId) -> u32 {
+        if !self.pool.has_rule_statics() {
+            return 0;
+        }
+        self.active_rule_statics()
+            .iter()
+            .filter(|(s, _, _)| *s == source)
+            .map(|(_, _, e)| match e {
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::ManaAbilitiesCostLife(n),
+                ) => *n,
+                _ => 0,
+            })
+            .sum()
+    }
+
+    /// A mana ability's cost with [`Game::mana_life_tax`] added.
+    fn taxed_mana_cost(
+        &self,
+        source: ObjectId,
+        cost: &[kiln_cards::ir::CostPart],
+    ) -> Vec<kiln_cards::ir::CostPart> {
+        let mut cost = cost.to_vec();
+        let tax = self.mana_life_tax(source);
+        if tax > 0 {
+            cost.push(kiln_cards::ir::CostPart::PayLife(
+                kiln_cards::ir::Quantity::Fixed(i64::from(tax)),
+            ));
+        }
+        cost
+    }
+
     pub(crate) fn can_activate_mana(&self, p: PlayerId, source: ObjectId, ability: u8) -> bool {
         let Some(o) = self.obj(source) else {
             return false;
         };
-        if o.controller != p || !self.activation_allowed(p, source) {
+        if o.controller != p || !self.activation_allowed(p, source, true) {
             return false;
         }
         let Some((r, _)) = self.mana_ability_at(source, ability) else {
@@ -678,6 +800,10 @@ impl Game {
         if taps && self.tap_sick(source) {
             return false;
         }
+        // CR 602.5b: "Activate only once each turn" (Vivi Ornitier).
+        if x.once_per_turn && self.activated_this_turn.contains(&(source, r.ability)) {
+            return false;
+        }
         let ctx = EffectCtx::new(r, source, p);
         // CR 602.5b: "Activate only if ..." (Mox Opal's metalcraft).
         if x.condition
@@ -686,7 +812,7 @@ impl Game {
         {
             return false;
         }
-        self.can_pay(&ctx, p, &x.cost)
+        self.can_pay(&ctx, p, &self.taxed_mana_cost(source, &x.cost))
     }
 
     /// Activates a mana ability (CR 605.3b: it doesn't use the stack): pays its
@@ -699,6 +825,18 @@ impl Game {
         };
         // CR 702.51a: a convoking creature is tapped rather than paying that
         // mana; it isn't tapped for mana (no mana ability, CR 605.1b).
+        // CR 702.66a: a delved card is exiled rather than paying that mana.
+        if ability == DELVE {
+            self.move_object(source, crate::ZoneId::Exile, true);
+            if let Some(bag) = forced {
+                for t in ManaType::ALL {
+                    self.player_mut(o.controller)
+                        .pool
+                        .add(t, u32::from(bag[t.index()]));
+                }
+            }
+            return;
+        }
         if ability == CONVOKE {
             self.tap(source);
             if let Some(bag) = forced {
@@ -719,6 +857,9 @@ impl Game {
         else {
             return;
         };
+        if x.once_per_turn {
+            self.activated_this_turn.push((source, r.ability));
+        }
         let mut ctx = EffectCtx::new(r, source, o.controller);
         ctx.forced_mana = forced;
         ctx.tapped_for_mana = x
@@ -727,7 +868,7 @@ impl Game {
             .any(|c| matches!(c, kiln_cards::ir::CostPart::Tap));
         let mut task = EffectTask::new(ctx);
         // Costs first (they go on top of the effect).
-        let cost = x.cost.clone();
+        let cost = self.krrik_costs(o.controller, &self.taxed_mana_cost(source, &x.cost));
         task.push_costs(o.controller, &cost);
         self.tasks.push(Task::Effect(Box::new(task)));
     }
@@ -747,6 +888,11 @@ impl Game {
             spell,
         });
         for (source, ability, bag) in plan.activations.iter().rev() {
+            if *ability == CONVOKE
+                && let Some(s) = spell
+            {
+                self.convoked.push((s, *source));
+            }
             self.activate_mana(*source, *ability, Some(*bag));
         }
     }
@@ -758,39 +904,160 @@ impl Game {
             let pool = &mut self.player_mut(p).pool;
             debug_assert!(pool.get(t) >= n, "plan spends more {t} than the pool holds");
             pool.0[t.index()] = pool.get(t).saturating_sub(n);
+            self.note_mana_spent(spell, t, n);
+            self.spend_artifact_mana(p, t, n, spell);
             self.consume_restricted(p, t, n, spell);
+        }
+    }
+
+    /// CR 601.2h: counts mana spent on `spell` (a spell being cast), when the
+    /// pool needs it.
+    pub(crate) fn note_mana_spent(&mut self, spell: Option<ObjectId>, t: ManaType, n: u32) {
+        let Some(s) = spell else { return };
+        if n == 0 {
+            return;
+        }
+        // An activation's mana, for an ability that notes it (Jeweled Amulet).
+        if self.pool.tracks_ability_mana()
+            && !self.spell_being_cast(s)
+            && self.obj(s).is_some_and(|o| {
+                self.def(o.def).abilities.iter().any(|a| {
+                    let mut notes = false;
+                    if let kiln_cards::ir::Ability::Activated(x) = a {
+                        x.effect.walk(&mut |e| {
+                            notes |= matches!(e, kiln_cards::ir::Effect::NoteManaSpent(_));
+                        });
+                    }
+                    notes
+                })
+            })
+        {
+            match self.ability_mana.iter_mut().find(|(o, _)| *o == s) {
+                Some((_, v)) => v[t.index()] += n,
+                None => {
+                    let mut v = [0; 6];
+                    v[t.index()] = n;
+                    self.ability_mana.push((s, v));
+                }
+            }
+            return;
+        }
+        if !self.pool.tracks_mana_spent() || !self.spell_being_cast(s) {
+            return;
+        }
+        match self.mana_spent.iter_mut().find(|(o, _)| *o == s) {
+            Some((_, k)) => *k += n,
+            None => self.mana_spent.push((s, n)),
+        }
+        match self.mana_spent_types.iter_mut().find(|(o, _)| *o == s) {
+            Some((_, v)) => v[t.index()] += n,
+            None => {
+                let mut v = [0; 6];
+                v[t.index()] = n;
+                self.mana_spent_types.push((s, v));
+            }
+        }
+    }
+
+    /// Spending `n` mana of type `t`: artifact mana goes first (Shadow the
+    /// Hedgehog), and a spell paid with some is recorded.
+    pub(crate) fn spend_artifact_mana(
+        &mut self,
+        p: PlayerId,
+        t: ManaType,
+        n: u32,
+        spell: Option<ObjectId>,
+    ) {
+        if n == 0 || self.artifact_mana.is_empty() {
+            return;
+        }
+        let Some(i) = self.artifact_mana.iter().position(|x| x.0 == p) else {
+            return;
+        };
+        let take = self.artifact_mana[i].1[t.index()].min(n);
+        self.artifact_mana[i].1[t.index()] -= take;
+        if take > 0
+            && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
+            && !self.artifact_spells.contains(&s)
+        {
+            self.artifact_spells.push(s);
         }
     }
 
     // ---- restricted mana (CR 106.6) ---------------------------------------
 
-    /// The spending restriction of mana made by `ability`, if any.
-    fn restriction_of(&self, ability: AbilityRef) -> Option<kiln_cards::ir::ObjectFilter> {
+    /// The spending restriction of mana made by `ability`, if any, and
+    /// whether it names ability sources rather than spells (or both).
+    fn restriction_of(
+        &self,
+        ability: AbilityRef,
+    ) -> Option<(kiln_cards::ir::ObjectFilter, SpendKind)> {
         let mut found = None;
         if let Some(e) = crate::effects::root(&self.pool, ability) {
             e.walk(&mut |x| {
                 if let kiln_cards::ir::Effect::AddMana {
                     spend_only_on: Some(f),
+                    for_abilities,
+                    also_abilities,
                     ..
                 } = x
                 {
-                    found = Some(f.clone());
+                    let kind = if *also_abilities {
+                        SpendKind::SpellsOrAbilities
+                    } else if *for_abilities {
+                        SpendKind::Abilities
+                    } else {
+                        SpendKind::Spells
+                    };
+                    found = Some((f.clone(), kind));
                 }
             });
         }
         found
     }
 
-    /// Whether restricted mana `r` may pay for `spell` (a spell being cast).
+    /// Whether restricted mana `r` may pay for `spell`: a spell being cast,
+    /// or a permanent whose ability is being activated (CR 106.6).
     fn restriction_allows(
         &self,
         r: &crate::state::RestrictedMana,
         spell: Option<ObjectId>,
     ) -> bool {
         match (spell, self.restriction_of(r.ability)) {
-            (Some(s), Some(f)) => self.matches_filter(s, &f, r.player, None),
+            (Some(s), Some((f, kind))) => self.spend_allowed(&f, kind, s, r.player, r.source),
+            // Only a rider (Hall of the Bandit Lord): spendable on anything.
+            (_, None) => true,
             _ => false,
         }
+    }
+
+    /// Whether mana restricted to `f` (spells, ability sources, or both, per
+    /// `kind`) may pay for `s`: a spell being cast, or a permanent whose
+    /// ability is being activated (CR 106.6).
+    fn spend_allowed(
+        &self,
+        f: &kiln_cards::ir::ObjectFilter,
+        kind: SpendKind,
+        s: ObjectId,
+        p: PlayerId,
+        source: Option<ObjectId>,
+    ) -> bool {
+        let ability = self
+            .obj(s)
+            .is_some_and(|o| o.zone == crate::state::ZoneId::Battlefield);
+        // A spell filter in the stack zone restricts spells only: "this mana
+        // can't be spent to cast a nonartifact spell" (Powerstone, CR
+        // 111.10h) may pay for any ability.
+        if ability && kind == SpendKind::Spells && f.zone == Some(kiln_cards::ir::ZoneName::Stack) {
+            return true;
+        }
+        // "creature spells or abilities of creatures" (Castle Garenbrig).
+        let kind_ok = match kind {
+            SpendKind::Spells => !ability,
+            SpendKind::Abilities => ability,
+            SpendKind::SpellsOrAbilities => true,
+        };
+        kind_ok && self.matches_filter(s, f, p, source)
     }
 
     /// The pool `p` can spend now: restricted mana counts only for a spell
@@ -825,6 +1092,7 @@ impl Game {
             if r.player == p && r.mana == t && self.restriction_allows(r, spell) {
                 let take = r.amount.min(left);
                 let rider = r.uncounterable;
+                let haste = self.haste_rider(r.ability);
                 left -= take;
                 self.restricted[i].amount -= take;
                 if self.restricted[i].amount == 0 {
@@ -833,15 +1101,41 @@ impl Game {
                     i += 1;
                 }
                 if rider
-                    && let Some(s) = spell
+                    && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
                     && !self.uncounterable.contains(&s)
                 {
                     self.uncounterable.push(s);
+                }
+                // "If that mana is spent on a creature spell, it gains haste"
+                // (CR 106.6).
+                if let Some(until_end_of_turn) = haste
+                    && let Some(s) = spell.filter(|s| self.spell_being_cast(*s))
+                    && self
+                        .chars(s)
+                        .is_some_and(|c| c.is(kiln_types::CardType::Creature))
+                    && !self.haste_spells.contains(&(s, until_end_of_turn))
+                {
+                    self.haste_spells.push((s, until_end_of_turn));
                 }
             } else {
                 i += 1;
             }
         }
+    }
+
+    /// Whether mana made by `ability` carries a "gains haste" rider (Hall of
+    /// the Bandit Lord), and whether that haste lasts only until end of turn
+    /// (Arena of Glory).
+    fn haste_rider(&self, ability: AbilityRef) -> Option<bool> {
+        let mut found = None;
+        if let Some(e) = crate::effects::root(&self.pool, ability) {
+            e.walk(&mut |x| {
+                if let kiln_cards::ir::Effect::HasteIfSpentOnCreature { until_end_of_turn } = x {
+                    found = Some(*until_end_of_turn);
+                }
+            });
+        }
+        found
     }
 
     /// Whether `id` is a spell now being cast (not an ability, not resolving).
@@ -970,4 +1264,15 @@ mod tests {
                 .any(|p| p.activations.is_empty() && p.spend[ManaType::Red.index()] == 1)
         );
     }
+}
+
+/// What restricted mana may pay for (CR 106.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SpendKind {
+    /// Spells matching the filter.
+    Spells,
+    /// Activated abilities of sources matching the filter.
+    Abilities,
+    /// Either ("creature spells or abilities of creatures").
+    SpellsOrAbilities,
 }

@@ -1,0 +1,4 @@
+card: Defense Grid
+faces:
+  - abilities:
+      - static: { effect: { cost_increase: { spells: { not_on_controllers_turn: true }, amount: 3 } } }

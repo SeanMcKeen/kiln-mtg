@@ -48,9 +48,19 @@ pub struct SpikeReport {
     pub hand_authored: Vec<DefCheck>,
     /// Most common unparsed line shapes (numbers and mana as placeholders) in the full corpus.
     pub top_unparsed: Vec<(String, usize)>,
+    /// Most common line shapes that parse but fail the renderer lint, with
+    /// an example line and its rendering: renderer gaps to close.
+    pub top_lint_mismatch: Vec<(String, usize, String, String)>,
+    /// Line shapes that are a card's only unparsed line (checked parse,
+    /// face by face), with an example card: the templates that finish the
+    /// most cards.
+    pub top_single_blockers: Vec<(String, usize, String)>,
     /// phase.rs "supported" on the same sets, when its coverage file was given.
     pub phase_rs: Option<BTreeMap<String, (usize, usize)>>,
     pub curated_unparsed_cards: Vec<String>,
+    /// The pool's unparsed lines (normalized, unshaped), with their card:
+    /// the work list for a decklist corpus.
+    pub curated_unparsed_lines: Vec<(String, String)>,
 }
 
 fn is_spell(rec: &CardRecord, face: usize) -> bool {
@@ -217,6 +227,7 @@ pub fn run(
     pool_file: &Path,
     phase_coverage: Option<&Path>,
 ) -> Result<SpikeReport> {
+    kiln_sim::library::set_parser_creature_types(db);
     let legal: Vec<&CardRecord> = db
         .cards()
         .iter()
@@ -252,13 +263,24 @@ pub fn run(
         lint: LintStats::default(),
         hand_authored: Vec::new(),
         top_unparsed: Vec::new(),
+        top_lint_mismatch: Vec::new(),
+        top_single_blockers: Vec::new(),
         phase_rs: None,
         curated_unparsed_cards: Vec::new(),
+        curated_unparsed_lines: Vec::new(),
     };
     for rec in &pool {
         add(&mut report.curated_pool, rec);
         if !parse_card(rec).0 {
             report.curated_unparsed_cards.push(rec.name.clone());
+            for (i, face) in rec.faces.iter().enumerate() {
+                for raw in face.reminder_stripped.lines() {
+                    let line = normalize_line(raw, &rec.name);
+                    if !line.is_empty() && parse_line(&line, is_spell(rec, i)).is_none() {
+                        report.curated_unparsed_lines.push((rec.name.clone(), line));
+                    }
+                }
+            }
         }
     }
     let mut lint_lines = Vec::new();
@@ -266,20 +288,69 @@ pub fn run(
         lint_lines.extend(add(&mut report.sample, rec));
     }
     let mut shapes: BTreeMap<String, usize> = BTreeMap::new();
+    let mut lint_shapes: BTreeMap<String, (usize, String, String)> = BTreeMap::new();
     for rec in &legal {
         add(&mut report.all_commander_legal, rec);
         for (i, face) in rec.faces.iter().enumerate() {
             for raw in face.reminder_stripped.lines() {
                 let line = normalize_line(raw, &rec.name);
-                if !line.is_empty() && parse_line(&line, is_spell(rec, i)).is_none() {
-                    *shapes.entry(shape(&line)).or_default() += 1;
+                if line.is_empty() {
+                    continue;
+                }
+                match parse_line(&line, is_spell(rec, i)) {
+                    None => *shapes.entry(shape(&line)).or_default() += 1,
+                    Some(ir) => {
+                        let rendered = render_line(&ir);
+                        if !matches(&rendered, &line) {
+                            let e = lint_shapes
+                                .entry(shape(&line))
+                                .or_insert_with(|| (0, line.clone(), rendered));
+                            e.0 += 1;
+                        }
+                    }
                 }
             }
         }
     }
+    let mut single: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    for rec in &legal {
+        let mut failing = Vec::new();
+        for (i, face) in rec.faces.iter().enumerate() {
+            let parsed = kiln_cards::parse::parse_face_checked(
+                &face.reminder_stripped,
+                &rec.name,
+                is_spell(rec, i),
+            );
+            failing.extend(
+                parsed
+                    .lines
+                    .into_iter()
+                    .filter(|(_, ok)| !ok)
+                    .map(|(l, _)| l),
+            );
+        }
+        if let [only] = failing.as_slice() {
+            let e = single
+                .entry(shape(only))
+                .or_insert_with(|| (0, rec.name.clone()));
+            e.0 += 1;
+        }
+    }
+    let mut singles: Vec<(String, usize, String)> =
+        single.into_iter().map(|(s, (n, c))| (s, n, c)).collect();
+    singles.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    singles.truncate(150);
+    report.top_single_blockers = singles;
+    let mut lint: Vec<(String, usize, String, String)> = lint_shapes
+        .into_iter()
+        .map(|(s, (n, l, r))| (s, n, l, r))
+        .collect();
+    lint.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    lint.truncate(100);
+    report.top_lint_mismatch = lint;
     let mut top: Vec<(String, usize)> = shapes.into_iter().collect();
     top.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    top.truncate(25);
+    top.truncate(200);
     report.top_unparsed = top;
 
     // A4: injected mis-parses on round-tripping sample lines.

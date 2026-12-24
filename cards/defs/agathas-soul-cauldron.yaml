@@ -1,0 +1,31 @@
+card: "Agatha's Soul Cauldron"
+faces:
+  - abilities:
+      # "You may spend mana as though it were mana of any color to activate
+      # abilities of creatures you control."
+      - static: { effect: { rule: any_color_for_creature_abilities } }
+      # "Creatures you control with +1/+1 counters on them have all activated
+      # abilities of all creature cards exiled with this" (CR 607.2a, 613.1f).
+      - static:
+          effect:
+            grant_linked_abilities:
+              affected: { types: [creature], controller: you, with_counter: +1/+1 }
+              linked: cauldron
+              cards: { types: [creature] }
+      # "{T}: Exile target card from a graveyard. When a creature card is
+      # exiled this way, put a +1/+1 counter on target creature you control"
+      # (a reflexive trigger, CR 603.12).
+      - activated:
+          cost: [tap]
+          targets: [{ what: { object: { zone: graveyard } } }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } }, remember: cauldron }
+              - if:
+                  condition: { remembered_matches: { name: cauldron, filter: { types: [creature] } } }
+                  then:
+                    reflexive:
+                      triggered:
+                        trigger: { any_of: [] }
+                        targets: [{ what: { object: { types: [creature], controller: you } } }]
+                        effect: { put_counters: { what: { one: { target: 0 } }, counter: +1/+1, amount: 1 } }

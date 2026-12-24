@@ -1,0 +1,7 @@
+card: Tidal Barracuda
+faces:
+  - abilities:
+      - static: { effect: { rule: all_players_cast_as_though_flash } }
+      - static:
+          condition: your_turn
+          effect: { cant_cast: { who: opponent, spells: {} } }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vendetta: destroy target nonblack creature (no regeneration); you lose life equal to its toughness (last known information)"
+cr: ["701.19c", "608.2h"]
+verifies: [Vendetta]
+players:
+  - battlefield: [Swamp]
+    hand: [Vendetta]
+  - battlefield: [Memnite, "Sheoldred, the Apocalypse"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vendetta
+  - check: { decision: { player: P1, options: ["Target Memnite (P2)"] } }
+  - choose: "Target Memnite (P2)"
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones:
+    P2.graveyard: [Memnite]
+    P1.graveyard: [Vendetta]

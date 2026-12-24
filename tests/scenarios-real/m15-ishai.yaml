@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ishai, Ojutai Dragonspeaker: a +1/+1 counter whenever an opponent casts a spell"
+cr: ["603.2", "122.1"]
+verifies: ["Ishai, Ojutai Dragonspeaker"]
+players:
+  - battlefield: ["Ishai, Ojutai Dragonspeaker"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Ishai, Ojutai Dragonspeaker": { "+1/+1": 1 } }

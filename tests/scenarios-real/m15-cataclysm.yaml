@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Cataclysm: each player keeps one artifact, creature, enchantment and land (an artifact creature may be kept as both) and sacrifices the rest"
+cr: ["701.21a", "101.4"]
+verifies: [Cataclysm]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Cataclysm]
+  - battlefield: [Grizzly Bears, Memnite, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cataclysm
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { player: P1, options: ["Choose Plains (P1)", "Choose Plains (P1)", "Choose Plains (P1)", "Choose Plains (P1)"] } }
+  - choose: "Choose Plains (P1)"
+  - check: { decision: { player: P2, options: ["Choose Grizzly Bears (P2)", "Choose Memnite (P2)"] } }
+  - { player: P2, choose: "Choose Grizzly Bears (P2)" }
+  - { player: P2, choose: "Choose Island (P2)" }
+expect:
+  zones: { P1.battlefield: [Plains], P2.battlefield: [Grizzly Bears, Memnite, Island], P2.graveyard: [Island], P1.graveyard: [Plains, Plains, Plains, Cataclysm] }

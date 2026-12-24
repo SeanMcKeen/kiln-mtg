@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Coveted Prize: a party of two makes it cost {2}{B}, and without a full party there is no free spell (CR 700.8a, 700.8c, 601.2f)"
+cr: ["700.8a", "700.8c", "601.2f"]
+verifies: [Coveted Prize]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Mother of Runes, Magus of the Candelabra]
+    hand: [Coveted Prize, Lightning Bolt]
+    library: [Grizzly Bears, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Coveted Prize
+  - check: { decision: { player: P1, options: ["Pay with Swamp, Swamp, Swamp", "Pay manually"] } }
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Find Grizzly Bears
+expect:
+  zones:
+    P1.hand: [Lightning Bolt, Grizzly Bears]
+    P1.graveyard: [Coveted Prize]
+    stack: []

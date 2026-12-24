@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Savage Summoning: the next creature spell this turn has flash, can't be countered, and enters with an additional +1/+1 counter (CR 601.3b, 101.2, 614.1c)"
+cr: ["601.3b", "101.2", "614.1c", "702.8a"]
+verifies: [Savage Summoning]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Savage Summoning, Grizzly Bears]
+  - battlefield: [Island, Island]
+    hand: [Counterspell]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  # On P2's turn, Grizzly Bears can't be cast yet.
+  - pass: 1
+  - check: { decision: { player: P1, options_exclude: [Cast Grizzly Bears] } }
+  - choose: Cast Savage Summoning
+  - choose: Pay with Forest
+  - pass_all
+  - pass: 1
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass: 1
+  # Counterspell can target it, but it isn't countered (CR 101.2).
+  - choose: Cast Counterspell
+  - choose: Target Grizzly Bears
+  - choose: Pay with Island, Island
+  - pass_all
+  - check: { zones: { P2.graveyard: [Counterspell] } }
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Forest, Forest, Forest, Grizzly Bears]
+  counters: { Grizzly Bears: { +1/+1: 1 } }
+  pt: { Grizzly Bears: [3, 3] }

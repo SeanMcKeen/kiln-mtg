@@ -1,0 +1,15 @@
+card: Disrupting Shoal
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { spell: {} } }]
+          # "Counter target spell if its mana value is X."
+          effect:
+            if:
+              condition:
+                all:
+                  - { at_least: [{ mana_value_of: { target: 0 } }, x] }
+                  - { at_least: [x, { mana_value_of: { target: 0 } }] }
+              then: { counter: { one: { target: 0 } } }
+          alternative_costs:
+            - cost: [{ exile_from_hand_for_x: { color: U } }]

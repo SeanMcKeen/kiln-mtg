@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Jolted Awake with no target chosen (up to one): you still get {E}{E}"
+cr: ["107.14", "601.2c"]
+verifies: [Jolted Awake]
+players:
+  - battlefield: [Plains]
+    hand: [Jolted Awake]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Jolted Awake
+  - choose: No more targets
+  - choose: Pay with Plains
+  - pass_all
+  # Paying 0 energy is allowed but returns nothing.
+  - choose: "Yes"
+expect:
+  energy: { P1: 2 }
+  zones:
+    P1.battlefield: [Plains]
+    P1.graveyard: [Grizzly Bears, Jolted Awake]

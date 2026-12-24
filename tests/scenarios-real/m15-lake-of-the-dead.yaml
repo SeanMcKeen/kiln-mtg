@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lake of the Dead: sacrifice a Swamp as it enters; {T}, sacrifice a Swamp for {B}{B}{B}{B}"
+cr: ["614.1a", "605.1a"]
+verifies: [Lake of the Dead]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Lake of the Dead]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Lake of the Dead
+  - choose: "Yes"
+  - choose: "Sacrifice Swamp (P1)"
+  - choose: "Activate Lake of the Dead for {B}{B}{B}{B}"
+expect:
+  pool: { P1: "{B}{B}{B}{B}" }
+  zones: { P1.graveyard: [Swamp, Swamp] }

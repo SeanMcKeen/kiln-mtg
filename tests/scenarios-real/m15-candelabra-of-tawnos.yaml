@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Candelabra of Tawnos: {X}, {T}: untap X target lands"
+cr: ["107.3a", "601.2c", "701.26b"]
+verifies: [Candelabra of Tawnos]
+players:
+  - battlefield: [Candelabra of Tawnos, Sol Ring, { card: Forest, tapped: true }, { card: Island, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Candelabra of Tawnos ability 1"
+  - choose: Choose 2
+  - choose: "Target Forest (P1)"
+  - choose: "Target Island (P1)"
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: false, Candelabra of Tawnos: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mount Doom: {T}, pay 1 life: {B} or {R}; {1}{B}{R}, {T}: 1 damage to each opponent"
+cr: ["605.1a", "119.4", "120.3"]
+verifies: [Mount Doom]
+players:
+  - battlefield: [Mount Doom, Swamp, Mountain, Sol Ring]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mount Doom ability 2"
+  - choose: Pay with Swamp, Mountain, Sol Ring
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19, P1: 20 }

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Hammerheim: the attacking River Boa loses islandwalk until end of turn, so the defender's Grizzly Bears may block it"
+cr: ["702.14c", "613.1f", "509.1b"]
+verifies: [Hammerheim]
+players:
+  - battlefield: [River Boa]
+  - battlefield: [Hammerheim, Island, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 4
+  - choose: River Boa attacks P2
+  - pass: 1
+  - choose: Activate Hammerheim ability 2
+  - choose: Target River Boa (P1)
+  - pass_all
+  - pass: 2
+  # Islandwalk gone (CR 702.14c): the Bears may block despite P2's Island.
+  - check: { decision: { player: P2, options: ["Grizzly Bears doesn't block", "Grizzly Bears blocks River Boa (P1)"] } }
+  - choose: Grizzly Bears blocks River Boa (P1)
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [River Boa], P2.graveyard: [Grizzly Bears], P2.battlefield: [Hammerheim, Island] }

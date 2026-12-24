@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Magus of the Candelabra: {X}, {T}: untap X target lands"
+cr: ["107.3a", "601.2c"]
+verifies: [Magus of the Candelabra]
+players:
+  - battlefield: [Magus of the Candelabra, Sol Ring, { card: Forest, tapped: true }, { card: Island, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magus of the Candelabra ability 1"
+  - choose: Choose 2
+  - choose: "Target Forest (P1)"
+  - choose: "Target Island (P1)"
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: false, Magus of the Candelabra: true }

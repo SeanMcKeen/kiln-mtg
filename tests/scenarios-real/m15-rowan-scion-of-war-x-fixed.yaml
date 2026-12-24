@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Rowan, Scion of War: X is fixed as the ability resolves; life lost afterward doesn't change it (CR 601.2f, 608.2h)"
+cr: ["601.2f", "608.2h", "119.3"]
+verifies: ["Rowan, Scion of War"]
+players:
+  - battlefield: ["Rowan, Scion of War", Swamp, Swamp, Swamp, Swamp]
+    hand: ["Night's Whisper", Demonic Tutor]
+    library: [Island, Forest, Mountain, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # No life lost yet: X is 0.
+  - choose: "Activate Rowan, Scion of War ability 2"
+  - pass_all
+  - choose: "Cast Night's Whisper"
+  - check: { decision: { player: P1, options_include: ["Pay with Swamp, Swamp"] } }
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  - check: { life: { P1: 18 } }
+  # Still {1}{B}.
+  - choose: Cast Demonic Tutor
+  - check: { decision: { player: P1, options: ["Pay with Swamp, Swamp", "Pay manually"] } }

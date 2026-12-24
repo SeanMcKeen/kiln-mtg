@@ -1,0 +1,13 @@
+card: Curse of Opulence
+faces:
+  - abilities:
+      - keyword: { enchant: { player: any } }
+      - triggered:
+          trigger: enchanted_player_attacked
+          effect:
+            seq:
+              - create_token: { token: { predefined: Gold }, count: 1, controller: you }
+              # "Each opponent attacking that player does the same."
+              - if:
+                  condition: { not: your_turn }
+                  then: { create_token: { token: { predefined: Gold }, count: 1, controller: triggering } }

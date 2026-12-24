@@ -1,0 +1,7 @@
+card: Sudden Substitution
+faces:
+  - abilities:
+      - keyword: split_second
+      - spell:
+          targets: [{ what: { spell: { not_types: [creature] } } }, { what: { object: { types: [creature] } } }]
+          effect: { exchange_spell_control: { spell: { target: 0 }, permanent: { target: 1 } } }

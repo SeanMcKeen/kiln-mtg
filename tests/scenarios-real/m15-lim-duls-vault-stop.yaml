@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Lim-Dûl's Vault: choosing none keeps the first five on top and costs no life"
+cr: ["701.24a"]
+verifies: ["Lim-Dûl's Vault"]
+players:
+  - battlefield: [Island, Swamp]
+    hand: ["Lim-Dûl's Vault"]
+    library: [Forest, Forest, Forest, Forest, Forest, Mountain, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lim-Dûl's Vault"
+  - choose: Pay with Island, Swamp
+  - pass_all
+  - choose: Stop
+  - choose: Put on top Forest
+  - choose: Put on top Forest
+  - choose: Put on top Forest
+  - choose: Put on top Forest
+expect:
+  life: { P1: 20 }
+  library_top: { P1: [Forest, Forest, Forest, Forest, Forest] }

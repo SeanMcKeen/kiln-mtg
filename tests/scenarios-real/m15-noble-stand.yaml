@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Noble Stand: whenever a creature you control blocks, you gain 2 life"
+cr: ["509.3a", "603.2"]
+verifies: [Noble Stand]
+players:
+  - battlefield: [Noble Stand, Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P1
+  - pass_all
+  - choose: Memnite blocks Grizzly Bears (P2)
+  - pass_all
+  - check: { life: { P1: 22 } }
+expect:
+  life: { P1: 22 }

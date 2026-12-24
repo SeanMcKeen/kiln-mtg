@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Wings of the Guard: melee — +1/+1 for each opponent attacked this combat (two opponents: +2/+2)"
+cr: ["702.121a", "506.2"]
+verifies: [Wings of the Guard]
+players:
+  - battlefield: [Wings of the Guard, Grizzly Bears]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wings of the Guard attacks P2
+  - choose: Grizzly Bears attacks P3
+  - pass_all
+  - check: { pt: { Wings of the Guard: [3, 3] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17, P3: 18 }

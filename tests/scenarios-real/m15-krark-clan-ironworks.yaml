@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Krark-Clan Ironworks: sacrifice an artifact: {C}{C}"
+cr: ["605.1a", "701.21a"]
+verifies: ["Krark-Clan Ironworks"]
+players:
+  - battlefield: [Krark-Clan Ironworks, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Krark-Clan Ironworks for {C}{C}"
+  - choose: "Sacrifice Memnite (P1)"
+expect:
+  pool: { P1: "{C}{C}" }

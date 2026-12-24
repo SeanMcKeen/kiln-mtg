@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Combat Courier: unearthed, it has haste and can attack this turn"
+cr: ["702.84a", "302.6"]
+verifies: ["Combat Courier"]
+players:
+  - battlefield: [Island]
+    graveyard: [Combat Courier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Combat Courier ability 3
+  - choose: Pay with Island
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: [Combat Courier attacks P2] } }
+expect:
+  zones: { P1.battlefield: [Island, Combat Courier] }

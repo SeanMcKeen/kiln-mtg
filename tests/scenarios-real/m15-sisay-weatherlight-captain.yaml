@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sisay: +1/+1 for each color among other legendary permanents you control; WUBRG: find a legendary permanent with mana value less than her power"
+cr: ["613.4c", "105.2", "701.23a"]
+verifies: ["Sisay, Weatherlight Captain"]
+players:
+  - battlefield: ["Sisay, Weatherlight Captain", "Yoshimaru, Ever Faithful", "Thrasios, Triton Hero", Plains, Island, Swamp, Mountain, Forest]
+    library: ["Kraum, Ludevic's Opus", "Tymna the Weaver", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Yoshimaru (white) and Thrasios (green, blue): three colors, so Sisay is 5/5.
+  - check: { pt: { "Sisay, Weatherlight Captain": [5, 5] } }
+  - choose: "Activate Sisay, Weatherlight Captain ability 2"
+  - choose: Pay with Plains, Island, Swamp, Mountain, Forest
+  - pass_all
+  # Kraum has mana value 5 (not less than 5); Tymna (3) is a legendary permanent card.
+  - check: { decision: { player: P1, kind: choose_card, options_include: ["Find Tymna the Weaver"], options_exclude: ["Find Kraum, Ludevic's Opus", Find Grizzly Bears] } }
+  - choose: "Find Tymna the Weaver"
+expect:
+  pt: { "Sisay, Weatherlight Captain": [6, 6] }
+  zones: { P1.battlefield: ["Sisay, Weatherlight Captain", "Yoshimaru, Ever Faithful", "Thrasios, Triton Hero", Plains, Island, Swamp, Mountain, Forest, Tymna the Weaver] }

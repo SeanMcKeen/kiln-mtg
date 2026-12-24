@@ -1,0 +1,8 @@
+card: Emergence Zone
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      # CR 601.3b: "You may cast spells this turn as though they had flash."
+      - activated:
+          cost: [{ mana: "{1}" }, tap, { sacrifice: { one: this } }]
+          effect: { player_rule: { who: you, rule: cast_as_though_flash, until_end_of_turn: true } }

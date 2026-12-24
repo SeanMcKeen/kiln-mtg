@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Aurelia: the first time it attacks each turn, untap all creatures you control; after this phase, an additional combat phase (no second trigger)"
+cr: ["500.8", "603.2h", "508.3a"]
+verifies: ["Aurelia, the Warleader"]
+players:
+  - battlefield: ["Aurelia, the Warleader", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Aurelia, the Warleader attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { tapped: { Grizzly Bears: false } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 15 }, step: beginning_of_combat }
+  - pass_all
+  - choose: "Aurelia, the Warleader attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 10 }, tapped: { Grizzly Bears: true } }
+expect:
+  result: in_progress

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ophiomancer: at the beginning of each upkeep, if you control no Snakes, create a 1/1 deathtouch Snake"
+cr: ["603.4", "503.1a"]
+verifies: [Ophiomancer]
+players:
+  - battlefield: [Ophiomancer]
+    library: [Plains, Plains]
+  - library: [Island, Island]
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ophiomancer, Snake Token] }
+  pt: { Snake Token: [1, 1] }

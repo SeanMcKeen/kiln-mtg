@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Seismic Shudder: 1 damage to each creature without flying"
+cr: ["120.3", "702.9a"]
+verifies: ["Seismic Shudder"]
+players:
+  - battlefield: [Mountain, Mountain, Memnite]
+    hand: [Seismic Shudder]
+  - battlefield: [Ornithopter, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Seismic Shudder
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Seismic Shudder], P2.graveyard: [Llanowar Elves], P2.battlefield: [Ornithopter] }

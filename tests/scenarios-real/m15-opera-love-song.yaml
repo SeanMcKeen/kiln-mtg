@@ -1,0 +1,36 @@
+scenario: kiln-scenario/1
+name: "Opera Love Song: mode 2 gives two target creatures +2/+0 until end of turn; mode 1 exiles the top two cards, playable until P1's next end step"
+cr: ["700.2", "601.2c", "513.1"]
+verifies: [Opera Love Song]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Grizzly Bears, Llanowar Elves]
+    hand: [Opera Love Song, Opera Love Song]
+    library: [Lightning Bolt, Mountain, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opera Love Song
+  - choose: Mode 2
+  - choose: Target Grizzly Bears (P1)
+  # One or two: a second target is optional (CR 601.2c).
+  - check: { decision: { player: P1, options: ["No more targets", "Target Llanowar Elves (P1)"] } }
+  - choose: Target Llanowar Elves (P1)
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 2], Llanowar Elves: [3, 1] } }
+  # Mode 1: two cards exiled, playable this turn and the next, until P1's
+  # next end step.
+  - choose: Cast Opera Love Song
+  - choose: Mode 1
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { zones: { exile: [Lightning Bolt, Mountain] }, decision: { player: P1, options_include: ["Play Mountain"] } }
+  - choose: Play Mountain
+  - check: { decision: { player: P1, options_include: ["Cast Lightning Bolt"] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { exile: [], P1.graveyard: [Opera Love Song, Opera Love Song, Lightning Bolt], P1.library: [Island] }

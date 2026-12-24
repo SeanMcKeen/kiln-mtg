@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Warren Soultrader: pay 1 life, sacrifice another creature: a Treasure"
+cr: ["111.10a", "118.3"]
+verifies: ["Warren Soultrader"]
+players:
+  - battlefield: [Warren Soultrader, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Warren Soultrader ability 1
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Warren Soultrader, Treasure], P1.graveyard: [Memnite] }

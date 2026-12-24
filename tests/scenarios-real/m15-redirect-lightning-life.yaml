@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Redirect Lightning: with only {R} available, the 5 life is the payable choice"
+cr: ["601.2b", "119.4"]
+verifies: [Redirect Lightning]
+players:
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Mountain]
+    hand: [Redirect Lightning]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: Cast Redirect Lightning }
+  - { player: P2, choose: Target Lightning Bolt }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - { player: P2, choose: "Change the target to P1" }
+  - pass_all
+expect:
+  life: { P1: 17, P2: 15 }

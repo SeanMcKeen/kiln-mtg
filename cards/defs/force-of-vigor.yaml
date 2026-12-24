@@ -1,0 +1,9 @@
+card: Force of Vigor
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [artifact, enchantment] } }, up_to: 2 }]
+          effect: { destroy: { one: { target: 0 } } }
+          alternative_costs:
+            - cost: [{ exile_from_hand: { color: G } }]
+              condition: { not: your_turn }

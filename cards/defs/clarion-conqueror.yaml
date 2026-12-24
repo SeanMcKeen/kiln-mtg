@@ -1,0 +1,7 @@
+card: Clarion Conqueror
+faces:
+  - abilities:
+      - keyword: flying
+      # Mana abilities too: they're activated abilities (CR 602.5, 605.1a).
+      - static:
+          effect: { cant_activate: { who: any, sources: { types: [artifact, creature, planeswalker] } } }

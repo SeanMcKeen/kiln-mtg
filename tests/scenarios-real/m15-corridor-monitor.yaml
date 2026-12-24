@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Corridor Monitor: as it enters, untap target artifact or creature you control"
+cr: ["701.26b"]
+verifies: ["Corridor Monitor"]
+players:
+  - battlefield: [Island, Island, { card: Mind Stone, tapped: true }]
+    hand: [Corridor Monitor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Corridor Monitor
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Target Mind Stone (P1)"
+  - pass_all
+expect:
+  tapped: { Mind Stone: false }

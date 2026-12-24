@@ -1,0 +1,8 @@
+card: Phyrexian Revoker
+faces:
+  - abilities:
+      # CR 614.12: the name is chosen as it enters; a nonland card's name.
+      - as_enters: { choose: nonland_card_name, store: revoker_name }
+      # Mana abilities too: they're activated abilities (CR 602.5, 605.1a).
+      - static:
+          effect: { cant_activate: { who: any, sources: { chosen_name: revoker_name } } }

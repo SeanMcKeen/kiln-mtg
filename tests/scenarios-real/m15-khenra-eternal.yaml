@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Khenra Eternal: afflict 1 — when it becomes blocked, the defending player loses 1 life"
+cr: ["702.130a", "509.1h"]
+verifies: [Khenra Eternal]
+players:
+  - battlefield: [Khenra Eternal]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Khenra Eternal attacks P2
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Khenra Eternal (P1)" }
+  - pass_all
+  - check: { life: { P2: 19 } }

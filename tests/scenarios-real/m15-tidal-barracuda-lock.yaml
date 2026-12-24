@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tidal Barracuda: an opponent can't cast spells during its controller's turn"
+cr: ["307.1"]
+verifies: [Tidal Barracuda]
+players:
+  - battlefield: [Tidal Barracuda]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Spellskite: {U/P}: change a target of target spell or ability to it (paying 2 life)"
+cr: ["115.7d", "107.4f", "602.2"]
+verifies: [Spellskite]
+players:
+  - battlefield: [Spellskite, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Grizzly Bears (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - { player: P2, choose: Pass }
+  - choose: Activate Spellskite ability 1
+  - choose: Target Lightning Bolt
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }
+  zones: { P1.graveyard: [], P1.battlefield: [Spellskite, Grizzly Bears], P2.graveyard: [Lightning Bolt] }

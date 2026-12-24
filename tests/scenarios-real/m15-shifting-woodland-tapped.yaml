@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shifting Woodland: enters tapped unless you control a Forest; no delirium, no copy ability"
+cr: ["614.1c", "602.5b"]
+verifies: [Shifting Woodland]
+players:
+  - battlefield: [Island]
+    hand: [Shifting Woodland]
+    graveyard: [Sol Ring, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Shifting Woodland
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Shifting Woodland ability 3"] } }
+expect:
+  tapped: { Shifting Woodland: true }

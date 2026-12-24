@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mind Over Matter: discard a card: tap or untap target artifact, creature or land"
+cr: ["701.26a", "602.2"]
+verifies: ["Mind Over Matter"]
+players:
+  - battlefield: [Mind Over Matter]
+    hand: [Forest]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Mind Over Matter ability 1
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: Yes
+  - choose: Tap
+expect:
+  tapped: { Grizzly Bears: true }
+  zones: { P1.graveyard: [Forest] }

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Kavaron, Memorial World: station taps another creature for charge counters equal to its power; at 12+ it has its sacrifice ability (CR 702.184a, 721.2a)"
+cr: ["702.184a", "721.2a"]
+verifies: ["Kavaron, Memorial World"]
+players:
+  - battlefield: [{ card: "Kavaron, Memorial World", counters: { charge: 10 } }, Grizzly Bears, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Below 12 charge counters only station is offered.
+  - check: { decision: { player: P1, options: ["Pass", "Tap Kavaron, Memorial World for {R}", "Activate Kavaron, Memorial World ability 3", "Tap Mountain for {R}", "Tap Mountain for {R}", "Tap Mountain for {R}"] } }
+  # Station: tap Grizzly Bears for two charge counters (its power).
+  - choose: Activate Kavaron, Memorial World ability 3
+  - pass_all
+  - check: { counters: { "Kavaron, Memorial World": { charge: 12 } }, tapped: { Grizzly Bears: true } }
+  # At 12+ (CR 721.2a).
+  - choose: Activate Kavaron, Memorial World ability 5
+  - choose: Pay with Mountain, Mountain
+  - choose: Sacrifice Mountain (P1)
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Kavaron, Memorial World", Grizzly Bears, Mountain, Mountain, Robot Token], P1.graveyard: [Mountain] }
+  pt: { Grizzly Bears: [3, 2], Robot Token: [3, 2] }
+  tapped: { "Kavaron, Memorial World": true }

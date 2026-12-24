@@ -1,0 +1,8 @@
+card: "Spider-Woman, Stunning Savior"
+faces:
+  - abilities:
+      - keyword: flying
+      # Venom Blast: "Artifacts and creatures your opponents control enter tapped."
+      - replacement:
+          event: { would_enter: { types: [artifact, creature], controller: opponent } }
+          instead: enters_tapped

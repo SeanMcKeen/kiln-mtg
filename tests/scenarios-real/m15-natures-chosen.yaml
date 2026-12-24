@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Nature's Chosen: tap the enchanted white creature to untap a land; {0}: untap the enchanted creature; each only once each turn, the first only during your turn (CR 602.5b, 302.6)"
+cr: ["602.5b", "302.6", "303.4"]
+verifies: ["Nature's Chosen"]
+players:
+  - battlefield: [Forest, Mother of Runes]
+    hand: [Nature's Chosen]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Nature's Chosen
+  - choose: Target Mother of Runes (P1)
+  - choose: Pay with Forest
+  - pass_all
+  - choose: Activate Nature's Chosen ability 3
+  - choose: Target Forest (P1)
+  - pass_all
+  - check: { tapped: { Mother of Runes: true, Forest: false } }
+  # Once each turn: ability 3 isn't offered again; {0} untaps the creature.
+  - check: { decision: { player: P1, options: ["Pass", "Tap Forest for {G}", "Activate Nature's Chosen ability 2"] } }
+  - choose: Activate Nature's Chosen ability 2
+  - pass_all
+  - check: { tapped: { Mother of Runes: false } }
+  - check: { decision: { player: P1, options: ["Pass", "Tap Forest for {G}", "Activate Mother of Runes ability 1"] } }

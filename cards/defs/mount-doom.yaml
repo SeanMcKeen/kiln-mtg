@@ -1,0 +1,18 @@
+card: Mount Doom
+faces:
+  - abilities:
+      - activated: { cost: [tap, { pay_life: 1 }], effect: { add_mana: { mana: { one_of: ["{B}", "{R}"] } } } }
+      - activated:
+          cost: [{ mana: "{1}{B}{R}" }, tap]
+          effect: { for_each_player: { players: opponent, effect: { deal_damage: { to: { player: each }, amount: 1 } } } }
+      - activated:
+          cost:
+            - { mana: "{5}{B}{R}" }
+            - tap
+            - { sacrifice: { one: this } }
+            - { sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [artifact], supertypes: [legendary] }, count: 1 } } }
+          timing: sorcery
+          effect:
+            seq:
+              - choose_permanents: { who: you, filter: { types: [creature] }, up_to: 2, remember: spared }
+              - destroy: { all: { types: [creature], not_remembered: spared } }

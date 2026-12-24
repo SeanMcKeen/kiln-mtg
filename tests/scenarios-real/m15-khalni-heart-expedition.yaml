@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Khalni Heart Expedition: remove three quest counters and sacrifice it: search for up to two basic land cards, put them onto the battlefield tapped"
+cr: ["122.1", "701.23a", "118.3"]
+verifies: [Khalni Heart Expedition]
+players:
+  - battlefield: [{ card: Khalni Heart Expedition, counters: { quest: 3 } }]
+    library: [Forest, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Khalni Heart Expedition ability 2
+  - pass_all
+  - choose: Find Forest
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Forest, Island], P1.graveyard: [Khalni Heart Expedition] }
+  tapped: { Forest: true, Island: true }

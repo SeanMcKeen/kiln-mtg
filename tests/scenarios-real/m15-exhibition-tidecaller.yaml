@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Exhibition Tidecaller: opus — an instant or sorcery makes target player mill three, or ten instead if five or more mana was spent to cast it"
+cr: ["603.2", "608.2c", "701.17a"]
+verifies: [Exhibition Tidecaller]
+players:
+  - battlefield: [Exhibition Tidecaller, Mountain, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Lightning Bolt, Exsanguinate]
+  - library: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: Target P2
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 17 }, zones: { P2.library: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Island] } }
+  - choose: Cast Exsanguinate
+  - choose: Choose 3
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 14 }
+  zones: { P2.library: [Island, Island] }

@@ -1,0 +1,9 @@
+card: Burnt Offering
+faces:
+  - abilities:
+      - spell:
+          additional_costs:
+            - sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature] }, count: 1 } }
+          # "X mana in any combination of {B} and/or {R}, where X is the
+          # sacrificed creature's mana value."
+          effect: { add_mana: { mana: { one_of_times: { options: ["{B}", "{R}"], times: { mana_value_of: { remembered: sacrificed } } } } } }

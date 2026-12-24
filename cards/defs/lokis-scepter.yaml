@@ -1,0 +1,13 @@
+card: "Loki's Scepter"
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect:
+            seq:
+              - gain_control: { what: { one: { target: 0 } }, until_end_of_turn: true }
+              - untap: { one: { target: 0 } }
+              - become: { what: { one: { target: 0 } }, add_subtypes: [Villain] }
+              - gain_keyword: { what: { one: { target: 0 } }, keyword: haste }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } }

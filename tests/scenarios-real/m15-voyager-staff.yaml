@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Voyager Staff: {2}, sacrifice it: exile target creature; it returns at the beginning of the next end step"
+cr: ["603.7a", "610.3"]
+verifies: ["Voyager Staff"]
+players:
+  - battlefield: [Voyager Staff, Island, Island, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: Activate Voyager Staff ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears], P1.graveyard: [Voyager Staff] } }
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [], P1.battlefield: [Island, Island, Grizzly Bears] }

@@ -1,0 +1,39 @@
+card: "Urza's Saga"
+faces:
+  - abilities:
+      # Chapter abilities (CR 714.2b); "gains" with no duration lasts while it stays (CR 611.2a).
+      - triggered:
+          trigger: { chapter: 1 }
+          effect:
+            gain_ability:
+              what: { one: this }
+              permanent: true
+              ability: { activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } } }
+      - triggered:
+          trigger: { chapter: 2 }
+          effect:
+            gain_ability:
+              what: { one: this }
+              permanent: true
+              ability:
+                activated:
+                  cost: [{ mana: "{2}" }, tap]
+                  effect:
+                    create_token:
+                      token:
+                        creature:
+                          power: 0
+                          toughness: 0
+                          colors: ""
+                          subtypes: [Construct]
+                          types: [Artifact]
+                          abilities:
+                            - static: { effect: { pump_per: { affected: { this: true }, per: { types: [artifact], controller: you } } } }
+                      count: 1
+                      controller: you
+      - triggered:
+          trigger: { chapter: 3 }
+          effect:
+            seq:
+              - search: { who: you, filter: { types: [artifact], mana_cost_in: ["{0}", "{1}"] }, count: 1, to: battlefield, reveal: false }
+              - shuffle: you

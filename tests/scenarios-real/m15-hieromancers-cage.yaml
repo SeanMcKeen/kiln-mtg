@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hieromancer's Cage: exile a nonland permanent until it leaves; it returns when the Cage goes"
+cr: ["610.3", "603.2"]
+verifies: ["Hieromancer's Cage"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Goblin Bombardment]
+    hand: ["Hieromancer's Cage"]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hieromancer's Cage"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - check: { zones: { exile: [Sol Ring] } }
+expect:
+  zones: { P2.battlefield: [] }

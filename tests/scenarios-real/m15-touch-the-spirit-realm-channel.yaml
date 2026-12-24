@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Touch the Spirit Realm: channel exiles until the beginning of the next end step"
+cr: ["603.7", "610.3"]
+verifies: [Touch the Spirit Realm]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Touch the Spirit Realm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: "Activate Touch the Spirit Realm ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears], P1.graveyard: [Touch the Spirit Realm] } }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears] }

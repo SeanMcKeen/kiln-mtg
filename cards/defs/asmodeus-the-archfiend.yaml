@@ -1,0 +1,20 @@
+card: Asmodeus the Archfiend
+faces:
+  - abilities:
+      # Binding Contract (an ability word, no rules meaning, CR 207.2c): a
+      # draw replacement (CR 614.11). The cards are exiled face down and
+      # linked to Asmodeus (CR 406.3, 607.2a).
+      - replacement:
+          event: { would_draw: { by: you } }
+          instead: { exile: { what: { top_of_library: { owner: you, count: 1 } }, face_down: true, remember: asmodeus } }
+      - activated:
+          cost: [{ mana: "{B}{B}{B}" }]
+          effect: { draw: { who: you, amount: 7 } }
+      # "Return all cards exiled with Asmodeus to their owner's hand and you
+      # lose that much life": as many as are still in exile.
+      - activated:
+          cost: [{ mana: "{B}" }]
+          effect:
+            seq:
+              - lose_life: { who: you, amount: { linked_in_exile: asmodeus } }
+              - move: { what: { one: { remembered: asmodeus } }, to: hand }

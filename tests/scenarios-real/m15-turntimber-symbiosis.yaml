@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Turntimber Symbiosis: a creature from the top seven onto the battlefield; three counters if its mana value is 3 or less"
+cr: ["401.4", "122.6"]
+verifies: ["Turntimber Symbiosis // Turntimber, Serpentine Wood"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: ["Turntimber Symbiosis // Turntimber, Serpentine Wood"]
+    library: [Island, Grizzly Bears, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Turntimber Symbiosis
+  - choose: Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest
+  - pass_all
+  - choose: Take Grizzly Bears
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 3 } }

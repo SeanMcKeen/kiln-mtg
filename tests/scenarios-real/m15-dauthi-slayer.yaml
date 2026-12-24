@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Dauthi Slayer: shadow: blocked only by shadow creatures"
+cr: ["702.28b"]
+verifies: ["Dauthi Slayer"]
+players:
+  - battlefield: [Dauthi Slayer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Dauthi Slayer attacks P2"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, kind: priority } }

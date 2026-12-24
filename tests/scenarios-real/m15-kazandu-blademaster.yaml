@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kazandu Blademaster: whenever it or another Ally you control enters, you may put a +1/+1 counter on it"
+cr: ["603.6a"]
+verifies: ["Kazandu Blademaster"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Kazandu Blademaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kazandu Blademaster
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Kazandu Blademaster: { +1/+1: 1 } }

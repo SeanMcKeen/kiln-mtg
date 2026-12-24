@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eladamri's Call: search for a creature card at instant speed"
+cr: ["701.23a"]
+verifies: ["Eladamri's Call"]
+players:
+  - battlefield: [Forest, Plains]
+    hand: ["Eladamri's Call"]
+    library: [Lightning Bolt, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: "Cast Eladamri's Call"
+  - choose: Pay with Forest, Plains
+  - pass_all
+  - choose: Find Grizzly Bears
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

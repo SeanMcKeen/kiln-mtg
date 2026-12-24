@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Revel in Silence: opponents can't cast spells or activate loyalty abilities this turn; it's exiled"
+cr: ["712.11", "606.3"]
+verifies: ["Flamescroll Celebrant // Revel in Silence"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Flamescroll Celebrant // Revel in Silence"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flamescroll Celebrant"
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+expect:
+  zones: { exile: ["Flamescroll Celebrant"] }

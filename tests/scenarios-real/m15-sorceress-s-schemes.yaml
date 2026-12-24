@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Sorceress's Schemes: return an instant or sorcery card from your graveyard, or an exiled card with flashback you own, to your hand, and add {R} (CR 115.1, 702.34a)"
+cr: ["115.1", "702.34a", "106.4"]
+verifies: ["Sorceress's Schemes"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    graveyard: [Lava Dart, Lightning Bolt]
+    hand: ["Sorceress's Schemes"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Lava Dart's flashback exiles it.
+  - choose: Cast Lava Dart
+  - choose: Target P2
+  - choose: Sacrifice Mountain (P1)
+  - pass_all
+  - check: { zones: { exile: [Lava Dart] }, life: { P2: 19 } }
+  - choose: "Cast Sorceress's Schemes"
+  # Either zone: the graveyard's instant, or the exiled flashback card.
+  - check: { decision: { player: P1, options: [Target Lightning Bolt, Target Lava Dart] } }
+  - choose: Target Lava Dart
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - check: { pool: { P1: "{R}" } }
+expect:
+  zones:
+    P1.hand: [Lava Dart]
+    P1.graveyard: [Mountain, Lightning Bolt, "Sorceress's Schemes"]
+    exile: []

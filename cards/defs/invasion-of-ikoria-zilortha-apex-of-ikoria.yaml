@@ -1,0 +1,17 @@
+card: "Invasion of Ikoria // Zilortha, Apex of Ikoria"
+faces:
+  # Invasion of Ikoria: a Siege (CR 310.11); its protector, defense and
+  # "defeated" trigger are intrinsic.
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            seq:
+              # "your library and/or graveyard": one search over both, then a
+              # shuffle (as Finale of Devastation).
+              - search: { who: you, filter: { types: [creature], not_subtypes: [Human] }, max_mana_value: x, count: 1, to: battlefield, reveal: false, graveyard: true }
+              - shuffle: you
+  # Zilortha, Apex of Ikoria (the back face, CR 712.2).
+  - abilities:
+      - keyword: reach
+      - static: { effect: { rule: non_humans_assign_as_though_unblocked } }

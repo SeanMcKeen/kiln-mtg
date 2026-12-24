@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flame Jab: retrace: cast from the graveyard by discarding a land card too"
+cr: ["702.81a", "601.2b"]
+verifies: ["Flame Jab"]
+players:
+  - battlefield: [Mountain]
+    hand: [Island, Opt]
+    graveyard: [Flame Jab]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flame Jab
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Flame Jab, Island], P1.hand: [Opt] }

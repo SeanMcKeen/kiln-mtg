@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Castle Garenbrig: six {G} for creature spells or abilities of creatures only; Rampant Growth can't use it"
+cr: ["106.6", "605.1a", "602.2b"]
+verifies: [Castle Garenbrig]
+players:
+  - battlefield: [Castle Garenbrig, Forest, Forest, Forest, Forest, Albino Troll]
+    hand: [Rampant Growth, Grizzly Bears, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Castle Garenbrig for {G}{G}{G}{G}{G}{G}
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - check: { pool: { P1: "{G}{G}{G}{G}{G}{G}" } }
+  # Only restricted mana: Rampant Growth (a sorcery) isn't castable (CR 106.6).
+  - check: { decision: { player: P1, options: ["Pass", "Cast Grizzly Bears", "Cast Llanowar Elves", "Activate Albino Troll ability 2"] } }
+  - choose: Cast Grizzly Bears
+  - choose: Pay with 2 from pool
+  - pass_all
+  - choose: Cast Llanowar Elves
+  - choose: Pay with 1 from pool
+  - pass_all
+  # An ability of a creature (CR 602.2b): regenerate the Troll.
+  - choose: Activate Albino Troll ability 2
+  - choose: Pay with 2 from pool
+  - pass_all
+expect:
+  pool: { P1: "{G}" }
+  zones: { P1.battlefield: [Castle Garenbrig, Forest, Forest, Forest, Forest, Albino Troll, Grizzly Bears, Llanowar Elves], P1.hand: [Rampant Growth] }

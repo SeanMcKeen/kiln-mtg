@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Force of Vigor: on an opponent's turn, exile a green card instead of paying; destroy up to two artifacts or enchantments"
+cr: ["118.9", "115.1"]
+verifies: [Force of Vigor]
+players:
+  - hand: [Force of Vigor, Birds of Paradise]
+  - battlefield: [Sol Ring, Smothering Tithe]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - choose: Cast Force of Vigor
+  - choose: Target Sol Ring (P2)
+  - choose: Target Smothering Tithe (P2)
+  - check: { zones: { stack: [Force of Vigor], exile: [Birds of Paradise] } }
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring, Smothering Tithe], exile: [Birds of Paradise] }

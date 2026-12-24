@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ministrant of Obligation: afterlife 2: dying makes two 1/1 white and black flying Spirits"
+cr: ["702.135a", "111.1"]
+verifies: ["Ministrant of Obligation"]
+players:
+  - battlefield: [Ministrant of Obligation, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Ministrant of Obligation (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Spirit Token, Spirit Token], P1.graveyard: [Ministrant of Obligation, Lightning Bolt] }

@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Jeweled Amulet: {1}, {T}: a charge counter, noting the mana spent (blue); later {T}, remove it: add one mana of that type"
+cr: ["602.5b", "605.1a", "106.4"]
+verifies: [Jeweled Amulet]
+players:
+  - battlefield: [Jeweled Amulet, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Jeweled Amulet ability 1
+  - choose: Pay with Island
+  - pass_all
+  - check: { counters: { Jeweled Amulet: { charge: 1 } }, decision: { player: P1, options_exclude: [Activate Jeweled Amulet ability 1] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Activate Jeweled Amulet for {U}"
+expect:
+  pool: { P1: "{U}" }
+  counters: { Jeweled Amulet: { charge: 0 } }

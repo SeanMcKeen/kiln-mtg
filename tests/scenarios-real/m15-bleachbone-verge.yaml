@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Bleachbone Verge: {T}: add {W} only while you control a Plains or a Swamp"
+cr: ["602.5b", "605.1a"]
+verifies: ["Bleachbone Verge"]
+players:
+  - battlefield: [Bleachbone Verge, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Bleachbone Verge for {W}"
+expect:
+  pool: { P1: "{W}" }

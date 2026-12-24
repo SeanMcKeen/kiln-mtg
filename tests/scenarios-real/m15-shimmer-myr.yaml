@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shimmer Myr: artifact spells as though they had flash"
+cr: ["601.3b", "702.8a"]
+verifies: [Shimmer Myr]
+players:
+  - battlefield: [Shimmer Myr, Island]
+    hand: [Sol Ring, Opt]
+  - {}
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Sol Ring] } }
+  - choose: Cast Sol Ring
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Shimmer Myr, Island, Sol Ring] }

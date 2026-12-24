@@ -2,7 +2,7 @@
 type: research
 status: draft
 tags: [research, cedh, data, validation]
-updated: 2026-10-20
+updated: 2026-11-03
 ---
 
 # cEDH Ground-Truth Data
@@ -11,7 +11,8 @@ These are sources for (a) real competitive decklists to simulate and (b) real ou
 
 | Source | What | Access | Notes |
 |---|---|---|---|
-| **EDHTop16** (edhtop16.com) | cEDH tournament results, standings (W/L/D), commander meta share, conversion rates, card play rates, **entry decklists** | **Public GraphQL API at `https://edhtop16.com/api/graphql`**, no auth, introspection enabled, rate limits for fair use (per its `llms.txt`) | Sponsored by Topdeck.gg. Its open-source repo license wasn't stated, so check terms before bulk use. |
+| **EDHTop16** (edhtop16.com) | cEDH tournament results, standings (W/L/D), commander meta share, conversion rates, card play rates, **entry decklists** | Its `llms.txt` describes a public GraphQL API. Since 2026-10 the API accepts only the site's persisted queries (Q43, resolved). **The public rendered pages work:** the meta table, commander result lists, and every entry's full decklist (`/tournament/<slug>/decklist/<id>`) | Sponsored by Topdeck.gg. No published terms, and the source repo is private now (Q35, resolved). Used for [[cEDH Meta Snapshot 2026-11]]. |
+| **TopDeck.gg** decklists | The original list behind each EDHTop16 entry (`topdeck.gg/deck/<slug>/<id>`) | Website | Linked from every corpus fixture's header. |
 | **Topdeck.gg** | Tournament platform (pairings, results) | TBD | Likely the upstream source for EDHTop16. |
 | **EDHREC** | Card popularity across Commander (casual-heavy), articles (e.g. seat-order analysis) | Website. Scryfall exposes `edhrec_rank` | Good for prioritizing coverage in [[M11 Full Card Pool]]. |
 | **cedhstats.org / playgroup.gg** | Per-commander and per-seat results | Website | Small samples. |

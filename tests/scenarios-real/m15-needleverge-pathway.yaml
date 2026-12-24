@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Needleverge Pathway // Pillarverge Pathway: a modal double-faced land played as either face (parser-defined faces)"
+cr: ["712.12", "305.2"]
+verifies: ["Needleverge Pathway // Pillarverge Pathway"]
+players:
+  - hand: ["Needleverge Pathway // Pillarverge Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: ["Play Needleverge Pathway"] } }
+  - choose: "Play Needleverge Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Needleverge Pathway", "Play Pillarverge Pathway"] } }
+  - choose: "Play Pillarverge Pathway"
+  - choose: "Tap Pillarverge Pathway for {W}"
+expect:
+  pool: { P1: "{W}" }

@@ -1,0 +1,14 @@
+card: Talon Gates of Madara
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [creature] } }, up_to: 1 }]
+          effect: { phase_out: { what: { one: { target: 0 } } } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      - activated: { cost: [{ mana: "{1}" }, tap], effect: { add_mana: { mana: { any_color: 1 } } } }
+      # Works from the hand (CR 113.6b). Putting it onto the battlefield isn't playing a land (CR 305.4).
+      - activated:
+          zone: hand
+          cost: [{ mana: "{4}" }]
+          effect: { move: { what: { one: this }, to: battlefield } }

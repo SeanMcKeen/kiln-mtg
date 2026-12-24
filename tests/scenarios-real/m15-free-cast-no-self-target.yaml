@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "A spell cast during resolution can't be its own target: Malcolm can't cast a discarded Flashback with no other target"
+cr: ["115.5", "608.2g", "601.2c"]
+verifies: ["Malcolm, Alluring Scoundrel", Flashback]
+players:
+  - battlefield: [{ card: "Malcolm, Alluring Scoundrel", counters: { chorus: 3 } }]
+    hand: [Flashback]
+    library: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: "Malcolm, Alluring Scoundrel attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Discard Flashback
+  # With 4 chorus counters the free cast would be offered, but Flashback's
+  # only instant or sorcery in the graveyard would be itself.
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  zones: { P1.graveyard: [Flashback], P1.hand: [Forest] }
+  counters: { "Malcolm, Alluring Scoundrel": { chorus: 4 } }

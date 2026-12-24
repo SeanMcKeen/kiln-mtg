@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Invasion of Ikoria: a Siege with six defense and an opponent protecting it; finds a non-Human creature with mana value X or less"
+cr: ["310.4b", "310.11a", "701.23a", "107.3m"]
+verifies: ["Invasion of Ikoria // Zilortha, Apex of Ikoria"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: ["Invasion of Ikoria // Zilortha, Apex of Ikoria"]
+    library: [Seedborn Muse, Llanowar Elves]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Invasion of Ikoria
+  - choose: Choose 2
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+  - check: { decision: { player: P1, options: [Choose P2, Choose P3] } }
+  - choose: Choose P3
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Find Llanowar Elves], options_exclude: [Find Seedborn Muse] } }
+  - choose: Find Llanowar Elves
+expect:
+  counters: { Invasion of Ikoria: { defense: 6 } }
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Invasion of Ikoria, Llanowar Elves] }

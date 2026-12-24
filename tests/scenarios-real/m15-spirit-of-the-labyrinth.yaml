@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Spirit of the Labyrinth: Brainstorm draws only one card (the others don't happen), then puts back two"
+cr: ["121.1", "101.2"]
+verifies: [Spirit of the Labyrinth]
+players:
+  - battlefield: [Spirit of the Labyrinth, Island]
+    hand: [Brainstorm, Lightning Bolt]
+    library: [Grizzly Bears, Sol Ring, Mind Stone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Brainstorm
+  - choose: Pay with Island
+  - pass_all
+  - check: { zones: { P1.hand: [Grizzly Bears, Lightning Bolt] } }
+  - choose: Put on top Lightning Bolt
+  # The second card back is the only one left.
+expect:
+  zones: { P1.hand: [] }
+  library_top: { P1: [Grizzly Bears, Lightning Bolt, Sol Ring] }

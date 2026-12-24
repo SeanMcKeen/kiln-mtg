@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mogg Salvage: without an opponent's Island the free cost isn't available"
+cr: ["118.9"]
+verifies: ["Mogg Salvage"]
+players:
+  - battlefield: [Mountain]
+    hand: [Mogg Salvage]
+  - battlefield: [Plains, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Mogg Salvage] } }
+expect:
+  zones: { P1.hand: [Mogg Salvage] }

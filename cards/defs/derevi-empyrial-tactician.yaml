@@ -1,0 +1,13 @@
+card: "Derevi, Empyrial Tactician"
+faces:
+  - abilities:
+      - keyword: flying
+      - triggered:
+          trigger: { any_of: [{ enters: { this: true } }, { deals_combat_damage_to_player: { types: [creature], controller: you } }] }
+          targets: [{ what: { object: {} } }]
+          effect: { may: { tap_or_untap: { one: { target: 0 } } } }
+      # Works from the command zone (CR 113.6c).
+      - activated:
+          zone: command
+          cost: [{ mana: "{1}{G}{W}{U}" }]
+          effect: { move: { what: { one: this }, to: battlefield } }

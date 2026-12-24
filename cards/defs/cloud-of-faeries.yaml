@@ -1,0 +1,12 @@
+card: Cloud of Faeries
+faces:
+  - abilities:
+      - keyword: flying
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect: { untap_up_to: { filter: { types: [land] }, count: 2 } }
+      # Cycling {2} (CR 702.29a): works from the hand.
+      - activated:
+          zone: hand
+          cost: [{ mana: "{2}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          effect: { draw: { who: you, amount: 1 } }

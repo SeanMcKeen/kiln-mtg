@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Changeling Outcast: can't be blocked (and can't block)"
+cr: ["509.1b", "509.1a"]
+verifies: [Changeling Outcast]
+players:
+  - battlefield: [Changeling Outcast]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Changeling Outcast attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

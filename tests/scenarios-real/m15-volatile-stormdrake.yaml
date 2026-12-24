@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Volatile Stormdrake: exchange it for an opponent's creature, get four energy, and pay energy equal to its mana value to keep it"
+cr: ["701.12a", "122.1", "118.12"]
+verifies: [Volatile Stormdrake]
+players:
+  - battlefield: [Island, Island]
+    hand: [Volatile Stormdrake]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Volatile Stormdrake
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - { player: P1, choose: Pay }
+expect:
+  zones: { P1.battlefield: [Island, Island, Grizzly Bears], P2.battlefield: [Volatile Stormdrake] }

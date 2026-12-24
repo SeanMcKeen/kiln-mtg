@@ -1,0 +1,19 @@
+card: Marionette Apprentice
+faces:
+  - abilities:
+      # Fabricate 1 (CR 702.123a): a +1/+1 counter on it, or a 1/1 colorless
+      # Servo artifact creature token.
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            modal:
+              min: 1
+              max: 1
+              modes:
+                - put_counters: { what: { one: this }, counter: +1/+1, amount: 1 }
+                - create_token: { token: { creature: { power: 1, toughness: 1, colors: "", subtypes: [Servo], types: [artifact] } }, count: 1, controller: you }
+      # "Whenever another creature or artifact you control is put into a
+      # graveyard from the battlefield, each opponent loses 1 life."
+      - triggered:
+          trigger: { dies: { other: true, controller: you, any_of: [{ types: [creature] }, { types: [artifact] }] } }
+          effect: { for_each_player: { players: opponent, effect: { lose_life: { who: each, amount: 1 } } } }

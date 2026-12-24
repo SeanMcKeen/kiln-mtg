@@ -42,6 +42,26 @@ impl Game {
             object: what,
             to: host,
         });
+        // "You control enchanted [permanent]" (layer 2, CR 613.1b).
+        if let Target::Object(h) = host
+            && let Some(o) = self.obj(what).copied()
+            && self.def(o.def).abilities.iter().any(|a| {
+                matches!(
+                    a,
+                    kiln_cards::ir::Ability::Static(s)
+                        if s.effect == kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::ControlEnchanted
+                        )
+                )
+            })
+        {
+            self.end_stale_attached_control();
+            self.gain_control(
+                h,
+                o.controller,
+                crate::layers::Duration::WhileAttached(what),
+            );
+        }
     }
 
     pub(crate) fn unattach(&mut self, what: ObjectId) {
@@ -59,7 +79,7 @@ impl Game {
             .retain(|(a, _, _)| objects.get(*a).is_some());
     }
 
-    fn has_subtype(&self, id: ObjectId, sub: &str) -> bool {
+    pub(crate) fn has_subtype(&self, id: ObjectId, sub: &str) -> bool {
         self.chars(id)
             .is_some_and(|c| c.type_line().has_subtype(sub))
     }
@@ -144,6 +164,31 @@ impl Game {
                 _ => auras.push(id),
             }
         }
+        // CR 704.5y: of the Roles one player controls on a permanent, only
+        // the newest stays.
+        let roles: Vec<(ObjectId, Target, Option<PlayerId>, u64)> = self
+            .battlefield
+            .iter()
+            .filter(|id| !auras.contains(id) && self.has_subtype(**id, "Role"))
+            .filter_map(|&id| {
+                let host = self.attachments.iter().find(|(a, _, _)| *a == id)?.1;
+                let o = self.obj(id)?;
+                Some((
+                    id,
+                    host,
+                    self.chars(id).map(|c| c.controller()),
+                    o.timestamp,
+                ))
+            })
+            .collect();
+        for &(id, host, ctl, ts) in &roles {
+            if roles
+                .iter()
+                .any(|&(o, h, c, t)| o != id && h == host && c == ctl && t > ts)
+            {
+                auras.push(id);
+            }
+        }
         for &(a, host, _) in &self.attachments {
             if self.obj(a).is_none_or(|o| o.zone != ZoneId::Battlefield)
                 || self.has_subtype(a, "Aura")
@@ -172,7 +217,7 @@ impl Game {
     }
 
     /// Effect::Attach: attach the source to `host` if it can be (CR 701.3b).
-    pub(crate) fn attach_source(&mut self, source: ObjectId, host: ObjectId) {
+    pub(crate) fn attach_source(&mut self, source: ObjectId, host: ObjectId, bound: bool) {
         if self
             .obj(source)
             .is_none_or(|o| o.zone != ZoneId::Battlefield)
@@ -180,17 +225,27 @@ impl Game {
         {
             return;
         }
+        // CR 702.151b: an Equipment with reconfigure may attach while a creature.
+        let reconfigures = self.obj_def(source).is_some_and(|d| {
+            d.abilities.iter().any(|a| {
+                matches!(
+                    a,
+                    kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::Reconfigure(_))
+                )
+            })
+        });
         if self.has_subtype(source, "Equipment")
-            && (!self.is_creature(host) || self.is_creature(source))
+            && (!self.is_creature(host) || (self.is_creature(source) && !reconfigures))
         {
             return;
         }
-        self.attach(source, Target::Object(host), false);
+        self.attach(source, Target::Object(host), bound);
     }
 
     /// Animate Dead: the card the source enchants returns to the battlefield
-    /// under `controller`'s control, and the source is attached to it.
-    pub(crate) fn return_attached(&mut self, source: ObjectId, controller: PlayerId) {
+    /// under `controller`'s control (tapped for Dance of the Dead), and the
+    /// source is attached to it.
+    pub(crate) fn return_attached(&mut self, source: ObjectId, controller: PlayerId, tapped: bool) {
         if self
             .obj(source)
             .is_none_or(|o| o.zone != ZoneId::Battlefield)
@@ -208,7 +263,16 @@ impl Game {
         {
             return;
         }
-        if let Some(new) = self.move_object(card, ZoneId::Battlefield, true) {
+        let counters = self.entering_counters(card, ZoneId::Battlefield);
+        // CR 110.5b: it enters tapped if the effect says so (not tapped after
+        // entering, so nothing sees it become tapped).
+        let entered = self.move_object_with(card, ZoneId::Battlefield, true, |g, new| {
+            if tapped && let Some(n) = g.objects.get_mut(new) {
+                n.tapped = true;
+            }
+            g.add_entering_counters(new, counters.as_ref());
+        });
+        if let Some(new) = entered {
             self.set_controller(new, controller);
             self.attach(source, Target::Object(new), true);
         }
@@ -292,5 +356,10 @@ impl Game {
                 .player_rules_eot
                 .iter()
                 .any(|(q, r)| *q == p && *r == rule)
+            || (!self.player_rules_forever.is_empty()
+                && self
+                    .player_rules_forever
+                    .iter()
+                    .any(|(q, r)| *q == p && *r == rule))
     }
 }

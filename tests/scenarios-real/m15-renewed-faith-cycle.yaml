@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Renewed Faith: when you cycle it, you may gain 2 life (before the cycling draw)"
+cr: ["702.29c", "702.29a"]
+verifies: ["Renewed Faith"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Renewed Faith]
+    library: [Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Renewed Faith ability 4"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.hand: [Opt], P1.graveyard: [Renewed Faith] }

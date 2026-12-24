@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Venerated Stormsinger: mobilize 1 — a tapped and attacking 1/1 Warrior, sacrificed at the next end step (and its death drains)"
+cr: ["702.181a", "508.4", "603.7a"]
+verifies: [Venerated Stormsinger]
+players:
+  - battlefield: [Venerated Stormsinger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Venerated Stormsinger attacks P2
+  - pass_all
+  - check: { zones: { P1.battlefield: [Venerated Stormsinger, Warrior Token] }, tapped: { Warrior Token: true } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 16 } }
+  - pass_all
+  - pass_all
+  - check: { step: end }
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 15 }
+  zones: { P1.battlefield: [Venerated Stormsinger] }

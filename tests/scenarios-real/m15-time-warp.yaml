@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Time Warp: target player takes an extra turn after this one"
+cr: ["500.7", "115.1"]
+verifies: [Time Warp]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Time Warp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Time Warp
+  - choose: Target P1
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, kind: priority } }
+expect:
+  result: in_progress

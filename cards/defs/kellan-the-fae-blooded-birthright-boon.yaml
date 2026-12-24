@@ -1,0 +1,18 @@
+card: "Kellan, the Fae-Blooded // Birthright Boon"
+faces:
+  # Kellan, the Fae-Blooded.
+  - abilities:
+      - keyword: double_strike
+      - static:
+          effect:
+            pump_per:
+              affected: { types: [creature], controller: you, other: true }
+              per: { any_of: [{ subtypes: [Aura] }, { subtypes: [Equipment] }], attached_to_this: true }
+              power_only: true
+  # Birthright Boon, its Adventure (CR 715).
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - search: { who: you, filter: { any_of: [{ subtypes: [Aura] }, { subtypes: [Equipment] }] }, count: 1, to: hand, reveal: true }
+              - shuffle: you

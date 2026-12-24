@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mount Doom: sacrifice it and a legendary artifact: choose up to two creatures, then destroy the rest"
+cr: ["701.8a", "701.21a", "602.5d"]
+verifies: [Mount Doom]
+players:
+  - battlefield: [Mount Doom, Swamp, Mountain, Mountain, Mountain, Mountain, Mountain, Sol Ring, "Liberator, Urza's Battlethopter", Grizzly Bears, The One Ring]
+  - battlefield: [Llanowar Elves, Seedborn Muse]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mount Doom ability 3"
+  - choose: Pay with Swamp, Mountain, Mountain, Mountain, Mountain, Sol Ring
+  - choose: "Sacrifice The One Ring (P1)"
+  - pass_all
+  - choose: "Choose Grizzly Bears (P1)"
+  - choose: "Choose Seedborn Muse (P2)"
+expect:
+  zones:
+    P1.battlefield: [Swamp, Mountain, Mountain, Mountain, Mountain, Mountain, Sol Ring, Grizzly Bears]
+    P2.battlefield: [Seedborn Muse]

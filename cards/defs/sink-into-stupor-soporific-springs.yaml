@@ -1,0 +1,19 @@
+card: "Sink into Stupor // Soporific Springs"
+faces:
+  # Sink into Stupor.
+  - abilities:
+      - spell:
+          targets: [{ what: { spell_or_permanent: { not_types: [land], controller: opponent } } }]
+          effect: { move: { what: { one: { target: 0 } }, to: hand } }
+  # Soporific Springs (the back face, CR 712.2).
+  - abilities:
+      # "As this land enters, you may pay 3 life. If you don't, it enters tapped" (CR 614.12).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{U}" } } } }

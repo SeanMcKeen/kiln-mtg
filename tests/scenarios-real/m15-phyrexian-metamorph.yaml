@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Metamorph: pay 2 life for {U/P}; enters as a copy of a creature"
+cr: ["707.9", "107.4f"]
+verifies: [Phyrexian Metamorph]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Phyrexian Metamorph]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Phyrexian Metamorph
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Copy Grizzly Bears (P2)
+expect:
+  life: { P1: 18 }
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Grizzly Bears] }

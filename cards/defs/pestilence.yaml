@@ -1,0 +1,13 @@
+card: Pestilence
+faces:
+  - abilities:
+      - triggered:
+          trigger: { beginning_of: { step: end, whose: any } }
+          condition: { not: { at_least: [{ count: { types: [creature] } }, 1] } }
+          effect: { sacrifice: { who: you, what: { one: this } } }
+      - activated:
+          cost: [{ mana: "{B}" }]
+          effect:
+            seq:
+              - deal_damage: { to: { each: { types: [creature] } }, amount: 1 }
+              - for_each_player: { players: any, effect: { deal_damage: { to: { player: each }, amount: 1 } } }

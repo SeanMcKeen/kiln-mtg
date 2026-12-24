@@ -1,0 +1,17 @@
+card: "Dragon's Rage Channeler"
+faces:
+  - abilities:
+      # Surveil 1 (CR 701.25a).
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect: { look_at_top: { who: you, count: 1, take: { filter: {}, up_to: 1, to: graveyard }, rest: top_any_order } }
+      # Delirium: four or more card types among cards in your graveyard (CR 205.2a).
+      - static:
+          condition: { at_least: [{ card_types_in_graveyard: you }, 4] }
+          effect:
+            multi:
+              - pump: { affected: { this: true }, power: 2, toughness: 2 }
+              - grant: { affected: { this: true }, keyword: flying }
+      - static:
+          condition: { at_least: [{ card_types_in_graveyard: you }, 4] }
+          effect: { rule: attacks_each_combat }

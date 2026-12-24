@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Promise of Bunrei: two creatures die at once; the first trigger sacrifices it for four Spirits, the second can't sacrifice it and makes none"
+cr: ["603.2", "603.10a", "603.3b", "608.2c", "701.21a"]
+verifies: [Promise of Bunrei]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Promise of Bunrei, Llanowar Elves, Birds of Paradise]
+    hand: [Toxic Deluge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Toxic Deluge
+  - choose: Choose 1
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  # Two triggers at once; P1 orders them (CR 603.3b).
+  - choose: Put Promise of Bunrei ability 1 on the stack
+  - pass_all
+  - check: { zones: { P1.graveyard: [Toxic Deluge, Llanowar Elves, Birds of Paradise, Promise of Bunrei] } }
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Spirit Token, Spirit Token, Spirit Token, Spirit Token], stack: [] }

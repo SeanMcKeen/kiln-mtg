@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Deafening Silence: a second noncreature spell in a turn can't be cast; creature spells still can"
+cr: ["101.2", "601.3"]
+verifies: [Deafening Silence]
+players:
+  - battlefield: [Deafening Silence, Island, Island, Forest, Forest]
+    hand: [Opt, Brainstorm, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Opt
+  - choose: Pay with Island
+  - pass_all
+  - choose: Stop
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Brainstorm], options_include: [Cast Grizzly Bears] } }
+expect:
+  zones: { P1.graveyard: [Opt] }

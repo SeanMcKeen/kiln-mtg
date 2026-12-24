@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "River's Rebuke: return all nonland permanents target player controls to their owner's hand (only that player's)"
+cr: ["400.7", "601.2c"]
+verifies: ["River's Rebuke"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Island, Grizzly Bears]
+    hand: ["River's Rebuke"]
+  - battlefield: [Llanowar Elves, Sol Ring, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast River's Rebuke"
+  - choose: Target P2
+  - choose: "Pay with Island, Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Llanowar Elves, Sol Ring], P2.battlefield: [Forest], P1.battlefield: [Island, Island, Island, Island, Island, Island, Grizzly Bears] }

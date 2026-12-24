@@ -1,0 +1,17 @@
+card: Counterbalance
+faces:
+  - abilities:
+      # "you may reveal the top card of your library. If you do, counter that
+      # spell if it has the same mana value as the revealed card."
+      - triggered:
+          trigger: { cast: { by: opponent, spell: {} } }
+          effect:
+            may:
+              seq:
+                - reveal: { top_of_library: { owner: you, count: 1 } }
+                - if:
+                    condition:
+                      all:
+                        - { at_least: [{ mana_value_of: triggering }, { top_of_library_mana_value: you }] }
+                        - { at_least: [{ top_of_library_mana_value: you }, { mana_value_of: triggering }] }
+                    then: { counter: { one: triggering } }

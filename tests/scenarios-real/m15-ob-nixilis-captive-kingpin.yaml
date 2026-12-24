@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Ob Nixilis, Captive Kingpin: two opponents each losing exactly 1 life at once trigger it once: a +1/+1 counter and the top card exiled, playable until P1's next end step"
+cr: ["603.2c", "603.3", "120.3a"]
+verifies: ["Ob Nixilis, Captive Kingpin"]
+players:
+  - battlefield: ["Ob Nixilis, Captive Kingpin", Mountain, Mountain, Mountain, Mountain]
+    hand: ["Lindblum, Industrial Regency // Mage Siege", Sol Ring]
+    library: [Island, Forest]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lindblum, Industrial Regency"
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  # The Wizard deals 1 damage to each opponent: one batch, one trigger.
+  - choose: Cast Sol Ring
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { life: { P2: 19, P3: 19 } }
+  - pass_all
+  - pass_all
+  # The exiled Island may be played (CR 305.1, 601.3).
+  - check: { decision: { player: P1, options_include: [Play Island] } }
+expect:
+  # One counter: one batch of simultaneous loss, not one trigger per opponent.
+  counters: { "Ob Nixilis, Captive Kingpin": { +1/+1: 1 } }
+  pt: { "Ob Nixilis, Captive Kingpin": [5, 4] }
+  zones: { exile: [Island, "Lindblum, Industrial Regency"], P1.battlefield: ["Ob Nixilis, Captive Kingpin", Mountain, Mountain, Mountain, Mountain, Wizard Token, Sol Ring] }

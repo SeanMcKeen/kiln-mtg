@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Aven Riftwatcher: the last time counter removed: sacrifice it, and its leave trigger gains 2 life"
+cr: ["702.63a", "603.10a"]
+verifies: ["Aven Riftwatcher"]
+players:
+  - battlefield: [{ card: Aven Riftwatcher, counters: { time: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.graveyard: [Aven Riftwatcher] }

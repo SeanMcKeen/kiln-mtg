@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Manamorphose: add two mana in any combination of colors and draw a card"
+cr: ["106.1", "605.1a"]
+verifies: [Manamorphose]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Manamorphose]
+    library: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Manamorphose
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - choose: "Add {U}{B}"
+expect:
+  pool: { P1: "{U}{B}" }
+  zones: { P1.hand: [Forest] }

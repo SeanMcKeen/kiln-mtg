@@ -1,0 +1,13 @@
+card: Increasing Ambition
+faces:
+  - abilities:
+      # Cast from a graveyard (flashback): two cards instead of one.
+      - spell:
+          effect:
+            seq:
+              - if:
+                  condition: cast_from_graveyard
+                  then: { search: { who: you, filter: {}, count: 2, to: hand, reveal: false } }
+                  otherwise: { search: { who: you, filter: {}, count: 1, to: hand, reveal: false } }
+              - shuffle: you
+      - keyword: { flashback: [{ mana: "{7}{B}" }] }

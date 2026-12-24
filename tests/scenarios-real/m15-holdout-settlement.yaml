@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Holdout Settlement: {T}, tap an untapped creature you control: one mana of any color"
+cr: ["605.1a", "302.6"]
+verifies: ["Holdout Settlement"]
+players:
+  - battlefield: ["Holdout Settlement", { card: Grizzly Bears, sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Holdout Settlement for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }
+  tapped: { Grizzly Bears: true }

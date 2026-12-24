@@ -1,0 +1,14 @@
+card: Gemstone Mine
+faces:
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: { enters_with_counters: { counter: mining, amount: 3 } }
+      - activated:
+          cost: [tap, { remove_counters: { counter: mining, amount: 1 } }]
+          effect:
+            seq:
+              - add_mana: { mana: { any_color: 1 } }
+              - if:
+                  condition: { not: { at_least: [{ counters_on: { what: this, counter: mining } }, 1] } }
+                  then: { sacrifice: { who: you, what: { one: this } } }

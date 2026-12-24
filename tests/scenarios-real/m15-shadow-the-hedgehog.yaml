@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Shadow the Hedgehog: a spell paid with artifact mana has split second; land mana doesn't give it"
+cr: ["702.61a", "106.3", "601.2h"]
+verifies: [Shadow the Hedgehog]
+players:
+  - battlefield: [Shadow the Hedgehog, Talisman of Indulgence, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - battlefield: [Island, Island, Island]
+    hand: [Flare of Denial]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_include: [Cast Flare of Denial] } }
+  - { player: P2, choose: Pass }
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Talisman of Indulgence
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Flare of Denial] } }
+  - { player: P2, choose: Pass }
+  - pass_all
+expect:
+  life: { P2: 14, P1: 19 }

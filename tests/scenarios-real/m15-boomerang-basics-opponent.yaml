@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boomerang Basics: bouncing an opponent's permanent draws nothing"
+cr: ["608.2c", "400.7"]
+verifies: ["Boomerang Basics"]
+players:
+  - battlefield: [Island, Grizzly Bears]
+    hand: [Boomerang Basics]
+    library: [Opt, Plains]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Boomerang Basics
+  - choose: "Target Memnite (P2)"
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P2.hand: [Memnite], P1.hand: [] }

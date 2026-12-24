@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "K-9, Mark I: while it's untapped, other legendary creatures you control have ward {1}; an opponent's Lightning Bolt without {1} more is countered"
+cr: ["702.21a", "611.3a"]
+verifies: ["K-9, Mark I"]
+players:
+  - battlefield: ["K-9, Mark I", "Ragavan, Nimble Pilferer"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Ragavan, Nimble Pilferer (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  # Ward's trigger: P2 can't pay {1}, so Lightning Bolt is countered.
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["K-9, Mark I", "Ragavan, Nimble Pilferer"], P2.graveyard: [Lightning Bolt] }
+  life: { P1: 20 }

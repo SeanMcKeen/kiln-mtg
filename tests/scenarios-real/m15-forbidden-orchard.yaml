@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Forbidden Orchard: tapping it for mana gives target opponent a 1/1 Spirit"
+cr: ["605.1b", "111.1"]
+verifies: [Forbidden Orchard]
+players:
+  - battlefield: [Forbidden Orchard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forbidden Orchard for mana"
+  - choose: "Add {G}"
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Spirit Token] }

@@ -1,0 +1,16 @@
+card: "Birgi, God of Storytelling // Harnfel, Horn of Bounty"
+faces:
+  # Birgi, God of Storytelling. "Creatures you control can boast twice …" is left out: no
+  # supported card has boast (CR 702.142), so it can't change a game the engine runs.
+  - abilities:
+      - triggered:
+          trigger: { cast: { by: you, spell: {} } }
+          effect: { add_mana: { mana: { fixed: "{R}" }, keep_until_end_of_turn: true } }
+  # Harnfel, Horn of Bounty (the back face, CR 712.2).
+  - abilities:
+      - activated:
+          cost: [{ discard: { chosen: { count: 1 } } }]
+          effect:
+            seq:
+              - exile: { what: { top_of_library: { owner: you, count: 2 } }, remember: harnfel }
+              - may_play: { what: { one: { remembered: harnfel } }, lands: true }

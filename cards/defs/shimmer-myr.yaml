@@ -1,0 +1,5 @@
+card: Shimmer Myr
+faces:
+  - abilities:
+      - keyword: flash
+      - static: { effect: { player_rule: { who: you, rule: cast_artifacts_as_though_flash } } }

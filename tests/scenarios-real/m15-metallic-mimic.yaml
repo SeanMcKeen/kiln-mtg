@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Metallic Mimic: naming Bear, it is a Bear, and Grizzly Bears enters with an additional +1/+1 counter; a non-Bear doesn't"
+cr: ["205.3m", "614.1c", "614.12", "122.6"]
+verifies: [Metallic Mimic]
+players:
+  - battlefield: [Island, Island, Forest, Forest, Island, Island]
+    hand: [Metallic Mimic, Grizzly Bears, Lord of Atlantis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Metallic Mimic
+  - choose: Pay manually
+  - choose: Tap Forest for {G}
+  - choose: Tap Island for {U}
+  - choose: Spend {G}
+  - choose: Spend {U}
+  - pass_all
+  - choose: Choose Bear
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Island, Forest
+  - pass_all
+  - choose: Cast Lord of Atlantis
+  - choose: Pay with Island, Island
+  - pass_all
+  # A Bear enters with an additional +1/+1 counter (CR 614.1c); the Lord,
+  # a Merfolk, doesn't. Mimic itself is a Bear, not a Merfolk.
+  - check: { pt: { Grizzly Bears: [3, 3], Lord of Atlantis: [2, 2], Metallic Mimic: [2, 1] } }
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

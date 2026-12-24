@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "K-9, Mark I tapped: no ward, so Lightning Bolt kills the legendary creature"
+cr: ["702.21a", "611.3a"]
+verifies: ["K-9, Mark I"]
+players:
+  - battlefield: [{ card: "K-9, Mark I", tapped: true }, "Ragavan, Nimble Pilferer"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Ragavan, Nimble Pilferer (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["K-9, Mark I"], P1.graveyard: ["Ragavan, Nimble Pilferer"], P2.graveyard: [Lightning Bolt] }

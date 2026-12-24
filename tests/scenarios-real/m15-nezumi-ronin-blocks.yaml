@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nezumi Ronin: bushido 1: when it blocks it gets +1/+1"
+cr: ["702.45a", "509.1"]
+verifies: [Nezumi Ronin]
+players:
+  - battlefield: [Memnite]
+  - battlefield: [Nezumi Ronin]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Memnite attacks P2
+  - pass_all
+  - { player: P2, choose: "Nezumi Ronin blocks Memnite (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P2.battlefield: [Nezumi Ronin] }

@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Famished Worldsire: devour land 3 sacrifices lands as it enters for three +1/+1 counters each; then it looks at the top X, X its power, and puts lands onto the battlefield tapped (CR 702.82a, 702.82c, 614.1c)"
+cr: ["702.82a", "702.82c", "614.1c", "701.24a"]
+verifies: ["Famished Worldsire"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Mountain, Island]
+    hand: [Famished Worldsire]
+    library: [Plains, Grizzly Bears, Swamp, Llanowar Elves, Island, Grizzly Bears, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Famished Worldsire
+  - choose: Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest
+  - pass_all
+  - choose: Sacrifice Mountain (P1)
+  - choose: Sacrifice Island (P1)
+  - choose: Stop
+  - check: { pt: { Famished Worldsire: [6, 6] }, counters: { Famished Worldsire: { +1/+1: 6 } } }
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Take Plains", "Take Swamp", "Take Island"] } }
+  - choose: Take Plains
+  - choose: Take Swamp
+  - choose: Take Island
+expect:
+  zones:
+    P1.battlefield: [Famished Worldsire, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Plains, Swamp, Island]
+    P1.library: [Grizzly Bears, Llanowar Elves, Grizzly Bears, Plains, Swamp]
+    P1.graveyard: [Mountain, Island]
+  tapped: { Plains: true, Swamp: true }

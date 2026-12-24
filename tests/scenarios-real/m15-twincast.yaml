@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Twincast: copy target instant or sorcery spell; the copy may have new targets"
+cr: ["707.10", "707.10c"]
+verifies: [Twincast]
+players:
+  - battlefield: [Mountain, Island, Island]
+    hand: [Lightning Bolt, Twincast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: Cast Twincast
+  - choose: Target Lightning Bolt
+  - choose: Pay with Island, Island
+  - pass_all
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

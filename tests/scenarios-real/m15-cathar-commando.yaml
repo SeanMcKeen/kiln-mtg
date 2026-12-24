@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cathar Commando: {1}, sacrifice it: destroy target artifact or enchantment"
+cr: ["701.8a"]
+verifies: ["Cathar Commando"]
+players:
+  - battlefield: [Cathar Commando, Sol Ring]
+  - battlefield: [Rhystic Study]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cathar Commando ability 2"
+  - choose: "Target Rhystic Study (P2)"
+  - choose: Pay with Sol Ring
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Rhystic Study], P1.graveyard: [Cathar Commando] }

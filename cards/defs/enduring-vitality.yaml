@@ -1,0 +1,17 @@
+card: Enduring Vitality
+faces:
+  - abilities:
+      - keyword: vigilance
+      - static:
+          effect:
+            grant_ability:
+              affected: { types: [creature], controller: you }
+              ability: { activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } } }
+      # "if it was a creature": the enchantment form doesn't die as a creature.
+      - triggered:
+          trigger: { dies: { this: true, types: [creature] } }
+          effect:
+            seq:
+              # CR 400.7e: the ability finds the card in the graveyard.
+              - move: { what: { one: { remembered: became } }, to: battlefield, under_owners: true }
+              - become: { what: { one: { remembered: became } }, remove_types: [creature], permanent: true }

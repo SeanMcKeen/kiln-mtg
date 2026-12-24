@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dark Petition: tutor; spell mastery adds {B}{B}{B} with two or more instants and sorceries in the graveyard"
+cr: ["608.2c", "701.23a"]
+verifies: ["Dark Petition"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Dark Petition]
+    graveyard: [Opt, Lightning Bolt]
+    library: [Sol Ring, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dark Petition
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring] }
+  pool: { P1: "{B}{B}{B}" }

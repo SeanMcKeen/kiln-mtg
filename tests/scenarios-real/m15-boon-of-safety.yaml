@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Boon of Safety: a shield counter — the next damage to the creature is prevented and the counter removed (CR 122.1c); a second Bolt kills it"
+cr: ["122.1c", "615.1a"]
+verifies: [Boon of Safety]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Boon of Safety]
+    library: [Island, Island]
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Boon of Safety
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Plains
+  - pass_all
+  - choose: Stop
+  - check: { counters: { Grizzly Bears: { shield: 1 } } }
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Grizzly Bears (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - check: { zones: { P1.battlefield: [Plains, Grizzly Bears] }, counters: { Grizzly Bears: {} } }
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Grizzly Bears (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Boon of Safety, Grizzly Bears] }

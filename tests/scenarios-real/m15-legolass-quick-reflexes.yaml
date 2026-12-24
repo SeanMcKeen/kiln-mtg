@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Legolas's Quick Reflexes: untap a creature; until end of turn, whenever it becomes tapped it deals damage equal to its power to up to one target creature"
+cr: ["702.61a", "613.1f", "603.2"]
+verifies: ["Legolas's Quick Reflexes"]
+players:
+  - battlefield: [Forest, { card: Grizzly Bears, tapped: true }, Springleaf Drum]
+    hand: ["Legolas's Quick Reflexes"]
+  - battlefield: [Birds of Paradise]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Legolas's Quick Reflexes"
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Forest
+  - pass_all
+  - choose: Activate Springleaf Drum for mana
+  - choose: "Add {G}"
+  - choose: Target Birds of Paradise (P2)
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Birds of Paradise] }

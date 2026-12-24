@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Peregrin Took with Parallel Lives: the affected player orders the two replacements; Took first doubles the Food too (CR 616.1, 614.1a)"
+cr: ["616.1", "614.1a", "614.5"]
+players:
+  - battlefield: [Peregrin Took, Parallel Lives, Plains, Plains]
+    hand: [Raise the Alarm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Raise the Alarm
+  - choose: Pay with Plains, Plains
+  - pass_all
+  - choose: Apply Peregrin Took ability 1
+expect:
+  zones:
+    P1.battlefield: [Peregrin Took, Parallel Lives, Plains, Plains, Soldier Token, Soldier Token, Soldier Token, Soldier Token, Food, Food]

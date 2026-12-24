@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Echo of Eons: each player shuffles hand and graveyard into library, then draws seven"
+cr: ["701.20a", "121.1"]
+verifies: ["Echo of Eons"]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Island]
+    hand: [Echo of Eons, Plains]
+    graveyard: [Plains]
+    library: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - hand: [Opt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Echo of Eons
+  - choose: "Pay with Island, Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Plains, Plains, Plains, Plains, Plains, Plains, Plains], P1.graveyard: [Echo of Eons] }

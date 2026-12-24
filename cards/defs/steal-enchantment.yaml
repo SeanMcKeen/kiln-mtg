@@ -1,0 +1,5 @@
+card: Steal Enchantment
+faces:
+  - abilities:
+      - keyword: { enchant: { object: { types: [enchantment] } } }
+      - static: { effect: { rule: control_enchanted } }

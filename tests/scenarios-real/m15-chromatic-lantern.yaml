@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Chromatic Lantern: lands you control have \"{T}: Add one mana of any color\" (an Island pays for Lightning Bolt)"
+cr: ["613.1f", "605.1a"]
+verifies: [Chromatic Lantern]
+players:
+  - battlefield: [Chromatic Lantern, Island]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Island
+  - pass_all
+expect:
+  life: { P2: 17 }

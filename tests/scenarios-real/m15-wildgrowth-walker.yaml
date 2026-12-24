@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Wildgrowth Walker: whenever a creature you control explores: a +1/+1 counter and 3 life"
+cr: ["701.44b", "603.2"]
+verifies: ["Wildgrowth Walker"]
+players:
+  - battlefield: [Wildgrowth Walker, Forest, Forest, Forest]
+    hand: [Tishana's Wayfinder]
+    library: [Forest, Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tishana's Wayfinder
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }
+  pt: { Wildgrowth Walker: [2, 4] }

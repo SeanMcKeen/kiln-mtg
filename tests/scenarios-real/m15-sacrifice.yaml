@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sacrifice: add {B} equal to the sacrificed creature's mana value"
+cr: ["601.2b", "400.7j", "202.3"]
+verifies: [Sacrifice]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Sacrifice]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sacrifice
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  pool: { P1: "{B}{B}" }
+  zones: { P1.graveyard: [Grizzly Bears, Sacrifice] }

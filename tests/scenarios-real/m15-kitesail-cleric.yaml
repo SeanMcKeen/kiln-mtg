@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kitesail Cleric, kicked: when it enters, if it was kicked, tap up to two target creatures"
+cr: ["702.33d", "603.4"]
+verifies: [Kitesail Cleric]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Kitesail Cleric]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kitesail Cleric
+  - choose: Kick
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true, Memnite: true }

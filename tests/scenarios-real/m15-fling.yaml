@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fling: sacrifice a creature as you cast it; damage equal to the sacrificed creature's power (last known information)"
+cr: ["601.2b", "608.2h"]
+verifies: ["Fling"]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: [Fling]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fling
+  - choose: Target P2
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Grizzly Bears, Fling] }

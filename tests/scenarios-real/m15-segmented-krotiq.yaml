@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Segmented Krotiq: megamorph: a +1/+1 counter as it's turned face up"
+cr: ["702.37b", "708.11"]
+verifies: ["Segmented Krotiq"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Segmented Krotiq]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Segmented Krotiq
+  - choose: Cast it face down
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - choose: Turn Segmented Krotiq face up
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+expect:
+  pt: { Segmented Krotiq: [7, 6] }
+  counters: { Segmented Krotiq: { +1/+1: 1 } }

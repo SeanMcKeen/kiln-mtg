@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Lifecraft Engine: naming Merfolk, it pumps Lord of Atlantis; crewed, the Vehicle is a Merfolk (the Lord pumps it) but not pumped by itself"
+cr: ["205.3m", "702.122a", "613.1d", "613.4c"]
+verifies: [Lifecraft Engine]
+players:
+  - battlefield: [Lord of Atlantis, Island, Island, Island]
+    hand: [Lifecraft Engine]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lifecraft Engine
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Choose Merfolk
+  - check: { pt: { Lord of Atlantis: [3, 3] } }
+  - choose: Activate Lifecraft Engine ability 4
+  - pass_all
+  # A Vehicle creature: a Merfolk now, so the Lord pumps it; its own +1/+1
+  # skips itself (other than this Vehicle).
+  - check: { pt: { Lifecraft Engine: [5, 5], Lord of Atlantis: [3, 3] } }
+expect:
+  tapped: { Lord of Atlantis: true, Lifecraft Engine: false }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Palace Sentinels: you become the monarch; the monarch draws at their end step; combat damage to the monarch makes the attacker's controller the monarch"
+cr: ["725.1", "725.2", "725.3"]
+verifies: [Palace Sentinels]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Palace Sentinels]
+    library: [Island, Island, Island]
+  - battlefield: [Grizzly Bears]
+    library: [Swamp, Swamp, Swamp]
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: Cast Palace Sentinels
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [Island] } }
+expect:
+  result: in_progress

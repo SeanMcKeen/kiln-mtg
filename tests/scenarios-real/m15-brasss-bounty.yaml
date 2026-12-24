@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Brass's Bounty: for each land you control, create a Treasure token"
+cr: ["111.10a", "604.3"]
+verifies: ["Brass's Bounty"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Brass's Bounty"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Brass's Bounty"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  tapped: { "Treasure#7": false }

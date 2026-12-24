@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Kutzil, Malamet Exemplar: opponents can't cast spells during your turn; one or more creatures each with power greater than its base power dealing combat damage to a player draw one card"
+cr: ["208.4", "510.2", "603.2c", "101.2"]
+verifies: ["Kutzil, Malamet Exemplar"]
+players:
+  - battlefield: ["Kutzil, Malamet Exemplar", { card: Grizzly Bears, counters: { "+1/+1": 1 } }, { card: Llanowar Elves, counters: { "+1/+1": 1 } }]
+    library: [Island, Island]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: beginning_of_combat }
+script:
+  - choose: Pass
+  # CR 101.2: P2 can't cast spells during P1's turn.
+  - check: { decision: { player: P2, options_exclude: ["Cast Lightning Bolt"] } }
+  - { player: P2, choose: Pass }
+  - choose: "Kutzil, Malamet Exemplar doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Llanowar Elves attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  # One trigger for the batch (CR 510.2, 603.2c).
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.hand: [Island] }

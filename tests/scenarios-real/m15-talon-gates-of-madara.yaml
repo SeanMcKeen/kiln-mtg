@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Talon Gates of Madara: entering phases out up to one target creature"
+cr: ["702.26b", "603.6a", "305.1"]
+verifies: [Talon Gates of Madara]
+players:
+  - hand: [Talon Gates of Madara]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Talon Gates of Madara
+  - choose: Target Grizzly Bears (P2)
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P1.battlefield: [Talon Gates of Madara] }

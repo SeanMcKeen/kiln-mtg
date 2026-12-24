@@ -1,0 +1,8 @@
+card: Forbidden Orchard
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { any_color: 1 } } } }
+      - triggered:
+          trigger: { taps_for_mana: { by: you, what: { this: true } } }
+          targets: [{ what: { player: opponent } }]
+          effect: { create_token: { token: { creature: { power: 1, toughness: 1, colors: "", subtypes: [Spirit] } }, count: 1, controller: { target: 0 } } }

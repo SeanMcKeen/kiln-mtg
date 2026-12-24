@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Flare of Denial: sacrifice a nontoken blue creature instead of paying; counter target spell"
+cr: ["118.9", "701.6a"]
+verifies: [Flare of Denial]
+players:
+  - battlefield: [Oboro Breezecaller]
+    hand: [Flare of Denial]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - { player: P2, choose: Pass }
+  - choose: Cast Flare of Denial
+  - choose: Target Lightning Bolt
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }
+  zones: { P1.graveyard: [Oboro Breezecaller, Flare of Denial], P2.graveyard: [Lightning Bolt] }

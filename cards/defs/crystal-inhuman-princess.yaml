@@ -1,0 +1,8 @@
+card: "Crystal, Inhuman Princess"
+faces:
+  - abilities:
+      - keyword: flying
+      - triggered:
+          trigger: { cast: { by: you, spell: { not_types: [creature] } } }
+          effect: { for_each_player: { players: opponent, effect: { deal_damage: { to: { player: each }, amount: { colors_of: triggering } } } } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { one_of: ["{R}", "{G}", "{W}", "{U}"] } } } }

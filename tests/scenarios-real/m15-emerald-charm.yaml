@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Emerald Charm: target creature loses flying until end of turn"
+cr: ["700.2a", "613.1f"]
+verifies: [Emerald Charm]
+players:
+  - battlefield: [Forest]
+    hand: [Emerald Charm]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Emerald Charm
+  - choose: Mode 3
+  - choose: "Target Ornithopter (P2)"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Emerald Charm] }

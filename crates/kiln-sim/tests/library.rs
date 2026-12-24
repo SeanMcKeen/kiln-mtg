@@ -26,7 +26,7 @@ fn overrides_win_parser_fills_in_and_gaps_are_named() {
     };
     let defs =
         kiln_cards::defs::load_dir(&root().join("cards/defs")).unwrap_or_else(|e| panic!("{e}"));
-    let verified: BTreeSet<String> = ["Sol Ring".to_owned()].into();
+    let verified: BTreeSet<String> = ["Thassa's Oracle".to_owned()].into();
     let lib = Library::build(&db, &defs, &verified);
     let card = |name: &str| {
         let NameMatch::Exact(i) = db.resolve(name, "commander") else {
@@ -36,13 +36,13 @@ fn overrides_win_parser_fills_in_and_gaps_are_named() {
             .unwrap_or_else(|| panic!("{name} not in the library"))
     };
 
-    let sol = card("Sol Ring");
+    let oracle = card("Thassa's Oracle");
     assert!(matches!(
-        sol.definition.provenance,
+        oracle.definition.provenance,
         Provenance::Override { .. }
     ));
-    assert!(sol.definition.coverage.is_verified());
-    assert!(sol.def.is_some());
+    assert!(oracle.definition.coverage.is_verified());
+    assert!(oracle.def.is_some());
 
     // A definition without a passing scenario is only parsed.
     let murder = card("Murder");

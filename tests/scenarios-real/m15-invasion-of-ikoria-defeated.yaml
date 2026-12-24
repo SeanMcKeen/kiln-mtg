@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Invasion of Ikoria: its controller attacks it; damage removes defense; defeated, it's exiled and cast transformed for free"
+cr: ["310.8b", "310.6", "310.11b", "704.5v", "704.5w", "712.11a"]
+verifies: ["Invasion of Ikoria // Zilortha, Apex of Ikoria"]
+players:
+  - battlefield: [{ card: "Invasion of Ikoria // Zilortha, Apex of Ikoria", counters: { defense: 2 } }, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # CR 704.5w: it has no protector yet.
+  - choose: Choose P2
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks Invasion of Ikoria (P1)
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, "Zilortha, Apex of Ikoria"], exile: [] }
+  life: { P2: 20 }

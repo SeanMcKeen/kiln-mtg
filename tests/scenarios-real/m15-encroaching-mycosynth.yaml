@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Encroaching Mycosynth: nonland permanents, and nonland permanent cards in the library, are artifacts (CR 611.3a, 613.1d)"
+cr: ["611.3a", "613.1d", "110.4"]
+verifies: [Encroaching Mycosynth]
+players:
+  - battlefield: [Encroaching Mycosynth, { card: Arcum Dagsson, sick: false }, Llanowar Elves, Forest]
+    library: [Rhystic Study, Lightning Bolt, Forest]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { types: { Llanowar Elves: [Artifact, Creature], Forest: [Land] } }
+  - choose: Activate Arcum Dagsson ability 1
+  # Both creatures are artifacts now.
+  - check: { decision: { player: P1, options: ["Target Arcum Dagsson (P1)", "Target Llanowar Elves (P1)"] } }
+  - choose: Target Llanowar Elves (P1)
+  - pass_all
+  - choose: "Yes"
+  # The enchantment card in the library is a noncreature artifact card;
+  # Lightning Bolt (not a permanent card) and Forest (a land) aren't.
+  - check: { decision: { player: P1, options: ["Stop", "Find Rhystic Study"] } }
+  - choose: Find Rhystic Study
+expect:
+  zones: { P1.battlefield: [Encroaching Mycosynth, Arcum Dagsson, Forest, Rhystic Study], P1.graveyard: [Llanowar Elves] }
+  types: { Rhystic Study: [Artifact, Enchantment] }

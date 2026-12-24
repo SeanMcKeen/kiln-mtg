@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Rakdos, the Muscle: the exiled card may be played until P1's next end step, and no longer once it begins"
+cr: ["513.1", "601.2f"]
+verifies: ["Rakdos, the Muscle"]
+players:
+  - battlefield: ["Rakdos, the Muscle", Llanowar Elves, Swamp]
+  - library: [Lightning Bolt, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Rakdos, the Muscle ability 4
+  - choose: Target P2
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: [Cast Lightning Bolt] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end, decision: { player: P1, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+expect:
+  zones: { exile: [Lightning Bolt] }

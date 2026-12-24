@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Grinning Totem: exile a card from an opponent's library, then play it (CR 701.23a, 601.2)"
+cr: ["701.23a", "611.2b", "400.7"]
+verifies: [Grinning Totem]
+players:
+  - battlefield: [Grinning Totem, Mountain, Mountain, Mountain]
+  - library: [Grizzly Bears, Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Grinning Totem ability 1
+  - choose: Target P2
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, options: ["Find Grizzly Bears", "Find Lightning Bolt"] } }
+  - choose: Find Lightning Bolt
+  - check:
+      zones: { exile: [Lightning Bolt], P2.library: [Grizzly Bears], P1.graveyard: [Grinning Totem] }
+      decision: { player: P1, options_include: [Cast Lightning Bolt] }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+# The card goes to its owner's graveyard.
+expect:
+  life: { P2: 17 }
+  zones:
+    exile: []
+    P2.graveyard: [Lightning Bolt]

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Hydroelectric Specimen: flash it in to change a single-target spell's target to it"
+cr: ["115.7a", "115.10a", "702.8a"]
+verifies: ["Hydroelectric Specimen // Hydroelectric Laboratory"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: ["Hydroelectric Specimen // Hydroelectric Laboratory"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - pass: 1
+  - choose: Cast Hydroelectric Specimen
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Target Lightning Bolt
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P1: 20 }
+  zones: { P1.battlefield: [Island, Island, Island, Hydroelectric Specimen] }

@@ -1,0 +1,9 @@
+card: Treasonous Ogre
+faces:
+  - abilities:
+      # Dethrone (CR 702.105a); checked again on resolution.
+      - triggered:
+          trigger: { attacks: { this: true } }
+          condition: triggering_player_most_life
+          effect: { put_counters: { what: { one: this }, counter: +1/+1, amount: 1 } }
+      - activated: { cost: [{ pay_life: 3 }], effect: { add_mana: { mana: { fixed: "{R}" } } } }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Expedition Raptor: support 2 — a +1/+1 counter on each of up to two other target creatures"
+cr: ["701.41a", "603.3d"]
+verifies: [Expedition Raptor]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Grizzly Bears, Memnite]
+    hand: [Expedition Raptor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Expedition Raptor
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Target Grizzly Bears (P1)", "Target Memnite (P1)"], options_exclude: ["Target Expedition Raptor (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 }, Memnite: { "+1/+1": 1 }, Expedition Raptor: {} }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "End the Festivities: 1 damage to each opponent and each creature and planeswalker they control; the caster's own creature is spared"
+cr: ["120.2b", "120.3a", "120.3c", "704.5f"]
+verifies: [End the Festivities]
+players:
+  - battlefield: [Mountain, Llanowar Elves]
+    hand: [End the Festivities]
+  - battlefield: [Llanowar Elves, { card: "Jace, Wielder of Mysteries", counters: { loyalty: 4 } }]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast End the Festivities
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P1: 20, P2: 19, P3: 19 }
+  counters: { "Jace, Wielder of Mysteries": { loyalty: 3 } }
+  zones:
+    P1.battlefield: [Mountain, Llanowar Elves]
+    P2.battlefield: ["Jace, Wielder of Mysteries"]
+    P2.graveyard: [Llanowar Elves]
+    P3.graveyard: [Llanowar Elves]

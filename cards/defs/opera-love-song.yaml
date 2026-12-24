@@ -1,0 +1,16 @@
+card: Opera Love Song
+faces:
+  - abilities:
+      - spell:
+          # "One or two target creatures" (CR 601.2c): only mode 2 uses it.
+          targets: [{ what: { object: { types: [creature] } }, up_to: 2, at_least: 1 }]
+          effect:
+            modal:
+              min: 1
+              max: 1
+              modes:
+                # Playable until the controller's next end step begins (CR 513.1).
+                - seq:
+                    - exile: { what: { top_of_library: { owner: you, count: 2 } }, remember: impulse }
+                    - may_play: { what: { one: { remembered: impulse } }, lands: true, until_end_step: true }
+                - pump: { what: { one: { target: 0 } }, power: 2, toughness: 0 }

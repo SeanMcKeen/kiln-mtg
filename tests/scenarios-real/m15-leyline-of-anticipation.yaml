@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Leyline of Anticipation: you may cast spells as though they had flash (a creature during an opponent's turn)"
+cr: ["601.3b", "702.8a", "103.6a"]
+verifies: [Leyline of Anticipation]
+players:
+  - battlefield: [Leyline of Anticipation, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: Pass
+  - check: { decision: { player: P1, options_include: [Cast Grizzly Bears] } }
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Leyline of Anticipation, Forest, Forest, Grizzly Bears] }

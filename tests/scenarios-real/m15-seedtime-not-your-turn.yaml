@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Seedtime: can't be cast during another player's turn"
+cr: ["601.3"]
+verifies: [Seedtime]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Seedtime]
+  - {}
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Seedtime] } }

@@ -1,0 +1,32 @@
+card: Necromancy
+faces:
+  - abilities:
+      # "You may cast this spell as though it had flash" (CR 601.3b).
+      - keyword: may_cast_as_though_flash
+      # "If you cast it any time a sorcery couldn't have been cast, the
+      # controller of the permanent it becomes sacrifices it at the beginning
+      # of the next cleanup step" (CR 307.1, 514.3a).
+      - triggered:
+          trigger: { beginning_of: { step: cleanup, whose: any } }
+          condition: cast_when_sorcery_couldnt
+          effect: { sacrifice: { who: you, what: { one: this } } }
+      # "When this enchantment enters, if it's on the battlefield, it becomes
+      # an Aura with 'enchant creature put onto the battlefield with
+      # Necromancy.' Put target creature card from a graveyard onto the
+      # battlefield under your control and attach this enchantment to it."
+      # An intervening "if" (CR 603.4); the Aura can enchant only that
+      # creature (bound, CR 303.4).
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: { at_least: [1, { count: { this: true } }] }
+          targets: [{ what: { object: { types: [creature], zone: graveyard } } }]
+          effect:
+            seq:
+              - become: { what: { one: this }, add_subtypes: [Aura], permanent: true }
+              - move: { what: { one: { target: 0 } }, to: battlefield }
+              - attach: { to: { target: 0 }, bound: true }
+      # "When this enchantment leaves the battlefield, that creature's
+      # controller sacrifices it."
+      - triggered:
+          trigger: { leaves_battlefield: { this: true } }
+          effect: { sacrifice: { who: { controller_of: attached_to }, what: { one: attached_to } } }

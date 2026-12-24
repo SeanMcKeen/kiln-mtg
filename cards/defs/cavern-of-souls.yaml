@@ -1,0 +1,9 @@
+card: Cavern of Souls
+faces:
+  - abilities:
+      - as_enters: { choose: creature_type, store: chosen_type }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{C}" } } } }
+      # "Spend this mana only to cast a creature spell of the chosen type, and that spell can't be countered" (CR 106.6).
+      - activated:
+          cost: [tap]
+          effect: { add_mana: { mana: { any_color: 1 }, spend_only_on: { types: [creature], chosen_subtype: chosen_type }, uncounterable: true } }

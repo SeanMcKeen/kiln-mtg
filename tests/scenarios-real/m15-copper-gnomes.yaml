@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Copper Gnomes: {4}, sacrifice it: you may put an artifact card from your hand onto the battlefield"
+cr: ["305.9", "110.2"]
+verifies: ["Copper Gnomes"]
+players:
+  - battlefield: [Copper Gnomes, Island, Island, Island, Island]
+    hand: [Sol Ring, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Copper Gnomes ability 1
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_exclude: [Choose Lightning Bolt] } }
+expect:
+  zones: { P1.graveyard: [Copper Gnomes] }

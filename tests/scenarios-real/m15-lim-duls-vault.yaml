@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Lim-Dûl's Vault: pay 1 life to put the top five on the bottom and look at the next five; they end on top"
+cr: ["119.4", "701.24a"]
+verifies: ["Lim-Dûl's Vault"]
+players:
+  - battlefield: [Island, Swamp]
+    hand: ["Lim-Dûl's Vault"]
+    library: [Forest, Forest, Forest, Forest, Forest, Mountain, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lim-Dûl's Vault"
+  - choose: Pay with Island, Swamp
+  - pass_all
+  - check: { decision: { player: P1, kind: optional, options: [Stop, Repeat] } }
+  - choose: Repeat
+  - choose: Put on bottom Forest
+  - choose: Put on bottom Forest
+  - choose: Put on bottom Forest
+  - choose: Put on bottom Forest
+  - choose: Stop
+  - choose: Put on top Mountain
+  - choose: Put on top Mountain
+  - choose: Put on top Mountain
+  - choose: Put on top Mountain
+expect:
+  life: { P1: 19 }
+  library_top: { P1: [Mountain, Mountain, Mountain, Mountain, Mountain] }

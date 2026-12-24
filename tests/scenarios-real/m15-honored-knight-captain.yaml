@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Honored Knight-Captain: enters with a 1/1 Human Soldier; {4}{W}{W}, sacrifice it: an Equipment onto the battlefield"
+cr: ["701.23a", "111.1"]
+verifies: ["Honored Knight-Captain"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Honored Knight-Captain]
+    library: [Lightning Greaves, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Honored Knight-Captain
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Honored Knight-Captain, Human Soldier Token] } }
+  - choose: Activate Honored Knight-Captain ability 2
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Grizzly Bears] } }
+  - choose: Find Lightning Greaves
+expect:
+  zones: { P1.graveyard: [Honored Knight-Captain], P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Human Soldier Token, Lightning Greaves], P1.library: [Grizzly Bears] }

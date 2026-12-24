@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Cephalid Coliseum (threshold): with seven cards in your graveyard, target player draws three cards, then discards three cards"
+cr: ["602.5b", "701.9a", "121.1"]
+verifies: [Cephalid Coliseum]
+players:
+  - battlefield: [Cephalid Coliseum, Island]
+    graveyard: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears]
+  - hand: [Forest]
+    library: [Island, Plains, Mountain, Swamp]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Cephalid Coliseum ability 2
+  - choose: Target P2
+  - choose: Pay with Island
+  - pass_all
+  # P2 drew Island, Plains and Mountain and chooses three of four to discard.
+  - choose: Discard Forest
+  - choose: Discard Island
+  - choose: Discard Plains
+expect:
+  zones:
+    P2.hand: [Mountain]
+    P2.graveyard: [Forest, Island, Plains]
+    P2.library: [Swamp]
+    P1.battlefield: [Island]

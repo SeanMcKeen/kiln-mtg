@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Coruscation Mage: offspring paid: entering, it makes a 1/1 token copy of itself"
+cr: ["702.175a", "707.9b"]
+verifies: ["Coruscation Mage"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Coruscation Mage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Coruscation Mage
+  - choose: Kick
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Coruscation Mage: [2, 2], "Coruscation Mage#2": [1, 1] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sleight of Hand: look at the top two; one goes to hand, the other to the bottom"
+cr: ["401.4"]
+verifies: [Sleight of Hand]
+players:
+  - battlefield: [Island]
+    hand: [Sleight of Hand]
+    library: [Opt, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sleight of Hand
+  - choose: Pay with Island
+  - pass_all
+  - choose: Take Plains
+expect:
+  zones: { P1.hand: [Plains], P1.library: [Swamp, Opt], P1.graveyard: [Sleight of Hand] }

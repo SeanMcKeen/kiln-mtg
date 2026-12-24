@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Disrupt Decorum: goaded creatures attack each combat if able, and a player other than the goader if able"
+cr: ["701.15a", "701.15b", "508.1d"]
+verifies: [Disrupt Decorum]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Disrupt Decorum]
+  - battlefield: [Grizzly Bears]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Disrupt Decorum
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_attacker, options: ["Grizzly Bears attacks P3"] } }
+expect:
+  result: in_progress

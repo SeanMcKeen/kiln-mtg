@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shatterskull Smashing: X damage divided among up to two creatures, twice X if X is 6 or more"
+cr: ["601.2d", "107.3a"]
+verifies: ["Shatterskull Smashing // Shatterskull, the Hammer Pass"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: ["Shatterskull Smashing // Shatterskull, the Hammer Pass"]
+  - battlefield: [Seedborn Muse, Platinum Angel]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shatterskull Smashing
+  - choose: Choose 6
+  - choose: "Target Seedborn Muse (P2)"
+  - choose: "Target Platinum Angel (P2)"
+  - choose: Choose 4
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Seedborn Muse, Platinum Angel] }

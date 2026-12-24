@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Second Harvest: one copy of each token P1 controls; nontokens aren't copied, and the new copies aren't copied again"
+cr: ["707.2", "111.1", "608.2h"]
+verifies: [Second Harvest]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Llanowar Elves]
+    hand: [Second Harvest, Trail of Crumbs]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Trail of Crumbs
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Llanowar Elves, Trail of Crumbs, Food] } }
+  - choose: Cast Second Harvest
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Llanowar Elves, Trail of Crumbs, Food, Food], P1.graveyard: [Second Harvest] }

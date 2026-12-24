@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Red Cliffs Armada: can't attack unless defending player controls an Island"
+cr: ["508.1c"]
+verifies: ["Red Cliffs Armada"]
+players:
+  - battlefield: [Red Cliffs Armada]
+  - battlefield: [Plains]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: [Red Cliffs Armada attacks P3], options_exclude: [Red Cliffs Armada attacks P2] } }
+  - choose: Red Cliffs Armada attacks P3
+expect:
+  zones: { P1.battlefield: [Red Cliffs Armada] }

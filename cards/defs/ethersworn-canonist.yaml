@@ -1,0 +1,4 @@
+card: Ethersworn Canonist
+faces:
+  - abilities:
+      - static: { effect: { rule: one_nonartifact_spell_each_turn } }

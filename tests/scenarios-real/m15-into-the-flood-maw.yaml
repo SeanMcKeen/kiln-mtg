@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Into the Flood Maw without a gift: return target creature an opponent controls"
+cr: ["702.174a", "601.2c"]
+verifies: [Into the Flood Maw]
+players:
+  - battlefield: [Island]
+    hand: [Into the Flood Maw]
+  - battlefield: [Grizzly Bears, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Into the Flood Maw
+  - choose: "Don't promise a gift"
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: [Target Sol Ring (P2)] } }
+  - choose: Target Grizzly Bears (P2)
+  - choose: Pay with Island
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P2.battlefield: [Sol Ring] }

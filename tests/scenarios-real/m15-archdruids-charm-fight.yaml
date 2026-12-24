@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Archdruid's Charm: a +1/+1 counter, then that creature deals damage equal to its power"
+cr: ["700.2a", "120.3"]
+verifies: ["Archdruid's Charm"]
+players:
+  - battlefield: [Forest, Forest, Forest, Grizzly Bears]
+    hand: ["Archdruid's Charm"]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Archdruid's Charm"
+  - choose: Mode 2
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Ornithopter (P2)"
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Ornithopter] }

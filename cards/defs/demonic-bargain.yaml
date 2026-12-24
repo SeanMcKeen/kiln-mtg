@@ -1,0 +1,11 @@
+card: Demonic Bargain
+faces:
+  - abilities:
+      # CR 701.23a: the search sees only what's left after the thirteen are
+      # exiled; then the library is shuffled (CR 701.24a).
+      - spell:
+          effect:
+            seq:
+              - exile: { what: { top_of_library: { owner: you, count: 13 } } }
+              - search: { who: you, filter: {}, count: 1, to: hand, reveal: false }
+              - shuffle: you

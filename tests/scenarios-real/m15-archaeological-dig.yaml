@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Archaeological Dig: {T}, sacrifice it: one mana of any color"
+cr: ["605.1a"]
+verifies: ["Archaeological Dig"]
+players:
+  - battlefield: [Archaeological Dig]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Archaeological Dig for {C}"] } }
+  - choose: "Activate Archaeological Dig for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

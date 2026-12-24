@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wild Nacatl: +1/+1 as long as you control a Mountain, and +1/+1 more as long as you control a Plains"
+cr: ["604.1", "613.4c"]
+verifies: [Wild Nacatl]
+players:
+  - battlefield: [Wild Nacatl, Mountain]
+    hand: [Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Wild Nacatl: [2, 2] } }
+  - choose: Play Plains
+expect:
+  pt: { Wild Nacatl: [3, 3] }

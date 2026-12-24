@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tidal Barracuda: any player may cast spells as though they had flash; opponents can't cast spells during your turn"
+cr: ["601.3b", "307.1"]
+verifies: [Tidal Barracuda]
+players:
+  - battlefield: [Tidal Barracuda, Forest, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Pass }
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Grizzly Bears] } }
+expect:
+  life: { P1: 20 }

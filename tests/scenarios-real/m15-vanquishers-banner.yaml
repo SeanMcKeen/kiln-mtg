@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Vanquisher's Banner: creatures of the chosen type get +1/+1; casting a creature spell of that type draws a card"
+cr: ["614.12", "613.4c", "603.2"]
+verifies: ["Vanquisher's Banner"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Elvish Mystic, Grizzly Bears]
+    hand: ["Vanquisher's Banner", Llanowar Elves]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vanquisher's Banner"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_creature_type } }
+  - choose: Choose Elf
+  - check: { pt: { Elvish Mystic: [2, 2], Grizzly Bears: [2, 2] } }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Forest
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  pt: { Llanowar Elves: [2, 2], Elvish Mystic: [2, 2] }

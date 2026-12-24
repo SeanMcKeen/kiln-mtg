@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Badgermole Cub: earthbend 1 makes a land a 1/1 haste creature; it returns tapped when it dies"
+cr: ["701.66a", "603.7c", "400.7e"]
+verifies: [Badgermole Cub]
+players:
+  - battlefield: [Forest, Forest, Mountain]
+    hand: [Badgermole Cub, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Badgermole Cub
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - choose: "Target Mountain (P1)"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Mountain for {R}"] } }
+  - choose: "Tap Mountain for {R}"
+  - check: { decision: { player: P1, kind: priority, options_include: ["Cast Lightning Bolt"] } }
+  - choose: Cast Lightning Bolt
+  - choose: "Target Mountain (P1)"
+  - choose: "Pay with 1 from pool"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Mountain, Badgermole Cub], P1.graveyard: [Lightning Bolt] }
+  tapped: { Mountain: true }
+  counters: { Mountain: { "+1/+1": 0 } }

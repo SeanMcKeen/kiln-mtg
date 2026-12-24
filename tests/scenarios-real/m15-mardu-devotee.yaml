@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mardu Devotee: {1}: {R}, {W}, or {B}, once each turn"
+cr: ["605.1a", "602.5b"]
+verifies: ["Mardu Devotee"]
+players:
+  - battlefield: [Mardu Devotee, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mardu Devotee for mana"
+  - choose: Pay with Sol Ring
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}{C}" }

@@ -1,0 +1,15 @@
+card: Dizzy Spell
+faces:
+  - abilities:
+      - spell:
+          targets: [{ what: { object: { types: [creature] } } }]
+          effect: { pump: { what: { one: { target: 0 } }, power: -3, toughness: 0 } }
+      # Transmute {1}{U}{U} (CR 702.53a): from hand, as a sorcery.
+      - activated:
+          zone: hand
+          timing: sorcery
+          cost: [{ mana: "{1}{U}{U}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          effect:
+            seq:
+              - search: { who: you, filter: {}, count: 1, to: hand, reveal: true, max_mana_value: 1, min_mana_value: 1 }
+              - shuffle: you

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rishkar's Expertise: draw cards equal to the greatest power among your creatures; then you may cast a spell with mana value 5 or less from your hand free"
+cr: ["118.9", "608.2g"]
+verifies: ["Rishkar's Expertise"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Krosan Tusker]
+    hand: [Rishkar's Expertise, Seedborn Muse]
+    library: [Opt, Island, Swamp, Plains, Mountain, Forest, Ponder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rishkar's Expertise
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: [Choose Seedborn Muse], options_exclude: [Choose Island] } }
+  - choose: Choose Seedborn Muse
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Krosan Tusker, Seedborn Muse], P1.library: [Ponder] }

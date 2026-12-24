@@ -1,0 +1,17 @@
+card: Formidable Speaker
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ discard: { chosen: { count: 1 } } }] } }
+              then:
+                seq:
+                  - search: { who: you, filter: { types: [creature] }, count: 1, to: hand, reveal: true }
+                  - shuffle: you
+      - activated:
+          cost: [{ mana: "{1}" }, tap]
+          targets: [{ what: { object: { other: true } } }]
+          effect: { untap: { one: { target: 0 } } }

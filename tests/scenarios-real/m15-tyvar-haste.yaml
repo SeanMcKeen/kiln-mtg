@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tyvar, Jubilant Brawler: creatures' abilities as though they had haste; +1: untap up to one target creature"
+cr: ["302.6", "701.26b"]
+verifies: ["Tyvar, Jubilant Brawler"]
+players:
+  - battlefield: [{ card: "Tyvar, Jubilant Brawler", counters: { loyalty: 3 } }, { card: Llanowar Elves, sick: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Elves for {G}"
+  - choose: "Activate Tyvar, Jubilant Brawler ability 2"
+  - choose: "Target Llanowar Elves (P1)"
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: false }
+  pool: { P1: "{G}" }

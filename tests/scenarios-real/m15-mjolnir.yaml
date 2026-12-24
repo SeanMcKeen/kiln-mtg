@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Mjölnir, Hammer of Thor: equip worthy targets only a legendary red and/or white creature you control (Zirda, not Thrasios or Shimmer Myr); the equipped creature's combat damage is doubled"
+cr: ["702.6c", "700.16", "614.1a", "510.2"]
+verifies: ["Mjölnir, Hammer of Thor"]
+players:
+  - battlefield: ["Mjölnir, Hammer of Thor", "Zirda, the Dawnwaker", "Thrasios, Triton Hero", Shimmer Myr, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mjölnir, Hammer of Thor ability 5"
+  - check: { decision: { player: P1, options: ["Target Zirda, the Dawnwaker (P1)"] } }
+  - choose: "Target Zirda, the Dawnwaker (P1)"
+  - choose: Pay with Plains
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Zirda, the Dawnwaker attacks P2"
+  - choose: "Thrasios, Triton Hero doesn't attack"
+  - choose: "Shimmer Myr doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

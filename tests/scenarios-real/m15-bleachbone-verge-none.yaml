@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Bleachbone Verge: without a Plains or a Swamp, only {B}"
+cr: ["602.5b"]
+verifies: ["Bleachbone Verge"]
+players:
+  - battlefield: [Bleachbone Verge, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Tap Bleachbone Verge for {W}"] } }
+  - choose: "Tap Bleachbone Verge for {B}"
+expect:
+  pool: { P1: "{B}" }

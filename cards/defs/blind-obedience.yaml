@@ -1,0 +1,20 @@
+card: Blind Obedience
+faces:
+  - abilities:
+      # Extort (CR 702.101a): "Whenever you cast a spell, you may pay {W/B}. If you
+      # do, each opponent loses 1 life and you gain life equal to the total life
+      # lost this way."
+      - triggered:
+          trigger: { cast: { by: you, spell: {} } }
+          effect:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ mana: "{W/B}" }] } }
+              then:
+                seq:
+                  - for_each_player: { players: opponent, effect: { lose_life: { who: each, amount: 1 } } }
+                  - gain_life: { who: you, amount: { var: life_lost } }
+      # "Artifacts and creatures your opponents control enter tapped" (CR 614.1c).
+      - replacement:
+          event: { would_enter: { types: [artifact, creature], controller: opponent } }
+          instead: enters_tapped

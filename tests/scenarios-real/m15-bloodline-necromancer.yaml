@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Bloodline Necromancer: enters: return target Vampire or Wizard creature card from your graveyard to the battlefield"
+cr: ["205.3m", "603.2", "400.7"]
+verifies: [Bloodline Necromancer]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Bloodline Necromancer]
+    graveyard: [Grizzly Bears, Bloodline Necromancer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bloodline Necromancer
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  # Grizzly Bears is neither a Vampire nor a Wizard.
+  - check: { decision: { player: P1, kind: choose_target, options_include: [Target Bloodline Necromancer], options_exclude: [Target Grizzly Bears] } }
+  - choose: Target Bloodline Necromancer
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears] }

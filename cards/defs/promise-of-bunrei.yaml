@@ -1,0 +1,13 @@
+card: Promise of Bunrei
+faces:
+  - abilities:
+      - triggered:
+          trigger: { dies: { types: [creature], controller: you } }
+          # "If you do": the tokens need the sacrifice to have happened, so a
+          # second trigger finds it gone and makes nothing (CR 608.2c).
+          effect:
+            seq:
+              - sacrifice: { who: you, what: { one: this } }
+              - if:
+                  condition: { remembered_matches: { name: sacrificed, filter: {} } }
+                  then: { create_token: { token: { creature: { power: 1, toughness: 1, subtypes: [Spirit] } }, count: 4, controller: you } }

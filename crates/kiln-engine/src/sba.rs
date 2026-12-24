@@ -41,6 +41,8 @@ struct SbaChecks {
     auras: Vec<ObjectId>,
     /// Equipment and other objects to unattach (CR 704.5n, 704.5p).
     unattach: Vec<ObjectId>,
+    /// Sagas whose controllers sacrifice them (CR 704.5s, 714.4).
+    sagas: Vec<ObjectId>,
 }
 
 impl SbaChecks {
@@ -51,6 +53,7 @@ impl SbaChecks {
             || !self.pairs.is_empty()
             || !self.auras.is_empty()
             || !self.unattach.is_empty()
+            || !self.sagas.is_empty()
     }
 }
 
@@ -71,7 +74,7 @@ impl Game {
                 {
                     continue;
                 }
-                (self.def(c.def_id()), c.controller())
+                (self.def(c.name_def()), c.controller())
             } else {
                 let Some(o) = self.obj(id) else { continue };
                 let d = self.def(o.def);
@@ -141,6 +144,26 @@ impl Game {
                 dying.push((id, false));
             }
         }
+        // CR 704.5v: a battle with defense 0 that isn't the source of a
+        // triggered ability waiting to resolve; CR 704.5w-x: one with no
+        // possible protector.
+        for &id in &self.battlefield {
+            let Some(c) = self.chars(id) else { continue };
+            if !c.is(kiln_types::CardType::Battle) {
+                continue;
+            }
+            let waiting = self.pending_triggers.iter().any(|t| t.source == id)
+                || self
+                    .stack
+                    .iter()
+                    .any(|s| s.object == id && s.trigger.is_some());
+            let defeated = self.counters_on(id, CounterKind::Defense) == 0 && !waiting;
+            let unprotected = self.battle_needs_protector(id)
+                && self.siege_protector_options(c.controller()).is_empty();
+            if defeated || unprotected {
+                dying.push((id, false));
+            }
+        }
         let (auras, unattach) = if self.attachments.is_empty() && !self.pool.has_auras() {
             (Vec::new(), Vec::new())
         } else {
@@ -153,17 +176,209 @@ impl Game {
             pairs: self.counter_pairs(),
             auras,
             unattach,
+            sagas: self.finished_sagas(),
         }
     }
 
+    /// CR 704.5s, 714.4: Sagas with lore counters at or past their final
+    /// chapter that aren't the source of a chapter ability waiting to resolve.
+    fn finished_sagas(&self) -> Vec<ObjectId> {
+        self.battlefield
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let Some(c) = self.chars(id) else {
+                    return false;
+                };
+                if !c.type_line().has_subtype("Saga") {
+                    return false;
+                }
+                let Some(last) = self.def(c.def_id()).final_chapter() else {
+                    return false;
+                };
+                let chapter_waiting = self.pending_triggers.iter().any(|t| t.source == id)
+                    || self
+                        .stack
+                        .iter()
+                        .any(|s| s.object == id && s.trigger.is_some());
+                self.counters_on(id, CounterKind::Lore) >= last && !chapter_waiting
+            })
+            .collect()
+    }
+
+    /// CR 704.5w-x: a battle whose protector isn't in the game or is its
+    /// controller (and nothing is attacking it).
+    pub(crate) fn battle_needs_protector(&self, id: ObjectId) -> bool {
+        let Some(controller) = self.obj(id).map(|o| o.controller) else {
+            return false;
+        };
+        let attacked = self
+            .combat
+            .as_ref()
+            .is_some_and(|c| c.attackers.iter().any(|a| a.planeswalker == Some(id)));
+        !attacked
+            && self
+                .protector(id)
+                .is_none_or(|q| q == controller || !self.in_game(q))
+    }
+
+    /// Battles needing a new protector with a choice among opponents.
+    fn protector_choices(&self) -> Vec<(ObjectId, PlayerId, Vec<PlayerId>)> {
+        self.battlefield
+            .iter()
+            .copied()
+            .filter(|id| {
+                self.chars(*id)
+                    .is_some_and(|c| c.is(kiln_types::CardType::Battle))
+                    && self.battle_needs_protector(*id)
+            })
+            .filter_map(|id| {
+                let c = self.obj(id)?.controller;
+                let opts = self.siege_protector_options(c);
+                (!opts.is_empty()).then_some((id, c, opts))
+            })
+            .collect()
+    }
+
     /// Whether any SBA would be performed now (used by cleanup, CR 514.3a).
+    /// Cards exiled until a permanent that has since left the battlefield
+    /// leaves it (CR 610.3a), with their owners.
+    fn exiled_returns_due(&self) -> Vec<(ObjectId, PlayerId)> {
+        self.exiled_until
+            .iter()
+            .filter(|(s, _)| !self.on_battlefield(*s))
+            .filter_map(|(_, c)| {
+                self.obj(*c)
+                    .filter(|o| o.zone == ZoneId::Exile)
+                    .map(|o| (*c, o.owner))
+            })
+            .collect()
+    }
+
+    /// CR 731.2: as the untap step's second part, day becomes night if the
+    /// previous turn's active player cast no spells that turn, and night
+    /// becomes day if they cast two or more.
+    pub(crate) fn day_night_check(&mut self) {
+        let Some(d) = self.day_night else {
+            return;
+        };
+        let cast = self
+            .last_active
+            .and_then(|p| self.cast_last_turn.iter().find(|(q, _)| *q == p))
+            .map_or(0, |x| x.1);
+        if d && cast == 0 {
+            self.day_night = Some(false);
+        } else if !d && cast >= 2 {
+            self.day_night = Some(true);
+        }
+        self.day_night_sync();
+    }
+
+    /// CR 702.145c-d, f-g: with a daybound permanent and neither, it becomes
+    /// day; with only nightbound ones, night. Then daybound front faces at
+    /// night and nightbound back faces by day transform, at once.
+    pub(crate) fn day_night_sync(&mut self) {
+        use kiln_cards::ir::Keyword as K;
+        let has = |g: &Self, id: ObjectId, k: &K| g.has_keyword_ability(id, k);
+        let field: Vec<ObjectId> = self.battlefield.clone();
+        if self.day_night.is_none() {
+            if field.iter().any(|id| has(self, *id, &K::Daybound)) {
+                self.day_night = Some(true);
+            } else if field.iter().any(|id| has(self, *id, &K::Nightbound)) {
+                self.day_night = Some(false);
+            }
+        }
+        let Some(day) = self.day_night else {
+            return;
+        };
+        let mut changed = false;
+        for id in field {
+            let flip = if day {
+                has(self, id, &K::Nightbound)
+            } else {
+                has(self, id, &K::Daybound)
+            };
+            let Some(def) = self.obj(id).map(|o| o.def) else {
+                continue;
+            };
+            let d = self.def(def);
+            let to = if day { d.front } else { d.back };
+            if flip
+                && let Some(to) = to
+                && let Some(o) = self.objects.get_mut(id)
+            {
+                // CR 712.18: the same object.
+                o.def = to;
+                changed = true;
+            }
+        }
+        if changed {
+            self.bump_layers();
+        }
+    }
+
+    pub(crate) fn has_daybound(&self, def: crate::card::DefId) -> bool {
+        self.def(def)
+            .abilities
+            .contains(&kiln_cards::ir::Ability::Keyword(
+                kiln_cards::ir::Keyword::Daybound,
+            ))
+    }
+
     pub(crate) fn sba_pending(&self) -> bool {
-        self.sba_checks().any()
+        if self.stale_attached_control() {
+            return true;
+        }
+        (!self.exiled_until.is_empty() && !self.exiled_returns_due().is_empty())
+            || self.sba_checks().any()
             || !self.legend_groups().is_empty()
+            || !self.protector_choices().is_empty()
             || self.commander_offer_pending()
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
+        if self.pool.has_day_night() {
+            self.day_night_sync();
+        }
+        // An Aura's control effect ends once it isn't attached (Steal Enchantment).
+        self.end_stale_attached_control();
+        // CR 610.3a: cards exiled "until this leaves the battlefield" return
+        // under their owners' control once it has (after the event that
+        // moved it, before anything else happens). Their as-enters choices
+        // are asked as they're put onto the battlefield (CR 614.12).
+        if !self.exiled_until.is_empty() {
+            let due = self.exiled_returns_due();
+            let gone: Vec<ObjectId> = self
+                .exiled_until
+                .iter()
+                .filter(|(s, _)| !self.on_battlefield(*s))
+                .map(|(s, _)| *s)
+                .collect();
+            self.exiled_until.retain(|(s, _)| !gone.contains(s));
+            if !due.is_empty() {
+                self.tasks.push(Task::Sba(t));
+                for (card, owner) in due.into_iter().rev() {
+                    let Some(def) = self.obj(card).map(|o| o.def) else {
+                        continue;
+                    };
+                    let ctx = crate::effects::EffectCtx::new(
+                        crate::effects::AbilityRef { def, ability: 0 },
+                        card,
+                        owner,
+                    );
+                    self.tasks
+                        .push(Task::Effect(Box::new(crate::effects::EffectTask {
+                            ctx,
+                            frames: vec![crate::effects::Frame::Place {
+                                ids: vec![card],
+                                to: kiln_cards::ir::Destination::Battlefield,
+                                who: owner,
+                            }],
+                        })));
+                }
+                return;
+            }
+        }
         if !t.started {
             t.started = true;
             t.groups = self.legend_groups();
@@ -172,6 +387,12 @@ impl Game {
         if let Some((p, candidates)) = t.groups.first().cloned() {
             self.tasks.push(Task::Sba(t));
             self.decide(p, DecisionKind::LegendRule { candidates }, "704.5j");
+            return;
+        }
+        // CR 704.5w-x: the controller chooses a battle's new protector.
+        if let Some((source, p, players)) = self.protector_choices().into_iter().next() {
+            self.tasks.push(Task::Sba(t));
+            self.decide(p, DecisionKind::ChoosePlayer { source, players }, "704.5w");
             return;
         }
         // CR 903.9a: the owner may put the commander into the command zone.
@@ -190,15 +411,31 @@ impl Game {
         let performed = checks.any() || !legend_out.is_empty() || !to_command.is_empty();
         let SbaChecks {
             losers,
-            dying,
+            mut dying,
             tokens,
             pairs,
             auras,
             unattach,
+            sagas,
         } = checks;
         for id in unattach {
             self.unattach(id);
         }
+        // CR 702.103f: a bestowed Aura that's unattached or attached
+        // illegally becomes the enchantment creature it is, not put into a
+        // graveyard.
+        let mut auras = auras;
+        auras.retain(|&id| {
+            let Some(card) = self.obj(id).and_then(|o| self.def(o.def).bestow_of) else {
+                return true;
+            };
+            self.unattach(id);
+            if let Some(o) = self.objects.get_mut(id) {
+                o.def = card;
+            }
+            self.bump_layers();
+            false
+        });
         for id in to_command {
             self.move_object(id, ZoneId::Command, true);
         }
@@ -212,6 +449,23 @@ impl Game {
         for (id, n) in pairs {
             self.remove_counters(id, CounterKind::PlusOne, n);
             self.remove_counters(id, CounterKind::MinusOne, n);
+        }
+        for id in sagas {
+            if let Some(owner) = self.obj(id).map(|o| o.owner) {
+                self.log(Event::Sacrificed { object: id });
+                self.move_object(id, ZoneId::Graveyard(owner), true);
+            }
+        }
+        // CR 701.19a: a regeneration shield replaces destruction by lethal damage.
+        if !self.regen_shields.is_empty() {
+            let mut kept = Vec::with_capacity(dying.len());
+            for (id, destroyed) in dying {
+                if destroyed && self.try_regenerate(id) {
+                    continue;
+                }
+                kept.push((id, destroyed));
+            }
+            dying = kept;
         }
         // Everything this check puts into graveyards leaves at once (CR 704.3, 603.10a).
         let mut leaving: Vec<ObjectId> = dying.iter().map(|(id, _)| *id).collect();

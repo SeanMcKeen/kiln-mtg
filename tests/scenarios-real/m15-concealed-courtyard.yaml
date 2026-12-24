@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Concealed Courtyard: enters untapped with two or fewer other lands"
+cr: ["614.1c", "305.6"]
+verifies: ["Concealed Courtyard"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Concealed Courtyard"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Concealed Courtyard"
+  - choose: "Tap Concealed Courtyard for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

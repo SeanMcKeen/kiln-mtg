@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sculpting Steel: enters as a copy of an artifact"
+cr: ["707.9", "614.1c"]
+verifies: [Sculpting Steel]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Sculpting Steel]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sculpting Steel
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - choose: Copy Sol Ring (P2)
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Sol Ring] }

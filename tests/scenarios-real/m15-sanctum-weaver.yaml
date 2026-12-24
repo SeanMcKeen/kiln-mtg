@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sanctum Weaver: {T}: add X mana of any one color, where X is the number of enchantments you control"
+cr: ["106.4", "605.1a"]
+verifies: [Sanctum Weaver]
+players:
+  - battlefield: [Sanctum Weaver, Grave Pact]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Tap Sanctum Weaver for mana
+  - choose: "Add {U}{U}"
+expect:
+  pool: { P1: "{U}{U}" }

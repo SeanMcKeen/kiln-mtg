@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Seedborn Muse: all your permanents untap during each other player's untap step"
+cr: ["502.3"]
+verifies: [Seedborn Muse]
+players:
+  - battlefield: [Seedborn Muse, { card: Sol Ring, tapped: true }, { card: Forest, tapped: true }]
+  - battlefield: [{ card: Island, tapped: true }]
+    library: [Plains, Plains]
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  tapped: { Sol Ring: false, Forest: false, Island: false }

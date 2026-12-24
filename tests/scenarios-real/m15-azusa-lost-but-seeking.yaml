@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Azusa, Lost but Seeking: you may play two additional lands on each of your turns"
+cr: ["305.2", "305.2a"]
+verifies: ["Azusa, Lost but Seeking"]
+players:
+  - battlefield: ["Azusa, Lost but Seeking"]
+    hand: [Forest, Island, Plains, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - choose: Play Island
+  - choose: Play Plains
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Play Swamp] } }
+expect:
+  zones: { P1.hand: [Swamp] }

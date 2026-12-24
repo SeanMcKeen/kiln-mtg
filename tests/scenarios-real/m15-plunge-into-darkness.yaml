@@ -1,0 +1,36 @@
+scenario: kiln-scenario/1
+name: "Plunge into Darkness: entwined for {B}, both modes in printed order: sacrifice creatures for life, then pay life to look at that many cards (CR 702.42a, 702.42b, 119.4)"
+cr: ["702.42a", "702.42b", "119.4", "701.21a"]
+verifies: [Plunge into Darkness]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Grizzly Bears]
+    hand: [Plunge into Darkness]
+    library: [Island, Lightning Bolt, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Plunge into Darkness
+  - choose: Mode 2
+  # Entwine: the other mode too.
+  - check: { decision: { player: P1, options: ["No more modes", "Mode 1"] } }
+  - choose: Mode 1
+  # {1}{B} plus entwine {B}.
+  - check: { decision: { player: P1, options: ["Pay with Swamp, Swamp, Swamp", "Pay manually"] } }
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  # Mode 1 first, as printed (CR 702.42b).
+  - check: { decision: { player: P1, options: ["Stop", "Sacrifice Grizzly Bears (P1)"] } }
+  - choose: Sacrifice Grizzly Bears (P1)
+  # 20 + 3: any amount up to the life total (CR 119.4).
+  - check: { life: { P1: 23 }, decision: { player: P1, options_include: ["Choose 0", "Choose 23"], options_exclude: ["Choose 24"] } }
+  - choose: Choose 2
+  # Exactly one of the two looked at (no "Stop").
+  - check: { life: { P1: 21 }, decision: { player: P1, options: ["Take Island", "Take Lightning Bolt"] } }
+  - choose: Take Lightning Bolt
+expect:
+  life: { P1: 21 }
+  zones:
+    P1.hand: [Lightning Bolt]
+    P1.graveyard: [Grizzly Bears, Plunge into Darkness]
+    exile: [Island]
+    P1.library: [Forest]

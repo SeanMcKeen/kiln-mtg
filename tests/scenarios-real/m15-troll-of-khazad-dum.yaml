@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Troll of Khazad-dûm: can't be blocked except by three or more creatures — two possible blockers can't block it"
+cr: ["509.1b"]
+verifies: ["Troll of Khazad-dûm"]
+players:
+  - battlefield: ["Troll of Khazad-dûm"]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Troll of Khazad-dûm attacks P2"
+  - pass_all
+  - check: { step: declare_blockers }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P2.battlefield: [Grizzly Bears, Memnite] }

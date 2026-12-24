@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Dargo: {2} less for each other artifact or creature sacrificed this turn (not those sacrificed for his own cost)"
+cr: ["601.2f", "107.3a"]
+verifies: ["Dargo, the Shipwrecker"]
+players:
+  - battlefield: [Viscera Seer, Grizzly Bears, Ornithopter, Mountain, Mountain, Mountain]
+    hand: ["Dargo, the Shipwrecker"]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Viscera Seer ability 1
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - choose: Stop
+  - choose: "Cast Dargo, the Shipwrecker"
+  # The Bears sacrificed earlier: {2} less. X = 0 ({4}{R}) is too much.
+  - check: { decision: { player: P1, options: ["Choose 1", "Choose 2"] } }
+  - choose: Choose 1
+  # {2}{R}: his own sacrifice isn't one of the "other" ones.
+  - check: { decision: { player: P1, options: ["Pay with Mountain, Mountain, Mountain", "Pay manually"] } }
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - choose: "Sacrifice Ornithopter (P1)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Viscera Seer, "Dargo, the Shipwrecker", Mountain, Mountain, Mountain], P1.graveyard: [Grizzly Bears, Ornithopter] }

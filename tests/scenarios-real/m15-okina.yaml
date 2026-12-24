@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Okina, Temple to the Grandfathers: {G}, {T}: target legendary creature gets +1/+1"
+cr: ["611.2a"]
+verifies: ["Okina, Temple to the Grandfathers"]
+players:
+  - battlefield: ["Okina, Temple to the Grandfathers", Forest, "Yoshimaru, Ever Faithful", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Okina, Temple to the Grandfathers ability 2"
+  - check: { decision: { player: P1, options: ["Target Yoshimaru, Ever Faithful (P1)"] } }
+  - choose: "Target Yoshimaru, Ever Faithful (P1)"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  pt: { "Yoshimaru, Ever Faithful": [2, 2] }

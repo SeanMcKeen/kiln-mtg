@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Demonic Counsel without delirium: only a Demon card, so with none in the library it finds nothing"
+cr: ["701.23a", "701.23b"]
+verifies: [Demonic Counsel]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Demonic Counsel]
+    library: [Opt, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Demonic Counsel
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+expect:
+  zones: { P1.hand: [], P1.graveyard: [Demonic Counsel] }

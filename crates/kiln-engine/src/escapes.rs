@@ -20,6 +20,7 @@ const ESCAPES: &[(&str, EscapeFn)] = &[
     ("suspend_upkeep", |g, t| g.suspend_upkeep(t)),
     ("sylvan_library", |g, t| g.sylvan_library(t)),
     ("tainted_pact", |g, t| g.tainted_pact(t)),
+    ("warp_exile", |g, t| g.warp_exile(t)),
 ];
 
 /// The implementation registered under `name`.

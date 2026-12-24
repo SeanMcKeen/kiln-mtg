@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rakdos, the Muscle: sacrificing Llanowar Elves exiles one card of P2's library; P1 casts it with mana of any type"
+cr: ["701.21a", "603.2", "601.2f", "608.2h"]
+verifies: ["Rakdos, the Muscle"]
+players:
+  - battlefield: ["Rakdos, the Muscle", Llanowar Elves, Swamp, Swamp]
+  - library: [Grizzly Bears, Island, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Rakdos, the Muscle ability 4
+  - choose: Target P2
+  - pass_all
+  - check: { zones: { exile: [Grizzly Bears] } }
+  - pass_all
+  - check: { tapped: { "Rakdos, the Muscle": true } }
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Llanowar Elves], P1.battlefield: ["Rakdos, the Muscle", Swamp, Swamp, Grizzly Bears] }

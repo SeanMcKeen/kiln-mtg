@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cabal Pit: without threshold the sacrifice ability can't be activated; tapping for mana deals 1 damage"
+cr: ["602.5b", "605.1a"]
+verifies: ["Cabal Pit"]
+players:
+  - battlefield: ["Cabal Pit", Swamp]
+    graveyard: [Opt, Opt, Opt, Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Cabal Pit ability 2"] } }
+  - choose: "Tap Cabal Pit for {B}"
+expect:
+  pool: { P1: "{B}" }
+  life: { P1: 19 }

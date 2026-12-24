@@ -100,7 +100,21 @@ impl Game {
                     zone(*from),
                     zone(*to)
                 ),
-                Event::LandPlayed { player, object } => format!("{player} plays {}", name(object)),
+                Event::LandPlayed { player, object, .. } => {
+                    format!("{player} plays {}", name(object))
+                }
+                Event::CommittedCrime { player } => format!("{player} commits a crime"),
+                Event::DieRolled {
+                    player,
+                    sides,
+                    result,
+                } => format!("{player} rolls {result} on a d{sides}"),
+                Event::CoinFlipped { player, won } => {
+                    format!(
+                        "{player} {} a coin flip",
+                        if *won { "wins" } else { "loses" }
+                    )
+                }
                 Event::SpellCast { player, def, .. } => {
                     format!("{player} casts {}", self.def(*def).name)
                 }
@@ -157,9 +171,19 @@ impl Game {
                 Event::LifeGained { player, amount } => format!("{player} gains {amount} life"),
                 Event::LifeLost { player, amount } => format!("{player} loses {amount} life"),
                 Event::Tapped { object } => format!("{} taps", name(object)),
+                Event::Explored { object } => format!("{} explores", name(object)),
+                Event::LookedAtCard { viewer, .. } => format!("{viewer} looks at a card"),
                 Event::Untapped { object } => format!("{} untaps", name(object)),
                 Event::AttackerDeclared { object, defending } => {
                     format!("{} attacks {defending}", name(object))
+                }
+                Event::AttackedAlone { object } => format!("{} attacks alone", name(object)),
+                Event::PlayerAttacked { player, attacker } => {
+                    format!("{attacker} attacks {player}")
+                }
+                Event::AttacksDeclared { player, .. } => format!("{player} attacks"),
+                Event::CombatDamageBatch { player, .. } => {
+                    format!("{player} is dealt combat damage")
                 }
                 Event::EnteredAttacking { object, defending } => {
                     format!("{} enters attacking {defending}", name(object))
@@ -169,9 +193,14 @@ impl Game {
                 }
                 Event::Destroyed { object } => format!("{} is destroyed", name(object)),
                 Event::Sacrificed { object } => format!("{} is sacrificed", name(object)),
+                Event::Transformed { object } => format!("{} transforms", name(object)),
                 Event::Countered { object } => format!("{} is countered", name(object)),
                 Event::Discarded { player, object } => {
                     format!("{player} discards {}", name(object))
+                }
+                Event::TurnedFaceUp { object } => format!("{} is turned face up", name(object)),
+                Event::Cycled { player, object } => {
+                    format!("{player} cycles {}", name(object))
                 }
                 Event::Revealed { player, objects } => format!(
                     "{player} reveals {}",
@@ -189,6 +218,13 @@ impl Game {
                     amount,
                 } => {
                     format!("{amount} {counter:?} counter(s) put on {}", name(object))
+                }
+                Event::ClassLevel { object, level } => {
+                    format!("{} became level {level}", name(object))
+                }
+                Event::BecameMonstrous { object } => format!("{} became monstrous", name(object)),
+                Event::Exploited { object, .. } => {
+                    format!("{} exploited a creature", name(object))
                 }
                 Event::CountersRemoved {
                     object,
@@ -241,6 +277,7 @@ impl Game {
                     format!("{player} loses the game ({reason:?})")
                 }
                 Event::PlayerLeft { player } => format!("{player} leaves the game"),
+                Event::BecameMonarch { player } => format!("{player} becomes the monarch"),
                 Event::GameOver => "the game is over".into(),
             };
             out.push(DescribedEvent {
@@ -263,6 +300,10 @@ impl Game {
                     | Event::Triggered { .. }
                     | Event::Resolved { .. }
                     | Event::AttackerDeclared { .. }
+                    | Event::AttackedAlone { .. }
+                    | Event::PlayerAttacked { .. }
+                    | Event::AttacksDeclared { .. }
+                    | Event::CombatDamageBatch { .. }
                     | Event::BlockerDeclared { .. }
                     | Event::Replaced { .. }
             )

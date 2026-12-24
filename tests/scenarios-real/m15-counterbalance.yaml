@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Counterbalance: reveal the top card; a spell with the same mana value is countered"
+cr: ["701.6a", "603.2"]
+verifies: [Counterbalance]
+players:
+  - battlefield: [Counterbalance]
+    library: [Brainstorm]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P1: 20 }
+  zones: { P2.graveyard: [Lightning Bolt] }

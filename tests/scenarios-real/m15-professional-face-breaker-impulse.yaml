@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Professional Face-Breaker: sacrifice a Treasure to exile the top card; it may be played this turn"
+cr: ["701.21a", "305.1"]
+verifies: [Professional Face-Breaker]
+players:
+  - battlefield: [Professional Face-Breaker, Grizzly Bears]
+    library: [Mountain]
+  - {}
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Professional Face-Breaker attacks P2
+  - choose: Grizzly Bears doesn't attack
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+  - choose: "Activate Professional Face-Breaker ability 3"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_include: [Play Mountain] } }
+expect:
+  zones: { exile: [Mountain] }

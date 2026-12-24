@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dark Confidant: at your upkeep reveal the top card, put it into your hand, lose life equal to its mana value"
+cr: ["503.1a", "701.20a", "202.3"]
+verifies: [Dark Confidant]
+players:
+  - battlefield: [Dark Confidant]
+    library: [Lightning Bolt, Island]
+  - {}
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 19 }, zones: { P1.hand: [Lightning Bolt] } }
+expect:
+  result: in_progress

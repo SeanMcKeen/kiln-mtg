@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Volatile Fault: destroy target nonbasic land an opponent controls; that player may fetch a basic; you get a Treasure"
+cr: ["701.8a", "111.10a"]
+verifies: ["Volatile Fault"]
+players:
+  - battlefield: [Volatile Fault, Island]
+  - battlefield: [Ancient Tomb]
+    library: [Forest, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Volatile Fault ability 2
+  - choose: "Target Ancient Tomb (P2)"
+  - choose: Pay with Island
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.battlefield: [Island, Treasure], P1.graveyard: [Volatile Fault], P2.graveyard: [Ancient Tomb], P2.battlefield: [Forest] }

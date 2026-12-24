@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shield Sphere blocks: a -0/-1 counter makes it 0/5 (toughness only), and the Bears' 2 damage doesn't destroy it"
+cr: ["122.1a", "613.4c", "509.1"]
+verifies: [Shield Sphere]
+players:
+  - battlefield: [Grizzly Bears]
+  - battlefield: [Shield Sphere]
+turn: { number: 3, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - choose: Shield Sphere blocks Grizzly Bears (P1)
+  - pass_all
+  - check: { pt: { Shield Sphere: [0, 5] }, counters: { Shield Sphere: { "-0/-1": 1 } } }
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Shield Sphere], P1.battlefield: [Grizzly Bears] }

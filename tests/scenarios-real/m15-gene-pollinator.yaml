@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gene Pollinator: {T}, tap another untapped permanent you control: one mana of any color"
+cr: ["605.1a", "302.6"]
+verifies: [Gene Pollinator]
+players:
+  - battlefield: [Gene Pollinator, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gene Pollinator for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }
+  tapped: { Sol Ring: true, Gene Pollinator: true }

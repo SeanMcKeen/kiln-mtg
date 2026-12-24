@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Impulsive Pilferer: encore — from the graveyard, a hasty token copy for each opponent that attacks that opponent if able, sacrificed at the next end step (its death makes a Treasure)"
+cr: ["702.141a", "508.1d", "603.7a"]
+verifies: [Impulsive Pilferer]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    graveyard: [Impulsive Pilferer]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Impulsive Pilferer ability 3
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - check: { zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Impulsive Pilferer, Impulsive Pilferer], P1.graveyard: [] } }
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options: [Impulsive Pilferer attacks P2] } }
+  - choose: Impulsive Pilferer attacks P2
+  - check: { decision: { player: P1, options: [Impulsive Pilferer attacks P3] } }
+  - choose: Impulsive Pilferer attacks P3
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: end }
+  - choose: Put Impulsive Pilferer ability 3 on the stack
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Treasure, Treasure] }

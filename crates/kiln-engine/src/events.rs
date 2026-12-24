@@ -49,10 +49,38 @@ pub enum Event {
         to: ZoneId,
         old: ObjectId,
         new: ObjectId,
+        /// A creature card that wasn't a creature as it left the battlefield
+        /// (Enduring Vitality's enchantment form): it doesn't "die" as a
+        /// creature (CR 700.4, 603.10a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        noncreature: bool,
+        /// Its keywords as it left the battlefield, when they differ from
+        /// its printed ones (a flying counter; CR 603.10a look-back).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        keywords: Option<crate::card::Keywords>,
     },
     LandPlayed {
         player: PlayerId,
         object: ObjectId,
+        /// The zone it was played from, if not a hand (Prosper's "play a
+        /// card from exile"; CR 305.1).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<ZoneId>,
+    },
+    /// A player flipped a coin (CR 705.1).
+    CoinFlipped {
+        player: PlayerId,
+        won: bool,
+    },
+    /// A player rolled a die; `result` is its natural result (CR 706.2).
+    DieRolled {
+        player: PlayerId,
+        sides: u32,
+        result: u32,
+    },
+    /// A player committed a crime (CR 700.13).
+    CommittedCrime {
+        player: PlayerId,
     },
     SpellCast {
         player: PlayerId,
@@ -171,12 +199,50 @@ pub enum Event {
     Tapped {
         object: ObjectId,
     },
+    /// A permanent explored (CR 701.44b), even if some actions were impossible.
+    Explored {
+        object: ObjectId,
+    },
+    /// A face-down permanent was turned face up (CR 702.37e, 708.8).
+    TurnedFaceUp {
+        object: ObjectId,
+    },
+    /// `object` (now in the graveyard) was discarded to pay its cycling cost
+    /// (CR 702.29c).
+    Cycled {
+        player: PlayerId,
+        object: ObjectId,
+    },
+    /// `viewer` looked at one card (Urza's Bauble; a private look, CR 402.3).
+    LookedAtCard {
+        viewer: PlayerId,
+        object: ObjectId,
+    },
     Untapped {
         object: ObjectId,
     },
     AttackerDeclared {
         object: ObjectId,
         defending: PlayerId,
+    },
+    /// Combat damage was dealt to `player` by `sources`, all at once (CR 510.2).
+    CombatDamageBatch {
+        player: PlayerId,
+        sources: Vec<ObjectId>,
+    },
+    /// `attacker` declared one or more creatures attacking `player` (CR 508.1).
+    PlayerAttacked {
+        player: PlayerId,
+        attacker: PlayerId,
+    },
+    /// `player` declared one or more attackers (CR 508.3d).
+    AttacksDeclared {
+        player: PlayerId,
+        attackers: Vec<ObjectId>,
+    },
+    /// It was the only creature declared as an attacker (CR 506.5).
+    AttackedAlone {
+        object: ObjectId,
     },
     BlockerDeclared {
         blocker: ObjectId,
@@ -213,6 +279,10 @@ pub enum Event {
     Sacrificed {
         object: ObjectId,
     },
+    /// `object` transformed (CR 701.27a).
+    Transformed {
+        object: ObjectId,
+    },
     /// `object` is the spell that was countered (CR 701.6a).
     Countered {
         object: ObjectId,
@@ -232,6 +302,22 @@ pub enum Event {
         object: ObjectId,
         counter: CounterKind,
         amount: u32,
+    },
+    /// A Class's level became `level` (CR 716.2a).
+    ClassLevel {
+        object: ObjectId,
+        level: u32,
+    },
+    /// A permanent became monstrous (CR 701.37a).
+    BecameMonstrous {
+        object: ObjectId,
+    },
+    /// A creature exploited a creature (CR 702.110b); `def` and
+    /// `controller` for one that sacrificed itself.
+    Exploited {
+        object: ObjectId,
+        def: DefId,
+        controller: PlayerId,
     },
     /// A permanent was tapped for mana (CR 106.12); `produced` is the mana it made.
     TappedForMana {
@@ -257,6 +343,10 @@ pub enum Event {
     PlayerLeft {
         player: PlayerId,
     },
+    /// The player became the monarch (CR 725.3).
+    BecameMonarch {
+        player: PlayerId,
+    },
     GameOver,
 }
 
@@ -271,6 +361,9 @@ impl Event {
             Event::Drew { .. } => "121.1",
             Event::ZoneChange { .. } => "400.7",
             Event::LandPlayed { .. } => "305.1",
+            Event::CoinFlipped { .. } => "705.1",
+            Event::CommittedCrime { .. } => "700.13",
+            Event::DieRolled { .. } => "706.2",
             Event::SpellCast { .. } => "601.2i",
             Event::LookedAtHand { .. } => "402.3",
             Event::ManaAdded { .. } => "605.1a",
@@ -284,7 +377,15 @@ impl Event {
             Event::Damage { .. } => "120.1",
             Event::LifeGained { .. } | Event::LifeLost { .. } => "119.3",
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
+            Event::Explored { .. } => "701.44b",
+            Event::Cycled { .. } => "702.29c",
+            Event::TurnedFaceUp { .. } => "702.37e",
+            Event::LookedAtCard { .. } => "402.3",
             Event::AttackerDeclared { .. } => "508.1",
+            Event::AttackedAlone { .. } => "506.5",
+            Event::PlayerAttacked { .. } => "508.1",
+            Event::AttacksDeclared { .. } => "508.3d",
+            Event::CombatDamageBatch { .. } => "510.2",
             Event::BlockerDeclared { .. } => "509.1",
             Event::Destroyed { .. } => "701.8a",
             Event::Revealed { .. } => "701.20a",
@@ -293,10 +394,14 @@ impl Event {
             Event::Scried { .. } => "701.22a",
             Event::Discarded { .. } => "701.9a",
             Event::Sacrificed { .. } => "701.21a",
+            Event::Transformed { .. } => "701.27a",
             Event::Countered { .. } => "701.6a",
             Event::Chose { .. } => "608.2d",
             Event::WonByEffect { .. } => "104.2b",
             Event::CountersPut { .. } | Event::CountersRemoved { .. } => "122.1",
+            Event::ClassLevel { .. } => "716.2a",
+            Event::BecameMonstrous { .. } => "701.37a",
+            Event::Exploited { .. } => "702.110b",
             Event::TokenCreated { .. } => "111.2",
             Event::TappedForMana { .. } => "106.12",
             Event::Triggered { .. } => "603.2",
@@ -310,6 +415,7 @@ impl Event {
             Event::DamagePrevented { .. } => "702.16e",
             Event::PlayerLost { .. } => "104.3",
             Event::PlayerLeft { .. } => "800.4a",
+            Event::BecameMonarch { .. } => "725.3",
             Event::GameOver => "104.1",
         };
         s.parse()

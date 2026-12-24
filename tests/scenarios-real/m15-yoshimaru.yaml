@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Yoshimaru, Ever Faithful: a +1/+1 counter whenever another legendary permanent you control enters"
+cr: ["603.2", "205.4d"]
+verifies: ["Yoshimaru, Ever Faithful"]
+players:
+  - battlefield: ["Yoshimaru, Ever Faithful", Mountain, Mountain, Mountain, Mountain]
+    hand: [The One Ring, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast The One Ring
+  - choose: Pay with Mountain, Mountain, Mountain, Mountain
+  - pass_all
+  - choose: "Put The One Ring ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Yoshimaru, Ever Faithful": { "+1/+1": 1 } }

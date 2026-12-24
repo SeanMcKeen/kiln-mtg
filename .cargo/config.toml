@@ -1,0 +1,6 @@
+# Test threads get 64 MiB stacks (libtest reads RUST_MIN_STACK). The card
+# parser is a deep recursive descent whose unoptimized (debug) frames outgrow
+# the default 2 MiB test thread; release builds parse on their own big-stack
+# thread and don't need this.
+[env]
+RUST_MIN_STACK = "67108864"

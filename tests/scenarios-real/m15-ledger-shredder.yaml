@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ledger Shredder: a player's second spell each turn makes it connive; discarding a nonland card puts a +1/+1 counter on it"
+cr: ["701.50a", "603.2"]
+verifies: [Ledger Shredder]
+players:
+  - battlefield: [Ledger Shredder]
+    hand: [Memnite, Memnite, Lightning Bolt]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - choose: Cast Memnite
+  - pass_all
+  - choose: Discard Lightning Bolt
+  - pass_all
+expect:
+  pt: { Ledger Shredder: [2, 4] }
+  zones: { P1.graveyard: [Lightning Bolt], P1.hand: [Island] }

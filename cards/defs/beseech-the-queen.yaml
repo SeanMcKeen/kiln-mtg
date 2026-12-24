@@ -1,0 +1,8 @@
+card: Beseech the Queen
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - search: { who: you, filter: {}, count: 1, to: hand, reveal: true, max_mana_value: { count: { types: [land], controller: you } } }
+              - shuffle: you

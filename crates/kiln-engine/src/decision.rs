@@ -152,12 +152,27 @@ pub enum DecisionKind {
         source: ObjectId,
         names: Vec<Option<DefId>>,
     },
-    /// Choose a number from `min` to `max` inclusive (option i = `min + i`).
+    /// Choose a number from `min` to `max` inclusive (option i = `min + i`),
+    /// or, if `only` isn't empty, one of those numbers (option i =
+    /// `only[i]`): "target … with mana value X" leaves gaps (CR 601.2c).
     ChooseNumber {
         source: ObjectId,
         min: i64,
         max: i64,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        only: Vec<i64>,
     },
+    /// Which "[A] or [B]" additional cost to pay (CR 601.2b): option `i`
+    /// is the spell's additional cost option `options[i]`.
+    ChooseAdditionalCost { spell: ObjectId, options: Vec<u8> },
+    /// "Choose a creature type" (CR 205.3m): option `i` is `types[i]`.
+    ChooseCreatureType {
+        source: ObjectId,
+        types: Vec<String>,
+    },
+    /// Which face of a double-faced card to cast or play (CR 712.11-12):
+    /// option `i` is `faces[i]`.
+    ChooseFace { card: ObjectId, faces: Vec<DefId> },
     /// Choose a player (an opponent, for "an opponent gains control").
     ChoosePlayer {
         source: ObjectId,
@@ -178,10 +193,13 @@ pub enum DecisionKind {
         choices: Vec<String>,
         extra: bool,
     },
-    /// Choose a color (CR 105.1).
+    /// Choose a color (CR 105.1); with `colorless`, a last option
+    /// "colorless" follows the colors (Giver of Runes, CR 105.2c).
     ChooseColor {
         source: ObjectId,
         colors: Vec<Color>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        colorless: bool,
     },
     /// CR 601.2b, 700.2: the next mode of a modal spell; `modes[0]` is
     /// `None` (done) once enough modes are chosen.
@@ -212,10 +230,19 @@ pub enum DecisionKind {
         index: u8,
         current: Target,
         options: Vec<Target>,
+        /// The target must change (CR 115.7a): no option keeps it, and
+        /// option `i` is `options[i]`.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        must: bool,
     },
     /// CR 616.1: which replacement effect to apply to the event first
     /// (`(source, definition, ability index)`).
     ChooseReplacement { options: Vec<(ObjectId, DefId, u8)> },
+    /// The next counter to remove for "remove N counters from among …"
+    /// (CR 118.3): an object and a kind of counter on it.
+    RemoveCounterAmong {
+        options: Vec<(ObjectId, kiln_cards::ir::CounterKind)>,
+    },
     /// CR 601.2b, 118.9: pay the mana cost or an alternative cost.
     ChooseCost {
         spell: ObjectId,
@@ -241,12 +268,35 @@ pub enum CastCost {
     WithoutPaying,
     /// The dash cost (CR 702.109a).
     Dash,
+    /// A prowl cost a permanent grants (CR 702.76a).
+    Prowl,
+    /// The warp cost, from its owner's hand (CR 702.185a).
+    Warp,
+    /// The blitz cost (CR 702.152a).
+    Blitz,
+    /// The surge cost (CR 702.117a).
+    Surge,
+    /// Face down as a 2/2 for {3} (morph, disguise; CR 702.37c, 708.4).
+    FaceDown,
+    /// The madness cost, from exile as madness's trigger resolves (CR 702.35a).
+    Madness,
+    /// Retrace: the mana cost plus discarding a land card, from its owner's
+    /// graveyard (CR 702.81a).
+    Retrace,
+    /// The foretell cost, from exile on a later turn (CR 702.143a).
+    Foretell,
     /// The escape cost from the graveyard (CR 702.138a).
     Escape,
     /// Life equal to its mana value rather than its mana cost (Bolas's Citadel).
     LifeInsteadOfMana,
     /// The flashback cost, from its owner's graveyard (CR 702.34a).
     Flashback,
+    /// The harmonize cost from its owner's graveyard, tapping this creature
+    /// to reduce it (CR 702.180a-b).
+    Harmonize { tap: Option<ObjectId> },
+    /// The sneak cost, returning an unblocked creature its caster controls
+    /// to hand, during their declare blockers step (CR 702.190a).
+    Sneak,
 }
 
 /// How one hybrid or Phyrexian mana symbol is paid (CR 107.4e–f).
@@ -271,10 +321,27 @@ pub enum OptionalKind {
     PayUnless,
     /// Whether to pay a spell's kicker (CR 702.33a).
     Kicker,
+    /// Whether to pay a spell's buyback (CR 702.27a).
+    Buyback,
+    /// Proliferate: whether to give this player more counters (CR 701.34a).
+    Proliferate(PlayerId),
+    /// Explore: whether to put the revealed nonland card into the graveyard
+    /// (CR 701.44a).
+    ExploreToGraveyard(ObjectId),
+    /// Whether to bargain (CR 702.166a).
+    Bargain,
+    /// Whether to promise a gift (CR 702.174a).
+    Gift,
     /// Whether to repeat the process ("any number of times").
     Repeat,
     /// "Tap or untap": option 0 taps, option 1 untaps (Pestermite).
     TapOrUntap,
+    /// Whether a blocked creature assigns its combat damage as though it
+    /// weren't blocked (CR 510.1c; Zilortha).
+    AssignAsUnblocked,
+    /// "You may choose not to untap [this]": option 0 untaps it, 1 keeps it
+    /// tapped (CR 502.3).
+    KeepTapped,
 }
 
 /// Why a card is being chosen.
@@ -296,6 +363,8 @@ pub enum CardPurpose {
     Take,
     /// Return it to its owner's hand.
     ReturnToHand,
+    /// Untap it (CR 701.26b).
+    Untap,
     /// Put it onto the battlefield.
     PutOntoBattlefield,
     /// Put it into its owner's graveyard.
@@ -304,12 +373,20 @@ pub enum CardPurpose {
     PutCounters,
     /// Enter as a copy of it (CR 707.9, 614.1c).
     Copy,
+    /// Deal the damage to it (a planeswalker) instead of its controller.
+    Damage,
     /// An Aura entering without being cast enchants it (CR 303.4f).
     Enchant,
     /// Take its opening-hand action: begin the game with it on the battlefield (CR 103.6).
     BeginOnBattlefield,
     /// Tap it to pay a cost ("Tap an untapped creature you control", CR 701.26a).
     Tap,
+    /// Splice it onto the spell being cast (CR 702.47a).
+    Splice,
+    /// Choose it for an effect ("choose up to two creatures").
+    Choose,
+    /// Encode the spell card on it (cipher, CR 702.99a).
+    Encode,
 }
 
 pub use crate::card::ManaBag;
@@ -322,6 +399,19 @@ pub struct PendingDecision {
     pub kind: DecisionKind,
     /// The rule that creates the decision (R3).
     pub cr: CrRef,
+}
+
+impl DecisionKind {
+    /// The number option `i` of a [`DecisionKind::ChooseNumber`] means.
+    pub fn number_at(&self, i: usize) -> i64 {
+        match self {
+            DecisionKind::ChooseNumber { only, .. } if !only.is_empty() => {
+                only.get(i).copied().unwrap_or(0)
+            }
+            DecisionKind::ChooseNumber { min, .. } => min + i64::try_from(i).unwrap_or(0),
+            _ => 0,
+        }
+    }
 }
 
 impl PendingDecision {
@@ -347,11 +437,17 @@ impl PendingDecision {
             DecisionKind::ChooseCard { cards, .. } => cards.len(),
             DecisionKind::ChooseMana { options, .. } => options.len(),
             DecisionKind::ChooseName { names, .. } => names.len(),
+            DecisionKind::ChooseNumber { only, .. } if !only.is_empty() => only.len(),
             DecisionKind::ChooseNumber { min, max, .. } => {
                 usize::try_from(max - min + 1).unwrap_or(0)
             }
-            DecisionKind::ChooseColor { colors, .. } => colors.len(),
+            DecisionKind::ChooseColor {
+                colors, colorless, ..
+            } => colors.len() + usize::from(*colorless),
             DecisionKind::ChoosePlayer { players, .. } => players.len(),
+            DecisionKind::ChooseFace { faces, .. } => faces.len(),
+            DecisionKind::ChooseCreatureType { types, .. } => types.len(),
+            DecisionKind::ChooseAdditionalCost { options, .. } => options.len(),
             DecisionKind::ChooseAttacked {
                 players,
                 planeswalkers,
@@ -361,7 +457,8 @@ impl PendingDecision {
             DecisionKind::ChooseMode { modes, .. } => modes.len(),
             DecisionKind::OrderTriggers { triggers } => triggers.len(),
             DecisionKind::ChooseReplacement { options } => options.len(),
-            DecisionKind::ChangeTarget { options, .. } => options.len() + 1,
+            DecisionKind::RemoveCounterAmong { options } => options.len(),
+            DecisionKind::ChangeTarget { options, must, .. } => options.len() + usize::from(!*must),
             DecisionKind::ProposeShortcut { counts } => counts.len() + 1,
             DecisionKind::RespondShortcut { stops, .. } => stops.len() + 1,
             DecisionKind::ChooseCost { options, .. } => options.len(),
@@ -372,9 +469,11 @@ impl PendingDecision {
     /// Whether option 0 is a "decline" option (pass, keep, no attack, no block).
     pub fn has_decline(&self) -> bool {
         match &self.kind {
+            DecisionKind::DeclareAttacker { targets, .. } => {
+                targets.first().is_some_and(Option::is_none)
+            }
             DecisionKind::Mulligan { .. }
             | DecisionKind::Priority { .. }
-            | DecisionKind::DeclareAttacker { .. }
             | DecisionKind::Optional { .. }
             | DecisionKind::CommanderZone { .. } => true,
             DecisionKind::ChooseCard { cards, .. } => cards.first().is_some_and(Option::is_none),

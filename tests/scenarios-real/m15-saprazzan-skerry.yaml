@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Saprazzan Skerry: {T}, remove a depletion counter: {U}{U}; with none left, it's sacrificed"
+cr: ["605.1a", "118.3"]
+verifies: ["Saprazzan Skerry"]
+players:
+  - battlefield: [{ card: Saprazzan Skerry, counters: { depletion: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Saprazzan Skerry for {U}{U}"
+expect:
+  pool: { P1: "{U}{U}" }
+  zones: { P1.graveyard: [Saprazzan Skerry] }

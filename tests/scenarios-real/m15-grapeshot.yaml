@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Grapeshot: 1 damage to any target, copied once for each spell cast before it this turn"
+cr: ["702.40a", "707.10c"]
+verifies: [Grapeshot]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Lotus Petal, Lotus Petal, Grapeshot]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lotus Petal
+  - pass_all
+  - choose: Cast Lotus Petal
+  - pass_all
+  - choose: Cast Grapeshot
+  - choose: Target P2
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - choose: Keep target P2
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

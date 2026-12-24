@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Metamorphosis: sacrifice a creature; add 1 plus its mana value of one color, spendable only on creature spells"
+cr: ["601.2b", "608.2h", "106.6"]
+verifies: [Metamorphosis]
+players:
+  - battlefield: [Grizzly Bears, Forest]
+    hand: [Metamorphosis, Llanowar Elves, Worldly Tutor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Metamorphosis
+  - choose: Pay with Forest
+  - pass_all
+  - choose: "Add {G}{G}{G}"
+  - check:
+      pool: { P1: "{G}{G}{G}" }
+      zones: { P1.graveyard: [Grizzly Bears, Metamorphosis] }
+      decision: { player: P1, kind: priority, options_include: [Cast Llanowar Elves], options_exclude: [Cast Worldly Tutor] }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with 1 from pool
+  - pass_all
+expect:
+  pool: { P1: "{G}{G}" }
+  zones: { P1.battlefield: [Llanowar Elves, Forest], P1.hand: [Worldly Tutor] }

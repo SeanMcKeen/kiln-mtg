@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sunset Saboteur: ward—discard a card; the opponent discards, so the targeting spell resolves"
+cr: ["702.21a", "118.12"]
+verifies: [Sunset Saboteur]
+players:
+  - battlefield: [Sunset Saboteur]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt, Island]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - choose: Target Sunset Saboteur (P1)
+  - choose: Pay with Mountain
+  - pass_all
+  - { player: P2, choose: Pay }
+  - pass_all
+expect:
+  zones:
+    P1.graveyard: [Sunset Saboteur]
+    P2.graveyard: [Island, Lightning Bolt]
+    P2.hand: []

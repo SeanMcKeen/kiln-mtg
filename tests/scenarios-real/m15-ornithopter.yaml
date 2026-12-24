@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ornithopter: a {0} 0/2 flier that only fliers and reach creatures can block"
+cr: ["702.9b", "202.1"]
+verifies: [Ornithopter]
+players:
+  - hand: [Ornithopter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ornithopter
+  - pass_all
+expect:
+  pt: { Ornithopter: [0, 2] }
+  zones: { P1.battlefield: [Ornithopter] }

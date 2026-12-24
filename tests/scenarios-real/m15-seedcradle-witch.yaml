@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Seedcradle Witch: target creature gets +3/+3; untap that creature"
+cr: ["701.26b", "611.2a"]
+verifies: ["Seedcradle Witch"]
+players:
+  - battlefield: [Seedcradle Witch, Forest, Plains, Sol Ring, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Seedcradle Witch ability 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Plains, Sol Ring"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }
+  tapped: { Grizzly Bears: false }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "King T'Challa transforms into Black Panther, Hope Enduring: double strike, and all damage to it is prevented"
+cr: ["701.27a", "712.3", "615.1a"]
+verifies: ["King T'Challa // Black Panther, Hope Enduring"]
+players:
+  - battlefield: ["King T'Challa", Plains, Plains, Plains, Island, Island, Island]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate King T'Challa ability 3"
+  - choose: Pay with Plains, Plains, Plains, Island, Island, Island
+  - pass_all
+  - check: { pt: { "Black Panther, Hope Enduring": [3, 3] } }
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Black Panther, Hope Enduring (P1)" }
+  - { player: P2, choose: Pay with Mountain }
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Black Panther, Hope Enduring", Plains, Plains, Plains, Island, Island, Island] }

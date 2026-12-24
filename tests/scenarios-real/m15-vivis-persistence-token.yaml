@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Vivi's Persistence: a 0/1 black Wizard token whose noncreature-spell trigger deals 1 damage to each opponent; a creature spell doesn't trigger it"
+cr: ["111.4", "603.2", "120.2b"]
+verifies: ["Vivi's Persistence"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Forest]
+    hand: ["Vivi's Persistence", Lightning Bolt, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vivi's Persistence"
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { pt: { Wizard Token: [0, 1] }, zones: { P1.graveyard: ["Vivi's Persistence"] } }
+  - choose: Cast Llanowar Elves
+  - choose: Pay with Forest
+  - pass_all
+  - check: { life: { P2: 20 } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 16 }

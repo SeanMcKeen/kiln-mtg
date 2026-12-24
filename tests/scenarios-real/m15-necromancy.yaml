@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Necromancy cast at instant speed in an opponent's turn: its enters trigger returns target creature card under your control and Necromancy becomes an Aura attached to it; at the beginning of the cleanup step it's sacrificed, and so is the creature"
+cr: ["601.3b", "307.1", "603.4", "514.3a", "603.10a"]
+verifies: [Necromancy]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Necromancy]
+  - graveyard: [Grizzly Bears]
+turn: { number: 4, active: P2, step: end }
+script:
+  - pass: 1
+  - choose: Cast Necromancy
+  - choose: Pay with Swamp, Swamp, Swamp
+  - pass_all
+  - choose: Target Grizzly Bears
+  - pass_all
+  - check:
+      zones: { P1.battlefield: [Swamp, Swamp, Swamp, Necromancy, Grizzly Bears], P2.graveyard: [] }
+  - pass: 2
+  # CR 514.3a: the trigger goes on the stack during cleanup; players get priority.
+  - check: { step: cleanup, decision: { player: P2, options: [Pass] } }
+  - pass_all
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Swamp, Swamp, Swamp]
+    P1.graveyard: [Necromancy]
+    P2.graveyard: [Grizzly Bears]

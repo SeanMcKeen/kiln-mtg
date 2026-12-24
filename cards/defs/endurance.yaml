@@ -1,0 +1,20 @@
+card: Endurance
+faces:
+  - abilities:
+      - keyword: flash
+      - keyword: reach
+      # The card's casting: evoke is an alternative cost (CR 702.74a, 118.9).
+      - spell:
+          effect: { seq: [] }
+          alternative_costs:
+            - cost: [{ exile_from_hand: { color: G } }]
+              evoke: true
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { player: any }, up_to: 1 }]
+          effect: { put_zone_on_bottom: { who: { target: 0 }, zone: graveyard } }
+      # "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."
+      - triggered:
+          trigger: { enters: { this: true } }
+          condition: evoked
+          effect: { sacrifice: { who: you, what: { one: this } } }

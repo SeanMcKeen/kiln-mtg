@@ -1,0 +1,7 @@
+card: Copy Enchantment
+faces:
+  - abilities:
+      # CR 614.1c, 707.9: "You may have this enter as a copy of …".
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead: { enter_as_copy: { of: { types: [enchantment] }, except: {} } }

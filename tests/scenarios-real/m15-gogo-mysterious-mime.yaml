@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Gogo, Mysterious Mime: becomes a copy of a legendary creature but keeps its name, so the legend rule doesn't apply; both get +2/+0 and haste and attack (CR 707.9b, 704.5j, 508.1d)"
+cr: ["707.9b", "704.5j", "508.1d", "603.12"]
+verifies: ["Gogo, Mysterious Mime"]
+players:
+  - battlefield: ["Gogo, Mysterious Mime", "Magda, the Hoardmaster"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: Target Magda, the Hoardmaster (P1)
+  - pass_all
+  - choose: "Yes"
+  - check: { pt: { "Gogo, Mysterious Mime": [4, 2], "Magda, the Hoardmaster": [4, 2] }, zones: { P1.battlefield: ["Gogo, Mysterious Mime", "Magda, the Hoardmaster"] } }
+  - pass_all
+  # Both must attack this turn (CR 508.1d): neither may stay home.
+  - check: { decision: { player: P1, options: ["Gogo, Mysterious Mime attacks P2"] } }
+  - choose: Gogo, Mysterious Mime attacks P2
+  - check: { decision: { player: P1, options: ["Magda, the Hoardmaster attacks P2"] } }
+  - choose: Magda, the Hoardmaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

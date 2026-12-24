@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Rootpath Purifier: land cards in your library are basic, so a search for a basic land card can find a nonbasic one (CR 205.4a, 611.3a, 701.23)"
+cr: ["205.4a", "611.3a", "613.1d", "111.10u"]
+verifies: ["Rootpath Purifier"]
+players:
+  - battlefield: [Rootpath Purifier, Horizon Explorer, Mountain, Mountain]
+    library: [Hidden Nursery, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rootpath Purifier doesn't attack
+  - choose: Horizon Explorer attacks P2
+  - pass_all
+  - choose: Activate Lander ability 1
+  - choose: Pay with Mountain, Mountain
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Find Hidden Nursery"] } }
+  - choose: Find Hidden Nursery
+expect:
+  zones: { P1.battlefield: [Rootpath Purifier, Horizon Explorer, Mountain, Mountain, Hidden Nursery], P1.library: [Grizzly Bears] }

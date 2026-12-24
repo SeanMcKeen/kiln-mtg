@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Echoing Deeps: may enter tapped as a copy of a land card in any graveyard, and is a Cave in addition (CR 614.1c, 707.9b)"
+cr: ["614.1c", "707.9", "707.9b"]
+verifies: [Echoing Deeps]
+players:
+  - battlefield: []
+    hand: [Echoing Deeps]
+    graveyard: [Forest]
+  - battlefield: [Island]
+    graveyard: [Swamp]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Echoing Deeps
+  # Land cards in any graveyard; not the Island on the battlefield.
+  - check: { decision: { player: P1, options: ["Stop", "Copy Forest", "Copy Swamp"] } }
+  - choose: Copy Swamp
+  # The copy entered tapped.
+  - check: { decision: { player: P1, options: ["Pass"] } }
+expect:
+  subtypes: { Swamp: [Swamp, Cave] }

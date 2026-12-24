@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Land Tax doesn't trigger when no opponent controls more lands than you (intervening if)"
+cr: ["603.4"]
+verifies: [Land Tax]
+players:
+  - battlefield: [Land Tax, Plains, Plains]
+    library: [Plains, Island, Forest, Swamp]
+  - battlefield: [Mountain, Mountain]
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [Plains], P1.library: [Island, Forest, Swamp] } }
+expect:
+  result: in_progress

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Razorverge Thicket: enters untapped with two or fewer other lands"
+cr: ["614.1c", "305.6"]
+verifies: ["Razorverge Thicket"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Razorverge Thicket"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Razorverge Thicket"
+  - choose: "Tap Razorverge Thicket for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

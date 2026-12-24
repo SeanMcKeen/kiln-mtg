@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pestilence: {B} deals 1 damage to each creature and each player"
+cr: ["120.3", "602.2"]
+verifies: [Pestilence]
+players:
+  - battlefield: [Pestilence, Swamp, Llanowar Elves, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pestilence ability 2"
+  - choose: Pay with Swamp
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }
+  zones: { P1.graveyard: [Llanowar Elves] }

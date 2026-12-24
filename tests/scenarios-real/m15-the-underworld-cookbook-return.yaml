@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "The Underworld Cookbook: {4}, {T}, sacrifice it: return target creature card from your graveyard to your hand"
+cr: ["115.1", "701.21a"]
+verifies: ["The Underworld Cookbook"]
+players:
+  - battlefield: [The Underworld Cookbook, Forest, Forest, Forest, Forest]
+    graveyard: [Grizzly Bears, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Underworld Cookbook ability 2"
+  - check:
+      decision: { player: P1, kind: choose_target, options: ["Target Grizzly Bears"] }
+  - choose: "Target Grizzly Bears"
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Sol Ring, The Underworld Cookbook] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Centaur Garden: {T}: mana and 1 damage to you; threshold: a sacrifice ability, only with seven or more cards in your graveyard"
+cr: ["207.2c", "602.5b", "605.1a"]
+verifies: ["Centaur Garden"]
+players:
+  - battlefield: ["Centaur Garden", Forest]
+    graveyard: [Opt, Opt, Opt, Opt, Island, Island, Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Centaur Garden ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Forest
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

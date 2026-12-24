@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Radstorm: proliferate: chosen permanents get another counter of each kind"
+cr: ["701.34a"]
+verifies: ["Radstorm"]
+players:
+  - battlefield: [Island, Island, Island, Island, { card: Walking Ballista, counters: { +1/+1: 1 } }]
+    hand: [Radstorm]
+  - battlefield: [{ card: Walking Ballista, counters: { +1/+1: 2 } }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Radstorm
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - pass_all
+  - choose: "Choose Walking Ballista (P1)"
+  - choose: Stop
+expect:
+  counters: { "Walking Ballista": { +1/+1: 2 }, "Walking Ballista#2": { +1/+1: 2 } }

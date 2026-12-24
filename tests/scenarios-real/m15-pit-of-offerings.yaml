@@ -1,0 +1,41 @@
+scenario: kiln-scenario/1
+name: "Pit of Offerings: enters tapped and exiles up to three target cards from graveyards; it taps for one mana of any of the exiled cards' colors (CR 607.2a, 106.7)"
+cr: ["607.2a", "106.7", "614.1c"]
+verifies: [Pit of Offerings]
+players:
+  - battlefield: []
+    hand: [Pit of Offerings]
+    graveyard: [Lightning Bolt, Llanowar Elves]
+  - battlefield: []
+    graveyard: [Counterspell]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Pit of Offerings
+  - choose: Target Lightning Bolt
+  - choose: Target Llanowar Elves
+  - choose: No more targets
+  - pass_all
+  - check: { zones: { P1.battlefield: [Pit of Offerings], exile: [Lightning Bolt, Llanowar Elves], P2.graveyard: [Counterspell] } }
+  - check: { tapped: { Pit of Offerings: true } }
+  # P1's next turn: the Pit is untapped.
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Tap Pit of Offerings for mana
+  # Red (Lightning Bolt) or green (Llanowar Elves); not blue: Counterspell stayed.
+  - check: { decision: { player: P1, options: ["Add {R}", "Add {G}"] } }
+  - choose: Add {G}
+  - check: { pool: { P1: "{G}" } }

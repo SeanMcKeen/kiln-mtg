@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Mirrorpool: copy target instant or sorcery spell you control (CR 707.10); its controller may choose new targets (CR 707.10c)"
+cr: ["707.10", "707.10c", "602.2"]
+verifies: [Mirrorpool]
+players:
+  - battlefield: [Mirrorpool, Sol Ring, Mountain, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - choose: Activate Mirrorpool ability 3
+  - choose: Target Lightning Bolt
+  - choose: Pay with Sol Ring, Mountain
+  # The copy resolves first; its controller may change its target (none
+  # other than P1 and P2 here), then the original resolves.
+  - pass_all
+  - check: { decision: { player: P1, options: ["Keep target P2", "New target P1"] } }
+  - choose: Keep target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 14 }
+  zones: { P1.graveyard: [Mirrorpool, Lightning Bolt] }

@@ -1,0 +1,8 @@
+card: "Autumn's Veil"
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              - player_rule: { who: you, rule: { spells_cant_be_countered_by: UB }, until_end_of_turn: true }
+              - player_rule: { who: you, rule: { creatures_untargetable_by_spells: UB }, until_end_of_turn: true }

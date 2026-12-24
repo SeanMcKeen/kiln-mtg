@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vile Entomber: deathtouch; enters: search for a card, put it into your graveyard"
+cr: ["701.23a", "702.2b"]
+verifies: ["Vile Entomber"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: [Vile Entomber]
+    library: [Opt, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vile Entomber
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp
+  - pass_all
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.graveyard: [Sol Ring] }

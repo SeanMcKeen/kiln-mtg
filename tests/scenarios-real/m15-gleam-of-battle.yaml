@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Gleam of Battle: whenever a creature you control attacks, put a +1/+1 counter on it (one trigger per attacker)"
+cr: ["508.3a", "603.2", "603.3b", "122.1"]
+verifies: [Gleam of Battle]
+players:
+  - battlefield: [Gleam of Battle, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Memnite attacks P2
+  - choose: Put Gleam of Battle ability 1 on the stack
+  - pass_all
+  - pass_all
+  - check: { counters: { Grizzly Bears: { "+1/+1": 1 }, Memnite: { "+1/+1": 1 } } }
+expect:
+  pt: { Grizzly Bears: [3, 3], Memnite: [2, 2] }

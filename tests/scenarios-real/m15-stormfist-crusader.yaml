@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Stormfist Crusader: at the beginning of your upkeep, each player draws a card and loses 1 life"
+cr: ["603.2", "121.1", "119.3"]
+verifies: [Stormfist Crusader]
+players:
+  - battlefield: [Stormfist Crusader]
+    library: [Island, Island, Island]
+  - library: [Forest, Forest, Forest]
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  life: { P1: 19, P2: 19 }
+  zones: { P1.hand: [Island], P2.hand: [Forest] }

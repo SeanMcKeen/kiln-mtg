@@ -63,9 +63,12 @@ impl Game {
         }
         let mut owned = [0usize; 8];
         for (id, o) in self.objects.iter() {
-            // Tokens (CR 111.1) and copies of cards (CR 707.12) aren't deck cards.
+            // Tokens (CR 111.1), copies of cards (CR 707.12) and prepared
+            // spells' copies (CR 722.3c) aren't deck cards.
             if !self.def(o.def).token
+                && !self.def(o.def).emblem
                 && !self.copies.contains(&id)
+                && !self.prepared.iter().any(|(_, c)| *c == id)
                 && let Some(n) = owned.get_mut(o.owner.0 as usize)
             {
                 *n += 1;
@@ -111,7 +114,10 @@ impl Game {
             (Some(d), None) => {
                 if d.option_count() == 0 {
                     let card = match &d.kind {
-                        crate::decision::DecisionKind::ChooseCost { spell, .. } => self
+                        crate::decision::DecisionKind::ChooseCost { spell, .. }
+                        | crate::decision::DecisionKind::ManaStep { spell, .. }
+                        | crate::decision::DecisionKind::ChooseAdditionalCost { spell, .. }
+                        | crate::decision::DecisionKind::ChooseTarget { spell, .. } => self
                             .obj(*spell)
                             .map(|o| self.def(o.def).name.clone())
                             .unwrap_or_default(),

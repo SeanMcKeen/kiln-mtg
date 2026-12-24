@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Disdainful Stroke: counter target spell with mana value 4 or greater (Sun Titan, mana value 6)"
+cr: ["701.6a", "202.3"]
+verifies: [Disdainful Stroke]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Sun Titan]
+  - battlefield: [Island, Island]
+    hand: [Disdainful Stroke]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sun Titan
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass: 1
+  - { player: P2, choose: Cast Disdainful Stroke }
+  - { player: P2, choose: Target Sun Titan }
+  - { player: P2, choose: "Pay with Island, Island" }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Sun Titan] }

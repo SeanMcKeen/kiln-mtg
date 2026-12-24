@@ -1,0 +1,13 @@
+card: Gleaming Splendor
+faces:
+  - abilities:
+      - triggered:
+          trigger: { draws: { by: opponent, second_each_turn: true } }
+          effect: { create_token: { token: { predefined: Treasure }, count: 1, controller: you } }
+      - activated:
+          cost: [{ mana: "{2}{W}" }]
+          targets: [{ what: { player: any } }, { what: { player: any }, different_from: 0 }]
+          effect:
+            seq:
+              - draw: { who: { target: 0 }, amount: 1 }
+              - draw: { who: { target: 1 }, amount: 1 }

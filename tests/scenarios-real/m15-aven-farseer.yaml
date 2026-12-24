@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Aven Farseer: whenever a permanent is turned face up, a +1/+1 counter on it"
+cr: ["708.8", "603.2"]
+verifies: ["Aven Farseer"]
+players:
+  - battlefield: [Aven Farseer, Plains, Plains, Plains, Plains, Plains]
+    hand: [Gravel Slinger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gravel Slinger
+  - choose: Cast it face down
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: Turn Gravel Slinger face up
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  counters: { Aven Farseer: { +1/+1: 1 } }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hunter's Talent level 2: whenever you attack, target attacking creature gets +1/+0 and gains trample (once per combat)"
+cr: ["716.2a", "508.3d"]
+verifies: ["Hunter's Talent"]
+players:
+  - battlefield: ["Hunter's Talent", Forest, Forest, Grizzly Bears, Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hunter's Talent ability 2"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Llanowar Elves attacks P2
+  - choose: Target Grizzly Bears (P1)
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 2], Llanowar Elves: [1, 1] } }
+expect:
+  result: in_progress

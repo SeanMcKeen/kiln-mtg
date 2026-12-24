@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Paradise Druid: hexproof as long as it's untapped (an opponent can't target it untapped)"
+cr: ["702.11b", "604.1"]
+verifies: [Paradise Druid]
+players:
+  - battlefield: [Paradise Druid, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_include: ["Target Grizzly Bears (P1)"], options_exclude: ["Target Paradise Druid (P1)"] } }
+expect:
+  result: in_progress

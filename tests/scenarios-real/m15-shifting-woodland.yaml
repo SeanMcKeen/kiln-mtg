@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shifting Woodland: with delirium, it becomes a copy of a permanent card in your graveyard"
+cr: ["207.2c", "707.2", "602.5b"]
+verifies: [Shifting Woodland]
+players:
+  - battlefield: [Shifting Woodland, Forest, Forest, Forest, Forest]
+    graveyard: [Sol Ring, Grizzly Bears, Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shifting Woodland ability 3"
+  - choose: Target Grizzly Bears
+  - choose: Pay with Forest, Forest, Forest, Forest
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P1.battlefield: [Grizzly Bears, Forest, Forest, Forest, Forest] }

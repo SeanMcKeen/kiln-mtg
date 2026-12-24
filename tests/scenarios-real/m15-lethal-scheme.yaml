@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Lethal Scheme: each creature that convoked it connives, one at a time in the order its controller chooses (CR 702.51a, 701.50a, 701.50c)"
+cr: ["702.51a", "701.50a", "701.50c"]
+verifies: ["Lethal Scheme"]
+players:
+  - battlefield: [Mother of Runes, Grizzly Bears, Swamp, Swamp]
+    hand: [Lethal Scheme]
+    library: [Island, Lightning Bolt, Plains]
+  - battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lethal Scheme
+  - choose: Target Llanowar Elves (P2)
+  - choose: Pay with Swamp, Swamp, Mother of Runes, Grizzly Bears
+  - check: { tapped: { Mother of Runes: true, Grizzly Bears: true } }
+  - pass_all
+  - check: { decision: { player: P1, options: ["Choose Mother of Runes (P1)", "Choose Grizzly Bears (P1)"] } }
+  - choose: Choose Grizzly Bears (P1)
+expect:
+  zones:
+    P2.graveyard: [Llanowar Elves]
+    P1.graveyard: [Lethal Scheme, Island, Lightning Bolt]
+    P1.hand: []
+    P1.library: [Plains]
+  counters: { Mother of Runes: { +1/+1: 1 }, Grizzly Bears: {} }

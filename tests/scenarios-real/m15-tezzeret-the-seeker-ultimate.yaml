@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tezzeret the Seeker −5: artifacts you control become 5/5 artifact creatures until end of turn"
+cr: ["606.4", "613.1d", "613.4b"]
+verifies: [Tezzeret the Seeker]
+players:
+  - battlefield:
+      - { card: Tezzeret the Seeker, counters: { loyalty: 6 } }
+      - Sol Ring
+      - Arcane Signet
+      - Forest
+  - battlefield: [Mox Diamond]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Tezzeret the Seeker ability 3
+  - pass_all
+expect:
+  pt: { Sol Ring: [5, 5], Arcane Signet: [5, 5] }
+  counters: { Tezzeret the Seeker: { loyalty: 1 } }

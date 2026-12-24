@@ -1,0 +1,15 @@
+card: Cursed Mirror
+faces:
+  - abilities:
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{R}" } } } }
+      # CR 614.1c, 707.9: an "as this enters" copy with haste (CR 707.9b),
+      # ending in the cleanup step (CR 514.2); then it's Cursed Mirror again.
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            enter_as_copy:
+              of: { types: [creature] }
+              except:
+                abilities:
+                  - keyword: haste
+              until_end_of_turn: true

@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Glimpse the Impossible: three cards exiled and playable this turn; the two left at the next end step go to the graveyard and make two Eldrazi Spawn"
+cr: ["603.7a", "603.4", "111.1"]
+verifies: [Glimpse the Impossible]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Glimpse the Impossible]
+    library: [Lightning Bolt, Forest, Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Glimpse the Impossible
+  - choose: Pay with Mountain, Mountain, Mountain
+  - pass_all
+  - check:
+      zones: { exile: [Lightning Bolt, Forest, Island], P1.library: [Swamp] }
+      decision: { player: P1, options_include: [Play Forest, Play Island] }
+  - choose: Play Forest
+  - pass: 10
+  - check: { step: end }
+  - pass_all
+expect:
+  zones:
+    exile: []
+    P1.graveyard: [Glimpse the Impossible, Lightning Bolt, Island]
+    P1.battlefield: [Mountain, Mountain, Mountain, Forest, Eldrazi Spawn Token, Eldrazi Spawn Token]
+  pt: { "Eldrazi Spawn Token": [0, 1] }

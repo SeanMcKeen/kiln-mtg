@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Glarb, Calamity's Augur: play lands and cast spells with mana value 4 or greater from the top of your library"
+cr: ["601.3", "305.1"]
+verifies: ["Glarb, Calamity's Augur"]
+players:
+  - battlefield: ["Glarb, Calamity's Augur", Swamp, Swamp, Swamp, Swamp, Swamp]
+    library: [Forest, Ad Nauseam, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: [Play Forest] } }
+  - choose: Play Forest
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Ad Nauseam], options_exclude: [Play Forest] } }
+  - choose: Cast Ad Nauseam
+  - choose: Pay with Swamp, Swamp, Swamp, Swamp, Swamp
+expect:
+  zones: { stack: [Ad Nauseam], P1.battlefield: ["Glarb, Calamity's Augur", Swamp, Swamp, Swamp, Swamp, Swamp, Forest] }
+  library_top: { P1: [Grizzly Bears] }

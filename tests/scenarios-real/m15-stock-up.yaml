@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Stock Up: look at five, put exactly two into your hand, the rest on the bottom"
+cr: ["401.4"]
+verifies: ["Stock Up"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Stock Up]
+    library: [Opt, Forest, Plains, Swamp, Mountain, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stock Up
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - check: { decision: { player: P1, kind: choose_card, options_exclude: [Stop] } }
+  - choose: Take Opt
+  - check: { decision: { player: P1, kind: choose_card, options_exclude: [Stop] } }
+  - choose: Take Plains
+  - choose: Put on bottom Forest
+  - choose: Put on bottom Swamp
+expect:
+  zones: { P1.hand: [Opt, Plains] }
+  library_top: { P1: [Island] }

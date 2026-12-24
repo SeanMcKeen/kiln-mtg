@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Knight of the Reliquary: +1/+1 per land card in P1's own graveyard (not the opponent's); sacrificing a Forest for a land grows it"
+cr: ["613.4c", "604.1", "701.23a", "118.1"]
+verifies: [Knight of the Reliquary]
+players:
+  - battlefield: [Knight of the Reliquary, Forest, Island]
+    graveyard: [Mountain, Lightning Bolt]
+    library: [Swamp, Brainstorm]
+  - graveyard: [Plains, Plains]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Knight of the Reliquary: [3, 3] } }
+  - choose: Activate Knight of the Reliquary ability 2
+  # The sacrificed Forest is a land card in P1's graveyard now (CR 613.4c).
+  - check: { pt: { Knight of the Reliquary: [4, 4] }, zones: { P1.graveyard: [Mountain, Lightning Bolt, Forest] } }
+  - pass_all
+  # A land card only: not Brainstorm.
+  - check: { decision: { player: P1, options: ["Stop", "Find Swamp"] } }
+  - choose: Find Swamp
+expect:
+  pt: { Knight of the Reliquary: [4, 4] }
+  zones: { P1.battlefield: [Knight of the Reliquary, Island, Swamp], P1.library: [Brainstorm] }
+  tapped: { Knight of the Reliquary: true, Swamp: false }

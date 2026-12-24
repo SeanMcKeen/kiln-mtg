@@ -1,0 +1,8 @@
+card: "Shang-Chi, Master of Kung Fu"
+faces:
+  - abilities:
+      - static: { effect: { rule: abilities_as_though_haste } }
+      # Restricted mana (CR 106.6): only for abilities of creature sources.
+      - activated:
+          cost: [tap]
+          effect: { add_mana: { mana: { any_one_color: 2 }, spend_only_on: { types: [creature] }, for_abilities: true } }

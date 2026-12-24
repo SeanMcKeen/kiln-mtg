@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Selesnya Sanctuary: enters tapped; return a land you control to its owner's hand"
+cr: ["118.3", "603.2"]
+verifies: ["Selesnya Sanctuary"]
+players:
+  - battlefield: [Forest, Plains]
+    hand: [Selesnya Sanctuary]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Selesnya Sanctuary
+  - pass_all
+  - choose: "Return to hand Plains (P1)"
+expect:
+  zones: { P1.hand: [Plains], P1.battlefield: [Forest, Selesnya Sanctuary] }
+  tapped: { Selesnya Sanctuary: true }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Morbid Plunder: return up to two target creature cards from your graveyard to your hand"
+cr: ["115.1", "601.2c"]
+verifies: ["Morbid Plunder"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Morbid Plunder]
+    graveyard: [Grizzly Bears, Memnite, Opt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Morbid Plunder
+  - choose: Target Grizzly Bears
+  - choose: Target Memnite
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite], P1.graveyard: [Opt, Morbid Plunder] }

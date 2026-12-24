@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Night's Whisper: you draw two cards and you lose 2 life"
+cr: ["121.1", "119.3"]
+verifies: ["Night's Whisper"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Night's Whisper]
+    library: [Opt, Ponder, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Night's Whisper
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt, Ponder] }
+  life: { P1: 18 }

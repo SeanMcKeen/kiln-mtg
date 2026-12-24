@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Chivalric Alliance doesn't trigger when you attack with only one creature"
+cr: ["508.3c"]
+verifies: [Chivalric Alliance]
+players:
+  - battlefield: [Chivalric Alliance, Grizzly Bears, Llanowar Elves]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: "Llanowar Elves doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [] }, life: { P2: 18 } }
+expect:
+  result: in_progress

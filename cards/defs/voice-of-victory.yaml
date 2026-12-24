@@ -1,0 +1,21 @@
+card: Voice of Victory
+faces:
+  - abilities:
+      # Mobilize 2 (CR 702.181a).
+      - triggered:
+          trigger: { attacks: { this: true } }
+          effect:
+            seq:
+              - create_token:
+                  token: { creature: { power: 1, toughness: 1, colors: R, subtypes: [Warrior] } }
+                  count: 2
+                  controller: you
+                  attacking: true
+                  remember: token
+              # CR 603.7: "at the beginning of the next end step".
+              - delayed:
+                  at: { beginning_of: { step: end, whose: any } }
+                  effect: { sacrifice: { who: you, what: { one: { remembered: token } } } }
+      - static:
+          condition: your_turn
+          effect: { cant_cast: { who: opponent, spells: {} } }

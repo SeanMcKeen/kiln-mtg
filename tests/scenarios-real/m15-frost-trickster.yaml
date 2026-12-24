@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Frost Trickster: enters, tap target creature an opponent controls; it doesn't untap during its controller's next untap step"
+cr: ["502.3", "701.26a"]
+verifies: ["Frost Trickster"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Frost Trickster]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Frost Trickster
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - check:
+      tapped: { Grizzly Bears: true }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

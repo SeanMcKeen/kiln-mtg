@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ashaya, Soul of the Wild: nontoken creatures are Forest lands too (Grizzly Bears taps for {G}); Ashaya counts them and itself"
+cr: ["305.6", "205.1b", "613.1d", "613.4a", "302.6"]
+verifies: ["Ashaya, Soul of the Wild"]
+players:
+  - battlefield: ["Ashaya, Soul of the Wild", Grizzly Bears, Forest, Forest]
+    hand: [Llanowar Elves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { "Ashaya, Soul of the Wild": [4, 4] } }
+  - choose: Tap Grizzly Bears for {G}
+  - choose: Cast Llanowar Elves
+  - choose: Pay with 1 from pool
+  - pass_all
+  # The Elves are a Forest land as well (five lands), but summoning sick:
+  # no {T} ability (CR 302.6).
+  - check: { pt: { "Ashaya, Soul of the Wild": [5, 5] }, decision: { player: P1, options: ["Pass", "Tap Ashaya, Soul of the Wild for {G}", "Tap Forest for {G}", "Tap Forest for {G}"] } }
+expect:
+  tapped: { Grizzly Bears: true }

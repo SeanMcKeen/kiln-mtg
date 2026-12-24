@@ -40,6 +40,12 @@ pub(crate) struct DamageTask {
     /// Points left for the current attacker, once started.
     remaining: Option<u32>,
     assignments: Vec<(ObjectId, DamageRecipient, u32)>,
+    /// Blocked attackers whose controller was asked whether to assign as
+    /// though they weren't blocked, and those that do (CR 510.1c).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    asked_unblocked: Vec<ObjectId>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    as_unblocked: Vec<ObjectId>,
 }
 
 impl Game {
@@ -61,6 +67,8 @@ impl Game {
             blocked: false,
             blockers: SmallVec::new(),
         });
+        // "Attacking creatures you control have …" now applies to it.
+        self.bump_state_statics();
         self.log(Event::EnteredAttacking {
             object: creature,
             defending,
@@ -86,6 +94,8 @@ impl Game {
                         && !o.tapped
                         && (kw.has(Keywords::HASTE) || !self.is_summoning_sick(id))
                         && !kw.has(Keywords::DEFENDER)
+                        && !kw.has(Keywords::CANT_ATTACK)
+                        && !self.is_detained(id)
                 })
                 .collect()
         } else {
@@ -102,25 +112,112 @@ impl Game {
         let active = self.turn.active;
         if let Some(&creature) = t.candidates.get(t.next) {
             // CR 802.3, 903.2: each attacker chooses which defending player it attacks.
-            let mut targets: Vec<Option<PlayerId>> = vec![None];
+            // CR 508.1d: a creature that attacks each combat if able can't
+            // choose not to (it can always attack a player here).
+            let must = self.pool.has_rule_statics()
+                && self.active_rule_statics().iter().any(|(source, _, e)| {
+                    *source == creature
+                        && matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::AttacksEachCombat
+                            )
+                        )
+                });
+            // CR 701.15b: a goaded creature attacks each combat if able.
+            let goaders: SmallVec<[PlayerId; 4]> = self
+                .goaded
+                .iter()
+                .filter(|(id, _)| *id == creature)
+                .map(|x| x.1)
+                .collect();
+            let must = must || !goaders.is_empty() || self.must_attack_any.contains(&creature);
+            let mut targets: Vec<Option<PlayerId>> = if must { Vec::new() } else { vec![None] };
             targets.extend(
                 self.turn_order_from(active)
                     .into_iter()
                     .filter(|p| *p != active)
                     .map(Some),
             );
-            // CR 508.1b: or a planeswalker an opponent controls.
-            let planeswalkers: Vec<ObjectId> = self
+            // CR 508.1c: "can't attack unless defending player controls a
+            // [filter]" rules out the other players (and what they control).
+            let needs: Vec<kiln_cards::ir::ObjectFilter> = if self.pool.has_rule_statics() {
+                self.active_rule_statics()
+                    .iter()
+                    .filter_map(|(s, _, e)| match e {
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(f),
+                        ) if *s == creature => Some(f.clone()),
+                        _ => None,
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let allowed = |g: &Self, p: PlayerId| {
+                needs.iter().all(|f| {
+                    g.battlefield.iter().any(|id| {
+                        g.obj(*id).is_some_and(|o| o.controller == p)
+                            && g.matches_filter(*id, f, p, Some(creature))
+                    })
+                })
+            };
+            if !needs.is_empty() {
+                targets.retain(|t| t.is_none_or(|p| allowed(self, p)));
+            }
+            // CR 508.1b: or a planeswalker an opponent controls, or a battle
+            // whose protector is a defending player (CR 310.8b).
+            let mut planeswalkers: Vec<ObjectId> = self
                 .battlefield
                 .iter()
                 .copied()
                 .filter(|id| {
+                    let Some(c) = self.chars(*id) else {
+                        return false;
+                    };
+                    if c.is(kiln_types::CardType::Battle) {
+                        return self
+                            .protector(*id)
+                            .is_some_and(|q| q != active && self.in_game(q));
+                    }
                     self.obj(*id).is_some_and(|o| o.controller != active)
-                        && self
-                            .chars(*id)
-                            .is_some_and(|c| c.is(kiln_types::CardType::Planeswalker))
+                        && c.is(kiln_types::CardType::Planeswalker)
                 })
                 .collect();
+            // CR 701.15b-c: and attacks a player other than those who goaded
+            // it if able (then not a planeswalker or battle).
+            if !goaders.is_empty()
+                && targets
+                    .iter()
+                    .any(|t| t.is_some_and(|p| !goaders.contains(&p)))
+            {
+                targets.retain(|t| t.is_some_and(|p| !goaders.contains(&p)));
+                planeswalkers.clear();
+            }
+            // CR 508.1d: "attacks that opponent this turn if able" (encore):
+            // it attacks that player when it can.
+            let required: SmallVec<[PlayerId; 2]> = self
+                .must_attack
+                .iter()
+                .filter(|(id, p)| *id == creature && targets.contains(&Some(*p)))
+                .map(|x| x.1)
+                .collect();
+            if !required.is_empty() {
+                targets.retain(|t| t.is_some_and(|p| required.contains(&p)));
+                planeswalkers.clear();
+            }
+            if !needs.is_empty() {
+                planeswalkers.retain(|pw| {
+                    let defender = self
+                        .protector(*pw)
+                        .or_else(|| self.obj(*pw).map(|o| o.controller));
+                    defender.is_some_and(|p| allowed(self, p))
+                });
+                // With nowhere it may attack, it doesn't (even if it must).
+                if targets.iter().all(Option::is_none) && planeswalkers.is_empty() {
+                    targets = vec![None];
+                }
+            }
             self.tasks.push(Task::DeclareAttackers(t));
             self.decide(
                 active,
@@ -151,9 +248,35 @@ impl Game {
                 blockers: SmallVec::new(),
             });
         }
+        // Each player attacked by one or more creatures (once, CR 508.1).
+        let mut attacked: Vec<PlayerId> = Vec::new();
+        for a in &attackers {
+            if !attacked.contains(&a.defending) {
+                attacked.push(a.defending);
+            }
+        }
+        for player in attacked {
+            self.log(Event::PlayerAttacked {
+                player,
+                attacker: self.turn.active,
+            });
+        }
+        // CR 508.3d: "whenever you attack" sees one event per combat.
+        if !attackers.is_empty() {
+            self.log(Event::AttacksDeclared {
+                player: self.turn.active,
+                attackers: attackers.iter().map(|a| a.object).collect(),
+            });
+        }
+        // CR 506.5: the only creature declared as an attacker attacks alone.
+        if let [only] = attackers.as_slice() {
+            let object = only.object;
+            self.log(Event::AttackedAlone { object });
+        }
         if let Some(c) = &mut self.combat {
             c.attackers = attackers;
             c.declared_attackers = true;
+            self.bump_state_statics();
         }
     }
 
@@ -214,11 +337,160 @@ impl Game {
     fn can_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
         let a = self.keywords(attacker);
         let b = self.keywords(blocker);
-        !a.has(Keywords::CANT_BE_BLOCKED)
+        let grounded = !b.has(Keywords::FLYING)
+            && self.obj(blocker).is_some_and(|o| {
+                self.player_has_rule(
+                    o.controller,
+                    kiln_cards::ir::PlayerRuleKind::CreaturesWithoutFlyingCantBlock,
+                )
+            });
+        !grounded
+            // The Black Gate (CR 509.1b).
+            && !(!self.unblockable_by.is_empty()
+                && self
+                    .obj(blocker)
+                    .is_some_and(|o| self.unblockable_by.contains(&(attacker, o.controller))))
+            && self.evasion_allows(blocker, attacker, a, b)
+            && !a.has(Keywords::CANT_BE_BLOCKED)
             && (!a.has(Keywords::FLYING) || b.has(Keywords::FLYING) || b.has(Keywords::REACH))
             && !self
                 .obj(blocker)
                 .is_some_and(|o| self.protected_from(attacker, self.def(o.def), o.controller))
+            // "Can't be blocked by creatures with power N or less" (CR 509.1b).
+            && !(self.pool.has_rule_statics()
+                && self.active_rule_statics().iter().any(|(s, _, e)| {
+                    *s == attacker
+                        && (matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(n)
+                            ) if self.power(blocker) <= *n
+                        ) || matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(n)
+                            ) if self.power(blocker) >= *n
+                        ) || matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
+                            ) if self.power(blocker) < self.power(attacker)
+                        ) || matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedExceptBy(f)
+                            ) if !self.obj(attacker).is_some_and(|o| {
+                                self.matches_filter(blocker, f, o.controller, Some(attacker))
+                            })
+                        ))
+                }))
+            // Locke: not by creatures with greater power.
+            && !(self.pool.has_rule_statics()
+                && self.power(blocker) > self.power(attacker)
+                && self.active_rule_statics().iter().any(|(s, _, e)| {
+                    *s == attacker
+                        && matches!(
+                            e,
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
+                            )
+                        )
+                }))
+    }
+
+    /// Blocking restrictions from evasion keywords (CR 509.1a-b): "can't
+    /// block", fear, intimidate, shadow, horsemanship, skulk and landwalk.
+    fn evasion_allows(
+        &self,
+        blocker: ObjectId,
+        attacker: ObjectId,
+        a: Keywords,
+        b: Keywords,
+    ) -> bool {
+        use kiln_types::{CardType, Color, Colors};
+        if b.has(Keywords::CANT_BLOCK)
+            || self.is_detained(blocker)
+            || (b.has(Keywords::CAN_BLOCK_ONLY_FLYING) && !a.has(Keywords::FLYING))
+            || a.has(Keywords::SHADOW) != b.has(Keywords::SHADOW)
+            || (a.has(Keywords::HORSEMANSHIP) && !b.has(Keywords::HORSEMANSHIP))
+            || (a.has(Keywords::SKULK) && self.power(blocker) > self.power(attacker))
+        {
+            return false;
+        }
+        if a.has(Keywords::FEAR) || a.has(Keywords::INTIMIDATE) {
+            let colors = |id| self.chars(id).map_or(Colors::COLORLESS, |c| c.colors());
+            let (bc, ac) = (colors(blocker), colors(attacker));
+            let artifact = self
+                .chars(blocker)
+                .is_some_and(|c| c.is(CardType::Artifact));
+            if a.has(Keywords::FEAR) && !(artifact || bc.contains(Color::Black)) {
+                return false;
+            }
+            if a.has(Keywords::INTIMIDATE)
+                && !(artifact
+                    || Color::ALL
+                        .iter()
+                        .any(|c| ac.contains(*c) && bc.contains(*c)))
+            {
+                return false;
+            }
+        }
+        // CR 702.14c: the defending player is the blocker's controller.
+        let Some(defender) = self.obj(blocker).map(|o| o.controller) else {
+            return true;
+        };
+        !Keywords::LANDWALK
+            .iter()
+            .zip(crate::card::LANDWALK_TYPES)
+            .any(|(bit, land)| {
+                a.has(*bit)
+                    && self.battlefield.iter().any(|id| {
+                        self.obj(*id).is_some_and(|o| o.controller == defender)
+                            && self.has_subtype(*id, land)
+                    })
+            })
+    }
+
+    /// "Can't be blocked by more than one creature" (CR 509.1b): whether `a`
+    /// can take another blocker after `chosen`. Menace on top of it makes
+    /// the attacker unblockable (CR 702.111b).
+    fn may_add_blocker(&self, a: ObjectId, chosen: &[(ObjectId, ObjectId)]) -> bool {
+        let limited = self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(s, _, e)| {
+                *s == a
+                    && matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
+                        )
+                    )
+            });
+        !limited || (self.min_blockers(a) < 2 && !chosen.iter().any(|(_, x)| *x == a))
+    }
+
+    /// The fewest creatures that may block `a`: 2 with menace (CR
+    /// 702.111b), N with "can't be blocked except by N or more creatures".
+    fn min_blockers(&self, a: ObjectId) -> usize {
+        let menace = if self.keywords(a).has(Keywords::MENACE) {
+            2
+        } else {
+            1
+        };
+        let rule = if self.pool.has_rule_statics() {
+            self.active_rule_statics()
+                .iter()
+                .filter_map(|(s, _, e)| match e {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::CantBeBlockedExceptByNOrMore(n),
+                    ) if *s == a => usize::try_from(*n).ok(),
+                    _ => None,
+                })
+                .max()
+                .unwrap_or(1)
+        } else {
+            1
+        };
+        menace.max(rule)
     }
 
     /// Whether, after `chosen`, the remaining candidates can still satisfy
@@ -229,12 +501,14 @@ impl Game {
         chosen: &[(ObjectId, ObjectId)],
         remaining: &[ObjectId],
     ) -> bool {
+        // An attacker blocked by fewer than its minimum needs that many more,
+        // each from a distinct remaining candidate.
         let deficits: Vec<ObjectId> = attackers
             .iter()
-            .copied()
-            .filter(|a| {
-                self.keywords(*a).has(Keywords::MENACE)
-                    && chosen.iter().filter(|(_, x)| x == a).count() == 1
+            .flat_map(|a| {
+                let n = chosen.iter().filter(|(_, x)| x == a).count();
+                let min = if n == 0 { 0 } else { self.min_blockers(*a) };
+                std::iter::repeat_n(*a, min.saturating_sub(n))
             })
             .collect();
         if deficits.len() > remaining.len() {
@@ -296,7 +570,7 @@ impl Game {
                     options.push(None);
                 }
                 for &a in &attackers {
-                    if !self.can_block(c, a) {
+                    if !self.can_block(c, a) || !self.may_add_blocker(a, &t.chosen) {
                         continue;
                     }
                     let mut trial = t.chosen.clone();
@@ -331,22 +605,20 @@ impl Game {
         }
         // CR 509.1h: attackers with blockers become blocked.
         let chosen = std::mem::take(&mut t.chosen);
-        for &(b, a) in &chosen {
+        // Each block is recorded before its event, so "becomes blocked"
+        // triggers see whether it's the attacker's first blocker.
+        for (b, a) in chosen {
+            if let Some(c) = &mut self.combat {
+                c.blocks.push((b, a));
+                if let Some(att) = c.attackers.iter_mut().find(|x| x.object == a) {
+                    att.blockers.push(b);
+                    att.blocked = true;
+                }
+            }
             self.log(Event::BlockerDeclared {
                 blocker: b,
                 attacker: a,
             });
-        }
-        if let Some(c) = &mut self.combat {
-            for (b, a) in chosen {
-                c.blocks.push((b, a));
-                if let Some(att) = c.attackers.iter_mut().find(|x| x.object == a) {
-                    att.blockers.push(b);
-                }
-            }
-            for att in &mut c.attackers {
-                att.blocked = !att.blockers.is_empty();
-            }
         }
     }
 
@@ -415,6 +687,8 @@ impl Game {
             idx: 0,
             remaining: None,
             assignments: Vec::new(),
+            asked_unblocked: Vec::new(),
+            as_unblocked: Vec::new(),
         }
     }
 
@@ -496,7 +770,28 @@ impl Game {
                 .copied()
                 .filter(|b| self.obj(*b).is_some_and(|o| o.zone == ZoneId::Battlefield))
                 .collect();
-            if !att.blocked || (blockers.is_empty() && trample) {
+            // Zilortha: "as though it weren't blocked" is the controller's
+            // choice, asked once per blocked attacker (CR 510.1c).
+            if att.blocked
+                && t.remaining.is_none()
+                && !t.asked_unblocked.contains(&a)
+                && player_ok
+                && self.may_assign_as_unblocked(a)
+            {
+                t.asked_unblocked.push(a);
+                let controller = self.obj(a).map_or(self.turn.active, |o| o.controller);
+                self.tasks.push(Task::CombatDamage(t));
+                self.decide(
+                    controller,
+                    DecisionKind::Optional {
+                        source: a,
+                        kind: crate::decision::OptionalKind::AssignAsUnblocked,
+                    },
+                    "510.1c",
+                );
+                return;
+            }
+            if !att.blocked || (blockers.is_empty() && trample) || t.as_unblocked.contains(&a) {
                 // CR 510.1b; CR 702.19d: a blocked trampler with no blockers left assigns to the player.
                 if player_ok {
                     Self::add_assignment(&mut t, a, player, remaining);
@@ -565,13 +860,56 @@ impl Game {
             Self::add_assignment(&mut t, b, DamageRecipient::Creature(a), power);
         }
         // CR 510.2: all assigned combat damage is dealt simultaneously.
+        let mut by_player: Vec<(PlayerId, Vec<ObjectId>)> = Vec::new();
         for (source, r, n) in std::mem::take(&mut t.assignments) {
             let target = match r {
                 DamageRecipient::Creature(id) => Target::Object(id),
                 DamageRecipient::Player(p) => Target::Player(p),
             };
             self.deal_damage(source, target, n, true);
+            if let DamageRecipient::Player(p) = r
+                && n > 0
+            {
+                match by_player.iter_mut().find(|(q, _)| *q == p) {
+                    Some((_, v)) => v.push(source),
+                    None => by_player.push((p, vec![source])),
+                }
+            }
         }
+        // "one or more creatures deal combat damage to a player".
+        for (player, sources) in by_player {
+            self.log(Event::CombatDamageBatch { player, sources });
+        }
+    }
+
+    /// Zilortha: whether `a` may assign its combat damage as though it
+    /// weren't blocked (a non-Human creature its controller controls).
+    fn may_assign_as_unblocked(&self, a: ObjectId) -> bool {
+        if !self.pool.has_rule_statics() {
+            return false;
+        }
+        let Some(controller) = self.obj(a).map(|o| o.controller) else {
+            return false;
+        };
+        let human = self.has_subtype(a, "Human");
+        self.active_rule_statics().iter().any(|(s, c, e)| match e {
+            kiln_cards::ir::StaticEffect::Rule(
+                kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked,
+            ) => *c == controller && !human,
+            // Deathcoil Wurm: this creature itself.
+            kiln_cards::ir::StaticEffect::Rule(
+                kiln_cards::ir::RuleMod::AssignAsThoughUnblocked,
+            ) => *s == a,
+            _ => false,
+        })
+    }
+
+    /// The answer to "assign as though it weren't blocked?".
+    pub(crate) fn unblocked_answer(&mut self, mut t: DamageTask, source: ObjectId, yes: bool) {
+        if yes {
+            t.as_unblocked.push(source);
+        }
+        self.tasks.push(Task::CombatDamage(t));
     }
 
     pub(crate) fn damage_answer(&mut self, mut t: DamageTask, r: DamageRecipient) {

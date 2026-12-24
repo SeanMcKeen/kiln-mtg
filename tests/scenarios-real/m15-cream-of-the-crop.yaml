@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Cream of the Crop: a creature with power 2 enters; look at the top two cards, put one on top and the other on the bottom"
+cr: ["603.2", "608.2h", "401.4"]
+verifies: [Cream of the Crop]
+players:
+  - battlefield: [Cream of the Crop, Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Mountain, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  # The top card is the one chosen; the other goes on the bottom.
+  - choose: Take Island
+expect:
+  library_top: { P1: [Island, Plains, Mountain] }
+  zones: { P1.battlefield: [Cream of the Crop, Grizzly Bears, Forest, Forest] }

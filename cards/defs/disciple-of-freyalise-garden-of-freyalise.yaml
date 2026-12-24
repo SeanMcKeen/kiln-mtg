@@ -1,0 +1,25 @@
+card: "Disciple of Freyalise // Garden of Freyalise"
+faces:
+  # Disciple of Freyalise.
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          effect:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature], other: true }, count: 1 } } }] } }
+              then:
+                seq:
+                  - gain_life: { who: you, amount: { power_of: { remembered: sacrificed } } }
+                  - draw: { who: you, amount: { power_of: { remembered: sacrificed } } }
+  # Garden of Freyalise (the back face).
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{G}" } } } }

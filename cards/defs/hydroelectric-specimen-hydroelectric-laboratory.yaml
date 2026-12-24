@@ -1,0 +1,21 @@
+card: "Hydroelectric Specimen // Hydroelectric Laboratory"
+faces:
+  # Hydroelectric Specimen.
+  - abilities:
+      - keyword: flash
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { spell: { types: [instant, sorcery], single_target: true } }, up_to: 1 }]
+          effect: { may: { change_target_to: { what: { target: 0 }, to: this } } }
+  # Hydroelectric Laboratory (the back face, CR 712.2).
+  - abilities:
+      # "As this land enters, you may pay 3 life. If you don't, it enters tapped" (CR 614.12).
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ pay_life: 3 }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: battlefield_tapped } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{U}" } } } }

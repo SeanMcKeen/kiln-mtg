@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Thran Portal: a payment plan that taps it for mana pays its extra 1 life too (CR 118.8, 605.3)"
+cr: ["118.8", "605.3", "305.6"]
+players:
+  - battlefield: [Swamp]
+    hand: [Thran Portal, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Thran Portal
+  - choose: Choose Mountain
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - check: { decision: { player: P1, options: ["Pay with Thran Portal", "Pay manually"] } }
+  - choose: Pay with Thran Portal
+  - pass_all
+expect:
+  life: { P1: 19, P2: 17 }
+  tapped: { Thran Portal: true }

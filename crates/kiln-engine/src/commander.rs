@@ -345,7 +345,13 @@ impl Game {
         for c in &self.cmd.commanders {
             let Some(id) = c.object else { continue };
             match self.obj(id) {
-                Some(o) if o.owner == c.owner && o.def == c.def => {}
+                // A double-faced commander may be its back face (CR 712.8a);
+                // a face-down one is still its card (CR 708.5).
+                Some(o)
+                    if o.owner == c.owner && {
+                        let d = self.face_down_card(id).unwrap_or(o.def);
+                        self.def(d).front.unwrap_or(d) == c.def
+                    } => {}
                 Some(o) => {
                     return Err(format!(
                         "invariant 9: commander {id} is {:?} owned by {}, table says {:?} owned by {}",

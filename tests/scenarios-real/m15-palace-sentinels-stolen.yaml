@@ -1,0 +1,37 @@
+scenario: kiln-scenario/1
+name: "The monarch is taken: a creature deals combat damage to the monarch, its controller becomes the monarch and draws at their end step"
+cr: ["725.2", "725.3"]
+verifies: [Palace Sentinels]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains]
+    hand: [Palace Sentinels]
+    library: [Island, Island, Island]
+  - battlefield: [Grizzly Bears]
+    library: [Swamp, Swamp, Swamp]
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - choose: Cast Palace Sentinels
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.hand: [Island] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P1
+  - pass_all
+  - choose: "Palace Sentinels doesn't block"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 18 } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P2.hand: [Swamp, Swamp], P1.hand: [Island] } }
+expect:
+  result: in_progress

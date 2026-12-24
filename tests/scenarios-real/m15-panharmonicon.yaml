@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Panharmonicon: a creature entering causes Mulldrifter's trigger to trigger an additional time (it draws four)"
+cr: ["603.2d", "603.3b"]
+verifies: [Panharmonicon]
+players:
+  - battlefield: [Plains, Panharmonicon, Mulldrifter]
+    hand: [Ephemerate]
+    library: [Opt, Island, Plains, Swamp, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ephemerate
+  - choose: "Target Mulldrifter (P1)"
+  - choose: Pay with Plains
+  - pass_all
+  - choose: Put Mulldrifter ability 2 on the stack
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Ephemerate], P1.hand: [Opt, Island, Plains, Swamp], P1.library: [Forest] }

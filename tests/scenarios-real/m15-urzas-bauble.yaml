@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Urza's Bauble: {T}, sacrifice it: look at a card at random in target player's hand; draw at the next turn's upkeep"
+cr: ["603.7a", "402.3"]
+verifies: ["Urza's Bauble"]
+players:
+  - battlefield: [Urza's Bauble]
+    library: [Opt, Island]
+  - hand: [Plains, Swamp]
+    library: [Plains, Swamp, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Urza's Bauble ability 1
+  - choose: Target P2
+  - pass_all
+  - check:
+      zones: { P1.graveyard: [Urza's Bauble], P1.hand: [] }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+
+expect:
+  zones: { P1.hand: [Opt] }

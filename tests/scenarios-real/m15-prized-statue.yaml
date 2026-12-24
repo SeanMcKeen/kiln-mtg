@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Prized Statue: a Treasure as it enters and as it goes to the graveyard from the battlefield"
+cr: ["603.2", "603.6c", "700.4"]
+verifies: [Prized Statue]
+players:
+  - battlefield: [Sol Ring, Goblin Bombardment, Memnite]
+    hand: [Prized Statue]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Prized Statue
+  - choose: Pay with Sol Ring
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Sol Ring, Goblin Bombardment, Memnite, Prized Statue, Treasure] } }
+expect:
+  zones: { P1.battlefield: [Sol Ring, Goblin Bombardment, Memnite, Prized Statue, Treasure] }

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Collective Resistance: escalate {G} is paid for each mode beyond the first (CR 702.120a, 700.2)"
+cr: ["702.120a", "700.2", "601.2b"]
+verifies: [Collective Resistance]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: [Collective Resistance]
+  - battlefield: [Sol Ring, Oblivion Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Collective Resistance
+  - check: { decision: { player: P1, options: ["Mode 1", "Mode 2"] } }
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: Target Sol Ring (P2)
+  - choose: Target Oblivion Ring (P2)
+  # {1}{G} plus {G} for the second mode.
+  - check: { decision: { player: P1, options: ["Pay with Forest, Forest, Forest", "Pay manually"] } }
+  - choose: Pay with Forest, Forest, Forest
+  - pass_all
+expect:
+  zones:
+    P2.battlefield: []
+    P2.graveyard: [Sol Ring, Oblivion Ring]
+  tapped: { Forest#4: false }

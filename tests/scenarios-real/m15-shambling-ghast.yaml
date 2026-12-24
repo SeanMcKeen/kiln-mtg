@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Shambling Ghast: dies: choose one — -1/-1 to an opponent's creature, or a Treasure"
+cr: ["700.2b", "603.3c", "700.4"]
+verifies: ["Shambling Ghast"]
+players:
+  - battlefield: [Shambling Ghast, Goblin Bombardment]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Bombardment ability 1"
+  - choose: Target P2
+  - check:
+      decision: { player: P1, options_include: [Mode 1, Mode 2] }
+  - choose: Mode 1
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P2.graveyard: [Memnite], P1.graveyard: [Shambling Ghast] }

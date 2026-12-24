@@ -1,0 +1,12 @@
+card: Shadow the Hedgehog
+faces:
+  - abilities:
+      - keyword: haste
+      - triggered:
+          trigger:
+            any_of:
+              - { dies: { this: true } }
+              - { dies: { types: [creature], controller: you, other: true, with_keyword: [flash, haste] } }
+          effect: { draw: { who: you, amount: 1 } }
+      # Chaos Control.
+      - static: { effect: { rule: split_second_if_artifact_mana } }

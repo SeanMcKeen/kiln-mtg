@@ -1,0 +1,18 @@
+card: Into the Flood Maw
+faces:
+  - abilities:
+      - keyword: gift
+      - spell:
+          targets:
+            - { what: { object: { types: [creature], controller: opponent } }, when: { not: gift_promised } }
+            - { what: { object: { not_types: [land], controller: opponent } }, when: gift_promised }
+          effect:
+            seq:
+              # Gift a tapped Fish: the gift happens first (CR 702.174f, 702.174j).
+              - if:
+                  condition: gift_promised
+                  then: { create_token: { token: { creature: { power: 1, toughness: 1, colors: U, subtypes: [Fish] } }, count: 1, controller: gift_recipient, tapped: true } }
+              - if:
+                  condition: gift_promised
+                  then: { move: { what: { one: { target: 1 } }, to: hand } }
+                  otherwise: { move: { what: { one: { target: 0 } }, to: hand } }

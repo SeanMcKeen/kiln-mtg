@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Recruiter of the Guard finds a creature with toughness 2 or less"
+cr: ["701.23a", "208.1"]
+verifies: [Recruiter of the Guard]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Recruiter of the Guard]
+    library: ["Sheoldred, the Apocalypse", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Recruiter of the Guard
+  - choose: Pay with Plains, Plains, Plains
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_exclude: ["Find Sheoldred, the Apocalypse"] } }
+  - choose: Find Grizzly Bears
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

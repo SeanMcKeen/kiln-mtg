@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cackling Counterpart: create a token that's a copy of target creature you control"
+cr: ["707.2", "111.10"]
+verifies: [Cackling Counterpart]
+players:
+  - battlefield: [Island, Island, Island, Grizzly Bears]
+    hand: [Cackling Counterpart]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cackling Counterpart
+  - choose: Target Grizzly Bears (P1)
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Grizzly Bears, Grizzly Bears] }
+  pt: { "Grizzly Bears#2": [2, 2] }

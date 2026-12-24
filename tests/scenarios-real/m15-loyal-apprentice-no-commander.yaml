@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Loyal Apprentice: without your commander, no Thopter"
+cr: ["603.4", "507.1"]
+verifies: ["Loyal Apprentice"]
+players:
+  - battlefield: [Loyal Apprentice]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Loyal Apprentice] }

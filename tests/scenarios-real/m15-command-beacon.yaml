@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Command Beacon: sacrifice it to put your commander into your hand from the command zone"
+cr: ["903.3", "701.21a"]
+verifies: [Command Beacon]
+players:
+  - battlefield: [Command Beacon]
+    commanders: ["Kraum, Ludevic's Opus"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Command Beacon ability 2"
+  - pass_all
+  - choose: "Put Kraum, Ludevic's Opus into hand"
+expect:
+  zones: { P1.hand: ["Kraum, Ludevic's Opus"], P1.graveyard: [Command Beacon], command: [] }

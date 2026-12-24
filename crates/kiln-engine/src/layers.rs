@@ -39,12 +39,34 @@ pub(crate) enum LayerEffect {
     Control { to: PlayerId, from: PlayerId },
     /// Layer 4: it's this subtype in addition (amass, CR 701.47a).
     AddSubtype(String),
+    /// Layer 4: it's this card type in addition (CR 613.1d).
+    AddType(CardType),
+    /// Layer 4: it loses this card type (CR 613.1d).
+    RemoveType(CardType),
+    /// Layer 5: its colors become these (CR 613.1e, 105.3).
+    SetColors(kiln_types::Colors),
     /// Layer 6: it has this keyword (CR 613.1f).
     GrantKeyword(Box<kiln_cards::ir::Keyword>),
+    /// Layer 6: it loses this keyword (CR 613.1f).
+    LoseKeyword(Box<kiln_cards::ir::Keyword>),
+    /// Layer 6: it loses all abilities (CR 613.1f), including those granted
+    /// by earlier effects (CR 613.7).
+    LoseAllAbilities,
+    /// Layer 6: it has the abilities of this hidden definition (a granted
+    /// ability, CR 613.1f).
+    GrantAbilities(DefId),
+    /// Layer 6: it has these abilities of other objects (Quicksilver
+    /// Elemental: another creature's activated abilities, CR 613.1f).
+    GrantRefs(SmallVec<[AbilityRef; 4]>),
+    /// Layer 3: the object's text box is this definition's (its abilities and
+    /// keywords; CR 612.1, 613.1c).
+    TextBox(DefId),
     /// Layer 7b: base power and toughness become these (CR 613.4b).
     SetBasePt { power: i32, toughness: i32 },
     /// Layer 7c: "+N/+M" (CR 613.4c).
     ModifyPt { power: i32, toughness: i32 },
+    /// Layer 7d: power and toughness switched (CR 613.4d).
+    SwitchPt,
 }
 
 /// Copiable values (CR 707.2): a definition plus the exceptions copy effects
@@ -57,7 +79,104 @@ pub(crate) struct CopyValues {
     /// Abilities granted by copy exceptions (CR 707.9a).
     pub abilities: SmallVec<[AbilityRef; 2]>,
     pub not_legendary: bool,
+    /// Its card types are exactly `types` (CR 205.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub only_types: bool,
+    /// Power, toughness and color exceptions (CR 707.9b).
+    #[serde(default, skip_serializing_if = "CopyExtra::is_none")]
+    pub extra: CopyExtra,
 }
+
+/// "except it's a 1/1 red …": hashes nothing when unused, so copy effects
+/// without it keep their state hashes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(crate) struct CopyExtra {
+    pub base_pt: Option<(i32, i32)>,
+    pub add_colors: Option<Colors>,
+    /// Its colors are exactly these ("except it's black").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_colors: Option<Colors>,
+    /// "It has no mana cost" (its mana value is 0, CR 202.3a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_mana_cost: bool,
+    /// "Except its name is ~": the definition whose name it has (CR 707.9b).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<DefId>,
+    /// The exception's subtypes replace its creature types (CR 205.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub set_creature_types: bool,
+}
+
+impl CopyExtra {
+    pub(crate) fn is_none(&self) -> bool {
+        *self == CopyExtra::default()
+    }
+}
+
+impl std::hash::Hash for CopyExtra {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        if !self.is_none() {
+            self.base_pt.hash(state);
+            self.add_colors.map(|c| format!("{c:?}")).hash(state);
+            self.set_colors.map(|c| format!("{c:?}")).hash(state);
+            self.no_mana_cost.hash(state);
+            self.name.hash(state);
+            self.set_creature_types.hash(state);
+        }
+    }
+}
+
+/// Artifact types (CR 205.3g): the subtypes an object that is only an
+/// artifact keeps (CR 205.1a).
+const ARTIFACT_TYPES: [&str; 19] = [
+    "Attraction",
+    "Blood",
+    "Bobblehead",
+    "Clue",
+    "Contraption",
+    "Equipment",
+    "Food",
+    "Fortification",
+    "Gold",
+    "Incubator",
+    "Infinity",
+    "Junk",
+    "Lander",
+    "Map",
+    "Powerstone",
+    "Spacecraft",
+    "Stone",
+    "Treasure",
+    "Vehicle",
+];
+
+/// Land and enchantment types (CR 205.3i, 205.3h): with the artifact types,
+/// the subtypes an exception setting creature types keeps (CR 205.1a).
+const NONCREATURE_TYPES: [&str; 23] = [
+    "Plains",
+    "Island",
+    "Swamp",
+    "Mountain",
+    "Forest",
+    "Desert",
+    "Gate",
+    "Lair",
+    "Locus",
+    "Mine",
+    "Power-Plant",
+    "Tower",
+    "Urza's",
+    "Cave",
+    "Sphere",
+    "Town",
+    "Aura",
+    "Background",
+    "Saga",
+    "Class",
+    "Shrine",
+    "Role",
+    "Room",
+];
 
 /// How long an effect lasts (CR 611.2a–b).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -66,6 +185,15 @@ pub(crate) enum Duration {
     EndOfTurn,
     /// For as long as the affected object exists (a copy effect, CR 707.2).
     Permanent,
+    /// While this Aura stays attached to the affected object ("You control
+    /// enchanted enchantment").
+    WhileAttached(ObjectId),
+    /// "For as long as [source] remains tapped" (and "you control [source]",
+    /// with `controller`): ends for good once that stops (CR 611.2b).
+    WhileTapped {
+        source: ObjectId,
+        controller: Option<PlayerId>,
+    },
 }
 
 /// A continuous effect from a resolved spell or ability (CR 611.2).
@@ -92,7 +220,11 @@ pub(crate) struct Characteristics {
     pub keywords: Keywords,
     pub power: Option<i32>,
     pub toughness: Option<i32>,
+    /// Power after layer 7b, before 7c's modifications (CR 208.4, 613.4).
+    pub base_power: Option<i32>,
     pub controller: PlayerId,
+    /// The definition whose name it has, if not `def`'s (CR 707.9b).
+    pub name: Option<DefId>,
 }
 
 /// The battlefield's characteristics where the layers changed them.
@@ -155,6 +287,18 @@ impl Chars<'_> {
         match self {
             Chars::Printed { def_id, .. } => *def_id,
             Chars::Computed(s, i) => s.changed[*i].1.def,
+        }
+    }
+
+    /// The definition whose name the object has (CR 201.2): its copiable
+    /// values' unless a copy exception kept another name (CR 707.9b).
+    pub fn name_def(&self) -> DefId {
+        match self {
+            Chars::Printed { def_id, .. } => *def_id,
+            Chars::Computed(s, i) => {
+                let c = &s.changed[*i].1;
+                c.name.unwrap_or(c.def)
+            }
         }
     }
 
@@ -244,20 +388,50 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
         Part::Stored(e) => match e.effect {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
-            LayerEffect::AddSubtype(_) => Some(4),
-            LayerEffect::GrantKeyword(_) => Some(6),
+            LayerEffect::TextBox(_) => Some(3),
+            LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) | LayerEffect::RemoveType(_) => {
+                Some(4)
+            }
+            LayerEffect::SetColors(_) => Some(5),
+            LayerEffect::GrantKeyword(_)
+            | LayerEffect::LoseKeyword(_)
+            | LayerEffect::LoseAllAbilities
+            | LayerEffect::GrantAbilities(_)
+            | LayerEffect::GrantRefs(_) => Some(6),
             LayerEffect::SetBasePt { .. } => Some(72),
             LayerEffect::ModifyPt { .. } => Some(73),
+            LayerEffect::SwitchPt => Some(74),
         },
         Part::Static(s) => match s {
             StaticEffect::LandType { .. }
             | StaticEffect::AddTypes { .. }
+            | StaticEffect::AddSupertype { .. }
+            | StaticEffect::AddCreatureTypes { .. }
             | StaticEffect::RemoveTypes { .. } => Some(4),
-            StaticEffect::LoseAllAbilities { .. } | StaticEffect::Grant { .. } => Some(6),
+            StaticEffect::LoseAllAbilities { .. }
+            | StaticEffect::Grant { .. }
+            | StaticEffect::LoseKeyword { .. }
+            | StaticEffect::GrantAbility { .. }
+            | StaticEffect::GrantLinkedAbilities { .. }
+            | StaticEffect::GrantActivatedAbilitiesOf { .. }
+            | StaticEffect::KeywordsFromLinked { .. } => Some(6),
             StaticEffect::SetBasePt { .. } => Some(72),
-            StaticEffect::Pump { .. } => Some(73),
+            StaticEffect::Pump { .. } | StaticEffect::PumpPer { .. } => Some(73),
             _ => None,
         },
+    }
+}
+
+/// Whether a type-changing static also applies to spells and cards outside
+/// the battlefield ("the same is true for …", CR 611.3a).
+pub(crate) fn outside_static(e: &StaticEffect) -> bool {
+    match e {
+        StaticEffect::AddTypes { outside, .. } | StaticEffect::AddCreatureTypes { outside, .. } => {
+            *outside
+        }
+        StaticEffect::AddSupertype { outside_zone, .. } => outside_zone.is_some(),
+        StaticEffect::Multi(v) => v.iter().any(outside_static),
+        _ => false,
     }
 }
 
@@ -267,11 +441,19 @@ fn filter_of<'a>(p: Part<'a>) -> Option<&'a ObjectFilter> {
         Part::Static(
             StaticEffect::LandType { affected, .. }
             | StaticEffect::AddTypes { affected, .. }
+            | StaticEffect::AddSupertype { affected, .. }
+            | StaticEffect::AddCreatureTypes { affected, .. }
             | StaticEffect::RemoveTypes { affected, .. }
             | StaticEffect::LoseAllAbilities { affected }
+            | StaticEffect::GrantLinkedAbilities { affected, .. }
+            | StaticEffect::GrantActivatedAbilitiesOf { affected, .. }
             | StaticEffect::Grant { affected, .. }
+            | StaticEffect::LoseKeyword { affected, .. }
+            | StaticEffect::GrantAbility { affected, .. }
             | StaticEffect::SetBasePt { affected, .. }
-            | StaticEffect::Pump { affected, .. },
+            | StaticEffect::KeywordsFromLinked { affected, .. }
+            | StaticEffect::Pump { affected, .. }
+            | StaticEffect::PumpPer { affected, .. },
         ) => Some(affected),
         Part::Static(_) => None,
     }
@@ -287,6 +469,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
             | StaticEffect::CantActivate { .. }
             | StaticEffect::PlayerRule { .. }
             | StaticEffect::GrantEscape { .. }
+            | StaticEffect::GrantRetrace { .. }
+            | StaticEffect::GrantProwl { .. }
             | StaticEffect::CostIncrease { .. }
             | StaticEffect::CostReduction { .. }
             | StaticEffect::SpellsCantBeCountered { .. }
@@ -295,11 +479,65 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                 kiln_cards::ir::RuleMod::CreaturesEnteringDontTrigger
                     | kiln_cards::ir::RuleMod::ControlOpponentsWhileSearching
                     | kiln_cards::ir::RuleMod::MayPlayExiledWithThis { .. }
+                    | kiln_cards::ir::RuleMod::MayCastLinkedExiles { .. }
+                    | kiln_cards::ir::RuleMod::ManaAbilitiesCostLife(_)
                     | kiln_cards::ir::RuleMod::OneSpellEachTurn
+                    | kiln_cards::ir::RuleMod::OneDrawEachTurn
+                    | kiln_cards::ir::RuleMod::OneNoncreatureSpellEachTurn
+                    | kiln_cards::ir::RuleMod::InstantsSorceriesSplitSecond
+                    | kiln_cards::ir::RuleMod::OpponentsSorceryTiming
+                    | kiln_cards::ir::RuleMod::OwnCreatureCardsHaveFlash
+                    | kiln_cards::ir::RuleMod::HexproofFromAbilities
+                    | kiln_cards::ir::RuleMod::AttacksEachCombat
+                    | kiln_cards::ir::RuleMod::PreventAllDamageToThis
+                    | kiln_cards::ir::RuleMod::CrewPowerBonus { .. }
+                    | kiln_cards::ir::RuleMod::ControlEnchanted
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
+                    | kiln_cards::ir::RuleMod::CantBeBlockedExceptByNOrMore(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedExceptBy(_)
+                    | kiln_cards::ir::RuleMod::CantBeBlockedByMoreThanOne
+                    | kiln_cards::ir::RuleMod::TriggersAdditionalTime(_)
+                    | kiln_cards::ir::RuleMod::CastAsThoughFlash(_)
+                    | kiln_cards::ir::RuleMod::UntapDuringOthersUntap(_)
+                    | kiln_cards::ir::RuleMod::CausedTriggersAdditionalTime { .. }
+                    | kiln_cards::ir::RuleMod::MayChooseNotToUntap
+                    | kiln_cards::ir::RuleMod::BlueAsAnyColorForOwnAbilities
+                    | kiln_cards::ir::RuleMod::TokensMultiplied(_)
+                    | kiln_cards::ir::RuleMod::TokensAdded { .. }
+                    | kiln_cards::ir::RuleMod::ExtraTokenCreated(_)
+                    | kiln_cards::ir::RuleMod::OneOfEach(_)
+                    | kiln_cards::ir::RuleMod::LandsEnterUntapped
+                    | kiln_cards::ir::RuleMod::SpellsCostAtLeast(_)
+                    | kiln_cards::ir::RuleMod::CountersMultiplied { .. }
+                    | kiln_cards::ir::RuleMod::LifeGainMultiplied(_)
+                    | kiln_cards::ir::RuleMod::DamageMultiplied { .. }
+                    | kiln_cards::ir::RuleMod::AttachedDamageMultiplied(_)
+                    | kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(_)
+                    | kiln_cards::ir::RuleMod::AllPlayersCastAsThoughFlash
+                    | kiln_cards::ir::RuleMod::OneNonartifactSpellEachTurn
                     | kiln_cards::ir::RuleMod::OpponentsCastOnlyFromHand
+                    | kiln_cards::ir::RuleMod::OpponentsNoncreatureManaValueAtMostLands
+                    | kiln_cards::ir::RuleMod::AnyColorForCreatureAbilities
+                    | kiln_cards::ir::RuleMod::SpendManaAsAnyColor
                     | kiln_cards::ir::RuleMod::GraveyardLibraryLock
+                    | kiln_cards::ir::RuleMod::GraveyardPermanentsCantEnter
+                    | kiln_cards::ir::RuleMod::SpellsCastFromExileHaveConvoke
+                    | kiln_cards::ir::RuleMod::NoncreatureSpellsCastFromExileHaveConvoke
+                    | kiln_cards::ir::RuleMod::LandsTappedForTwoMakeOneColorless
+                    | kiln_cards::ir::RuleMod::CostMorePerOtherSpellThisTurn
+                    | kiln_cards::ir::RuleMod::NoNoncreatureFromGraveyardOrExile
                     | kiln_cards::ir::RuleMod::OpponentsSearchTopFour
                     | kiln_cards::ir::RuleMod::PlayFromTopPayingLife
+                    | kiln_cards::ir::RuleMod::PlayFromTop { .. }
+                    | kiln_cards::ir::RuleMod::LookAtTop
+                    | kiln_cards::ir::RuleMod::TopRevealed
+                    | kiln_cards::ir::RuleMod::SplitSecondIfArtifactMana
+                    | kiln_cards::ir::RuleMod::NonHumansAssignAsThoughUnblocked
+                    | kiln_cards::ir::RuleMod::AssignAsThoughUnblocked
+                    | kiln_cards::ir::RuleMod::NoncombatDamageToOpponentsPlus(_)
                     | kiln_cards::ir::RuleMod::NoLegendRule
                     | kiln_cards::ir::RuleMod::AbilitiesAsThoughHaste
             )
@@ -316,6 +554,9 @@ pub(crate) fn is_layer_static(e: &StaticEffect) -> bool {
 /// The working state of the computation: battlefield order, printed values.
 #[derive(Clone)]
 struct Board {
+    /// The battlefield's permanents first (`ids[..on_battlefield]`), then,
+    /// if a static applies outside the battlefield, other objects.
+    on_battlefield: usize,
     ids: Vec<ObjectId>,
     chars: Vec<Characteristics>,
     touched: Vec<bool>,
@@ -344,6 +585,14 @@ impl Game {
         self.layer_epoch += 1;
     }
 
+    /// Combat or tapped status changed: recompute the layers if a static
+    /// depends on it.
+    pub(crate) fn bump_state_statics(&mut self) {
+        if self.pool.state_sensitive_statics() {
+            self.bump_layers();
+        }
+    }
+
     /// Whether the layers can change anything in this game.
     #[inline]
     pub(crate) fn layers_live(&self) -> bool {
@@ -361,7 +610,7 @@ impl Game {
             controller: o.controller,
         };
         if !self.layers_live()
-            || o.zone != ZoneId::Battlefield
+            || (o.zone != ZoneId::Battlefield && !self.pool.has_outside_statics())
             || self.layer_cache.computing.load(Ordering::Relaxed)
             || self.layer_cache.empty_at.load(Ordering::Relaxed) == self.layer_epoch
         {
@@ -457,7 +706,9 @@ impl Game {
             keywords: def.keywords,
             power: def.power,
             toughness: def.toughness,
+            base_power: def.power,
             controller: o.controller,
+            name: None,
         })
     }
 
@@ -479,11 +730,26 @@ impl Game {
     fn apply_copy(&self, c: &mut Characteristics, cv: &CopyValues) {
         let def = self.def(cv.def);
         c.def = cv.def;
+        c.name = cv.extra.name;
         c.type_line = self.printed_type_line(cv.def);
+        if cv.only_types {
+            // CR 205.1a: subtypes of the lost card types go too.
+            let tl = Arc::make_mut(&mut c.type_line);
+            tl.card_types.clear();
+            let artifact = cv.types.contains(&CardType::Artifact);
+            tl.subtypes
+                .retain(|s| artifact && ARTIFACT_TYPES.contains(&s.0.as_str()));
+        }
         for t in &cv.types {
             if !c.type_line.card_types.contains(t) {
                 Arc::make_mut(&mut c.type_line).card_types.push(*t);
             }
+        }
+        if cv.extra.set_creature_types {
+            // CR 205.1a: subtypes of its other card types stay.
+            Arc::make_mut(&mut c.type_line).subtypes.retain(|s| {
+                NONCREATURE_TYPES.contains(&s.0.as_str()) || ARTIFACT_TYPES.contains(&s.0.as_str())
+            });
         }
         for st in &cv.subtypes {
             if !c.type_line.subtypes.contains(st) {
@@ -508,6 +774,16 @@ impl Game {
         }
         c.power = def.power;
         c.toughness = def.toughness;
+        if let Some(set) = cv.extra.set_colors {
+            c.colors = set;
+        }
+        if let Some(add) = cv.extra.add_colors {
+            c.colors = c.colors.union(add);
+        }
+        if let Some((p, t)) = cv.extra.base_pt {
+            c.power = Some(p);
+            c.toughness = Some(t);
+        }
     }
 
     /// The copiable values of `id` (CR 707.2): its definition, or what its
@@ -531,6 +807,8 @@ impl Game {
                 subtypes: SmallVec::new(),
                 abilities: SmallVec::new(),
                 not_legendary: false,
+                only_types: false,
+                extra: CopyExtra::default(),
             },
         })
     }
@@ -570,6 +848,7 @@ impl Game {
         }
         let n = chars.len();
         let mut board = Board {
+            on_battlefield: n,
             ids,
             chars,
             touched: vec![false; n],
@@ -593,13 +872,63 @@ impl Game {
                 }
             }
         }
-        // Static abilities come from what the objects are after layer 1.
+        // Layer 3: text-changing effects (CR 613.1c), in timestamp order;
+        // static abilities then come from the changed text.
+        let mut texts: SmallVec<[&ContinuousEffect; 2]> = self
+            .effects
+            .iter()
+            .filter(|e| matches!(e.effect, LayerEffect::TextBox(_)))
+            .collect();
+        texts.sort_by_key(|e| e.timestamp);
+        for e in &texts {
+            let LayerEffect::TextBox(d) = e.effect else {
+                continue;
+            };
+            let def = self.def(d);
+            for id in &e.affected {
+                if let Some(i) = board.pos(*id) {
+                    let c = &mut board.chars[i];
+                    c.keywords = def.keywords;
+                    c.abilities = (0..def.printed_abilities().len())
+                        .filter_map(|a| u8::try_from(a).ok())
+                        .map(|ability| AbilityRef { def: d, ability })
+                        .collect();
+                    board.touched[i] = true;
+                }
+            }
+        }
+        // Static abilities come from what the objects are after layers 1-3.
         let mut live = self.live_effects(&board);
-        if live.is_empty() && copies.is_empty() {
+        if live.is_empty() && copies.is_empty() && texts.is_empty() {
             return empty();
         }
+        // "The same is true for [spells] you control and [cards] you own
+        // that aren't on the battlefield" (CR 611.3a): those objects join the
+        // board after the live statics are found, so their own statics don't
+        // apply; only such statics reach them (`affected_set`).
+        if self.pool.has_outside_statics()
+            && live.iter().any(|l| {
+                l.parts
+                    .iter()
+                    .any(|p| matches!(p, Part::Static(e) if outside_static(e)))
+            })
+        {
+            for (id, o) in self.objects.iter() {
+                if o.zone == ZoneId::Battlefield || board.pos(id).is_some() {
+                    continue;
+                }
+                if let Some(c) = self.printed_chars(id) {
+                    if let Some(s) = board.slot.get_mut(id.index as usize) {
+                        *s = u32::try_from(board.ids.len()).unwrap_or(u32::MAX);
+                    }
+                    board.ids.push(id);
+                    board.chars.push(c);
+                    board.touched.push(false);
+                }
+            }
+        }
         // Layers in order; 7c also holds counters (CR 613.4c).
-        for layer in [4u8, 6, 72, 73] {
+        for layer in [4u8, 5, 6, 72, 73, 74] {
             let mut done: SmallVec<[usize; 8]> = SmallVec::new();
             loop {
                 let cands: SmallVec<[usize; 8]> = (0..live.len())
@@ -619,13 +948,19 @@ impl Game {
                 live[pick].set = Some(set);
                 done.push(pick);
             }
+            // CR 208.4: base power is what layers 1-7b made it.
+            if layer == 72 {
+                for c in &mut board.chars {
+                    c.base_power = c.power;
+                }
+            }
             if layer == 73 {
                 for (i, id) in board.ids.iter().enumerate() {
-                    let d = self.counter_pt(*id);
-                    if d != 0 {
+                    let (dp, dt) = self.counter_pt(*id);
+                    if (dp, dt) != (0, 0) {
                         let c = &mut board.chars[i];
-                        c.power = c.power.map(|p| p + d);
-                        c.toughness = c.toughness.map(|t| t + d);
+                        c.power = c.power.map(|p| p + dp);
+                        c.toughness = c.toughness.map(|t| t + dt);
                         board.touched[i] = true;
                     }
                 }
@@ -687,6 +1022,29 @@ impl Game {
                 }
             }
         }
+        // CR 114.4: an emblem's abilities function in the command zone.
+        for &id in &self.cmd.zone {
+            let Some(o) = self.obj(id) else { continue };
+            if !self.def(o.def).emblem {
+                continue;
+            }
+            for (i, a) in self.def(o.def).printed_abilities().iter().enumerate() {
+                if let Ability::Static(s) = a
+                    && is_rule_static(&s.effect)
+                    && s.condition.is_none()
+                    && let Ok(ability) = u8::try_from(i)
+                {
+                    out.push((
+                        id,
+                        o.controller,
+                        AbilityRef {
+                            def: o.def,
+                            ability,
+                        },
+                    ));
+                }
+            }
+        }
         out
     }
 
@@ -704,7 +1062,10 @@ impl Game {
         let mut out: Vec<Live<'_>> = Vec::new();
         for e in &self.effects {
             // Copy effects apply first (above); control is on the objects.
-            if matches!(e.effect, LayerEffect::Copy(_) | LayerEffect::Control { .. }) {
+            if matches!(
+                e.effect,
+                LayerEffect::Copy(_) | LayerEffect::Control { .. } | LayerEffect::TextBox(_)
+            ) {
                 continue;
             }
             out.push(Live {
@@ -771,10 +1132,44 @@ impl Game {
         };
         let this = l.source.map(|(s, _)| s);
         let types = TypeWords::of(f);
+        let outside = matches!(part, Part::Static(e) if outside_static(e));
+        // "land cards in your library": only that zone (Rootpath Purifier).
+        let only_zone = match part {
+            Part::Static(StaticEffect::AddSupertype { outside_zone, .. }) => *outside_zone,
+            _ => None,
+        };
         board
             .ids
             .iter()
             .enumerate()
+            // Off the battlefield, only a permanent spell or card (CR 110.4,
+            // 110.4b).
+            .filter(|(i, _)| {
+                *i < board.on_battlefield
+                    || (outside
+                        && only_zone.is_none_or(|z| {
+                            self.obj(board.ids[*i]).is_some_and(|o| match z {
+                                kiln_cards::ir::ZoneName::Library => {
+                                    matches!(o.zone, ZoneId::Library(_))
+                                }
+                                kiln_cards::ir::ZoneName::Hand => matches!(o.zone, ZoneId::Hand(_)),
+                                kiln_cards::ir::ZoneName::Graveyard => {
+                                    matches!(o.zone, ZoneId::Graveyard(_))
+                                }
+                                _ => false,
+                            })
+                        })
+                        && [
+                            CardType::Artifact,
+                            CardType::Battle,
+                            CardType::Creature,
+                            CardType::Enchantment,
+                            CardType::Land,
+                            CardType::Planeswalker,
+                        ]
+                        .iter()
+                        .any(|t| board.chars[*i].type_line.has_type(*t)))
+            })
             .filter(|(i, id)| {
                 self.chars_match_with(&board.chars[*i], **id, f, &types, l.controller, this)
             })
@@ -808,14 +1203,22 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // "each creature that convoked ~" (CR 702.51a).
+        if f.convoked
+            && !this.is_some_and(|s| self.convoked.iter().any(|&(sp, c)| sp == s && c == id))
+        {
+            return false;
+        }
         if !self.player_rel(f.controller, you, c.controller) {
             return false;
         }
         let t = &c.type_line;
         if (!w.types.is_empty() && !w.types.iter().any(|x| t.card_types.contains(x)))
             || w.not_types.iter().any(|x| t.card_types.contains(x))
+            || !w.also_types.iter().all(|x| t.card_types.contains(x))
             || (!w.supertypes.is_empty() && !w.supertypes.iter().any(|x| t.supertypes.contains(x)))
             || w.not_supertypes.iter().any(|x| t.supertypes.contains(x))
+            || (f.historic && !crate::targets::historic(t))
         {
             return false;
         }
@@ -823,6 +1226,42 @@ impl Game {
             return false;
         }
         let has_sub = |w: &String| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w));
+        if let Some(k) = f.with_counter
+            && self.counters_on(id, k) == 0
+        {
+            return false;
+        }
+        // Names from the working characteristics (no layer recursion).
+        if f.different_name
+            && this.is_some_and(|s| {
+                self.obj(s)
+                    .is_some_and(|o| self.def(o.def).name == self.def(c.name.unwrap_or(c.def)).name)
+            })
+        {
+            return false;
+        }
+        // "of the chosen color" (CR 105.2).
+        if f.chosen_color
+            && !this
+                .and_then(|s| self.object_var(s, "chosen_color"))
+                .and_then(|i| {
+                    kiln_types::Color::ALL
+                        .get(usize::try_from(i).ok()?)
+                        .copied()
+                })
+                .is_some_and(|col| c.colors.contains(col))
+        {
+            return false;
+        }
+        // "of the chosen type" (CR 614.12).
+        if let Some(store) = &f.chosen_subtype
+            && self
+                .chosen_creature_type(this, store)
+                .is_some_and(|w| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w)))
+                == f.not_chosen_subtype
+        {
+            return false;
+        }
         let def = self.def(c.def);
         (f.subtypes.is_empty() || f.subtypes.iter().any(has_sub))
             && !f.not_subtypes.iter().any(has_sub)
@@ -838,10 +1277,22 @@ impl Game {
                     .filter_map(Color::from_letter)
                     .any(|col| c.colors.contains(col))
             })
+            && (!f.colorless || c.colors == kiln_types::Colors::COLORLESS)
             // Token status isn't copiable (CR 707.2): the object's own.
             && f.token.is_none_or(|tok| self.obj(id).is_some_and(|o| self.def(o.def).token == tok))
             && f.min_mana_value.is_none_or(|m| def.mana_value() >= m)
             && f.max_mana_value.is_none_or(|m| def.mana_value() <= m)
+            && (f.mana_cost_in.is_empty()
+                || def
+                    .mana_cost
+                    .as_ref()
+                    .is_some_and(|m| f.mana_cost_in.contains(&m.to_string())))
+            && (f.any_of.is_empty()
+                || f.any_of.iter().any(|h| self.chars_match(c, id, h, you, this)))
+            && f.max_power.is_none_or(|m| c.power.unwrap_or(0) <= m)
+            && f.min_power.is_none_or(|m| c.power.unwrap_or(0) >= m)
+            && f.tapped.is_none_or(|t| self.obj(id).is_some_and(|o| o.tapped == t))
+            && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
     }
 
     /// CR 613.8: the next effect to apply among `cands` (all in one layer):
@@ -889,7 +1340,7 @@ impl Game {
             let before = &board.chars[i];
             let mut after = before.clone();
             for part in b.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
-                self.apply_part(&mut after, *part);
+                self.apply_part(&mut after, *part, b.source.map(|(s, _)| s));
             }
             if let Some((source, ability)) = a.source
                 && source == id
@@ -910,20 +1361,358 @@ impl Game {
     /// Applies an effect's parts in `layer` to `set`.
     fn apply_parts(&self, board: &mut Board, l: &Live<'_>, layer: u8, set: &[ObjectId]) {
         for part in l.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
+            // The activated abilities of the cards linked to the source
+            // (CR 607.2a), as references into their definitions.
+            if let Part::Static(StaticEffect::GrantLinkedAbilities { linked, cards, .. }) = part {
+                let Some((source, _)) = l.source else {
+                    continue;
+                };
+                let mut refs: SmallVec<[AbilityRef; 4]> = SmallVec::new();
+                for (_, _, ids) in self
+                    .linked
+                    .iter()
+                    .filter(|(s, k, _)| *s == source && k == linked)
+                {
+                    for &card in ids {
+                        let Some(o) = self.obj(card) else { continue };
+                        if o.zone != ZoneId::Exile
+                            || !crate::triggers::card_matches(
+                                self,
+                                self.def(o.def),
+                                o.controller,
+                                cards,
+                                l.controller,
+                            )
+                        {
+                            continue;
+                        }
+                        for (i, a) in self.def(o.def).printed_abilities().iter().enumerate() {
+                            if matches!(a, Ability::Activated(_))
+                                && let Ok(ability) = u8::try_from(i)
+                            {
+                                refs.push(AbilityRef {
+                                    def: o.def,
+                                    ability,
+                                });
+                            }
+                        }
+                    }
+                }
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        for r in &refs {
+                            if !board.chars[i].abilities.contains(r) {
+                                board.chars[i].abilities.push(*r);
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            // The activated abilities [from] has now, as references (CR 613.1f).
+            if let Part::Static(StaticEffect::GrantActivatedAbilitiesOf { from, .. }) = part {
+                let this = l.source.map(|(s, _)| s);
+                let mut refs: SmallVec<[AbilityRef; 4]> = SmallVec::new();
+                // "all creature cards in all graveyards" (Necrotic Ooze): the
+                // cards' printed activated abilities, in turn order.
+                if from.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                    let mut cards = from.clone();
+                    cards.zone = None;
+                    for p in &self.players {
+                        for &card in &p.graveyard {
+                            let Some(o) = self.obj(card) else { continue };
+                            if !crate::triggers::card_matches(
+                                self,
+                                self.def(o.def),
+                                o.owner,
+                                &cards,
+                                l.controller,
+                            ) {
+                                continue;
+                            }
+                            for (i, a) in self.def(o.def).printed_abilities().iter().enumerate() {
+                                if matches!(a, Ability::Activated(_))
+                                    && let Ok(ability) = u8::try_from(i)
+                                {
+                                    let r = AbilityRef {
+                                        def: o.def,
+                                        ability,
+                                    };
+                                    if !refs.contains(&r) {
+                                        refs.push(r);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for (id, c) in board.ids.iter().zip(&board.chars) {
+                    if from.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                        break;
+                    }
+                    if !self.chars_match(c, *id, from, l.controller, this) {
+                        continue;
+                    }
+                    for r in &c.abilities {
+                        if matches!(self.ability_at(*r), Some(Ability::Activated(_)))
+                            && !refs.contains(r)
+                        {
+                            refs.push(*r);
+                        }
+                    }
+                }
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        for r in &refs {
+                            if !board.chars[i].abilities.contains(r) {
+                                board.chars[i].abilities.push(*r);
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            // CR 604.3, 607.2a: "the number of cards exiled with it", those
+            // still in exile (a card that left is a new object, CR 400.7).
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::CountLinked(name),
+                ..
+            }) = part
+            {
+                let n = l
+                    .source
+                    .map(|(s, _)| self.linked_cards(s, name))
+                    .unwrap_or_default()
+                    .iter()
+                    .filter(|id| self.obj(**id).is_some_and(|o| o.zone == ZoneId::Exile))
+                    .count();
+                let n = i32::try_from(n).unwrap_or(i32::MAX);
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(n);
+                        board.chars[i].toughness = Some(n);
+                    }
+                }
+                continue;
+            }
+            // CR 702.167c: "the total power of the exiled cards used to craft
+            // it" (their printed power, as cards in exile).
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::TotalPowerOfLinked(name),
+                ..
+            }) = part
+            {
+                let total: i32 = l
+                    .source
+                    .map(|(s, _)| self.linked_cards(s, name))
+                    .unwrap_or_default()
+                    .iter()
+                    .filter_map(|id| self.obj(*id))
+                    .filter_map(|o| self.def(o.def).power)
+                    .sum();
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(total);
+                        board.chars[i].toughness = Some(total);
+                    }
+                }
+                continue;
+            }
+            // "~ has flying as long as an exiled card used to craft it has
+            // flying. The same is true for …" (CR 702.167c).
+            if let Part::Static(StaticEffect::KeywordsFromLinked { name, keywords, .. }) = part {
+                let cards = l
+                    .source
+                    .map(|(s, _)| self.linked_cards(s, name))
+                    .unwrap_or_default();
+                let printed: Vec<kiln_cards::ir::Keyword> = cards
+                    .iter()
+                    .filter_map(|id| self.obj(*id))
+                    .flat_map(|o| self.def(o.def).abilities.iter())
+                    .filter_map(|a| match a {
+                        kiln_cards::ir::Ability::Keyword(k) => Some(k.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                let mut bits = Keywords::default();
+                let mut grants: Vec<DefId> = Vec::new();
+                for k in &printed {
+                    let name_of = match k {
+                        kiln_cards::ir::Keyword::Protection(_) => "protection",
+                        _ => match Keywords::of_ir(k) {
+                            Some(b) if b == Keywords::FLYING => "flying",
+                            Some(b) if b == Keywords::FIRST_STRIKE => "first strike",
+                            Some(b) if b == Keywords::DOUBLE_STRIKE => "double strike",
+                            Some(b) if b == Keywords::DEATHTOUCH => "deathtouch",
+                            Some(b) if b == Keywords::HASTE => "haste",
+                            Some(b) if b == Keywords::HEXPROOF => "hexproof",
+                            Some(b) if b == Keywords::INDESTRUCTIBLE => "indestructible",
+                            Some(b) if b == Keywords::LIFELINK => "lifelink",
+                            Some(b) if b == Keywords::MENACE => "menace",
+                            Some(b) if b == Keywords::REACH => "reach",
+                            Some(b) if b == Keywords::TRAMPLE => "trample",
+                            Some(b) if b == Keywords::VIGILANCE => "vigilance",
+                            _ => continue,
+                        },
+                    };
+                    if !keywords.iter().any(|w| w == name_of) {
+                        continue;
+                    }
+                    if let Some(b) = Keywords::of_ir(k) {
+                        bits = bits.with(b);
+                    } else if let Some(gid) = self
+                        .pool
+                        .granted(&kiln_cards::ir::Ability::Keyword(k.clone()))
+                    {
+                        // Protection from a quality: only when the pool holds
+                        // that granted ability (a known limit).
+                        grants.push(gid);
+                    }
+                }
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].keywords = board.chars[i].keywords.with(bits);
+                        for g in &grants {
+                            self.grant_abilities(&mut board.chars[i], *g);
+                        }
+                    }
+                }
+                continue;
+            }
+            // "… equal to the number of cards in your hand" (CR 604.3): the
+            // source's controller's zone.
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: BasePt::CardsInYour(z),
+                toughness: BasePt::CardsInYour(w),
+                ..
+            }) = part
+                && z == w
+            {
+                let p = self.player(l.controller);
+                let n = match z {
+                    kiln_cards::ir::ZoneName::Hand => p.hand.len(),
+                    kiln_cards::ir::ZoneName::Graveyard => p.graveyard.len(),
+                    _ => 0,
+                };
+                let n = i32::try_from(n).unwrap_or(i32::MAX);
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        board.chars[i].power = Some(n);
+                        board.chars[i].toughness = Some(n);
+                    }
+                }
+                continue;
+            }
+            // "power and toughness are each equal to the number of …" (CR 604.3).
+            if let Part::Static(StaticEffect::SetBasePt {
+                power: power @ (BasePt::Count(_) | BasePt::Printed),
+                toughness: toughness @ (BasePt::Count(_) | BasePt::Printed),
+                ..
+            }) = part
+                && (matches!(power, BasePt::Count(_)) || matches!(toughness, BasePt::Count(_)))
+            {
+                let this = l.source.map(|(s, _)| s);
+                let count = |f: &ObjectFilter| {
+                    let n = board
+                        .ids
+                        .iter()
+                        .zip(&board.chars)
+                        .filter(|(id, c)| self.chars_match(c, **id, f, l.controller, this))
+                        .count();
+                    i32::try_from(n).unwrap_or(i32::MAX)
+                };
+                // A printed value stays (CR 604.3: only the defined one changes).
+                let stat = |b: &BasePt| match b {
+                    BasePt::Count(f) => Some(count(f)),
+                    _ => None,
+                };
+                let (p, t) = (stat(power), stat(toughness));
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        if p.is_some() {
+                            board.chars[i].power = p;
+                        }
+                        if t.is_some() {
+                            board.chars[i].toughness = t;
+                        }
+                    }
+                }
+                continue;
+            }
+            // "+1/+1 for each [per]": counted on the board as layer 7c applies.
+            if let Part::Static(StaticEffect::PumpPer {
+                per,
+                power_only,
+                colors,
+                ..
+            }) = part
+            {
+                let this = l.source.map(|(s, _)| s);
+                let matching = board
+                    .ids
+                    .iter()
+                    .zip(&board.chars)
+                    .filter(|(id, c)| self.chars_match(c, **id, per, l.controller, this));
+                let n = if per.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                    // "for each land card in your graveyard" (Knight of the
+                    // Reliquary): cards there have their printed
+                    // characteristics (CR 400.7, 613.1).
+                    self.objects
+                        .iter()
+                        .filter(|(id, o)| {
+                            o.zone == crate::ZoneId::Graveyard(o.owner)
+                                && self.player_rel(per.owner, l.controller, o.owner)
+                                && self.printed_chars(*id).is_some_and(|c| {
+                                    self.chars_match(&c, *id, per, l.controller, this)
+                                })
+                        })
+                        .count()
+                } else if *colors {
+                    // CR 105.2: the distinct colors among them.
+                    let all = matching.fold(kiln_types::Colors::COLORLESS, |acc, (_, c)| {
+                        acc.union(c.colors)
+                    });
+                    kiln_types::Color::ALL
+                        .iter()
+                        .filter(|x| all.contains(**x))
+                        .count()
+                } else {
+                    matching.count()
+                };
+                let n = i32::try_from(n).unwrap_or(i32::MAX);
+                for id in set {
+                    if let Some(i) = board.pos(*id) {
+                        board.touched[i] = true;
+                        let c = &mut board.chars[i];
+                        c.power = c.power.map(|p| p + n);
+                        if !*power_only {
+                            c.toughness = c.toughness.map(|t| t + n);
+                        }
+                    }
+                }
+                continue;
+            }
             for id in set {
                 if let Some(i) = board.pos(*id) {
                     board.touched[i] = true;
-                    self.apply_part(&mut board.chars[i], *part);
+                    self.apply_part(&mut board.chars[i], *part, l.source.map(|(s, _)| s));
                 }
             }
         }
     }
 
     /// Applies one effect part to one object's working characteristics.
-    fn apply_part(&self, c: &mut Characteristics, part: Part<'_>) {
+    fn apply_part(&self, c: &mut Characteristics, part: Part<'_>, this: Option<ObjectId>) {
         match part {
             Part::Stored(e) => match &e.effect {
-                LayerEffect::Copy(_) | LayerEffect::Control { .. } => {}
+                LayerEffect::Copy(_) | LayerEffect::Control { .. } | LayerEffect::TextBox(_) => {}
                 LayerEffect::AddSubtype(st) => {
                     if !c.type_line.subtypes.iter().any(|x| x.0 == *st) {
                         Arc::make_mut(&mut c.type_line)
@@ -931,9 +1720,39 @@ impl Game {
                             .push(Subtype(st.clone()));
                     }
                 }
+                LayerEffect::AddType(ct) => {
+                    if !c.type_line.card_types.contains(ct) {
+                        Arc::make_mut(&mut c.type_line).card_types.push(*ct);
+                    }
+                }
+                LayerEffect::RemoveType(ct) => {
+                    if c.type_line.card_types.contains(ct) {
+                        Arc::make_mut(&mut c.type_line)
+                            .card_types
+                            .retain(|x| x != ct);
+                    }
+                }
+                LayerEffect::SetColors(cs) => c.colors = *cs,
                 LayerEffect::GrantKeyword(k) => {
                     if let Some(bit) = Keywords::of_ir(k) {
                         c.keywords = c.keywords.with(bit);
+                    }
+                }
+                LayerEffect::LoseKeyword(k) => {
+                    if let Some(bit) = Keywords::of_ir(k) {
+                        c.keywords = c.keywords.without(bit);
+                    }
+                }
+                LayerEffect::LoseAllAbilities => {
+                    c.abilities.clear();
+                    c.keywords = Keywords::default();
+                }
+                &LayerEffect::GrantAbilities(gid) => self.grant_abilities(c, gid),
+                LayerEffect::GrantRefs(refs) => {
+                    for r in refs {
+                        if !c.abilities.contains(r) {
+                            c.abilities.push(*r);
+                        }
                     }
                 }
                 &LayerEffect::SetBasePt { power, toughness } => {
@@ -944,16 +1763,71 @@ impl Game {
                     c.power = c.power.map(|p| p + power);
                     c.toughness = c.toughness.map(|t| t + toughness);
                 }
+                // After every 7c change, counters included (CR 613.4d).
+                LayerEffect::SwitchPt => std::mem::swap(&mut c.power, &mut c.toughness),
             },
             Part::Static(s) => {
                 let mana_value = self.def(c.def).mana_value();
-                self.apply_static(c, s, mana_value);
+                self.apply_static(c, s, mana_value, this);
             }
         }
     }
 
-    fn apply_static(&self, c: &mut Characteristics, s: &StaticEffect, mana_value: u32) {
+    /// Layer 6: adds a hidden definition's abilities (and keywords) to `c`.
+    /// Cards linked to `source` under `name` (CR 607.2a, 702.167c).
+    fn linked_cards(&self, source: ObjectId, name: &str) -> Vec<ObjectId> {
+        self.linked
+            .iter()
+            .filter(|(s, k, _)| *s == source && k == name)
+            .flat_map(|(_, _, v)| v.iter().copied())
+            .collect()
+    }
+
+    fn grant_abilities(&self, c: &mut Characteristics, gid: DefId) {
+        let d = self.def(gid);
+        c.keywords = c.keywords.with(d.keywords);
+        for i in 0..d.printed_abilities().len() {
+            if let Ok(ability) = u8::try_from(i) {
+                let r = AbilityRef { def: gid, ability };
+                if !c.abilities.contains(&r) {
+                    c.abilities.push(r);
+                }
+            }
+        }
+    }
+
+    fn apply_static(
+        &self,
+        c: &mut Characteristics,
+        s: &StaticEffect,
+        mana_value: u32,
+        this: Option<ObjectId>,
+    ) {
         match s {
+            // "Is the chosen type" or "is all creature types" (CR 205.3m).
+            StaticEffect::AddCreatureTypes { chosen, .. } => {
+                let add: Vec<&str> = match chosen {
+                    Some(store) => self.chosen_creature_type(this, store).into_iter().collect(),
+                    None => self
+                        .pool
+                        .creature_types()
+                        .iter()
+                        .map(String::as_str)
+                        .collect(),
+                };
+                for w in add {
+                    if !c.type_line.subtypes.iter().any(|s| s.0 == w) {
+                        Arc::make_mut(&mut c.type_line)
+                            .subtypes
+                            .push(Subtype(w.to_owned()));
+                    }
+                }
+            }
+            StaticEffect::GrantAbility { ability, .. } => {
+                if let Some(gid) = self.pool.granted(ability) {
+                    self.grant_abilities(c, gid);
+                }
+            }
             // CR 305.7: a land whose subtype is set to a basic land type
             // loses its other land types and its rules-text abilities, and
             // has the new type's mana ability.
@@ -963,6 +1837,26 @@ impl Game {
                 if !c.type_line.has_type(CardType::Land) {
                     return;
                 }
+                // "~ is the chosen type": the basic land type chosen as it
+                // entered (Multiversal Passage; none before that).
+                let chosen;
+                let land_type = if land_type == "chosen" {
+                    let Some(t) = this
+                        .and_then(|s| {
+                            self.object_vars
+                                .iter()
+                                .find(|v| v.0 == s && v.1 == "chosen_land_type")
+                        })
+                        .and_then(|v| usize::try_from(v.2).ok())
+                        .and_then(|i| kiln_cards::ir::BASIC_LAND_TYPES.get(i))
+                    else {
+                        return;
+                    };
+                    chosen = (*t).to_owned();
+                    &chosen
+                } else {
+                    land_type
+                };
                 if *replace {
                     Arc::make_mut(&mut c.type_line)
                         .subtypes
@@ -979,6 +1873,15 @@ impl Game {
                     }
                 } else if *replace && let Some(r) = self.pool.intrinsic(land_type) {
                     c.abilities.push(r);
+                }
+            }
+            StaticEffect::AddSupertype { supertype, .. } => {
+                if let Some(st) = Supertype::ALL
+                    .iter()
+                    .find(|s| s.word().eq_ignore_ascii_case(supertype))
+                    && !c.type_line.supertypes.contains(st)
+                {
+                    Arc::make_mut(&mut c.type_line).supertypes.push(*st);
                 }
             }
             StaticEffect::AddTypes {
@@ -999,6 +1902,12 @@ impl Game {
                             .subtypes
                             .push(Subtype(w.clone()));
                     }
+                    // CR 305.6: a basic land type has its intrinsic mana ability.
+                    if let Some(r) = self.pool.intrinsic(w)
+                        && !c.abilities.contains(&r)
+                    {
+                        c.abilities.push(r);
+                    }
                 }
             }
             StaticEffect::RemoveTypes { types, .. } => {
@@ -1010,8 +1919,21 @@ impl Game {
                 c.abilities.clear();
                 c.keywords = Keywords::default();
             }
-            StaticEffect::Grant { keyword, .. } => {
+            StaticEffect::LoseKeyword { keyword, .. } => {
                 if let Some(bit) = Keywords::of_ir(keyword) {
+                    c.keywords = c.keywords.without(bit);
+                }
+            }
+            StaticEffect::Grant { keyword, .. } => {
+                // Ward, exalted, protection from a quality: the keyword
+                // ability itself (CR 613.1f).
+                if !crate::card::is_flag_keyword(keyword)
+                    && let Some(gid) = self
+                        .pool
+                        .granted(&kiln_cards::ir::Ability::Keyword(keyword.clone()))
+                {
+                    self.grant_abilities(c, gid);
+                } else if let Some(bit) = Keywords::of_ir(keyword) {
                     c.keywords = c.keywords.with(bit);
                 }
             }
@@ -1021,9 +1943,19 @@ impl Game {
                 let v = |b: &BasePt| match b {
                     BasePt::Fixed(n) => *n,
                     BasePt::ManaValue => i32::try_from(mana_value).unwrap_or(i32::MAX),
+                    // Counted in `apply_parts`.
+                    BasePt::Count(_)
+                    | BasePt::CardsInYour(_)
+                    | BasePt::Printed
+                    | BasePt::TotalPowerOfLinked(_)
+                    | BasePt::CountLinked(_) => 0,
                 };
-                c.power = Some(v(power));
-                c.toughness = Some(v(toughness));
+                if *power != BasePt::Printed {
+                    c.power = Some(v(power));
+                }
+                if *toughness != BasePt::Printed {
+                    c.toughness = Some(v(toughness));
+                }
             }
             StaticEffect::Pump {
                 power, toughness, ..
@@ -1052,11 +1984,76 @@ impl Game {
         self.bump_layers();
     }
 
+    /// Control effects of Auras no longer attached to what they control, and
+    /// effects whose "remains tapped" source untapped or left.
+    pub(crate) fn stale_attached_control(&self) -> bool {
+        self.effects.iter().any(|e| self.attached_control_ended(e))
+            || self
+                .held_tapped
+                .iter()
+                .any(|(id, s, c)| !self.on_battlefield(*id) || !self.still_tapped(*s, *c))
+    }
+
+    fn attached_control_ended(&self, e: &ContinuousEffect) -> bool {
+        match e.duration {
+            Duration::WhileAttached(aura) => !e.affected.first().is_some_and(|h| {
+                self.on_battlefield(aura)
+                    && self.attached_to(aura) == Some(crate::state::Target::Object(*h))
+            }),
+            Duration::WhileTapped { source, controller } => !self.still_tapped(source, controller),
+            _ => false,
+        }
+    }
+
+    /// Whether a "for as long as [source] remains tapped" duration holds
+    /// (CR 611.2b).
+    pub(crate) fn still_tapped(&self, source: ObjectId, controller: Option<PlayerId>) -> bool {
+        self.on_battlefield(source)
+            && self.obj(source).is_some_and(|o| {
+                o.tapped
+                    && controller
+                        .is_none_or(|p| self.chars(source).is_some_and(|c| c.controller() == p))
+            })
+    }
+
+    /// Ends the control effects of Auras that left or moved (their
+    /// permanents return to their previous controllers).
+    pub(crate) fn end_stale_attached_control(&mut self) {
+        if !self.held_tapped.is_empty() {
+            let held = std::mem::take(&mut self.held_tapped);
+            self.held_tapped = held
+                .into_iter()
+                .filter(|(id, s, c)| self.on_battlefield(*id) && self.still_tapped(*s, *c))
+                .collect();
+        }
+        let ended: Vec<u64> = self
+            .effects
+            .iter()
+            .filter(|e| self.attached_control_ended(e))
+            .map(|e| e.timestamp)
+            .collect();
+        if !ended.is_empty() {
+            self.end_effects(|e| ended.contains(&e.timestamp));
+        }
+    }
+
     /// CR 514.2: "until end of turn" effects end in the cleanup step.
     pub(crate) fn end_turn_effects(&mut self) {
         self.end_effects(|e| e.duration == Duration::EndOfTurn);
         self.player_rules_eot.clear();
-        self.cast_permissions.clear();
+        self.no_activations_eot.clear();
+        self.next_uncounterable.clear();
+        self.spell_boons.clear();
+        self.unblockable_by.clear();
+        self.turn_reductions.clear();
+        let (turn, active) = (self.turn.number, self.turn.active);
+        self.cast_permissions.retain(|x| {
+            !x.this_turn
+                && !x
+                    .next_turn_after
+                    .is_some_and(|t0| turn > t0 && x.player == active)
+        });
+        self.granted_flashback.clear();
     }
 
     /// Ends the effects `ending` selects (and effects whose objects are
@@ -1130,6 +2127,28 @@ impl Game {
 
     /// An object's abilities after the layers, with their definitions.
     pub(crate) fn abilities_of(&self, id: ObjectId) -> SmallVec<[(AbilityRef, &Ability); 8]> {
+        let mut out = self.characteristic_abilities(id);
+        // CR 702.37e: turning it face up is a special action of its card's
+        // morph ability, available while it's face down.
+        if let Some(real) = self.face_down_card(id) {
+            for (i, a) in self.def(real).printed_abilities().iter().enumerate() {
+                if let Ability::Activated(x) = a
+                    && matches!(x.effect, kiln_cards::ir::Effect::TurnFaceUp { .. })
+                    && let Ok(ability) = u8::try_from(i)
+                {
+                    out.push((AbilityRef { def: real, ability }, a));
+                }
+            }
+        }
+        out
+    }
+
+    /// How many abilities `id` has from its characteristics alone.
+    pub(crate) fn characteristic_ability_count(&self, id: ObjectId) -> usize {
+        self.characteristic_abilities(id).len()
+    }
+
+    fn characteristic_abilities(&self, id: ObjectId) -> SmallVec<[(AbilityRef, &Ability); 8]> {
         match self.chars(id) {
             None => SmallVec::new(),
             Some(Chars::Printed { def_id, def, .. }) => def
@@ -1174,6 +2193,30 @@ impl Game {
             .then(|| (self.power(id), self.toughness(id)))
     }
 
+    /// A permanent's current subtypes after the layers (CR 205.3, 613.1d).
+    /// For judge tools and tests.
+    pub fn subtypes(&self, id: ObjectId) -> Vec<String> {
+        self.chars(id).map_or_else(Vec::new, |c| {
+            c.type_line()
+                .subtypes
+                .iter()
+                .map(|s| s.as_str().to_string())
+                .collect()
+        })
+    }
+
+    /// A permanent's current card types after the layers (CR 205.2, 613.1d),
+    /// e.g. `["Artifact", "Creature"]`. For judge tools and tests.
+    pub fn card_types(&self, id: ObjectId) -> Vec<String> {
+        self.chars(id).map_or_else(Vec::new, |c| {
+            c.type_line()
+                .card_types
+                .iter()
+                .map(|t| format!("{t:?}"))
+                .collect()
+        })
+    }
+
     /// Effective power (0 if it has none).
     pub(crate) fn power(&self, id: ObjectId) -> i32 {
         self.pt(id, true)
@@ -1181,6 +2224,15 @@ impl Game {
 
     pub(crate) fn toughness(&self, id: ObjectId) -> i32 {
         self.pt(id, false)
+    }
+
+    /// Base power (CR 208.4): after layers 1-7b, without 7c's changes.
+    pub(crate) fn base_power(&self, id: ObjectId) -> i32 {
+        match self.chars(id) {
+            None => 0,
+            Some(Chars::Printed { def, .. }) => def.power.unwrap_or(0),
+            Some(c @ Chars::Computed(..)) => c.computed().and_then(|c| c.base_power).unwrap_or(0),
+        }
     }
 
     /// Power or toughness; printed values still get counters (layer 7c) on
@@ -1191,7 +2243,12 @@ impl Game {
             Some(Chars::Printed { def, .. }) => {
                 let printed = if power { def.power } else { def.toughness };
                 let on_field = self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield);
-                printed.unwrap_or(0) + if on_field { self.counter_pt(id) } else { 0 }
+                let (dp, dt) = if on_field {
+                    self.counter_pt(id)
+                } else {
+                    (0, 0)
+                };
+                printed.unwrap_or(0) + if power { dp } else { dt }
             }
             Some(c @ Chars::Computed(..)) => c
                 .computed()
@@ -1202,10 +2259,31 @@ impl Game {
 
     #[inline]
     pub(crate) fn keywords(&self, id: ObjectId) -> Keywords {
-        if !self.layers_live() {
-            return self.obj_def(id).map(|d| d.keywords).unwrap_or_default();
+        let kw = if !self.layers_live() {
+            self.obj_def(id).map(|d| d.keywords).unwrap_or_default()
+        } else {
+            self.chars(id).map(|c| c.keywords()).unwrap_or_default()
+        };
+        if self.pool.has_keyword_counters() {
+            kw.with(self.counter_keywords(id))
+        } else {
+            kw
         }
-        self.chars(id).map(|c| c.keywords()).unwrap_or_default()
+    }
+
+    /// The keywords `id`'s keyword counters give it (CR 122.1b; applied in
+    /// layer 6, CR 613.1f, ahead of other layer-6 effects).
+    fn counter_keywords(&self, id: ObjectId) -> Keywords {
+        let mut out = Keywords::default();
+        for (o, k, n) in &self.counters {
+            if *o == id
+                && *n > 0
+                && let Some(bit) = k.keyword().as_ref().and_then(Keywords::of_ir)
+            {
+                out = out.with(bit);
+            }
+        }
+        out
     }
 
     #[inline]
@@ -1232,6 +2310,7 @@ fn printed_refs(def_id: DefId, def: &CardDef) -> SmallVec<[AbilityRef; 6]> {
 struct TypeWords {
     types: SmallVec<[CardType; 2]>,
     not_types: SmallVec<[CardType; 2]>,
+    also_types: SmallVec<[CardType; 2]>,
     supertypes: SmallVec<[Supertype; 1]>,
     not_supertypes: SmallVec<[Supertype; 1]>,
 }
@@ -1261,6 +2340,7 @@ impl TypeWords {
         Self {
             types: types(&f.types),
             not_types: types(&f.not_types),
+            also_types: types(&f.also_types),
             supertypes: supers(&f.supertypes),
             not_supertypes: supers(&f.not_supertypes),
         }

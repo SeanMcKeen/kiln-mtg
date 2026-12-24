@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Hope of Ghirapur: after it deals combat damage to a player, sacrifice it: that player can't cast noncreature spells until your next turn"
+cr: ["510.2", "115.1", "601.3"]
+verifies: [Hope of Ghirapur]
+players:
+  - battlefield: [Hope of Ghirapur]
+  - battlefield: [Island, Island]
+    hand: [Opt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # Before combat no player was dealt damage by it: no legal target.
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Hope of Ghirapur ability 2] } }
+  - pass_all
+  - pass_all
+  - choose: Hope of Ghirapur attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 19 } }
+  - choose: Activate Hope of Ghirapur ability 2
+  - choose: Target P2
+  - pass_all
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Opt] } }
+expect:
+  zones: { P1.graveyard: [Hope of Ghirapur] }

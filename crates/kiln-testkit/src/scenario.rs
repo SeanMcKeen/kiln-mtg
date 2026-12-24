@@ -111,6 +111,9 @@ pub enum PermSpec {
         /// Counter kind (`+1/+1`, `age`, ...) → count.
         #[serde(default)]
         counters: BTreeMap<String, u32>,
+        /// A double-faced card with its back face up (CR 712.14a).
+        #[serde(default)]
+        transformed: bool,
     },
 }
 
@@ -180,6 +183,12 @@ pub struct Expect {
     /// `P1` → that player's mana pool as symbols in WUBRGC order, e.g. `"{B}{B}{B}"` (`""` = empty).
     #[serde(default)]
     pub pool: BTreeMap<String, String>,
+    /// `P1` → that player's energy counters (CR 107.14).
+    #[serde(default)]
+    pub energy: BTreeMap<String, u32>,
+    /// `P1` → that player's poison counters (CR 122.1f).
+    #[serde(default)]
+    pub poison: BTreeMap<String, u32>,
     /// Card name → counter kind (`+1/+1`, `-1/-1`, `charge`, `loyalty`) →
     /// count, for the first permanent with that name. Unlisted kinds aren't checked.
     #[serde(default)]
@@ -191,6 +200,13 @@ pub struct Expect {
     /// for a noncreature, for the first permanent with that name.
     #[serde(default)]
     pub pt: BTreeMap<String, Option<[i32; 2]>>,
+    /// Card name → subtypes it must have now, after the layers (CR 205.3),
+    /// for the first permanent with that name.
+    #[serde(default)]
+    pub subtypes: BTreeMap<String, Vec<String>>,
+    /// Card name → card types it must have now, after the layers (CR 205.2).
+    #[serde(default)]
+    pub types: BTreeMap<String, Vec<String>>,
     /// Player → commander name → combat damage it has dealt them (CR 903.10a).
     #[serde(default)]
     pub commander_damage: BTreeMap<String, BTreeMap<String, u32>>,
@@ -324,11 +340,15 @@ pub fn kind_name(k: &DecisionKind) -> &'static str {
         DecisionKind::ChooseNumber { .. } => "choose_number",
         DecisionKind::ChooseColor { .. } => "choose_color",
         DecisionKind::ChoosePlayer { .. } => "choose_player",
+        DecisionKind::ChooseFace { .. } => "choose_face",
+        DecisionKind::ChooseCreatureType { .. } => "choose_creature_type",
+        DecisionKind::ChooseAdditionalCost { .. } => "choose_additional_cost",
         DecisionKind::ChooseAttacked { .. } => "choose_attacked",
         DecisionKind::Vote { .. } => "vote",
         DecisionKind::ChooseMode { .. } => "choose_mode",
         DecisionKind::OrderTriggers { .. } => "order_triggers",
         DecisionKind::ChooseReplacement { .. } => "choose_replacement",
+        DecisionKind::RemoveCounterAmong { .. } => "remove_counter_among",
         DecisionKind::ChangeTarget { .. } => "change_target",
         DecisionKind::ProposeShortcut { .. } => "propose_shortcut",
         DecisionKind::RespondShortcut { .. } => "respond_shortcut",
@@ -380,6 +400,13 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
             .hand(id, cards(&p.hand)?)
             .graveyard(id, cards(&p.graveyard)?);
         for perm in &p.battlefield {
+            let back = matches!(
+                perm,
+                PermSpec::Full {
+                    transformed: true,
+                    ..
+                }
+            );
             let (name, opts) = match perm {
                 PermSpec::Name(n) => (n.as_str(), PermanentOpts::default()),
                 PermSpec::Full {
@@ -388,6 +415,7 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
                     damage,
                     sick,
                     counters,
+                    ..
                 } => (
                     card.as_str(),
                     PermanentOpts {
@@ -407,7 +435,13 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
                     },
                 ),
             };
-            b = b.permanent(id, card(name)?, opts);
+            let mut d = card(name)?;
+            if back {
+                d = pool.get(d).back.ok_or_else(|| {
+                    ScenarioError::Setup(format!("{name} has no back face to be transformed"))
+                })?;
+            }
+            b = b.permanent(id, d, opts);
         }
         for c in &p.commanders {
             let (name, at) = match c {
@@ -656,6 +690,22 @@ fn check_expect(game: &Game, e: &Expect, at: &str) -> Result<(), ScenarioError> 
             )));
         }
     }
+    for (p, want) in &e.poison {
+        let id = player_id(p, n).map_err(fail)?;
+        let have = game.player_state(id).poison;
+        if have != *want {
+            return Err(fail(format!(
+                "{p} has {have} poison counters, expected {want}"
+            )));
+        }
+    }
+    for (p, want) in &e.energy {
+        let id = player_id(p, n).map_err(fail)?;
+        let have = game.energy_of(id);
+        if have != *want {
+            return Err(fail(format!("{p} has {have} energy, expected {want}")));
+        }
+    }
     for (name, want) in &e.pt {
         let found = permanent_named(game, name);
         let Some(id) = found else {
@@ -665,6 +715,28 @@ fn check_expect(game: &Game, e: &Expect, at: &str) -> Result<(), ScenarioError> 
         if have != *want {
             return Err(fail(format!(
                 "{name} has power/toughness {have:?}, expected {want:?}"
+            )));
+        }
+    }
+    for (name, want) in &e.subtypes {
+        let Some(id) = permanent_named(game, name) else {
+            return Err(fail(format!("no permanent named {name:?}")));
+        };
+        let have = game.subtypes(id);
+        if let Some(missing) = want.iter().find(|w| !have.contains(w)) {
+            return Err(fail(format!(
+                "{name} has subtypes {have:?}, missing {missing:?}"
+            )));
+        }
+    }
+    for (name, want) in &e.types {
+        let Some(id) = permanent_named(game, name) else {
+            return Err(fail(format!("no permanent named {name:?}")));
+        };
+        let have = game.card_types(id);
+        if let Some(missing) = want.iter().find(|w| !have.contains(w)) {
+            return Err(fail(format!(
+                "{name} has types {have:?}, missing {missing:?}"
             )));
         }
     }

@@ -1,0 +1,8 @@
+card: Sacrifice
+faces:
+  - abilities:
+      - spell:
+          additional_costs:
+            - sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { types: [creature] }, count: 1 } }
+          # "the sacrificed creature's mana value" (CR 400.7j: last known information).
+          effect: { add_mana: { mana: { times: { mana: "{B}", times: { mana_value_of: { remembered: sacrificed } } } } } }

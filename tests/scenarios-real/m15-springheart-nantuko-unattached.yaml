@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Springheart Nantuko: when the enchanted creature leaves, it becomes an enchantment creature; landfall then makes an Insect"
+cr: ["702.103f", "704.5m"]
+verifies: [Springheart Nantuko]
+players:
+  - battlefield: [Forest, Forest, Mountain, Grizzly Bears]
+    hand: [Springheart Nantuko, Lightning Bolt, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Springheart Nantuko
+  - choose: "Pay alternative cost 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Forest, Forest
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { pt: { Springheart Nantuko: [1, 1] }, zones: { P1.graveyard: [Grizzly Bears, Lightning Bolt] } }
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Mountain, Forest, Springheart Nantuko, Insect Token] }

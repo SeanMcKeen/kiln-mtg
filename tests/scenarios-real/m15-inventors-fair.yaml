@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Inventors' Fair: with three artifacts, gain 1 life at upkeep and sacrifice it to search for an artifact"
+cr: ["603.4", "602.5b", "701.23a"]
+verifies: ["Inventors' Fair"]
+players:
+  - battlefield: ["Inventors' Fair", Sol Ring, Sol Ring, Sol Ring]
+    library: [Grizzly Bears, Basalt Monolith]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - check: { life: { P1: 21 } }
+expect:
+  life: { P1: 21 }

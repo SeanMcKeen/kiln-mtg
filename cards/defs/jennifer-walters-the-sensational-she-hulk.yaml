@@ -1,0 +1,30 @@
+card: "Jennifer Walters // The Sensational She-Hulk"
+faces:
+  # Jennifer Walters.
+  - abilities:
+      - static:
+          condition: your_turn
+          effect: { cant_cast: { who: opponent, spells: {} } }
+      - activated:
+          cost: [{ mana: "{3}{G}{W}{W}" }]
+          timing: sorcery
+          effect: { transform: { one: this } }
+  # The Sensational She-Hulk (the back face, CR 712.2).
+  - abilities:
+      - keyword: reach
+      - keyword: trample
+      - static:
+          condition: your_turn
+          effect: { cant_cast: { who: opponent, spells: {} } }
+      # "Do this only once each turn": it still triggers each time.
+      - triggered:
+          trigger: { dealt_damage: { types: [creature], controller: you } }
+          targets: [{ what: any }]
+          effect:
+            if:
+              condition: not_done_this_turn
+              then:
+                may:
+                  seq:
+                    - mark_done_this_turn
+                    - deal_damage: { to: { target: 0 }, amount: triggering_amount }

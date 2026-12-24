@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Teferi, Mage of Zhalfir: your creature cards have flash; opponents cast only at sorcery timing"
+cr: ["702.8a", "307.1"]
+verifies: ["Teferi, Mage of Zhalfir"]
+players:
+  - battlefield: ["Teferi, Mage of Zhalfir", Forest, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Pass }
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Grizzly Bears] } }
+  - choose: Cast Grizzly Bears
+  - choose: Pay with Forest, Forest
+  - pass: 1
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Lightning Bolt] } }
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Teferi, Mage of Zhalfir", Forest, Forest, Grizzly Bears] }

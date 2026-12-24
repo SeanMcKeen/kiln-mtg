@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Bouncer's Beatdown: {2} less if it targets a black permanent; with one land only a black target is offered; X is the greatest power; a dying target is exiled (CR 601.2f, 601.2c, 614.1a)"
+cr: ["601.2f", "601.2c", "614.1a"]
+verifies: ["Bouncer's Beatdown"]
+players:
+  - battlefield: [Forest, Charging Rhino, Grizzly Bears]
+    hand: ["Bouncer's Beatdown"]
+  - battlefield: [Dark Confidant, Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bouncer's Beatdown"
+  # {2}{G} with one Forest: only the black target makes it payable.
+  - check: { decision: { player: P1, options: ["Target Dark Confidant (P2)"] } }
+  - choose: Target Dark Confidant (P2)
+  - choose: Pay with Forest
+  - pass_all
+# 4 damage (Charging Rhino's power) to a 2/1: exiled, not put into the graveyard.
+expect:
+  zones:
+    P2.battlefield: [Llanowar Elves]
+    P2.graveyard: []
+    exile: [Dark Confidant]
+    P1.graveyard: ["Bouncer's Beatdown"]

@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "The Black Gate: choose a player with the most life; target creature can't be blocked by creatures that player controls this turn (CR 509.1b, 119.1)"
+cr: ["509.1b", "119.1", "602.2"]
+verifies: [The Black Gate]
+players:
+  - life: 15
+    battlefield: [The Black Gate, Swamp, Swamp, Grizzly Bears]
+  - battlefield: [Charging Rhino]
+  - life: 20
+    battlefield: [Llanowar Elves]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate The Black Gate ability 3
+  - choose: Target Grizzly Bears (P1)
+  - choose: Pay with Swamp, Swamp
+  - pass_all
+  # P2 and P3 are tied for the most life; P1 (15) is not offered.
+  - check: { decision: { player: P1, options: ["Choose P2", "Choose P3"] } }
+  - choose: Choose P2
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  # Charging Rhino may not block it: P2 is never asked.
+  - check: { step: declare_blockers }
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 15, P2: 18, P3: 20 }

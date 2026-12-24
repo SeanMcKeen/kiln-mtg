@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "Kozilek's Command with X=2: target player scries 2, then draws a card; exile up to two target cards from graveyards"
+cr: ["700.2", "701.22a", "601.2b", "601.2c", "107.3a"]
+verifies: [Kozilek's Command]
+players:
+  - battlefield: [Sol Ring, Island, Island, Island]
+    hand: [Kozilek's Command]
+    library: [Island, Forest, Mountain]
+  - graveyard: [Grizzly Bears, Llanowar Elves, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kozilek's Command
+  # No creature on the battlefield: mode 3 (exile target creature) isn't offered.
+  - check: { decision: { player: P1, options: ["Mode 1", "Mode 2", "Mode 4"] } }
+  - choose: Mode 2
+  - choose: Mode 4
+  - check: { decision: { player: P1, options: ["Choose 0", "Choose 1", "Choose 2", "Choose 3"] } }
+  - choose: Choose 2
+  - choose: Target P1
+  # Up to X: zero targets are allowed (CR 601.2c).
+  - check: { decision: { player: P1, options: ["No more targets", "Target Grizzly Bears", "Target Llanowar Elves", "Target Memnite"] } }
+  - choose: Target Grizzly Bears
+  - choose: Target Memnite
+  - choose: Pay with Sol Ring, Island, Island
+  - pass_all
+  # Scry 2 sees Island and Forest.
+  - check: { decision: { player: P1, options: ["Stop", "Put on bottom Island", "Put on bottom Forest"] } }
+  - choose: Put on bottom Island
+  - choose: Stop
+expect:
+  zones: { P1.hand: [Forest], P1.graveyard: [Kozilek's Command], P2.graveyard: [Llanowar Elves], exile: [Grizzly Bears, Memnite] }
+  library_top: { P1: [Mountain, Island] }

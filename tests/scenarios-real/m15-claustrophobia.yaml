@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Claustrophobia: enters: tap enchanted creature; it doesn't untap"
+cr: ["303.4", "502.3"]
+verifies: ["Claustrophobia"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Claustrophobia]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Claustrophobia
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: Pay with Island, Island, Island
+  - pass_all
+  - pass_all
+  - check: { tapped: { Grizzly Bears: true } }
+  - pass: 12
+expect:
+  tapped: { Grizzly Bears: true }

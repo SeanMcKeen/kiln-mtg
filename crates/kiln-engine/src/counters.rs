@@ -33,7 +33,42 @@ impl Game {
 
     /// CR 122.6: put counters on a permanent, or on a card in exile
     /// (suspend's time counters, CR 702.62a).
+    /// CR 122.6: counters an effect puts on an object, with doubling
+    /// replacements applied (CR 614.1a; Doubling Season). Multipliers commute,
+    /// so their order doesn't matter (CR 616.1).
     pub(crate) fn add_counters(&mut self, id: ObjectId, kind: CounterKind, n: u32) {
+        let n = n.saturating_mul(self.counter_multiplier(id, kind));
+        self.add_counters_raw(id, kind, n);
+    }
+
+    fn counter_multiplier(&self, id: ObjectId, kind: CounterKind) -> u32 {
+        if !self.pool.has_rule_statics()
+            || !self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
+        {
+            return 1;
+        }
+        self.active_rule_statics()
+            .iter()
+            .filter_map(|(s, c, e)| match e {
+                kiln_cards::ir::StaticEffect::Rule(
+                    kiln_cards::ir::RuleMod::CountersMultiplied {
+                        counter,
+                        on,
+                        factor,
+                    },
+                ) if counter.is_none_or(|k| k == kind)
+                    && self.matches_filter(id, on, *c, Some(*s)) =>
+                {
+                    Some(*factor)
+                }
+                _ => None,
+            })
+            .product()
+    }
+
+    /// Counters put without the doubling replacements: a cost, not an
+    /// effect (a loyalty ability's +N, CR 606.4).
+    pub(crate) fn add_counters_raw(&mut self, id: ObjectId, kind: CounterKind, n: u32) {
         self.bump_layers();
         if n == 0
             || !self
@@ -89,22 +124,194 @@ impl Game {
     /// CR 122.2: counters cease to exist when their object leaves its zone.
     pub(crate) fn drop_counters(&mut self, id: ObjectId) {
         if !self.counters.is_empty() {
+            // Last known information for "if it had no counters" (CR 603.10a).
+            if self.pool.tracks_left_counters() {
+                let had: Vec<(ObjectId, CounterKind, u32)> = self
+                    .counters
+                    .iter()
+                    .filter(|(o, _, n)| *o == id && *n > 0)
+                    .copied()
+                    .collect();
+                self.left_counters.extend(had);
+            }
             self.counters.retain(|(o, _, _)| *o != id);
         }
     }
 
-    /// Net power/toughness change from +1/+1 and -1/-1 counters (layer 7c, CR 613.4c).
-    pub(crate) fn counter_pt(&self, id: ObjectId) -> i32 {
-        if self.counters.is_empty() {
-            return 0;
-        }
-        let plus = i64::from(self.counters_on(id, CounterKind::PlusOne));
-        let minus = i64::from(self.counters_on(id, CounterKind::MinusOne));
-        i32::try_from(plus - minus).unwrap_or(0)
+    /// Whether `id` has (or had, as it left) no counters of `kind`.
+    pub(crate) fn had_no_counters(&self, id: ObjectId, kind: CounterKind) -> bool {
+        self.counters_on(id, kind) == 0
+            && !self
+                .left_counters
+                .iter()
+                .any(|(o, k, n)| *o == id && *k == kind && *n > 0)
     }
 
-    /// CR 111.2: creates `n` tokens owned and controlled by `owner`, on the battlefield.
+    /// Net (power, toughness) change from +1/+1, -1/-1, -0/-1, +1/+0 and
+    /// +0/+1 counters (layer 7c, CR 613.4c, 122.1a).
+    pub(crate) fn counter_pt(&self, id: ObjectId) -> (i32, i32) {
+        if self.counters.is_empty() {
+            return (0, 0);
+        }
+        let n = |k| i64::from(self.counters_on(id, k));
+        let both = n(CounterKind::PlusOne) - n(CounterKind::MinusOne);
+        let p = both + n(CounterKind::PlusOneZero);
+        let t = both - n(CounterKind::MinusZeroOne) + n(CounterKind::PlusZeroOne);
+        (i32::try_from(p).unwrap_or(0), i32::try_from(t).unwrap_or(0))
+    }
+
+    /// The replacements that modify `owner` creating tokens of `def` (CR
+    /// 614.1a): (source, its definition, ability index, amount, whether it
+    /// multiplies; otherwise it adds).
+    pub(crate) fn token_replacements(
+        &self,
+        def: DefId,
+        owner: PlayerId,
+    ) -> Vec<(ObjectId, DefId, u8, u32, bool)> {
+        let Some(state) = self.rule_statics() else {
+            return Vec::new();
+        };
+        let token = self.def(def);
+        state
+            .rules
+            .iter()
+            .filter(|(_, c, _)| *c == owner)
+            .filter_map(|&(id, _, r)| match self.ability_at(r) {
+                Some(kiln_cards::ir::Ability::Static(s)) => match &s.effect {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::TokensMultiplied(f),
+                    ) => Some((id, r.def, r.ability, *f, true)),
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::TokensAdded {
+                        subtype,
+                        extra,
+                    }) if token.type_line.has_subtype(subtype) => {
+                        Some((id, r.def, r.ability, *extra, false))
+                    }
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::ExtraTokenCreated(_),
+                    ) => Some((id, r.def, r.ability, 1, false)),
+                    // Commutes with multipliers (a linear map of the counts).
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::OneOfEach(_)) => {
+                        Some((id, r.def, r.ability, 1, true))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// CR 111.2: creates `n` tokens owned and controlled by `owner`, on the
+    /// battlefield, with the replacements applied. Only multipliers or only
+    /// additions give the same count in any order (CR 616.1); an effect
+    /// creating tokens asks for the order when both apply.
     pub(crate) fn create_tokens(
+        &mut self,
+        def: DefId,
+        owner: PlayerId,
+        n: u32,
+    ) -> smallvec::SmallVec<[ObjectId; 2]> {
+        let mut n = n;
+        let mut extra: Vec<(DefId, u32)> = Vec::new();
+        if n > 0 && self.pool.has_rule_statics() {
+            let reps = self.token_replacements(def, owner);
+            for r in reps.iter().filter(|r| r.4) {
+                self.apply_token_rep(def, &mut n, &mut extra, r);
+            }
+            for r in reps.iter().filter(|r| !r.4) {
+                self.apply_token_rep(def, &mut n, &mut extra, r);
+            }
+        }
+        let made = self.create_tokens_raw(def, owner, n);
+        self.create_extra_tokens(owner, &extra);
+        made
+    }
+
+    /// The predefined token a replacement adds besides the tokens being
+    /// created (Peregrin Took's Food), if it's that kind of replacement.
+    fn extra_token_of(&self, def: DefId, ability: u8) -> Option<DefId> {
+        match self.def(def).abilities.get(usize::from(ability)) {
+            Some(kiln_cards::ir::Ability::Static(kiln_cards::ir::StaticAbility {
+                effect:
+                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::ExtraTokenCreated(name)),
+                ..
+            })) => self
+                .pool
+                .token(&kiln_cards::ir::TokenSpec::Predefined(name.clone())),
+            _ => None,
+        }
+    }
+
+    /// Applies one token replacement (CR 614.1a): a multiplier scales the
+    /// tokens and any extra ones already added; an addition adds to the
+    /// tokens, or one extra token of another kind (Peregrin Took).
+    pub(crate) fn apply_token_rep(
+        &self,
+        token: DefId,
+        n: &mut u32,
+        extra: &mut Vec<(DefId, u32)>,
+        r: &(ObjectId, DefId, u8, u32, bool),
+    ) {
+        let &(_, def, ability, k, times) = r;
+        // Academy Manufactor: the tokens of these kinds, in all, become that
+        // many of each kind.
+        if let Some(kiln_cards::ir::Ability::Static(kiln_cards::ir::StaticAbility {
+            effect: kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::OneOfEach(kinds)),
+            ..
+        })) = self.def(def).abilities.get(usize::from(ability))
+        {
+            let ids: Vec<DefId> = kinds
+                .iter()
+                .filter_map(|k| {
+                    self.pool
+                        .token(&kiln_cards::ir::TokenSpec::Predefined(k.clone()))
+                })
+                .collect();
+            let main = ids.contains(&token);
+            let total = extra
+                .iter()
+                .filter(|e| ids.contains(&e.0))
+                .fold(if main { *n } else { 0 }, |a, e| a.saturating_add(e.1));
+            if total == 0 {
+                return;
+            }
+            if main {
+                *n = total;
+                extra.retain(|e| e.0 != token);
+            }
+            for &kind in ids.iter().filter(|x| !main || **x != token) {
+                match extra.iter_mut().find(|e| e.0 == kind) {
+                    Some(e) => e.1 = total,
+                    None => extra.push((kind, total)),
+                }
+            }
+            return;
+        }
+        if times {
+            *n = n.saturating_mul(k);
+            for e in extra.iter_mut() {
+                e.1 = e.1.saturating_mul(k);
+            }
+        } else if let Some(t) = self.extra_token_of(def, ability) {
+            match extra.iter_mut().find(|e| e.0 == t) {
+                Some(e) => e.1 = e.1.saturating_add(k),
+                None => extra.push((t, k)),
+            }
+        } else {
+            *n = n.saturating_add(k);
+        }
+    }
+
+    /// Creates the extra tokens replacements added (part of the same event,
+    /// so not replaced again; CR 614.5).
+    pub(crate) fn create_extra_tokens(&mut self, owner: PlayerId, extra: &[(DefId, u32)]) {
+        for &(def, k) in extra {
+            self.create_tokens_raw(def, owner, k);
+        }
+    }
+
+    /// CR 111.2: creates exactly `n` tokens (replacements already applied).
+    pub(crate) fn create_tokens_raw(
         &mut self,
         def: DefId,
         owner: PlayerId,
@@ -127,6 +334,13 @@ impl Game {
             });
             self.battlefield.push(id);
             made.push(id);
+            // CR 614.1c, 111.1: a token enters too (Metallic Mimic).
+            if self.pool.has_replacements() {
+                self.add_extra_entering_counters(id);
+            }
+            // Logging can run trigger checks that read (and cache) the
+            // layers, so each token bumps the epoch once it exists.
+            self.bump_layers();
             self.log(Event::TokenCreated {
                 player: owner,
                 object: id,

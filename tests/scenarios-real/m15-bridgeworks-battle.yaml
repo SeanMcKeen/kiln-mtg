@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bridgeworks Battle: target creature you control gets +2/+2 and fights up to one target creature you don't control"
+cr: ["701.14a", "712.11"]
+verifies: ["Bridgeworks Battle // Tanglespan Bridgeworks"]
+players:
+  - battlefield: [Grizzly Bears, Forest, Forest, Forest]
+    hand: ["Bridgeworks Battle // Tanglespan Bridgeworks"]
+  - battlefield: [Gray Merchant of Asphodel]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bridgeworks Battle
+  - choose: "Target Grizzly Bears (P1)"
+  - check: { decision: { player: P1, options: ["No more targets", "Target Gray Merchant of Asphodel (P2)"] } }
+  - choose: "Target Gray Merchant of Asphodel (P2)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Forest, Forest, Forest], P2.graveyard: [Gray Merchant of Asphodel], P1.graveyard: ["Bridgeworks Battle"] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Liberator, Urza's Battlethopter: artifact spells as though they had flash; a counter when more mana than its power is spent"
+cr: ["601.3b", "603.4", "601.2h"]
+verifies: ["Liberator, Urza's Battlethopter"]
+players:
+  - battlefield: ["Liberator, Urza's Battlethopter", Sol Ring, Mountain]
+    hand: [Mirage Mirror, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Mirage Mirror] } }
+  - choose: Cast Mirage Mirror
+  - choose: Pay with Sol Ring, Mountain
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Liberator, Urza's Battlethopter": { "+1/+1": 1 } }
+  zones: { P1.battlefield: ["Liberator, Urza's Battlethopter", Sol Ring, Mountain, Mirage Mirror] }

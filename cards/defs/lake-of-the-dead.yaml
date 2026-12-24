@@ -1,0 +1,15 @@
+card: Lake of the Dead
+faces:
+  - abilities:
+      - replacement:
+          event: { would_enter: { this: true } }
+          instead:
+            if_does:
+              who: you
+              action: { pay: { who: you, cost: [{ sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { subtypes: [Swamp] }, count: 1 } } }] } }
+              then: { move: { what: { one: this }, to: battlefield } }
+              otherwise: { move: { what: { one: this }, to: graveyard } }
+      - activated: { cost: [tap], effect: { add_mana: { mana: { fixed: "{B}" } } } }
+      - activated:
+          cost: [tap, { sacrifice: { chosen_from: { who: you, zone: battlefield, filter: { subtypes: [Swamp] }, count: 1 } } }]
+          effect: { add_mana: { mana: { fixed: "{B}{B}{B}{B}" } } }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Shadow the Hedgehog: draw when another creature you control with flash or haste dies, not one without"
+cr: ["700.4", "603.10a"]
+verifies: [Shadow the Hedgehog]
+players:
+  - battlefield: [Shadow the Hedgehog, "Kiki-Jiki, Mirror Breaker", Grizzly Bears, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+    library: [Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - check: { zones: { P1.hand: [Lightning Bolt] } }
+  - choose: Cast Lightning Bolt
+  - choose: "Target Kiki-Jiki, Mirror Breaker (P1)"
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Grizzly Bears, "Kiki-Jiki, Mirror Breaker", Lightning Bolt, Lightning Bolt] }

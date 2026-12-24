@@ -1,0 +1,19 @@
+card: Touch the Spirit Realm
+faces:
+  - abilities:
+      - triggered:
+          trigger: { enters: { this: true } }
+          targets: [{ what: { object: { types: [artifact, creature] } }, up_to: 1 }]
+          effect: { exile_until_source_leaves: { one: { target: 0 } } }
+      # Channel: an activated ability that works from the hand (CR 113.6).
+      - activated:
+          zone: hand
+          cost: [{ mana: "{1}{W}" }, { discard: { chosen: { count: 1, filter: { this: true } } } }]
+          targets: [{ what: { object: { types: [artifact, creature] } } }]
+          effect:
+            seq:
+              - exile: { what: { one: { target: 0 } }, remember: realm }
+              # CR 603.7: "at the beginning of the next end step".
+              - delayed:
+                  at: { beginning_of: { step: end, whose: any } }
+                  effect: { move: { what: { one: { remembered: realm } }, to: battlefield, under_owners: true } }

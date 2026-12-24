@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "God-Pharaoh's Statue: an opponent's one-mana spell costs three"
+cr: ["601.2f"]
+verifies: ["God-Pharaoh's Statue"]
+players:
+  - battlefield: ["God-Pharaoh's Statue"]
+  - battlefield: [Island, Island]
+    hand: [Opt]
+turn: { number: 3, active: P2, step: precombat_main }
+script:
+  - check: { decision: { player: P2, kind: priority, options_exclude: [Cast Opt] } }
+expect:
+  zones: { P2.hand: [Opt] }

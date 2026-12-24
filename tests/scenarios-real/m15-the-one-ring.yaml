@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "The One Ring: cast it for protection from everything; tap to add burden counters and draw that many"
+cr: ["603.4", "702.16j", "122.1"]
+verifies: [The One Ring]
+players:
+  - battlefield: [Sol Ring, Plains, Plains]
+    hand: [The One Ring]
+    library: [Forest, Forest, Forest, Forest]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast The One Ring
+  - choose: Pay with Sol Ring, Plains, Plains
+  - pass_all
+  - pass_all
+  - choose: Activate The One Ring ability 4
+  - pass_all
+  - pass: 1
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, kind: choose_target, options_exclude: [Target P1] } }
+expect:
+  zones: { P1.hand: [Forest] }
+  counters: { The One Ring: { burden: 1 } }
