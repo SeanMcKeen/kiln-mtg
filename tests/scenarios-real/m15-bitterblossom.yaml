@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bitterblossom: at the beginning of your upkeep, lose 1 life and create a 1/1 flying Faerie Rogue (CR 503.1a)"
+cr: ["503.1a", "111.1"]
+verifies: [Bitterblossom]
+players:
+  - battlefield: [Bitterblossom]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Bitterblossom, Faerie Rogue Token] }
+  pt: { Faerie Rogue Token: [1, 1] }

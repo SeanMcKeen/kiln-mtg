@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Aqueous Form: the enchanted creature can't be blocked; whenever it attacks, scry 1 (CR 509.1b, 701.22a)"
+cr: ["509.1b", "701.22a", "303.4a"]
+verifies: [Aqueous Form]
+players:
+  - battlefield: [Island, Grizzly Bears]
+    hand: [Aqueous Form]
+    library: [Memnite, Test Wastes]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Aqueous Form
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.library: [Test Wastes, Memnite] }

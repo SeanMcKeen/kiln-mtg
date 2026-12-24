@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Knight of the White Orchid: if an opponent controls more lands, you may search for a Plains, put it onto the battlefield (CR 603.4)"
+cr: ["603.4", "701.23a"]
+verifies: [Knight of the White Orchid]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Knight of the White Orchid]
+    library: [Plains, Island]
+  - battlefield: [Forest, Forest, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Knight of the White Orchid
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { options_exclude: ["Find Island"] } }
+  - choose: Find Plains
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Knight of the White Orchid, Plains] }

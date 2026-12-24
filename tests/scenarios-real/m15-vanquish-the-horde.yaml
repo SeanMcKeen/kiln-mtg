@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vanquish the Horde: costs {1} less for each creature on the battlefield; destroy all creatures (CR 601.2f)"
+cr: ["601.2f", "701.8a"]
+verifies: [Vanquish the Horde]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Memnite, Grizzly Bears]
+    hand: [Vanquish the Horde]
+  - battlefield: [Wall of Omens, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vanquish the Horde
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains], P2.battlefield: [] }

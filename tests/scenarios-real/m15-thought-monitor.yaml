@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thought Monitor: affinity for artifacts; when it enters, draw two cards (CR 702.41a)"
+cr: ["702.41a", "601.2f"]
+verifies: [Thought Monitor]
+players:
+  - battlefield: [Island, Island, Memnite, Ornithopter, Sol Ring, Hedron Archive, Palladium Myr]
+    hand: [Thought Monitor]
+    library: [Grizzly Bears, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thought Monitor
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Test Wastes] }

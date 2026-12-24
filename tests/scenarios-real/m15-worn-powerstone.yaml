@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Worn Powerstone enters tapped and taps for {C}{C} (CR 614.1c)"
+cr: ["614.1c", "106.4"]
+verifies: [Worn Powerstone]
+players:
+  - battlefield: [Sol Ring, Plains]
+    hand: [Worn Powerstone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Worn Powerstone
+  - choose: "Pay with Sol Ring, Plains"
+  - pass_all
+expect:
+  tapped: { Worn Powerstone: true }

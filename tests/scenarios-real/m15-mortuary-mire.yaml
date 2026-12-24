@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mortuary Mire enters tapped; you may put target creature card from your graveyard on top of your library (CR 603.3d)"
+cr: ["614.1c", "603.3d"]
+verifies: [Mortuary Mire]
+players:
+  - hand: [Mortuary Mire]
+    graveyard: [Grizzly Bears, Impact Tremors]
+    library: [Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Mortuary Mire
+  - check: { decision: { options_include: ["Target Grizzly Bears"], options_exclude: ["Target Impact Tremors"] } }
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  tapped: { Mortuary Mire: true }
+  zones: { P1.library: [Grizzly Bears, Test Wastes], P1.graveyard: [Impact Tremors] }

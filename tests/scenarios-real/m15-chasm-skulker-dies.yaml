@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chasm Skulker: when it dies, X 1/1 Squids with islandwalk, X its +1/+1 counters (CR 603.10a, 702.14c)"
+cr: ["603.10a", "702.14c"]
+verifies: [Chasm Skulker]
+players:
+  - battlefield: [{ card: Chasm Skulker, counters: { +1/+1: 2 } }, Swamp]
+    hand: [Corrupted Conviction]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Corrupted Conviction
+  - choose: "Pay with Swamp"
+  # Sacrificed as a cost: its dies trigger resolves before the spell.
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Squid Token, Squid Token], P1.graveyard: [Chasm Skulker, Corrupted Conviction] }

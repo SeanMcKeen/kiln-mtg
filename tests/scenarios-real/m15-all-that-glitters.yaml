@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "All That Glitters: the enchanted creature gets +1/+1 for each artifact and/or enchantment you control (CR 613.4c)"
+cr: ["613.4c", "303.4a"]
+verifies: [All That Glitters]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears, Sol Ring, Impact Tremors]
+    hand: [All That Glitters]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast All That Glitters
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

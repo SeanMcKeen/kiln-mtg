@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Elemental Bond: whenever a creature with power 3 or greater enters under your control, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Elemental Bond]
+players:
+  - battlefield: [Elemental Bond, Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Rampaging Baloths, Memnite]
+    library: [Test Wastes, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - choose: Cast Rampaging Baloths
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes] }

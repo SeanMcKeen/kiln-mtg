@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Access Tunnel: {3}, {T}: target creature with power 3 or less can't be blocked this turn (CR 509.1b)"
+cr: ["509.1b", "115.1"]
+verifies: [Access Tunnel]
+players:
+  - battlefield: [Access Tunnel, Plains, Plains, Plains, Grizzly Bears, Rampaging Baloths]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Access Tunnel ability 2"
+  - check: { decision: { options_include: ["Target Grizzly Bears (P1)"], options_exclude: ["Target Rampaging Baloths (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: "Rampaging Baloths doesn't attack"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

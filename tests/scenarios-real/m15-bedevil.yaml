@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bedevil: destroy target artifact, creature or planeswalker (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Bedevil]
+players:
+  - battlefield: [Swamp, Swamp, Mountain]
+    hand: [Bedevil]
+  - battlefield: [Sol Ring, Phyrexian Arena]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bedevil
+  - check: { decision: { options_include: ["Target Sol Ring (P2)"], options_exclude: ["Target Phyrexian Arena (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Swamp, Swamp, Mountain"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Phyrexian Arena], P2.graveyard: [Sol Ring] }

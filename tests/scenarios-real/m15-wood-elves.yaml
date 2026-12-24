@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wood Elves: when it enters, search for a Forest card, put it onto the battlefield untapped (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Wood Elves]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Wood Elves]
+    library: [Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Wood Elves
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_exclude: ["Find Island"] } }
+  - choose: Find Forest
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Wood Elves, Forest] }
+  tapped: { "Forest#4": false }

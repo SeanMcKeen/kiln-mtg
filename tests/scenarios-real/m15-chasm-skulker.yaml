@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chasm Skulker: whenever you draw a card, a +1/+1 counter (CR 121.2)"
+cr: ["121.2", "122.1"]
+verifies: [Chasm Skulker]
+players:
+  - battlefield: [Chasm Skulker, Hedron Archive, Plains, Plains]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hedron Archive ability 2"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Put Chasm Skulker ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Chasm Skulker: { +1/+1: 2 } }

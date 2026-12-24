@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dread Return: flashback by sacrificing three creatures, then it's exiled (CR 702.34a)"
+cr: ["702.34a", "701.21a"]
+verifies: [Dread Return]
+players:
+  - battlefield: [Memnite, Ornithopter, Wall of Omens]
+    graveyard: [Dread Return, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dread Return
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears], P1.graveyard: [Memnite, Ornithopter, Wall of Omens], exile: [Dread Return] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Corrupted Conviction: as an additional cost, sacrifice a creature; draw two cards (CR 601.2b)"
+cr: ["601.2b", "121.1"]
+verifies: [Corrupted Conviction]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Corrupted Conviction]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Corrupted Conviction
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Grizzly Bears, Corrupted Conviction] }

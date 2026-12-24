@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Ramunap Excavator: you may play lands from your graveyard (CR 305.1)"
+cr: ["305.1", "305.2"]
+verifies: [Ramunap Excavator]
+players:
+  - battlefield: [Ramunap Excavator]
+    graveyard: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+expect:
+  zones: { P1.battlefield: [Ramunap Excavator, Forest], P1.graveyard: [] }

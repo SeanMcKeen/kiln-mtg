@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ghostly Flicker: exile two of your artifacts, creatures or lands, then return them; they are new objects (CR 400.7)"
+cr: ["400.7", "603.6a"]
+verifies: [Ghostly Flicker]
+players:
+  - battlefield: [Island, Island, Island, Baleful Strix, Sol Ring]
+    hand: [Ghostly Flicker]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ghostly Flicker
+  - choose: "Target Baleful Strix (P1)"
+  - choose: "Target Sol Ring (P1)"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Baleful Strix, Sol Ring], P1.hand: [Memnite], P1.graveyard: [Ghostly Flicker] }

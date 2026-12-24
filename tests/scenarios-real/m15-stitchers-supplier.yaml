@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stitcher's Supplier: when it enters or dies, mill three cards (CR 701.17a)"
+cr: ["701.17a", "603.6c"]
+verifies: ["Stitcher's Supplier"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Stitcher's Supplier"]
+    library: [Memnite, Ornithopter, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stitcher's Supplier"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter, Test Wastes], P1.library: [Grizzly Bears] }

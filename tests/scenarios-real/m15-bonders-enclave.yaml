@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Bonders' Enclave: {3}, {T}: draw a card, only with a creature with power 4 or greater (CR 602.5b)"
+cr: ["602.5b", "121.1"]
+verifies: ["Bonders' Enclave"]
+players:
+  - battlefield: ["Bonders' Enclave", Plains, Plains, Plains, Grizzly Bears]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Bonders' Enclave for {C}"], options_exclude: ["Activate Bonders' Enclave ability 2"] } }

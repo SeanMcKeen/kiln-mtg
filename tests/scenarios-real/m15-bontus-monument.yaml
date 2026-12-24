@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bontu's Monument: black creature spells cost {1} less; casting a creature spell drains 1 (CR 601.2f, 603.2)"
+cr: ["601.2f", "603.2"]
+verifies: ["Bontu's Monument"]
+players:
+  - battlefield: ["Bontu's Monument", Swamp, Grizzly Bears]
+    hand: [Accursed Marauder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Accursed Marauder
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Grizzly Bears (P1)"
+expect:
+  life: { P1: 21, P2: 19 }
+  zones: { P1.battlefield: ["Bontu's Monument", Swamp, Accursed Marauder] }

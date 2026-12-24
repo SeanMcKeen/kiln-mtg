@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Void Rend: can't be countered; destroy target nonland permanent (CR 701.8a)"
+cr: ["701.8a", "101.2"]
+verifies: [Void Rend]
+players:
+  - battlefield: [Plains, Island, Swamp]
+    hand: [Void Rend]
+  - battlefield: [Forest, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Void Rend
+  - check: { decision: { options_include: ["Target Sol Ring (P2)"], options_exclude: ["Target Forest (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Forest], P2.graveyard: [Sol Ring] }

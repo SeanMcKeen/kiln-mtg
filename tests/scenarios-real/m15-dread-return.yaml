@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dread Return: return target creature card from your graveyard to the battlefield (CR 115.1)"
+cr: ["115.1"]
+verifies: [Dread Return]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: [Dread Return]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dread Return
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Grizzly Bears], P1.graveyard: [Dread Return] }

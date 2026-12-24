@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Burnished Hart: {3}, sacrifice it: search for up to two basic lands, put them onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.21a"]
+verifies: [Burnished Hart]
+players:
+  - battlefield: [Burnished Hart, Plains, Plains, Plains]
+    library: [Forest, Island, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Burnished Hart ability 1"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { options_exclude: ["Find Grizzly Bears"] } }
+  - choose: Find Forest
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Forest, Island], P1.graveyard: [Burnished Hart] }
+  tapped: { Forest: true, Island: true }

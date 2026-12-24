@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cathars' Crusade: whenever a creature enters under your control, a +1/+1 counter on each creature you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Cathars' Crusade"]
+players:
+  - battlefield: ["Cathars' Crusade", Grizzly Bears]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 }, Memnite: { +1/+1: 1 } }

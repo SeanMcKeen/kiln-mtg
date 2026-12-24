@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Shizo, Death's Storehouse: {B}, {T}: target legendary creature gains fear (CR 702.36b)"
+cr: ["702.36b", "509.1b"]
+verifies: ["Shizo, Death's Storehouse"]
+players:
+  - battlefield: ["Shizo, Death's Storehouse", Swamp, "Sram, Senior Edificer", Grizzly Bears]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Shizo, Death's Storehouse for {B}"] } }
+  - choose: "Activate Shizo, Death's Storehouse ability 2"
+  - check: { decision: { options_include: ["Target Sram, Senior Edificer (P1)"], options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Sram, Senior Edificer (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Sram, Senior Edificer attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

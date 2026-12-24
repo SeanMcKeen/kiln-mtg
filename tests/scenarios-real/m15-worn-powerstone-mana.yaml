@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Worn Powerstone taps for {C}{C} (CR 106.4)"
+cr: ["106.4"]
+verifies: [Worn Powerstone]
+players:
+  - battlefield: [Worn Powerstone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Worn Powerstone for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

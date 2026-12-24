@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mentor of the Meek: another creature with power 2 or less entering lets you pay {1} to draw a card (CR 603.2, 118.1)"
+cr: ["603.2", "118.1"]
+verifies: [Mentor of the Meek]
+players:
+  - battlefield: [Mentor of the Meek, Plains]
+    hand: [Memnite]
+    library: [Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains"
+expect:
+  zones: { P1.hand: [Test Wastes] }

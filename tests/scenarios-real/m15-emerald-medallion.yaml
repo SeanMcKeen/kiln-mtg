@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Emerald Medallion: green spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Emerald Medallion]
+players:
+  - battlefield: [Emerald Medallion, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Emerald Medallion, Forest, Grizzly Bears] }

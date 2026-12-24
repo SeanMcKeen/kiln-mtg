@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "The Meathook Massacre: each creature gets -X/-X; your creatures dying drain opponents, theirs gain you life (CR 107.3a, 603.6c)"
+cr: ["107.3a", "603.6c", "704.5f"]
+verifies: [The Meathook Massacre]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Memnite]
+    hand: [The Meathook Massacre]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast The Meathook Massacre
+  - choose: Choose 2
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  # Both creatures die at once; P1 orders the two triggers (CR 603.3b).
+  - choose: "Put The Meathook Massacre ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P2.graveyard: [Grizzly Bears] }
+  life: { P1: 21, P2: 19 }

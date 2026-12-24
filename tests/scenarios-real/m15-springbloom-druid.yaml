@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Springbloom Druid: you may sacrifice a land; if you do, search for up to two basic lands, put them onto the battlefield tapped (CR 608.2c)"
+cr: ["608.2c", "701.23a"]
+verifies: [Springbloom Druid]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Springbloom Druid]
+    library: [Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Springbloom Druid
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Sacrifice Forest (P1)"
+  - choose: Find Island
+  - choose: Find Swamp
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Springbloom Druid, Island, Swamp], P1.graveyard: [Forest] }
+  tapped: { Island: true, Swamp: true }

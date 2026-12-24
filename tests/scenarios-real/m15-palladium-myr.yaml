@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Palladium Myr taps for {C}{C} (CR 106.4)"
+cr: ["106.4"]
+verifies: [Palladium Myr]
+players:
+  - battlefield: [Palladium Myr]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Palladium Myr for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

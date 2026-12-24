@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Intangible Virtue: creature tokens you control get +1/+1 and have vigilance (CR 613.4c)"
+cr: ["613.4c", "702.20b"]
+verifies: [Intangible Virtue]
+players:
+  - battlefield: [Intangible Virtue, Mountain, Mountain, Grizzly Bears]
+    hand: [Dragon Fodder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dragon Fodder
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  pt: { Goblin Token: [2, 2], Grizzly Bears: [2, 2] }

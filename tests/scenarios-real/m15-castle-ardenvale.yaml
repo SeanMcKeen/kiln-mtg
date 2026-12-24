@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Castle Ardenvale enters untapped while you control a Plains (CR 614.1c)"
+cr: ["614.1c"]
+verifies: [Castle Ardenvale]
+players:
+  - battlefield: [Plains]
+    hand: [Castle Ardenvale]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Castle Ardenvale
+expect:
+  tapped: { Castle Ardenvale: false }

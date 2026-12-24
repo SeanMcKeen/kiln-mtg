@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Castle Ardenvale: {2}{W}{W}, {T}: create a 1/1 white Human (CR 111.1)"
+cr: ["111.1"]
+verifies: [Castle Ardenvale]
+players:
+  - battlefield: [Castle Ardenvale, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Castle Ardenvale for {W}"] } }
+  - choose: "Activate Castle Ardenvale ability 3"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Castle Ardenvale, Plains, Plains, Plains, Plains, Human Token] }

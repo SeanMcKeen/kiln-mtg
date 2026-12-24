@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mortify: destroy target creature or enchantment (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Mortify]
+players:
+  - battlefield: [Plains, Swamp, Swamp]
+    hand: [Mortify]
+  - battlefield: [Sol Ring, Phyrexian Arena]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mortify
+  - check: { decision: { options_include: ["Target Phyrexian Arena (P2)"], options_exclude: ["Target Sol Ring (P2)"] } }
+  - choose: "Target Phyrexian Arena (P2)"
+  - choose: "Pay with Plains, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Sol Ring], P2.graveyard: [Phyrexian Arena] }

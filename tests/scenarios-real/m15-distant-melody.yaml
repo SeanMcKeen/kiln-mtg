@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Distant Melody: choose a creature type; draw a card for each permanent you control of that type (CR 608.2d)"
+cr: ["608.2d", "121.1"]
+verifies: [Distant Melody]
+players:
+  - battlefield: [Island, Island, Island, Island, Grizzly Bears, Grizzly Bears, Memnite]
+    hand: [Distant Melody]
+    library: [Ornithopter, Test Wastes, Wall of Omens]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Distant Melody
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - choose: Choose Bear
+expect:
+  zones: { P1.hand: [Ornithopter, Test Wastes] }

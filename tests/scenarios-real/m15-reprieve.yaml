@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Reprieve: return target spell to its owner's hand, then draw a card (CR 608.2b)"
+cr: ["608.2b", "121.1"]
+verifies: [Reprieve]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Reprieve]
+    library: [Memnite]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: Pay with Mountain }
+  - { player: P2, choose: Pass }
+  - choose: Cast Reprieve
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.hand: [Lightning Bolt], P1.hand: [Memnite] }
+  life: { P1: 20 }

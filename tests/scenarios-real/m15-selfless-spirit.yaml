@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Selfless Spirit: sacrifice it: creatures you control gain indestructible until end of turn (CR 702.12b)"
+cr: ["702.12b", "611.2c"]
+verifies: [Selfless Spirit]
+players:
+  - battlefield: [Selfless Spirit, Grizzly Bears, Swamp, Forest, Forest]
+    hand: [Putrefy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Selfless Spirit ability 2"
+  - pass_all
+  - choose: Cast Putrefy
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Forest, Forest], P1.graveyard: [Selfless Spirit, Putrefy] }

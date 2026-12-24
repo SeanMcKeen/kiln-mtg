@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Massacre Wurm: opponents' creatures get -2/-2; whenever one dies, its controller loses 2 life (CR 704.5f)"
+cr: ["704.5f", "613.4c", "603.6c"]
+verifies: [Massacre Wurm]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Massacre Wurm]
+  - battlefield: [Grizzly Bears, Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Massacre Wurm
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Wall of Omens], P2.graveyard: [Grizzly Bears] }
+  life: { P2: 18 }
+  pt: { Wall of Omens: [-2, 2] }

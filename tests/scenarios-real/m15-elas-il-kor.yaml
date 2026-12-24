@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Elas il-Kor, Sadistic Pilgrim: another creature entering gains you 1 life; another dying drains each opponent 1 (CR 603.6a, 603.6c)"
+cr: ["603.6a", "603.6c"]
+verifies: ["Elas il-Kor, Sadistic Pilgrim"]
+players:
+  - battlefield: ["Elas il-Kor, Sadistic Pilgrim", Swamp]
+    hand: [Memnite, Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 21 } }
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19, P3: 19 }
