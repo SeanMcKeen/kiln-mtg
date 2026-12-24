@@ -959,8 +959,8 @@ impl Game {
                     let (dp, dt) = self.counter_pt(*id);
                     if (dp, dt) != (0, 0) {
                         let c = &mut board.chars[i];
-                        c.power = c.power.map(|p| p + dp);
-                        c.toughness = c.toughness.map(|t| t + dt);
+                        c.power = c.power.map(|p| p.saturating_add(dp));
+                        c.toughness = c.toughness.map(|t| t.saturating_add(dt));
                         board.touched[i] = true;
                     }
                 }
@@ -1760,8 +1760,8 @@ impl Game {
                     c.toughness = Some(toughness);
                 }
                 &LayerEffect::ModifyPt { power, toughness } => {
-                    c.power = c.power.map(|p| p + power);
-                    c.toughness = c.toughness.map(|t| t + toughness);
+                    c.power = c.power.map(|p| p.saturating_add(power));
+                    c.toughness = c.toughness.map(|t| t.saturating_add(toughness));
                 }
                 // After every 7c change, counters included (CR 613.4d).
                 LayerEffect::SwitchPt => std::mem::swap(&mut c.power, &mut c.toughness),
@@ -1960,8 +1960,8 @@ impl Game {
             StaticEffect::Pump {
                 power, toughness, ..
             } => {
-                c.power = c.power.map(|p| p + power);
-                c.toughness = c.toughness.map(|t| t + toughness);
+                c.power = c.power.map(|p| p.saturating_add(*power));
+                c.toughness = c.toughness.map(|t| t.saturating_add(*toughness));
             }
             _ => {}
         }
@@ -2248,7 +2248,9 @@ impl Game {
                 } else {
                     (0, 0)
                 };
-                printed.unwrap_or(0) + if power { dp } else { dt }
+                printed
+                    .unwrap_or(0)
+                    .saturating_add(if power { dp } else { dt })
             }
             Some(c @ Chars::Computed(..)) => c
                 .computed()

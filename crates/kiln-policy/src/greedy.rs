@@ -15,16 +15,56 @@ use kiln_types::{CardType, ObjectId, PlayerId};
 
 use crate::Policy;
 use crate::eval;
+use crate::lines;
+use crate::repeat::{Progress, Repeats};
 use crate::sense::{self, Depth, harmful};
+
+/// Where a mana-engine verdict was reached: the player's public position
+/// and how many of their permanents are tapped.
+type StateKey = (Progress, usize);
+
+fn state_key(view: &PlayerView<'_>) -> StateKey {
+    let tapped = view
+        .battlefield()
+        .iter()
+        .filter(|id| {
+            view.object(**id)
+                .is_some_and(|o| o.controller == view.me() && o.tapped)
+        })
+        .count();
+    (Progress::of(view), tapped)
+}
+
+/// What a folly or win verdict on an action depends on besides the step:
+/// for an ability, how often it was used this turn and whether its source
+/// is tapped (a repeat, Basalt Monolith's untap); nothing for the rest, so
+/// a turn's dry runs stay one per action and step.
+type ActionKey = (u32, bool);
+
+fn action_key(view: &PlayerView<'_>, repeats: &Repeats, a: &Action) -> ActionKey {
+    match *a {
+        Action::Activate { source, ability } => (
+            repeats.times(view, source, ability),
+            view.object(source).is_some_and(|o| o.tapped),
+        ),
+        _ => (0, false),
+    }
+}
 
 /// A counterspell's score when there is something to counter.
 const COUNTER: i64 = 500;
 /// Mana-positive rocks: right after the land drop.
 const MANA_FIRST: i64 = 950;
+/// The next half of a mana engine's cycle ([`sense::mana_engine`]): before
+/// anything that spends the mana.
+const MANA_ENGINE: i64 = 960;
 /// A line that completes a win (responding to one's own Oracle trigger).
 const WIN_LINE: i64 = 3000;
 /// An action a dry run shows wins the game.
 const WINS_NOW: i64 = 5000;
+/// A permanent piece of a live win line ([`lines`]): deployed before other
+/// spells of its cost.
+const LINE_PIECE: i64 = 300;
 /// Library orders sampled before one more repeat (Ad Nauseam).
 const REPEAT_SAMPLES: u64 = 4;
 /// Repeating stops before the player's life could drop below this.
@@ -32,25 +72,30 @@ const REPEAT_LIFE_FLOOR: i64 = 5;
 
 /// The greedy baseline policy. Deterministic: ties go to the lowest option index.
 ///
-/// It activates each ability at most once per turn: repeating one rarely
-/// helps a baseline, and loops that change nothing (a free equip, Basalt
-/// Monolith paying for its own untap) would otherwise never end.
+/// It repeats an ability within a turn only while each activation leaves
+/// the player better off ([`Repeats`]): combos that use an ability many
+/// times run (Basalt Monolith with Kinnan, Kiki-Jiki with Deceiver Exarch),
+/// loops that change nothing (a free equip, Basalt Monolith alone) stop.
 #[derive(Debug, Clone, Default)]
 pub struct GreedyPolicy {
     turn: u32,
-    activated: Vec<(ObjectId, u8)>,
+    repeats: Repeats,
     /// How hard [`sense`] looks before it scores options: `Text` in search's
     /// playouts (cheap), `DryRun` when it pilots a seat in the real game.
     depth: Depth,
-    /// Folly verdicts this turn, by step and action: a dry run per action
-    /// and step, not per priority stop.
-    verdicts: Vec<(Step, Action, bool)>,
+    /// Folly verdicts this turn, by step, action and position: a dry run
+    /// per action and position, not per priority stop (a repeat sees a new
+    /// position: Basalt Monolith's untap is a folly only while untapped).
+    verdicts: Vec<(Step, Action, ActionKey, bool)>,
     /// Positions (by [`Self::mana_key`]) this turn where no mana source
     /// unlocked a better spell: nothing will until the hand, the pool or the
     /// untapped permanents change.
     no_unlock: Vec<u64>,
-    /// Win-now dry runs this turn, by step, stack depth and action.
-    wins: Vec<(Step, usize, Action, bool)>,
+    /// Win-now dry runs this turn, by step, stack depth, action and position.
+    wins: Vec<(Step, usize, Action, ActionKey, bool)>,
+    /// Mana-engine dry runs this turn, by step and position: the option
+    /// that runs the next half of a net-positive cycle, if any.
+    engines: Vec<(Step, StateKey, Option<Action>)>,
     /// A pilot inside a dry run: no look-ahead of its own (numbers, repeats,
     /// threats and wins use cheap rules), so dry runs never nest.
     nested: bool,
@@ -253,16 +298,19 @@ impl GreedyPolicy {
         d: &PendingDecision,
         actions: &[Action],
     ) -> usize {
-        let (activated, depth) = (&self.activated, self.depth);
+        let key = state_key(view);
+        let engine = self.engine(view, d, actions, key);
+        let (repeats, depth) = (&self.repeats, self.depth);
         let mut scored: Vec<(i64, usize)> = actions
             .iter()
             .enumerate()
             .map(|(i, a)| {
                 let score = match *a {
+                    _ if engine == Some(*a) && engine_allowed(repeats, view, a) => MANA_ENGINE,
                     Action::PlayLand(_) => 1000,
                     Action::Cast(id) => Self::cast_score(view, id),
                     Action::Activate { source, ability }
-                        if activated.contains(&(source, ability)) =>
+                        if !repeats.allows(view, source, ability) =>
                     {
                         0
                     }
@@ -318,14 +366,15 @@ impl GreedyPolicy {
                 if !def.is_some_and(sense::can_win) {
                     continue;
                 }
+                let akey = action_key(view, &self.repeats, &a);
                 let known = self
                     .wins
                     .iter()
-                    .find(|(s, n, x, _)| *s == step && *n == depth && *x == a)
-                    .map(|w| w.3);
+                    .find(|(s, n, x, k, _)| *s == step && *n == depth && *x == a && *k == akey)
+                    .map(|w| w.4);
                 let wins = known.unwrap_or_else(|| {
                     let w = Self::wins_now(view, d, *i);
-                    self.wins.push((step, depth, a, w));
+                    self.wins.push((step, depth, a, akey, w));
                     w
                 });
                 if wins {
@@ -333,16 +382,43 @@ impl GreedyPolicy {
                 }
             }
         }
+        // Win lines: a one-shot piece waits until the rest of its line is
+        // ready (unless it wins now), a permanent piece comes down early.
+        let states = lines::states(view);
+        if !states.is_empty() {
+            for (score, i) in &mut scored {
+                let Action::Cast(id) = actions[*i] else {
+                    continue;
+                };
+                let Some(name) = view.card(id).map(|c| c.name.as_str()) else {
+                    continue;
+                };
+                if *score >= WIN_LINE {
+                    continue;
+                }
+                if lines::holds(&states, name) {
+                    *score = 0;
+                } else if *score < MANA_FIRST && lines::deploys(&states, name) {
+                    *score += LINE_PIECE;
+                }
+            }
+            scored.retain(|(score, _)| *score > 0);
+        }
         // Highest score first; ties to the lowest index.
         scored.sort_by_key(|(score, i)| (std::cmp::Reverse(*score), *i));
         let step = view.turn().step;
         for (_, i) in scored {
             let a = actions[i];
-            let folly = match self.verdicts.iter().find(|(s, x, _)| *s == step && *x == a) {
-                Some((_, _, f)) => *f,
+            let akey = action_key(view, &self.repeats, &a);
+            let folly = match self
+                .verdicts
+                .iter()
+                .find(|(s, x, k, _)| *s == step && *x == a && *k == akey)
+            {
+                Some((_, _, _, f)) => *f,
                 None => {
                     let f = sense::policy_action_folly(view, d, i, &a, depth).is_some();
-                    self.verdicts.push((step, a, f));
+                    self.verdicts.push((step, a, akey, f));
                     f
                 }
             };
@@ -351,6 +427,33 @@ impl GreedyPolicy {
             }
         }
         0
+    }
+
+    /// The action that runs the next half of a net-positive mana engine
+    /// ([`sense::mana_engine`]), cached per step and position. Not inside a
+    /// dry run, not with sense off, and only with an empty stack: the
+    /// engine makes mana for the player's own turn to spend.
+    fn engine(
+        &mut self,
+        view: &PlayerView<'_>,
+        d: &PendingDecision,
+        actions: &[Action],
+        key: StateKey,
+    ) -> Option<Action> {
+        if !self.looks_ahead() || !view.stack().is_empty() {
+            return None;
+        }
+        let step = view.turn().step;
+        if let Some(e) = self
+            .engines
+            .iter()
+            .find(|(s, k, _)| *s == step && *k == key)
+        {
+            return e.2;
+        }
+        let e = sense::mana_engine(view, d, actions).and_then(|i| actions.get(i).copied());
+        self.engines.push((step, key, e));
+        e
     }
 
     /// Whether playing option `index` out, with everyone passing, wins.
@@ -555,6 +658,13 @@ impl GreedyPolicy {
                 let value = Self::keep_value(view, id).max(1);
                 match (bad, mine(controller)) {
                     (true, true) | (false, false) => -100,
+                    // An opponent's win-line piece first (Q46).
+                    (true, false)
+                        if view.battlefield().contains(&id)
+                            && view.card(id).is_some_and(|d| lines::is_piece(&d.name)) =>
+                    {
+                        530 + value
+                    }
                     (true, false) | (false, true) => 30 + value,
                 }
             }
@@ -565,7 +675,17 @@ impl GreedyPolicy {
         // Harmful and neutral effects (looking at a hand, tapping) go to
         // opponents, helpful ones to oneself.
         let bad = sense::aimed(view, spell) != sense::Aim::Help;
-        argmax(targets.iter().map(|t| Self::target_score(view, *t, bad)))
+        // +1/+1 counters and pumps go on creatures: on a noncreature they do
+        // nothing (Heliod's counter goes on Walking Ballista, not on Heliod).
+        let pumps = !bad && sense::stack_effect(view, spell).is_some_and(sense::pumps_creatures);
+        argmax(targets.iter().map(|t| match t {
+            Some(Target::Object(id))
+                if pumps && view.object(*id).is_some_and(|o| o.power.is_none()) =>
+            {
+                1
+            }
+            _ => Self::target_score(view, *t, bad),
+        }))
     }
 
     fn attack(view: &PlayerView<'_>, creature: ObjectId, targets: &[Option<PlayerId>]) -> usize {
@@ -628,6 +748,7 @@ impl GreedyPolicy {
 
     fn choose_card(
         view: &PlayerView<'_>,
+        source: ObjectId,
         purpose: CardPurpose,
         cards: &[Option<ObjectId>],
     ) -> usize {
@@ -635,9 +756,36 @@ impl GreedyPolicy {
         match purpose {
             CardPurpose::Search | CardPurpose::Take => {
                 let mana = Self::mana_sources(view);
+                let states = lines::states(view);
                 argmax(cards.iter().map(|c| match c {
                     None => -1,
-                    Some(id) => Self::tutor_value(view, *id, lands, mana),
+                    Some(id) => {
+                        let line = view
+                            .card(*id)
+                            .map_or(0, |d| lines::tutor_value(&states, &d.name));
+                        Self::tutor_value(view, *id, lands, mana).max(line)
+                    }
+                }))
+            }
+            // Imprint: the piece of a line that goes onto this permanent
+            // (Dramatic Reversal on Isochron Scepter), else the least valuable.
+            CardPurpose::Exile
+                if view.card(source).is_some_and(|src| {
+                    let states = lines::states(view);
+                    cards.iter().flatten().any(|c| {
+                        view.card(*c)
+                            .is_some_and(|d| lines::imprints_on(&states, &d.name, &src.name))
+                    })
+                }) =>
+            {
+                let states = lines::states(view);
+                let src = view.card(source).map(|d| d.name.as_str()).unwrap_or("");
+                argmax(cards.iter().map(|c| match c {
+                    None => i64::MIN,
+                    Some(id) => match view.card(*id) {
+                        Some(d) if lines::imprints_on(&states, &d.name, src) => 1,
+                        _ => -Self::keep_value(view, *id),
+                    },
                 }))
             }
             CardPurpose::PutOnBottom => argmax(cards.iter().map(|c| match c {
@@ -930,6 +1078,14 @@ impl GreedyPolicy {
     }
 }
 
+/// An engine's untap is still a repeat ([`Repeats`]); its tap is mana.
+fn engine_allowed(repeats: &Repeats, view: &PlayerView<'_>, a: &Action) -> bool {
+    match *a {
+        Action::Activate { source, ability } => repeats.allows(view, source, ability),
+        _ => true,
+    }
+}
+
 /// How much mana a cost string asks for: "{4}" is four, "{2}{U}" three.
 fn mana_amount(cost: &str) -> u32 {
     cost.split('{')
@@ -958,10 +1114,11 @@ impl Policy for GreedyPolicy {
     /// greedy pilot across playouts).
     fn begin_game(&mut self, _seat: PlayerId, _seed: u64) {
         self.turn = 0;
-        self.activated.clear();
+        self.repeats.clear();
         self.verdicts.clear();
         self.no_unlock.clear();
         self.wins.clear();
+        self.engines.clear();
     }
 
     fn decide(&mut self, view: &PlayerView<'_>, d: &PendingDecision) -> u32 {
@@ -992,10 +1149,10 @@ impl Policy for GreedyPolicy {
                 let turn = view.turn().number;
                 if turn != self.turn {
                     self.turn = turn;
-                    self.activated.clear();
                     self.verdicts.clear();
                     self.no_unlock.clear();
                     self.wins.clear();
+                    self.engines.clear();
                 }
                 let mut i = self.priority(view, d, actions);
                 // Piloting: a mana source plans can't use (a Signet) may
@@ -1007,14 +1164,19 @@ impl Policy for GreedyPolicy {
                             Some(Action::Cast(id)) => Self::cast_score(view, *id),
                             _ => 0,
                         };
-                        let found = sense::mana_unlock(view, d, actions, &self.activated, &|v, id| {
-                            Self::cast_score(v, id)
-                        });
+                        let repeats = &self.repeats;
+                        let found = sense::mana_unlock(
+                            view,
+                            d,
+                            actions,
+                            &|s, a| !repeats.allows(view, s, a),
+                            &|v, id| Self::cast_score(v, id),
+                        );
                         match found {
                             Some(m) if m.1 > now => {
                                 i = m.0;
                                 if let Some(Action::ActivateMana { source, ability }) = actions.get(i) {
-                                    self.activated.push((*source, *ability));
+                                    self.repeats.record(view, *source, *ability);
                                 }
                             }
                             _ => self.no_unlock.push(key),
@@ -1022,7 +1184,7 @@ impl Policy for GreedyPolicy {
                     }
                 }
                 if let Some(Action::Activate { source, ability }) = actions.get(i) {
-                    self.activated.push((*source, *ability));
+                    self.repeats.record(view, *source, *ability);
                 }
                 i
             }
@@ -1038,8 +1200,12 @@ impl Policy for GreedyPolicy {
                 creature,
                 attackers,
             } => Self::block(view, *creature, attackers),
-            DecisionKind::ChooseCard { purpose, cards, .. } => {
-                Self::choose_card(view, *purpose, cards)
+            DecisionKind::ChooseCard {
+                source,
+                purpose,
+                cards,
+            } => {
+                Self::choose_card(view, *source, *purpose, cards)
             }
             DecisionKind::ChooseName { names, .. } => Self::choose_name(view, names),
             // "You may", "if you do", and paying to stop an "unless" effect.

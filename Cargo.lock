@@ -985,6 +985,8 @@ version = "0.1.0"
 dependencies = [
  "kiln-engine",
  "kiln-types",
+ "serde",
+ "yaml_serde",
 ]
 
 [[package]]

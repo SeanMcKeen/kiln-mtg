@@ -7130,7 +7130,7 @@ impl Game {
             }
         }
         match ctx.discarded.iter_mut().find(|(q, _)| *q == p) {
-            Some((_, c)) => *c += n,
+            Some((_, c)) => *c = c.saturating_add(n),
             None => ctx.discarded.push((p, n)),
         }
         // "cards discarded this way" across every player's discard (Kefka).
@@ -7243,6 +7243,7 @@ impl Game {
         let mut lib = std::mem::take(&mut self.player_mut(p).library);
         self.rng.shuffle(&mut lib);
         self.player_mut(p).library = lib;
+        self.forget_library(p);
         self.log(Event::Shuffled { player: p });
     }
 
@@ -7279,6 +7280,27 @@ impl Game {
                 .collect(),
             other => self.set_now(ctx, other),
         }
+    }
+
+    /// A shuffled library's order is unknown again (CR 701.24a): nobody
+    /// knows where its cards are.
+    pub(crate) fn forget_library(&mut self, p: PlayerId) {
+        if self.known_in_library.is_empty() {
+            return;
+        }
+        let objects = &self.objects;
+        self.known_in_library.retain(|(id, _)| {
+            objects
+                .get(*id)
+                .is_some_and(|o| o.zone != ZoneId::Library(p))
+        });
+    }
+
+    /// Whether `viewer` knows library card `id` and its place (M13 13.2).
+    pub(crate) fn knows_in_library(&self, viewer: PlayerId, id: ObjectId) -> bool {
+        self.known_in_library
+            .iter()
+            .any(|(x, who)| *x == id && who.is_none_or(|p| p == viewer))
     }
 
     pub(crate) fn untap(&mut self, id: ObjectId) {

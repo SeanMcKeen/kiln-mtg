@@ -1,0 +1,14 @@
+puzzle: kiln-puzzle/1
+name: "Kiki-Jiki copies Deceiver Exarch, whose copy untaps Kiki-Jiki: hasty tokens until lethal"
+kind: win_now
+solver: P1
+within_turns: 0
+opponents: greedy
+board:
+  scenario: kiln-scenario/1
+  name: "Kiki-Jiki copies Deceiver Exarch, whose copy untaps Kiki-Jiki: hasty tokens until lethal"
+  players:
+    - battlefield: ["Kiki-Jiki, Mirror Breaker", Island, Island, Island]
+      hand: [Deceiver Exarch]
+    - life: 20
+  script: []

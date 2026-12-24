@@ -1,0 +1,14 @@
+puzzle: kiln-puzzle/1
+name: "Kinnan adds one more to Basalt Monolith's mana: infinite colorless, then a huge Walking Ballista"
+kind: win_now
+solver: P1
+within_turns: 0
+opponents: greedy
+board:
+  scenario: kiln-scenario/1
+  name: "Kinnan adds one more to Basalt Monolith's mana: infinite colorless, then a huge Walking Ballista"
+  players:
+    - battlefield: ["Kinnan, Bonder Prodigy", Basalt Monolith, Forest, Island]
+      hand: [Walking Ballista]
+    - life: 40
+  script: []

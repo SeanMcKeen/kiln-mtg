@@ -2,7 +2,7 @@
 type: architecture
 status: draft
 tags: [architecture, hidden-information, policies, fairness]
-updated: 2026-11-02
+updated: 2026-11-03
 ---
 
 # Hidden Information & Player Views
@@ -51,6 +51,7 @@ impl PlayerView<'_> {
 [[D - Search AI]] samples hidden information consistent with a `PlayerView`:
 - opponents' unknown hand cards and library order are drawn from their **decklist minus known locations**
 - cards the viewer's pending choice shows them stay as they are
+- **library cards the viewer knows stay where they are** (M13 13.2, Q50): a card put on top of a library is known to whoever could see it go there. From a hand or a library (Brainstorm's put-backs, Imperial Seal, Vampiric Tutor, a scry), its owner knows it; from a public zone, everyone does (CR 400.2). The engine records it in `known_in_library` and forgets it when the card leaves the library or the library is shuffled (CR 701.24a, the mulligan's shuffle included). The bottom isn't recorded: cards often go there in a random order nobody sees. Before 13.2 every sample reshuffled the viewer's library except a Citadel-style visible top, so a Sealed card was lost in every dry run and playout.
 - this assumes decklists are known (open decklists, which are standard for cEDH testing), or else a configured prior
 
 Whether opponents' decklists are known to a policy is an **experiment-spec flag**, `open_decklists: true|false`. See [[Experiment Spec]].

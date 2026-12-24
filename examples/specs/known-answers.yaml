@@ -4,10 +4,16 @@
 # comes out the wrong way, with an interval that excludes zero, is a policy
 # finding, not a deck finding (docs/14 Players & Policies/Measuring Play Quality.md).
 #
+# A swap is a known answer only if its sign holds in this deck and this pod.
+# Two first-draft entries didn't (2026-11-03): Exquisite Blood is half of
+# Najeela's Aetherflux line, so cutting it hurts once the pilot plays the
+# line; and Swan Song can't counter the creatures and planeswalkers this
+# pod's opponents win with, so Cancel isn't worse here.
+#
 # Expected signs (variant minus base, Najeela's win rate):
 #   seal_for_diabolic    +  Imperial Seal costs 1 instead of 3 for the same tutor
-#   swan_for_cancel      +  Swan Song costs 1 instead of 3 for most targets that matter
-#   petal_for_blood      +  free colored mana instead of a 5-mana enchantment
+#   drain_for_cancel     +  Mana Drain counters anything Cancel does, for one less mana, and pays mana back
+#   petal_for_exclude    +  free colored mana instead of a 3-mana counter for creature spells only
 #   sol_ring_for_divination  +  the best mana rock instead of a 3-mana draw-two
 #   oracle_for_fabricate +  Thassa's Oracle turns the deck's Demonic Consultation into a win
 #   no_demonic_tutor     -  Demonic Tutor for a basic Swamp (a negative control)
@@ -25,8 +31,8 @@ decks:
   - { id: rograkh_silas, source: { file: ../../tests/fixtures/decks/rograkh-silas.txt } }
 variants:
   seal_for_diabolic: { base: najeela, swap: { out: [Diabolic Tutor], in: [Imperial Seal] } }
-  swan_for_cancel: { base: najeela, swap: { out: [Cancel], in: [Swan Song] } }
-  petal_for_blood: { base: najeela, swap: { out: [Exquisite Blood], in: [Lotus Petal] } }
+  drain_for_cancel: { base: najeela, swap: { out: [Cancel], in: [Mana Drain] } }
+  petal_for_exclude: { base: najeela, swap: { out: [Exclude], in: [Lotus Petal] } }
   sol_ring_for_divination: { base: najeela, swap: { out: [Divination], in: [Sol Ring] } }
   oracle_for_fabricate: { base: najeela, swap: { out: [Fabricate], in: [Thassa's Oracle] } }
   no_demonic_tutor: { base: najeela, swap: { out: [Demonic Tutor], in: [Swamp] } }

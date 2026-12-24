@@ -186,6 +186,13 @@ pub fn harmful(e: &Effect) -> bool {
     let mut bad = false;
     e.walk(&mut |x| {
         bad |= match x {
+            // The player sacrificing what the effect itself made or set
+            // aside (Kiki-Jiki's token copy at the next end step, CR 603.7)
+            // is a drawback of the ability, not harm to its target.
+            Effect::Sacrifice {
+                who: ir::PlayerRef::You,
+                what: ir::ObjectSet::One(ir::ObjectRef::Remembered(_)),
+            } => false,
             Effect::DealDamage { .. }
             | Effect::Destroy(_)
             | Effect::Exile { .. }
@@ -296,12 +303,32 @@ pub fn effect_of(def: &CardDef, ability: Option<u8>) -> Option<&Effect> {
 /// The [`Aim`] of the stack object choosing targets (`spell`: a spell, or an
 /// ability's source). Unknown: harm.
 pub fn aimed(view: &PlayerView<'_>, spell: ObjectId) -> Aim {
+    stack_effect(view, spell).map_or(Aim::Harm, aim)
+}
+
+/// The effect of the topmost stack object `spell` (a spell, or an ability's
+/// source).
+pub fn stack_effect<'v>(view: &PlayerView<'v>, spell: ObjectId) -> Option<&'v Effect> {
     view.stack()
         .into_iter()
         .rev()
         .find(|s| s.object == spell)
-        .and_then(|s| effect_of(view.definition(s.def), s.ability).map(aim))
-        .unwrap_or(Aim::Harm)
+        .and_then(|s| effect_of(view.definition(s.def), s.ability))
+}
+
+/// Whether an effect only helps creatures: +1/+1 counters or a pump, which
+/// do nothing for a permanent that isn't a creature (Heliod, Sun-Crowned
+/// without devotion, CR 208.3: noncreatures have no power or toughness).
+pub fn pumps_creatures(e: &Effect) -> bool {
+    let mut pumps = false;
+    e.walk(&mut |x| {
+        pumps |= match x {
+            Effect::PutCounters { counter, .. } => *counter == ir::CounterKind::PlusOne,
+            Effect::Pump { power, .. } => matches!(power, ir::Quantity::Fixed(n) if *n > 0),
+            _ => false,
+        };
+    });
+    pumps
 }
 
 /// A target's folly: harm to one's own, or help to an opponent's, for
@@ -514,6 +541,16 @@ pub fn action_folly(
             if mana_only(&x.effect) && !mana_usable(view) {
                 return Some(Folly::WastedMana);
             }
+            // "Untap this" on an untapped permanent does nothing; paying for
+            // it with the permanent's own mana only spends what tapping it
+            // for mana would have made (Grim Monolith, Basalt Monolith, Q37).
+            if matches!(
+                x.effect,
+                Effect::Untap(ir::ObjectSet::One(ir::ObjectRef::This))
+            ) && view.object(source).is_some_and(|o| !o.tapped)
+            {
+                return Some(Folly::NoEffect);
+            }
             if no_victim(view, &x.targets, &x.effect) {
                 return Some(Folly::SelfHarm);
             }
@@ -648,13 +685,14 @@ fn best_after(
 /// A mana ability payment plans can't use (a Signet's `{1},{T}`, a
 /// Treasure's sacrifice) whose mana would let the player cast a spell that
 /// scores better than anything castable now: (its option, that score).
-/// Abilities in `used` are skipped (a baseline makes such mana once per
-/// source a turn, or Food Chain with Eternal Scourge would loop forever).
+/// Abilities `spent` rules out are skipped (a baseline repeats such mana
+/// only while it makes progress, [`crate::repeat`]; Food Chain with Eternal
+/// Scourge loops while each cast adds to the pool).
 pub fn mana_unlock(
     view: &PlayerView<'_>,
     d: &PendingDecision,
     actions: &[Action],
-    used: &[(ObjectId, u8)],
+    spent: &dyn Fn(ObjectId, u8) -> bool,
     score: &dyn Fn(&PlayerView<'_>, ObjectId) -> i64,
 ) -> Option<(usize, i64)> {
     let now = actions
@@ -673,7 +711,7 @@ pub fn mana_unlock(
         .enumerate()
         .filter(|(_, a)| match a {
             Action::ActivateMana { source, ability } => {
-                !used.contains(&(*source, *ability))
+                !spent(*source, *ability)
                     && view
                         .card(*source)
                         .and_then(|def| def.mana_abilities.get(usize::from(*ability)))
@@ -686,6 +724,195 @@ pub fn mana_unlock(
             (after > now).then_some((i, after))
         })
         .max_by_key(|(i, s)| (*s, std::cmp::Reverse(*i)))
+}
+
+/// Mana in the pool past which an engine stops: a thousand times the
+/// largest X the engine offers (`cast.rs`), far below the pool's limit.
+pub const ENGINE_ENOUGH: u64 = 1_000_000;
+
+/// A mana engine (M13 13.1): a permanent the player controls with a {T}
+/// mana ability and an ability that untaps it, where one cycle (tap it for
+/// mana, pay for the untap) ends with more mana in the pool than it began
+/// with. Basalt Monolith with Kinnan: three, one more from Kinnan's trigger
+/// (a mana ability, CR 605.1b), less three for the untap. Repeated, it's as
+/// much mana as the player wants; long runs reach the engine's loop
+/// shortcut (CR 732.2a). Returns the option that runs the cycle's next half:
+/// tap it if it's untapped, untap it if it's tapped.
+pub fn mana_engine(
+    view: &PlayerView<'_>,
+    d: &PendingDecision,
+    actions: &[Action],
+) -> Option<usize> {
+    let me = view.me();
+    let pooled: u64 = view
+        .player(me)
+        .mana_pool
+        .iter()
+        .map(|m| u64::from(*m))
+        .sum();
+    if pooled >= ENGINE_ENOUGH {
+        return None;
+    }
+    for (i, a) in actions.iter().enumerate() {
+        let Action::Activate { source, ability } = *a else {
+            continue;
+        };
+        let untaps_itself = matches!(
+            view.object_ability(source, ability),
+            Some(ir::Ability::Activated(x))
+                if matches!(x.effect, Effect::Untap(ir::ObjectSet::One(ir::ObjectRef::This)))
+        );
+        let Some(o) = view.object(source).filter(|o| o.controller == me) else {
+            continue;
+        };
+        if !untaps_itself || !engine_possible(view, source, ability) {
+            continue;
+        }
+        let is_tap =
+            |b: &Action| matches!(b, Action::ActivateMana { source: s, .. } if *s == source);
+        let is_untap = |b: &Action| *b == Action::Activate { source, ability };
+        let first = if o.tapped {
+            i
+        } else {
+            match actions.iter().position(is_tap) {
+                Some(t) => t,
+                None => continue,
+            }
+        };
+        let seed = u64::from(view.turn().number) << 32 ^ i as u64 ^ 0xE9_61_9E;
+        let mut g = view.determinize(seed);
+        if g.pending().map(|p| p.id) != Some(d.id) {
+            continue;
+        }
+        let pool = |g: &Game| -> u64 {
+            g.view(me)
+                .player(me)
+                .mana_pool
+                .iter()
+                .map(|m| u64::from(*m))
+                .sum()
+        };
+        // The player's permanents, by tapped state: a cycle that taps another
+        // source to pay for the untap spends that source's mana, it doesn't
+        // make mana (Grim Monolith's {4} paid with Basalt Monolith).
+        let tapped = |g: &Game| -> Vec<(ObjectId, bool)> {
+            let v = g.view(me);
+            v.battlefield()
+                .iter()
+                .filter_map(|id| v.object(*id))
+                .filter(|x| x.controller == me)
+                .map(|x| (x.id, x.tapped))
+                .collect()
+        };
+        let before = pool(&g);
+        let board = tapped(&g);
+        let mut pilots = pilots_for(&g, seed);
+        let halves: [&dyn Fn(&Action) -> bool; 2] = if o.tapped {
+            [&is_untap, &is_tap]
+        } else {
+            [&is_tap, &is_untap]
+        };
+        let ran = halves
+            .iter()
+            .all(|half| run_own_action(&mut g, &mut pilots, me, half).is_some());
+        if ran && tapped(&g) == board && pool(&g) > before {
+            return Some(first);
+        }
+    }
+    None
+}
+
+/// Whether a tap-and-untap cycle of `source` could gain mana at all, before
+/// any dry run: its {T} mana ability makes more than the untap costs, or the
+/// player controls a permanent that adds mana when one is tapped for mana
+/// (Kinnan, CR 605.1b). Basalt Monolith alone makes {C}{C}{C} and costs {3}.
+fn engine_possible(view: &PlayerView<'_>, source: ObjectId, untap: u8) -> bool {
+    let me = view.me();
+    let Some(def) = view.card(source) else {
+        return false;
+    };
+    let made = def
+        .mana_abilities
+        .iter()
+        .flat_map(|m| m.bags.iter())
+        .map(|b| b.iter().map(|n| u32::from(*n)).sum::<u32>())
+        .max()
+        .unwrap_or(0);
+    let cost = match view.object_ability(source, untap) {
+        Some(ir::Ability::Activated(x)) => x
+            .cost
+            .iter()
+            .map(|c| match c {
+                ir::CostPart::Mana(m) => mana_value_of(m),
+                _ => 0,
+            })
+            .sum::<u32>(),
+        _ => return false,
+    };
+    made > cost
+        || view.battlefield().iter().any(|id| {
+            view.object(*id).is_some_and(|o| o.controller == me)
+                && view.card(*id).is_some_and(|d| {
+                    d.abilities.iter().any(|a| {
+                        matches!(a, ir::Ability::Triggered(t)
+                            if matches!(t.trigger, ir::Trigger::TapsForMana { .. }))
+                    })
+                })
+        })
+}
+
+/// The mana a cost string asks for: "{3}" is three, "{2}{U}" three, "{X}" none.
+fn mana_value_of(cost: &str) -> u32 {
+    cost.split('{')
+        .filter_map(|x| x.split_once('}').map(|(sym, _)| sym))
+        .map(|sym| match sym.parse::<u32>() {
+            Ok(n) => n,
+            Err(_) if sym == "X" => 0,
+            Err(_) => 1,
+        })
+        .sum()
+}
+
+/// Takes the first of `me`'s priority actions that `which` picks, answers
+/// its costs and choices with the pilots, and lets what it put on the stack
+/// resolve. `None` if there's no such action or the copy can't get there.
+fn run_own_action(
+    g: &mut Game,
+    pilots: &mut [GreedyPolicy],
+    me: PlayerId,
+    which: &dyn Fn(&Action) -> bool,
+) -> Option<()> {
+    // Decisions before the next priority (a loop shortcut the engine offers
+    // once the cycle repeats, CR 732.2a) go to the pilots.
+    for _ in 0..200 {
+        let d = g.pending()?.clone();
+        if matches!(d.kind, DecisionKind::Priority { .. }) {
+            break;
+        }
+        let who = g.decider_for(d.player);
+        let i = pilots[who.0 as usize].decide(&g.view(who), &d);
+        g.apply_option(i).ok()?;
+    }
+    let d = g.pending()?.clone();
+    let DecisionKind::Priority { actions } = &d.kind else {
+        return None;
+    };
+    if g.decider_for(d.player) != me {
+        return None;
+    }
+    let i = actions.iter().position(which)?;
+    let depth = g.view(me).stack().len();
+    g.apply_option(u32::try_from(i).ok()?).ok()?;
+    for _ in 0..200 {
+        let d = g.pending()?.clone();
+        if matches!(d.kind, DecisionKind::Priority { .. }) {
+            break;
+        }
+        let who = g.decider_for(d.player);
+        let i = pilots[who.0 as usize].decide(&g.view(who), &d);
+        g.apply_option(i).ok()?;
+    }
+    drive_passing(g, pilots, depth)
 }
 
 /// For a choice of mana: the option after which the best spell is castable
@@ -747,7 +974,16 @@ fn dry_run_is_noop(view: &PlayerView<'_>, d: &PendingDecision, index: usize) -> 
         .stack()
         .last()
         .is_some_and(|s| s.object == item && s.ability.is_none());
-    let before = (g.effect_digest(item, true), g.effect_digest(item, false));
+    // An ability's effect on its own source counts; a spell's own trip to
+    // the graveyard doesn't.
+    let digest = |g: &Game, order: bool| {
+        if spell {
+            g.effect_digest(item, order)
+        } else {
+            g.ability_effect_digest(item, order)
+        }
+    };
+    let before = (digest(&g, true), digest(&g, false));
     g.set_event_log(true);
     let from = g.events().len();
     // Everyone passes until it has resolved.
@@ -764,7 +1000,7 @@ fn dry_run_is_noop(view: &PlayerView<'_>, d: &PendingDecision, index: usize) -> 
     {
         return false;
     }
-    let after = (g.effect_digest(item, true), g.effect_digest(item, false));
+    let after = (digest(&g, true), digest(&g, false));
     if after.0 == before.0 {
         return true;
     }

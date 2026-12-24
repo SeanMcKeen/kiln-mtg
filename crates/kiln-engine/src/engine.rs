@@ -353,6 +353,12 @@ pub struct Game {
     /// Prepared permanents and the copies of their prepare spells in exile
     /// (CR 722.3c).
     pub(crate) prepared: Vec<(ObjectId, ObjectId)>,
+    /// Library cards whose identity and place a player knows because they
+    /// were put on top where that player could see them (M13 13.2): `None`,
+    /// everyone (from a public zone); `Some(p)`, their owner (Brainstorm's
+    /// put-backs, Imperial Seal, a scry). Forgotten when the card leaves the
+    /// library or the library is shuffled. Determinization keeps them.
+    pub(crate) known_in_library: Vec<(ObjectId, Option<PlayerId>)>,
     /// Delayed triggered abilities waiting for their event (CR 603.7).
     pub(crate) delayed: Vec<crate::triggers::DelayedTrigger>,
     /// Spells cast this turn, by caster ("first ... each turn"; tracked only
@@ -662,6 +668,7 @@ impl Game {
             unpreventable: false,
             ability_mana: Vec::new(),
             prepared: Vec::new(),
+            known_in_library: Vec::new(),
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             sacrificed_this_turn: Vec::new(),
@@ -970,6 +977,27 @@ impl Game {
     /// 400.7), as are the procedure, priority and timestamps.
     pub fn effect_digest(&self, except: ObjectId, library_order: bool) -> u64 {
         let keep = |id: &ObjectId| id.index != except.index;
+        self.digest_keeping(&keep, &keep, library_order)
+    }
+
+    /// [`Self::effect_digest`] for an ability of `source` on the stack: only
+    /// the ability's own stack entry is left out, so what it does to its
+    /// source counts (Basalt Monolith untapping itself, Walking Ballista
+    /// putting a counter on itself).
+    pub fn ability_effect_digest(&self, source: ObjectId, library_order: bool) -> u64 {
+        let all = |_: &ObjectId| true;
+        let others = |id: &ObjectId| id.index != source.index;
+        self.digest_keeping(&all, &others, library_order)
+    }
+
+    /// The effect digest over the objects `keep` keeps, and the stack
+    /// entries whose object `keep_stack` keeps.
+    fn digest_keeping(
+        &self,
+        keep: &dyn Fn(&ObjectId) -> bool,
+        keep_stack: &dyn Fn(&ObjectId) -> bool,
+        library_order: bool,
+    ) -> u64 {
         let mut h = StableHasher::default();
         for p in &self.players {
             (p.life, p.poison, p.pool, p.status).hash(&mut h);
@@ -982,7 +1010,7 @@ impl Game {
             }
         }
         self.extra_combats.hash(&mut h);
-        for item in self.stack.iter().filter(|i| keep(&i.object)) {
+        for item in self.stack.iter().filter(|i| keep_stack(&i.object)) {
             (item.object, item.ability, item.controller).hash(&mut h);
         }
         for id in self.battlefield.iter().filter(|id| keep(id)) {
@@ -1118,6 +1146,10 @@ impl Game {
         }
         if !self.ability_mana.is_empty() {
             self.ability_mana.hash(&mut h);
+        }
+
+        if !self.known_in_library.is_empty() {
+            self.known_in_library.hash(&mut h);
         }
         if !self.linked.is_empty() {
             self.linked.hash(&mut h);
@@ -1748,6 +1780,9 @@ impl Game {
         if old.zone == ZoneId::Exile && !self.face_down.is_empty() {
             self.face_down.retain(|x| *x != id);
         }
+        if matches!(old.zone, ZoneId::Library(_)) && !self.known_in_library.is_empty() {
+            self.known_in_library.retain(|(x, _)| *x != id);
+        }
         let mut was_copy = !self.copies.is_empty() && self.copies.contains(&id);
         if was_copy {
             self.copies.retain(|x| *x != id);
@@ -1827,6 +1862,18 @@ impl Game {
         if to != ZoneId::Stack {
             let v = self.zone_vec_mut(to);
             if top { v.push(new) } else { v.insert(0, new) }
+        }
+        // Put on top of a library: whoever saw it there knows it (M13 13.2).
+        // From a public zone, everyone (CR 400.2); from a hand or a library
+        // (a put-back, a tutor to the top, a scry), its owner. The bottom
+        // isn't recorded: cards often go there in a random order the owner
+        // doesn't see ("put the rest on the bottom in a random order").
+        if top && let ZoneId::Library(_) = to {
+            let who = match old.zone {
+                ZoneId::Hand(_) | ZoneId::Library(_) => Some(old.owner),
+                _ => None,
+            };
+            self.known_in_library.push((new, who));
         }
         self.commander_moved(id, Some(new), to);
         if !self.uncounterable.is_empty() {
@@ -2161,7 +2208,8 @@ impl Game {
         if amount == 0 || self.has_player_rule(p, kiln_cards::ir::PlayerRuleKind::LifeCantChange) {
             return 0;
         }
-        self.player_mut(p).life -= i64::from(amount);
+        let pl = self.player_mut(p);
+        pl.life = pl.life.saturating_sub(i64::from(amount));
         if self.pool.tracks_life_lost() {
             match self.life_lost_turn.iter_mut().find(|x| x.0 == p) {
                 Some(x) => x.1 = x.1.saturating_add(amount),
@@ -2201,7 +2249,8 @@ impl Game {
         {
             return;
         }
-        self.player_mut(p).life += i64::from(amount);
+        let pl = self.player_mut(p);
+        pl.life = pl.life.saturating_add(i64::from(amount));
         if self.pool.has_layer_statics() {
             self.bump_layers();
         }
@@ -3133,6 +3182,7 @@ impl Game {
             let mut lib = std::mem::take(&mut self.player_mut(p).library);
             self.rng.shuffle(&mut lib);
             self.player_mut(p).library = lib;
+            self.forget_library(p);
             for _ in 0..self.rules.starting_hand_size {
                 self.draw(p);
             }
@@ -5280,7 +5330,7 @@ impl Game {
                 if o.zone != ZoneId::Battlefield {
                     return 0;
                 }
-                o.damage += amount;
+                o.damage = o.damage.saturating_add(amount);
                 if kw.has(Keywords::DEATHTOUCH) {
                     o.deathtouch_damage = true;
                 }

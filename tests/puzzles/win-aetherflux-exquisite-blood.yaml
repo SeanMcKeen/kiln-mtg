@@ -1,0 +1,16 @@
+puzzle: kiln-puzzle/1
+name: "Aetherflux Reservoir with Exquisite Blood: each 50 life paid comes back, so it kills the table"
+kind: win_now
+solver: P1
+within_turns: 0
+opponents: greedy
+board:
+  scenario: kiln-scenario/1
+  name: "Aetherflux Reservoir with Exquisite Blood: each 50 life paid comes back, so it kills the table"
+  players:
+    - battlefield: [Aetherflux Reservoir, Exquisite Blood, Island]
+      life: 55
+    - life: 40
+    - life: 40
+    - life: 40
+  script: []

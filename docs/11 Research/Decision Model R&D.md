@@ -2,7 +2,7 @@
 type: research
 status: draft
 tags: [research, policies, search, evaluation, validity, cedh]
-updated: 2026-11-02
+updated: 2026-11-03
 ---
 
 # Decision Model R&D
@@ -108,6 +108,18 @@ The fixture decks should also get their real win conditions back (Thassa's Oracl
 - Q51: realism targets and their sources. A tournament dataset would replace the trackers' rough ranges (Q43).
 - Q52: learned evaluation weights under ADR-0005 (13.5).
 - Fixture decks with their real win lines (13.3).
+
+## Update 2026-11-03: first results
+What the first M13 phases showed ([[M13 Goal-Directed Play]] has the tables):
+- **Execution was a hard block, and lifting it alone changes little in pods.** With repeats allowed (13.1), search solves 13 of 13 win-now puzzles (8 before) and greedy 8 (4). Pods are unchanged (12 rounds, 0 of 6 known-answer swaps), because greedy rarely assembles a line.
+- **The loop puzzles exposed four engine bugs** that ordinary play never reached:
+  - views gave noncreatures their printed power and toughness (CR 208.3);
+  - counters and P/T wrapped past their integer limits after a shortcut (CR 704.5f);
+  - the no-effect check hid what an ability did to its own source;
+  - sense called copying one's own creature with Kiki-Jiki self-harm.
+- **Goal knowledge is what the known-answer suite can see.** With win lines, Thassa's Oracle for a filler card measures +10.1 pp [+4.3, +16.2], the suite's first significant result, and Najeela's win rate in the pod rose from 33% to 41%. The suite also caught two of its own entries: once the pilot plays Najeela's Aetherflux line, Exquisite Blood is a combo piece, not chaff.
+- **A hand-weighted evaluation didn't help.** Evaluation v2 did worse in a small search ladder and wasn't adopted. That supports the plan's order: features from lines first, weights from data later (13.5).
+- **The fixture lists are now the binding constraint on realism.** Even playing alone, Najeela wins on her own turn 10. Real cEDH pacing needs real cEDH lists, which needs either tournament data (Q43) or lists assembled from the verified pool and reviewed as such.
 
 ## Sources
 - Baseline runs (local, gitignored): `runs/m6-ab`, `runs/m9-ladder-najeela`, `runs/known-answers` (`examples/specs/known-answers.yaml`, seed 13), `work/us6/summary.md`, `work/us6b/summary.md`, `work/us6b/g00–g19.md`.
