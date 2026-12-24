@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Riverglide Pathway // Lavaglide Pathway: played as Riverglide Pathway, it taps for {U} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Riverglide Pathway // Lavaglide Pathway"]
+players:
+  - hand: ["Riverglide Pathway // Lavaglide Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Riverglide Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Riverglide Pathway", "Play Lavaglide Pathway"] } }
+  - choose: "Play Riverglide Pathway"
+  - choose: "Tap Riverglide Pathway for {U}"
+expect:
+  pool: { P1: "{U}" }

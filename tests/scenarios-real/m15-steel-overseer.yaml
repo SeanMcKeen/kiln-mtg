@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Steel Overseer: {T}: a +1/+1 counter on each artifact creature you control (CR 122.1)"
+cr: ["122.1"]
+verifies: [Steel Overseer]
+players:
+  - battlefield: [Steel Overseer, Memnite, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Steel Overseer ability 1"
+  - pass_all
+expect:
+  counters: { Steel Overseer: { +1/+1: 1 }, Memnite: { +1/+1: 1 } }
+  pt: { Grizzly Bears: [2, 2] }

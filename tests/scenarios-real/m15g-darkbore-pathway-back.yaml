@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Darkbore Pathway // Slitherbore Pathway: played as Slitherbore Pathway, it taps for {G} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Darkbore Pathway // Slitherbore Pathway"]
+players:
+  - hand: ["Darkbore Pathway // Slitherbore Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Darkbore Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Darkbore Pathway", "Play Slitherbore Pathway"] } }
+  - choose: "Play Slitherbore Pathway"
+  - choose: "Tap Slitherbore Pathway for {G}"
+expect:
+  pool: { P1: "{G}" }

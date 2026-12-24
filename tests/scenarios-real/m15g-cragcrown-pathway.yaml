@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cragcrown Pathway // Timbercrown Pathway: played as Cragcrown Pathway, it taps for {R} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Cragcrown Pathway // Timbercrown Pathway"]
+players:
+  - hand: ["Cragcrown Pathway // Timbercrown Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Cragcrown Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Cragcrown Pathway", "Play Timbercrown Pathway"] } }
+  - choose: "Play Cragcrown Pathway"
+  - choose: "Tap Cragcrown Pathway for {R}"
+expect:
+  pool: { P1: "{R}" }

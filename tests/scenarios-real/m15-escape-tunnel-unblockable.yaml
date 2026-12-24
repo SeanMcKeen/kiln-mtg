@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Escape Tunnel: {T}, sacrifice it: target creature with power 2 or less can't be blocked this turn (CR 509.1b)"
+cr: ["509.1b"]
+verifies: [Escape Tunnel]
+players:
+  - battlefield: [Escape Tunnel, Grizzly Bears, Rampaging Baloths]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Escape Tunnel ability 2"
+  - check: { decision: { options_include: ["Target Grizzly Bears (P1)"], options_exclude: ["Target Rampaging Baloths (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: "Rampaging Baloths doesn't attack"
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

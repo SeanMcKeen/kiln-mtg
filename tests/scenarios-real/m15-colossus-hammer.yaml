@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Colossus Hammer: equipped creature gets +10/+10 and loses flying (CR 702.6a)"
+cr: ["702.6a", "613.4c"]
+verifies: [Colossus Hammer]
+players:
+  - battlefield: [Colossus Hammer, Baleful Strix, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Colossus Hammer ability 3"
+  - choose: "Target Baleful Strix (P1)"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Baleful Strix: [11, 11] }

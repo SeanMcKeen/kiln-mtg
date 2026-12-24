@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Rancor: +2/+0 and trample; put into a graveyard from the battlefield, it returns to its owner's hand (CR 603.6c)"
+cr: ["603.6c", "303.4c"]
+verifies: [Rancor]
+players:
+  - battlefield: [Forest, Swamp, Forest, Forest, Grizzly Bears]
+    hand: [Rancor, Putrefy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rancor
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 2] } }
+  - choose: Cast Putrefy
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Rancor], P1.graveyard: [Grizzly Bears, Putrefy] }

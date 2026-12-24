@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Black Market: at the beginning of your first main phase, add {B} for each charge counter (CR 505.1, 106.4)"
+cr: ["505.1", "106.4"]
+verifies: [Black Market]
+players:
+  - battlefield: [{ card: Black Market, counters: { charge: 2 } }]
+    library: [Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pool: { P1: "{B}{B}" }

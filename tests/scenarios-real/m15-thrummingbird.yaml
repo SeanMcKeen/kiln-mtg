@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Thrummingbird: whenever it deals combat damage to a player, proliferate (CR 701.34a)"
+cr: ["701.34a", "510.3a"]
+verifies: [Thrummingbird]
+players:
+  - battlefield: [Thrummingbird, { card: Walking Ballista, counters: { +1/+1: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thrummingbird attacks P2
+  - choose: "Walking Ballista doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Choose Walking Ballista (P1)"
+expect:
+  counters: { Walking Ballista: { +1/+1: 2 } }
+  life: { P2: 19 }

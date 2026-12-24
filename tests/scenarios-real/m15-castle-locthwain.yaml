@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Castle Locthwain: {1}{B}{B}, {T}: draw a card, then lose life equal to the cards in your hand (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Castle Locthwain]
+players:
+  - battlefield: [Castle Locthwain, Swamp, Swamp, Swamp]
+    hand: [Memnite, Ornithopter]
+    library: [Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Castle Locthwain for {B}"] } }
+  - choose: "Activate Castle Locthwain ability 3"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }

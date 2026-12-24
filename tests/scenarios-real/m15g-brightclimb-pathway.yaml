@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Brightclimb Pathway // Grimclimb Pathway: played as Brightclimb Pathway, it taps for {W} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Brightclimb Pathway // Grimclimb Pathway"]
+players:
+  - hand: ["Brightclimb Pathway // Grimclimb Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Brightclimb Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Brightclimb Pathway", "Play Grimclimb Pathway"] } }
+  - choose: "Play Brightclimb Pathway"
+  - choose: "Tap Brightclimb Pathway for {W}"
+expect:
+  pool: { P1: "{W}" }

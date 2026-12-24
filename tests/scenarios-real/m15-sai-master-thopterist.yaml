@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sai, Master Thopterist: an artifact spell makes a 1/1 flying Thopter; {1}{U}, sacrifice two artifacts: draw (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: ["Sai, Master Thopterist"]
+players:
+  - battlefield: ["Sai, Master Thopterist", Island, Island]
+    hand: [Memnite]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: ["Sai, Master Thopterist", Island, Island, Thopter Token, Memnite] } }
+  - choose: "Activate Sai, Master Thopterist ability 2"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Memnite] }

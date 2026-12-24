@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gyre Sage: evolve; {T}: add {G} for each +1/+1 counter on it (CR 702.100a)"
+cr: ["702.100a", "106.4"]
+verifies: [Gyre Sage]
+players:
+  - battlefield: [Gyre Sage, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { counters: { Gyre Sage: { +1/+1: 1 } } }
+  - choose: "Tap Gyre Sage for {G}"
+expect:
+  pool: { P1: "{G}" }

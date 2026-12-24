@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hengegate Pathway // Mistgate Pathway: played as Mistgate Pathway, it taps for {U} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Hengegate Pathway // Mistgate Pathway"]
+players:
+  - hand: ["Hengegate Pathway // Mistgate Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Hengegate Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Hengegate Pathway", "Play Mistgate Pathway"] } }
+  - choose: "Play Mistgate Pathway"
+  - choose: "Tap Mistgate Pathway for {U}"
+expect:
+  pool: { P1: "{U}" }

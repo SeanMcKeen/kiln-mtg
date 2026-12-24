@@ -11527,6 +11527,19 @@ fn triggered(line: &str) -> Option<Ability> {
                     effect = serde_json::from_str(&fixed).unwrap_or(effect);
                 }
             }
+            // "when ~ is put into a graveyard from the battlefield, return it
+            // to its owner's hand" (Rancor): "it" is the card it became in the
+            // graveyard (CR 400.7e), not the permanent that left.
+            if matches!(&trigger, Trigger::Dies(f) if f.this) {
+                let json = serde_json::to_string(&effect).unwrap_or_default();
+                if json.contains(r#"{"move":{"what":{"one":"this"}"#) {
+                    let fixed = json.replace(
+                        r#"{"move":{"what":{"one":"this"}"#,
+                        r#"{"move":{"what":{"one":{"remembered":"became"}}"#,
+                    );
+                    effect = serde_json::from_str(&fixed).unwrap_or(effect);
+                }
+            }
             return Some(Ability::Triggered(TriggeredAbility {
                 trigger,
                 condition,

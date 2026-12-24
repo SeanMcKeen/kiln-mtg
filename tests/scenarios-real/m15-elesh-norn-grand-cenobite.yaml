@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elesh Norn, Grand Cenobite: your other creatures get +2/+2, opponents' get -2/-2 (CR 613.4c, 704.5f)"
+cr: ["613.4c", "704.5f"]
+verifies: ["Elesh Norn, Grand Cenobite"]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Grizzly Bears]
+    hand: ["Elesh Norn, Grand Cenobite"]
+  - battlefield: [Wall of Omens, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elesh Norn, Grand Cenobite"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Wall of Omens: [-2, 2], "Elesh Norn, Grand Cenobite": [4, 7] }
+  zones: { P2.graveyard: [Memnite] }

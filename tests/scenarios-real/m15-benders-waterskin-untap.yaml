@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Bender's Waterskin: untaps during each other player's untap step (CR 502.3)"
+cr: ["502.3"]
+verifies: ["Bender's Waterskin"]
+players:
+  - battlefield: [{ card: "Bender's Waterskin", tapped: true }]
+  - library: [Test Wastes]
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+expect:
+  step: upkeep
+  tapped: { "Bender's Waterskin": false }

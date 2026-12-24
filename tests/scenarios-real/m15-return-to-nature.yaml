@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Return to Nature: choose one; exile target card from a graveyard (CR 700.2)"
+cr: ["700.2", "406.3"]
+verifies: [Return to Nature]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Return to Nature]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Return to Nature
+  - choose: Mode 3
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], exile: [Grizzly Bears] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Clearwater Pathway // Murkwater Pathway: played as Murkwater Pathway, it taps for {B} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Clearwater Pathway // Murkwater Pathway"]
+players:
+  - hand: ["Clearwater Pathway // Murkwater Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Clearwater Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Clearwater Pathway", "Play Murkwater Pathway"] } }
+  - choose: "Play Murkwater Pathway"
+  - choose: "Tap Murkwater Pathway for {B}"
+expect:
+  pool: { P1: "{B}" }

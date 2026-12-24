@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Avacyn, Angel of Hope: other permanents you control have indestructible (CR 702.12b)"
+cr: ["702.12b", "613.1f"]
+verifies: ["Avacyn, Angel of Hope"]
+players:
+  - battlefield: ["Avacyn, Angel of Hope", Grizzly Bears, Swamp, Forest, Forest]
+    hand: [Putrefy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Putrefy
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Avacyn, Angel of Hope", Grizzly Bears, Swamp, Forest, Forest] }

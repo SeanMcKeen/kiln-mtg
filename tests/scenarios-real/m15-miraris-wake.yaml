@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mirari's Wake: your creatures get +1/+1; tapping a land for mana adds one more of a type it produced (CR 106.12a)"
+cr: ["106.12a", "613.4c"]
+verifies: ["Mirari's Wake"]
+players:
+  - battlefield: ["Mirari's Wake", Grizzly Bears, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

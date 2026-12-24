@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Black Market: whenever a creature dies, a charge counter (CR 700.4)"
+cr: ["700.4", "122.1"]
+verifies: [Black Market]
+players:
+  - battlefield: [Black Market, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Black Market: { charge: 1 } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Branchloft Pathway // Boulderloft Pathway: played as Boulderloft Pathway, it taps for {W} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Branchloft Pathway // Boulderloft Pathway"]
+players:
+  - hand: ["Branchloft Pathway // Boulderloft Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Branchloft Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Branchloft Pathway", "Play Boulderloft Pathway"] } }
+  - choose: "Play Boulderloft Pathway"
+  - choose: "Tap Boulderloft Pathway for {W}"
+expect:
+  pool: { P1: "{W}" }

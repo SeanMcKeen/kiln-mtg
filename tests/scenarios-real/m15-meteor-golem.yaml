@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Meteor Golem: when it enters, destroy target nonland permanent an opponent controls (CR 603.3d)"
+cr: ["603.3d", "701.8a"]
+verifies: [Meteor Golem]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Meteor Golem]
+  - battlefield: [Forest, Phyrexian Arena]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Meteor Golem
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { options_include: ["Target Phyrexian Arena (P2)"], options_exclude: ["Target Forest (P2)"] } }
+  - choose: "Target Phyrexian Arena (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Forest], P2.graveyard: [Phyrexian Arena] }

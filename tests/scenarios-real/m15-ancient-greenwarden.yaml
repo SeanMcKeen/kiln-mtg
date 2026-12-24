@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ancient Greenwarden: play lands from your graveyard; a land entering triggers your abilities an additional time (CR 603.2d)"
+cr: ["603.2d", "305.1"]
+verifies: [Ancient Greenwarden]
+players:
+  - battlefield: [Ancient Greenwarden, Tireless Tracker]
+    graveyard: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - choose: "Put Tireless Tracker ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ancient Greenwarden, Tireless Tracker, Forest, Clue, Clue] }

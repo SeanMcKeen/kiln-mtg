@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tyvar's Stand: target creature you control gets +X/+X, hexproof and indestructible (CR 107.3a)"
+cr: ["107.3a", "702.12b"]
+verifies: ["Tyvar's Stand"]
+players:
+  - battlefield: [Forest, Forest, Forest, Grizzly Bears]
+    hand: ["Tyvar's Stand"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tyvar's Stand"
+  - choose: Choose 2
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Bender's Waterskin: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Bender's Waterskin"]
+players:
+  - battlefield: ["Bender's Waterskin"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Bender's Waterskin for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

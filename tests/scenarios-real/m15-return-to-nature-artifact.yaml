@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Return to Nature: destroy target artifact (CR 700.2, 701.8a)"
+cr: ["700.2", "701.8a"]
+verifies: [Return to Nature]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Return to Nature]
+  - battlefield: [Sol Ring, Phyrexian Arena]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Return to Nature
+  - choose: Mode 1
+  - check: { decision: { options_exclude: ["Target Phyrexian Arena (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Phyrexian Arena], P2.graveyard: [Sol Ring] }

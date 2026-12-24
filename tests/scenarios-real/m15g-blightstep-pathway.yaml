@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blightstep Pathway // Searstep Pathway: played as Blightstep Pathway, it taps for {B} (CR 712.12)"
+cr: ["712.12", "305.2"]
+verifies: ["Blightstep Pathway // Searstep Pathway"]
+players:
+  - hand: ["Blightstep Pathway // Searstep Pathway"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Blightstep Pathway"
+  - check: { decision: { player: P1, kind: choose_face, options: ["Play Blightstep Pathway", "Play Searstep Pathway"] } }
+  - choose: "Play Blightstep Pathway"
+  - choose: "Tap Blightstep Pathway for {B}"
+expect:
+  pool: { P1: "{B}" }

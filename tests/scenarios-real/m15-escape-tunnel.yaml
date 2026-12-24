@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Escape Tunnel: {T}, sacrifice it: search for a basic land, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a"]
+verifies: [Escape Tunnel]
+players:
+  - battlefield: [Escape Tunnel]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Escape Tunnel ability 1"
+  - pass_all
+  - check: { decision: { options_exclude: ["Find Memnite"] } }
+  - choose: Find Forest
+expect:
+  zones: { P1.battlefield: [Forest], P1.graveyard: [Escape Tunnel] }
+  tapped: { Forest: true }
