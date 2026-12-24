@@ -296,6 +296,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::ChoiceSpec::BasicLandType
                 | kiln_cards::ir::ChoiceSpec::CardName
                 | kiln_cards::ir::ChoiceSpec::NonlandCardName => {}
+                kiln_cards::ir::ChoiceSpec::Named(_) => {
+                    return Err("choosing a named option as a permanent enters".into());
+                }
                 kiln_cards::ir::ChoiceSpec::Opponent => {
                     return Err("choosing a player as a permanent enters".into());
                 }
@@ -432,6 +435,16 @@ fn effect(e: &Effect) -> Check {
         Effect::ExileSameName(_) | Effect::OwnersGainControl(_) => Ok(()),
         Effect::NextSpellBoon { .. } => Ok(()),
         Effect::CreateRole { .. } | Effect::MayPlayUntilYourUpkeep(_) => Ok(()),
+        Effect::CreateTokenChoice(tokens) => {
+            if tokens
+                .iter()
+                .all(|t| matches!(t, kiln_cards::ir::TokenSpec::Predefined(_)))
+            {
+                Ok(())
+            } else {
+                Err("a choice among non-predefined tokens".into())
+            }
+        }
         Effect::CostLessThisTurn { amount, .. } => quantity(amount),
         Effect::CantBeBlockedByPlayerThisTurn { what, player: who } => {
             set(what)?;

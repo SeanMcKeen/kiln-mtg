@@ -171,6 +171,12 @@ impl EffectTask {
 pub(crate) enum Frame {
     /// Execute the effect node at this path.
     Run(Path),
+    /// [`Effect::CreateTokenChoice`] once its choice is made: create
+    /// `tokens[i]`, `i` being the choice stored under `store`.
+    ChosenToken {
+        tokens: Vec<kiln_cards::ir::TokenSpec>,
+        store: String,
+    },
     /// Run the body at `body` for each of `players[next..]`, binding `each`.
     ForEach {
         body: Path,
@@ -333,6 +339,9 @@ pub(crate) enum AfterPick {
     Discard,
     /// All picks are sacrificed together (CR 701.21a).
     Sacrifice,
+    /// As `Sacrifice`, the picks having different names (CR 201.2a): each
+    /// pick drops the candidates that share its name.
+    SacrificeDistinct,
     /// Blight N: N -1/-1 counters on the pick (CR 701.68a), remembered as
     /// `blighted` (701.68c).
     Blight(u32),
@@ -1001,6 +1010,13 @@ impl Game {
                         p.max = p
                             .max
                             .min(u32::try_from(p.candidates.len()).unwrap_or(u32::MAX) + 1);
+                    }
+                    // CR 201.2a: the rest must not share the picked one's name.
+                    if matches!(p.then, AfterPick::SacrificeDistinct)
+                        && let Some(name) = self.object_name(id).map(str::to_owned)
+                    {
+                        p.candidates
+                            .retain(|c| self.object_name(*c).is_some_and(|n| n != name));
                     }
                     p.max -= 1;
                     p.min = p.min.saturating_sub(1);
@@ -1699,6 +1715,23 @@ impl Game {
                 Flow::Continue
             }
             Frame::Pick(p) => self.pick_step(t, p),
+            Frame::ChosenToken { tokens, store } => {
+                let i = t
+                    .ctx
+                    .vars
+                    .iter()
+                    .find(|(k, _)| *k == store)
+                    .map_or(0, |(_, v)| *v);
+                let def = usize::try_from(i)
+                    .ok()
+                    .and_then(|i| tokens.get(i))
+                    .and_then(|token| self.pool.token(token));
+                if let Some(def) = def {
+                    let p = t.ctx.controller;
+                    self.make_tokens(t, def, p, 1, None, false, false);
+                }
+                Flow::Continue
+            }
             Frame::Mana { who, options } => {
                 let source = t.ctx.source;
                 t.frames.push(Frame::Mana {
@@ -1712,6 +1745,11 @@ impl Game {
                 let kind = match &spec {
                     // Not offered while resolving (support.rs rejects it).
                     ChoiceSpec::BasicLandType => return Flow::Continue,
+                    // One of several named options (answered by index).
+                    ChoiceSpec::Named(names) => DecisionKind::ChooseCreatureType {
+                        source,
+                        types: names.clone(),
+                    },
                     // "Choose a creature type" while resolving (CR 608.2d, 205.3m).
                     ChoiceSpec::CreatureType => {
                         let types = self.pool.creature_types().to_vec();
@@ -5031,27 +5069,28 @@ impl Game {
                 if let (Some(def), Some(p)) =
                     (self.pool.token(token), self.player_ref(&t.ctx, controller))
                 {
-                    let left = if n > 0 && self.pool.has_rule_statics() {
-                        self.token_replacements(def, p)
-                    } else {
-                        Vec::new()
-                    };
-                    if left.iter().any(|r| r.4) && left.iter().any(|r| !r.4) {
-                        t.frames.push(Frame::TokenOrder {
-                            def,
-                            player: p,
-                            n,
-                            extra: Vec::new(),
-                            left,
-                            remember: remember.clone(),
-                            tapped: *tapped,
-                            attacking: *attacking,
-                        });
-                        return Flow::Continue;
-                    }
-                    let made = self.create_tokens(def, p, n);
-                    self.after_tokens(t, &made, remember.as_ref(), *tapped, *attacking);
+                    self.make_tokens(t, def, p, n, remember.clone(), *tapped, *attacking);
                 }
+            }
+            // CR 608.2d: the controller chooses which token as it resolves.
+            Effect::CreateTokenChoice(tokens) => {
+                let store = "token_choice".to_owned();
+                let names = tokens
+                    .iter()
+                    .map(|token| match token {
+                        kiln_cards::ir::TokenSpec::Predefined(n) => n.clone(),
+                        _ => "Token".to_owned(),
+                    })
+                    .collect();
+                t.frames.push(Frame::ChosenToken {
+                    tokens: tokens.clone(),
+                    store: store.clone(),
+                });
+                t.frames.push(Frame::Choose {
+                    who: t.ctx.controller,
+                    spec: ChoiceSpec::Named(names),
+                    store,
+                });
             }
             Effect::AdditionalCombatPhase => self.extra_combats += 1,
             Effect::ControlNextTurn(who) => {
@@ -7926,6 +7965,41 @@ impl Game {
     /// CR 701.47a: amass.
     /// What happens to tokens just created: remembered, tapped, or put onto
     /// the battlefield attacking.
+    /// Create `n` tokens of `def` for `p`, letting `p` order the token
+    /// replacement effects when it matters (CR 616.1).
+    #[allow(clippy::too_many_arguments)]
+    fn make_tokens(
+        &mut self,
+        t: &mut EffectTask,
+        def: DefId,
+        p: PlayerId,
+        n: u32,
+        remember: Option<String>,
+        tapped: bool,
+        attacking: bool,
+    ) {
+        let left = if n > 0 && self.pool.has_rule_statics() {
+            self.token_replacements(def, p)
+        } else {
+            Vec::new()
+        };
+        if left.iter().any(|r| r.4) && left.iter().any(|r| !r.4) {
+            t.frames.push(Frame::TokenOrder {
+                def,
+                player: p,
+                n,
+                extra: Vec::new(),
+                left,
+                remember,
+                tapped,
+                attacking,
+            });
+            return;
+        }
+        let made = self.create_tokens(def, p, n);
+        self.after_tokens(t, &made, remember.as_ref(), tapped, attacking);
+    }
+
     fn after_tokens(
         &mut self,
         t: &mut EffectTask,
@@ -8262,7 +8336,9 @@ impl Game {
                     t.frames.push(Frame::SylvanCard { card });
                 }
             }
-            AfterPick::Sacrifice => self.sacrifice_all(&mut t.ctx, &picked),
+            AfterPick::Sacrifice | AfterPick::SacrificeDistinct => {
+                self.sacrifice_all(&mut t.ctx, &picked);
+            }
             AfterPick::PlaceWithinBudget { to, .. } => {
                 let who = t.ctx.controller;
                 for id in picked {
@@ -8766,6 +8842,15 @@ impl Game {
                     || i64::from(self.counters_on(ctx.source, kiln_cards::ir::CounterKind::Loyalty))
                         >= i64::from(n.unsigned_abs())
             }
+            // CR 201.2a: enough different names among the candidates.
+            CostPart::SacrificeDifferentNames { what, count } => {
+                let names: std::collections::BTreeSet<&str> = self
+                    .own_permanents(ctx, who, what)
+                    .into_iter()
+                    .filter_map(|id| self.object_name(id))
+                    .collect();
+                names.len() >= *count as usize
+            }
             CostPart::Sacrifice(set) => match set {
                 ObjectSet::ChosenFrom { filter, count, .. } => {
                     self.own_permanents(ctx, who, filter).len() >= self.amount(ctx, count) as usize
@@ -8984,6 +9069,22 @@ impl Game {
                 } else {
                     self.remove_counters(t.ctx.source, kiln_cards::ir::CounterKind::Loyalty, k);
                 }
+                Flow::Continue
+            }
+            CostPart::SacrificeDifferentNames { what, count } => {
+                // Nameless objects can't satisfy "different names" (CR 201.2a).
+                let candidates = self
+                    .own_permanents(&t.ctx, who, &what)
+                    .into_iter()
+                    .filter(|id| self.object_name(*id).is_some())
+                    .collect();
+                t.frames.push(Frame::Pick(exact_pick(
+                    who,
+                    CardPurpose::Sacrifice,
+                    candidates,
+                    count,
+                    AfterPick::SacrificeDistinct,
+                )));
                 Flow::Continue
             }
             CostPart::Sacrifice(set) => {

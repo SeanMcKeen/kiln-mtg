@@ -1,0 +1,17 @@
+card: Ecological Appreciation
+faces:
+  - abilities:
+      - spell:
+          effect:
+            seq:
+              # "An opponent chooses": the caster picks which opponent. Picking
+              # before the search gives the caster the same information, since
+              # they choose the found cards themselves.
+              - choose: { what: opponent, store: chooser }
+              # Up to four creature cards with different names, mana value X or
+              # less, from library and graveyard, revealed (CR 701.23, 201.2a).
+              # The opponent chooses two; those are shuffled into the library
+              # and the rest enter the battlefield.
+              - search: { who: you, filter: { types: [creature] }, max_mana_value: x, count: 4, up_to: true, different_names: true, graveyard: true, to: battlefield, reveal: true, split: { chooser: { chosen: chooser }, count: 2, chosen_to: bottom_of_library } }
+              - shuffle: you
+              - exile: { what: { one: this } }

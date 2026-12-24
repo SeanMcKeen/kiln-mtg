@@ -2939,6 +2939,8 @@ impl Game {
             return None;
         }
         let kind = match spec {
+            // Rejected by support.rs.
+            ir::ChoiceSpec::Named(_) => return None,
             ir::ChoiceSpec::Color => DecisionKind::ChooseColor {
                 source: id,
                 colors: kiln_types::Color::ALL.to_vec(),

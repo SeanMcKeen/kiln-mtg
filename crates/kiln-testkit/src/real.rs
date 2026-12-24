@@ -299,7 +299,7 @@ fn verify_here(db: &CardDb) -> Result<Report, String> {
     // Predefined tokens (CR 111.10) can start a scenario on the battlefield
     // by name ("Treasure"). Only scenario pools carry them, so fuzz decks
     // never draw a token as a card.
-    for name in ["Treasure", "Gold", "Food", "Clue", "Powerstone"] {
+    for name in ["Treasure", "Gold", "Food", "Clue", "Blood", "Powerstone"] {
         if pool.by_name(name).is_none()
             && let Ok(def) =
                 kiln_engine::card::token_def(&kiln_cards::ir::TokenSpec::Predefined(name.into()))

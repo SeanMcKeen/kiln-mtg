@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Transmutation Font: sacrifice three artifact tokens with different names to find an artifact (CR 201.2a, 701.23a)"
+cr: ["201.2a", "701.21a", "701.23a", "111.10g"]
+verifies: [Transmutation Font]
+players:
+  - battlefield: [Transmutation Font, Blood, Clue, Clue, Food, Island, Island, Island]
+    library: [Sol Ring, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Activate Transmutation Font ability 2
+  - choose: "Pay with Island, Island, Island"
+  - check: { decision: { player: P1, options: ["Sacrifice Blood (P1)", "Sacrifice Clue (P1)", "Sacrifice Clue (P1)", "Sacrifice Food (P1)"] } }
+  - choose: Sacrifice Clue (P1)
+  # CR 201.2a: the other Clue has the same name, so only Blood and Food
+  # remain for the last two picks, and both are taken.
+  - check:
+      zones: { P1.battlefield: [Transmutation Font, Clue, Island, Island, Island] }
+  - pass_all
+  # An artifact card states a quality, so finding nothing is allowed (CR 701.23b).
+  - check: { decision: { player: P1, options: [Stop, Find Sol Ring] } }
+  - choose: Find Sol Ring
+expect:
+  zones:
+    P1.battlefield: [Transmutation Font, Clue, Island, Island, Island, Sol Ring]
+    P1.library: [Grizzly Bears]

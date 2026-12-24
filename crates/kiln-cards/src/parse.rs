@@ -2827,16 +2827,25 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             if plural != (x || n != 1) {
                 return None;
             }
-            CostPart::Sacrifice(ObjectSet::ChosenFrom {
-                who: PlayerRef::You,
-                zone: ZoneName::Battlefield,
-                filter: f,
-                count: if x {
-                    Quantity::Expr(QuantityExpr::X)
-                } else {
-                    Quantity::Fixed(n)
-                },
-            })
+            // "sacrifice three artifact tokens with different names"
+            // (Transmutation Font; CR 201.2).
+            if !x && !another && n > 1 && c.lit(" with different names") {
+                CostPart::SacrificeDifferentNames {
+                    what: f,
+                    count: u32::try_from(n).ok()?,
+                }
+            } else {
+                CostPart::Sacrifice(ObjectSet::ChosenFrom {
+                    who: PlayerRef::You,
+                    zone: ZoneName::Battlefield,
+                    filter: f,
+                    count: if x {
+                        Quantity::Expr(QuantityExpr::X)
+                    } else {
+                        Quantity::Fixed(n)
+                    },
+                })
+            }
         } else if c.lit("pay ") {
             // "pay x life": X is announced (CR 107.3a; Toxic Deluge).
             let q = if c.lit("x") {
@@ -3258,6 +3267,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         ]));
     }
     if let Some(e) = create_role(text, ctx) {
+        return Some(e);
+    }
+    if let Some(e) = create_token_choice(text) {
         return Some(e);
     }
     // Grinning Totem.
@@ -6133,6 +6145,32 @@ pub(crate) fn hellkite_commander() -> Effect {
 /// into their library, then draws seven cards" (Timetwister).
 /// "create a royal role token attached to target creature you control"
 /// (CR 111.10j–r).
+/// "create your choice of a blood token, a clue token, or a food token"
+/// (Transmutation Font): predefined tokens only (CR 111.10).
+fn create_token_choice(text: &str) -> Option<Effect> {
+    let rest = text
+        .trim_end_matches('.')
+        .strip_prefix("create your choice of ")?;
+    let mut names = Vec::new();
+    for part in rest.split(", ") {
+        let part = part.strip_prefix("or ").unwrap_or(part);
+        let mut words = part.split(" or ");
+        for item in words.by_ref() {
+            let item = item
+                .strip_prefix("a ")
+                .or_else(|| item.strip_prefix("an "))?
+                .strip_suffix(" token")?;
+            if !["treasure", "clue", "food", "blood", "gold", "powerstone"].contains(&item) {
+                return None;
+            }
+            let mut cap = item.to_owned();
+            cap[..1].make_ascii_uppercase();
+            names.push(TokenSpec::Predefined(cap));
+        }
+    }
+    (names.len() >= 2).then_some(Effect::CreateTokenChoice(names))
+}
+
 fn create_role(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     let text = text.trim_end_matches('.');
     if let Some(rest) = text
@@ -6174,6 +6212,9 @@ fn create_role(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 
 fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = create_role(s, ctx) {
+        return Some(e);
+    }
+    if let Some(e) = create_token_choice(s) {
         return Some(e);
     }
     // "each creature that convoked ~ connives" (Lethal Scheme; CR 701.50c).

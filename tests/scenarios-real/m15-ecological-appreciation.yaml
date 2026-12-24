@@ -1,0 +1,39 @@
+scenario: kiln-scenario/1
+name: "Ecological Appreciation: an opponent splits up to four different-named creatures (CR 701.23a, 201.2a)"
+cr: ["701.23a", "201.2a", "107.3a", "608.2d"]
+verifies: [Ecological Appreciation]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest]
+    hand: [Ecological Appreciation]
+    library: [Grizzly Bears, Grizzly Bears, Llanowar Elves, Elvish Mystic, Eternal Witness]
+    graveyard: [Birds of Paradise]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ecological Appreciation
+  - choose: Choose 2
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  # The caster picks which opponent makes the choice.
+  - check: { decision: { player: P1, options: [Choose P2, Choose P3] } }
+  - choose: Choose P3
+  # Mana value 2 or less, library and graveyard: Eternal Witness (3) is not offered.
+  - check: { decision: { player: P1, options: ["Stop", "Find Grizzly Bears", "Find Grizzly Bears", "Find Llanowar Elves", "Find Elvish Mystic", "Find Birds of Paradise"] } }
+  - choose: Find Grizzly Bears
+  # Different names (CR 201.2a): the other Grizzly Bears is no longer offered.
+  - check: { decision: { player: P1, options: ["Stop", "Find Llanowar Elves", "Find Elvish Mystic", "Find Birds of Paradise"] } }
+  - choose: Find Llanowar Elves
+  - choose: Find Elvish Mystic
+  - choose: Find Birds of Paradise
+  # The chosen opponent picks two; those are shuffled into the library.
+  - check: { decision: { player: P3, options: ["Put on bottom Grizzly Bears", "Put on bottom Llanowar Elves", "Put on bottom Elvish Mystic", "Put on bottom Birds of Paradise"] } }
+  - choose: Put on bottom Llanowar Elves
+  - choose: Put on bottom Birds of Paradise
+# The rest enter the battlefield; the spell exiles itself.
+expect:
+  zones:
+    P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Grizzly Bears, Elvish Mystic]
+    P1.library: [Grizzly Bears, Eternal Witness, Llanowar Elves, Birds of Paradise]
+    P1.graveyard: []
+    exile: [Ecological Appreciation]

@@ -2348,6 +2348,7 @@ fn token_specs(abilities: &[Ability]) -> Vec<ir::TokenSpec> {
             ir::Effect::CreateRole { role, .. } => {
                 out.push(ir::TokenSpec::Predefined(role.clone()));
             }
+            ir::Effect::CreateTokenChoice(tokens) => out.extend(tokens.iter().cloned()),
             ir::Effect::CreateToken { token, .. } | ir::Effect::CreateTokenSized { token, .. } => {
                 out.push(token.clone());
             }
@@ -3977,6 +3978,22 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
                         r#"{"seq":[{"search":{"who":"you","filter":{"types":["land"],"supertypes":["basic"]},"count":1,"to":"battlefield_tapped","reveal":false}},{"shuffle":"you"}]}"#,
                     )
                     .unwrap_or_else(|e| unreachable!("the Lander token's ability: {e}")),
+                ),
+                // CR 111.10g
+                "Blood" => activated(
+                    vec![
+                        CostPart::Mana("{1}".into()),
+                        CostPart::Tap,
+                        CostPart::Discard(ir::DiscardSpec::Chosen {
+                            count: Quantity::Fixed(1),
+                            filter: ir::ObjectFilter::default(),
+                        }),
+                        sacrifice_this(),
+                    ],
+                    ir::Effect::Draw {
+                        who: ir::PlayerRef::You,
+                        amount: Quantity::Fixed(1),
+                    },
                 ),
                 // CR 111.10f
                 "Clue" => activated(

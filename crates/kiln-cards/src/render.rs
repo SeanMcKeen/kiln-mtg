@@ -1216,6 +1216,7 @@ fn ability(a: &Ability) -> String {
                 ChoiceSpec::ColorOtherThan(_) => "a color other than <color>",
                 ChoiceSpec::ColorOrColorless => "colorless or a color",
                 ChoiceSpec::BasicLandType => "a basic land type",
+                ChoiceSpec::Named(_) => "<one of several options>",
             }
         ),
     }
@@ -1486,6 +1487,11 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Sacrifice(ObjectSet::ChosenFrom { filter, count, .. }) => {
                 format!("sacrifice {} {}", qty(count), filter_phrase(filter, true))
             }
+            CostPart::SacrificeDifferentNames { what, count } => format!(
+                "sacrifice {} {} with different names",
+                qty(&Quantity::Fixed(i64::from(*count))),
+                filter_phrase(what, true)
+            ),
             CostPart::Discard(DiscardSpec::Hand) => "discard your hand".into(),
             CostPart::Discard(DiscardSpec::Chosen { filter, .. }) if filter.this => {
                 "discard ~".into()
@@ -2484,6 +2490,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             target_phrase(t, *i)
         };
         return format!("create {article} {name} role token attached to {on}");
+    }
+    if let Effect::CreateTokenChoice(tokens) = e {
+        let names: Vec<String> = tokens
+            .iter()
+            .map(|t| match t {
+                TokenSpec::Predefined(n) => format!("a {} token", n.to_lowercase()),
+                _ => "a token".into(),
+            })
+            .collect();
+        let list = match names.as_slice() {
+            [a, b] => format!("{a} or {b}"),
+            [init @ .., last] => format!("{}, or {last}", init.join(", ")),
+            [] => String::new(),
+        };
+        return format!("create your choice of {list}");
     }
     // Grinning Totem.
     if let Effect::Seq(v) = e

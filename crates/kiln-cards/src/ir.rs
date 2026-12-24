@@ -1989,13 +1989,17 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         remember: Option<String>,
     },
-    /// "Create a Royal Role token attached to [object]" (CR 111.10j–r,
-    /// 303.7): `role` names the predefined token ("Royal Role"). With no
-    /// creature to enchant, the token isn't created (CR 303.4i).
+    /// "Create your choice of a Blood token, a Clue token, or a Food token"
+    /// (Transmutation Font): one token, chosen by the controller as the
+    /// effect resolves (CR 608.2d).
+    CreateTokenChoice(Vec<TokenSpec>),
     /// "Until the beginning of your next upkeep, you may play [cards]"
     /// (Grinning Totem): the permission ends as its controller's next
     /// upkeep begins.
     MayPlayUntilYourUpkeep(ObjectSet),
+    /// "Create a Royal Role token attached to [object]" (CR 111.10j–r,
+    /// 303.7): `role` names the predefined token ("Royal Role"). With no
+    /// creature to enchant, the token isn't created (CR 303.4i).
     CreateRole {
         role: String,
         on: ObjectRef,
@@ -2898,6 +2902,9 @@ pub enum ChoiceSpec {
     /// "Choose a basic land type" (CR 205.3i): stored as an index into
     /// Plains, Island, Swamp, Mountain, Forest.
     BasicLandType,
+    /// One of these named options, stored as its index ("your choice of a
+    /// Blood token, a Clue token, or a Food token").
+    Named(Vec<String>),
 }
 
 /// The basic land types in the order [`ChoiceSpec::BasicLandType`] numbers them.
@@ -3634,6 +3641,13 @@ pub enum CostPart {
     LoyaltyX,
     PayLife(Quantity),
     Sacrifice(ObjectSet),
+    /// "Sacrifice three artifact tokens with different names" (Transmutation
+    /// Font): `count` permanents you control matching `what`, no two with
+    /// the same name (CR 201.2).
+    SacrificeDifferentNames {
+        what: ObjectFilter,
+        count: u32,
+    },
     Discard(DiscardSpec),
     /// Exile a card from your hand matching the filter ("exile a blue card from your hand").
     ExileFromHand(ObjectFilter),
