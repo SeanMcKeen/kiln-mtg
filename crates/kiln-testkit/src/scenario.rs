@@ -60,6 +60,8 @@ pub struct Scenario {
 #[serde(deny_unknown_fields)]
 pub struct PlayerSpec {
     pub life: Option<i64>,
+    /// A speed to start with (CR 702.179b).
+    pub speed: Option<u8>,
     #[serde(default)]
     pub hand: Vec<String>,
     /// Top card first. Omitted = 20 filler lands ("Test Wastes"); `[]` = empty.
@@ -189,6 +191,9 @@ pub struct Expect {
     /// `P1` → that player's poison counters (CR 122.1f).
     #[serde(default)]
     pub poison: BTreeMap<String, u32>,
+    /// `P1` → that player's speed, 0 for none (CR 702.179b, 702.179f).
+    #[serde(default)]
+    pub speed: BTreeMap<String, u8>,
     /// Card name → counter kind (`+1/+1`, `-1/-1`, `charge`, `loyalty`) →
     /// count, for the first permanent with that name. Unlisted kinds aren't checked.
     #[serde(default)]
@@ -390,6 +395,9 @@ pub fn build(s: &Scenario, pool: &Arc<CardPool>) -> Result<Game, ScenarioError> 
         let id = PlayerId(u8::try_from(i).unwrap_or(0));
         if let Some(l) = p.life {
             b = b.life(id, l);
+        }
+        if let Some(sp) = p.speed {
+            b = b.speed(id, sp);
         }
         let library = match &p.library {
             Some(l) => cards(l)?,
@@ -688,6 +696,13 @@ fn check_expect(game: &Game, e: &Expect, at: &str) -> Result<(), ScenarioError> 
             return Err(fail(format!(
                 "{p}'s mana pool is {actual:?}, expected {want:?}"
             )));
+        }
+    }
+    for (p, want) in &e.speed {
+        let id = player_id(p, n).map_err(fail)?;
+        let have = game.speed(id);
+        if have != *want {
+            return Err(fail(format!("{p}'s speed is {have}, expected {want}")));
         }
     }
     for (p, want) in &e.poison {

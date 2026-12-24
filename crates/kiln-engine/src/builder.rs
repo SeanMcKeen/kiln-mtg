@@ -48,6 +48,8 @@ struct SeatSpec {
     battlefield: Vec<(DefId, PermanentOpts)>,
     commanders: Vec<(DefId, CommanderAt)>,
     in_game: bool,
+    /// A speed to start with (CR 702.179b).
+    speed: Option<u8>,
 }
 
 /// Builds a game state directly. Scenario and test use only.
@@ -74,6 +76,7 @@ impl GameBuilder {
             battlefield: Vec::new(),
             commanders: Vec::new(),
             in_game: true,
+            speed: None,
         };
         Self {
             pool,
@@ -98,6 +101,12 @@ impl GameBuilder {
 
     pub fn life(mut self, p: PlayerId, life: i64) -> Self {
         self.seats[p.0 as usize].life = life;
+        self
+    }
+
+    /// Starts `p` with a speed (CR 702.179b; for tests and puzzles).
+    pub fn speed(mut self, p: PlayerId, speed: u8) -> Self {
+        self.seats[p.0 as usize].speed = Some(speed);
         self
     }
 
@@ -153,6 +162,12 @@ impl GameBuilder {
     /// Builds the game and runs it to the first decision.
     pub fn build(self) -> Game {
         let n = self.seats.len();
+        let speeds: Vec<(PlayerId, u8)> = self
+            .seats
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| Some((PlayerId(u8::try_from(i).ok()?), s.speed?)))
+            .collect();
         let mut objects = Arena::default();
         let mut players = Vec::with_capacity(n);
         let mut battlefield = Vec::new();
@@ -391,6 +406,8 @@ impl GameBuilder {
             life_lost_turn: Vec::new(),
             combats_ended: 0,
             city_blessed: Vec::new(),
+            speed: Vec::new(),
+            must_attack_combat: Vec::new(),
             gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
@@ -453,6 +470,9 @@ impl GameBuilder {
         ) {
             // Combat steps need a combat in progress (CR 506).
             game.combat = Some(crate::state::Combat::default());
+        }
+        for (p, s) in speeds {
+            game.set_speed(p, s);
         }
         game.run();
         game

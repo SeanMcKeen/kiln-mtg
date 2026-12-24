@@ -2197,6 +2197,20 @@ impl Game {
                 }));
                 return Flow::Continue;
             }
+            Effect::AttackThisCombatIfAble(what) => {
+                for id in self.set_now(&t.ctx, what) {
+                    if !self.must_attack_combat.contains(&id) {
+                        self.must_attack_combat.push(id);
+                    }
+                }
+            }
+            // CR 702.179c-d.
+            Effect::IncreaseSpeed(who) => {
+                if let Some(p) = self.player_ref(&t.ctx, who) {
+                    let s = self.speed_of(p);
+                    self.set_speed(p, s.saturating_add(1));
+                }
+            }
             Effect::AttackThisTurnIfAble(what) => {
                 for id in self.set_now(&t.ctx, what) {
                     if !self.must_attack_any.contains(&id) {
@@ -5767,6 +5781,7 @@ impl Game {
             // CR 400.7: a permanent that left and came back is a new object.
             Condition::ThisOnBattlefield => self.on_battlefield_now(ctx.source),
             Condition::CitysBlessing => self.has_city_blessing(ctx.controller),
+            Condition::MaxSpeed => self.speed_of(ctx.controller) >= 4,
             Condition::GainedLifeThisTurn => self.gained_life_turn.contains(&ctx.controller),
             Condition::ChoiceIn { store, indices } => self
                 .object_vars

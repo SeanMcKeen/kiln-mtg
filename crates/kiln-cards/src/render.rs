@@ -991,6 +991,19 @@ fn ability(a: &Ability) -> String {
         }
         Ability::Static(s) => match &s.condition {
             None => static_effect(&s.effect),
+            Some(Condition::MaxSpeed)
+                if let StaticEffect::GrantAbility {
+                    affected,
+                    ability: a,
+                } = &s.effect
+                    && *affected
+                        == (ObjectFilter {
+                            this: true,
+                            ..ObjectFilter::default()
+                        }) =>
+            {
+                format!("max speed — {}", ability(a))
+            }
             Some(Condition::ThisAttacking) => {
                 format!("{} as long as it's attacking", static_effect(&s.effect))
             }
@@ -1390,6 +1403,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Wither => "wither".into(),
         Keyword::Toxic(n) => format!("toxic {n}"),
         Keyword::Ascend => "ascend".into(),
+        Keyword::StartYourEngines => "start your engines!".into(),
         Keyword::Casualty(n) => format!("casualty {n}"),
         Keyword::Persist => "persist".into(),
         Keyword::Intimidate => "intimidate".into(),
@@ -5139,6 +5153,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::BecomeMonarch(PlayerRef::You) => "you become the monarch".into(),
         Effect::Goad(what) => format!("goad {}", objects(what, t)),
+        Effect::AttackThisCombatIfAble(what) => {
+            let who = objects(what, t);
+            let plural = who.starts_with("those ") || who.starts_with("they");
+            format!(
+                "{who} {} this combat if able",
+                if plural { "attack" } else { "attacks" }
+            )
+        }
+        Effect::IncreaseSpeed(p) => {
+            let who = player(p, t);
+            if who == "you" {
+                "your speed increases by 1".into()
+            } else {
+                format!("{who}'s speed increases by 1")
+            }
+        }
         Effect::LookAtHand(who) => format!("look at {}'s hand", player(who, t)),
         Effect::DoubleLifeTotal(who) => format!("double {}'s life total", player(who, t)),
         Effect::Choose {
@@ -6433,6 +6463,7 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
         Condition::CitysBlessing => "you have the city's blessing".into(),
+        Condition::MaxSpeed => "you have max speed".into(),
         Condition::GainedLifeThisTurn => "you gained life this turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
@@ -6499,6 +6530,7 @@ fn activation_phrase(c: &Condition) -> String {
         Condition::YouAreMonarch => "you're the monarch".into(),
         Condition::FirstCombatPhase => "it's the first combat phase of the turn".into(),
         Condition::CitysBlessing => "you have the city's blessing".into(),
+        Condition::MaxSpeed => "you have max speed".into(),
         Condition::GainedLifeThisTurn => "you gained life this turn".into(),
         Condition::AtLeast(
             Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),

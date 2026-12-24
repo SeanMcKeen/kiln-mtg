@@ -2007,6 +2007,10 @@ pub struct CardPool {
     /// can make a player the monarch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     monarch: Option<DefId>,
+    /// The designation carrying speed's inherent trigger (CR 702.179d),
+    /// present once a card in the pool has start your engines!.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    speed: Option<DefId>,
     /// The creature types on creature cards and tokens in the pool, sorted:
     /// the options for "choose a creature type" (CR 205.3m). Derived from
     /// the definitions, so it stays out of the serialized pool and its hash.
@@ -2234,6 +2238,36 @@ fn monarch_def() -> Result<CardDef, Unsupported> {
                 ir::Effect::BecomeMonarch(ir::PlayerRef::ControllerOf(ir::ObjectRef::Triggering)),
             ),
         ],
+    )?;
+    d.emblem = true;
+    Ok(d)
+}
+
+/// Speed's inherent triggered ability (CR 702.179d): "Whenever one or more
+/// opponents lose life during your turn, if your speed is less than 4, your
+/// speed increases by 1. This ability triggers only once each turn." It has
+/// no source; a designation object in its player's command zone carries it,
+/// as the monarch's does (CR 725.2).
+fn speed_def() -> Result<CardDef, Unsupported> {
+    use ir::Condition as C;
+    let mut d = CardDef::new(
+        synthetic("Speed", None, "", None),
+        vec![Ability::Triggered(ir::TriggeredAbility {
+            trigger: ir::Trigger::LosesLife {
+                by: ir::PlayerRel::Opponent,
+                exactly: None,
+            },
+            // During your turn, and your speed is less than 4.
+            condition: Some(C::Not(Box::new(C::AnyOf(vec![
+                C::Not(Box::new(C::YourTurn)),
+                C::MaxSpeed,
+            ])))),
+            targets: Vec::new(),
+            effect: ir::Effect::IncreaseSpeed(ir::PlayerRef::You),
+            resolves_anyway: false,
+            once_each_turn: true,
+            one_or_more: false,
+        })],
     )?;
     d.emblem = true;
     Ok(d)
@@ -4145,10 +4179,18 @@ impl CardPool {
             .map(|(k, a)| Ok((k, emblem_def(a)?)))
             .collect::<Result<_, Unsupported>>()?;
         let monarch = self.monarch.is_none() && makes_monarch(&def.abilities);
+        let speed = self.speed.is_none()
+            && def
+                .abilities
+                .contains(&Ability::Keyword(ir::Keyword::StartYourEngines));
         let id = self.push(def);
         if monarch {
             let m = self.push(monarch_def()?);
             self.monarch = Some(m);
+        }
+        if speed {
+            let s = self.push(speed_def()?);
+            self.speed = Some(s);
         }
         for (key, d) in emblems {
             if !self.emblems.contains_key(&key) {
@@ -4484,6 +4526,12 @@ impl CardPool {
     /// pool can make a player the monarch.
     pub(crate) fn monarch(&self) -> Option<DefId> {
         self.monarch
+    }
+
+    /// Speed's designation definition (CR 702.179d), if any card in the pool
+    /// has start your engines!.
+    pub(crate) fn speed(&self) -> Option<DefId> {
+        self.speed
     }
 
     /// Whether games record the mana spent to cast each spell; see the field.

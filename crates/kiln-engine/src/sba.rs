@@ -335,6 +335,7 @@ impl Game {
             || !self.protector_choices().is_empty()
             || self.commander_offer_pending()
             || self.city_blessing_due(None).is_some()
+            || self.speed_due().is_some()
     }
 
     pub(crate) fn sba_step(&mut self, mut t: SbaTask) {
@@ -343,6 +344,10 @@ impl Game {
             self.city_blessed.push(p);
             self.city_blessed.sort();
             self.bump_layers();
+        }
+        // CR 704.5z: start your engines! gives a player with no speed 1.
+        while let Some(p) = self.speed_due() {
+            self.set_speed(p, 1);
         }
         if self.pool.has_day_night() {
             self.day_night_sync();

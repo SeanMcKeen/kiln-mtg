@@ -80,6 +80,13 @@ pub(crate) fn check(def: &CardDef) -> Check {
     {
         return Err("ascend on an instant or sorcery (CR 702.131a)".into());
     }
+    if instant_or_sorcery
+        && def
+            .abilities
+            .contains(&Ability::Keyword(kiln_cards::ir::Keyword::StartYourEngines))
+    {
+        return Err("start your engines! on an instant or sorcery (CR 702.179a)".into());
+    }
     let mut spells = 0;
     for a in &def.abilities {
         // "That card" / "that player" mean something only in a triggered
@@ -225,6 +232,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Toxic(_)
                 // CR 702.131b on permanents; spells (CR 702.131a) are rejected below.
                 | kiln_cards::ir::Keyword::Ascend
+                // CR 702.179a on permanents; rejected on spells below.
+                | kiln_cards::ir::Keyword::StartYourEngines
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_),
@@ -464,7 +473,7 @@ fn effect(e: &Effect) -> Check {
             set(what)?;
             effect(x)
         }
-        Effect::BecomeMonarch(who) => player(who),
+        Effect::BecomeMonarch(who) | Effect::IncreaseSpeed(who) => player(who),
         Effect::Goad(what) => set(what),
         Effect::Pay { who, cost: c } => {
             player(who)?;
@@ -792,7 +801,9 @@ fn effect(e: &Effect) -> Check {
         Effect::ExilePlotted(what) => set(what),
         Effect::Monstrosity(q) => quantity(q),
         Effect::Designate(_) | Effect::Exploited => Ok(()),
-        Effect::ExileIfDiesThisTurn(what) | Effect::AttackThisTurnIfAble(what) => set(what),
+        Effect::ExileIfDiesThisTurn(what)
+        | Effect::AttackThisTurnIfAble(what)
+        | Effect::AttackThisCombatIfAble(what) => set(what),
         Effect::SacrificeAnyNumber(_) => Ok(()),
         Effect::MustAttack { what, player: p } => {
             set(what)?;
@@ -1333,6 +1344,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::ThisInGraveyard
         | Condition::ThisOnBattlefield
         | Condition::CitysBlessing
+        | Condition::MaxSpeed
         | Condition::GainedLifeThisTurn
         | Condition::ChoiceIn { .. }
         | Condition::InCombat

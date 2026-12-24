@@ -131,7 +131,10 @@ impl Game {
                 .filter(|(id, _)| *id == creature)
                 .map(|x| x.1)
                 .collect();
-            let must = must || !goaders.is_empty() || self.must_attack_any.contains(&creature);
+            let must = must
+                || !goaders.is_empty()
+                || self.must_attack_any.contains(&creature)
+                || self.must_attack_combat.contains(&creature);
             let mut targets: Vec<Option<PlayerId>> = if must { Vec::new() } else { vec![None] };
             targets.extend(
                 self.turn_order_from(active)

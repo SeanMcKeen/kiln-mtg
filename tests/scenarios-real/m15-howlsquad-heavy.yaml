@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Howlsquad Heavy: start your engines! (speed 1), a Goblin that attacks this combat if able, and speed rising once a turn (CR 702.179a-d, 704.5z, 508.1d)"
+cr: ["702.179a", "702.179d", "704.5z", "508.1d", "603.4"]
+verifies: [Howlsquad Heavy]
+players:
+  - battlefield: [Howlsquad Heavy, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # CR 704.5z: P1 controls a permanent with start your engines! and has no speed.
+  - check: { speed: { P1: 1, P2: 0 } }
+  - pass_all
+  # The beginning of combat trigger makes a Goblin.
+  - check: { step: beginning_of_combat }
+  - pass_all
+  - pass_all
+  - choose: Howlsquad Heavy attacks P2
+  # CR 508.1d: the token can't choose not to attack; Howlsquad gives it haste.
+  - check: { decision: { options: [Goblin Token attacks P2] } }
+  - choose: Goblin Token attacks P2
+  - pass_all
+  - pass_all
+  # Two creatures' damage: P2 loses life, so P1's speed trigger goes on the
+  # stack once (it triggers only once each turn).
+  - check: { life: { P2: 17 }, speed: { P1: 1 } }
+  - pass_all
+  - check: { speed: { P1: 2 } }
+expect:
+  speed: { P1: 2, P2: 0 }
+  life: { P2: 17 }

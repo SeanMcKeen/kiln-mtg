@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Howlsquad Heavy: below max speed there's no mana ability, and an opponent's life loss on their own turn doesn't raise speed (CR 702.178a, 702.179d)"
+cr: ["702.178a", "702.179d"]
+players:
+  - battlefield: [Howlsquad Heavy, Mountain]
+    hand: [Lightning Bolt]
+    speed: 3
+  - {}
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  # P1 has priority on P2's turn: Howlsquad has no mana ability at speed 3.
+  - check: { decision: { options_exclude: ["Tap Howlsquad Heavy for {R}"] } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass_all
+expect:
+  life: { P2: 17 }
+  # "During your turn" (CR 702.179d): P2 lost life on P2's turn.
+  speed: { P1: 3 }

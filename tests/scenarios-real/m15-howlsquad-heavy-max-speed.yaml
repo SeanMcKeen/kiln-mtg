@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Howlsquad Heavy: max speed — {T}: add {R} for each Goblin you control (CR 702.178a, 702.179e)"
+cr: ["702.178a", "702.179e", "605.1a"]
+players:
+  - battlefield: [Howlsquad Heavy, Howlsquad Heavy, Mountain]
+    speed: 4
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Howlsquad Heavy for {R}{R}"] } }
+  - choose: "Tap Howlsquad Heavy for {R}{R}"
+expect:
+  pool: { P1: "{R}{R}" }
+  speed: { P1: 4 }

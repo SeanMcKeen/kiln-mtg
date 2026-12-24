@@ -338,6 +338,9 @@ pub enum Keyword {
     /// ten or more permanents, they get the city's blessing for the rest of
     /// the game.
     Ascend,
+    /// Start your engines! (CR 702.179a): a player who controls a permanent
+    /// with it and has no speed gets a speed of 1.
+    StartYourEngines,
     /// Casualty N (CR 702.153a): as an additional cost, you may sacrifice a
     /// creature with power N or greater; when you do, copy the spell.
     Casualty(u32),
@@ -2426,6 +2429,11 @@ pub enum Effect {
     SacrificeAnyNumber(ObjectFilter),
     /// "[objects] attack this turn if able" (CR 508.1d): any player.
     AttackThisTurnIfAble(ObjectSet),
+    /// "[objects] attack this combat if able" (Howlsquad Heavy; CR 508.1d).
+    AttackThisCombatIfAble(ObjectSet),
+    /// "[player]'s speed increases by 1" (CR 702.179c-d): from none, it
+    /// becomes 1. The inherent speed trigger uses it.
+    IncreaseSpeed(PlayerRef),
     /// "[objects] attack [player] this turn if able" (CR 508.1d).
     MustAttack {
         what: ObjectSet,
@@ -3581,6 +3589,9 @@ pub enum Condition {
     ThisOnBattlefield,
     /// "If you have the city's blessing" (CR 702.131c).
     CitysBlessing,
+    /// The ability's controller has max speed: their speed is 4 (CR
+    /// 702.179e; "max speed — [ability]", CR 702.178a).
+    MaxSpeed,
     /// "If you gained life this turn" (Ocelot Pride; CR 119.3).
     GainedLifeThisTurn,
     /// The option this object chose under `store` as it entered is one of

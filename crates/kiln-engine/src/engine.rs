@@ -480,6 +480,10 @@ pub struct Game {
     /// Players with the city's blessing, for the rest of the game (CR
     /// 702.131c).
     pub(crate) city_blessed: Vec<PlayerId>,
+    /// Each player's speed, for those who have one, sorted (CR 702.179b).
+    pub(crate) speed: Vec<(PlayerId, u8)>,
+    /// Creatures that attack this combat if able (CR 508.1d).
+    pub(crate) must_attack_combat: Vec<ObjectId>,
     /// Players who gained life this turn, recorded only when a card asks
     /// (CR 119.3).
     pub(crate) gained_life_turn: Vec<PlayerId>,
@@ -754,6 +758,8 @@ impl Game {
             life_lost_turn: Vec::new(),
             combats_ended: 0,
             city_blessed: Vec::new(),
+            speed: Vec::new(),
+            must_attack_combat: Vec::new(),
             gained_life_turn: Vec::new(),
             temp_increases: Vec::new(),
             detained: Vec::new(),
@@ -1300,6 +1306,10 @@ impl Game {
         }
         if self.combats_ended > 0 {
             self.combats_ended.hash(&mut h);
+        }
+        if !self.speed.is_empty() || !self.must_attack_combat.is_empty() {
+            self.speed.hash(&mut h);
+            self.must_attack_combat.hash(&mut h);
         }
         if !self.city_blessed.is_empty() || !self.gained_life_turn.is_empty() {
             self.city_blessed.hash(&mut h);
@@ -2352,6 +2362,66 @@ impl Game {
             })
     }
 
+    /// `p`'s speed; 0 if they have none (CR 702.179f).
+    pub fn speed(&self, p: PlayerId) -> u8 {
+        self.speed_of(p)
+    }
+
+    /// `p`'s speed; 0 if they have none (CR 702.179f).
+    pub(crate) fn speed_of(&self, p: PlayerId) -> u8 {
+        self.speed
+            .iter()
+            .find(|(q, _)| *q == p)
+            .map_or(0, |(_, s)| *s)
+    }
+
+    /// A player with no speed who controls a permanent with start your
+    /// engines! (CR 704.5z).
+    pub(crate) fn speed_due(&self) -> Option<PlayerId> {
+        self.pool.speed()?;
+        self.players
+            .iter()
+            .filter(|pl| pl.in_game() && !self.speed.iter().any(|(q, _)| *q == pl.id))
+            .map(|pl| pl.id)
+            .find(|p| {
+                self.battlefield.iter().copied().any(|id| {
+                    self.on_battlefield_now(id)
+                        && self.chars(id).is_some_and(|c| c.controller() == *p)
+                        && self.abilities_of(id).iter().any(|(_, a)| {
+                            matches!(a, ir::Ability::Keyword(ir::Keyword::StartYourEngines))
+                        })
+                })
+            })
+    }
+
+    /// Sets `p`'s speed to `to` (at most 4, CR 702.179d-e). A player who gets
+    /// speed gets the designation carrying its inherent trigger.
+    pub(crate) fn set_speed(&mut self, p: PlayerId, to: u8) {
+        let to = to.min(4);
+        if let Some(e) = self.speed.iter_mut().find(|(q, _)| *q == p) {
+            e.1 = to;
+        } else {
+            self.speed.push((p, to));
+            self.speed.sort();
+            if let Some(def) = self.pool.speed() {
+                let timestamp = self.next_timestamp();
+                let id = self.objects.alloc(crate::state::GameObject {
+                    def,
+                    owner: p,
+                    controller: p,
+                    zone: ZoneId::Command,
+                    tapped: false,
+                    damage: 0,
+                    deathtouch_damage: false,
+                    control_since: self.turn.number,
+                    timestamp,
+                });
+                self.cmd.zone.push(id);
+            }
+        }
+        self.bump_layers();
+    }
+
     /// Whether `p` has the city's blessing, or gets it now (CR 702.131b-c).
     pub(crate) fn has_city_blessing(&self, p: PlayerId) -> bool {
         self.city_blessed.contains(&p) || self.city_blessing_due(Some(p)).is_some()
@@ -3390,6 +3460,7 @@ impl Game {
         self.life_lost_turn.clear();
         self.combats_ended = 0;
         self.gained_life_turn.clear();
+        self.must_attack_combat.clear();
         // "Until your next turn" effects end as that turn begins (CR 611.2b).
         if !self.temp_reductions.is_empty() {
             self.temp_reductions.retain(|x| x.0 != next);
@@ -3782,6 +3853,7 @@ impl Game {
             Step::EndCombat => {
                 // CR 511.3: creatures stop attacking and blocking as combat ends.
                 self.combat = None;
+                self.must_attack_combat.clear();
                 if self.pool.tracks_combats() {
                     self.combats_ended = self.combats_ended.saturating_add(1);
                 }

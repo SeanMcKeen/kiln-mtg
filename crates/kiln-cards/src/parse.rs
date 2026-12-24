@@ -1338,6 +1338,25 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
         x.power_up = true;
         return Some(LineIr::Abilities(v));
     }
+    // "max speed — [ability]" (CR 702.178a): as long as its controller's
+    // speed is 4, this object has the ability.
+    if let Some(rest) = line.strip_prefix("max speed — ")
+        && let Some(LineIr::Abilities(v)) = parse_line(rest, is_spell)
+        && let [a] = v.as_slice()
+    {
+        return Some(LineIr::Abilities(vec![Ability::Static(
+            crate::ir::StaticAbility {
+                effect: StaticEffect::GrantAbility {
+                    affected: ObjectFilter {
+                        this: true,
+                        ..ObjectFilter::default()
+                    },
+                    ability: Box::new(a.clone()),
+                },
+                condition: Some(Condition::MaxSpeed),
+            },
+        )]));
+    }
     // "as this land enters, choose a basic land type. then you may pay 2
     // life. if you don't, it enters tapped" (Multiversal Passage): the
     // choice and the shockland replacement (CR 614.12).
@@ -7053,6 +7072,21 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = counter_or_counter(c, ctx) {
         return Some(e);
     }
+    // "that token attacks this combat if able" (Howlsquad Heavy; CR 508.1d).
+    for tail in [
+        " attacks this combat if able",
+        " attack this combat if able",
+    ] {
+        if let Some(head) = c.s.strip_suffix(tail) {
+            let mut p = Cur::new(head);
+            if let Some(what) = objects(&mut p, ctx)
+                && p.done()
+            {
+                c.s = "";
+                return Some(Effect::AttackThisCombatIfAble(what));
+            }
+        }
+    }
     // "you may cast a spell with mana value 5 or less from your hand without
     // paying its mana cost" (Rishkar's Expertise; CR 118.9).
     if let Some(rest) = c.s.strip_prefix("you may cast ")
@@ -10027,7 +10061,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 27] = [
+    static PLAIN: [(&str, Keyword); 28] = [
         ("exalted", Keyword::Exalted),
         ("battle cry", Keyword::BattleCry),
         ("phasing", Keyword::Phasing),
@@ -10041,6 +10075,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("wither", Keyword::Wither),
         ("persist", Keyword::Persist),
         ("ascend", Keyword::Ascend),
+        ("start your engines!", Keyword::StartYourEngines),
         ("fear", Keyword::Fear),
         ("intimidate", Keyword::Intimidate),
         ("shadow", Keyword::Shadow),

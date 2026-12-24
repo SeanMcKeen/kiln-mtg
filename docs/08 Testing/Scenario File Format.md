@@ -38,6 +38,7 @@ expect:
 ## Setup
 - `players[]`: `life`, `hand`, `library` (top first), `graveyard` and `battlefield`. A battlefield entry is either a card name or `{ card, tapped, damage, sick, counters }`, where `sick` means summoning sick (CR 302.6). In real-card scenarios a battlefield entry can also name a predefined token (`Treasure`, `Gold`, `Food`, `Clue`, `Blood`, `Powerstone`; CR 111.10).
 - `players[].commanders` (M6): a name starts in the command zone (CR 903.6), or `{ card, zone, casts, tapped, sick }` with `zone` one of `command` (default), `battlefield`, `hand`, `graveyard`, `exile`, and `casts` the times already cast from the command zone (the tax, CR 903.8). Quote names containing commas.
+- `players[].speed`: a speed to start with (CR 702.179b), for start your engines! and max speed cards.
 - **An omitted `library` holds 20 filler lands ("Test Wastes")**, so draws don't end the game. `library: []` means an empty library.
 - `turn`: `number`, `active` (`P1`…), and `step`. The game begins at that step and performs its turn-based actions first. Combat scenarios start at `declare_attackers` and script the attacks.
 - Card names are resolved in the card pool. In M2 that's the synthetic test set (`CardPool::test_set`). An unknown name is an error.
@@ -65,7 +66,7 @@ Option labels come from `Game::option_label`, for example:
 - `zones`: `P1.hand`, `P1.library`, `P1.graveyard`, `P1.battlefield` (permanents P1 controls), `stack`, `exile`, `command`. Each is compared as a multiset of card names.
 - `commander_damage`: player → commander name → combat damage dealt (CR 903.10a).
 - `tapped`: card name → expected state.
-- `pt` (card name → `[power, toughness]`), `subtypes` and `types` (card name → subtypes or card types it must have after the layers, e.g. `[Bear, Phyrexian]`, `[Artifact, Creature]`), `counters` (card name → kind → count), `pool` (player → mana string such as `"{C}{C}"`), `energy` (player → energy counters), `poison` (player → poison counters) and `library_top` (player → names, top first).
+- `pt` (card name → `[power, toughness]`), `subtypes` and `types` (card name → subtypes or card types it must have after the layers, e.g. `[Bear, Phyrexian]`, `[Artifact, Creature]`), `counters` (card name → kind → count), `pool` (player → mana string such as `"{C}{C}"`), `energy` (player → energy counters), `poison` (player → poison counters), `speed` (player → speed, 0 for none; CR 702.179f) and `library_top` (player → names, top first).
 - In `tapped`, `pt` and `counters`, `"Name#2"` is the second permanent with that name, in battlefield order (a copy and its original).
 - `step`: the current step.
 - `decision`: `player`, `kind` (`priority`, `declare_blocker`, `assign_damage`, …), `options` (exact, in order), `options_include` and `options_exclude`.
