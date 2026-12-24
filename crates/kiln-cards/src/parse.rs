@@ -3123,6 +3123,90 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(e) = look_then_sacrifice(text, ctx) {
         return Some(e);
     }
+    // "return target instant or sorcery card from your graveyard or exiled
+    // card with flashback you own to your hand" (Sorceress's Schemes): one
+    // target in either zone (CR 115.1, 702.34a).
+    if let Some(rest) = text.strip_prefix(
+        "return target instant or sorcery card from your graveyard or exiled card with flashback you own to your hand",
+    ) {
+        let mut c = Cur::new("instant or sorcery card");
+        let (mut spell, _) = filter(&mut c)?;
+        spell.zone = Some(ZoneName::Graveyard);
+        spell.owner = PlayerRel::You;
+        let exiled = ObjectFilter {
+            zone: Some(ZoneName::Exile),
+            owner: PlayerRel::You,
+            with_keyword: vec![Keyword::Flashback(Vec::new())],
+            ..ObjectFilter::default()
+        };
+        let slot = u8::try_from(ctx.targets.len()).ok()?;
+        ctx.targets.push(TargetSpec {
+            what: TargetKind::Object(ObjectFilter {
+                any_of: vec![spell, exiled],
+                ..ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            same_zone: false,
+            count_x: false,
+            at_least: None,
+        });
+        let back = Effect::Move {
+            what: ObjectSet::One(ObjectRef::Target(slot)),
+            to: Destination::Hand,
+            under_owners: false,
+        };
+        let rest = rest.trim_start_matches('.').trim();
+        if rest.is_empty() {
+            return Some(back);
+        }
+        let then = effect_text(rest, ctx)?;
+        return Some(Effect::Seq(vec![back, then]));
+    }
+    // Sarinth Steelseeker: a land to the hand, or else maybe the graveyard.
+    if text
+        == "look at the top card of your library. if it's a land card, you may reveal it and put it into your hand. if you don't put the card into your hand, you may put it into your graveyard"
+    {
+        return Some(Effect::LookAtTopEach {
+            who: PlayerRef::You,
+            count: Quantity::Fixed(1),
+            takes: vec![
+                TakeSpec {
+                    filter: ObjectFilter {
+                        types: vec!["land".into()],
+                        ..ObjectFilter::default()
+                    },
+                    up_to: 1,
+                    to: Destination::Hand,
+                    remember: None,
+                    exactly: false,
+                },
+                TakeSpec {
+                    filter: ObjectFilter::default(),
+                    up_to: 1,
+                    to: Destination::Graveyard,
+                    remember: None,
+                    exactly: false,
+                },
+            ],
+            rest: RestOrder::TopAnyOrder,
+        });
+    }
+    // Savage Summoning.
+    if text
+        == "the next creature spell you cast this turn can be cast as though it had flash. that spell can't be countered. that creature enters with an additional +1/+1 counter on it"
+    {
+        return Some(Effect::NextSpellBoon {
+            filter: ObjectFilter {
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            },
+            flash: true,
+            uncounterable: true,
+            counter: Some(CounterKind::PlusOne),
+        });
+    }
     // "each player gains control of all creatures they own" (Homeward Path).
     if let Some(what) = text
         .strip_prefix("each player gains control of all ")
@@ -4504,6 +4588,8 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                         | Condition::GiftPromised
                         | Condition::CastFromGraveyard
                         | Condition::RememberedMatches { .. }
+                        // "if you have a full party" (Coveted Prize).
+                        | Condition::AtLeast(Quantity::Expr(QuantityExpr::PartySize(_)), _)
                 ))
         {
             conditional_sentence(cond, rest, ctx, &mut effects)?;
@@ -4874,6 +4960,14 @@ fn keep_one_of_each(s: &str) -> Option<Effect> {
     ]))
 }
 
+/// "you have a full party": four creatures in your party (CR 700.8c).
+fn full_party() -> Condition {
+    Condition::AtLeast(
+        Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
+        Quantity::Fixed(4),
+    )
+}
+
 /// The condition of "if [condition], [effect] (instead)": how the spell was
 /// cast (CR 702.33d, 702.166b, 702.174j), "you're the monarch", "five or
 /// more mana was spent to cast that spell", or an intervening-if style one.
@@ -4884,6 +4978,7 @@ fn instead_condition(cond: &str, ctx: &Ctx) -> Option<Condition> {
         "the gift was promised" => Condition::GiftPromised,
         "~ was cast from a graveyard" => Condition::CastFromGraveyard,
         "you're the monarch" => Condition::YouAreMonarch,
+        "you have a full party" => full_party(),
         _ => {
             // "if it has unearth" (Meticulous Excavation): the last target
             // has that keyword ability.
@@ -9600,7 +9695,8 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 27] = [
+    const COSTED: [(&str, CostKw); 28] = [
+        ("escalate ", Keyword::Escalate),
         ("kicker ", Keyword::Kicker),
         ("morph ", Keyword::Morph),
         ("megamorph ", Keyword::Megamorph),
@@ -12864,6 +12960,10 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
     }
+    // "creature in your party" (Coveted Prize; CR 700.8).
+    if c.lit("creature in your party") {
+        return Some(QuantityExpr::PartySize(PlayerRef::You));
+    }
     // "color among permanents you control" (Chromatic Orrery; CR 105.2).
     let mut p = *c;
     if p.lit("color among ")
@@ -12968,6 +13068,9 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     }
     if text == "you're the monarch" {
         return Some(Condition::YouAreMonarch);
+    }
+    if text == "you have a full party" {
+        return Some(full_party());
     }
     // "if you control a red permanent other than ~" (CR 603.4).
     if let Some(rest) = text

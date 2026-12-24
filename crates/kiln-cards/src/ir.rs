@@ -318,6 +318,9 @@ pub enum Keyword {
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
     /// permanent makes a 1/1 token copy of itself as it enters.
     Offspring(Vec<CostPart>),
+    /// Escalate [cost] (CR 702.120a): paid for each mode chosen beyond the
+    /// first.
+    Escalate(Vec<CostPart>),
     /// Flanking (CR 702.25a).
     Flanking,
     /// Infect (CR 702.90): damage to players is poison, to creatures -1/-1 counters.
@@ -1855,6 +1858,17 @@ pub enum Effect {
     /// "The next spell [player] casts this turn can't be countered"
     /// (Mistrise Village; CR 101.2).
     NextSpellUncounterable(PlayerRef),
+    /// "The next creature spell you cast this turn can be cast as though it
+    /// had flash. that spell can't be countered. that creature enters with
+    /// an additional +1/+1 counter on it" (Savage Summoning; CR 601.3b,
+    /// 101.2, 614.1c): a boon the controller's next matching spell uses up.
+    NextSpellBoon {
+        filter: ObjectFilter,
+        flash: bool,
+        uncounterable: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        counter: Option<CounterKind>,
+    },
     /// "Choose an opponent at random": the game's random choice, stored
     /// under this name for `PlayerRef::Chosen`.
     ChooseRandomOpponent {
@@ -3384,6 +3398,8 @@ pub enum QuantityExpr {
     /// "for each color among [objects]" (Chromatic Orrery): the distinct
     /// colors of the permanents that match (CR 105.2).
     ColorsAmong(ObjectFilter),
+    /// The number of creatures in a player's party, 0 to 4 (CR 700.8a–b).
+    PartySize(PlayerRef),
     /// How much mana of one type was spent to cast it ("if {R}{R} was spent
     /// to cast it", Vibrance; CR 601.2h, 400.7d): `mana` is one symbol.
     ManaSpentOf {

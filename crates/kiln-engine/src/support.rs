@@ -108,6 +108,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Echo(c) | kiln_cards::ir::Keyword::Offspring(c),
             ) => cast_cost(c)?,
+            // CR 702.120a: added to the cost for each extra mode (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => cast_cost(c)?,
             // CR 702.153a: an optional additional cost and a copy trigger.
             Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => {
                 cast_cost(&crate::cast::casualty_cost(*n))?;
@@ -413,6 +415,7 @@ fn effect(e: &Effect) -> Check {
         Effect::ForEachPlayer { effect: x, .. } => effect(x),
         Effect::LookAtCards(what) => set(what),
         Effect::ExileSameName(_) | Effect::OwnersGainControl(_) => Ok(()),
+        Effect::NextSpellBoon { .. } => Ok(()),
         Effect::ForEachObject { what, effect: x } => {
             set(what)?;
             effect(x)
@@ -1214,6 +1217,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::ManaSpentOf { .. }
             | QuantityExpr::ColorsOf(_)
             | QuantityExpr::ColorsAmong(_)
+            | QuantityExpr::PartySize(_)
             | QuantityExpr::GreatestPower { .. }
             | QuantityExpr::TopOfLibraryManaValue(_)
             | QuantityExpr::Var(_) => Ok(()),

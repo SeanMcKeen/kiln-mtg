@@ -578,6 +578,16 @@ impl Game {
                         .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, this))
                         .map(Target::Object),
                 ),
+            // "target instant or sorcery card from your graveyard or exiled
+            // card with flashback you own" (Sorceress's Schemes).
+            TargetKind::Object(f) if off_battlefield_choice(f) => out.extend(
+                self.players
+                    .iter()
+                    .flat_map(|p| p.graveyard.iter().copied())
+                    .chain(self.exile.iter().copied())
+                    .filter(|id| Some(*id) != this && self.matches_filter(*id, f, you, this))
+                    .map(Target::Object),
+            ),
             // The source is `this` for "another target ..." and "it's blocking".
             TargetKind::Object(f) => out.extend(
                 self.battlefield
@@ -841,6 +851,11 @@ impl Game {
                     .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)))
                     && self.matches_filter(id, f, you, this)
             }
+            (TargetKind::Object(f), Target::Object(id)) if off_battlefield_choice(f) => {
+                self.obj(id).is_some_and(|o| {
+                    matches!(o.zone, ZoneId::Graveyard(_)) || o.zone == ZoneId::Exile
+                }) && self.matches_filter(id, f, you, this)
+            }
             (TargetKind::Object(f), Target::Object(id)) => {
                 self.on_battlefield(id)
                     && self.matches_filter(id, f, you, this)
@@ -921,4 +936,17 @@ fn zone_is(z: kiln_cards::ir::ZoneName, actual: ZoneId) -> bool {
             | (Z::Stack, ZoneId::Stack)
             | (Z::Command, ZoneId::Command)
     )
+}
+
+/// A target filter whose alternatives are all cards in graveyards or exile
+/// ("… card from your graveyard or exiled card with flashback you own").
+fn off_battlefield_choice(f: &ObjectFilter) -> bool {
+    f.zone.is_none()
+        && !f.any_of.is_empty()
+        && f.any_of.iter().all(|g| {
+            matches!(
+                g.zone,
+                Some(kiln_cards::ir::ZoneName::Graveyard | kiln_cards::ir::ZoneName::Exile)
+            )
+        })
 }

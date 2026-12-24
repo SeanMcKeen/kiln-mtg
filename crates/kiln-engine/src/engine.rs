@@ -200,6 +200,16 @@ pub(crate) enum Task {
     },
 }
 
+/// A "next spell you cast this turn" boon (Savage Summoning).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct SpellBoon {
+    pub(crate) player: PlayerId,
+    pub(crate) filter: ir::ObjectFilter,
+    pub(crate) flash: bool,
+    pub(crate) uncounterable: bool,
+    pub(crate) counter: Option<ir::CounterKind>,
+}
+
 /// A game in progress (or finished).
 #[derive(Debug, Clone)]
 pub struct Game {
@@ -296,6 +306,11 @@ pub struct Game {
     pub(crate) no_activations_eot: Vec<ObjectId>,
     /// Players whose next spell this turn can't be countered (Mistrise Village).
     pub(crate) next_uncounterable: Vec<PlayerId>,
+    /// "The next creature spell you cast this turn …" (Savage Summoning):
+    /// until used or the turn ends.
+    pub(crate) spell_boons: Vec<SpellBoon>,
+    /// Spells that enter with an additional counter from a boon (CR 614.1c).
+    pub(crate) boon_counters: Vec<(ObjectId, ir::CounterKind)>,
     /// How each spell's divided damage is split among its targets (CR 601.2d).
     pub(crate) divisions: Vec<(ObjectId, Vec<(Target, u32)>)>,
     /// Tokens that have left the battlefield (CR 704.5d candidates). Derived
@@ -614,6 +629,8 @@ impl Game {
             flash_restricted: Vec::new(),
             no_activations_eot: Vec::new(),
             next_uncounterable: Vec::new(),
+            spell_boons: Vec::new(),
+            boon_counters: Vec::new(),
             divisions: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
@@ -1041,6 +1058,10 @@ impl Game {
         }
         if !self.no_activations_eot.is_empty() {
             self.no_activations_eot.hash(&mut h);
+        }
+        if !self.spell_boons.is_empty() || !self.boon_counters.is_empty() {
+            self.spell_boons.hash(&mut h);
+            self.boon_counters.hash(&mut h);
         }
         if !self.next_uncounterable.is_empty() {
             self.next_uncounterable.hash(&mut h);
@@ -1505,6 +1526,28 @@ impl Game {
         self.move_object_with(id, to, top, |g, new| {
             g.add_entering_counters(new, counters.as_ref());
         })
+    }
+
+    /// Uses up `p`'s first boon matching the spell `spell` (card `def`) as
+    /// it's cast (Savage Summoning).
+    pub(crate) fn use_spell_boon(
+        &mut self,
+        p: PlayerId,
+        spell: ObjectId,
+        def: &crate::card::CardDef,
+    ) {
+        let Some(i) = self.spell_boons.iter().position(|b| {
+            b.player == p && crate::triggers::card_matches(self, def, p, &b.filter, p)
+        }) else {
+            return;
+        };
+        let b = self.spell_boons.remove(i);
+        if b.uncounterable && !self.uncounterable.contains(&spell) {
+            self.uncounterable.push(spell);
+        }
+        if let Some(k) = b.counter {
+            self.boon_counters.push((spell, k));
+        }
     }
 
     /// CR 614.1c: "this enters with N counters" whatever puts it onto the
@@ -4511,6 +4554,19 @@ impl Game {
                             }
                             if g.pool.tracks_entered_x() && x > 0 {
                                 g.entered_x.push((new, x));
+                            }
+                            // Savage Summoning (CR 614.1c).
+                            if !g.boon_counters.is_empty() {
+                                let ks: Vec<ir::CounterKind> = g
+                                    .boon_counters
+                                    .iter()
+                                    .filter(|(s, _)| *s == item.object)
+                                    .map(|(_, k)| *k)
+                                    .collect();
+                                g.boon_counters.retain(|(s, _)| *s != item.object);
+                                for k in ks {
+                                    g.add_counters(new, k, 1);
+                                }
                             }
                             g.bump_layers();
                             if let Some((kind, amount)) = &with_counters {

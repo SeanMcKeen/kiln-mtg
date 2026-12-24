@@ -227,6 +227,14 @@ fn spree_costs(def: &CardDef) -> Option<&[Vec<CostPart>]> {
     }
 }
 
+/// A spell's escalate cost (CR 702.120a), if it has one.
+fn escalate_cost(def: &CardDef) -> Option<&[CostPart]> {
+    def.abilities.iter().find_map(|a| match a {
+        Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => Some(c.as_slice()),
+        _ => None,
+    })
+}
+
 /// A spell's kicker cost (CR 702.33a), if it has one.
 fn kicker_cost(def: &CardDef) -> Option<Vec<CostPart>> {
     def.abilities.iter().find_map(|a| match a {
@@ -1232,9 +1240,14 @@ impl Game {
                         ) if crate::triggers::card_matches(self, def, p, f, p)
                     )
             });
+        // Savage Summoning: the next creature spell this turn.
+        let boon_flash = self.spell_boons.iter().any(|b| {
+            b.player == p && b.flash && crate::triggers::card_matches(self, def, p, &b.filter, p)
+        });
         own_flash
             || everyone_flash
             || filtered_flash
+            || boon_flash
             || def.is(CardType::Instant)
             || def.keywords.has(Keywords::FLASH)
             || def.abilities.contains(&kiln_cards::ir::Ability::Keyword(
@@ -1598,6 +1611,10 @@ impl Game {
             self.next_uncounterable.remove(i);
             self.uncounterable.push(spell);
         }
+        if !self.spell_boons.is_empty() {
+            let d = self.def(def).clone();
+            self.use_spell_boon(p, spell, &d);
+        }
         if from_library {
             self.library_casts.push(spell);
         }
@@ -1869,20 +1886,29 @@ impl Game {
                     modes.push(None);
                 }
                 if chosen < *max as usize {
-                    // Spree: a mode whose cost can't also be paid isn't offered.
-                    let base = spree_costs(def).and_then(|_| {
-                        self.spell_shape(def, None, item.cost, item.object, item.controller)
-                    });
+                    // Spree: a mode whose cost can't also be paid isn't offered;
+                    // nor, with escalate, a second or later mode (CR 702.120a).
+                    let esc = escalate_cost(def).filter(|_| chosen >= 1 && item.ability.is_none());
+                    let base = (spree_costs(def).is_some() || esc.is_some())
+                        .then(|| {
+                            self.spell_shape(def, None, item.cost, item.object, item.controller)
+                        })
+                        .flatten();
                     modes.extend(
                         self.ok_modes(def, item.ability, t.caster, Some(t.spell))
                             .into_iter()
                             .filter(|m| !item.modes.contains(m))
-                            .filter(|m| match (&base, spree_costs(def)) {
-                                (Some(b), Some(costs)) => {
+                            .filter(|m| match (&base, spree_costs(def), esc) {
+                                (Some(b), Some(costs), _) => {
                                     let mut s = b.clone();
                                     if let Some(parts) = costs.get(usize::from(*m)) {
                                         add_parts(&mut s, parts);
                                     }
+                                    self.shape_payable(t.caster, &ctx, &s, 0, &[], except)
+                                }
+                                (Some(b), None, Some(e)) => {
+                                    let mut s = b.clone();
+                                    add_parts(&mut s, e);
                                     self.shape_payable(t.caster, &ctx, &s, 0, &[], except)
                                 }
                                 _ => true,
@@ -2818,6 +2844,18 @@ impl Game {
                 if let Some(parts) = costs.get(usize::from(*m)) {
                     add_parts(&mut shape, parts);
                 }
+            }
+        }
+        // CR 702.120a: escalate, for each mode beyond the first.
+        if ability.is_none()
+            && let Some(e) = escalate_cost(def)
+            && let Some(item) = self
+                .stack
+                .iter()
+                .find(|s| s.is_spell() && s.object == object)
+        {
+            for _ in 1..item.modes.len() {
+                add_parts(&mut shape, e);
             }
         }
         // CR 601.2b: the chosen "[A] or [B]" additional cost.

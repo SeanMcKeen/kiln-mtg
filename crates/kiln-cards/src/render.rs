@@ -1322,6 +1322,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Plot(c) => format!("plot {}", costs(c)),
         Keyword::Ninjutsu(c) => format!("ninjutsu {}", costs(c)),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
+        Keyword::Escalate(c) => format!("escalate {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
         Keyword::Flanking => "flanking".into(),
@@ -2438,11 +2439,60 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             )
         };
     }
+    if let Effect::NextSpellBoon {
+        filter,
+        flash: true,
+        uncounterable: true,
+        counter: Some(CounterKind::PlusOne),
+    } = e
+        && filter.types == ["creature"]
+    {
+        return "the next creature spell you cast this turn can be cast as though it had flash. that spell can't be countered. that creature enters with an additional +1/+1 counter on it".into();
+    }
     if let Effect::OwnersGainControl(f) = e {
         return format!(
             "each player gains control of all {} they own",
             filter_phrase(f, true)
         );
+    }
+    // Sarinth Steelseeker.
+    if let Effect::LookAtTopEach {
+        who: PlayerRef::You,
+        count: Quantity::Fixed(1),
+        takes,
+        rest: crate::ir::RestOrder::TopAnyOrder,
+    } = e
+        && let [land, other] = takes.as_slice()
+        && land.filter.types == ["land"]
+        && land.to == Destination::Hand
+        && other.filter == ObjectFilter::default()
+        && other.to == Destination::Graveyard
+        && land.up_to == 1
+        && other.up_to == 1
+        && !land.exactly
+        && !other.exactly
+    {
+        return "look at the top card of your library. if it's a land card, you may reveal it and put it into your hand. if you don't put the card into your hand, you may put it into your graveyard".into();
+    }
+    // Sorceress's Schemes.
+    let schemes = |x: &Effect| {
+        matches!(x, Effect::Move {
+            what: ObjectSet::One(ObjectRef::Target(i)),
+            to: Destination::Hand,
+            under_owners: false,
+        } if t.get(usize::from(*i)).is_some_and(|s| matches!(&s.what,
+            TargetKind::Object(f) if f.any_of.len() == 2
+                && f.any_of.iter().all(|g| matches!(g.zone, Some(ZoneName::Graveyard | ZoneName::Exile))))))
+    };
+    const SCHEMES: &str = "return target instant or sorcery card from your graveyard or exiled card with flashback you own to your hand";
+    if schemes(e) {
+        return SCHEMES.into();
+    }
+    if let Effect::Seq(v) = e
+        && let [first, then] = v.as_slice()
+        && schemes(first)
+    {
+        return format!("{SCHEMES}. {}", effect(then, t));
     }
     // Surgical Extraction.
     if let Effect::Seq(v) = e
@@ -6108,6 +6158,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
         QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
         QuantityExpr::ColorsAmong(f) => format!("color among {}", filter_phrase(f, true)),
+        QuantityExpr::PartySize(PlayerRef::You) => "creature in your party".into(),
         QuantityExpr::GraveyardsWithAtLeast(n) => {
             format!("graveyard with {} or more cards in it", number_word(*n))
         }
@@ -6128,6 +6179,10 @@ fn if_phrase(c: &Condition) -> Option<String> {
         Condition::GiftPromised => "the gift was promised".into(),
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),
         Condition::YouAreMonarch => "you're the monarch".into(),
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
+            Quantity::Fixed(4),
+        ) => "you have a full party".into(),
         // "an artifact card was discarded this way".
         Condition::RememberedMatches { name, filter } if name == "discarded" => {
             format!("a {} was discarded this way", card_phrase(filter))
@@ -6187,6 +6242,10 @@ fn activation_phrase(c: &Condition) -> String {
             format!("enchanted creature is {}", words.join(" and "))
         }
         Condition::YouAreMonarch => "you're the monarch".into(),
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::PartySize(PlayerRef::You)),
+            Quantity::Fixed(4),
+        ) => "you have a full party".into(),
         Condition::Kicked => "it was kicked".into(),
         Condition::SpellsCastLastTurn(2) => "a player cast two or more spells last turn".into(),
         Condition::Not(k) if **k == Condition::SpellsCastLastTurn(1) => {

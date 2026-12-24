@@ -3044,6 +3044,20 @@ impl Game {
                     self.next_uncounterable.push(p);
                 }
             }
+            Effect::NextSpellBoon {
+                filter,
+                flash,
+                uncounterable,
+                counter,
+            } => {
+                self.spell_boons.push(crate::engine::SpellBoon {
+                    player: t.ctx.controller,
+                    filter: filter.clone(),
+                    flash: *flash,
+                    uncounterable: *uncounterable,
+                    counter: *counter,
+                });
+            }
             Effect::ChooseRandomOpponent { store } => {
                 let me = t.ctx.controller;
                 let opponents: Vec<PlayerId> = self
@@ -5361,6 +5375,11 @@ impl Game {
                         .max()
                         .unwrap_or(0)
                 }
+                // CR 700.8a-b: the best assignment of creatures to roles.
+                QuantityExpr::PartySize(who) => match self.player_ref(ctx, who) {
+                    Some(p) => i64::from(self.party_size(p)),
+                    None => 0,
+                },
                 // CR 105.2: the distinct colors among the matching permanents.
                 QuantityExpr::ColorsAmong(f) => {
                     let all = self
@@ -9122,6 +9141,47 @@ fn remember_more(ctx: &mut EffectCtx, name: &str, id: ObjectId) {
         None => ctx
             .remembered
             .push((name.into(), std::iter::once(id).collect())),
+    }
+}
+
+impl Game {
+    /// The number of creatures in `p`'s party (CR 700.8): up to one each of
+    /// Cleric, Rogue, Warrior and Wizard, each creature filling one role,
+    /// counted the way that gives the most (CR 700.8b).
+    pub(crate) fn party_size(&self, p: PlayerId) -> u32 {
+        const ROLES: [&str; 4] = ["Cleric", "Rogue", "Warrior", "Wizard"];
+        // For each role, up to four candidates: with at most three other
+        // roles taking one each, a fourth is always free.
+        let candidates: Vec<Vec<ObjectId>> = ROLES
+            .iter()
+            .map(|r| {
+                self.battlefield
+                    .iter()
+                    .copied()
+                    .filter(|id| {
+                        self.chars(*id).is_some_and(|c| {
+                            c.controller() == p && c.is(kiln_types::CardType::Creature)
+                        }) && self.has_subtype(*id, r)
+                    })
+                    .take(4)
+                    .collect()
+            })
+            .collect();
+        fn best(c: &[Vec<ObjectId>], used: &mut Vec<ObjectId>) -> u32 {
+            let Some((first, rest)) = c.split_first() else {
+                return 0;
+            };
+            let mut top = best(rest, used);
+            for id in first {
+                if !used.contains(id) {
+                    used.push(*id);
+                    top = top.max(1 + best(rest, used));
+                    used.pop();
+                }
+            }
+            top
+        }
+        best(&candidates, &mut Vec::new())
     }
 }
 

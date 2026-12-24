@@ -318,6 +318,8 @@ impl GameBuilder {
             flash_restricted: Vec::new(),
             no_activations_eot: Vec::new(),
             next_uncounterable: Vec::new(),
+            spell_boons: Vec::new(),
+            boon_counters: Vec::new(),
             divisions: Vec::new(),
             counters,
             pending_triggers: Vec::new(),

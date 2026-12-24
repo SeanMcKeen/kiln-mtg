@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Sarinth Steelseeker: an artifact entering lets you take a land from the top of your library, or else put the top card into your graveyard (CR 701.20a, 603.2)"
+cr: ["603.2", "701.20a", "401.4"]
+verifies: [Sarinth Steelseeker]
+players:
+  - battlefield: [Sarinth Steelseeker, Mountain]
+    hand: [Sol Ring, Mind Stone]
+    library: [Forest, Lightning Bolt, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: Pay with Mountain
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Take Forest"] } }
+  - choose: Take Forest
+  - check: { zones: { P1.hand: [Mind Stone, Forest], P1.library: [Lightning Bolt, Island] } }
+  - choose: Cast Mind Stone
+  - choose: Pay with Sol Ring
+  - pass_all
+  - pass_all
+  # A nonland card: only the graveyard choice.
+  - check: { decision: { player: P1, options: ["Stop", "Take Lightning Bolt"] } }
+  - choose: Take Lightning Bolt
+expect:
+  zones:
+    P1.hand: [Forest]
+    P1.graveyard: [Lightning Bolt]
+    P1.library: [Island]

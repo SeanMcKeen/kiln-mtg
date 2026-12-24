@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Coveted Prize: {1} less for each creature in your party; with a full party, a free spell of mana value 4 or less from your hand (CR 700.8, 601.2f, 118.9)"
+cr: ["700.8a", "700.8c", "601.2f", "118.9", "701.23a"]
+verifies: [Coveted Prize]
+players:
+  - battlefield: [Swamp, Mother of Runes, Night Market Lookout, Glistener Elf, Magus of the Candelabra]
+    hand: [Coveted Prize]
+    library: [Grizzly Bears, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  # A full party: {4}{B} less {4}.
+  - choose: Cast Coveted Prize
+  - check: { decision: { player: P1, options: ["Pay with Swamp", "Pay manually"] } }
+  - choose: Pay with Swamp
+  - pass_all
+  - choose: Find Grizzly Bears
+  # A full party: cast a spell from the hand for free.
+  - choose: "Yes"
+  # The only spell in hand is cast.
+  - check: { zones: { stack: [Grizzly Bears], P1.hand: [] } }
+  - pass_all
+expect:
+  zones:
+    P1.battlefield: [Swamp, Mother of Runes, Night Market Lookout, Glistener Elf, Magus of the Candelabra, Grizzly Bears]
+    P1.graveyard: [Coveted Prize]
+    P1.library: [Island]
