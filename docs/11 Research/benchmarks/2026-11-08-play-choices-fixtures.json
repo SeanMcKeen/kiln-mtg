@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "pure presentation helpers and actual Svelte choice DOM fixtures; no engine/provider/native graphics claims",
+  "checks": [
+    "reference identities include kind and exact stack revision/occurrence",
+    "unknown future groups retain a generic label",
+    "mana formatting distinguishes generic and colorless without calculating legality",
+    "related references use native IDs rather than labels",
+    "legacy labels and future decisions remain explicitly selectable by original index",
+    "inspection never chooses an action and option indices stay exact strings",
+    "complete payment details distinguish convoke and never auto-answer a single choice",
+    "oversized structured previews fall back to the full original label",
+    "mutation receipts disable choosing and card inspection controls",
+    "pending option replies show loading without inventing empty legal sets"
+  ]
+}

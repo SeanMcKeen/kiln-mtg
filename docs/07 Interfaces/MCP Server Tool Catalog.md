@@ -2,7 +2,7 @@
 type: design
 status: draft
 tags: [interfaces, mcp, agents]
-updated: 2026-10-27
+updated: 2026-11-03
 ---
 
 # MCP Server Tool Catalog (draft)
@@ -47,6 +47,29 @@ These are workflow-shaped and namespaced `kiln_*` tools, served by `kiln mcp ser
 - `kiln_rules_scenario` returns `result` in the scenario format's words (`win P1 on turn 3`, `draw on turn N`, `in_progress`).
 - Errors come back as tool errors (`isError`) with the fix: unknown spec keys name the closest key, unknown runs point to `kiln_sim_run`, and misspelled cards get suggestions.
 - `tools/mcp-smoke/smoke.py` drives every tool over stdio.
+
+## Initial managed adapter (M14 W05)
+
+`kiln mcp serve --managed --workdir PATH` serves `kiln_workspace_call` as a thin typed adapter to an already running independent workspace service. It exposes strict workspace requests for preparation operations, submission, job paging/status and revision-checked pause/cancel/resume. Connection handshake is automatic; direct hello and service.stop calls are excluded. It does not expose the direct server's import/inspect/live tools or own any simulation threads. Managed and live flags conflict. `kiln mcp setup --managed --workdir PATH` prints absolute workspace-bound JSON configuration and a service-start argument array.
+
+The external coding agent uses its own configured account for reasoning/playbook authoring. Kiln does not inspect subscription authentication/usage or start an API fallback. Managed jobs reject nested paid `llm` recipes. Agent control of individual game choices is a later session capability. Service/MCP process-lifetime and billing-route acceptance scenarios have not been exercised for this initial adapter; see [[Workbench Implementation Guide]]. Existing direct mode keeps its prior behavior.
+
+## Managed read and report extensions (M14 W05/W06)
+
+`kiln_workspace_call` also forwards typed owner-only game/log/report/chart reads,
+saved-choice replay operations, `jobs.progress`, and revision-checked
+`reports.retry` / `reports.cancel`. Report retries use saved original evidence;
+report cancellation preserves committed simulation games. Report pages/job
+snapshots expose `report_error` and `report_cancel_requested` separately from
+simulation state. `operations.cancel` supports replay seek and spec preparation.
+
+`jobs.progress` pages durable count/active-time checkpoints with a pinned history
+upper bound. Missing execution time remains unknown; this is an operational
+series, excluded from deterministic simulation statistics. `jobs.list` and other
+analysis reads use a bounded worker budget; service shutdown cancels active reads
+and rejects new analysis work. These capabilities do not implement playable
+sessions or seat/public projections. Behavioral and performance acceptance remain
+pending in [[Workbench Implementation Guide]].
 
 ## Evaluation (M8)
 Write about 15 realistic agent tasks (US-1 through US-8 variants), run them with Claude, and measure success, tool calls, tokens and errors. Iterate on descriptions.

@@ -1,0 +1,5 @@
+<script lang="ts">
+ import type {FriendObject} from '../../lib/protocol/workspace';
+ let {card,onChoices,disabled=false}:{card:FriendObject;onChoices?:(id:string,name:string)=>void;disabled?:boolean}=$props();
+</script>
+<article class="board-card" class:tapped={card.tapped}><strong>{card.name}</strong><small>Seat {card.controller+1} · {card.tapped?'Tapped':'Untapped'}</small>{#if card.owner!==card.controller}<small>Owned by seat {card.owner+1}</small>{/if}{#if card.power!=null}<span>{card.power}/{card.toughness}</span>{/if}{#if card.damage}<small>{card.damage} damage marked</small>{/if}{#if card.attacking!=null}<small>Attacking seat {card.attacking+1}</small>{/if}{#if card.blocking}<small>Blocking {card.blocking}</small>{/if}{#each card.counters as counter}<small>{counter.count} {counter.kind}</small>{/each}{#if card.commander||card.token}<small>{[card.commander?'Commander':'',card.token?'Token':''].filter(Boolean).join(' · ')}</small>{/if}<small class="mono">{card.object_ref}</small>{#if onChoices}<button class="text-button" {disabled} onclick={()=>onChoices?.(card.object_ref,card.name)}>Legal choices for {card.name}</button>{/if}</article>

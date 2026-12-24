@@ -1,7 +1,7 @@
 //! Resolving an experiment's decks: sources, legality and the coverage gate
 //! (FR-S8, M7 plan S3), and A/B variants (S13).
 
-use std::path::Path;
+use std::{io::Read, path::Path, sync::atomic::AtomicBool};
 
 use kiln_cards::CoverageLevel;
 use kiln_data::CardDb;
@@ -36,14 +36,32 @@ pub fn resolve_decks(
     db: &CardDb,
     lib: &Library,
 ) -> Result<(Vec<ResolvedDeck>, Vec<String>), ExperimentError> {
+    resolve_decks_controlled(spec, spec_dir, db, lib, &super::control::NEVER)
+}
+
+pub fn resolve_decks_controlled(
+    spec: &Spec,
+    spec_dir: &Path,
+    db: &CardDb,
+    lib: &Library,
+    cancel: &AtomicBool,
+) -> Result<(Vec<ResolvedDeck>, Vec<String>), ExperimentError> {
+    super::control::check(cancel)?;
     let mut decks = Vec::new();
     let mut warnings = Vec::new();
     let mut parsed_by_id = Vec::new();
     for d in &spec.decks {
+        super::control::check(cancel)?;
         let (text, filename) = match &d.source {
             DeckSource::File(f) => {
                 let path = spec_dir.join(f);
-                let text = std::fs::read_to_string(&path).map_err(|e| ExperimentError::Deck {
+                let read = || -> Result<String, std::io::Error> {
+                    let mut text = String::new();
+                    super::control::Reader(std::fs::File::open(&path)?, cancel)
+                        .read_to_string(&mut text)?;
+                    Ok(text)
+                };
+                let text = read().map_err(|e| ExperimentError::Deck {
                     id: d.id.clone(),
                     message: format!("can't read {}: {e}", path.display()),
                 })?;
@@ -52,12 +70,15 @@ pub fn resolve_decks(
             DeckSource::Text(t) | DeckSource::MoxfieldExport(t) => (t.clone(), None),
         };
         let parsed = parse_deck(&text, filename.as_deref());
+        super::control::check(cancel)?;
         let deck = check(spec, db, lib, &d.id, None, &parsed, &mut warnings)?;
+        super::control::check(cancel)?;
         parsed_by_id.push((d.id.clone(), parsed));
         decks.push(deck);
     }
     if spec.mode == Mode::Ab {
         for (name, v) in &spec.variants {
+            super::control::check(cancel)?;
             let Some((_, base)) = parsed_by_id.iter().find(|(id, _)| *id == v.base) else {
                 continue; // validate() already rejected an unknown base
             };
@@ -76,9 +97,11 @@ pub fn resolve_decks(
                 &parsed,
                 &mut warnings,
             )?;
+            super::control::check(cancel)?;
             decks.push(deck);
         }
     }
+    super::control::check(cancel)?;
     Ok((decks, warnings))
 }
 

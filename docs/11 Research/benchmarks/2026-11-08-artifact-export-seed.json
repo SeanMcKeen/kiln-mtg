@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "scope": "raw exported portable spec retains max-u64 seed without a JavaScript numeric round trip",
+  "source": "/private/tmp/kiln-artifact-export-dom-20261108-05/original-run-export/inputs/spec.json",
+  "sha256": "080a64b6bb28df4caa633ca50d16cd11601b17b0b2593a58e8e127913d84ada7",
+  "exact_seed": "18446744073709551615"
+}

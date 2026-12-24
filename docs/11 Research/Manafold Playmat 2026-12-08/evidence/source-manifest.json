@@ -1,0 +1,71 @@
+{
+  "research_date": "2026-12-08",
+  "requested_domain": "manafold.com",
+  "confirmed_domain": "playmanafold.com",
+  "repository_head": "f5e7c8cea3f33380a0ed746bcb4b5ac521d0d039",
+  "repository_dirty": true,
+  "sources": [
+    {
+      "id": "home",
+      "url": "https://playmanafold.com/",
+      "bytes": 26854,
+      "sha256": "6facf3f244ccb02e7ba71cf64d0cf79b44a02202029ddb3a63c128d76720e299",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": false
+    },
+    {
+      "id": "faq",
+      "url": "https://playmanafold.com/faq",
+      "bytes": 13212,
+      "sha256": "8c31b8dedeb0a443edaf0e4caca77be77812532a96d49b791c3e7d7be302b7ff",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": false
+    },
+    {
+      "id": "theme-css",
+      "url": "https://playmanafold.com/assets/BXV9XU4p.css",
+      "bytes": 20671,
+      "sha256": "48f0c5b18879beb9b76b491f12a480de1c3ba5b5249da206ed53687a8fdedd28",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": false
+    },
+    {
+      "id": "layout-css",
+      "url": "https://playmanafold.com/assets/DmFGGJLz.css",
+      "bytes": 745055,
+      "sha256": "567a5a20e19ac984504cc9e2d217dd4ff1ac26ecf450f33492a73e67ebe165cb",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": false
+    },
+    {
+      "id": "entry-js",
+      "url": "https://playmanafold.com/assets/BfIu0j8q.js",
+      "bytes": 101049,
+      "sha256": "ecca90ac6a6f639c88eddbbaa206fc7527ef782a4185ccb170d42f42c1be1723",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": false
+    },
+    {
+      "id": "game-ui-js",
+      "url": "https://playmanafold.com/assets/o3BpwWQ_.js",
+      "bytes": 1222197,
+      "sha256": "64c0b2806f4bbaadbbbb45da2a9ea2ff20c8f999b31e12f025e2b62ccecadd7e",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": false
+    },
+    {
+      "id": "promotional-image",
+      "url": "https://playmanafold.com/og-image.jpg",
+      "bytes": 93814,
+      "sha256": "1a67a0cb98c74844b7ffa798cc8dadde642cb6a63fa9c7556bcaeece4eec721b",
+      "method": "Public HTTPS GET; explicit DNS resolution; TLS certificate validation retained",
+      "retained_in_repository": true
+    }
+  ],
+  "limitations": [
+    "No live gameplay walkthrough: Chromium macOS bootstrap error 141; WebKit abort; Firefox launch failure.",
+    "Public bundle inspection establishes UI code presence, not runtime correctness or reachability.",
+    "Promotional image is publisher artwork, not a captured live game.",
+    "Do not reuse reference assets or source code in product."
+  ]
+}

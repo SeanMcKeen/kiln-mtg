@@ -1,6 +1,8 @@
 //! Playing an experiment's games (M7 plan S4–S7, S13): configurations,
 //! seating, policies, limits, and one [`GameRecord`] per game.
 
+use kiln_engine::replay::ReplayMetadata;
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -17,11 +19,16 @@ use kiln_playbook::{Playbook, PlaybookPolicy};
 use kiln_policy::{Compose, GreedyPolicy, PassivePolicy, Policy, RandomPolicy};
 use kiln_protocol::record::{BASE_CONFIG, Elimination, GameRecord, Outcome, Timing};
 use kiln_protocol::spec::{Mode, PolicySpec, Seating, Spec};
+use kiln_protocol::workspace::{
+    Retention, U64,
+    artifacts::{ExecutionFailure, FailureKind},
+};
 use kiln_protocol::{ResolvedSpec, parse};
 use kiln_search::{PolicyFactory, SearchConfig, SearchPolicy};
 use kiln_types::{OracleId, PlayerId};
 
-use super::{ExperimentError, ResolvedDeck, facts, resolve_decks};
+use super::capture::{CaptureSink, CaptureTrace, DecisionLog, EventCursor};
+use super::{ExperimentError, ResolvedDeck, facts};
 use crate::library::Library;
 use crate::live::CardText;
 use crate::llm::{LlmConfig, LlmPolicy, SharedOracle};
@@ -31,11 +38,50 @@ use crate::runner::policy_seed;
 pub const OPPONENT: &str = "opponent";
 
 /// A finished game, with its replay and raw events when asked for.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Played {
     pub record: GameRecord,
     pub replay: Option<Replay>,
     pub events: Option<Vec<Event>>,
+    /// Managed-run evidence captured during this execution, never a rerun.
+    pub capture: Option<CaptureTrace>,
+}
+
+/// Original evidence delivered to a CaptureSink. The wrapped Played has no
+/// buffered choices, events or Replay; the bounded envelope/digest binds the
+/// writer's saved rows to this execution. Artifact writers validate both.
+#[derive(Debug)]
+pub struct StreamedPlayed {
+    played: Played,
+    replay: Option<ReplayMetadata>,
+    decision_digest: String,
+}
+impl StreamedPlayed {
+    pub fn played(&self) -> &Played {
+        &self.played
+    }
+    pub fn replay(&self) -> Option<&ReplayMetadata> {
+        self.replay.as_ref()
+    }
+    pub fn decision_digest(&self) -> &str {
+        &self.decision_digest
+    }
+}
+
+struct PlayOutcome {
+    played: Played,
+    game: Option<Game>,
+    replay: Option<ReplayMetadata>,
+    decision_digest: String,
+}
+
+#[derive(Default)]
+struct PlayOptions<'a> {
+    replay: bool,
+    log_events: bool,
+    capture: Option<Retention>,
+    sink: Option<&'a mut dyn CaptureSink>,
+    policies: Option<Vec<Box<dyn Policy>>>,
 }
 
 /// One deck as card ids in the experiment's pool.
@@ -81,20 +127,58 @@ impl Experiment {
         db: &CardDb,
         lib: &Library,
     ) -> Result<Self, ExperimentError> {
+        Self::prepare_controlled(resolved, spec_dir, db, lib, &super::control::NEVER)
+    }
+
+    /// Cooperative preparation; current deck validation, pool construction and
+    /// individual playbook compiler calls finish before observing cancellation.
+    pub fn prepare_controlled(
+        resolved: ResolvedSpec,
+        spec_dir: &Path,
+        db: &CardDb,
+        lib: &Library,
+        cancel: &AtomicBool,
+    ) -> Result<Self, ExperimentError> {
+        super::control::check(cancel)?;
+        let result = Self::prepare_inner(resolved, spec_dir, db, lib, cancel);
+        super::control::check(cancel)?;
+        result
+    }
+
+    fn prepare_inner(
+        resolved: ResolvedSpec,
+        spec_dir: &Path,
+        db: &CardDb,
+        lib: &Library,
+        cancel: &AtomicBool,
+    ) -> Result<Self, ExperimentError> {
         let spec = &resolved.spec;
-        let (decks, mut warnings) = resolve_decks(spec, spec_dir, db, lib)?;
+        let (decks, mut warnings) =
+            super::decks::resolve_decks_controlled(spec, spec_dir, db, lib, cancel)?;
         let mut books = BTreeMap::new();
         for path in parse::playbook_paths(spec) {
+            super::control::check(cancel)?;
             let file = spec_dir.join(&path);
-            let text = std::fs::read_to_string(&file).map_err(|e| {
+            use std::io::Read;
+            let read = || -> Result<String, std::io::Error> {
+                let mut text = String::new();
+                super::control::Reader(std::fs::File::open(&file)?, cancel)
+                    .read_to_string(&mut text)?;
+                Ok(text)
+            };
+            let text = read().map_err(|e| {
                 ExperimentError::Playbook(format!("can't read playbook {}: {e}", file.display()))
             })?;
+            super::control::check(cancel)?;
             let book = Playbook::compile(&path, &text)
                 .map_err(|e| ExperimentError::Playbook(e.to_string()))?;
+            super::control::check(cancel)?;
             books.insert(path, Arc::new(book));
         }
         warnings.splice(0..0, resolved.warnings.iter().cloned());
+        super::control::check(cancel)?;
         let (pool, ids) = lib.pool();
+        super::control::check(cancel)?;
         // Card text for LLM payloads, only when an LLM plays.
         let pool_names: Vec<String> = if uses_llm(spec) {
             pool.iter()
@@ -120,8 +204,10 @@ impl Experiment {
         };
         let mut play = Vec::new();
         for d in &decks {
+            super::control::check(cancel)?;
             let mut cards = Vec::new();
             for (o, qty) in &d.cards {
+                super::control::check(cancel)?;
                 let id = def(o, &d.id)?;
                 cards.extend(std::iter::repeat_n(id, *qty as usize));
             }
@@ -162,6 +248,7 @@ impl Experiment {
             }
             Mode::Ab => {
                 for (i, d) in decks.iter().enumerate().skip(spec.decks.len()) {
+                    super::control::check(cancel)?;
                     let Some(base) = d.base.as_ref() else {
                         continue;
                     };
@@ -268,7 +355,16 @@ impl Experiment {
     /// [`Experiment::play`] with the event log on (for inspecting a game).
     pub fn play_logged(&self, config: &Config, index: u64) -> Option<(Played, Option<Game>)> {
         let never = AtomicBool::new(false);
-        self.play_inner(config, index, &never, true, true)
+        self.play_inner(
+            config,
+            index,
+            &never,
+            PlayOptions {
+                replay: true,
+                log_events: true,
+                ..PlayOptions::default()
+            },
+        )
     }
 
     /// The game setup and seat decks for game `index` of `config`.
@@ -347,8 +443,77 @@ impl Experiment {
         cancel: &AtomicBool,
         replay: bool,
     ) -> Option<Played> {
-        self.play_inner(config, index, cancel, replay, false)
-            .map(|(p, _)| p)
+        self.play_inner(
+            config,
+            index,
+            cancel,
+            PlayOptions {
+                replay,
+                ..PlayOptions::default()
+            },
+        )
+        .map(|(p, _)| p)
+    }
+
+    /// Managed path: always retain the original choices and policy reasons.
+    /// Both retention modes log in-engine; compact changes disk retention,
+    /// never setup flags or what a policy can observe. Cancellation yields no
+    /// completed evidence. Setup/rejected-choice failures are classified in
+    /// the capture metadata instead of being counted as ordinary capped games.
+    pub fn play_captured(
+        &self,
+        config: &Config,
+        index: u64,
+        cancel: &AtomicBool,
+        retention: Retention,
+    ) -> Option<Played> {
+        self.play_inner(
+            config,
+            index,
+            cancel,
+            PlayOptions {
+                replay: true,
+                log_events: true,
+                capture: Some(retention),
+                sink: None,
+                policies: None,
+            },
+        )
+        .map(|(played, _)| played)
+    }
+
+    /// Stream original log rows to a host writer without retaining a second
+    /// event/decision vectors or a buffered replay. Engine history remains
+    /// buffered until all consumers support acknowledged prefix release.
+    /// None means explicit cancellation; Err means capture I/O failed and no
+    /// completed evidence may be published from this attempt.
+    pub fn play_captured_to(
+        &self,
+        config: &Config,
+        index: u64,
+        cancel: &AtomicBool,
+        retention: Retention,
+        sink: &mut dyn CaptureSink,
+    ) -> std::io::Result<Option<StreamedPlayed>> {
+        self.try_play_inner(
+            config,
+            index,
+            cancel,
+            PlayOptions {
+                replay: true,
+                log_events: true,
+                capture: Some(retention),
+                sink: Some(sink),
+                policies: None,
+            },
+        )
+        .map(|played| {
+            played.map(|outcome| StreamedPlayed {
+                played: outcome.played,
+                replay: outcome.replay,
+                decision_digest: outcome.decision_digest,
+            })
+        })
     }
 
     fn play_inner(
@@ -356,15 +521,31 @@ impl Experiment {
         config: &Config,
         index: u64,
         cancel: &AtomicBool,
-        replay: bool,
-        log_events: bool,
+        options: PlayOptions<'_>,
     ) -> Option<(Played, Option<Game>)> {
+        self.try_play_inner(config, index, cancel, options)
+            .expect("buffered original capture performs no I/O")
+            .map(|outcome| (outcome.played, outcome.game))
+    }
+
+    fn try_play_inner(
+        &self,
+        config: &Config,
+        index: u64,
+        cancel: &AtomicBool,
+        mut options: PlayOptions<'_>,
+    ) -> std::io::Result<Option<PlayOutcome>> {
+        if cancel.load(Ordering::Relaxed) {
+            return Ok(None);
+        }
         let spec = &self.resolved.spec;
         let (mut setup, seats) = self.setup(config, index);
-        setup.rules.log_events |= log_events;
+        setup.rules.log_events |= options.log_events;
         let opening = spec.mode == Mode::OpeningHands;
         let goldfish = spec.mode == Mode::Goldfish;
-        let mut recorder = replay.then(Recorder::new);
+        let mut recorder = (options.replay && options.sink.is_none()).then(Recorder::new);
+        let mut decision_digest = Sha256::new();
+        let mut capture = options.capture.map(CaptureTrace::new);
         let mut hands: Option<Vec<Vec<DefId>>> = None;
         let n = seats.len();
         let started = Instant::now();
@@ -393,25 +574,41 @@ impl Experiment {
         let mut game = match Game::new(Arc::clone(&self.pool), &setup) {
             Ok(g) => g,
             Err(e) => {
+                if let Some(trace) = &mut capture {
+                    trace.failure = Some(ExecutionFailure {
+                        kind: FailureKind::Setup,
+                        message: e.to_string(),
+                    });
+                }
                 record.capped = Some(format!("setup failed: {e}"));
-                return Some((
-                    Played {
+                return Ok(Some(PlayOutcome {
+                    played: Played {
                         record,
                         replay: None,
                         events: None,
+                        capture,
                     },
-                    None,
-                ));
+                    game: None,
+                    replay: None,
+                    decision_digest: format!("{:x}", decision_digest.finalize()),
+                }));
             }
         };
-        let mut policies = self.policies(&seats);
+        let mut capture_cursor = EventCursor::new(&game);
+        if let Some(trace) = &mut capture {
+            trace.events_since(&game, &mut capture_cursor, &mut options.sink)?;
+        }
+        if let Some(sink) = options.sink.as_deref_mut() {
+            sink.checkpoint(&mut game)?;
+        }
+        let mut policies = options.policies.unwrap_or_else(|| self.policies(&seats));
         for (seat, p) in policies.iter_mut().enumerate() {
             p.begin_game(seat_id(seat), policy_seed(setup.seed, seat));
         }
         let mut policy_us = vec![0u64; n];
         while let Some(d) = game.pending() {
             if cancel.load(Ordering::Relaxed) {
-                return None;
+                return Ok(None);
             }
             // The first decision of turn 1: every opening hand is final.
             if hands.is_none() && game.turn().number >= 1 {
@@ -460,22 +657,70 @@ impl Experiment {
                 asked = Some(seat);
                 choice.min(u32::try_from(count - 1).unwrap_or(0))
             };
+            let rationale = options
+                .replay
+                .then(|| asked.and_then(|s| policies[s].rationale()))
+                .flatten();
+            let decision_log = capture.as_ref().map(|trace| DecisionLog {
+                format: "kiln-decision/1".into(),
+                choice_offset: U64(record.decisions),
+                decision_id: U64(d.id.0),
+                option,
+                label: game
+                    .view(game.decider_for(d.player))
+                    .option_label(option as usize)
+                    .unwrap_or_default(),
+                kind: kind_name(&d.kind),
+                rule_refs: vec![d.cr.to_string()],
+                player: u32::from(d.player.0),
+                controller: u32::from(game.decider_for(d.player).0),
+                turn: game.turn().number,
+                step: format!("{:?}", game.turn().step),
+                active_seat: u32::from(game.turn().active.0),
+                event_start: trace.event_count,
+                event_end: trace.event_count,
+                policy: asked.map_or_else(|| "single_option".into(), |s| policies[s].name()),
+                rationale: rationale.clone(),
+            });
             let applied = match &mut recorder {
                 Some(r) => {
                     let applied = r.apply(&mut game, option);
                     // Annotated replays (M10 plan L5): why the policy chose it.
-                    if let Some(why) = asked.and_then(|s| policies[s].rationale()) {
+                    if applied.is_ok()
+                        && let Some(why) = rationale
+                    {
                         r.annotate(why);
                     }
                     applied
                 }
                 None => game.apply_option(option),
             };
-            if applied.is_err() {
+            if let Err(error) = applied {
+                if let Some(trace) = &mut capture {
+                    trace.failure = Some(ExecutionFailure {
+                        kind: FailureKind::EngineRejectedChoice,
+                        message: error.to_string(),
+                    });
+                }
                 record.capped = Some("engine rejected an offered option".into());
                 break;
             }
             record.decisions += 1;
+            if let (Some(trace), Some(mut decision)) = (&mut capture, decision_log) {
+                decision.event_end = U64(game.logged_event_count());
+                if let Some(sink) = options.sink.as_deref_mut() {
+                    sink.decision(&decision)?;
+                    serde_json::to_writer(&mut DigestWriter(&mut decision_digest), &decision)?;
+                    decision_digest.update(b"\n");
+                } else {
+                    trace.decisions.push(decision);
+                }
+                capture_cursor.choices = record.decisions;
+                trace.events_since(&game, &mut capture_cursor, &mut options.sink)?;
+            }
+            if let Some(sink) = options.sink.as_deref_mut() {
+                sink.checkpoint(&mut game)?;
+            }
             note_eliminations(&game, &mut record);
             // Goldfish: once the measured deck is out, only passive players remain.
             if goldfish
@@ -531,16 +776,23 @@ impl Experiment {
                         && (m.per_card.decks.is_empty() || m.per_card.decks.contains(d))
                 })
                 .collect();
-            let f = facts::extract(
-                &game,
-                &hands,
-                &setup.commanders,
-                facts::Want {
-                    card_seats: &tracked,
-                    interaction: m.interaction,
-                    mana: m.mana,
-                },
-            );
+            let want = facts::Want {
+                card_seats: &tracked,
+                interaction: m.interaction,
+                mana: m.mana,
+            };
+            let f = if let Some(sink) = options.sink.as_deref_mut() {
+                facts::extract_history_with_objects(
+                    &game,
+                    &hands,
+                    &setup.commanders,
+                    want,
+                    sink.fact_objects()?,
+                )
+                .map_err(std::io::Error::other)?
+            } else {
+                facts::extract(&game, &hands, &setup.commanders, want)
+            };
             record.cards = f.cards;
             record.interaction = f.interaction;
             record.mana = f.mana;
@@ -562,16 +814,28 @@ impl Experiment {
         if !errors.is_empty() {
             record.policy_errors = Some(errors);
         }
-        let events = m.raw_events.then(|| game.events().to_vec());
+        // Streamed managed evidence already carries the original raw events.
+        // Keep the legacy optional copy only for buffered callers.
+        let events = (m.raw_events && options.sink.is_none()).then(|| game.events().to_vec());
+        let replay_metadata = if let Some(sink) = options.sink.as_deref_mut() {
+            let metadata = ReplayMetadata::capture(&game, setup.clone());
+            sink.finish_replay(&metadata)?;
+            Some(metadata)
+        } else {
+            None
+        };
         let replay = recorder.map(|r| r.finish(&game, setup));
-        Some((
-            Played {
+        Ok(Some(PlayOutcome {
+            played: Played {
                 record,
                 replay,
                 events,
+                capture,
             },
-            Some(game),
-        ))
+            game: Some(game),
+            replay: replay_metadata,
+            decision_digest: format!("{:x}", decision_digest.finalize()),
+        }))
     }
 
     /// Resolves and prepares an experiment from spec text.
@@ -583,6 +847,17 @@ impl Experiment {
     ) -> Result<Self, ExperimentError> {
         let resolved = kiln_protocol::load_spec(text)?;
         Self::prepare(resolved, spec_dir, db, lib)
+    }
+}
+
+struct DigestWriter<'a>(&'a mut Sha256);
+impl std::io::Write for DigestWriter<'_> {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0.update(bytes);
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
     }
 }
 
@@ -811,7 +1086,209 @@ fn nth_permutation(n: usize, mut k: u64) -> Vec<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::nth_permutation;
+    use super::*;
+
+    fn synthetic(mode: &str) -> Experiment {
+        let resolved = kiln_protocol::load_spec(&format!(
+            r#"
+spec: kiln-spec/1
+name: capture-test
+mode: {mode}
+games: 1
+seed: 2026
+seating: fixed
+limits: {{ max_turns: 5, max_decisions: 5000 }}
+decks:
+  - {{ id: a, source: {{ text: "Synthetic only" }} }}
+  - {{ id: b, source: {{ text: "Synthetic only" }} }}
+policies:
+  default: {{ kind: passive }}
+"#
+        ))
+        .expect("spec");
+        let pool = Arc::new(CardPool::test_set());
+        let play = (0..2)
+            .map(|i| PlayDeck {
+                id: ["a", "b"][i].into(),
+                cards: kiln_engine::decks::test_deck(&pool, i, 60),
+                commanders: Vec::new(),
+                policy: PolicySpec::Passive,
+            })
+            .collect();
+        Experiment {
+            resolved,
+            spec_dir: None,
+            decks: Vec::new(),
+            warnings: Vec::new(),
+            card_db: "synthetic".into(),
+            pool,
+            play,
+            configs: vec![Config {
+                name: "base".into(),
+                slots: vec![0, 1],
+            }],
+            books: Arc::new(PolicyCtx {
+                books: BTreeMap::new(),
+                oracle: Arc::new(|_| None),
+            }),
+        }
+    }
+
+    #[test]
+    fn captured_retention_preserves_original_choices_flags_and_hash() {
+        let exp = synthetic("pod");
+        let never = AtomicBool::new(false);
+        let detailed = exp
+            .play_captured(&exp.configs[0], 0, &never, Retention::Detailed)
+            .expect("captured");
+        let compact = exp
+            .play_captured(&exp.configs[0], 0, &never, Retention::Compact)
+            .expect("captured");
+        let a = detailed.replay.as_ref().expect("original trace");
+        let b = compact.replay.as_ref().expect("original trace");
+        assert_eq!(a, b);
+        assert!(a.setup.rules.log_events);
+        assert_eq!(a.choices.len() as u64, detailed.record.decisions);
+        let game = a.run(Arc::clone(&exp.pool)).expect("recorded replay");
+        let trace = detailed.capture.as_ref().expect("capture");
+        assert_eq!(
+            trace.events.iter().map(|e| &e.payload).collect::<Vec<_>>(),
+            game.events().iter().collect::<Vec<_>>()
+        );
+        assert!(compact.capture.as_ref().expect("capture").events.is_empty());
+        assert_eq!(trace.event_count.0, game.events().len() as u64);
+        assert!(
+            trace
+                .decisions
+                .iter()
+                .all(|d| d.event_start <= d.event_end && !d.label.is_empty())
+        );
+        assert!(
+            exp.play_captured(
+                &exp.configs[0],
+                0,
+                &AtomicBool::new(true),
+                Retention::Detailed
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn setup_failure_has_explicit_metadata_and_no_fictional_replay() {
+        let mut exp = synthetic("pod");
+        exp.play[0].cards[0] = DefId(u32::MAX);
+        let played = exp
+            .play_captured(
+                &exp.configs[0],
+                0,
+                &AtomicBool::new(false),
+                Retention::Detailed,
+            )
+            .expect("failure evidence");
+        assert!(played.replay.is_none());
+        assert_eq!(
+            played
+                .capture
+                .expect("capture")
+                .failure
+                .expect("failure")
+                .kind,
+            FailureKind::Setup
+        );
+        assert_eq!(played.record.decisions, 0);
+    }
+
+    #[test]
+    fn original_provider_fixture_replays_without_asking_its_policy_again() {
+        use std::sync::atomic::AtomicUsize;
+        struct ProviderFixture {
+            calls: Arc<AtomicUsize>,
+        }
+        impl Policy for ProviderFixture {
+            fn name(&self) -> String {
+                "external-provider-fixture".into()
+            }
+            fn decide(
+                &mut self,
+                _: &kiln_engine::PlayerView<'_>,
+                _: &kiln_engine::PendingDecision,
+            ) -> u32 {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                0
+            }
+            fn rationale(&self) -> Option<String> {
+                Some("Original provider reason".into())
+            }
+        }
+        let mut exp = synthetic("pod");
+        // A real API recipe would be re-created by a legacy experiment rerun.
+        // Supply a local provider fixture only for original execution, so an
+        // accidental policy construction/inference path is unnecessary here.
+        exp.resolved.spec.policies.insert(
+            "default".into(),
+            serde_json::from_value(serde_json::json!({"kind":"llm"})).expect("recipe"),
+        );
+        let calls = Arc::new(AtomicUsize::new(0));
+        let policies = (0..2)
+            .map(|_| {
+                Box::new(ProviderFixture {
+                    calls: Arc::clone(&calls),
+                }) as Box<dyn Policy>
+            })
+            .collect();
+        let (played, _) = exp
+            .play_inner(
+                &exp.configs[0],
+                0,
+                &AtomicBool::new(false),
+                PlayOptions {
+                    replay: true,
+                    log_events: true,
+                    capture: Some(Retention::Detailed),
+                    policies: Some(policies),
+                    sink: None,
+                },
+            )
+            .expect("original game");
+        let before = calls.load(Ordering::SeqCst);
+        assert!(before > 0);
+        let replay = played.replay.expect("original trace");
+        assert!(!replay.annotations.is_empty());
+        let game = replay
+            .walk(Arc::clone(&exp.pool), |_, _, _| {})
+            .expect("offline reconstruction");
+        assert_eq!(calls.load(Ordering::SeqCst), before);
+        assert_eq!(game.state_hash(), replay.final_hash);
+        let trace = played.capture.expect("capture");
+        assert!(
+            trace
+                .decisions
+                .iter()
+                .any(|d| d.policy == "external-provider-fixture"
+                    && d.rationale.as_deref() == Some("Original provider reason"))
+        );
+    }
+
+    #[test]
+    fn opening_hands_capture_can_stop_at_a_pending_choice() {
+        let exp = synthetic("opening_hands");
+        let played = exp
+            .play_captured(
+                &exp.configs[0],
+                0,
+                &AtomicBool::new(false),
+                Retention::Compact,
+            )
+            .expect("hands");
+        assert_eq!(played.record.outcome, Outcome::NotPlayed);
+        let game = played
+            .replay
+            .expect("trace")
+            .run(Arc::clone(&exp.pool))
+            .expect("prefix replay");
+        assert!(game.pending().is_some());
+    }
 
     #[test]
     fn permutations_are_lexicographic_and_complete() {

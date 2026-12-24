@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression with synthetic and canned localhost tests; no real provider calls",
+  "passed_tests": 280,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 62,
+  "projection_checks": [
+    "hidden_targets_are_explicitly_unavailable_and_never_debug_formatted",
+    "host_abandonment_is_explicit_without_inventing_winner_or_revealing_hands",
+    "separate_views_omit_owner_metadata_and_hide_other_hands_and_decisions",
+    "handles_are_viewer_scoped_stable_for_generation_and_change_after_zone_move",
+    "stack_spells_have_revision_scoped_occurrences_and_typed_targets",
+    "authorized_library_top_is_name_only_and_not_a_reference_or_public_fact",
+    "repeated_stack_abilities_use_distinct_occurrences_in_native_bottom_order",
+    "face_down_exile_is_count_only_after_real_native_resolution",
+    "private_library_search_projects_names_only_for_authorized_decider",
+    "reconnect_keeps_handles_but_revoked_connections_cannot_read_cached_projection",
+    "projection_fails_closed_on_oversize_board_or_corrupt_secret_and_never_changes_game",
+    "real_scoped_options_filter_visible_handles_preserve_indices_and_reject_stale_inputs"
+  ],
+  "engine_visibility_checks": [
+    "authorized_option_labels_redact_hidden_targets_and_dead_id_fallback",
+    "own_private_search_labels_keep_names_without_granting_public_visibility",
+    "public_visibility_never_inherits_seat_zero_private_choice"
+  ],
+  "log": "/private/tmp/kiln-friend-projection-workspace-tests-20261108.log",
+  "log_sha256": "33f1c751289ac1f5d8542375e540afc74bd92cf368d2fb246ff9c5f20f80543d",
+  "notes": [
+    "Approved local permissions allow existing mock-provider fixtures to bind loopback.",
+    "Projection is a Rust library boundary, not an enabled network friend API.",
+    "No temporal log, transport, all-format privacy or native graphics acceptance is claimed."
+  ]
+}

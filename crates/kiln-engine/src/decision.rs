@@ -409,3 +409,40 @@ pub enum ChoiceError {
         count: usize,
     },
 }
+
+impl DecisionKind {
+    /// Stable presentation name without formatting or traversing legal options.
+    pub fn name(&self) -> &'static str {
+        match self {
+            DecisionKind::Mulligan { .. } => "mulligan",
+            DecisionKind::BottomCard { .. } => "bottom_card",
+            DecisionKind::Priority { .. } => "priority",
+            DecisionKind::ChooseTarget { .. } => "choose_target",
+            DecisionKind::PayMana { .. } => "pay_mana",
+            DecisionKind::ManaStep { .. } => "mana_step",
+            DecisionKind::DeclareAttacker { .. } => "declare_attacker",
+            DecisionKind::DeclareBlocker { .. } => "declare_blocker",
+            DecisionKind::AssignDamage { .. } => "assign_damage",
+            DecisionKind::Discard { .. } => "discard",
+            DecisionKind::LegendRule { .. } => "legend_rule",
+            DecisionKind::CommanderZone { .. } => "commander_zone",
+            DecisionKind::Optional { .. } => "optional",
+            DecisionKind::ChooseCard { .. } => "choose_card",
+            DecisionKind::ChooseMana { .. } => "choose_mana",
+            DecisionKind::ChooseName { .. } => "choose_name",
+            DecisionKind::ChooseNumber { .. } => "choose_number",
+            DecisionKind::ChooseColor { .. } => "choose_color",
+            DecisionKind::ChoosePlayer { .. } => "choose_player",
+            DecisionKind::ChooseAttacked { .. } => "choose_attacked",
+            DecisionKind::Vote { .. } => "vote",
+            DecisionKind::ChooseMode { .. } => "choose_mode",
+            DecisionKind::OrderTriggers { .. } => "order_triggers",
+            DecisionKind::ChooseReplacement { .. } => "choose_replacement",
+            DecisionKind::ChangeTarget { .. } => "change_target",
+            DecisionKind::ProposeShortcut { .. } => "propose_shortcut",
+            DecisionKind::RespondShortcut { .. } => "respond_shortcut",
+            DecisionKind::ChooseCost { .. } => "choose_cost",
+            DecisionKind::ChooseSymbolPay { .. } => "choose_symbol_pay",
+        }
+    }
+}

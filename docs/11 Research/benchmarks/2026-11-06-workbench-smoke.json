@@ -1,0 +1,44 @@
+{
+  "format": "kiln-local-smoke-evidence/1",
+  "date": "2026-11-06",
+  "scope": "local macOS passive-policy service/CLI/MCP; no real provider calls",
+  "passed": true,
+  "runs": [
+    {
+      "checks": [
+        "racing autostarts, detached completion, owner reconnect and durable submission deduplication",
+        "structured CLI conflict errors preserve current revision without mutation",
+        "complete game/log pagination and independent readers",
+        "chart denominators, all-capped null estimates and progress history",
+        "asynchronous original-choice setup/final board seeks without new observations",
+        "actual MCP stdio observation and job survival after adapter termination",
+        "pause/drain, service restart, frozen-input resume and cooperative cancellation",
+        "exclusive export, relocation verification and managed identity metadata"
+      ],
+      "completed_run": "51a3cfec-d297-43ae-8836-554192ed1003",
+      "cancelled_run": "463c536f-f8ac-4c84-a0df-e3a425b05e61",
+      "log_rows_first_game": 123,
+      "binary_sha256": "e9be8a0392044465c816ea52fcbe41cdbdff49d3048a29bd80d2ad98c0a96708",
+      "ready_service_epochs": 2,
+      "attempt": "h"
+    },
+    {
+      "checks": [
+        "racing autostarts, detached completion, owner reconnect and durable submission deduplication",
+        "structured CLI conflict errors preserve current revision without mutation",
+        "complete game/log pagination and independent readers",
+        "chart denominators, all-capped null estimates and progress history",
+        "asynchronous original-choice setup/final board seeks without new observations",
+        "actual MCP stdio observation and job survival after adapter termination",
+        "pause/drain, service restart, frozen-input resume and cooperative cancellation",
+        "exclusive export, relocation verification and managed identity metadata"
+      ],
+      "completed_run": "f67cf45e-ec37-439b-b3f4-3de26b386e15",
+      "cancelled_run": "dfa051e4-6b4a-4e22-b59a-495d421572f0",
+      "log_rows_first_game": 123,
+      "binary_sha256": "e9be8a0392044465c816ea52fcbe41cdbdff49d3048a29bd80d2ad98c0a96708",
+      "ready_service_epochs": 2,
+      "attempt": "i"
+    }
+  ]
+}

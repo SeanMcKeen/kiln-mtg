@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "FriendHostStatusKind": {
+      "enum": [
+        "friend_host_status"
+      ],
+      "type": "string"
+    },
+    "FriendHostingInfo": {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "ephemeral_identity": {
+          "description": "Initial transport slice: no private keys are saved to workspace files.",
+          "type": "boolean"
+        },
+        "hosting_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "root_certificate": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "root_sha256": {
+          "type": "string"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "hosting_id",
+        "session_id",
+        "address",
+        "root_certificate",
+        "root_sha256",
+        "ephemeral_identity"
+      ],
+      "type": "object"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "hosting": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FriendHostingInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "$ref": "#/$defs/FriendHostStatusKind"
+    },
+    "session_id": {
+      "$ref": "#/$defs/Id"
+    }
+  },
+  "required": [
+    "kind",
+    "session_id"
+  ],
+  "title": "FriendHostStatus",
+  "type": "object"
+}

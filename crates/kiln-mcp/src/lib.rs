@@ -6,6 +6,11 @@
 //! `kiln_sim_run` validates the spec and returns a run id at once; the agent
 //! polls `kiln_sim_status` and reads `kiln_sim_report`.
 
+#[cfg(unix)]
+mod managed;
+#[cfg(unix)]
+pub use managed::serve_managed_stdio;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};

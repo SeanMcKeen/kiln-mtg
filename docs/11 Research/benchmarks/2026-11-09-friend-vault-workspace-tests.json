@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "Full Rust workspace regression; synthetic/canned localhost fixtures, no real provider calls",
+  "command": "cargo test --offline --workspace",
+  "passed_tests": 365,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "log": "/private/tmp/kiln-friend-vault-workspace-tests-20261109.log",
+  "log_sha256": "f059eab753504e8632ae738595225bd6d28fd788222833a862243f7940882669",
+  "result_blocks": 64,
+  "notes": [
+    "The 13 feature-enabled credential groups include 12 generic/peer tests already present in the workspace run plus one macOS status-map test. Do not add these counts as independent coverage.",
+    "Eight real loopback TLS groups include saved proof gating, wrong-root no-send and original reconnect recovery.",
+    "Native Keychain acceptance is Unavailable in this tool session; no plaintext fallback.",
+    "Latest packaged host GUI checkpoint remains the separately verified LAN build; the new native vault is not wired into the guest desktop UI."
+  ]
+}

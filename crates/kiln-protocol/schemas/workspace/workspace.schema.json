@@ -1,0 +1,41 @@
+{
+  "$defs": {
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "canonical_path": {
+      "type": "string"
+    },
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "worker_budget": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "workspace_id": {
+      "$ref": "#/$defs/Id"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "canonical_path",
+    "worker_budget",
+    "capabilities"
+  ],
+  "title": "WorkspaceSummary",
+  "type": "object"
+}

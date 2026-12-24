@@ -2,7 +2,9 @@
 //! batch runner, and summarised into a `kiln-report/1` report.
 //! Design: `docs/09 Roadmap/Milestones/M7 Simulation Lab v1.md` (plan S1–S14).
 
+pub mod capture;
 pub mod check;
+mod control;
 pub mod decks;
 pub mod facts;
 pub mod inspect;

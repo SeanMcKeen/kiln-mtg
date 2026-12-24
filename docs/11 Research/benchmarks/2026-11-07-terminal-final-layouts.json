@@ -1,0 +1,770 @@
+[
+  {
+    "screen": "01-workspace",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01-workspace",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01-workspace",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01-workspace",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01b-empty-runs",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01b-empty-runs",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01b-empty-runs",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01b-empty-runs",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01c-command-menu",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01c-command-menu",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01c-command-menu",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "01c-command-menu",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02a-editor",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02a-editor",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02a-editor",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02a-editor",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02b-raw-editor",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02b-raw-editor",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02b-raw-editor",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02b-raw-editor",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02-validated",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02-validated",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02-validated",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "02-validated",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-report",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-report",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-report",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-report",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Cards",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Cards",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Cards",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Cards",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Pilots-&-metrics",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Pilots-&-metrics",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Pilots-&-metrics",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Pilots-&-metrics",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Inputs-&-export",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Inputs-&-export",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Inputs-&-export",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Inputs-&-export",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Live-activity",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Live-activity",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Live-activity",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03-Live-activity",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03b-games",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03b-games",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03b-games",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "03b-games",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04-original-replay",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04-original-replay",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04-original-replay",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04-original-replay",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04b-deck-library",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04b-deck-library",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04b-deck-library",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "04b-deck-library",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "05-agents",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "05-agents",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "05-agents",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "05-agents",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06-play-setup",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06-play-setup",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06-play-setup",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06-play-setup",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06b-play-concealed",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06b-play-concealed",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06b-play-concealed",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06b-play-concealed",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06c-play-options",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06c-play-options",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06c-play-options",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "06c-play-options",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07-card",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07-card",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07-card",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07-card",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07b-judge",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07b-judge",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07b-judge",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07b-judge",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07c-playbooks",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07c-playbooks",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07c-playbooks",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07c-playbooks",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07d-reference",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07d-reference",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07d-reference",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07d-reference",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07e-data",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07e-data",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07e-data",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "07e-data",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  },
+  {
+    "screen": "08-settings",
+    "width": 1440,
+    "height": 1000,
+    "colorScheme": "light",
+    "scrollWidth": 1440,
+    "unlabelled": 0
+  },
+  {
+    "screen": "08-settings",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "light",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "08-settings",
+    "width": 800,
+    "height": 600,
+    "colorScheme": "dark",
+    "scrollWidth": 800,
+    "unlabelled": 0
+  },
+  {
+    "screen": "08-settings",
+    "width": 640,
+    "height": 500,
+    "colorScheme": "light",
+    "scrollWidth": 640,
+    "unlabelled": 0
+  }
+]

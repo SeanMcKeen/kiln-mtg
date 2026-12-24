@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "racing autostarts, detached completion, owner reconnect and durable submission deduplication",
+    "structured CLI conflict errors preserve current revision without mutation",
+    "complete game/log pagination and independent readers",
+    "chart denominators, all-capped null estimates and progress history",
+    "asynchronous original-choice setup/final board seeks without new observations",
+    "actual MCP stdio observation and job survival after adapter termination",
+    "pause/drain, service restart, frozen-input resume and cooperative cancellation",
+    "exclusive export, relocation verification and managed identity metadata"
+  ],
+  "completed_run": "1e7f19e5-dc04-49eb-a58f-3714f9673d6b",
+  "cancelled_run": "3bb794d0-30cd-4457-8f1f-a47921953009",
+  "log_rows_first_game": 123,
+  "binary_sha256": "e149a59454be217f9b5e38d4548308db909ccc82c82d8e4181ce01384c7c0101",
+  "date": "2026-11-06",
+  "scope": "Final debug engine service lifecycle; local deterministic pilots and MCP only; no live provider calls"
+}

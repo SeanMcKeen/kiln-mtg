@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "scope": "pure YAML/JSON experiment form round trips; backend validation remains authoritative",
+  "checks": [
+    "unchanged JSON is retained byte for byte",
+    "max-u64 seed survives decoding",
+    "form edits retain advanced inputs and unknown diagnostics",
+    "seed edits remain exact integers",
+    "default pilot changes retain per-deck overrides",
+    "turn limit does not overwrite other limits",
+    "deck edits retain source kind and original IDs",
+    "omitted fields retain engine defaults and stay omitted",
+    "YAML comments survive an unrelated form edit",
+    "unchanged YAML is retained byte for byte",
+    "additional deck receives a distinct ID",
+    "named variant edits retain name and unrelated fields",
+    "changing mode preserves unrepresented settings",
+    "malformed input fails without conversion",
+    "duplicate keys are rejected",
+    "aliases remain in raw rather than modifying shared nodes",
+    "file-backed decks remain raw",
+    "additional seats remain raw rather than being dropped",
+    "multiple variants remain raw rather than being collapsed",
+    "oversized raw document is rejected before parsing"
+  ]
+}

@@ -50,4 +50,7 @@ pub use events::Event;
 pub use kiln_cards::ir;
 pub use replay::{Divergence, Recorder, Replay};
 pub use state::{GameObject, LossReason, Player, PlayerStatus, StackItem, Step, Target, ZoneId};
+pub mod history;
+pub mod temporal;
+
 pub use view::{PlayerView, PublicPlayer, StackEntry, ViewSnapshot, VisibleObject};

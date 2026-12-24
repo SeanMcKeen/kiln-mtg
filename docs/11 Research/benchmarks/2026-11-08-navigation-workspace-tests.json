@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression; canned localhost test endpoints, no real provider calls",
+  "passed_tests": 238,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 62,
+  "log": "/private/tmp/kiln-navigation-workspace-tests-20261108-unrestricted.log",
+  "log_sha256": "db930a209208d2bcd7d807a7a9f956c3ffc7736d7f93ed6868c57cf2fb5d68d7",
+  "note": "Initial sandboxed rerun could not bind the canned localhost test sockets. Full suite was rerun with permission; all results below are from that unrestricted run."
+}

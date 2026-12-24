@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "racing autostarts, detached completion, owner reconnect and durable submission deduplication",
+    "structured CLI conflict errors preserve current revision without mutation",
+    "complete game/log pagination and independent readers",
+    "exact step CLI paging, combined turn filters and changed-filter cursor rejection",
+    "chart denominators, all-capped null estimates and progress history",
+    "asynchronous original-choice setup/final board seeks without new observations",
+    "actual MCP stdio observation and job survival after adapter termination",
+    "owner artifact CLI export, complete checksummed inventory, durable same-key recovery across service restart",
+    "pause/drain, service restart, frozen-input resume and cooperative cancellation",
+    "exclusive export, relocation verification and managed identity metadata"
+  ],
+  "completed_run": "e8911d0c-8409-4992-93ca-0e7051598fed",
+  "cancelled_run": "5eca225b-40cf-4fad-a874-d601b04783bd",
+  "log_rows_first_game": 123,
+  "binary_sha256": "9a927539cbbf800097a7d838ccda30767b1f6d0e2a53f82d495d427a80a3581b",
+  "passed": true,
+  "scope": "Independent local service/MCP lifecycle; no real providers, graphics or cross-device guest claim",
+  "source_summary": "/private/tmp/kiln-friend-profiles-service-20261110-02/summary.json"
+}

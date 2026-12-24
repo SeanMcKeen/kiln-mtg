@@ -1,0 +1,108 @@
+{
+  "$defs": {
+    "EngineIdentity": {
+      "properties": {
+        "build_hash": {
+          "type": "string"
+        },
+        "card_db_hash": {
+          "type": "string"
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "pool_hash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine_version",
+        "build_hash",
+        "card_db_hash",
+        "pool_hash"
+      ],
+      "type": "object"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "Protocol": {
+      "enum": [
+        "kiln-workspace/1"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "formats": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "identity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "max_frame_bytes": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_page_size": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "modes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "selected_protocol": {
+      "$ref": "#/$defs/Protocol"
+    },
+    "service_build": {
+      "type": "string"
+    },
+    "service_epoch": {
+      "$ref": "#/$defs/Id"
+    },
+    "workspace_id": {
+      "$ref": "#/$defs/Id"
+    }
+  },
+  "required": [
+    "selected_protocol",
+    "workspace_id",
+    "service_epoch",
+    "service_build",
+    "capabilities",
+    "modes",
+    "formats",
+    "max_frame_bytes",
+    "max_page_size"
+  ],
+  "title": "HelloResult",
+  "type": "object"
+}

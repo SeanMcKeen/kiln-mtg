@@ -1,0 +1,47 @@
+[package]
+name = "kiln-friends"
+description = "Pinned TLS and bounded friend session transport; no owner workspace access."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+host = ["dep:rcgen", "dep:time"]
+credentials = ["dep:security-framework", "dep:security-framework-sys"]
+profiles = ["dep:rusqlite"]
+guest = ["profiles"]
+
+[dependencies]
+kiln-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+tokio = { workspace = true, features = ["net", "io-util"] }
+futures-util = { workspace = true, features = ["sink"] }
+rustls.workspace = true
+tokio-rustls.workspace = true
+tokio-tungstenite.workspace = true
+rcgen = { workspace = true, optional = true }
+time = { workspace = true, optional = true }
+zeroize.workspace = true
+getrandom = "0.3.4"
+rusqlite = {workspace=true,optional=true}
+
+[dev-dependencies]
+tempfile.workspace=true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { version = "3.7.0", optional = true }
+security-framework-sys = { version = "2.17.0", optional = true }
+
+[[example]]
+name = "vault_probe"
+required-features = ["credentials"]
+
+[lints]
+workspace = true

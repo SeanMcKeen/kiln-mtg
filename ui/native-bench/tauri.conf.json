@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kiln Interface Lab",
+  "version": "0.1.0",
+  "identifier": "dev.kiln.interface-lab",
+  "build": {"frontendDist": "../dist", "devUrl": "http://127.0.0.1:1420"},
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{"title": "Kiln · Interface Lab · Synthetic fixtures", "width": 1440, "height": 900, "minWidth": 800, "minHeight": 600}],
+    "security": {"csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost", "capabilities": []}
+  },
+  "bundle": {"active": false}
+}

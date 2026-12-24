@@ -1,0 +1,19 @@
+<script lang="ts">
+  import {onMount,untrack} from 'svelte';
+  import {message,prepared} from '../api';
+  import {currentViewRoute,navigationGeneration,saveView} from '../navigation';
+  const route=untrack(currentViewRoute),viewGeneration=untrack(navigationGeneration);
+  export type SavedDeck={id:string;name:string;text:string;saved:string};
+  let {workspaceId,directory,onUse}:{workspaceId:string;directory:string;onUse:(deck:SavedDeck)=>void}=$props();
+  let decks=$state<SavedDeck[]>([]),name=$state(''),text=$state(''),search=$state(untrack(()=>route.query.search??'')),error=$state(''),status=$state(''),busy=$state(false);
+  const key=untrack(()=>`kiln.decks.${workspaceId}`);
+  $effect(()=>{const value=search;untrack(()=>saveView('decks','decks',{},viewGeneration,{search:value}));});
+  const visible=$derived(decks.filter(deck=>deck.name.toLowerCase().includes(search.toLowerCase())));
+  onMount(()=>{try{decks=JSON.parse(localStorage.getItem(key)??'[]');}catch{error='The saved deck library could not be read.';}});
+  function save(){error='';if(!name.trim()||!text.trim()){error='Give this deck a name and paste its decklist.';return;}const deck={id:crypto.randomUUID(),name:name.trim(),text,saved:new Date().toISOString()};const next=[deck,...decks];try{localStorage.setItem(key,JSON.stringify(next));decks=next;status='Saved a new immutable deck version.';}catch(cause){error=message(cause);}}
+  async function check(){busy=true;error='';status='';try{const spec=JSON.stringify({spec:'kiln-spec/1',name:'deck-preparation',mode:'goldfish',games:1,decks:[{id:'deck',source:{text}}],policies:{default:{kind:'passive'}},limits:{coverage:'allow',max_turns:1}});const result=await prepared(spec,directory,{worker_slots:1,retention:'compact',billing_route:'local_or_external'});status=['Prepared with the current card database.',...result.warnings].join('\n');}catch(cause){error=message(cause);}finally{busy=false;}}
+  async function importText(event:Event){const file=(event.currentTarget as HTMLInputElement).files?.[0];if(!file)return;if(file.size>32*1024*1024){error='Deck files must be at most 32 MiB.';return;}text=await file.text();if(!name)name=file.name.replace(/\.[^.]+$/,'');}
+</script>
+<div class="page-title"><div><p class="eyebrow">WORKSPACE LIBRARY</p><h1>Decks</h1><p>Keep reusable deck versions. Submitted runs retain their own frozen inputs.</p></div></div>
+{#if error}<div class="notice error" role="alert">{error}</div>{/if}{#if status}<div class="notice" role="status" style="white-space:pre-line">{status}</div>{/if}
+<div class="two-column"><section class="panel"><h2>Import or edit a draft</h2><label>Deck name<input bind:value={name}/></label><label>Import a text export<input type="file" accept=".txt,.dec,.deck,.csv" onchange={importText}/></label><label>Decklist<textarea rows="20" bind:value={text} spellcheck="false" placeholder="Commander&#10;1 Commander name&#10;Deck&#10;99 …"></textarea></label><div class="toolbar"><button disabled={busy||!text.trim()} onclick={check}>{busy?'Preparing…':'Check with current data'}</button><button class="primary" onclick={save}>Save new version</button></div></section><section class="panel"><div class="section-heading"><h2>Saved versions</h2><span class="badge">{decks.length}</span></div><label>Search decks<input bind:value={search} placeholder="Name"/></label>{#each visible as deck}<article class="library-row"><div><h3>{deck.name}</h3><p class="muted">{new Date(deck.saved).toLocaleString()}</p></div><div class="toolbar"><button onclick={()=>{name=deck.name;text=deck.text;status='Editing a draft. Save creates a separate version.';}}>Edit copy</button><button class="primary" onclick={()=>onUse(deck)}>Use in experiment</button></div></article>{:else}<p class="empty">{decks.length?'No decks match your search.':'Import a decklist to start your library.'}</p>{/each}</section></div>

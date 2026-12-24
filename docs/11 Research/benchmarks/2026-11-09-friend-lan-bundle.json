@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "scope": "relocated bundle signatures/resources/real IPC; no graphics claim",
+  "checks": [
+    "resource manifest",
+    "ad-hoc signature verification",
+    "launch cwd outside checkout",
+    "sibling engine discovery",
+    "service autostart",
+    "installed card data and play capability"
+  ],
+  "required_capabilities": [
+    "sessions.host:tls_websocket_v1",
+    "sessions.host:ephemeral_identity_v1",
+    "sessions.invite:local_owner",
+    "sessions.view:temporal_events_v1"
+  ],
+  "engine_build": "5c132e4f32b18592c9cec662ce0224a09009f8a33c0011a664e1f9c0b4b6f26b",
+  "app": "/Users/smckeen/Documents/Programming/github.com/seanmckeen/mtg rules engine/work/packages/Kiln-lan-host-final.app",
+  "source_summary": "/private/tmp/kiln-friend-lan-bundle-20261109-02/summary.json",
+  "prior_successful_pre_css_bundle": "/private/tmp/kiln-friend-lan-bundle-20261109-01/summary.json"
+}

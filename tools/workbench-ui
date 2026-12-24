@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Build/launch the actual desktop workbench with its independent Rust engine.
+set -euo pipefail
+kiln_repo_root="${0:A:h:h}"
+cd "$kiln_repo_root"
+if [[ "${1:-}" != "--no-build" ]]; then
+  npm run build --prefix ui
+  cargo build --locked --release -p kiln-mtg
+  cargo build --locked --release --manifest-path ui/desktop/Cargo.toml
+fi
+export KILN_ENGINE="$kiln_repo_root/target/release/kiln"
+export KILN_WORKSPACE="${KILN_WORKSPACE:-$kiln_repo_root/work/workbench}"
+if [[ -z "${KILN_CARD_DB:-}" && -f "$kiln_repo_root/data/cache/current" ]]; then
+  kiln_db_entry="$(< "$kiln_repo_root/data/cache/current")"
+  if [[ "$kiln_db_entry" != */* && -f "$kiln_repo_root/data/cache/$kiln_db_entry" ]]; then
+    export KILN_CARD_DB="$kiln_repo_root/data/cache/$kiln_db_entry"
+  fi
+fi
+exec "$kiln_repo_root/ui/desktop/target/release/kiln-desktop"

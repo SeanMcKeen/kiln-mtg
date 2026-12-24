@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "command": "cargo test --offline --workspace",
+  "scope": "Rust workspace regression with synthetic and canned localhost fixtures; no real provider calls",
+  "passed_tests": 303,
+  "failed_tests": 0,
+  "ignored_tests": 3,
+  "result_blocks": 62,
+  "log": "/private/tmp/kiln-friend-logs-workspace-tests-20261109-final.log",
+  "log_sha256": "1a4fba5677f9667c287bd6db797c3e23a48fe5a44220e7040566d4dd544e08f4",
+  "friend_log_test_groups": 10,
+  "notes": [
+    "Event-time durable audience journal, crash recovery, membership floors, integrity-protected cursors, corruption and byte/row bounds.",
+    "Large scanner fixtures are seeded database rows, not native game throughput measurements.",
+    "Native visual/accessibility, full all-card privacy and cross-device LAN acceptance remain."
+  ]
+}

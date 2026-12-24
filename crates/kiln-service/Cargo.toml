@@ -1,0 +1,32 @@
+[package]
+name = "kiln-service"
+description = "Independent local workbench service with shared managed execution."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+kiln-protocol.workspace = true
+kiln-runtime.workspace = true
+kiln-client.workspace = true
+kiln-friends = { workspace = true, features = ["host"] }
+tokio = { workspace = true, features = ["net", "io-util"] }
+futures-util = { workspace = true, features = ["sink"] }
+tokio-rustls.workspace = true
+tokio-tungstenite.workspace = true
+kiln-data.workspace = true
+kiln-sim.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+sha2.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+kiln-friends = {workspace=true,features=["profiles"]}

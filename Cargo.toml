@@ -22,6 +22,10 @@ kiln-testkit = { path = "crates/kiln-testkit" }
 kiln-playbook = { path = "crates/kiln-playbook" }
 kiln-mcp = { path = "crates/kiln-mcp" }
 kiln-search = { path = "crates/kiln-search" }
+kiln-runtime = { path = "crates/kiln-runtime" }
+kiln-client = { path = "crates/kiln-client" }
+kiln-service = { path = "crates/kiln-service" }
+kiln-friends = { path = "crates/kiln-friends" }
 
 # External
 anyhow = "1"
@@ -31,6 +35,14 @@ rand_core = { version = "0.10", default-features = false }
 rayon = "1"
 rmcp = { version = "3.8", features = ["server", "transport-io", "macros"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "sync", "time"] }
+# Private LAN transport: normal WebPKI verification against an explicit pinned CA.
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "crypto"] }
+time = { version = "0.3", default-features = false, features = ["std"] }
+futures-util = "0.3"
+zeroize = "1"
 # Playbooks (M8, Q30): sandboxed, deterministic (no time functions, no file modules).
 rhai = { version = "1.27", default-features = false, features = ["std", "sync", "no_time", "no_module", "serde"] }
 schemars = "1"
@@ -51,6 +63,9 @@ thiserror = "2"
 unicode-normalization = "0.1"
 ureq = "3"
 uuid = { version = "1", features = ["serde"] }
+rusqlite = { version = "0.41.1", default-features = false, features = ["bundled", "backup", "hooks", "cache", "fallible_uint"] }
+tempfile = "3"
+zstd = { version = "0.14", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

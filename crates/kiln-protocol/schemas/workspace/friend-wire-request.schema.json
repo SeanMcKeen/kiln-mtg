@@ -1,0 +1,679 @@
+{
+  "$defs": {
+    "EngineIdentity": {
+      "properties": {
+        "build_hash": {
+          "type": "string"
+        },
+        "card_db_hash": {
+          "type": "string"
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "pool_hash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine_version",
+        "build_hash",
+        "card_db_hash",
+        "pool_hash"
+      ],
+      "type": "object"
+    },
+    "FriendEmptyParams": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "FriendInput": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "choose",
+              "type": "string"
+            },
+            "decision_id": {
+              "$ref": "#/$defs/U64"
+            },
+            "option": {
+              "$ref": "#/$defs/U64"
+            }
+          },
+          "required": [
+            "action",
+            "decision_id",
+            "option"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "const": "concede",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "FriendJoinParams": {
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "invitation": {
+          "$ref": "#/$defs/FriendSecret"
+        },
+        "reconnect": {
+          "$ref": "#/$defs/FriendSecret"
+        }
+      },
+      "required": [
+        "invitation",
+        "reconnect",
+        "identity"
+      ],
+      "type": "object"
+    },
+    "FriendLogsParams": {
+      "additionalProperties": false,
+      "description": "Viewer and private-history floor come from current membership, never input.",
+      "properties": {
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "search": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "FriendMutationParams": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/FriendInput"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "expected_revision",
+        "idempotency_key",
+        "input"
+      ],
+      "type": "object"
+    },
+    "FriendOptionsParams": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "$ref": "#/$defs/U64"
+        },
+        "expected_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayOptionGroup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "$ref": "#/$defs/U64"
+        },
+        "page_size": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayReferenceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "search": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "expected_revision",
+        "decision_id",
+        "offset"
+      ],
+      "type": "object"
+    },
+    "FriendReadyParams": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_lobby_revision": {
+          "$ref": "#/$defs/U64"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id",
+        "expected_lobby_revision",
+        "ready"
+      ],
+      "type": "object"
+    },
+    "FriendReconnectParams": {
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "reconnect": {
+          "$ref": "#/$defs/FriendSecret"
+        }
+      },
+      "required": [
+        "reconnect",
+        "identity"
+      ],
+      "type": "object"
+    },
+    "FriendSecret": {
+      "description": "Serialized only for an explicit credential exchange. Never Debug/log a frame.",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "FriendViewParams": {
+      "additionalProperties": false,
+      "description": "Read scope is taken from the authenticated connection, never a seat parameter.",
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "FriendWireProtocol": {
+      "enum": [
+        "kiln-friends/1"
+      ],
+      "type": "string"
+    },
+    "I64": {
+      "description": "Canonical decimal i64; never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|([1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0})|-([1-9][0-9]{0,17}|9223372036854775808|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}))$",
+      "type": "string"
+    },
+    "Id": {
+      "description": "Non-nil canonical UUID; opaque to clients.",
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "PlayOptionGroup": {
+      "description": "Stable presentation categories, never instructions to synthesize an action.\nNew engine decision kinds can use Other and their original indexed label.",
+      "enum": [
+        "keep",
+        "mulligan",
+        "pass",
+        "play_land",
+        "cast",
+        "activate",
+        "pay_mana",
+        "manual_mana",
+        "target",
+        "no_target",
+        "select_card",
+        "stop",
+        "attack",
+        "no_attack",
+        "block",
+        "no_block",
+        "assign_damage",
+        "choose_value",
+        "choose_mode",
+        "order_trigger",
+        "replacement",
+        "shortcut",
+        "accept",
+        "decline",
+        "cost",
+        "other"
+      ],
+      "type": "string"
+    },
+    "PlayReferenceId": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "object",
+              "type": "string"
+            },
+            "object_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "object_ref"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "player",
+              "type": "string"
+            },
+            "seat": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "seat"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "stack",
+              "type": "string"
+            },
+            "stack_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "stack_ref"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "U64": {
+      "description": "Canonical decimal u64 (0 through 18446744073709551615); never parse as a JavaScript Number.",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "hello",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendEmptyParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "join",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendJoinParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "reconnect",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendReconnectParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.lobby",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendViewParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.view",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendViewParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.options",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendOptionsParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.logs",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendLogsParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.ready",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendReadyParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "sessions.mutate",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendMutationParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "heartbeat",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/FriendEmptyParams"
+        },
+        "protocol": {
+          "$ref": "#/$defs/FriendWireProtocol"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "#/$defs/U64"
+        }
+      },
+      "required": [
+        "method",
+        "protocol",
+        "request_id",
+        "seq",
+        "params"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "FriendWireRequest"
+}

@@ -2,7 +2,7 @@
 type: roadmap
 status: living
 tags: [roadmap]
-updated: 2026-11-02
+updated: 2026-11-03
 ---
 
 # Roadmap
@@ -42,6 +42,7 @@ M0 Groundwork ─► M1 Foundations & Data ─► M2 Core Game Loop ─► M3 Ca
 | M11 | [[M11 Full Card Pool]] | Scale to all Commander-legal cards, cEDH-legal first | ≥ 95% of cEDH-relevant cards verified, coverage dashboard; **done** 2026-10-28 on the proxy measure (99.9% of corpus appearances, Game Changers 81%, EDHREC top 100 93%; tournament data Q43); long tail continues |
 | M13 | [[M13 Goal-Directed Play]] | Pilots that execute their decks' win lines, so pods look like cEDH | Realism block in range (rounds 3–8, a clear seat-1 edge), ≥ 5/6 known-answer swaps right, combo puzzles solved; **in progress** (13.0 done 2026-11-02). Comes **before M12**: [[Decision Model R&D]] |
 | M12 | [[M12 More Formats & Bindings]] | 1v1, 2HG and teams, Limited, Python, WASM | Each format has its own scenario suite. Wheels and npm published |
+| M14 | [[M14 Visual Workbench]] | Shared terminal-agent/GUI runs, detailed logs, statistical graphs; later goldfish, AI and friend play | **In progress** 2026-11-03: W01/W02 protocol/registry foundations implemented; [[ADR-0016 Visual Workbench and Shared Runtime]] accepted; GUI/service execution follows |
 
 **Ongoing from M1:** the [[CR Update Process]], card DB refreshes, and validation against [[cEDH Ground-Truth Data]].
 
