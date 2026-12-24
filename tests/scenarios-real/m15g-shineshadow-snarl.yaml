@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Shineshadow Snarl: reveal a Plains from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Shineshadow Snarl"]
+players:
+  - hand: ["Shineshadow Snarl", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Shineshadow Snarl"
+  - choose: "Yes"
+expect:
+  tapped: { "Shineshadow Snarl": false }

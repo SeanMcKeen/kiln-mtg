@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Black Market Connections: at the beginning of your first main phase, choose one or more; each mode costs life (CR 700.2, 505.1)"
+cr: ["700.2", "505.1", "603.2"]
+verifies: [Black Market Connections]
+players:
+  - battlefield: [Black Market Connections]
+    library: [Grizzly Bears, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: No more modes
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Black Market Connections, Treasure], P1.hand: [Grizzly Bears, Memnite] }
+  life: { P1: 17 }

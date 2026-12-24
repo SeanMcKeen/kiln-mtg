@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Karn's Bastion: {4}, {T}: proliferate (CR 701.34a)"
+cr: ["701.34a", "106.4"]
+verifies: ["Karn's Bastion"]
+players:
+  - battlefield: ["Karn's Bastion", Plains, Plains, Plains, Plains, { card: Walking Ballista, counters: { +1/+1: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Karn's Bastion ability 2"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Choose Walking Ballista (P1)"
+expect:
+  counters: { Walking Ballista: { +1/+1: 2 } }
+  tapped: { "Karn's Bastion": true }

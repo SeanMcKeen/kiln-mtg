@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Port Town: if you don't reveal a card, it enters tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: ["Port Town"]
+players:
+  - hand: ["Port Town", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Port Town"
+  - choose: "No"
+expect:
+  tapped: { "Port Town": true }

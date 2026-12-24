@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Basilisk Collar: equipped creature has deathtouch and lifelink (CR 702.2b, 702.15b)"
+cr: ["702.2b", "702.15b", "702.6a"]
+verifies: [Basilisk Collar]
+players:
+  - battlefield: [Basilisk Collar, Grizzly Bears, Plains, Plains]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Basilisk Collar ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - { player: P2, choose: "Wall of Omens blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 20 }
+  zones: { P2.graveyard: [Wall of Omens], P1.battlefield: [Basilisk Collar, Grizzly Bears, Plains, Plains] }

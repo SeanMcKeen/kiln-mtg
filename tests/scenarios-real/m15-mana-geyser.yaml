@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mana Geyser: add {R} for each tapped land your opponents control (CR 106.4)"
+cr: ["106.4", "608.2h"]
+verifies: [Mana Geyser]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Mana Geyser]
+  - battlefield: [{ card: Forest, tapped: true }, { card: Forest, tapped: true }, { card: Island, tapped: true }, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mana Geyser
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}{R}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Coastal Peak enters tapped"
+cr: ["614.1c"]
+verifies: ["Coastal Peak"]
+players:
+  - hand: ["Coastal Peak"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Coastal Peak"
+expect:
+  tapped: { "Coastal Peak": true }

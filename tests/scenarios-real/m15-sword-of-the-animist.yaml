@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Sword of the Animist: +1/+1; whenever the equipped creature attacks, you may search for a basic land, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["702.6a", "701.23a", "603.5"]
+verifies: [Sword of the Animist]
+players:
+  - battlefield: [Sword of the Animist, Grizzly Bears, Plains, Plains]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sword of the Animist ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { options_include: ["Find Forest"], options_exclude: ["Find Memnite"] } }
+  - choose: "Find Forest"
+expect:
+  zones: { P1.battlefield: [Sword of the Animist, Grizzly Bears, Plains, Plains, Forest] }
+  tapped: { Forest: true }

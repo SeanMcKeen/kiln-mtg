@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fanatic of Rhonas: {T}: add {G}; ferocious needs a creature with power 4 or greater (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: [Fanatic of Rhonas]
+players:
+  - battlefield: [Fanatic of Rhonas]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Fanatic of Rhonas for {G}"], options_exclude: ["Tap Fanatic of Rhonas for {G}{G}{G}{G}"] } }
+  - choose: "Tap Fanatic of Rhonas for {G}"
+expect:
+  pool: { P1: "{G}" }

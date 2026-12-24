@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Remote Isle taps for {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Remote Isle"]
+players:
+  - battlefield: ["Remote Isle"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Remote Isle for {U}"] } }
+  - choose: "Tap Remote Isle for {U}"
+expect:
+  pool: { P1: "{U}" }

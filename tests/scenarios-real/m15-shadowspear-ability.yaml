@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shadowspear: {1}: permanents your opponents control lose indestructible until end of turn (CR 702.12b, 613.1f)"
+cr: ["702.12b", "613.1f"]
+verifies: [Shadowspear]
+players:
+  - battlefield: [Shadowspear, Plains, Swamp, Forest, Forest]
+    hand: [Putrefy]
+  - battlefield: [Darksteel Citadel]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadowspear ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: Cast Putrefy
+  - choose: "Target Darksteel Citadel (P2)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [Darksteel Citadel] }

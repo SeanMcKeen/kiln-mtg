@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Despark: exile target permanent with mana value 4 or greater (CR 202.3)"
+cr: ["202.3", "406.3"]
+verifies: [Despark]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Despark]
+  - battlefield: [Gilded Lotus, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Despark
+  - check: { decision: { options_include: ["Target Gilded Lotus (P2)"], options_exclude: ["Target Sol Ring (P2)"] } }
+  - choose: "Target Gilded Lotus (P2)"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Sol Ring], exile: [Gilded Lotus] }

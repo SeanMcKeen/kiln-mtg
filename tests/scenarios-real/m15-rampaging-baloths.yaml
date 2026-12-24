@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rampaging Baloths: landfall makes a 4/4 green Beast (CR 207.2c)"
+cr: ["207.2c", "111.1"]
+verifies: [Rampaging Baloths]
+players:
+  - battlefield: [Rampaging Baloths]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Rampaging Baloths, Forest, Beast Token] }
+  pt: { Beast Token: [4, 4] }

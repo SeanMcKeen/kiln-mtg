@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Harmonize: draw three cards (CR 121.1)"
+cr: ["121.1"]
+verifies: [Harmonize]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: [Harmonize]
+    library: [Grizzly Bears, Memnite, Test Wastes, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Harmonize
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite, Test Wastes], P1.library: [Ornithopter], P1.graveyard: [Harmonize] }

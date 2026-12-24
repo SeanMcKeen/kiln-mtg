@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Moss Diamond enters tapped"
+cr: ["614.1c"]
+verifies: ["Moss Diamond"]
+players:
+  - battlefield: [Sol Ring]
+    hand: ["Moss Diamond"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Moss Diamond"
+  - choose: "Pay with Sol Ring"
+  - pass_all
+expect:
+  tapped: { "Moss Diamond": true }

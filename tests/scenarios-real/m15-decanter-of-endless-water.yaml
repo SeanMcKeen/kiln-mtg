@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Decanter of Endless Water: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4"]
+verifies: [Decanter of Endless Water]
+players:
+  - battlefield: [Decanter of Endless Water]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Decanter of Endless Water for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

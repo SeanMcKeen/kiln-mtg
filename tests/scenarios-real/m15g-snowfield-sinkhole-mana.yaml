@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Snowfield Sinkhole taps for {W} or {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Snowfield Sinkhole"]
+players:
+  - battlefield: ["Snowfield Sinkhole"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Snowfield Sinkhole for {W}", "Tap Snowfield Sinkhole for {B}"] } }
+  - choose: "Tap Snowfield Sinkhole for {B}"
+expect:
+  pool: { P1: "{B}" }

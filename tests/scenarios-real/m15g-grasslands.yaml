@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Grasslands enters tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: ["Grasslands"]
+players:
+  - hand: ["Grasslands"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Grasslands"
+expect:
+  tapped: { "Grasslands": true }

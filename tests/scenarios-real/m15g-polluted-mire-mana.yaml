@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Polluted Mire taps for {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Polluted Mire"]
+players:
+  - battlefield: ["Polluted Mire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Polluted Mire for {B}"] } }
+  - choose: "Tap Polluted Mire for {B}"
+expect:
+  pool: { P1: "{B}" }

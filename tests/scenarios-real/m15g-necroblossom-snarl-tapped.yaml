@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Necroblossom Snarl: if you don't reveal a card, it enters tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: ["Necroblossom Snarl"]
+players:
+  - hand: ["Necroblossom Snarl", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Necroblossom Snarl"
+  - choose: "No"
+expect:
+  tapped: { "Necroblossom Snarl": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Desert of the Mindful enters tapped"
+cr: ["614.1c"]
+verifies: ["Desert of the Mindful"]
+players:
+  - hand: ["Desert of the Mindful"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Desert of the Mindful"
+expect:
+  tapped: { "Desert of the Mindful": true }

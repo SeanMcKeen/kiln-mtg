@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Alpine Meadow taps for {W} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Alpine Meadow"]
+players:
+  - battlefield: ["Alpine Meadow"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Alpine Meadow for {W}", "Tap Alpine Meadow for {R}"] } }
+  - choose: "Tap Alpine Meadow for {R}"
+expect:
+  pool: { P1: "{R}" }

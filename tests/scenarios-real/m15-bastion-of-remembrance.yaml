@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Bastion of Remembrance: a Human Soldier when it enters; whenever a creature you control dies, drain 1 (CR 603.6c)"
+cr: ["603.6c", "119.3"]
+verifies: [Bastion of Remembrance]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: [Bastion of Remembrance, Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bastion of Remembrance
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Bastion of Remembrance, Human Soldier Token] } }
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19, P3: 19 }

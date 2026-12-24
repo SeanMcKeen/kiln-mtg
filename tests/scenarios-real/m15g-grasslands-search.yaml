@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grasslands: {T}, sacrifice it: search for a Forest or Plains card, put it onto the battlefield untapped (CR 701.23a)"
+cr: ["701.23a"]
+verifies: ["Grasslands"]
+players:
+  - battlefield: ["Grasslands"]
+    library: [Forest, Plains, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Grasslands ability 2"
+  - pass_all
+  - check: { decision: { options_include: ["Find Forest", "Find Plains"], options_exclude: ["Find Island"] } }
+  - choose: "Find Plains"
+expect:
+  zones: { P1.battlefield: [Plains], P1.graveyard: ["Grasslands"] }
+  tapped: { Plains: false }

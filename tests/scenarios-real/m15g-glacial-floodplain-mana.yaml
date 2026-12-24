@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Glacial Floodplain taps for {W} or {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Glacial Floodplain"]
+players:
+  - battlefield: ["Glacial Floodplain"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Glacial Floodplain for {W}", "Tap Glacial Floodplain for {U}"] } }
+  - choose: "Tap Glacial Floodplain for {U}"
+expect:
+  pool: { P1: "{U}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gilded Lotus: {T}: add three mana of any one color (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Gilded Lotus]
+players:
+  - battlefield: [Gilded Lotus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gilded Lotus for mana"
+  - choose: "Add {R}{R}{R}"
+expect:
+  pool: { P1: "{R}{R}{R}" }

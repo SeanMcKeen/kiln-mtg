@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Authority of the Consuls: opponents' creatures enter tapped; you gain 1 life when one enters (CR 614.1c, 603.6a)"
+cr: ["614.1c", "603.6a"]
+verifies: [Authority of the Consuls]
+players:
+  - battlefield: [Authority of the Consuls]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }
+  life: { P1: 21 }

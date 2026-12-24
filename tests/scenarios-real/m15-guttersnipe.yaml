@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Guttersnipe: whenever you cast an instant or sorcery spell, 2 damage to each opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Guttersnipe]
+players:
+  - battlefield: [Guttersnipe, Forest, Forest, Forest, Forest]
+    hand: [Harmonize]
+    library: [Test Wastes, Test Wastes, Test Wastes]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Harmonize
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  life: { P1: 20, P2: 18, P3: 18 }

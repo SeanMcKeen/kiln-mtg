@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Altar: sacrifice a creature: add one mana of any color (CR 605.1a)"
+cr: ["605.1a", "701.21a"]
+verifies: [Phyrexian Altar]
+players:
+  - battlefield: [Phyrexian Altar, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Phyrexian Altar for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }
+  zones: { P1.graveyard: [Grizzly Bears] }

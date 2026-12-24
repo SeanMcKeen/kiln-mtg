@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skyshroud Claim: search for up to two Forest cards, put them onto the battlefield untapped (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: [Skyshroud Claim]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: [Skyshroud Claim]
+    library: [Forest, Island, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Skyshroud Claim
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { decision: { options_exclude: ["Find Island"] } }
+  - choose: Find Forest
+  - choose: Find Forest
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest], P1.library: [Island] }

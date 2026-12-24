@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Port Town: reveal a Plains from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Port Town"]
+players:
+  - hand: ["Port Town", Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Port Town"
+  - choose: "Yes"
+expect:
+  tapped: { "Port Town": false }

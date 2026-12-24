@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Helm of the Host: at the beginning of combat on your turn, a nonlegendary token copy of the equipped creature with haste (CR 707.9b)"
+cr: ["707.9b", "702.6a", "507.1"]
+verifies: [Helm of the Host]
+players:
+  - battlefield: [Helm of the Host, "Skrelv, Defector Mite", Plains, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Helm of the Host ability 3"
+  - choose: "Target Skrelv, Defector Mite (P1)"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Helm of the Host, "Skrelv, Defector Mite", Plains, Plains, Plains, Plains, Plains, "Skrelv, Defector Mite"] }
+  types: { "Skrelv, Defector Mite#2": [Artifact, Creature] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Drifting Meadow enters tapped"
+cr: ["614.1c"]
+verifies: ["Drifting Meadow"]
+players:
+  - hand: ["Drifting Meadow"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Drifting Meadow"
+expect:
+  tapped: { "Drifting Meadow": true }

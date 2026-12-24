@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fortified Village: reveal a Forest from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Fortified Village"]
+players:
+  - hand: ["Fortified Village", Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Fortified Village"
+  - choose: "Yes"
+expect:
+  tapped: { "Fortified Village": false }

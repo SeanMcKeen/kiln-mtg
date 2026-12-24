@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vector, Imperial Capital enters tapped"
+cr: ["614.1c"]
+verifies: ["Vector, Imperial Capital"]
+players:
+  - hand: ["Vector, Imperial Capital"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Vector, Imperial Capital"
+expect:
+  tapped: { "Vector, Imperial Capital": true }

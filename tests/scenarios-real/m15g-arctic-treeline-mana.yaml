@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Arctic Treeline taps for {W} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Arctic Treeline"]
+players:
+  - battlefield: ["Arctic Treeline"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Arctic Treeline for {W}", "Tap Arctic Treeline for {G}"] } }
+  - choose: "Tap Arctic Treeline for {G}"
+expect:
+  pool: { P1: "{G}" }

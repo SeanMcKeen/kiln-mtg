@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Craterhoof Behemoth: when it enters, your creatures gain trample and get +X/+X, X your creature count (CR 608.2h)"
+cr: ["608.2h", "613.4c", "702.19b"]
+verifies: [Craterhoof Behemoth]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest, Grizzly Bears, Memnite]
+    hand: [Craterhoof Behemoth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Craterhoof Behemoth
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5], Memnite: [4, 4], Craterhoof Behemoth: [8, 8] }

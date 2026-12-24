@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Putrefy: destroy target artifact or creature; it can't be regenerated (CR 701.8a, 701.19c)"
+cr: ["701.8a", "701.19c"]
+verifies: [Putrefy]
+players:
+  - battlefield: [Swamp, Forest, Forest]
+    hand: [Putrefy]
+  - battlefield: [Grizzly Bears, Phyrexian Arena]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Putrefy
+  - check: { decision: { options_include: ["Target Grizzly Bears (P2)"], options_exclude: ["Target Phyrexian Arena (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Phyrexian Arena], P2.graveyard: [Grizzly Bears] }

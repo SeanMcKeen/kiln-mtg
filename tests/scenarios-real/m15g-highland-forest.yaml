@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Highland Forest enters tapped"
+cr: ["614.1c"]
+verifies: ["Highland Forest"]
+players:
+  - hand: ["Highland Forest"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Highland Forest"
+expect:
+  tapped: { "Highland Forest": true }

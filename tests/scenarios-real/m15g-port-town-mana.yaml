@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Port Town taps for {W} or {U} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Port Town"]
+players:
+  - battlefield: ["Port Town"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Port Town for mana"
+  - check: { decision: { options: ["Add {W}", "Add {U}"] } }
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Furycalm Snarl: reveal a Mountain from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Furycalm Snarl"]
+players:
+  - hand: ["Furycalm Snarl", Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Furycalm Snarl"
+  - choose: "Yes"
+expect:
+  tapped: { "Furycalm Snarl": false }

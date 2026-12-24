@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Desert of the Glorified taps for {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Desert of the Glorified"]
+players:
+  - battlefield: ["Desert of the Glorified"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Desert of the Glorified for {B}"] } }
+  - choose: "Tap Desert of the Glorified for {B}"
+expect:
+  pool: { P1: "{B}" }

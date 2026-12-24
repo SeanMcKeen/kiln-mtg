@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ash Barrens taps for {C} (CR 106.4)"
+cr: ["106.4"]
+verifies: [Ash Barrens]
+players:
+  - battlefield: [Ash Barrens]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Ash Barrens for {C}"
+expect:
+  pool: { P1: "{C}" }

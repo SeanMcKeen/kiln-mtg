@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Baron, Airship Kingdom enters tapped"
+cr: ["614.1c"]
+verifies: ["Baron, Airship Kingdom"]
+players:
+  - hand: ["Baron, Airship Kingdom"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Baron, Airship Kingdom"
+expect:
+  tapped: { "Baron, Airship Kingdom": true }

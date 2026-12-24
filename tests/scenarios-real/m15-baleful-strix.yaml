@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Baleful Strix: flying, deathtouch; when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "702.9a", "702.2b"]
+verifies: [Baleful Strix]
+players:
+  - battlefield: [Island, Swamp]
+    hand: [Baleful Strix]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Baleful Strix
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.battlefield: [Island, Swamp, Baleful Strix] }

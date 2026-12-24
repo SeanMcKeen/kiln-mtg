@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fanatic of Rhonas: eternalize {2}{G}{G} makes a 4/4 black Zombie Snake Druid token copy (CR 702.129a, 707.9b)"
+cr: ["702.129a", "707.9b"]
+verifies: [Fanatic of Rhonas]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    graveyard: [Fanatic of Rhonas]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fanatic of Rhonas ability 4"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Fanatic of Rhonas], P1.graveyard: [], exile: [Fanatic of Rhonas] }
+  pt: { Fanatic of Rhonas: [4, 4] }
+  subtypes: { Fanatic of Rhonas: [Zombie, Snake, Druid] }

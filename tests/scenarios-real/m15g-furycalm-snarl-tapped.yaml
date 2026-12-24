@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Furycalm Snarl: if you don't reveal a card, it enters tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: ["Furycalm Snarl"]
+players:
+  - hand: ["Furycalm Snarl", Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Furycalm Snarl"
+  - choose: "No"
+expect:
+  tapped: { "Furycalm Snarl": true }

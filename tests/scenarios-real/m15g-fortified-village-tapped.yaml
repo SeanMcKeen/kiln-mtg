@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fortified Village: if you don't reveal a card, it enters tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: ["Fortified Village"]
+players:
+  - hand: ["Fortified Village", Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Fortified Village"
+  - choose: "No"
+expect:
+  tapped: { "Fortified Village": true }

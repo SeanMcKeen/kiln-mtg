@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Shadowspear: equipped creature gets +1/+1, trample and lifelink (CR 702.19c, 702.15b)"
+cr: ["702.19c", "702.15b", "702.6a"]
+verifies: [Shadowspear]
+players:
+  - battlefield: [Shadowspear, Grizzly Bears, Plains, Plains]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadowspear ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - { player: P2, choose: "Memnite blocks Grizzly Bears (P1)" }
+  - pass_all
+  # CR 702.19c: lethal damage to the blocker, the rest may go to the player.
+  - check: { decision: { options: ["1 damage to Memnite (P2)", "1 damage to P2"] } }
+  - choose: "1 damage to P2"
+  - choose: "1 damage to P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 18 }
+  zones: { P2.graveyard: [Memnite] }

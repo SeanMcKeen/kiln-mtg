@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Foundry Inspector: artifact spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Foundry Inspector]
+players:
+  - battlefield: [Foundry Inspector, Plains, Plains]
+    hand: [Mithril Coat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mithril Coat
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Foundry Inspector, Plains, Plains, Mithril Coat] }

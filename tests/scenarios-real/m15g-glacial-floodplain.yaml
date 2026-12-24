@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Glacial Floodplain enters tapped"
+cr: ["614.1c"]
+verifies: ["Glacial Floodplain"]
+players:
+  - hand: ["Glacial Floodplain"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Glacial Floodplain"
+expect:
+  tapped: { "Glacial Floodplain": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Arctic Treeline enters tapped"
+cr: ["614.1c"]
+verifies: ["Arctic Treeline"]
+players:
+  - hand: ["Arctic Treeline"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Arctic Treeline"
+expect:
+  tapped: { "Arctic Treeline": true }

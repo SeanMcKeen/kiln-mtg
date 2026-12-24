@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vineglimmer Snarl: reveal a Forest from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Vineglimmer Snarl"]
+players:
+  - hand: ["Vineglimmer Snarl", Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Vineglimmer Snarl"
+  - choose: "Yes"
+expect:
+  tapped: { "Vineglimmer Snarl": false }

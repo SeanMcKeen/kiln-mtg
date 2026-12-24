@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Highland Forest taps for {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Highland Forest"]
+players:
+  - battlefield: ["Highland Forest"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Highland Forest for {R}", "Tap Highland Forest for {G}"] } }
+  - choose: "Tap Highland Forest for {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Baron, Airship Kingdom taps for {U} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Baron, Airship Kingdom"]
+players:
+  - battlefield: ["Baron, Airship Kingdom"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Baron, Airship Kingdom for mana"
+  - check: { decision: { options: ["Add {U}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Reclamation Sage: when it enters, you may destroy target artifact or enchantment (CR 603.3d, 701.8a)"
+cr: ["603.3d", "701.8a"]
+verifies: [Reclamation Sage]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Reclamation Sage]
+  - battlefield: [Sol Ring, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Reclamation Sage
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - check: { decision: { options_include: ["Target Sol Ring (P2)"], options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.graveyard: [Sol Ring] }

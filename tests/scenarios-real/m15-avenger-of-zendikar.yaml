@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Avenger of Zendikar: a 0/1 Plant for each land you control; landfall may grow each Plant (CR 603.2, 207.2c)"
+cr: ["603.2", "207.2c", "122.1"]
+verifies: [Avenger of Zendikar]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Avenger of Zendikar, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Avenger of Zendikar
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Avenger of Zendikar, Plant Token, Plant Token, Plant Token, Plant Token, Plant Token, Plant Token, Plant Token] } }
+  - choose: Play Forest
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Plant Token: [1, 2] }

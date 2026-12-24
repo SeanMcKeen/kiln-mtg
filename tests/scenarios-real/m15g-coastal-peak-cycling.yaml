@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Coastal Peak: cycling {2}, discard it to draw a card (CR 702.29a)"
+cr: ["702.29a", "121.1"]
+verifies: ["Coastal Peak"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Coastal Peak"]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Coastal Peak ability 5"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Coastal Peak"] }

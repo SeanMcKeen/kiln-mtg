@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Necroblossom Snarl: reveal a Swamp from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Necroblossom Snarl"]
+players:
+  - hand: ["Necroblossom Snarl", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Necroblossom Snarl"
+  - choose: "Yes"
+expect:
+  tapped: { "Necroblossom Snarl": false }

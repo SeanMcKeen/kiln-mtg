@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Etherium Sculptor: artifact spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Etherium Sculptor]
+players:
+  - battlefield: [Etherium Sculptor, Plains, Plains]
+    hand: [Mithril Coat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mithril Coat
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Etherium Sculptor, Plains, Plains, Mithril Coat] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Foreboding Ruins: reveal a Swamp from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Foreboding Ruins"]
+players:
+  - hand: ["Foreboding Ruins", Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Foreboding Ruins"
+  - choose: "Yes"
+expect:
+  tapped: { "Foreboding Ruins": false }

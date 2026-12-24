@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Branching Evolution: +1/+1 counters put on your creatures are doubled (CR 614.1a, 122.6)"
+cr: ["614.1a", "122.6"]
+verifies: [Branching Evolution]
+players:
+  - battlefield: [Branching Evolution, "Karn's Bastion", Plains, Plains, Plains, Plains, { card: Walking Ballista, counters: { +1/+1: 1 } }]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Karn's Bastion ability 2"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Choose Walking Ballista (P1)"
+expect:
+  counters: { Walking Ballista: { +1/+1: 3 } }

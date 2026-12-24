@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Furycalm Snarl taps for {W} or {R} (CR 106.4)"
+cr: ["106.4"]
+verifies: ["Furycalm Snarl"]
+players:
+  - battlefield: ["Furycalm Snarl"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Furycalm Snarl for mana"
+  - check: { decision: { options: ["Add {W}", "Add {R}"] } }
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

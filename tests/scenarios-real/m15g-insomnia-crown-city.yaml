@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Insomnia, Crown City enters tapped"
+cr: ["614.1c"]
+verifies: ["Insomnia, Crown City"]
+players:
+  - hand: ["Insomnia, Crown City"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Insomnia, Crown City"
+expect:
+  tapped: { "Insomnia, Crown City": true }

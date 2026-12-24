@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sharlayan, Nation of Scholars enters tapped"
+cr: ["614.1c"]
+verifies: ["Sharlayan, Nation of Scholars"]
+players:
+  - hand: ["Sharlayan, Nation of Scholars"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Sharlayan, Nation of Scholars"
+expect:
+  tapped: { "Sharlayan, Nation of Scholars": true }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ash Barrens: basic landcycling {1} finds a basic land card (CR 702.29e)"
+cr: ["702.29e", "701.23a"]
+verifies: [Ash Barrens]
+players:
+  - battlefield: [Plains]
+    hand: [Ash Barrens]
+    library: [Forest, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ash Barrens ability 3"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { decision: { options_include: ["Find Forest"], options_exclude: ["Find Grizzly Bears"] } }
+  - choose: "Find Forest"
+expect:
+  zones: { P1.hand: [Forest], P1.graveyard: [Ash Barrens] }

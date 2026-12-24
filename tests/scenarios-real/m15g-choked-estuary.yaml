@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Choked Estuary: reveal a Island from your hand and it enters untapped (CR 614.1c, 701.20a)"
+cr: ["614.1c", "701.20a"]
+verifies: ["Choked Estuary"]
+players:
+  - hand: ["Choked Estuary", Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Choked Estuary"
+  - choose: "Yes"
+expect:
+  tapped: { "Choked Estuary": false }

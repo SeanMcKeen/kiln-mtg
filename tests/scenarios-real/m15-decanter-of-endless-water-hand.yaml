@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Decanter of Endless Water: no maximum hand size, so nothing is discarded in the cleanup step (CR 402.2, 514.1)"
+cr: ["402.2", "514.1"]
+verifies: [Decanter of Endless Water]
+players:
+  - battlefield: [Decanter of Endless Water]
+    hand: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - library: [Test Wastes]
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+expect:
+  step: upkeep
+  zones: { P1.hand: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes] }

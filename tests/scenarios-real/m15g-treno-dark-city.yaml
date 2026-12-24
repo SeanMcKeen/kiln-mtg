@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Treno, Dark City enters tapped"
+cr: ["614.1c"]
+verifies: ["Treno, Dark City"]
+players:
+  - hand: ["Treno, Dark City"]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Treno, Dark City"
+expect:
+  tapped: { "Treno, Dark City": true }

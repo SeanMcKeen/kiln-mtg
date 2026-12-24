@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Black Market Connections: Hire a Mercenary makes a 3/2 Shapeshifter with changeling and costs 3 life (CR 702.73a)"
+cr: ["700.2", "702.73a"]
+verifies: [Black Market Connections]
+players:
+  - battlefield: [Black Market Connections]
+    library: [Grizzly Bears, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mode 3
+  - choose: No more modes
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Black Market Connections, Shapeshifter Token] }
+  pt: { Shapeshifter Token: [3, 2] }
+  life: { P1: 17 }

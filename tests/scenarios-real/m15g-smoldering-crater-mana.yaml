@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Smoldering Crater taps for {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Smoldering Crater"]
+players:
+  - battlefield: ["Smoldering Crater"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Smoldering Crater for {R}"] } }
+  - choose: "Tap Smoldering Crater for {R}"
+expect:
+  pool: { P1: "{R}" }

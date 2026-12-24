@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Unclaimed Territory: choose a creature type as it enters; its colored mana only casts creature spells of that type (CR 106.6, 614.12)"
+cr: ["106.6", "614.12"]
+verifies: [Unclaimed Territory]
+players:
+  - hand: [Unclaimed Territory, Grizzly Bears, Village Rites]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Unclaimed Territory
+  - choose: Choose Bear
+  - check: { decision: { options_exclude: ["Cast Village Rites"] } }
+  - choose: "Tap Unclaimed Territory for {C}"
+expect:
+  pool: { P1: "{C}" }
