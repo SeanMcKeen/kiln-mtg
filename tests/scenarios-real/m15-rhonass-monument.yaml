@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rhonas's Monument: green creature spells cost {1} less; casting a creature spell gives target creature +2/+2 and trample (CR 601.2f)"
+cr: ["601.2f", "603.2"]
+verifies: ["Rhonas's Monument"]
+players:
+  - battlefield: ["Rhonas's Monument", Forest, Memnite]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Zendikar's Roil: landfall makes a 2/2 Elemental (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: ["Zendikar's Roil"]
+players:
+  - battlefield: ["Zendikar's Roil"]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Zendikar's Roil", Forest, Elemental Token] }
+  pt: { Elemental Token: [2, 2] }

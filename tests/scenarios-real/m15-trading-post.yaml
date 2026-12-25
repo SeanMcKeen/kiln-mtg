@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Trading Post: {1}, {T}, pay 1 life: create a 0/1 Goat (CR 602.2)"
+cr: ["602.2", "119.4"]
+verifies: [Trading Post]
+players:
+  - battlefield: [Trading Post, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Trading Post ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Trading Post, Test Wastes, Goat Token] }
+  life: { P1: 19 }
+  pt: { Goat Token: [0, 1] }

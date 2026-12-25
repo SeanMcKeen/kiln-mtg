@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Eureka Moment: draw two; may put a land card from your hand onto the battlefield (CR 305.4)"
+cr: ["305.4", "121.1"]
+verifies: [Eureka Moment]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes]
+    hand: [Eureka Moment, Swamp]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Eureka Moment
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.battlefield: [Forest, Island, Test Wastes, Test Wastes, Swamp] }

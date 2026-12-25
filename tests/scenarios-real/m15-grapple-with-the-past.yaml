@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grapple with the Past: mill three, then may return a creature or land card from your graveyard to your hand (CR 701.13a)"
+cr: ["701.13a", "608.2c"]
+verifies: [Grapple with the Past]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Grapple with the Past]
+    library: [Memnite, Sol Ring, Lightning Bolt, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grapple with the Past
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Ornithopter] }

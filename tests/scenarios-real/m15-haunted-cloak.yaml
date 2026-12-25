@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Haunted Cloak: equipped creature has vigilance, trample and haste (CR 702.20b)"
+cr: ["702.20b", "702.10b"]
+verifies: [Haunted Cloak]
+players:
+  - battlefield: [Haunted Cloak, Grizzly Bears, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Haunted Cloak ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }
+  life: { P2: 18 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Geth's Grimoire: an opponent discarding a card may draw you a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: ["Geth's Grimoire"]
+players:
+  - battlefield: ["Geth's Grimoire"]
+    library: [Memnite]
+  - battlefield: [Mountain, Mountain]
+    hand: [Tormenting Voice, Ornithopter]
+    library: [Test Wastes, Test Wastes]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Tormenting Voice }
+  - { player: P2, choose: "Pay with Mountain, Mountain" }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [Test Wastes, Test Wastes] }

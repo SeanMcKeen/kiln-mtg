@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Primeval Bounty: casting a creature spell makes a 3/3 Beast; landfall gains 3 life (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Primeval Bounty]
+players:
+  - battlefield: [Primeval Bounty, Forest]
+    hand: [Forest, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+  - check: { life: { P1: 23 } }
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Primeval Bounty, Forest, Forest, Beast Token, Grizzly Bears] }
+  pt: { Beast Token: [3, 3] }

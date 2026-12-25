@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Aura of Silence: artifact and enchantment spells your opponents cast cost {2} more (CR 601.2f)"
+cr: ["601.2f", "117.1"]
+verifies: [Aura of Silence]
+players:
+  - battlefield: [Aura of Silence]
+  - battlefield: [Test Wastes]
+    hand: [Sol Ring, Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - check: { decision: { player: P2, options_exclude: ["Cast Sol Ring", "Cast Memnite"] } }

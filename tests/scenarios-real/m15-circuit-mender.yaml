@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Circuit Mender: entering gains 2 life; leaving the battlefield draws a card (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Circuit Mender]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Swamp]
+    hand: [Circuit Mender, Village Rites]
+    library: [Memnite, Ornithopter, Wall of Omens]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Circuit Mender
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 22 } }
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Wall of Omens] }

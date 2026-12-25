@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Body of Knowledge: P/T equal to the cards in your hand (CR 604.3)"
+cr: ["604.3", "402.2"]
+verifies: [Body of Knowledge]
+players:
+  - battlefield: [Body of Knowledge]
+    hand: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Body of Knowledge: [3, 3] } }

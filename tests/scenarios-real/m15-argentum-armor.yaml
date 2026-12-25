@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Argentum Armor: +6/+6; attacking destroys target permanent (CR 508.1m)"
+cr: ["508.1m", "701.8a"]
+verifies: [Argentum Armor]
+players:
+  - battlefield: [Argentum Armor, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Argentum Armor ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P2: 12 }

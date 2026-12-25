@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Poison Dart Frog: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Poison Dart Frog]
+players:
+  - battlefield: [Poison Dart Frog]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Poison Dart Frog for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

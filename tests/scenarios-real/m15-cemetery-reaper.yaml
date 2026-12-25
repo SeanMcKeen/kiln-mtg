@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cemetery Reaper: other Zombies get +1/+1; {2}{B}, {T}: exile a creature card from a graveyard, create a 2/2 Zombie (CR 613.4c)"
+cr: ["613.4c", "406.1"]
+verifies: [Cemetery Reaper]
+players:
+  - battlefield: [Cemetery Reaper, Undead Augur, Swamp, Swamp, Swamp]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Undead Augur: [3, 3], Cemetery Reaper: [2, 2] } }
+  - choose: "Activate Cemetery Reaper ability 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P1.battlefield: [Cemetery Reaper, Undead Augur, Swamp, Swamp, Swamp, Zombie Token] }
+  pt: { Zombie Token: [3, 3] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mind's Eye: an opponent drawing a card, you may pay {1} to draw a card (CR 603.2)"
+cr: ["603.2", "118.12"]
+verifies: ["Mind's Eye"]
+players:
+  - battlefield: ["Mind's Eye", Temple Bell, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - library: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Temple Bell ability 1"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P2.hand: [Grizzly Bears] }

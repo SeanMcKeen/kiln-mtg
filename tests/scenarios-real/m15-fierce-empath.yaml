@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Fierce Empath: when it enters, may search for a creature card with mana value 6 or greater (CR 701.23a)"
+cr: ["701.23a", "202.3"]
+verifies: [Fierce Empath]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Fierce Empath]
+    library: [Grizzly Bears, Hornet Queen]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fierce Empath
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { options_exclude: ["Find Grizzly Bears"] } }
+  - choose: Find Hornet Queen
+expect:
+  zones: { P1.hand: [Hornet Queen] }

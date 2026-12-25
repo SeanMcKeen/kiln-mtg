@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Emeria Angel: landfall may make a 1/1 flying Bird (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Emeria Angel]
+players:
+  - battlefield: [Emeria Angel]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Emeria Angel, Forest, Bird Token] }
