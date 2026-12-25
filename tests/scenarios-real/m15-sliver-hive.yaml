@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Sliver Hive: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Sliver Hive]
+players:
+  - battlefield: [Sliver Hive]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Sliver Hive for {C}"
+expect:
+  pool: { P1: "{C}" }

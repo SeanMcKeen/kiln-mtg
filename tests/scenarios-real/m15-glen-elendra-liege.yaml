@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Glen Elendra Liege: other blue and other black creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Glen Elendra Liege]
+players:
+  - battlefield: [Glen Elendra Liege, Merfolk Looter, Vampire Nighthawk, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Merfolk Looter: [2, 2], Vampire Nighthawk: [3, 4], Grizzly Bears: [2, 2], Glen Elendra Liege: [2, 3] } }

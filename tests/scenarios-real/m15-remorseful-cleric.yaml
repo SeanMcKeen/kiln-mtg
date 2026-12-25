@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Remorseful Cleric: sacrifice it: exile target player's graveyard (CR 406.1)"
+cr: ["406.1", "602.2"]
+verifies: [Remorseful Cleric]
+players:
+  - battlefield: [Remorseful Cleric]
+  - graveyard: [Memnite, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Remorseful Cleric ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P1.graveyard: [Remorseful Cleric] }

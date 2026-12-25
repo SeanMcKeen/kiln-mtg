@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Withering Boon: as an additional cost, pay 3 life; counter target creature spell (CR 119.4)"
+cr: ["119.4", "701.6a"]
+verifies: [Withering Boon]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Withering Boon]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Withering Boon
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 17 }

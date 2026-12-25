@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Kamahl, Heart of Krosa: at the beginning of combat, creatures you control get +3/+3 (CR 507.1)"
+cr: ["507.1", "611.2c"]
+verifies: ["Kamahl, Heart of Krosa"]
+players:
+  - battlefield: ["Kamahl, Heart of Krosa", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - check: { pt: { Grizzly Bears: [5, 5] } }

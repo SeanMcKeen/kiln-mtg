@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mistcutter Hydra: haste; enters with X +1/+1 counters (CR 107.3m)"
+cr: ["107.3m", "702.10b"]
+verifies: [Mistcutter Hydra]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Mistcutter Hydra]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mistcutter Hydra
+  - choose: Choose 2
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Mistcutter Hydra attacks P2"] } }
+expect:
+  counters: { Mistcutter Hydra: { +1/+1: 2 } }

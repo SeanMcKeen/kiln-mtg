@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Benthic Biomancer: adapt 1; +1/+1 counters put on it draw then discard (CR 701.46a)"
+cr: ["701.46a", "603.2"]
+verifies: [Benthic Biomancer]
+players:
+  - battlefield: [Benthic Biomancer, Island, Test Wastes]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Benthic Biomancer ability 1"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Benthic Biomancer: { +1/+1: 1 } }
+  zones: { P1.graveyard: [Memnite], P1.hand: [] }

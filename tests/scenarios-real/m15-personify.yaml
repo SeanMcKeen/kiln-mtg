@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Personify: blink target creature you control; create a 1/1 changeling Shapeshifter (CR 400.7)"
+cr: ["400.7", "702.73a"]
+verifies: [Personify]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Personify]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Personify
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Grizzly Bears, Shapeshifter Token] }

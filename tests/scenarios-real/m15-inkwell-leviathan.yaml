@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Inkwell Leviathan: shroud (CR 702.18a)"
+cr: ["702.18a", "702.14c"]
+verifies: [Inkwell Leviathan]
+players:
+  - battlefield: [Inkwell Leviathan, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { options_exclude: ["Target Inkwell Leviathan (P1)"], options_include: ["Target Grizzly Bears (P1)"] } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Generous Ent: when it enters, create a Food (CR 111.10b)"
+cr: ["111.10b", "603.2"]
+verifies: [Generous Ent]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Generous Ent]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Generous Ent
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Generous Ent, Food] }

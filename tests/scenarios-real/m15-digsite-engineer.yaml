@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Digsite Engineer: casting an artifact spell may pay {2} for a Construct token (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Digsite Engineer]
+players:
+  - battlefield: [Digsite Engineer, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Construct Token: [2, 2] }

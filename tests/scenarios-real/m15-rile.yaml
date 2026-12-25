@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rile: 1 damage to target creature you control; trample; draw a card (CR 120.3a)"
+cr: ["120.3a", "121.1"]
+verifies: [Rile]
+players:
+  - battlefield: [Mountain, Wall of Omens]
+    hand: [Rile]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rile
+  - choose: "Target Wall of Omens (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.battlefield: [Mountain, Wall of Omens] }

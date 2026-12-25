@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Voldaren Epicure: when it enters, 1 damage to each opponent and a Blood token (CR 111.10g)"
+cr: ["111.10g", "120.3a"]
+verifies: [Voldaren Epicure]
+players:
+  - battlefield: [Mountain]
+    hand: [Voldaren Epicure]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Voldaren Epicure
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.battlefield: [Mountain, Voldaren Epicure, Blood] }

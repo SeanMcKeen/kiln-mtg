@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Teferi's Tutelage: drawing a card makes target opponent mill two (CR 701.13a)"
+cr: ["701.13a", "603.2"]
+verifies: ["Teferi's Tutelage"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Teferi's Tutelage"]
+    library: [Memnite]
+  - library: [Ornithopter, Sol Ring, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Teferi's Tutelage"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter, Sol Ring], P2.library: [Forest], P1.graveyard: [Memnite] }

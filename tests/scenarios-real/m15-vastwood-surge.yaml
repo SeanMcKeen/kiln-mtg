@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vastwood Surge: search for up to two basic lands, onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "702.33a"]
+verifies: [Vastwood Surge]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Vastwood Surge]
+    library: [Island, Swamp, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vastwood Surge
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Find Island
+  - choose: Find Swamp
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Island, Swamp] }
+  tapped: { Island: true, Swamp: true }

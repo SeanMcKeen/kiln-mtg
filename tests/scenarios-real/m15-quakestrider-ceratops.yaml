@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Quakestrider Ceratops: a 12/8 (CR 208.1)"
+cr: ["208.1", "302.4"]
+verifies: [Quakestrider Ceratops]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Quakestrider Ceratops]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Quakestrider Ceratops
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Quakestrider Ceratops: [12, 8] }

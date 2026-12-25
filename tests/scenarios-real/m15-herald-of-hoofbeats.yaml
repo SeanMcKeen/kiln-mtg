@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Herald of Hoofbeats: horsemanship (CR 702.31b)"
+cr: ["702.31b", "509.1b"]
+verifies: [Herald of Hoofbeats]
+players:
+  - battlefield: [Herald of Hoofbeats]
+  - battlefield: [Wall of Omens, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Herald of Hoofbeats attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options_include: [Pass] } }

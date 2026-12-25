@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ruthless Lawbringer: when it enters, may sacrifice another creature; when you do, destroy target nonland permanent (CR 603.12)"
+cr: ["603.12", "701.8a"]
+verifies: [Ruthless Lawbringer]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Memnite]
+    hand: [Ruthless Lawbringer]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ruthless Lawbringer
+  - choose: "Pay with Plains, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: [Memnite] }
