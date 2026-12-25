@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Behemoth Sledge: equipped creature gets +2/+2 and has trample and lifelink (CR 702.6a)"
+cr: ["702.6a", "702.15b"]
+verifies: [Behemoth Sledge]
+players:
+  - battlefield: [Behemoth Sledge, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Behemoth Sledge ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24, P2: 16 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Aether Hub: when it enters, you get {E} (CR 122.1)"
+cr: ["122.1", "107.14"]
+verifies: [Aether Hub]
+players:
+  - hand: [Aether Hub]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Aether Hub
+  - pass_all
+expect:
+  energy: { P1: 1 }

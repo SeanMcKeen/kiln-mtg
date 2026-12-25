@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stroke of Genius: target player draws X cards (CR 107.3a)"
+cr: ["107.3a", "121.1"]
+verifies: [Stroke of Genius]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Stroke of Genius]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stroke of Genius
+  - choose: Choose 2
+  - choose: Target P1
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

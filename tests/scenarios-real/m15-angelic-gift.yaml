@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Angelic Gift: when it enters, draw a card; enchanted creature has flying (CR 702.9b)"
+cr: ["702.9b", "303.4"]
+verifies: [Angelic Gift]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears]
+    hand: [Angelic Gift]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Angelic Gift
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

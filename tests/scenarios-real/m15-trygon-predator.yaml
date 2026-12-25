@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Trygon Predator: combat damage to a player may destroy an artifact or enchantment that player controls (CR 510.3a)"
+cr: ["510.3a", "701.8a"]
+verifies: [Trygon Predator]
+players:
+  - battlefield: [Trygon Predator]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Trygon Predator attacks P2
+  - pass_all
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Plague Belcher: when it enters, two -1/-1 counters on target creature you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Plague Belcher]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Plague Belcher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Plague Belcher
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: "Target Plague Belcher (P1)"
+  - pass_all
+expect:
+  counters: { Plague Belcher: { -1/-1: 2 } }
+  pt: { Plague Belcher: [3, 2] }

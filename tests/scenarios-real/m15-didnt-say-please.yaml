@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Didn't Say Please: counter target spell; its controller mills three (CR 701.6a)"
+cr: ["701.6a", "701.13a"]
+verifies: ["Didn't Say Please"]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: ["Didn't Say Please"]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Didn't Say Please"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Memnite, Ornithopter, Test Wastes], P2.library: [Sol Ring] }

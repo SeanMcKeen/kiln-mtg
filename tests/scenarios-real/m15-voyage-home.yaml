@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Voyage Home: affinity for artifacts; draw three and gain 3 life (CR 702.41a)"
+cr: ["702.41a", "601.2f"]
+verifies: [Voyage Home]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: [Voyage Home]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Voyage Home
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }
+  life: { P1: 23 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cloudblazer: when it enters, gain 2 life and draw two (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Cloudblazer]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Cloudblazer]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cloudblazer
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 22 }

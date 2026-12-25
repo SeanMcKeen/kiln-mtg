@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ambition's Cost: draw three and lose 3 life (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: ["Ambition's Cost"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ambition's Cost"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ambition's Cost"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }
+  life: { P1: 17 }

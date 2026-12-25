@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deep Forest Hermit: vanishing 3; four 1/1 Squirrels; Squirrels you control get +1/+1 (CR 702.63a)"
+cr: ["702.63a", "613.4c"]
+verifies: [Deep Forest Hermit]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest]
+    hand: [Deep Forest Hermit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deep Forest Hermit
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Deep Forest Hermit: { time: 3 } }
+  pt: { Squirrel Token: [2, 2] }
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Deep Forest Hermit, Squirrel Token, Squirrel Token, Squirrel Token, Squirrel Token] }

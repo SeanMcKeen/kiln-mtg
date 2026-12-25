@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bishop of Wings: an Angel you control entering gains 4 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Bishop of Wings]
+players:
+  - battlefield: [Bishop of Wings, Plains, Plains, Plains]
+    hand: [Dazzling Angel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dazzling Angel
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

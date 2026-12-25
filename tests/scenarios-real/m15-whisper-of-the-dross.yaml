@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Whisper of the Dross: target creature gets -1/-1; proliferate (CR 701.34a)"
+cr: ["701.34a", "704.5f"]
+verifies: [Whisper of the Dross]
+players:
+  - battlefield: [Swamp]
+    hand: [Whisper of the Dross]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Whisper of the Dross
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

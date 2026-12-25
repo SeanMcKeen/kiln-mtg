@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Regal Force: when it enters, draw a card for each green creature you control (CR 121.1)"
+cr: ["121.1", "105.2"]
+verifies: [Regal Force]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Grizzly Bears, Memnite]
+    hand: [Regal Force]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Regal Force
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vizier of Tumbling Sands: {T}: untap another target permanent (CR 701.26b)"
+cr: ["701.26b", "602.2"]
+verifies: [Vizier of Tumbling Sands]
+players:
+  - battlefield: [Vizier of Tumbling Sands, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+  - choose: "Activate Vizier of Tumbling Sands ability 1"
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false }
