@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crime Novelist: sacrificing an artifact puts a +1/+1 counter on it and adds {R} (CR 603.2)"
+cr: ["603.2", "106.4"]
+verifies: [Crime Novelist]
+players:
+  - battlefield: [Crime Novelist, Treasure]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Treasure for mana"
+  - choose: "Add {B}"
+  - pass_all
+expect:
+  counters: { Crime Novelist: { +1/+1: 1 } }
+  pool: { P1: "{B}{R}" }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rune-Scarred Demon: when it enters, search your library for a card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Rune-Scarred Demon]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Rune-Scarred Demon]
+    library: [Memnite, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rune-Scarred Demon
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring], P1.library: [Memnite] }

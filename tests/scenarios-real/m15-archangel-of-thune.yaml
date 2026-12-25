@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Archangel of Thune: gaining life puts a +1/+1 counter on each creature you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Archangel of Thune]
+players:
+  - battlefield: [Archangel of Thune, Grizzly Bears, Pristine Talisman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Pristine Talisman for {C}"
+  - pass_all
+expect:
+  counters: { Archangel of Thune: { +1/+1: 1 }, Grizzly Bears: { +1/+1: 1 } }

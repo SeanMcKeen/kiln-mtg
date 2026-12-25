@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Migration Path: search for up to two basic lands onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "205.4c"]
+verifies: [Migration Path]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest]
+    hand: [Migration Path]
+    library: [Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Migration Path
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: Find Island
+  - choose: Find Swamp
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Island, Swamp] }
+  tapped: { Island: true, Swamp: true }

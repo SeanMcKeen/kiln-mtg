@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Regrowth: return target card from your graveyard to your hand (CR 115.1)"
+cr: ["115.1", "400.7"]
+verifies: [Regrowth]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Regrowth]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Regrowth
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Regrowth] }

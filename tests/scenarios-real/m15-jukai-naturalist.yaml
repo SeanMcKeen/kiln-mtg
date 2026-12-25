@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jukai Naturalist: enchantment spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "702.15b"]
+verifies: [Jukai Naturalist]
+players:
+  - battlefield: [Jukai Naturalist, Mountain]
+    hand: [Impact Tremors]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Impact Tremors
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Jukai Naturalist, Mountain, Impact Tremors] }

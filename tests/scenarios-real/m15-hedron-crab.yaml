@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hedron Crab: landfall, target player mills three cards (CR 701.13a)"
+cr: ["701.13a", "603.2"]
+verifies: [Hedron Crab]
+players:
+  - battlefield: [Hedron Crab]
+    hand: [Forest]
+  - library: [Test Wastes, Test Wastes, Test Wastes, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Test Wastes, Test Wastes, Test Wastes], P2.library: [Memnite] }

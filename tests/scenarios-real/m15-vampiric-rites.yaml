@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vampiric Rites: {1}{B}, sacrifice a creature: gain 1 life and draw a card (CR 602.2)"
+cr: ["602.2", "701.21a"]
+verifies: [Vampiric Rites]
+players:
+  - battlefield: [Vampiric Rites, Grizzly Bears, Swamp, Swamp]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vampiric Rites ability 1"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Grizzly Bears] }
+  life: { P1: 21 }

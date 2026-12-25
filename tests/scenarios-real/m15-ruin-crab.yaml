@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ruin Crab: landfall, each opponent mills three cards (CR 701.13a)"
+cr: ["701.13a", "603.2"]
+verifies: [Ruin Crab]
+players:
+  - battlefield: [Ruin Crab]
+    hand: [Forest]
+  - library: [Test Wastes, Test Wastes, Test Wastes, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Test Wastes, Test Wastes, Test Wastes], P2.library: [Memnite] }

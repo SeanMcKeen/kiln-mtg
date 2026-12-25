@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pristine Talisman: {T}: add {C} and gain 1 life (CR 605.1a)"
+cr: ["605.1a", "119.3"]
+verifies: [Pristine Talisman]
+players:
+  - battlefield: [Pristine Talisman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Pristine Talisman for {C}"
+expect:
+  pool: { P1: "{C}" }
+  life: { P1: 21 }

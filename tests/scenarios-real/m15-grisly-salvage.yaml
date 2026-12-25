@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grisly Salvage: reveal the top five, may put a creature or land card into your hand, the rest into your graveyard (CR 701.20a)"
+cr: ["701.20a", "608.2c"]
+verifies: [Grisly Salvage]
+players:
+  - battlefield: [Swamp, Forest]
+    hand: [Grisly Salvage]
+    library: [Memnite, Sol Ring, Forest, Lightning Bolt, Test Wastes, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grisly Salvage
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+  - check: { decision: { options_exclude: ["Take Sol Ring", "Take Lightning Bolt"] } }
+  - choose: Take Memnite
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Ornithopter] }

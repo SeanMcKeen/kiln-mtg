@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Elenda, the Dusk Rose: another creature dying puts a +1/+1 counter on it (CR 603.6c)"
+cr: ["603.6c", "122.1"]
+verifies: ["Elenda, the Dusk Rose"]
+players:
+  - battlefield: ["Elenda, the Dusk Rose", Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Elenda, the Dusk Rose": { +1/+1: 1 } }

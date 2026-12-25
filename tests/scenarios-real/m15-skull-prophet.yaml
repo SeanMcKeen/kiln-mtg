@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Skull Prophet: {T}: mill two cards (CR 701.13a)"
+cr: ["701.13a", "602.2"]
+verifies: [Skull Prophet]
+players:
+  - battlefield: [Skull Prophet]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skull Prophet ability 2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter], P1.library: [Test Wastes] }

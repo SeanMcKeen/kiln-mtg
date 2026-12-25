@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Contagion Clasp: when it enters, put a -1/-1 counter on target creature; {4}, {T}: proliferate (CR 122.1, 701.34a)"
+cr: ["122.1", "701.34a"]
+verifies: [Contagion Clasp]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Contagion Clasp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Contagion Clasp
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { -1/-1: 1 } }
+  pt: { Grizzly Bears: [1, 1] }

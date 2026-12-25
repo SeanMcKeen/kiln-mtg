@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fracture: destroy target artifact, enchantment or planeswalker (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Fracture]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Fracture]
+  - battlefield: [Sol Ring, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fracture
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.graveyard: [Sol Ring] }

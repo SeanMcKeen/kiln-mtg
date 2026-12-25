@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Third Path Iconoclast: casting a noncreature spell makes a 1/1 Soldier artifact creature (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Third Path Iconoclast]
+players:
+  - battlefield: [Third Path Iconoclast, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Third Path Iconoclast, Mountain, Soldier Token] }
+  life: { P2: 17 }
