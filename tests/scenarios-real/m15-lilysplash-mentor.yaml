@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lilysplash Mentor: exile another target creature you control, return it with a +1/+1 counter (CR 400.7)"
+cr: ["400.7", "122.1"]
+verifies: [Lilysplash Mentor]
+players:
+  - battlefield: [Lilysplash Mentor, Grizzly Bears, Forest, Island, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lilysplash Mentor ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Island, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

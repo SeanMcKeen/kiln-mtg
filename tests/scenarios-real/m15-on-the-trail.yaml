@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "On the Trail: drawing your second card each turn may put a land from your hand onto the battlefield tapped (CR 305.4)"
+cr: ["305.4", "603.2"]
+verifies: [On the Trail]
+players:
+  - battlefield: [On the Trail, Island, Island, Island]
+    hand: [Quick Study]
+    library: [Memnite, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Quick Study
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [On the Trail, Island, Island, Island, Forest] }
+  tapped: { Forest: true }

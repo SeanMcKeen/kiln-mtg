@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deliberate: scry 2, then draw a card (CR 701.22a)"
+cr: ["701.22a", "121.1"]
+verifies: [Deliberate]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Deliberate]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deliberate
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Put on bottom Ornithopter"
+expect:
+  zones: { P1.hand: [Test Wastes] }

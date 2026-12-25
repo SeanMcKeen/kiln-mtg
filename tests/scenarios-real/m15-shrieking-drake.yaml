@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shrieking Drake: when it enters, return a creature you control to its owner's hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Shrieking Drake]
+players:
+  - battlefield: [Island]
+    hand: [Shrieking Drake]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shrieking Drake
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Shrieking Drake] }

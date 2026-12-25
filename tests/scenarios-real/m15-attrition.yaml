@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Attrition: {B}, sacrifice a creature: destroy target nonblack creature (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Attrition]
+players:
+  - battlefield: [Attrition, Swamp, Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Attrition ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Camaraderie: gain X life and draw X cards, X your creatures; creatures get +1/+1 (CR 121.1)"
+cr: ["121.1", "611.2c"]
+verifies: [Camaraderie]
+players:
+  - battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears, Memnite]
+    hand: [Camaraderie]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Camaraderie
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 22 }
+  pt: { Grizzly Bears: [3, 3] }

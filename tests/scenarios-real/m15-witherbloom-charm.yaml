@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Witherbloom Charm: choose one, gain 5 life (CR 700.2)"
+cr: ["700.2", "119.3"]
+verifies: [Witherbloom Charm]
+players:
+  - battlefield: [Swamp, Forest]
+    hand: [Witherbloom Charm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Witherbloom Charm
+  - choose: Mode 2
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+expect:
+  life: { P1: 25 }

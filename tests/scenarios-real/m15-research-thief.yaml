@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Research Thief: an artifact creature dealing combat damage to a player draws a card (CR 510.3a)"
+cr: ["510.3a", "702.9b"]
+verifies: [Research Thief]
+players:
+  - battlefield: [Research Thief]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Research Thief attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 17 }

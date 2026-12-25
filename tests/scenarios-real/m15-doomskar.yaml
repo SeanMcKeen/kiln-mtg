@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Doomskar: destroy all creatures (CR 701.8a)"
+cr: ["701.8a", "702.143a"]
+verifies: [Doomskar]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Doomskar]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Doomskar
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Doomskar], P2.graveyard: [Memnite] }

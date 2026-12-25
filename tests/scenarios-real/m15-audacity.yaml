@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Audacity: enchanted creature gets +2/+0 and trample (CR 303.4)"
+cr: ["303.4", "702.19b"]
+verifies: [Audacity]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Audacity]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Audacity
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

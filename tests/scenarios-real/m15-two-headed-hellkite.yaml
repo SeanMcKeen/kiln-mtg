@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Two-Headed Hellkite: attacking draws two cards (CR 508.1m)"
+cr: ["508.1m", "702.111b"]
+verifies: [Two-Headed Hellkite]
+players:
+  - battlefield: [Two-Headed Hellkite]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Two-Headed Hellkite attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P2: 15 }

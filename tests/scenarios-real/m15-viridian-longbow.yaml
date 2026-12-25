@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Viridian Longbow: equipped creature has {T}: 1 damage to any target (CR 613.1f)"
+cr: ["613.1f", "702.6a"]
+verifies: [Viridian Longbow]
+players:
+  - battlefield: [Viridian Longbow, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viridian Longbow ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Liliana's Mastery: two 2/2 Zombies; Zombies you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "111.1"]
+verifies: ["Liliana's Mastery"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Liliana's Mastery"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Liliana's Mastery"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Zombie Token: [3, 3] }
+  zones: { P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, "Liliana's Mastery", Zombie Token, Zombie Token] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fumulus, the Infestation: a player sacrificing a nontoken creature makes a 1/1 flying Insect (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: ["Fumulus, the Infestation"]
+players:
+  - battlefield: ["Fumulus, the Infestation", Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Fumulus, the Infestation", Swamp, Insect Token] }

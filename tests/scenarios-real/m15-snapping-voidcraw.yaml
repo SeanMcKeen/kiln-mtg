@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Snapping Voidcraw: {T}: add {C}{C} (CR 106.4)"
+cr: ["106.4", "702.114a"]
+verifies: [Snapping Voidcraw]
+players:
+  - battlefield: [Snapping Voidcraw]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Snapping Voidcraw for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

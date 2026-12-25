@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vivid Creek: enters tapped with two charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Vivid Creek]
+players:
+  - hand: [Vivid Creek]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Vivid Creek
+expect:
+  counters: { Vivid Creek: { charge: 2 } }
+  tapped: { Vivid Creek: true }

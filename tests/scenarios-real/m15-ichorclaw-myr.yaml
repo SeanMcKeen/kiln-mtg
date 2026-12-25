@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ichorclaw Myr: infect (CR 702.90b)"
+cr: ["702.90b", "122.1f"]
+verifies: [Ichorclaw Myr]
+players:
+  - battlefield: [Ichorclaw Myr]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ichorclaw Myr attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 1 }
