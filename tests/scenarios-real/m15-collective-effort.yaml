@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Collective Effort: choose one or more, a +1/+1 counter on each creature target player controls (CR 700.2)"
+cr: ["700.2", "122.1"]
+verifies: [Collective Effort]
+players:
+  - battlefield: [Plains, Plains, Plains, Grizzly Bears, Memnite]
+    hand: [Collective Effort]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Collective Effort
+  - choose: Mode 3
+  - choose: Target P1
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 }, Memnite: { +1/+1: 1 } }

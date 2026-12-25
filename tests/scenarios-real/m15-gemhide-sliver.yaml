@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gemhide Sliver: all Slivers have {T}: add one mana of any color (CR 613.1f)"
+cr: ["613.1f", "106.4"]
+verifies: [Gemhide Sliver]
+players:
+  - battlefield: [Gemhide Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gemhide Sliver for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

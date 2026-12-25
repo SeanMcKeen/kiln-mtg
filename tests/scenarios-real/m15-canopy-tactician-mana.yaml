@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Canopy Tactician: {T}: add {G}{G}{G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Canopy Tactician]
+players:
+  - battlefield: [Canopy Tactician]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Canopy Tactician for {G}{G}{G}"
+expect:
+  pool: { P1: "{G}{G}{G}" }

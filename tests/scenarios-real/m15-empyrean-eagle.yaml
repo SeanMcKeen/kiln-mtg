@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Empyrean Eagle: other creatures you control with flying get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "702.9b"]
+verifies: [Empyrean Eagle]
+players:
+  - battlefield: [Empyrean Eagle, Vampire Nighthawk, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Vampire Nighthawk: [3, 4], Grizzly Bears: [2, 2], Empyrean Eagle: [2, 3] } }

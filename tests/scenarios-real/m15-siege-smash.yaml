@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Siege Smash: split second; choose one, destroy target artifact (CR 702.61a)"
+cr: ["702.61a", "700.2"]
+verifies: [Siege Smash]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Siege Smash]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Siege Smash
+  - choose: Mode 1
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

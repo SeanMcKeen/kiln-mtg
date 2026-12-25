@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Make a Stand: creatures you control get +1/+0 and indestructible (CR 702.12b)"
+cr: ["702.12b", "611.2c"]
+verifies: [Make a Stand]
+players:
+  - battlefield: [Plains, Plains, Plains, Grizzly Bears, Memnite]
+    hand: [Make a Stand]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Make a Stand
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], Memnite: [2, 1] }

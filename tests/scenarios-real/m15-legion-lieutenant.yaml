@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Legion Lieutenant: other Vampires you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Legion Lieutenant]
+players:
+  - battlefield: [Legion Lieutenant, Cordial Vampire, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Cordial Vampire: [2, 2], Grizzly Bears: [2, 2], Legion Lieutenant: [2, 2] } }

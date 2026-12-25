@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leonin Warleader: attacking makes two 1/1 lifelink Cats tapped and attacking (CR 508.4)"
+cr: ["508.4", "702.15b"]
+verifies: [Leonin Warleader]
+players:
+  - battlefield: [Leonin Warleader]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Leonin Warleader attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 14 }

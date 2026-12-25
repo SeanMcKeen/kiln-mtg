@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Savvy Hunter: attacking makes a Food (CR 508.1m)"
+cr: ["508.1m", "111.10b"]
+verifies: [Savvy Hunter]
+players:
+  - battlefield: [Savvy Hunter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Savvy Hunter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Savvy Hunter, Food] }
+  life: { P2: 17 }

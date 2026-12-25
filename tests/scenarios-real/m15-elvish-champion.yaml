@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Elvish Champion: other Elves get +1/+1 and forestwalk (CR 613.4c)"
+cr: ["613.4c", "702.14c"]
+verifies: [Elvish Champion]
+players:
+  - battlefield: [Elvish Champion, Llanowar Tribe, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Llanowar Tribe: [4, 4], Grizzly Bears: [2, 2], Elvish Champion: [2, 2] } }

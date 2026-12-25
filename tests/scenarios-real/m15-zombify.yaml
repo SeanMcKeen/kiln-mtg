@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zombify: return target creature card from your graveyard to the battlefield (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: [Zombify]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: [Zombify]
+    graveyard: [Hornet Queen]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Zombify
+  - choose: "Target Hornet Queen"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Hornet Queen, Insect Token, Insect Token, Insect Token, Insect Token] }

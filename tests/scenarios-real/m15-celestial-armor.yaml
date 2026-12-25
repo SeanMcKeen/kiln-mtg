@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Celestial Armor: when it enters, attach it to target creature you control; +2/+0 and flying (CR 301.5c)"
+cr: ["301.5c", "702.9b"]
+verifies: [Celestial Armor]
+players:
+  - battlefield: [Plains, Plains, Plains, Grizzly Bears]
+    hand: [Celestial Armor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Celestial Armor
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

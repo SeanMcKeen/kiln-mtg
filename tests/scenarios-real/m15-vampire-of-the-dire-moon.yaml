@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vampire of the Dire Moon: deathtouch, lifelink (CR 702.15b)"
+cr: ["702.15b", "702.2b"]
+verifies: [Vampire of the Dire Moon]
+players:
+  - battlefield: [Vampire of the Dire Moon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vampire of the Dire Moon attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

@@ -1265,6 +1265,23 @@ impl Game {
         if f.attached && !self.is_attached_to(this, id) {
             return false;
         }
+        // "creatures with flying" / "without flying": the keywords it has at
+        // this point in the layers (CR 613.1f applies ability changes before
+        // layer 7). A keyword with a cost matches any of its kind for "with".
+        let has_kw = |k: &kiln_cards::ir::Keyword, any_cost: bool| {
+            match Keywords::of_ir(k) {
+            Some(bit) => c.keywords.has(bit),
+            None => c.abilities.iter().any(|r| {
+                matches!(self.ability_at(*r), Some(Ability::Keyword(x))
+                    if if any_cost { std::mem::discriminant(x) == std::mem::discriminant(k) } else { x == k })
+            }),
+        }
+        };
+        if (!f.with_keyword.is_empty() && !f.with_keyword.iter().any(|k| has_kw(k, true)))
+            || f.without_keyword.iter().any(|k| has_kw(k, false))
+        {
+            return false;
+        }
         let has_sub = |w: &String| t.subtypes.iter().any(|s| s.0.eq_ignore_ascii_case(w));
         if let Some(k) = f.with_counter
             && self.counters_on(id, k) == 0

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Goblin Trashmaster: other Goblins get +1/+1; sacrifice a Goblin: destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "613.4c"]
+verifies: [Goblin Trashmaster]
+players:
+  - battlefield: [Goblin Trashmaster, Goblin Matron]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Goblin Matron: [2, 2] } }
+  - choose: "Activate Goblin Trashmaster ability 2"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Sacrifice Goblin Matron (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: [Goblin Matron] }
