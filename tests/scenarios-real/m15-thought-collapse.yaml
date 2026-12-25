@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Thought Collapse: counter target spell; its controller mills three (CR 701.6a)"
+cr: ["701.6a", "701.13a"]
+verifies: [Thought Collapse]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Thought Collapse]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+    library: [Memnite, Ornithopter, Test Wastes]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Thought Collapse
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt, Memnite, Ornithopter, Test Wastes] }
+  life: { P1: 20 }

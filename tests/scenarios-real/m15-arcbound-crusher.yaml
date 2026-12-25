@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Arcbound Crusher: modular 1; another artifact entering puts a +1/+1 counter (CR 702.43a)"
+cr: ["702.43a", "603.2"]
+verifies: [Arcbound Crusher]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Arcbound Crusher, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Crusher
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  counters: { Arcbound Crusher: { +1/+1: 2 } }
+  pt: { Arcbound Crusher: [2, 2] }

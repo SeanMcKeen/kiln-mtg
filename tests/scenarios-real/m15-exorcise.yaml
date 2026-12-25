@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Exorcise: exile target artifact, enchantment, or creature with power 4 or greater (CR 406.1)"
+cr: ["406.1", "115.1"]
+verifies: [Exorcise]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Exorcise]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Exorcise
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

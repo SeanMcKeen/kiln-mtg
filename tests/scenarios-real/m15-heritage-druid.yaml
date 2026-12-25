@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Heritage Druid: tap three untapped Elves you control: add {G}{G}{G} (CR 605.1a)"
+cr: ["605.1a", "602.2"]
+verifies: [Heritage Druid]
+players:
+  - battlefield: [Heritage Druid, Elvish Rejuvenator, Llanowar Tribe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Heritage Druid for {G}{G}{G}"
+expect:
+  pool: { P1: "{G}{G}{G}" }

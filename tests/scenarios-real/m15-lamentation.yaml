@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lamentation: when it enters, destroy target creature an opponent controls; gain 3 (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Lamentation]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Lamentation]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lamentation
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 23 }

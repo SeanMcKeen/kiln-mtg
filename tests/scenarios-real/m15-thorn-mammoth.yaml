@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thorn Mammoth: it or another creature you control entering fights up to one target creature (CR 701.14a)"
+cr: ["701.14a", "603.2"]
+verifies: [Thorn Mammoth]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Thorn Mammoth]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thorn Mammoth
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

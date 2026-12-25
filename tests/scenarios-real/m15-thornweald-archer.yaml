@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thornweald Archer: reach, deathtouch (CR 702.2b)"
+cr: ["702.2b", "702.17b"]
+verifies: [Thornweald Archer]
+players:
+  - battlefield: [Thornweald Archer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thornweald Archer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

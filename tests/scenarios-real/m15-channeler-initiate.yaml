@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Channeler Initiate: when it enters, three -1/-1 counters on target creature you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Channeler Initiate]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Channeler Initiate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Channeler Initiate
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Channeler Initiate (P1)"
+  - pass_all
+expect:
+  counters: { Channeler Initiate: { -1/-1: 3 } }
+  pt: { Channeler Initiate: [0, 1] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Holy Day: prevent all combat damage this turn (CR 615.1)"
+cr: ["615.1", "510.1"]
+verifies: [Holy Day]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Holy Day]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Cast Holy Day
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Mystic Snake: flash; when it enters, counter target spell (CR 701.6a)"
+cr: ["701.6a", "702.8a"]
+verifies: [Mystic Snake]
+players:
+  - battlefield: [Forest, Island, Island, Test Wastes]
+    hand: [Mystic Snake]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Mystic Snake
+  - choose: "Pay with Forest, Island, Island, Test Wastes"
+  - pass_all
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P1.battlefield: [Forest, Island, Island, Test Wastes, Mystic Snake] }
+  life: { P1: 20 }

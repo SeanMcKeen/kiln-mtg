@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mirkwood Spider: deathtouch (CR 702.2b)"
+cr: ["702.2b", "603.3d"]
+verifies: [Mirkwood Spider]
+players:
+  - battlefield: [Mirkwood Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mirkwood Spider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

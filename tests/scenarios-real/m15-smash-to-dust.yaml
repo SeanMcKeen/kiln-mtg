@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Smash to Dust: choose one, destroy target artifact (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Smash to Dust]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Smash to Dust]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Smash to Dust
+  - choose: Mode 1
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

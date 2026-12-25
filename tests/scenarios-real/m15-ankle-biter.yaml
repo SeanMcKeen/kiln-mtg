@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ankle Biter: deathtouch (CR 702.2b)"
+cr: ["702.2b", "510.2"]
+verifies: [Ankle Biter]
+players:
+  - battlefield: [Ankle Biter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ankle Biter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

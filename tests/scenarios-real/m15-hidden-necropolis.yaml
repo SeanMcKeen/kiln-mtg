@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Hidden Necropolis: {T}: add {B} (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Hidden Necropolis]
+players:
+  - battlefield: [Hidden Necropolis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Hidden Necropolis for {B}"
+expect:
+  pool: { P1: "{B}" }

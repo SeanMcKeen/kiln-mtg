@@ -2229,12 +2229,42 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if probe.lit(" with power ")
         && let Some(n) = probe.number().and_then(|n| i32::try_from(n).ok())
     {
-        if probe.lit(" or greater") {
-            f.min_power = Some(n);
-            *c = probe;
+        let (min, max) = if probe.lit(" or greater") {
+            (Some(n), None)
         } else if probe.lit(" or less") {
-            f.max_power = Some(n);
+            (None, Some(n))
+        } else {
+            (None, None)
+        };
+        if min.is_some() || max.is_some() {
             *c = probe;
+            // "artifact, enchantment, or creature with power 4 or greater"
+            // (Exorcise): the power limits only the creature, as a
+            // noncreature has no power (CR 208.3).
+            let others: Vec<String> = f
+                .types
+                .iter()
+                .filter(|t| *t != "creature")
+                .cloned()
+                .collect();
+            if f.any_of.is_empty() && !others.is_empty() && others.len() < f.types.len() {
+                f.types.clear();
+                f.any_of = vec![
+                    ObjectFilter {
+                        types: others,
+                        ..ObjectFilter::default()
+                    },
+                    ObjectFilter {
+                        types: vec!["creature".into()],
+                        min_power: min,
+                        max_power: max,
+                        ..ObjectFilter::default()
+                    },
+                ];
+            } else {
+                f.min_power = min;
+                f.max_power = max;
+            }
         }
     }
     // "with mana value 3 or less" / "or greater" (CR 202.3).

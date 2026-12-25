@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Make Your Move: destroy target artifact, enchantment, or creature with power 4 or greater (CR 208.3)"
+cr: ["208.3", "115.1"]
+verifies: [Make Your Move]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Make Your Move]
+  - battlefield: [Sol Ring, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Make Your Move
+  - check: { decision: { options_include: ["Target Sol Ring (P2)"], options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.graveyard: [Sol Ring] }

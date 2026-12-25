@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wall of Blood: pay 1 life: +1/+1 until end of turn (CR 119.4)"
+cr: ["119.4", "611.2c"]
+verifies: [Wall of Blood]
+players:
+  - battlefield: [Wall of Blood]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wall of Blood ability 2"
+  - pass_all
+expect:
+  pt: { Wall of Blood: [1, 3] }
+  life: { P1: 19 }

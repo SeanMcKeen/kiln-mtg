@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ancient Craving: draw three, lose 3 life (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Ancient Craving]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ancient Craving]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ancient Craving
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }
+  life: { P1: 17 }
