@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gigantosaurus: a 10/10 for {G}{G}{G}{G}{G} (CR 208.1)"
+cr: ["208.1", "202.1"]
+verifies: [Gigantosaurus]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest]
+    hand: [Gigantosaurus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gigantosaurus
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Gigantosaurus: [10, 10] }

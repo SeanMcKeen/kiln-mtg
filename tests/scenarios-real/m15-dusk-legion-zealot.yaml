@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dusk Legion Zealot: when it enters, draw a card and lose 1 life (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Dusk Legion Zealot]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Dusk Legion Zealot]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dusk Legion Zealot
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 19 }

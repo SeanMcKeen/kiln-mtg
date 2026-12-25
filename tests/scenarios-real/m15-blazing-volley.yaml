@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blazing Volley: 1 damage to each creature your opponents control (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Blazing Volley]
+players:
+  - battlefield: [Mountain, Memnite]
+    hand: [Blazing Volley]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Blazing Volley
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Ornithopter], P1.battlefield: [Mountain, Memnite] }

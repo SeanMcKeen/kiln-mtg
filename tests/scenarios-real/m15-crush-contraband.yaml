@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crush Contraband: choose one or both, exile target artifact and target enchantment (CR 700.2)"
+cr: ["700.2", "406.1"]
+verifies: [Crush Contraband]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Crush Contraband]
+  - battlefield: [Sol Ring, Sylvan Anthem]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Crush Contraband
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Sylvan Anthem (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

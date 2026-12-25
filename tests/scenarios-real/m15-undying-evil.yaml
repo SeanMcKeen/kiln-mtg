@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Undying Evil: target creature gains undying (CR 702.93a)"
+cr: ["702.93a", "611.2c"]
+verifies: [Undying Evil]
+players:
+  - battlefield: [Swamp, Mountain, Grizzly Bears]
+    hand: [Undying Evil, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Undying Evil
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }
+  zones: { P1.battlefield: [Swamp, Mountain, Grizzly Bears] }

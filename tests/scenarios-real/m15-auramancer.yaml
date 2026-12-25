@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Auramancer: when it enters, may return target enchantment card from your graveyard to your hand (CR 603.2)"
+cr: ["603.2", "115.1"]
+verifies: [Auramancer]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Auramancer]
+    graveyard: [Sylvan Anthem]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Auramancer
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sylvan Anthem"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sylvan Anthem] }

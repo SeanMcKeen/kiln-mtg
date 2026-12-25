@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Throat Slitter: combat damage to a player destroys target nonblack creature that player controls (CR 510.3a)"
+cr: ["510.3a", "701.8a"]
+verifies: [Throat Slitter]
+players:
+  - battlefield: [Throat Slitter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Throat Slitter attacks P2
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears doesn't block" }
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P2: 18 }

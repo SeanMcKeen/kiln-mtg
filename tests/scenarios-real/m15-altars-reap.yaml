@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Altar's Reap: as an additional cost, sacrifice a creature; draw two (CR 601.2f)"
+cr: ["601.2f", "121.1"]
+verifies: ["Altar's Reap"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Altar's Reap"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Altar's Reap"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Grizzly Bears, "Altar's Reap"] }

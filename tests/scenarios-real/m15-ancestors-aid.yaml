@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ancestors' Aid: +2/+0 and first strike; create a Treasure (CR 111.10a)"
+cr: ["111.10a", "702.7b"]
+verifies: ["Ancestors' Aid"]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: ["Ancestors' Aid"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ancestors' Aid"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Grizzly Bears, Treasure] }

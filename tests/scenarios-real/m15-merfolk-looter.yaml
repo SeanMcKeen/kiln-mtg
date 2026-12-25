@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Merfolk Looter: {T}: draw a card, then discard a card (CR 701.9a)"
+cr: ["701.9a", "121.1"]
+verifies: [Merfolk Looter]
+players:
+  - battlefield: [Merfolk Looter]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Merfolk Looter ability 1"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P1.hand: [] }

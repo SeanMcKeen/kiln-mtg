@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Herd Baloth: +1/+1 counters put on it may create a 4/4 Beast (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Herd Baloth]
+players:
+  - battlefield: [Herd Baloth, Forest, Forest]
+    hand: ["Gaea's Gift"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gaea's Gift"
+  - choose: "Target Herd Baloth (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Herd Baloth, Forest, Forest, Beast Token] }

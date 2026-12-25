@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Noxious Ghoul: it or another Zombie entering gives non-Zombie creatures -1/-1 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Noxious Ghoul]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Noxious Ghoul]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Noxious Ghoul
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [1, 1], Noxious Ghoul: [3, 3] }

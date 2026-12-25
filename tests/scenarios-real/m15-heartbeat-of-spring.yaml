@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Heartbeat of Spring: a land tapped for mana adds one more of a type it produced (CR 106.12a)"
+cr: ["106.12a", "605.1b"]
+verifies: [Heartbeat of Spring]
+players:
+  - battlefield: [Heartbeat of Spring, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

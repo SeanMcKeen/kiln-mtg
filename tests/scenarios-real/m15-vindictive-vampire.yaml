@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vindictive Vampire: another creature you control dying deals 1 to each opponent and gains 1 (CR 603.6c)"
+cr: ["603.6c", "119.3"]
+verifies: [Vindictive Vampire]
+players:
+  - battlefield: [Vindictive Vampire, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

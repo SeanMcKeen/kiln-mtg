@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Wall of Denial: shroud (CR 702.18a)"
+cr: ["702.18a", "115.1"]
+verifies: [Wall of Denial]
+players:
+  - battlefield: [Wall of Denial, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { options_exclude: ["Target Wall of Denial (P1)"], options_include: ["Target Grizzly Bears (P1)"] } }

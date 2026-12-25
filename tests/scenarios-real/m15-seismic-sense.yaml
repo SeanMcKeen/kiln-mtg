@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Seismic Sense: look at the top X cards, X your lands; may take a creature or land card (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Seismic Sense]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Seismic Sense]
+    library: [Sol Ring, Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Seismic Sense
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite] }

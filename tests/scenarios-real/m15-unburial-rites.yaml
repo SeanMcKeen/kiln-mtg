@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Unburial Rites: return target creature card from your graveyard to the battlefield (CR 400.7)"
+cr: ["400.7", "702.34a"]
+verifies: [Unburial Rites]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Unburial Rites]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Unburial Rites
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears] }

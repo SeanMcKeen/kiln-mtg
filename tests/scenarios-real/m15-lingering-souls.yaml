@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lingering Souls: create two 1/1 flying Spirits (CR 111.1)"
+cr: ["111.1", "702.34a"]
+verifies: [Lingering Souls]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Lingering Souls]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lingering Souls
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Spirit Token, Spirit Token] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Changeling Wayfinder: when it enters, may search for a basic land card to hand (CR 701.23a)"
+cr: ["701.23a", "702.73a"]
+verifies: [Changeling Wayfinder]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Changeling Wayfinder]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Changeling Wayfinder
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.hand: [Forest] }
