@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trash for Treasure: sacrifice an artifact; return target artifact card from your graveyard to the battlefield (CR 601.2f)"
+cr: ["601.2f", "400.7"]
+verifies: [Trash for Treasure]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Memnite]
+    hand: [Trash for Treasure]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Trash for Treasure
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Sol Ring], P1.graveyard: [Memnite, Trash for Treasure] }

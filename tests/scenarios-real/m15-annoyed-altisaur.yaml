@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Annoyed Altisaur: cascade (CR 702.85a)"
+cr: ["702.85a", "601.2"]
+verifies: [Annoyed Altisaur]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Annoyed Altisaur]
+    library: [Test Wastes, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Annoyed Altisaur
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Forest, Forest, Forest, Annoyed Altisaur, Grizzly Bears] }

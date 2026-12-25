@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Reckoner's Bargain: sacrifice an artifact or creature; gain life equal to its mana value; draw two (CR 601.2f)"
+cr: ["601.2f", "202.3"]
+verifies: ["Reckoner's Bargain"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Reckoner's Bargain"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reckoner's Bargain"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Grizzly Bears, "Reckoner's Bargain"] }
+  life: { P1: 22 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Llanowar Loamspeaker: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Llanowar Loamspeaker]
+players:
+  - battlefield: [Llanowar Loamspeaker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Loamspeaker for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

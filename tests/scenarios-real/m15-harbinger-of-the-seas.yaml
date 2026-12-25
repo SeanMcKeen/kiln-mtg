@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Harbinger of the Seas: nonbasic lands are Islands (CR 305.7)"
+cr: ["305.7", "613.1d"]
+verifies: [Harbinger of the Seas]
+players:
+  - battlefield: [Harbinger of the Seas, Murmuring Bosk, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Tap Murmuring Bosk for {U}", "Tap Forest for {G}"], options_exclude: ["Tap Murmuring Bosk for {G}"] } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rite of Oblivion: sacrifice a nonland permanent; exile target nonland permanent (CR 601.2f)"
+cr: ["601.2f", "406.1"]
+verifies: [Rite of Oblivion]
+players:
+  - battlefield: [Plains, Swamp, Memnite]
+    hand: [Rite of Oblivion]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rite of Oblivion
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [], P1.graveyard: [Memnite, Rite of Oblivion] }

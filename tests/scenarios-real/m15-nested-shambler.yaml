@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nested Shambler: dying makes X tapped 1/1 Squirrels, X its power (CR 603.10a)"
+cr: ["603.10a", "111.1"]
+verifies: [Nested Shambler]
+players:
+  - battlefield: [Nested Shambler, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Squirrel Token] }
+  tapped: { Squirrel Token: true }

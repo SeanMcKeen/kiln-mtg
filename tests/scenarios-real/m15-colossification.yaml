@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Colossification: when it enters, tap enchanted creature; it gets +20/+20 (CR 303.4)"
+cr: ["303.4", "613.4c"]
+verifies: [Colossification]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Colossification]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Colossification
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [22, 22] }
+  tapped: { Grizzly Bears: true }

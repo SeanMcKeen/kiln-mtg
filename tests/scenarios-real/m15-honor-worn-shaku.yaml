@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Honor-Worn Shaku: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Honor-Worn Shaku]
+players:
+  - battlefield: [Honor-Worn Shaku]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Honor-Worn Shaku for {C}"
+expect:
+  pool: { P1: "{C}" }

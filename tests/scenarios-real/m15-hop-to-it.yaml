@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hop to It: create three 1/1 Rabbits (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: [Hop to It]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Hop to It]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hop to It
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Rabbit Token, Rabbit Token, Rabbit Token] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Claim the Precious: destroy target creature; the Ring tempts you (CR 701.54a)"
+cr: ["701.54a", "701.8a"]
+verifies: [Claim the Precious]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Claim the Precious]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Claim the Precious
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

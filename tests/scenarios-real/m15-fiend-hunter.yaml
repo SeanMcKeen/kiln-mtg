@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fiend Hunter: when it enters, may exile another target creature (CR 610.3)"
+cr: ["610.3", "603.2"]
+verifies: [Fiend Hunter]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: [Fiend Hunter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fiend Hunter
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

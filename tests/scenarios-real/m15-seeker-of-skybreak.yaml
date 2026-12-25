@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Seeker of Skybreak: {T}: untap target creature (CR 701.26b)"
+cr: ["701.26b", "602.2"]
+verifies: [Seeker of Skybreak]
+players:
+  - battlefield: [Seeker of Skybreak, Llanowar Tribe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Tribe for {G}{G}{G}"
+  - choose: "Activate Seeker of Skybreak ability 1"
+  - choose: "Target Llanowar Tribe (P1)"
+  - pass_all
+expect:
+  tapped: { Llanowar Tribe: false }

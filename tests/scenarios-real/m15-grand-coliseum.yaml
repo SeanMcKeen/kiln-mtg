@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Grand Coliseum: enters tapped; {T}: add one mana of any color, 1 damage to you (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Grand Coliseum]
+players:
+  - battlefield: [Grand Coliseum]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Grand Coliseum for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }
+  life: { P1: 19 }

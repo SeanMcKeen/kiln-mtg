@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Rogue's Gloves: equipped creature dealing combat damage to a player may draw (CR 510.3a)"
+cr: ["510.3a", "702.6a"]
+verifies: ["Rogue's Gloves"]
+players:
+  - battlefield: ["Rogue's Gloves", Grizzly Bears, Test Wastes, Test Wastes]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rogue's Gloves ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 18 }
