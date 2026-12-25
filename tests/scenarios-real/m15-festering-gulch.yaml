@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Festering Gulch: enters tapped; 1 damage to target opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Festering Gulch]
+players:
+  - hand: [Festering Gulch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Festering Gulch
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Festering Gulch: true }

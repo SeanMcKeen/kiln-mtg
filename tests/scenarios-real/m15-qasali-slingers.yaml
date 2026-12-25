@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Qasali Slingers: it or another Cat entering may destroy target artifact or enchantment (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Qasali Slingers]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Qasali Slingers]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Qasali Slingers
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

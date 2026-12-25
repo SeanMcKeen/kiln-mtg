@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "True Ancestry: return up to one target permanent card to your hand; create a Clue (CR 701.16a)"
+cr: ["701.16a", "400.7"]
+verifies: [True Ancestry]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [True Ancestry]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast True Ancestry
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring], P1.battlefield: [Forest, Test Wastes, Clue] }

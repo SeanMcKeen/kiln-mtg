@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flood Plain: {T}, sacrifice it: search for a Plains or Island onto the battlefield (CR 701.23a)"
+cr: ["701.23a", "602.2"]
+verifies: [Flood Plain]
+players:
+  - battlefield: [Flood Plain]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flood Plain ability 2"
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Island], P1.graveyard: [Flood Plain] }
+  tapped: { Island: false }

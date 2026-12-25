@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Horrid Vigor: target creature gains deathtouch and indestructible (CR 702.12b)"
+cr: ["702.12b", "702.2b"]
+verifies: [Horrid Vigor]
+players:
+  - battlefield: [Forest, Test Wastes, Swamp, Swamp, Grizzly Bears]
+    hand: [Horrid Vigor, Fell]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Horrid Vigor
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: Cast Fell
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Swamp, Swamp, Grizzly Bears] }

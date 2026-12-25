@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dig Up: search for a basic land card to hand (CR 701.23a)"
+cr: ["701.23a", "702.148a"]
+verifies: [Dig Up]
+players:
+  - battlefield: [Forest]
+    hand: [Dig Up]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dig Up
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.hand: [Island] }

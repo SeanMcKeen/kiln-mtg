@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hibernation Sliver: Slivers have pay 2 life: return this permanent to its owner's hand (CR 119.4)"
+cr: ["119.4", "613.1f"]
+verifies: [Hibernation Sliver]
+players:
+  - battlefield: [Hibernation Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hibernation Sliver ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hibernation Sliver] }
+  life: { P1: 18 }

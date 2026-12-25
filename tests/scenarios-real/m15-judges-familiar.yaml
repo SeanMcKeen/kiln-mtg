@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Judge's Familiar: sacrifice it: counter target instant or sorcery unless its controller pays {1} (CR 701.6a)"
+cr: ["701.6a", "118.12"]
+verifies: ["Judge's Familiar"]
+players:
+  - battlefield: ["Judge's Familiar"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: "Activate Judge's Familiar ability 2"
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt] }
+  life: { P1: 20 }

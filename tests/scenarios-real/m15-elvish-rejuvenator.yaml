@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Elvish Rejuvenator: look at the top five; may put a land onto the battlefield tapped (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Elvish Rejuvenator]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Elvish Rejuvenator]
+    library: [Memnite, Island, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Elvish Rejuvenator
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Take Island"
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Elvish Rejuvenator, Island] }
+  tapped: { Island: true }
