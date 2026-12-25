@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ulvenwald Hydra: P/T equal to the lands you control; may search for a land onto the battlefield tapped (CR 604.3)"
+cr: ["604.3", "701.23a"]
+verifies: [Ulvenwald Hydra]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Ulvenwald Hydra]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ulvenwald Hydra
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Island
+expect:
+  pt: { Ulvenwald Hydra: [7, 7] }
+  tapped: { Island: true }

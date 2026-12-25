@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Curious Altisaur: a Dinosaur dealing combat damage to a player draws a card (CR 510.3a)"
+cr: ["510.3a", "702.20b"]
+verifies: [Curious Altisaur]
+players:
+  - battlefield: [Curious Altisaur]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Curious Altisaur attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 18 }
+  tapped: { Curious Altisaur: false }

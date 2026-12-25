@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Starnheim Aspirant: Angel spells you cast cost {2} less (CR 601.2f)"
+cr: ["601.2f", "117.1"]
+verifies: [Starnheim Aspirant]
+players:
+  - battlefield: [Starnheim Aspirant, Plains]
+    hand: [Dazzling Angel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dazzling Angel
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Starnheim Aspirant, Plains, Dazzling Angel] }

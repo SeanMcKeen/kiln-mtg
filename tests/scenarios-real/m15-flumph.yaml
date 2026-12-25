@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Flumph: being dealt damage makes you and target opponent each draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Flumph]
+players:
+  - battlefield: [Flumph]
+    library: [Memnite]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+    library: [Ornithopter]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Flumph (P1)" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [Ornithopter], P1.battlefield: [Flumph] }

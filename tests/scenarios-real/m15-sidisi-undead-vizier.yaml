@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Sidisi, Undead Vizier: exploit; exploiting a creature may search for a card (CR 702.110a)"
+cr: ["702.110a", "701.23a"]
+verifies: ["Sidisi, Undead Vizier"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    hand: ["Sidisi, Undead Vizier"]
+    library: [Memnite, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sidisi, Undead Vizier"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Grizzly Bears] }

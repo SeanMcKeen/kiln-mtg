@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Cryptothrall: other artifact creatures you control have hexproof (CR 702.11b)"
+cr: ["702.11b", "115.1"]
+verifies: [Cryptothrall]
+players:
+  - battlefield: [Cryptothrall, Memnite]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { options_exclude: ["Target Memnite (P1)"], options_include: ["Target Cryptothrall (P1)"] } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wolverine Riders: another Elf entering gains life equal to its toughness (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Wolverine Riders]
+players:
+  - battlefield: [Wolverine Riders, Forest, Forest, Forest]
+    hand: [Llanowar Tribe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Llanowar Tribe
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Outcaster Trailblazer: when it enters, add one mana of any color (CR 106.4)"
+cr: ["106.4", "603.2"]
+verifies: [Outcaster Trailblazer]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Outcaster Trailblazer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Outcaster Trailblazer
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

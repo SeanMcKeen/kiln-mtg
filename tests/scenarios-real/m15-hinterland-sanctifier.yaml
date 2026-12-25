@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hinterland Sanctifier: another creature you control entering gains 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Hinterland Sanctifier]
+players:
+  - battlefield: [Hinterland Sanctifier]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

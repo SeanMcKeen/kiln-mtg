@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dusk Legion Duelist: +1/+1 counters put on it draw a card, once each turn (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Dusk Legion Duelist]
+players:
+  - battlefield: [Dusk Legion Duelist, Forest, Forest]
+    hand: ["Gaea's Gift"]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gaea's Gift"
+  - choose: "Target Dusk Legion Duelist (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

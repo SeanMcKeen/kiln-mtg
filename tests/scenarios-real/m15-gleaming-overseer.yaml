@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gleaming Overseer: when it enters, amass Zombies 1 (CR 701.47a)"
+cr: ["701.47a", "603.2"]
+verifies: [Gleaming Overseer]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: [Gleaming Overseer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gleaming Overseer
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Zombie Army Token: { +1/+1: 1 } }
+  pt: { Zombie Army Token: [1, 1] }

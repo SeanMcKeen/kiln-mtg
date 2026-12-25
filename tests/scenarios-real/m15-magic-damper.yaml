@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Magic Damper: target creature you control gets +1/+1 and hexproof; untap it (CR 702.11b)"
+cr: ["702.11b", "701.26b"]
+verifies: [Magic Damper]
+players:
+  - battlefield: [Island, Grizzly Bears]
+    hand: [Magic Damper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Magic Damper
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

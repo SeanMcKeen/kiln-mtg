@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Olivia's Wrath: each non-Vampire creature gets -X/-X, X the number of Vampires you control (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: ["Olivia's Wrath"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Cordial Vampire, Indulgent Aristocrat]
+    hand: ["Olivia's Wrath"]
+  - battlefield: [Grizzly Bears, Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Olivia's Wrath"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Wall of Omens], P2.graveyard: [Grizzly Bears] }
+  pt: { Wall of Omens: [-2, 2], Indulgent Aristocrat: [2, 2] }
