@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Goblin King: other Goblins get +1/+1 and mountainwalk (CR 613.4c)"
+cr: ["613.4c", "702.14c"]
+verifies: [Goblin King]
+players:
+  - battlefield: [Goblin King, Goblin Matron, Grizzly Bears]
+  - battlefield: [Goblin Instigator]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Goblin Matron: [2, 2], Goblin Instigator: [2, 2], Grizzly Bears: [2, 2], Goblin King: [2, 2] } }

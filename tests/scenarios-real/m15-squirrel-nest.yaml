@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Squirrel Nest: enchanted land has {T}: create a 1/1 Squirrel (CR 613.1f)"
+cr: ["613.1f", "111.1"]
+verifies: [Squirrel Nest]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Island]
+    hand: [Squirrel Nest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Squirrel Nest
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+  - choose: "Activate Island ability 2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Island, Squirrel Nest, Squirrel Token] }

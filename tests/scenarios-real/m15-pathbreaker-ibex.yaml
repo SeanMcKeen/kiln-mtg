@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pathbreaker Ibex: attacking gives your creatures trample and +X/+X, X the greatest power (CR 611.2c)"
+cr: ["611.2c", "508.1m"]
+verifies: [Pathbreaker Ibex]
+players:
+  - battlefield: [Pathbreaker Ibex]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pathbreaker Ibex attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

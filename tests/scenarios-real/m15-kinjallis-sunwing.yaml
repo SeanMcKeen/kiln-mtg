@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Kinjalli's Sunwing: creatures your opponents control enter tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: ["Kinjalli's Sunwing"]
+players:
+  - battlefield: ["Kinjalli's Sunwing"]
+  - hand: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - pass_all
+expect:
+  tapped: { Memnite: true }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lord of the Undead: other Zombies get +1/+1; {1}{B}, {T}: return target Zombie card to your hand (CR 613.4c)"
+cr: ["613.4c", "602.2"]
+verifies: [Lord of the Undead]
+players:
+  - battlefield: [Lord of the Undead, Undead Augur, Grizzly Bears, Swamp, Test Wastes]
+    graveyard: [Headless Rider, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Undead Augur: [3, 3], Grizzly Bears: [2, 2], Lord of the Undead: [2, 2] } }
+  - choose: "Activate Lord of the Undead ability 2"
+  - choose: "Target Headless Rider"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Headless Rider], P1.graveyard: [Memnite] }

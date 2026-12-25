@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grim Guardian: constellation, each opponent loses 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Grim Guardian]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Grim Guardian]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grim Guardian
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }

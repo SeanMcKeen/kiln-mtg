@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nephalia Drownyard: {1}{U}{B}, {T}: target player mills three cards (CR 701.13a)"
+cr: ["701.13a", "602.2"]
+verifies: [Nephalia Drownyard]
+players:
+  - battlefield: [Nephalia Drownyard, Island, Swamp, Test Wastes]
+  - library: [Memnite, Ornithopter, Test Wastes, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nephalia Drownyard ability 2"
+  - choose: Target P2
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter, Test Wastes], P2.library: [Sol Ring] }

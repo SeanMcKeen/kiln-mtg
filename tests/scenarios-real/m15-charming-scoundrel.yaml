@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Charming Scoundrel: haste; when it enters, choose one, create a Treasure (CR 700.2)"
+cr: ["700.2", "111.10a"]
+verifies: [Charming Scoundrel]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Charming Scoundrel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Charming Scoundrel
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - choose: Mode 2
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Charming Scoundrel, Treasure] }

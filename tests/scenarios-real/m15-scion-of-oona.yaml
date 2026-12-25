@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Scion of Oona: other Faeries you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "702.18a"]
+verifies: [Scion of Oona]
+players:
+  - battlefield: [Scion of Oona, Mocking Sprite, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Mocking Sprite: [3, 2], Grizzly Bears: [2, 2], Scion of Oona: [1, 1] } }

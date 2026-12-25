@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blood Pact: target player draws two cards and loses 2 life (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Blood Pact]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Blood Pact]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Blood Pact
+  - choose: Target P1
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 18 }

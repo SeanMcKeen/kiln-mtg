@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Take Up the Shield: a +1/+1 counter; lifelink and indestructible (CR 702.12b)"
+cr: ["702.12b", "702.15b"]
+verifies: [Take Up the Shield]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears]
+    hand: [Take Up the Shield]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Take Up the Shield
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }
+  life: { P1: 23, P2: 17 }

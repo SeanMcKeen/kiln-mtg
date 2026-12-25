@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Privileged Position: other permanents you control have hexproof (CR 702.11b)"
+cr: ["702.11b", "115.1"]
+verifies: [Privileged Position]
+players:
+  - battlefield: [Privileged Position, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P1)"], options_include: ["Target P1"] } }

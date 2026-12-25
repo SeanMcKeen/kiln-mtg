@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Costly Plunder: as an additional cost, sacrifice an artifact or creature; draw two (CR 601.2f)"
+cr: ["601.2f", "121.1"]
+verifies: [Costly Plunder]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Costly Plunder]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Costly Plunder
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Memnite, Costly Plunder] }

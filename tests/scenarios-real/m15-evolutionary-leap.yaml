@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Evolutionary Leap: {G}, sacrifice a creature: reveal until a creature card, put it into your hand (CR 701.20a)"
+cr: ["701.20a", "701.21a"]
+verifies: [Evolutionary Leap]
+players:
+  - battlefield: [Evolutionary Leap, Forest, Grizzly Bears]
+    library: [Test Wastes, Memnite, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Evolutionary Leap ability 1"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Sol Ring, Test Wastes], P1.graveyard: [Grizzly Bears] }

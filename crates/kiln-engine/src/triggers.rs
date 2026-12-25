@@ -566,8 +566,11 @@ impl Game {
         } = *e
         {
             for (ability, t) in self.triggered(def) {
+                // CR 603.4: "if a casualty cost was paid for it" (CR 702.153a)
+                // and other intervening "if"s are checked as it triggers.
                 if matches!(&t.trigger, Trigger::Cast { spell, .. } if spell.this)
                     && let Some(info) = self.trigger_hit(&t.trigger, object, player, e)
+                    && self.intervening_if(t, object, def, ability, player, info)
                 {
                     found.push(PendingTrigger {
                         source: object,

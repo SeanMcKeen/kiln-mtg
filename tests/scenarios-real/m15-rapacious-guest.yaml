@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rapacious Guest: creatures dealing combat damage to a player make a Food (CR 603.2c)"
+cr: ["603.2c", "111.10b"]
+verifies: [Rapacious Guest]
+players:
+  - battlefield: [Rapacious Guest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rapacious Guest attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Rapacious Guest, Food] }
+  life: { P2: 18 }

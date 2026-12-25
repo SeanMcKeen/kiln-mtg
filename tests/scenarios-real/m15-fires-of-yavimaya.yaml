@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fires of Yavimaya: creatures you control have haste (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: [Fires of Yavimaya]
+players:
+  - battlefield: [Fires of Yavimaya, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Grizzly Bears attacks P2"] } }

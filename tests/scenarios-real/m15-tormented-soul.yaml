@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tormented Soul: can't block and can't be blocked (CR 509.1b)"
+cr: ["509.1b", "509.1a"]
+verifies: [Tormented Soul]
+players:
+  - battlefield: [Tormented Soul]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tormented Soul attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sphinx's Revelation: gain X life and draw X cards (CR 107.3a)"
+cr: ["107.3a", "121.1"]
+verifies: ["Sphinx's Revelation"]
+players:
+  - battlefield: [Plains, Island, Island, Test Wastes, Test Wastes]
+    hand: ["Sphinx's Revelation"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sphinx's Revelation"
+  - choose: Choose 2
+  - choose: "Pay with Plains, Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 22 }

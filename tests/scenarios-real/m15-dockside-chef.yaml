@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dockside Chef: {1}{B}, sacrifice an artifact or creature: draw a card (CR 602.2)"
+cr: ["602.2", "701.21a"]
+verifies: [Dockside Chef]
+players:
+  - battlefield: [Dockside Chef, Swamp, Test Wastes, Memnite]
+    library: [Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dockside Chef ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  zones: { P1.hand: [Ornithopter], P1.graveyard: [Memnite] }

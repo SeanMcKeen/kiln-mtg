@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Renegade Tactics: target creature can't block this turn; draw a card (CR 509.1b)"
+cr: ["509.1b", "121.1"]
+verifies: [Renegade Tactics]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Renegade Tactics]
+    library: [Memnite]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Renegade Tactics
+  - choose: "Target Wall of Omens (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+expect:
+  zones: { P1.hand: [Memnite] }
