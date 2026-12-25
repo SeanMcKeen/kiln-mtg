@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deep Analysis: flashback {1}{U}, pay 3 life; target player draws two (CR 702.34a)"
+cr: ["702.34a", "119.4"]
+verifies: [Deep Analysis]
+players:
+  - battlefield: [Island, Island]
+    graveyard: [Deep Analysis]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deep Analysis
+  - choose: Target P1
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], exile: [Deep Analysis] }
+  life: { P1: 17 }

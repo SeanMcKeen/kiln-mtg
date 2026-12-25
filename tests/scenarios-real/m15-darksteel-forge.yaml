@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Darksteel Forge: artifacts you control have indestructible (CR 702.12b)"
+cr: ["702.12b", "701.8a"]
+verifies: [Darksteel Forge]
+players:
+  - battlefield: [Darksteel Forge, Sol Ring]
+  - battlefield: [Plains, Swamp]
+    hand: [Fracture]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Fracture }
+  - { player: P2, choose: "Target Sol Ring (P1)" }
+  - { player: P2, choose: "Pay with Plains, Swamp" }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Darksteel Forge, Sol Ring], P2.graveyard: [Fracture] }

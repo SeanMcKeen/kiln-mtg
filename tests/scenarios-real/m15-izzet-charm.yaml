@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Izzet Charm: choose one, 2 damage to target creature (CR 700.2)"
+cr: ["700.2", "120.3a"]
+verifies: [Izzet Charm]
+players:
+  - battlefield: [Island, Mountain]
+    hand: [Izzet Charm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Izzet Charm
+  - choose: Mode 2
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

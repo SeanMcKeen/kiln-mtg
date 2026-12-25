@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Rhox Faithmender: if you would gain life, you gain twice that much instead (CR 614.1a)"
+cr: ["614.1a", "119.3"]
+verifies: [Rhox Faithmender]
+players:
+  - battlefield: [Rhox Faithmender, Pristine Talisman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Pristine Talisman for {C}"
+expect:
+  life: { P1: 22 }

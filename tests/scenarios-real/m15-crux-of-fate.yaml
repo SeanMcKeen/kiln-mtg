@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Crux of Fate: choose one, destroy all non-Dragon creatures (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Crux of Fate]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Scourge of Valkas, Grizzly Bears]
+    hand: [Crux of Fate]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Crux of Fate
+  - choose: Mode 2
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Scourge of Valkas], P1.graveyard: [Grizzly Bears, Crux of Fate], P2.graveyard: [Memnite] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Golgari Charm: choose one, all creatures get -1/-1 until end of turn (CR 700.2, 704.5f)"
+cr: ["700.2", "704.5f"]
+verifies: [Golgari Charm]
+players:
+  - battlefield: [Swamp, Forest, Grizzly Bears]
+    hand: [Golgari Charm]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Golgari Charm
+  - choose: Mode 1
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [1, 1] }

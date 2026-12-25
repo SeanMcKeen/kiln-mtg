@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Underworld Dreams: an opponent drawing a card takes 1 damage (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Underworld Dreams]
+players:
+  - battlefield: [Underworld Dreams, Island, Island, Island, Island]
+    hand: [Deep Analysis]
+  - library: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deep Analysis
+  - choose: Target P2
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - choose: "Put Underworld Dreams ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

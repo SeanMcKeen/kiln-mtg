@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Acidic Slime: when it enters, destroy target artifact, enchantment or land (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Acidic Slime]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest]
+    hand: [Acidic Slime]
+  - battlefield: [Sol Ring, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Acidic Slime
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.graveyard: [Sol Ring] }

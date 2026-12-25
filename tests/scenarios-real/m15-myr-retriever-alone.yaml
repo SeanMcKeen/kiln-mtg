@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Myr Retriever: with no other artifact card in your graveyard, its dies trigger has no legal target and is removed (CR 603.3d, 400.7e)"
+cr: ["603.3d", "400.7e"]
+verifies: [Myr Retriever]
+players:
+  - battlefield: [Myr Retriever, Swamp]
+    hand: [Village Rites]
+    graveyard: [Grizzly Bears]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - check: { decision: { player: P1, options: [Pass] } }
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes, Test Wastes], P1.graveyard: [Grizzly Bears, Myr Retriever, Village Rites] }

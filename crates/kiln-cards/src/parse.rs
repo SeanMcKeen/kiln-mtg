@@ -816,7 +816,65 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         None if !extra_costs.is_empty() => out.lines.push(("<additional cost>".into(), false)),
         None => {}
     }
+    if text.contains(" named ") {
+        restore_token_names(&mut out.abilities, text, name);
+    }
     out
+}
+
+/// The word-by-word title case the token parser gives a name it read from
+/// lowercased text.
+fn title_words(n: &str) -> String {
+    n.split(' ')
+        .map(|w| {
+            let mut ch = w.chars();
+            ch.next()
+                .map(|f| f.to_uppercase().chain(ch).collect::<String>())
+                .unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// "Create a 0/1 red Kobold creature token named Kobolds of Kher Keep"
+/// (CR 111.4): the token's name is the printed text, so a name read from the
+/// lowercased line ("Kobolds Of ~") is put back as printed.
+fn restore_token_names(abilities: &mut Vec<Ability>, text: &str, card: &str) {
+    let Ok(mut json) = serde_json::to_string(&*abilities) else {
+        return;
+    };
+    let mut changed = false;
+    for (_, rest) in text
+        .match_indices(" named ")
+        .map(|(i, _)| text.split_at(i + 7))
+    {
+        let printed = &rest[..rest.find(['.', ',', '"']).unwrap_or(rest.len())];
+        if printed.is_empty() || printed.contains('\n') {
+            continue;
+        }
+        let mut lower = printed.to_lowercase();
+        if !card.is_empty() {
+            lower = lower.replace(&card.to_lowercase(), "~");
+        }
+        let parsed = title_words(&lower);
+        if parsed == printed {
+            continue;
+        }
+        let (Ok(from), Ok(to)) = (
+            serde_json::to_string(&parsed),
+            serde_json::to_string(printed),
+        ) else {
+            continue;
+        };
+        let (from, to) = (format!("\"name\":{from}"), format!("\"name\":{to}"));
+        if json.contains(&from) {
+            json = json.replace(&from, &to);
+            changed = true;
+        }
+    }
+    if changed && let Ok(a) = serde_json::from_str(&json) {
+        *abilities = a;
+    }
 }
 
 /// "Until your next turn, [noncreature] spells your opponents cast cost {1}
@@ -13284,17 +13342,8 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
         if n.is_empty() || n.contains(" with ") || n.contains(" and ") {
             return None;
         }
-        name = Some(
-            n.split(' ')
-                .map(|w| {
-                    let mut ch = w.chars();
-                    ch.next()
-                        .map(|f| f.to_uppercase().chain(ch).collect::<String>())
-                        .unwrap_or_default()
-                })
-                .collect::<Vec<_>>()
-                .join(" "),
-        );
+        // Title-cased here; [`restore_token_names`] restores the printed name.
+        name = Some(title_words(n));
         c.s = &rest[len..];
     }
     // "… token with \"whenever you cast a noncreature spell, this token
@@ -14242,6 +14291,23 @@ mod tests {
         p
     }
 
+    /// A token's name is the printed text (CR 111.4), even when it contains
+    /// the card's own name or a lowercase word.
+    #[test]
+    fn token_names_as_printed() {
+        big(|| {
+            // The same list as `creature_type_filters`: the type list is global.
+            set_creature_types(["Goblin", "Elf", "Vampire", "Wizard", "Kobold"].map(String::from));
+            let p = one(
+                "{T}: Add {C}.\n{1}{R}, {T}: Create a 0/1 red Kobold creature token named Kobolds of Kher Keep.",
+                "Kher Keep",
+                false,
+            );
+            let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+            assert!(json.contains(r#""name":"Kobolds of Kher Keep""#), "{json}");
+        });
+    }
+
     #[test]
     fn spells() {
         let p = one(
@@ -14620,7 +14686,7 @@ Cycling {2}",
     }
 
     fn creature_type_filters_body() {
-        set_creature_types(["Goblin", "Elf", "Vampire", "Wizard"].map(String::from));
+        set_creature_types(["Goblin", "Elf", "Vampire", "Wizard", "Kobold"].map(String::from));
         let n = "Test Card";
         checked("Sacrifice a Goblin: Add {R}.", n, false);
         checked("Other Elves you control get +1/+1.", n, false);

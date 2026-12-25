@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Monastery Mentor: casting a noncreature spell makes a 1/1 Monk with prowess; prowess (CR 702.108a)"
+cr: ["702.108a", "603.2"]
+verifies: [Monastery Mentor]
+players:
+  - battlefield: [Monastery Mentor, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - choose: "Put Monastery Mentor ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Monastery Mentor, Mountain, Monk Token] }
+  pt: { Monastery Mentor: [3, 3] }

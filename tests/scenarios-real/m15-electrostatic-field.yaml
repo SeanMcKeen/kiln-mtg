@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Electrostatic Field: casting an instant or sorcery deals 1 damage to each opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Electrostatic Field]
+players:
+  - battlefield: [Electrostatic Field, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Prosperous Innkeeper: enters with a Treasure; another creature entering gains 1 life (CR 603.2)"
+cr: ["603.2", "111.10a"]
+verifies: [Prosperous Innkeeper]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Prosperous Innkeeper, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Prosperous Innkeeper
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Prosperous Innkeeper, Treasure, Memnite] }
+  life: { P1: 21 }

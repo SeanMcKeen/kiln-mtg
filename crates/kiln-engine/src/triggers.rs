@@ -1738,12 +1738,20 @@ impl Game {
                                     (
                                         kiln_cards::ir::TargetKind::Object(f),
                                         crate::state::Target::Object(id),
-                                    ) => self.controlled_by_named(
-                                        *id,
-                                        f,
-                                        Some(pt.source),
-                                        pt.info.player,
-                                    ),
+                                    ) => {
+                                        // "another target": not the card the
+                                        // source became (CR 400.7e). This
+                                        // trigger is neither pending nor on
+                                        // the stack yet, so the target check
+                                        // can't find that card by itself.
+                                        !(f.other && pt.info.became == Some(*id))
+                                            && self.controlled_by_named(
+                                                *id,
+                                                f,
+                                                Some(pt.source),
+                                                pt.info.player,
+                                            )
+                                    }
                                     _ => true,
                                 }
                         })

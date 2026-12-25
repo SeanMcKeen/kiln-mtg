@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shriekmaw: when it enters, destroy target nonartifact, nonblack creature (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Shriekmaw]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Shriekmaw]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shriekmaw
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - check: { decision: { options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Memnite], P2.graveyard: [Grizzly Bears] }

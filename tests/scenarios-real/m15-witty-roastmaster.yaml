@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Witty Roastmaster: alliance, another creature entering deals 1 damage to each opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Witty Roastmaster]
+players:
+  - battlefield: [Witty Roastmaster]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

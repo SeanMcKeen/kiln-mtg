@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Siege-Gang Commander: when it enters, create three 1/1 Goblins (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Siege-Gang Commander]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Siege-Gang Commander]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Siege-Gang Commander
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Siege-Gang Commander, Goblin Token, Goblin Token, Goblin Token] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inspiring Overseer: when it enters, gain 1 life and draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Inspiring Overseer]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Inspiring Overseer]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Inspiring Overseer
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 21 }

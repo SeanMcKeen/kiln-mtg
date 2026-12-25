@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disciple of Bolas: when it enters, sacrifice another creature; gain X life and draw X cards, X its power (CR 608.2h)"
+cr: ["608.2h", "701.21a"]
+verifies: [Disciple of Bolas]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Grizzly Bears]
+    hand: [Disciple of Bolas]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Disciple of Bolas
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

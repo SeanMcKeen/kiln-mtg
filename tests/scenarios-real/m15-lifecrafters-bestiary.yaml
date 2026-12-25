@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lifecrafter's Bestiary: casting a creature spell may pay {G} to draw a card (CR 603.2)"
+cr: ["603.2", "118.12"]
+verifies: ["Lifecrafter's Bestiary"]
+players:
+  - battlefield: ["Lifecrafter's Bestiary", Forest, Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Forest"
+expect:
+  zones: { P1.hand: [Memnite] }

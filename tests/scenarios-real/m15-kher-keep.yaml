@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kher Keep: {1}{R}, {T}: create a 0/1 Kobold named Kobolds of Kher Keep (CR 111.4)"
+cr: ["111.4", "602.2"]
+verifies: [Kher Keep]
+players:
+  - battlefield: [Kher Keep, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kher Keep ability 2"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Kher Keep, Mountain, Mountain, Kobolds of Kher Keep] }
+  pt: { Kobolds of Kher Keep: [0, 1] }
