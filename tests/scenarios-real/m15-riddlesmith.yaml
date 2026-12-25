@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Riddlesmith: casting an artifact spell may draw, then discard (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Riddlesmith]
+players:
+  - battlefield: [Riddlesmith, Test Wastes]
+    hand: [Sol Ring]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Memnite] }

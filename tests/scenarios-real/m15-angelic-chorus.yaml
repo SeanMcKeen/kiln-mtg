@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Angelic Chorus: a creature you control entering gains life equal to its toughness (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Angelic Chorus]
+players:
+  - battlefield: [Angelic Chorus, Test Wastes]
+    hand: [Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ornithopter
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

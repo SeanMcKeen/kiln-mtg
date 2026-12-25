@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Myr Enforcer: affinity for artifacts (CR 702.41a)"
+cr: ["702.41a", "601.2f"]
+verifies: [Myr Enforcer]
+players:
+  - battlefield: [Memnite, Ornithopter, Sol Ring, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Myr Enforcer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Myr Enforcer
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Myr Enforcer: [4, 4] }

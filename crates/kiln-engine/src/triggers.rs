@@ -1719,6 +1719,16 @@ impl Game {
         } else {
             0
         };
+        // CR 107.3c, 603.3d: "return up to X target …, where X is the number
+        // of opponents you have" (Rot Hulk): X is defined by the text, so it's
+        // known as the targets are chosen.
+        let x = match &ta.effect {
+            kiln_cards::ir::Effect::WithX { x: q, .. } if ta.targets.iter().any(|s| s.count_x) => {
+                let ctx = trigger_ctx(pt.source_def, pt.ability, pt.source, pt.controller, pt.info);
+                self.amount(&ctx, q)
+            }
+            _ => x,
+        };
         // CR 603.3c: a modal one needs enough modes with legal targets.
         let modal = match &ta.effect {
             kiln_cards::ir::Effect::Modal { min, .. } => Some((*min).max(1) as usize),

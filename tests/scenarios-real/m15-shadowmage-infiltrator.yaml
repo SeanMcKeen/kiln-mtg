@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Shadowmage Infiltrator: fear; combat damage to a player may draw (CR 702.36b)"
+cr: ["702.36b", "510.3a"]
+verifies: [Shadowmage Infiltrator]
+players:
+  - battlefield: [Shadowmage Infiltrator]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shadowmage Infiltrator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 19 }

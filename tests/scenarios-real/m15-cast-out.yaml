@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cast Out: when it enters, exile target nonland permanent an opponent controls until it leaves (CR 610.3)"
+cr: ["610.3", "702.29a"]
+verifies: [Cast Out]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Cast Out]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cast Out
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

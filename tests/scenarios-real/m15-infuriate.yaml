@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Infuriate: target creature gets +3/+2 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Infuriate]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Infuriate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Infuriate
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 4] }

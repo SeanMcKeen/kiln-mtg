@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spellshock: a player casting a spell takes 2 damage (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Spellshock]
+players:
+  - battlefield: [Spellshock]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

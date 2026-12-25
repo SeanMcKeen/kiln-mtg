@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Acrobatic Maneuver: blink target creature you control; draw a card (CR 400.7)"
+cr: ["400.7", "121.1"]
+verifies: [Acrobatic Maneuver]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Acrobatic Maneuver]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Acrobatic Maneuver
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears] }

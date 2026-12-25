@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Atalan Jackal: combat damage to a player may search for a basic land tapped (CR 510.3a)"
+cr: ["510.3a", "701.23a"]
+verifies: [Atalan Jackal]
+players:
+  - battlefield: [Atalan Jackal]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Atalan Jackal attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.battlefield: [Atalan Jackal, Forest] }
+  tapped: { Forest: true }
+  life: { P2: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Carven Caryatid: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Carven Caryatid]
+players:
+  - battlefield: [Forest, Forest, Test Wastes]
+    hand: [Carven Caryatid]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Carven Caryatid
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Silverclad Ferocidons: enrage, each opponent sacrifices a permanent (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Silverclad Ferocidons]
+players:
+  - battlefield: [Silverclad Ferocidons]
+  - battlefield: [Mountain]
+    hand: [Shock]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Shock }
+  - { player: P2, choose: "Target Silverclad Ferocidons (P1)" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shock, Mountain], P2.battlefield: [] }

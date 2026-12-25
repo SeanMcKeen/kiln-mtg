@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nihil Spellbomb: {T}, sacrifice it: exile target player's graveyard; may pay {B} to draw (CR 406.1)"
+cr: ["406.1", "603.6c"]
+verifies: [Nihil Spellbomb]
+players:
+  - battlefield: [Nihil Spellbomb, Swamp]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - graveyard: [Sol Ring, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nihil Spellbomb ability 1"
+  - choose: Target P2
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P1.hand: [Memnite] }

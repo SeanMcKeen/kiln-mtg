@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Champion of the Parish: another Human entering puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Champion of the Parish]
+players:
+  - battlefield: [Champion of the Parish, Forest]
+    hand: [Dragon Sniper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dragon Sniper
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Champion of the Parish: { +1/+1: 1 } }

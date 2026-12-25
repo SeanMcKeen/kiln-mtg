@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Aggressive Mammoth: an 8/8 trampler (CR 702.19b)"
+cr: ["702.19b", "208.1"]
+verifies: [Aggressive Mammoth]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Aggressive Mammoth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Aggressive Mammoth
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Aggressive Mammoth: [8, 8] }

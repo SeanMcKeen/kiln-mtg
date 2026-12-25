@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Segovian Angel: flying, vigilance (CR 702.20b)"
+cr: ["702.20b", "702.9b"]
+verifies: [Segovian Angel]
+players:
+  - battlefield: [Segovian Angel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Segovian Angel attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Segovian Angel: false }

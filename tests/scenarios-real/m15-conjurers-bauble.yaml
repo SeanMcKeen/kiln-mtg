@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Conjurer's Bauble: {T}, sacrifice it: up to one card from your graveyard to the bottom; draw (CR 401.4)"
+cr: ["401.4", "121.1"]
+verifies: ["Conjurer's Bauble"]
+players:
+  - battlefield: ["Conjurer's Bauble"]
+    graveyard: [Sol Ring]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Conjurer's Bauble ability 1"
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Ornithopter, Test Wastes, Sol Ring], P1.graveyard: ["Conjurer's Bauble"] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Copperhorn Scout: attacking untaps each other creature you control (CR 701.26b)"
+cr: ["701.26b", "508.1m"]
+verifies: [Copperhorn Scout]
+players:
+  - battlefield: [Copperhorn Scout, Llanowar Tribe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Tribe for {G}{G}{G}"
+  - pass_all
+  - pass_all
+  - choose: Copperhorn Scout attacks P2
+  - pass_all
+expect:
+  tapped: { Llanowar Tribe: false }

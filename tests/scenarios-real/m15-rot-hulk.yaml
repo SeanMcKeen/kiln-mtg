@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rot Hulk: when it enters, return up to X target Zombie cards, X your opponents (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Rot Hulk]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rot Hulk]
+    graveyard: [Undead Augur, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rot Hulk
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Undead Augur"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Rot Hulk, Undead Augur] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Into the Roil: kicker; return target nonland permanent; if kicked, draw (CR 702.33a)"
+cr: ["702.33a", "400.7"]
+verifies: [Into the Roil]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Into the Roil]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Into the Roil
+  - choose: Kick
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.hand: [Memnite] }

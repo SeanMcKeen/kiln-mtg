@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mire Triton: when it enters, mill two and gain 2 life (CR 701.13a)"
+cr: ["701.13a", "119.3"]
+verifies: [Mire Triton]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Mire Triton]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mire Triton
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter] }
+  life: { P1: 22 }
