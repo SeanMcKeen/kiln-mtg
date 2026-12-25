@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nutrient Block: {2}, {T}, sacrifice it: gain 3; put into a graveyard, draw (CR 603.6c)"
+cr: ["603.6c", "119.3"]
+verifies: [Nutrient Block]
+players:
+  - battlefield: [Nutrient Block, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nutrient Block ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.hand: [Memnite] }

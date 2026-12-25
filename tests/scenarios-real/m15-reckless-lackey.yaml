@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reckless Lackey: first strike, haste (CR 702.7b)"
+cr: ["702.7b", "702.10b"]
+verifies: [Reckless Lackey]
+players:
+  - battlefield: [Reckless Lackey]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Reckless Lackey attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

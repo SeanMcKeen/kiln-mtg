@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Two-Headed Sliver: all Sliver creatures have menace (CR 702.111b)"
+cr: ["702.111b", "613.1f"]
+verifies: [Two-Headed Sliver]
+players:
+  - battlefield: [Two-Headed Sliver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Two-Headed Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

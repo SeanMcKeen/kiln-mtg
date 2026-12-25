@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Vivid Meadow: {T}: add {W} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Vivid Meadow]
+players:
+  - battlefield: [Vivid Meadow]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Vivid Meadow for {W}"
+expect:
+  pool: { P1: "{W}" }

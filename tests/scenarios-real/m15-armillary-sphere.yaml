@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Armillary Sphere: {2}, {T}, sacrifice it: up to two basic lands to hand (CR 701.23a)"
+cr: ["701.23a", "602.2"]
+verifies: [Armillary Sphere]
+players:
+  - battlefield: [Armillary Sphere, Test Wastes, Test Wastes]
+    library: [Forest, Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Armillary Sphere ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Find Forest
+  - choose: Find Island
+expect:
+  zones: { P1.hand: [Forest, Island], P1.graveyard: [Armillary Sphere] }

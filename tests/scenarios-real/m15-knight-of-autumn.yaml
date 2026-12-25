@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Knight of Autumn: when it enters, choose one, gain 4 life (CR 700.2)"
+cr: ["700.2", "603.3c"]
+verifies: [Knight of Autumn]
+players:
+  - battlefield: [Forest, Plains, Test Wastes]
+    hand: [Knight of Autumn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Knight of Autumn
+  - choose: "Pay with Forest, Plains, Test Wastes"
+  - pass_all
+  - choose: Mode 3
+  - pass_all
+expect:
+  life: { P1: 24 }

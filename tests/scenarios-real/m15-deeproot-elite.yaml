@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deeproot Elite: another Merfolk entering puts a +1/+1 counter on target Merfolk (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Deeproot Elite]
+players:
+  - battlefield: [Deeproot Elite, Island, Island]
+    hand: [Lord of Atlantis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lord of Atlantis
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: "Target Deeproot Elite (P1)"
+  - pass_all
+expect:
+  counters: { Deeproot Elite: { +1/+1: 1 } }
+  pt: { Deeproot Elite: [3, 3] }

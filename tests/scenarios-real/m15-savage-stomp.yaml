@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Savage Stomp: +1/+1 counter on target creature you control, then it fights target creature (CR 701.14a)"
+cr: ["701.14a", "122.1"]
+verifies: [Savage Stomp]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Savage Stomp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Savage Stomp
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Savage Stomp] }
+  counters: { Grizzly Bears: { +1/+1: 1 } }

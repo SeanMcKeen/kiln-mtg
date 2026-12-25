@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Life Insurance: a nontoken creature dying loses 1 life and makes a Treasure (CR 603.6c)"
+cr: ["603.6c", "702.101a"]
+verifies: [Life Insurance]
+players:
+  - battlefield: [Life Insurance, Memnite, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Put Life Insurance ability 3 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Life Insurance, Swamp, Treasure] }

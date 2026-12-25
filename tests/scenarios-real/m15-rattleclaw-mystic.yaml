@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rattleclaw Mystic: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Rattleclaw Mystic]
+players:
+  - battlefield: [Rattleclaw Mystic]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Rattleclaw Mystic for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

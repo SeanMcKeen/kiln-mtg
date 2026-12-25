@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nullmage Shepherd: tap four untapped creatures: destroy target artifact or enchantment (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: [Nullmage Shepherd]
+players:
+  - battlefield: [Nullmage Shepherd, Memnite, Ornithopter, Grizzly Bears]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nullmage Shepherd ability 1"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  tapped: { Memnite: true, Nullmage Shepherd: true }

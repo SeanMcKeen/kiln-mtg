@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Nezumi Prowler: when it enters, target creature you control gains deathtouch and lifelink (CR 702.15b)"
+cr: ["702.15b", "603.2"]
+verifies: [Nezumi Prowler]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: [Nezumi Prowler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Nezumi Prowler
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

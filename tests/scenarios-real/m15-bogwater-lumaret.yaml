@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bogwater Lumaret: it or another creature you control entering gains 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Bogwater Lumaret]
+players:
+  - battlefield: [Swamp, Forest]
+    hand: [Bogwater Lumaret]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bogwater Lumaret
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

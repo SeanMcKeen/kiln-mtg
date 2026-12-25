@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bake into a Pie: destroy target creature; create a Food (CR 701.8a)"
+cr: ["701.8a", "111.10b"]
+verifies: [Bake into a Pie]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Bake into a Pie]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bake into a Pie
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Food] }

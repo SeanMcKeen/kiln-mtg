@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Noxious Newt: {T}: add {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Noxious Newt]
+players:
+  - battlefield: [Noxious Newt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Noxious Newt for {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shield-Wall Sentinel: when it enters, may search for a creature card with defender (CR 701.23a)"
+cr: ["701.23a", "702.3b"]
+verifies: [Shield-Wall Sentinel]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shield-Wall Sentinel]
+    library: [Vine Trellis, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shield-Wall Sentinel
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Vine Trellis
+expect:
+  zones: { P1.hand: [Vine Trellis] }

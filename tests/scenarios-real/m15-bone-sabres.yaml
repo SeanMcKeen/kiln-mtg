@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Bone Sabres: equipped creature attacking gets four +1/+1 counters (CR 702.6a)"
+cr: ["702.6a", "508.1m"]
+verifies: [Bone Sabres]
+players:
+  - battlefield: [Bone Sabres, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bone Sabres ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 4 } }
+  life: { P2: 14 }

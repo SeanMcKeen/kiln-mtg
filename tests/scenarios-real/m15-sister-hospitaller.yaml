@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sister Hospitaller: when it enters, return target creature card; gain life equal to its mana value (CR 603.2)"
+cr: ["603.2", "202.3"]
+verifies: [Sister Hospitaller]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sister Hospitaller]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sister Hospitaller
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [] }
+  life: { P1: 22 }

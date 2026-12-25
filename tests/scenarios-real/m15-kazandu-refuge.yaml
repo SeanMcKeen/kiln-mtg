@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kazandu Refuge: enters tapped; gain 1 life (CR 603.2)"
+cr: ["603.2", "305.6"]
+verifies: [Kazandu Refuge]
+players:
+  - hand: [Kazandu Refuge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Kazandu Refuge
+  - pass_all
+expect:
+  life: { P1: 21 }
+  tapped: { Kazandu Refuge: true }

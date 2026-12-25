@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Get Out: choose one, return one or two target creatures you own to your hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [Get Out]
+players:
+  - battlefield: [Island, Island, Grizzly Bears]
+    hand: [Get Out]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Get Out
+  - choose: Mode 2
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

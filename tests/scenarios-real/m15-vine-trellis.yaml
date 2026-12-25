@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Vine Trellis: {T}: add {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Vine Trellis]
+players:
+  - battlefield: [Vine Trellis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Vine Trellis for {G}"
+expect:
+  pool: { P1: "{G}" }
