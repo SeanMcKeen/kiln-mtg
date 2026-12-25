@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bitter Reunion: when it enters, may discard a card; if you do, draw two (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Bitter Reunion]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Bitter Reunion, Memnite]
+    library: [Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bitter Reunion
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Ornithopter, Test Wastes], P1.graveyard: [Memnite] }

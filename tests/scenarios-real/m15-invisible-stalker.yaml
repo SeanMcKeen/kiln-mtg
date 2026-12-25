@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Invisible Stalker: hexproof; can't be blocked (CR 509.1b)"
+cr: ["509.1b", "702.11b"]
+verifies: [Invisible Stalker]
+players:
+  - battlefield: [Invisible Stalker]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Invisible Stalker attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }

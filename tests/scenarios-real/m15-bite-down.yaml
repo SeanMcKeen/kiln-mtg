@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bite Down: target creature you control deals damage equal to its power to a creature you don't control (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Bite Down]
+players:
+  - battlefield: [Forest, Forest, Grizzly Bears]
+    hand: [Bite Down]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bite Down
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

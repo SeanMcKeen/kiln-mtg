@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elven Ambush: create a 1/1 Elf Warrior for each Elf you control (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: [Elven Ambush]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Llanowar Tribe, Wood Elves]
+    hand: [Elven Ambush]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Elven Ambush
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Forest, Llanowar Tribe, Wood Elves, Elf Warrior Token, Elf Warrior Token] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Momentary Blink: exile target creature you control, then return it (CR 400.7)"
+cr: ["400.7", "702.34a"]
+verifies: [Momentary Blink]
+players:
+  - battlefield: [Plains, Plains, Wall of Omens]
+    hand: [Momentary Blink]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Momentary Blink
+  - choose: "Target Wall of Omens (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

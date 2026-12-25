@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Undead Warchief: Zombie creatures you control get +2/+1 (CR 613.4c)"
+cr: ["613.4c", "601.2f"]
+verifies: [Undead Warchief]
+players:
+  - battlefield: [Undead Warchief, Undead Augur, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Undead Augur: [4, 3], Undead Warchief: [3, 2], Grizzly Bears: [2, 2] } }

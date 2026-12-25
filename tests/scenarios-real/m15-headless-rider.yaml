@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Headless Rider: it or another nontoken Zombie dying makes a 2/2 Zombie (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Headless Rider]
+players:
+  - battlefield: [Headless Rider, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Zombie Token], P1.graveyard: [Headless Rider, Village Rites] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Zombie Master: other Zombies have swampwalk (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Zombie Master]
+players:
+  - battlefield: [Zombie Master, Undead Augur]
+  - battlefield: [Swamp, Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Zombie Master doesn't attack"
+  - choose: Undead Augur attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }

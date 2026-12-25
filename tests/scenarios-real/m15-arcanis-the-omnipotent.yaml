@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Arcanis the Omnipotent: {T}: draw three cards (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Arcanis the Omnipotent]
+players:
+  - battlefield: [Arcanis the Omnipotent]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Arcanis the Omnipotent ability 1"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }

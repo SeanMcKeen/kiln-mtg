@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Leyline of Abundance: tapping a creature for mana adds an additional {G} (CR 106.12a)"
+cr: ["106.12a", "605.1b"]
+verifies: [Leyline of Abundance]
+players:
+  - battlefield: [Leyline of Abundance, Llanowar Tribe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Tribe for {G}{G}{G}"
+expect:
+  pool: { P1: "{G}{G}{G}{G}" }

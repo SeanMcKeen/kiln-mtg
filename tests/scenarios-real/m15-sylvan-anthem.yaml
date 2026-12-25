@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Sylvan Anthem: green creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Sylvan Anthem]
+players:
+  - battlefield: [Sylvan Anthem, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [3, 3], Memnite: [1, 1] } }

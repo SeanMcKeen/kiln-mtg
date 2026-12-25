@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Starnheim Courser: artifact and enchantment spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "117.1"]
+verifies: [Starnheim Courser]
+players:
+  - battlefield: [Starnheim Courser, Test Wastes]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Starnheim Courser, Test Wastes, Sol Ring] }

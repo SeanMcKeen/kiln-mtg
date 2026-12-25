@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Infectious Bite: your creature deals damage equal to its power to a creature you don't control (CR 120.3a)"
+cr: ["120.3a", "122.1f"]
+verifies: [Infectious Bite]
+players:
+  - battlefield: [Forest, Forest, Grizzly Bears]
+    hand: [Infectious Bite]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Infectious Bite
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  poison: { P2: 1 }

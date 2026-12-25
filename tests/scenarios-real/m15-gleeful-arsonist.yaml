@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gleeful Arsonist: an opponent casting a noncreature spell takes damage equal to its power (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Gleeful Arsonist]
+players:
+  - battlefield: [Gleeful Arsonist]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 19 }

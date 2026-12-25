@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Regal Caracal: two 1/1 lifelink Cats; other Cats get +1/+1 and lifelink (CR 613.4c)"
+cr: ["613.4c", "111.1"]
+verifies: [Regal Caracal]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains]
+    hand: [Regal Caracal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Regal Caracal
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Regal Caracal, Cat Token, Cat Token] }
+  pt: { Cat Token: [2, 2] }

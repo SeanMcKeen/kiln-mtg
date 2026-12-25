@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Nightshade Dryad: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "702.2b"]
+verifies: [Nightshade Dryad]
+players:
+  - battlefield: [Nightshade Dryad]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Nightshade Dryad for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

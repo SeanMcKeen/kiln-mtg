@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Graveshifter: when it enters, may return target creature card from your graveyard to your hand (CR 603.2)"
+cr: ["603.2", "702.73a"]
+verifies: [Graveshifter]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: [Graveshifter]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Graveshifter
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
