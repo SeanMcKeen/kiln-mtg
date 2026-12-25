@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shared Roots: search for a basic land card, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "205.4c"]
+verifies: [Shared Roots]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Shared Roots]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shared Roots
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - check: { decision: { options_exclude: ["Find Memnite"] } }
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Island] }
+  tapped: { Island: true }

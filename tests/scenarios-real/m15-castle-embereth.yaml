@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Castle Embereth: {1}{R}{R}, {T}: creatures you control get +1/+0 until end of turn (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Castle Embereth]
+players:
+  - battlefield: [Castle Embereth, Mountain, Mountain, Mountain, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Castle Embereth ability 3"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

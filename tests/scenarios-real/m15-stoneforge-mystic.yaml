@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Stoneforge Mystic: when it enters, may search for an Equipment card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Stoneforge Mystic]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Stoneforge Mystic]
+    library: [Memnite, Darksteel Plate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stoneforge Mystic
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { options_include: ["Find Darksteel Plate"], options_exclude: ["Find Memnite"] } }
+  - choose: Find Darksteel Plate
+expect:
+  zones: { P1.hand: [Darksteel Plate] }

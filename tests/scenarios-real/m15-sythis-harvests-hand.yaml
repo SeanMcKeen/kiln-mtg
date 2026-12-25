@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sythis, Harvest's Hand: casting an enchantment spell gains 1 life and draws a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Sythis, Harvest's Hand"]
+players:
+  - battlefield: ["Sythis, Harvest's Hand", Mountain, Mountain]
+    hand: [Impact Tremors]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Impact Tremors
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 21 }

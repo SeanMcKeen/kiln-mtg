@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sheoldred's Edict: each opponent sacrifices a nontoken creature (CR 700.2, 701.21a)"
+cr: ["700.2", "701.21a"]
+verifies: ["Sheoldred's Edict"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: ["Sheoldred's Edict"]
+  - battlefield: [Memnite, Treasure]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sheoldred's Edict"
+  - choose: Mode 1
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Treasure], P2.graveyard: [Memnite] }

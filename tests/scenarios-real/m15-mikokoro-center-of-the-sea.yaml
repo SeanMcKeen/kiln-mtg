@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mikokoro, Center of the Sea: {2}, {T}: each player draws a card (CR 121.1)"
+cr: ["121.1", "602.2"]
+verifies: ["Mikokoro, Center of the Sea"]
+players:
+  - battlefield: ["Mikokoro, Center of the Sea", Test Wastes, Test Wastes]
+    library: [Memnite]
+  - library: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mikokoro, Center of the Sea ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [Grizzly Bears] }

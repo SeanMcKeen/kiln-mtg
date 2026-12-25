@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Suture Priest: a creature an opponent controls entering may make that player lose 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Suture Priest]
+players:
+  - battlefield: [Suture Priest]
+  - hand: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P2: 19 }

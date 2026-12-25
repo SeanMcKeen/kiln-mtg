@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Captain Lannery Storm: attacking makes a Treasure (CR 508.1m)"
+cr: ["508.1m", "111.10a"]
+verifies: ["Captain Lannery Storm"]
+players:
+  - battlefield: ["Captain Lannery Storm"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Captain Lannery Storm attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Captain Lannery Storm", Treasure] }
+  life: { P2: 18 }

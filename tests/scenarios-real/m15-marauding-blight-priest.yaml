@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Marauding Blight-Priest and Essence Warden: another creature entering gains 1 life; gaining life drains each opponent 1 (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Marauding Blight-Priest, Essence Warden]
+players:
+  - battlefield: [Marauding Blight-Priest, Essence Warden]
+    hand: [Memnite]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19, P3: 19 }

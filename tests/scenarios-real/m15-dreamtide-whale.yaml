@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dreamtide Whale: vanishing 2; a player casting their second spell each turn proliferates (CR 702.63a, 701.34a)"
+cr: ["702.63a", "701.34a"]
+verifies: [Dreamtide Whale]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Dreamtide Whale, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dreamtide Whale
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - check: { counters: { Dreamtide Whale: { time: 2 } } }
+  - choose: Cast Memnite
+  - pass_all
+  - choose: "Choose Dreamtide Whale (P1)"
+  - pass_all
+expect:
+  counters: { Dreamtide Whale: { time: 3 } }

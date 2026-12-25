@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Fireshrieker: equipped creature has double strike (CR 702.4b)"
+cr: ["702.4b", "702.6a"]
+verifies: [Fireshrieker]
+players:
+  - battlefield: [Fireshrieker, Grizzly Bears, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fireshrieker ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

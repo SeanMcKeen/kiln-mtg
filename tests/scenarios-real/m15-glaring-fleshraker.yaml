@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Glaring Fleshraker: a colorless spell makes an Eldrazi Spawn; another colorless creature entering deals 1 damage to each opponent (CR 603.2)"
+cr: ["603.2", "105.2c"]
+verifies: [Glaring Fleshraker]
+players:
+  - battlefield: [Glaring Fleshraker]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Glaring Fleshraker, Eldrazi Spawn Token, Memnite] }
+  life: { P2: 18 }

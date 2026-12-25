@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jhoira's Familiar: historic spells you cast cost {1} less (CR 601.2f, 700.6)"
+cr: ["601.2f", "700.6"]
+verifies: ["Jhoira's Familiar"]
+players:
+  - battlefield: ["Jhoira's Familiar"]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Cast Sol Ring"] } }
+  - choose: Cast Sol Ring
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Jhoira's Familiar", Sol Ring] }

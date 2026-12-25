@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Unwind: counter target noncreature spell, untap up to three lands (CR 701.6a)"
+cr: ["701.6a", "701.26b"]
+verifies: [Unwind]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Unwind]
+  - battlefield: [Test Wastes]
+    hand: [Sol Ring]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Sol Ring }
+  - { player: P2, choose: "Pay with Test Wastes" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Unwind
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: [Unwind] }
+  tapped: { Island: false, "Island#3": false }

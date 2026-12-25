@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Artisan of Kozilek: when you cast it, may return target creature card from your graveyard to the battlefield (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: [Artisan of Kozilek]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Artisan of Kozilek]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Artisan of Kozilek
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [] }
+  pt: { Artisan of Kozilek: [10, 9], Grizzly Bears: [2, 2] }

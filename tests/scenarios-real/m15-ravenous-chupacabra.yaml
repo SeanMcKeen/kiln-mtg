@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ravenous Chupacabra: when it enters, destroy target creature an opponent controls (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Ravenous Chupacabra]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Memnite]
+    hand: [Ravenous Chupacabra]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ravenous Chupacabra
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - check: { decision: { options_exclude: ["Target Memnite (P1)", "Target Ravenous Chupacabra (P1)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Memnite, Ravenous Chupacabra] }
