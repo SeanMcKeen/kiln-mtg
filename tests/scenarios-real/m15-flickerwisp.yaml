@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flickerwisp: when it enters, exile another target permanent; it returns at the beginning of the next end step (CR 603.7)"
+cr: ["603.7", "406.1"]
+verifies: [Flickerwisp]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Flickerwisp]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flickerwisp
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring], P2.battlefield: [] }

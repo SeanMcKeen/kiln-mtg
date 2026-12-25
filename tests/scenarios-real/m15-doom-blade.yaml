@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Doom Blade: destroy target nonblack creature (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Doom Blade]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Doom Blade]
+  - battlefield: [Grizzly Bears, Cryptbreaker]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Doom Blade
+  - check: { decision: { options_exclude: ["Target Cryptbreaker (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Cryptbreaker], P2.graveyard: [Grizzly Bears] }

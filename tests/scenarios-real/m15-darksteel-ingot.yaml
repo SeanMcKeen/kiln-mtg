@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Darksteel Ingot: indestructible; {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "702.12b"]
+verifies: [Darksteel Ingot]
+players:
+  - battlefield: [Darksteel Ingot]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Darksteel Ingot for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

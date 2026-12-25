@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Cold-Eyed Selkie: islandwalk; combat damage to a player may draw that many cards (CR 702.14c)"
+cr: ["702.14c", "510.3a"]
+verifies: [Cold-Eyed Selkie]
+players:
+  - battlefield: [Cold-Eyed Selkie]
+    library: [Memnite]
+  - battlefield: [Island, Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cold-Eyed Selkie attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options: [Pass] } }
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 19 }

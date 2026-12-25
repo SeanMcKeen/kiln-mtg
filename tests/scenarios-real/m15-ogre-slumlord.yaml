@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ogre Slumlord: another nontoken creature dying may make a 1/1 Rat; Rats you control have deathtouch (CR 603.6c)"
+cr: ["603.6c", "702.2b"]
+verifies: [Ogre Slumlord]
+players:
+  - battlefield: [Ogre Slumlord, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Ogre Slumlord, Mountain, Rat Token] }

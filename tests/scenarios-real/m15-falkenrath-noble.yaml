@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Falkenrath Noble: a creature dying makes target player lose 1 life and you gain 1 (CR 603.6c)"
+cr: ["603.6c", "119.3"]
+verifies: [Falkenrath Noble]
+players:
+  - battlefield: [Falkenrath Noble, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

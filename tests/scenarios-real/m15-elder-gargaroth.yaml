@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Elder Gargaroth: attacking, choose one, gain 3 life (CR 700.2, 508.1m)"
+cr: ["700.2", "508.1m"]
+verifies: [Elder Gargaroth]
+players:
+  - battlefield: [Elder Gargaroth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Elder Gargaroth attacks P2
+  - choose: Mode 2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 14 }
+  tapped: { Elder Gargaroth: false }

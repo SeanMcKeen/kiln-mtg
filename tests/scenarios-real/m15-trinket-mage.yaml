@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Trinket Mage: when it enters, may search for an artifact card with mana value 1 or less (CR 701.23a)"
+cr: ["701.23a", "202.3"]
+verifies: [Trinket Mage]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Trinket Mage]
+    library: [Darksteel Plate, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Trinket Mage
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { options_exclude: ["Find Darksteel Plate"] } }
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring] }

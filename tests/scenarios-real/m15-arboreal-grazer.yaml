@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Arboreal Grazer: when it enters, may put a land card from your hand onto the battlefield tapped (CR 305.4)"
+cr: ["305.4", "603.2"]
+verifies: [Arboreal Grazer]
+players:
+  - battlefield: [Forest]
+    hand: [Arboreal Grazer, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arboreal Grazer
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Forest, Arboreal Grazer, Island] }
+  tapped: { Island: true }

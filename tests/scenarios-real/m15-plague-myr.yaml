@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Plague Myr: infect; {T}: add {C} (CR 702.90a)"
+cr: ["702.90a", "106.4"]
+verifies: [Plague Myr]
+players:
+  - battlefield: [Plague Myr]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Plague Myr for {C}"
+expect:
+  pool: { P1: "{C}" }

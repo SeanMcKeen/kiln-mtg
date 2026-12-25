@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Goblin Warchief: Goblin spells cost {1} less; Goblins you control have haste (CR 601.2f, 702.10b)"
+cr: ["601.2f", "702.10b"]
+verifies: [Goblin Warchief]
+players:
+  - battlefield: [Goblin Warchief, Mountain, Mountain]
+    hand: [Goblin Matron]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Matron
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "No"
+  - pass_all
+  - pass_all
+  - choose: Goblin Warchief attacks P2
+  - check: { decision: { options_include: ["Goblin Matron attacks P2"] } }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Manabarbs: a player tapping a land for mana takes 1 damage (CR 605.4a)"
+cr: ["605.4a", "603.2"]
+verifies: [Manabarbs]
+players:
+  - battlefield: [Manabarbs, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mountain for {R}"
+  - pass_all
+expect:
+  life: { P1: 19 }

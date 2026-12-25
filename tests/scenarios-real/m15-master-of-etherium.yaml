@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Master of Etherium: P/T equal to the artifacts you control; other artifact creatures get +1/+1 (CR 604.3)"
+cr: ["604.3", "613.4c"]
+verifies: [Master of Etherium]
+players:
+  - battlefield: [Master of Etherium, Sol Ring, Memnite, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Master of Etherium: [3, 3], Memnite: [2, 2], Grizzly Bears: [2, 2] } }

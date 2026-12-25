@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Satyr Enchanter: casting an enchantment spell draws a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Satyr Enchanter]
+players:
+  - battlefield: [Satyr Enchanter, Mountain, Mountain]
+    hand: [Impact Tremors]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Impact Tremors
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

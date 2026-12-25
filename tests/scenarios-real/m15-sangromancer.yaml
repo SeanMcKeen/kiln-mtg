@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sangromancer: a creature an opponent controls dying may gain you 3 life (CR 603.6c)"
+cr: ["603.6c", "119.3"]
+verifies: [Sangromancer]
+players:
+  - battlefield: [Sangromancer, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 23 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Broken Bond: destroy target artifact or enchantment; may put a land card from your hand onto the battlefield (CR 305.4)"
+cr: ["305.4", "701.8a"]
+verifies: [Broken Bond]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Broken Bond, Island]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Broken Bond
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.battlefield: [Forest, Forest, Island] }
