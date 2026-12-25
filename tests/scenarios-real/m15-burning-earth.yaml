@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Burning Earth: a player tapping a nonbasic land for mana takes 1 damage (CR 106.12)"
+cr: ["106.12", "120.3a"]
+verifies: [Burning Earth]
+players:
+  - battlefield: [Burning Earth, Prismari Campus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Prismari Campus for mana"
+  - choose: "Add {R}"
+  - pass_all
+expect:
+  life: { P1: 19 }

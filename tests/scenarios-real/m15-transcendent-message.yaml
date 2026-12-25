@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Transcendent Message: draw X cards (CR 107.3a)"
+cr: ["107.3a", "702.51a"]
+verifies: [Transcendent Message]
+players:
+  - battlefield: [Island, Island, Island, Island, Test Wastes]
+    hand: [Transcendent Message]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Transcendent Message
+  - choose: "Choose 1"
+  - choose: "Pay with Island, Island, Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

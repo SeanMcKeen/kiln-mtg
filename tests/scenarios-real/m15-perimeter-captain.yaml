@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Perimeter Captain: a creature you control with defender blocking may gain 2 life (CR 509.3f)"
+cr: ["509.3f", "603.2"]
+verifies: [Perimeter Captain]
+players:
+  - battlefield: [Perimeter Captain]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass_all
+  - choose: Perimeter Captain blocks Grizzly Bears (P2)
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 22 }

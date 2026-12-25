@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Dream Trawler: attacking draws; a draw gives +1/+0; flying, lifelink (CR 702.15b)"
+cr: ["702.15b", "603.2"]
+verifies: [Dream Trawler]
+players:
+  - battlefield: [Dream Trawler]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dream Trawler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 24, P2: 16 }

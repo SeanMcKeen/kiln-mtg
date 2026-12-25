@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hot Dog Cart: when it enters, create a Food (CR 111.10b)"
+cr: ["111.10b", "603.2"]
+verifies: [Hot Dog Cart]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Hot Dog Cart]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hot Dog Cart
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Hot Dog Cart, Food] }

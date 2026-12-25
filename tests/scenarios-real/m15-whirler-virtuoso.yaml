@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Whirler Virtuoso: when it enters, three energy; pay three energy: a 1/1 Thopter (CR 107.14)"
+cr: ["107.14", "111.1"]
+verifies: [Whirler Virtuoso]
+players:
+  - battlefield: [Island, Mountain, Test Wastes]
+    hand: [Whirler Virtuoso]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Whirler Virtuoso
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Activate Whirler Virtuoso ability 2"
+  - pass_all
+expect:
+  energy: { P1: 0 }
+  zones: { P1.battlefield: [Island, Mountain, Test Wastes, Whirler Virtuoso, Thopter Token] }

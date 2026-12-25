@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Sixth Sense: enchanted creature has combat damage to a player may draw (CR 510.3a)"
+cr: ["510.3a", "303.4a"]
+verifies: [Sixth Sense]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Sixth Sense]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sixth Sense
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 18 }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Conversion Apparatus: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Conversion Apparatus]
+players:
+  - battlefield: [Conversion Apparatus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Conversion Apparatus for {C}"
+expect:
+  pool: { P1: "{C}" }

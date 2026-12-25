@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Deploy to the Front: X 1/1 Soldiers, X the creatures on the battlefield (CR 111.1)"
+cr: ["111.1", "107.3c"]
+verifies: [Deploy to the Front]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Deploy to the Front]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Deploy to the Front
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears, Soldier Token, Soldier Token] }

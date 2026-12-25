@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dragonologist: look at the top six; may put an instant, sorcery, or Dragon into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Dragonologist]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Dragonologist]
+    library: [Memnite, Lightning Bolt, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dragonologist
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Take Lightning Bolt"
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

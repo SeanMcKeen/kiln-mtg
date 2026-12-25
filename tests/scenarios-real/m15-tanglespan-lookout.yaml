@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tanglespan Lookout: an Aura you control entering draws a card (CR 603.2)"
+cr: ["603.2", "303.4a"]
+verifies: [Tanglespan Lookout]
+players:
+  - battlefield: [Tanglespan Lookout, Forest, Grizzly Bears]
+    hand: [Sixth Sense]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sixth Sense
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

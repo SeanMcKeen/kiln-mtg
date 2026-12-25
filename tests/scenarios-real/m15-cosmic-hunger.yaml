@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cosmic Hunger: target creature you control deals damage equal to its power to another target creature (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Cosmic Hunger]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Cosmic Hunger]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cosmic Hunger
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
