@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Angel of the Ruins: when it enters, exile up to two target artifacts and/or enchantments (CR 115.1)"
+cr: ["115.1", "406.1"]
+verifies: [Angel of the Ruins]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Angel of the Ruins]
+  - battlefield: [Sol Ring, Impact Tremors]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Angel of the Ruins
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Impact Tremors (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], exile: [Sol Ring, Impact Tremors] }

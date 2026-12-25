@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Reclamation: {1}{B}, pay 2 life: return target creature card from your graveyard to your hand (CR 119.4)"
+cr: ["119.4", "115.1"]
+verifies: [Phyrexian Reclamation]
+players:
+  - battlefield: [Phyrexian Reclamation, Swamp, Swamp]
+    graveyard: [Grizzly Bears, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Phyrexian Reclamation ability 1"
+  - check: { decision: { options_include: ["Target Grizzly Bears"], options_exclude: ["Target Sol Ring"] } }
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Sol Ring] }
+  life: { P1: 18 }

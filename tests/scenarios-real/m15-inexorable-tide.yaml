@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Inexorable Tide: casting a spell proliferates (CR 701.34a)"
+cr: ["701.34a", "603.2"]
+verifies: [Inexorable Tide]
+players:
+  - battlefield: [Inexorable Tide, Evolution Witness, Forest, Forest]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Evolution Witness ability 1"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - check: { counters: { Evolution Witness: { +1/+1: 2 } } }
+  - choose: Cast Memnite
+  - pass_all
+  - choose: "Choose Evolution Witness (P1)"
+  - pass_all
+expect:
+  counters: { Evolution Witness: { +1/+1: 3 } }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Cabal Stronghold: {3}, {T}: add {B} for each basic Swamp you control (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Cabal Stronghold]
+players:
+  - battlefield: [Cabal Stronghold, Swamp, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cabal Stronghold for {B}{B}{B}"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+expect:
+  pool: { P1: "{B}{B}{B}" }

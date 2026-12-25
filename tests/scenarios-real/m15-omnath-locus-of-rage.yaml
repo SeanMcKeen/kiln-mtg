@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Omnath, Locus of Rage: landfall makes a 5/5 Elemental (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: ["Omnath, Locus of Rage"]
+players:
+  - battlefield: ["Omnath, Locus of Rage"]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Omnath, Locus of Rage", Forest, Elemental Token] }
+  pt: { Elemental Token: [5, 5] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Managorger Hydra: a player casting a spell puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Managorger Hydra]
+players:
+  - battlefield: [Managorger Hydra]
+  - hand: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - pass_all
+  - pass_all
+expect:
+  counters: { Managorger Hydra: { +1/+1: 1 } }

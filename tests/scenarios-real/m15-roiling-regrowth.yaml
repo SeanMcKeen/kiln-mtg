@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Roiling Regrowth: sacrifice a land, search for up to two basics onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.21a"]
+verifies: [Roiling Regrowth]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Roiling Regrowth]
+    library: [Island, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Roiling Regrowth
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - choose: "Sacrifice Forest (P1)"
+  - choose: Find Island
+  - choose: Find Swamp
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Island, Swamp], P1.graveyard: [Forest, Roiling Regrowth] }
+  tapped: { Island: true, Swamp: true }

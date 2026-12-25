@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Yahenni, Undying Partisan: a creature an opponent controls dying puts a +1/+1 counter on it (CR 603.6c)"
+cr: ["603.6c", "122.1"]
+verifies: ["Yahenni, Undying Partisan"]
+players:
+  - battlefield: ["Yahenni, Undying Partisan", Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Yahenni, Undying Partisan": { +1/+1: 1 } }

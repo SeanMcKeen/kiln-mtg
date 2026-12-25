@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Omnath, Locus of Rage: an Elemental you control dying deals 3 damage to any target (CR 603.6c)"
+cr: ["603.6c", "120.3a"]
+verifies: ["Omnath, Locus of Rage"]
+players:
+  - battlefield: ["Omnath, Locus of Rage", Swamp]
+    hand: [Village Rites, Forest]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Elemental Token (P1)"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

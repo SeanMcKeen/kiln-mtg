@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mindcrank: an opponent losing life mills that many cards (CR 701.13a)"
+cr: ["701.13a", "120.3a"]
+verifies: [Mindcrank]
+players:
+  - battlefield: [Mindcrank, Mountain]
+    hand: [Lightning Bolt]
+  - library: [Test Wastes, Test Wastes, Test Wastes, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Test Wastes, Test Wastes, Test Wastes], P2.library: [Memnite] }
+  life: { P2: 17 }

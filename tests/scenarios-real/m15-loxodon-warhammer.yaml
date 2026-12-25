@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Loxodon Warhammer: equipped creature gets +3/+0 and has trample and lifelink (CR 702.15b, 702.19b)"
+cr: ["702.15b", "702.19b"]
+verifies: [Loxodon Warhammer]
+players:
+  - battlefield: [Loxodon Warhammer, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Loxodon Warhammer ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [5, 2] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25, P2: 15 }

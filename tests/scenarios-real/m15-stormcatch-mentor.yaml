@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stormcatch Mentor: instants and sorceries cost {1} less; prowess (CR 702.108a)"
+cr: ["702.108a", "601.2f"]
+verifies: [Stormcatch Mentor]
+players:
+  - battlefield: [Stormcatch Mentor, Forest, Forest, Forest]
+    hand: [Harmonize]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Harmonize
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }
+  pt: { Stormcatch Mentor: [2, 2] }

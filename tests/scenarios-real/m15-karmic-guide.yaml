@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Karmic Guide: when it enters, return target creature card from your graveyard to the battlefield (CR 115.1)"
+cr: ["115.1", "603.2"]
+verifies: [Karmic Guide]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains]
+    hand: [Karmic Guide]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Karmic Guide
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Plains, Karmic Guide, Grizzly Bears], P1.graveyard: [] }

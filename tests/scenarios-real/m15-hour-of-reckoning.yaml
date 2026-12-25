@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hour of Reckoning: destroy all nontoken creatures (CR 111.1)"
+cr: ["701.8a", "111.1"]
+verifies: [Hour of Reckoning]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+    hand: [Hour of Reckoning]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hour of Reckoning
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [Memnite, Grizzly Bears] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Oketra's Monument: white creature spells cost {1} less; casting a creature spell makes a 1/1 Warrior (CR 601.2f)"
+cr: ["601.2f", "603.2"]
+verifies: ["Oketra's Monument"]
+players:
+  - battlefield: ["Oketra's Monument", Plains]
+    hand: [Wall of Omens]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Wall of Omens
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Oketra's Monument", Plains, Warrior Token, Wall of Omens], P1.hand: [Memnite] }

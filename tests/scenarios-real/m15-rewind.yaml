@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Rewind: counter target spell, untap up to four lands (CR 701.6a)"
+cr: ["701.6a", "701.26b"]
+verifies: [Rewind]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Rewind]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Rewind
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+  - choose: "Untap Island (P1)"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Rewind] }
+  tapped: { Island: false, "Island#4": false }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Monologue Tax: an opponent casting their second spell each turn makes you a Treasure (CR 603.2)"
+cr: ["603.2", "111.10a"]
+verifies: [Monologue Tax]
+players:
+  - battlefield: [Monologue Tax]
+  - hand: [Memnite, Ornithopter]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - pass_all
+  - check: { zones: { P1.battlefield: [Monologue Tax] } }
+  - { player: P2, choose: Cast Ornithopter }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Monologue Tax, Treasure] }

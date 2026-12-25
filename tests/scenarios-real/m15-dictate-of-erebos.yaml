@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dictate of Erebos: a creature you control dying makes each opponent sacrifice a creature (CR 701.21a)"
+cr: ["701.21a", "603.6c"]
+verifies: [Dictate of Erebos]
+players:
+  - battlefield: [Dictate of Erebos, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [Memnite] }

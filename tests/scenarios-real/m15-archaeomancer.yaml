@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Archaeomancer: when it enters, return target instant or sorcery card from your graveyard to your hand (CR 115.1)"
+cr: ["115.1", "603.2"]
+verifies: [Archaeomancer]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Archaeomancer]
+    graveyard: [Lightning Bolt, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Archaeomancer
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - check: { decision: { options_include: ["Target Lightning Bolt"], options_exclude: ["Target Sol Ring"] } }
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt], P1.graveyard: [Sol Ring] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Taurean Mauler: an opponent casting a spell may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "702.73a"]
+verifies: [Taurean Mauler]
+players:
+  - battlefield: [Taurean Mauler]
+  - hand: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  counters: { Taurean Mauler: { +1/+1: 1 } }
