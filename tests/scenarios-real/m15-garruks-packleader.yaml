@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Garruk's Packleader: another creature with power 3 or greater entering may draw a card (CR 603.2)"
+cr: ["603.2", "603.4"]
+verifies: ["Garruk's Packleader"]
+players:
+  - battlefield: ["Garruk's Packleader", Plains, Plains, Plains, Plains]
+    hand: ["Archon of Sun's Grace"]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Archon of Sun's Grace"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }

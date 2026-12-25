@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cordial Vampire: a creature dying puts a +1/+1 counter on each Vampire you control (CR 603.6c)"
+cr: ["603.6c", "122.1"]
+verifies: [Cordial Vampire]
+players:
+  - battlefield: [Cordial Vampire, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Cordial Vampire: { +1/+1: 1 } }

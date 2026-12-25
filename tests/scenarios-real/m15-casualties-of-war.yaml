@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Casualties of War: choose one or more, destroy target artifact and target creature (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Casualties of War]
+players:
+  - battlefield: [Swamp, Swamp, Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Casualties of War]
+  - battlefield: [Sol Ring, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Casualties of War
+  - choose: Mode 1
+  - choose: Mode 2
+  - choose: No more modes
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [Sol Ring, Grizzly Bears] }

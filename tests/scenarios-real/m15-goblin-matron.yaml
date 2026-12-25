@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Goblin Matron: when it enters, may search for a Goblin card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Goblin Matron]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Goblin Matron]
+    library: [Memnite, "Krenko, Mob Boss"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Matron
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { options_exclude: ["Find Memnite"] } }
+  - choose: "Find Krenko, Mob Boss"
+expect:
+  zones: { P1.hand: ["Krenko, Mob Boss"] }

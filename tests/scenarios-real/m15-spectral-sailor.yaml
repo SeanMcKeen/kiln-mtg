@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spectral Sailor: {3}{U}: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Spectral Sailor]
+players:
+  - battlefield: [Spectral Sailor, Island, Island, Island, Island]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spectral Sailor ability 3"
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

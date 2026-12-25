@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hero's Downfall: destroy target creature or planeswalker (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Hero's Downfall"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Hero's Downfall"]
+  - battlefield: [Grizzly Bears, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hero's Downfall"
+  - check: { decision: { options_exclude: ["Target Sol Ring (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Sol Ring], P2.graveyard: [Grizzly Bears] }

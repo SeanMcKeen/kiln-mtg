@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sylvan Caryatid: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "702.11b"]
+verifies: [Sylvan Caryatid]
+players:
+  - battlefield: [Sylvan Caryatid]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Sylvan Caryatid for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

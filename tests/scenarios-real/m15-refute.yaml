@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Refute: counter target spell, draw a card, then discard a card (CR 701.6a)"
+cr: ["701.6a", "701.9a"]
+verifies: [Refute]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Refute]
+    library: [Memnite]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Refute
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite, Refute] }

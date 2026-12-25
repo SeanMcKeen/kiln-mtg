@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cryptbreaker: {1}{B}, {T}, discard a card: create a 2/2 Zombie (CR 602.2)"
+cr: ["602.2", "701.9a"]
+verifies: [Cryptbreaker]
+players:
+  - battlefield: [Cryptbreaker, Swamp, Swamp]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cryptbreaker ability 1"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Cryptbreaker, Swamp, Swamp, Zombie Token], P1.graveyard: [Memnite] }
+  pt: { Zombie Token: [2, 2] }

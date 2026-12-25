@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Search for Tomorrow: search for a basic land card onto the battlefield (CR 701.23a)"
+cr: ["701.23a", "305.4"]
+verifies: [Search for Tomorrow]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Search for Tomorrow]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Search for Tomorrow
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Island] }
+  tapped: { Island: false }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mikaeus, the Lunarch: enters with X +1/+1 counters; {T}: a +1/+1 counter on it (CR 107.3m)"
+cr: ["107.3m", "122.6"]
+verifies: ["Mikaeus, the Lunarch"]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: ["Mikaeus, the Lunarch"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mikaeus, the Lunarch"
+  - choose: Choose 2
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  counters: { "Mikaeus, the Lunarch": { +1/+1: 2 } }

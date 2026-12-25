@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Murmuring Mystic: casting an instant or sorcery makes a 1/1 flying Bird Illusion (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Murmuring Mystic]
+players:
+  - battlefield: [Murmuring Mystic, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Murmuring Mystic, Mountain, Bird Illusion Token] }

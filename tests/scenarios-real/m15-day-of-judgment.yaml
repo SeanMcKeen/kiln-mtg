@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Day of Judgment: destroy all creatures (CR 701.8a)"
+cr: ["701.8a", "608.2c"]
+verifies: [Day of Judgment]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Grizzly Bears]
+    hand: [Day of Judgment]
+  - battlefield: [Memnite, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Day of Judgment
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Day of Judgment], P2.battlefield: [Sol Ring], P2.graveyard: [Memnite] }

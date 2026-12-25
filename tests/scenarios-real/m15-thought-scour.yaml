@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thought Scour: target player mills two cards; draw a card (CR 701.13a)"
+cr: ["701.13a", "121.1"]
+verifies: [Thought Scour]
+players:
+  - battlefield: [Island]
+    hand: [Thought Scour]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thought Scour
+  - choose: Target P1
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes], P1.graveyard: [Memnite, Ornithopter, Thought Scour] }

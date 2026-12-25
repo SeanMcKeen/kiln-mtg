@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Doomwake Giant: constellation, creatures your opponents control get -1/-1 until end of turn (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Doomwake Giant]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Memnite]
+    hand: [Doomwake Giant]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Doomwake Giant
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.graveyard: [Memnite], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Memnite, Doomwake Giant] }
+  pt: { Grizzly Bears: [1, 1] }

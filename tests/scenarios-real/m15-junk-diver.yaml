@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Junk Diver: when it dies, return another target artifact card from your graveyard to your hand (CR 603.6c, 400.7e)"
+cr: ["603.6c", "400.7e"]
+verifies: [Junk Diver]
+players:
+  - battlefield: [Junk Diver, Swamp]
+    hand: [Village Rites]
+    graveyard: [Sol Ring]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - check: { decision: { options: ["Target Sol Ring"] } }
+  - choose: "Target Sol Ring"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring, Test Wastes, Test Wastes], P1.graveyard: [Junk Diver, Village Rites] }

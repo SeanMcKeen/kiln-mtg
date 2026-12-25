@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Many Partings: search for a basic land card into your hand; create a Food (CR 701.23a, 111.10b)"
+cr: ["701.23a", "111.10b"]
+verifies: [Many Partings]
+players:
+  - battlefield: [Forest]
+    hand: [Many Partings]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Many Partings
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: [Forest, Food] }

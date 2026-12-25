@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hero of Bladehold: battle cry; attacking makes two 1/1 Soldiers tapped and attacking (CR 702.91a, 508.4)"
+cr: ["702.91a", "508.4"]
+verifies: [Hero of Bladehold]
+players:
+  - battlefield: [Hero of Bladehold]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hero of Bladehold attacks P2
+  - choose: "Put Hero of Bladehold ability 3 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
