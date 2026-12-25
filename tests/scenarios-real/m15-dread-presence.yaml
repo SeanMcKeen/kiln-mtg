@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dread Presence: a Swamp entering, choose one, draw a card and lose 1 life (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Dread Presence]
+players:
+  - battlefield: [Dread Presence]
+    hand: [Swamp]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Swamp
+  - choose: Mode 1
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 19 }

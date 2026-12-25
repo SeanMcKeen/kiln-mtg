@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Niv-Mizzet, the Firemind: {T}: draw a card; each draw deals 1 damage to any target (CR 603.2)"
+cr: ["603.2", "602.2"]
+verifies: ["Niv-Mizzet, the Firemind"]
+players:
+  - battlefield: ["Niv-Mizzet, the Firemind"]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Niv-Mizzet, the Firemind ability 3"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 19 }

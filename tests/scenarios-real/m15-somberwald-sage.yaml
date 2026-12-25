@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Somberwald Sage: {T}: add three mana of any one color, only for creature spells (CR 106.6)"
+cr: ["106.6", "106.4"]
+verifies: [Somberwald Sage]
+players:
+  - battlefield: [Somberwald Sage]
+    hand: [Lightning Bolt, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options_include: ["Cast Grizzly Bears"], options_exclude: ["Cast Lightning Bolt"] } }
+  - choose: Cast Grizzly Bears

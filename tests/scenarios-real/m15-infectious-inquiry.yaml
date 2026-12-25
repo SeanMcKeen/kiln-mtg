@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Infectious Inquiry: draw two, lose 2 life; each opponent gets a poison counter (CR 122.1f)"
+cr: ["122.1f", "121.1"]
+verifies: [Infectious Inquiry]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Infectious Inquiry]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Infectious Inquiry
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 18 }

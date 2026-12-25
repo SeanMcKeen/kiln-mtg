@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Empty the Warrens: two 1/1 Goblins; storm copies it for each spell cast before it (CR 702.40a)"
+cr: ["702.40a", "707.10"]
+verifies: [Empty the Warrens]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Memnite, Empty the Warrens]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - choose: Cast Empty the Warrens
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Mountain, Memnite, Goblin Token, Goblin Token, Goblin Token, Goblin Token] }

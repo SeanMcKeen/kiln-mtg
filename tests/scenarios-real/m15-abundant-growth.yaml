@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Abundant Growth: enchanted land taps for any color; entering draws a card (CR 303.4)"
+cr: ["303.4", "613.1f"]
+verifies: [Abundant Growth]
+players:
+  - battlefield: [Forest, Island]
+    hand: [Abundant Growth]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Abundant Growth
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - choose: "Tap Island for mana"
+  - choose: "Add {R}"
+expect:
+  zones: { P1.hand: [Memnite] }
+  pool: { P1: "{R}" }

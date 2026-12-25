@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crib Swap: exile target creature; its controller creates a 1/1 Shapeshifter with changeling (CR 702.73a)"
+cr: ["702.73a", "406.1"]
+verifies: [Crib Swap]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Crib Swap]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Crib Swap
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.battlefield: [Shapeshifter Token] }
+  pt: { Shapeshifter Token: [1, 1] }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Goblin Chieftain: other Goblins get +1/+1 and have haste (CR 613.4c)"
+cr: ["613.4c", "702.10b"]
+verifies: [Goblin Chieftain]
+players:
+  - battlefield: [Goblin Chieftain, Goblin Matron, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Goblin Matron: [2, 2], Grizzly Bears: [2, 2], Goblin Chieftain: [2, 2] } }

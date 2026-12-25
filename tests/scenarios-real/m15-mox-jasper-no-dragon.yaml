@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Mox Jasper: without a Dragon its ability can't be activated (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: [Mox Jasper]
+players:
+  - battlefield: [Mox Jasper, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { options: [Pass] } }

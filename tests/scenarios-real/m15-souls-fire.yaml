@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soul's Fire: target creature you control deals damage equal to its power to any target (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: ["Soul's Fire"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Grizzly Bears]
+    hand: ["Soul's Fire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul's Fire"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }

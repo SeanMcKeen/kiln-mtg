@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hordeling Outburst: create three 1/1 Goblins (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: [Hordeling Outburst]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Hordeling Outburst]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hordeling Outburst
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Goblin Token, Goblin Token, Goblin Token] }

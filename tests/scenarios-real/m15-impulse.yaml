@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Impulse: look at the top four, put one into your hand, the rest on the bottom (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Impulse]
+players:
+  - battlefield: [Island, Island]
+    hand: [Impulse]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Impulse
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: Take Sol Ring
+expect:
+  zones: { P1.hand: [Sol Ring] }

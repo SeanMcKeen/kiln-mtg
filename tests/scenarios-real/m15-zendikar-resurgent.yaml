@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Zendikar Resurgent: tapping a land for mana adds one more of that type (CR 106.12a)"
+cr: ["106.12a", "605.1a"]
+verifies: [Zendikar Resurgent]
+players:
+  - battlefield: [Zendikar Resurgent, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

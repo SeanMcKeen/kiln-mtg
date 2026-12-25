@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Faerie Seer: when it enters, scry 2 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: [Faerie Seer]
+players:
+  - battlefield: [Island]
+    hand: [Faerie Seer]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Faerie Seer
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Put on bottom Ornithopter"
+expect:
+  zones: { P1.library: [Test Wastes, Memnite, Ornithopter] }

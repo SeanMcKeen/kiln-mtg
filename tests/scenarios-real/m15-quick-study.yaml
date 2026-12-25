@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Quick Study: draw two cards (CR 121.1)"
+cr: ["121.1", "608.2c"]
+verifies: [Quick Study]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Quick Study]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Quick Study
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

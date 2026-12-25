@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mox Jasper: {T}: add one mana of any color, only if you control a Dragon (CR 602.5b)"
+cr: ["602.5b", "106.4"]
+verifies: [Mox Jasper]
+players:
+  - battlefield: [Mox Jasper, Scourge of Valkas]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mox Jasper for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

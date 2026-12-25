@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Retreat to Kazandu: landfall, choose one, gain 2 life (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Retreat to Kazandu]
+players:
+  - battlefield: [Retreat to Kazandu]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - choose: Mode 2
+  - pass_all
+expect:
+  life: { P1: 22 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Megrim and Burglar Rat: each opponent discards a card; an opponent discarding takes 2 damage (CR 701.9a)"
+cr: ["701.9a", "603.2"]
+verifies: [Megrim, Burglar Rat]
+players:
+  - battlefield: [Megrim, Swamp, Swamp]
+    hand: [Burglar Rat]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Burglar Rat
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  life: { P2: 18 }
