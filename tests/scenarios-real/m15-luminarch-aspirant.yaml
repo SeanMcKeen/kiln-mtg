@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Luminarch Aspirant: at the beginning of combat, a +1/+1 counter on target creature you control (CR 507.1)"
+cr: ["507.1", "122.1"]
+verifies: [Luminarch Aspirant]
+players:
+  - battlefield: [Luminarch Aspirant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Luminarch Aspirant (P1)"
+  - pass_all
+expect:
+  counters: { Luminarch Aspirant: { +1/+1: 1 } }

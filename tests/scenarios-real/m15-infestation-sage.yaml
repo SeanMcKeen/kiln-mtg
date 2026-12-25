@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Infestation Sage: dying makes a 1/1 flying Insect (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Infestation Sage]
+players:
+  - battlefield: [Infestation Sage, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Insect Token], P1.graveyard: [Infestation Sage, Village Rites] }

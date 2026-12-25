@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Galerider Sliver: Slivers you control have flying (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Galerider Sliver]
+players:
+  - battlefield: [Galerider Sliver, Gemhide Sliver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Galerider Sliver doesn't attack"
+  - choose: Gemhide Sliver attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options_include: [Pass] } }

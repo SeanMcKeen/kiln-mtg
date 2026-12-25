@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Workshop Assistant: dying returns another target artifact card from your graveyard to your hand (CR 603.6c)"
+cr: ["603.6c", "115.1"]
+verifies: [Workshop Assistant]
+players:
+  - battlefield: [Workshop Assistant, Swamp]
+    hand: [Village Rites]
+    graveyard: [Sol Ring]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Sol Ring"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring, Test Wastes, Test Wastes] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Captain of the Watch: three 1/1 Soldiers; other Soldiers get +1/+1 and vigilance (CR 613.4c)"
+cr: ["613.4c", "702.20b"]
+verifies: [Captain of the Watch]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Captain of the Watch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Captain of the Watch
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Soldier Token: [2, 2] }
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Captain of the Watch, Soldier Token, Soldier Token, Soldier Token] }

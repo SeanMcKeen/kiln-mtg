@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Skyknight Vanguard: attacking makes a 1/1 Soldier tapped and attacking (CR 508.4)"
+cr: ["508.4", "111.1"]
+verifies: [Skyknight Vanguard]
+players:
+  - battlefield: [Skyknight Vanguard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skyknight Vanguard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

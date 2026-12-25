@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Merfolk Sovereign: other Merfolk you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "509.1b"]
+verifies: [Merfolk Sovereign]
+players:
+  - battlefield: [Merfolk Sovereign, Lord of Atlantis, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Lord of Atlantis: [3, 3], Merfolk Sovereign: [3, 3], Grizzly Bears: [2, 2] } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Innocent Blood: each player sacrifices a creature (CR 701.21a)"
+cr: ["701.21a", "101.4"]
+verifies: [Innocent Blood]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Innocent Blood]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Innocent Blood
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Innocent Blood], P2.graveyard: [Memnite] }

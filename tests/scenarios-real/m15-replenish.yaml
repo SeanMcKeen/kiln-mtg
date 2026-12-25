@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Replenish: return all enchantment cards from your graveyard to the battlefield (CR 400.7)"
+cr: ["400.7", "303.4g"]
+verifies: [Replenish]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Replenish]
+    graveyard: [Favorable Winds, Sylvan Anthem, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Replenish
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Replenish], P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Favorable Winds, Sylvan Anthem] }

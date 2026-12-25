@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Primal Might: +X/+X, then fights up to one target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "107.3a"]
+verifies: [Primal Might]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Primal Might]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Primal Might
+  - choose: Choose 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Wall of Omens (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Wall of Omens] }
+  pt: { Grizzly Bears: [3, 3] }

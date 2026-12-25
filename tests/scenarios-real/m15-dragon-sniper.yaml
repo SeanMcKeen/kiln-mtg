@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dragon Sniper: vigilance, deathtouch (CR 702.20b)"
+cr: ["702.20b", "702.2b"]
+verifies: [Dragon Sniper]
+players:
+  - battlefield: [Dragon Sniper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dragon Sniper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Dragon Sniper: false }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spitfire Lagac: landfall, 1 damage to each opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Spitfire Lagac]
+players:
+  - battlefield: [Spitfire Lagac]
+    hand: [Mountain]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Mountain
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }

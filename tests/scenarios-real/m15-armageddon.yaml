@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Armageddon: destroy all lands (CR 701.8a)"
+cr: ["701.8a", "305.1"]
+verifies: [Armageddon]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Armageddon]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Armageddon
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears], P2.graveyard: [Forest] }

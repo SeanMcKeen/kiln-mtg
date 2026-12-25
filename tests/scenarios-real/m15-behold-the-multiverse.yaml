@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Behold the Multiverse: scry 2, then draw two (CR 701.22a)"
+cr: ["701.22a", "121.1"]
+verifies: [Behold the Multiverse]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Behold the Multiverse]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Behold the Multiverse
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Put on bottom Ornithopter"
+expect:
+  zones: { P1.hand: [Test Wastes, Sol Ring] }

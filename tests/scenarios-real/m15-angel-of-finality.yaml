@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Angel of Finality: when it enters, exile target player's graveyard (CR 406.1)"
+cr: ["406.1", "603.2"]
+verifies: [Angel of Finality]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Angel of Finality]
+  - graveyard: [Memnite, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Angel of Finality
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [] }
