@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Electrickery: 1 damage to target creature you don't control (CR 120.3a)"
+cr: ["120.3a", "702.96a"]
+verifies: [Electrickery]
+players:
+  - battlefield: [Mountain]
+    hand: [Electrickery]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Electrickery
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

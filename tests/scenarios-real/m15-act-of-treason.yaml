@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Act of Treason: gain control of target creature until end of turn; untap it; haste (CR 613.1b)"
+cr: ["613.1b", "702.10b"]
+verifies: [Act of Treason]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Act of Treason]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Act of Treason
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Grizzly Bears attacks P2"] } }

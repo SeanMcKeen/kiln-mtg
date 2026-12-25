@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Eternal Skylord: when it enters, amass Zombies 2 (CR 701.47a)"
+cr: ["701.47a", "603.2"]
+verifies: [Eternal Skylord]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Eternal Skylord]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Eternal Skylord
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Zombie Army Token: { +1/+1: 2 } }

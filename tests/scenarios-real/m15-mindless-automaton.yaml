@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mindless Automaton: enters with two +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Mindless Automaton]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mindless Automaton]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mindless Automaton
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Mindless Automaton: { +1/+1: 2 } }

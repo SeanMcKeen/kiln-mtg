@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Plague Stinger: flying, infect (CR 702.90b)"
+cr: ["702.90b", "122.1f"]
+verifies: [Plague Stinger]
+players:
+  - battlefield: [Plague Stinger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Plague Stinger attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 1 }

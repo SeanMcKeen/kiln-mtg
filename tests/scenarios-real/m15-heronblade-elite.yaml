@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Heronblade Elite: another Human entering puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Heronblade Elite]
+players:
+  - battlefield: [Heronblade Elite, Forest]
+    hand: [Dragon Sniper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dragon Sniper
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Heronblade Elite: { +1/+1: 1 } }

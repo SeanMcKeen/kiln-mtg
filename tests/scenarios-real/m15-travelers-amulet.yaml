@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Traveler's Amulet: {1}, sacrifice it: search for a basic land card to hand (CR 701.23a)"
+cr: ["701.23a", "602.2"]
+verifies: ["Traveler's Amulet"]
+players:
+  - battlefield: ["Traveler's Amulet", Test Wastes]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Traveler's Amulet ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: Find Forest
+expect:
+  zones: { P1.hand: [Forest] }

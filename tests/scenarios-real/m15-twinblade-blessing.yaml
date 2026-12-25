@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Twinblade Blessing: flash; enchanted creature has double strike (CR 702.4b)"
+cr: ["702.4b", "702.8a"]
+verifies: [Twinblade Blessing]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Grizzly Bears]
+    hand: [Twinblade Blessing]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Twinblade Blessing
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

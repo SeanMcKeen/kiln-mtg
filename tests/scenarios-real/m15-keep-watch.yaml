@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Keep Watch: draw a card for each attacking creature (CR 506.4)"
+cr: ["508.1a", "121.1"]
+verifies: [Keep Watch]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Keep Watch]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Cast Keep Watch
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

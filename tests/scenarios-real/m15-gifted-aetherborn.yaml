@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gifted Aetherborn: deathtouch, lifelink (CR 702.15b)"
+cr: ["702.15b", "702.2b"]
+verifies: [Gifted Aetherborn]
+players:
+  - battlefield: [Gifted Aetherborn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gifted Aetherborn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

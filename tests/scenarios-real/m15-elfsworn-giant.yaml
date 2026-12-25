@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Elfsworn Giant: landfall, create a 1/1 Elf Warrior (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Elfsworn Giant]
+players:
+  - battlefield: [Elfsworn Giant]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Elfsworn Giant, Forest, Elf Warrior Token] }

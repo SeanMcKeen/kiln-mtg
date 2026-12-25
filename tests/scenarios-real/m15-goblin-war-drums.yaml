@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin War Drums: creatures you control have menace (CR 702.111b)"
+cr: ["702.111b", "509.1b"]
+verifies: [Goblin War Drums]
+players:
+  - battlefield: [Goblin War Drums, Grizzly Bears]
+  - battlefield: [Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - check: { step: declare_blockers, decision: { player: P1, options_include: [Pass] } }

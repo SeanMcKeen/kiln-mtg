@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Atzocan Seer: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Atzocan Seer]
+players:
+  - battlefield: [Atzocan Seer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Atzocan Seer for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

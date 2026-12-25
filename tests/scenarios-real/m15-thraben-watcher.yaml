@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Thraben Watcher: other nontoken creatures you control get +1/+1 and vigilance (CR 613.4c)"
+cr: ["613.4c", "702.20b"]
+verifies: [Thraben Watcher]
+players:
+  - battlefield: [Thraben Watcher, Grizzly Bears]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [3, 3], Memnite: [1, 1], Thraben Watcher: [2, 2] } }

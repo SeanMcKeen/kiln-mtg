@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Fell Specter: target opponent discards; an opponent discarding loses 2 life (CR 701.9a)"
+cr: ["701.9a", "603.2"]
+verifies: [Fell Specter]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Fell Specter]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fell Specter
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  life: { P2: 18 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Triskelion: enters with three +1/+1 counters; remove one: 1 damage to any target (CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: [Triskelion]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Triskelion]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Triskelion
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Triskelion ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  counters: { Triskelion: { +1/+1: 2 } }
+  life: { P2: 19 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thalia's Lieutenant: when it enters, a +1/+1 counter on each other Human you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: ["Thalia's Lieutenant"]
+players:
+  - battlefield: [Plains, Test Wastes, "Ghoulcaller Gisa", Grizzly Bears]
+    hand: ["Thalia's Lieutenant"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thalia's Lieutenant"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Ghoulcaller Gisa": { +1/+1: 1 } }
+  pt: { Grizzly Bears: [2, 2] }

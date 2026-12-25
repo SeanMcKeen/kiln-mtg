@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wizard's Retort: costs {1} less with a Wizard; counter target spell (CR 601.2f)"
+cr: ["601.2f", "701.6a"]
+verifies: ["Wizard's Retort"]
+players:
+  - battlefield: [Island, Island, "Ghoulcaller Gisa"]
+    hand: ["Wizard's Retort"]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Wizard's Retort"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
