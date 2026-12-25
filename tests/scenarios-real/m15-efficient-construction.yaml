@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Efficient Construction: casting an artifact spell makes a 1/1 flying Thopter (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Efficient Construction]
+players:
+  - battlefield: [Efficient Construction, Test Wastes]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Efficient Construction, Test Wastes, Thopter Token, Sol Ring] }

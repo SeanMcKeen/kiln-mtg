@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Giant Adephage: combat damage to a player creates a token copy of it (CR 707.2)"
+cr: ["707.2", "510.3a"]
+verifies: [Giant Adephage]
+players:
+  - battlefield: [Giant Adephage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Giant Adephage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Giant Adephage, Giant Adephage] }
+  life: { P2: 13 }

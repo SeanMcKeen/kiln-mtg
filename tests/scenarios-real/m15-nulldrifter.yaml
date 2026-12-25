@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nulldrifter: when you cast it, draw two cards (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: [Nulldrifter]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Nulldrifter]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Nulldrifter
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

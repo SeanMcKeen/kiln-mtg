@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ghoulcaller Gisa: {B}, {T}, sacrifice another creature: X 2/2 Zombies, X its power (CR 608.2h)"
+cr: ["608.2h", "111.1"]
+verifies: ["Ghoulcaller Gisa"]
+players:
+  - battlefield: ["Ghoulcaller Gisa", Grizzly Bears, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ghoulcaller Gisa ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Ghoulcaller Gisa", Swamp, Zombie Token, Zombie Token], P1.graveyard: [Grizzly Bears] }

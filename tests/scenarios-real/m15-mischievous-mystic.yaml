@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mischievous Mystic: drawing your second card each turn makes a 1/1 flying Faerie (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Mischievous Mystic]
+players:
+  - battlefield: [Mischievous Mystic, Island, Island, Island]
+    hand: [Quick Study]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Quick Study
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mischievous Mystic, Island, Island, Island, Faerie Token] }

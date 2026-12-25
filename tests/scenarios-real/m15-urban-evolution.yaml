@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Urban Evolution: draw three; you may play an additional land this turn (CR 305.2)"
+cr: ["305.2", "121.1"]
+verifies: [Urban Evolution]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Urban Evolution, Swamp, Plains]
+    library: [Memnite, Ornithopter, Wall of Omens]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Urban Evolution
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Play Swamp
+  - choose: Play Plains
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Wall of Omens], P1.battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes, Swamp, Plains] }

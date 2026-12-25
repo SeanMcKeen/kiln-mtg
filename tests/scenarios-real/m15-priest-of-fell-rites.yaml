@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Priest of Fell Rites: {T}, pay 3 life, sacrifice it: return target creature card from your graveyard to the battlefield (CR 602.5d)"
+cr: ["602.5d", "119.4"]
+verifies: [Priest of Fell Rites]
+players:
+  - battlefield: [Priest of Fell Rites]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Priest of Fell Rites ability 1"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears], P1.graveyard: [Priest of Fell Rites] }
+  life: { P1: 17 }

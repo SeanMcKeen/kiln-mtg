@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Leechridden Swamp: {B}, {T}: each opponent loses 1 life, only with two or more black permanents (CR 602.5b)"
+cr: ["602.5b", "119.3"]
+verifies: [Leechridden Swamp]
+players:
+  - battlefield: [Leechridden Swamp, Swamp, Cryptbreaker, Undead Augur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Leechridden Swamp ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  life: { P2: 19 }

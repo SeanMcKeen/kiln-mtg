@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shivan Gorge: {2}{R}, {T}: 1 damage to each opponent (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Shivan Gorge]
+players:
+  - battlefield: [Shivan Gorge, Mountain, Test Wastes, Test Wastes]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shivan Gorge ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }

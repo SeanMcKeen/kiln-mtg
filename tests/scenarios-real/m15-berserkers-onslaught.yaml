@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Berserkers' Onslaught: attacking creatures you control have double strike (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: ["Berserkers' Onslaught"]
+players:
+  - battlefield: ["Berserkers' Onslaught", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

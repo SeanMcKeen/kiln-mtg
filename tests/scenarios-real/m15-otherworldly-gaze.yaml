@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Otherworldly Gaze: surveil 3 (CR 701.25a)"
+cr: ["701.25a", "702.34a"]
+verifies: [Otherworldly Gaze]
+players:
+  - battlefield: [Island]
+    hand: [Otherworldly Gaze]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Otherworldly Gaze
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Put into graveyard Ornithopter"
+  - choose: "Put into graveyard Test Wastes"
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter, Test Wastes, Otherworldly Gaze], P1.library: [Sol Ring] }

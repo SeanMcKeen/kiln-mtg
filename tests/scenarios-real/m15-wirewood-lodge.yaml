@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wirewood Lodge: {G}, {T}: untap target Elf (CR 701.26b)"
+cr: ["701.26b", "602.2"]
+verifies: [Wirewood Lodge]
+players:
+  - battlefield: [Wirewood Lodge, Llanowar Tribe, Forest, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Llanowar Tribe for {G}{G}{G}"
+  - choose: "Activate Wirewood Lodge ability 2"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P1)"] } }
+  - choose: "Target Llanowar Tribe (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  tapped: { Llanowar Tribe: false }

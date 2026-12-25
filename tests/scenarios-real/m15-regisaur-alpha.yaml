@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Regisaur Alpha: when it enters, a 3/3 trample Dinosaur; other Dinosaurs have haste (CR 702.10b)"
+cr: ["702.10b", "111.1"]
+verifies: [Regisaur Alpha]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Regisaur Alpha]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Regisaur Alpha
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Dinosaur Token attacks P2"], options_exclude: ["Regisaur Alpha attacks P2"] } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rip Apart: choose one, 3 damage to target creature (CR 700.2)"
+cr: ["700.2", "120.3a"]
+verifies: [Rip Apart]
+players:
+  - battlefield: [Mountain, Plains]
+    hand: [Rip Apart]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rip Apart
+  - choose: Mode 1
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

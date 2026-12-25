@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Diresight: surveil 2, then draw two and lose 2 life (CR 701.25a)"
+cr: ["701.25a", "121.1"]
+verifies: [Diresight]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Diresight]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Diresight
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Put into graveyard Ornithopter"
+expect:
+  zones: { P1.hand: [Test Wastes, Sol Ring], P1.graveyard: [Memnite, Ornithopter, Diresight] }
+  life: { P1: 18 }

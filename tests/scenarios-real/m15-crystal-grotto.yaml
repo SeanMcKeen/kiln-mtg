@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crystal Grotto: when it enters, scry 1 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: [Crystal Grotto]
+players:
+  - hand: [Crystal Grotto]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Crystal Grotto
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  zones: { P1.library: [Ornithopter, Memnite] }
