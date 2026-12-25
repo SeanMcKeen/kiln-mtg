@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pile On: destroy target creature; surveil 2 (CR 701.25a)"
+cr: ["701.25a", "702.51a"]
+verifies: [Pile On]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Pile On]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pile On
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Put into graveyard Ornithopter"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite, Ornithopter, Pile On] }

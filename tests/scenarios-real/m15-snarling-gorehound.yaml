@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Snarling Gorehound: another creature with power 2 or less entering surveils 1 (CR 701.25a)"
+cr: ["701.25a", "603.2"]
+verifies: [Snarling Gorehound]
+players:
+  - battlefield: [Snarling Gorehound]
+    hand: [Memnite]
+    library: [Ornithopter, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - choose: "Put into graveyard Ornithopter"
+expect:
+  zones: { P1.graveyard: [Ornithopter] }

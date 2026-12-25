@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Batterskull: living weapon; equipped creature gets +4/+4 (CR 702.92a)"
+cr: ["702.92a", "301.5c"]
+verifies: [Batterskull]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Batterskull]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Batterskull
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Phyrexian Germ Token: [4, 4] }

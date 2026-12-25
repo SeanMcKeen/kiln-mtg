@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Artificer's Assistant: casting a historic spell scries 1 (CR 700.6)"
+cr: ["700.6", "701.22a"]
+verifies: ["Artificer's Assistant"]
+players:
+  - battlefield: ["Artificer's Assistant", Test Wastes]
+    hand: [Sol Ring]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  library_top: { P1: [Ornithopter] }

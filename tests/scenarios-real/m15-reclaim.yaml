@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reclaim: put target card from your graveyard on top of your library (CR 401.4)"
+cr: ["401.4", "115.1"]
+verifies: [Reclaim]
+players:
+  - battlefield: [Forest]
+    hand: [Reclaim]
+    graveyard: [Sol Ring]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Reclaim
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  library_top: { P1: [Sol Ring] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Secluded Glen: enters tapped unless you reveal a Faerie card (CR 614.1c)"
+cr: ["614.1c", "305.6"]
+verifies: [Secluded Glen]
+players:
+  - hand: [Secluded Glen, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Secluded Glen
+expect:
+  tapped: { Secluded Glen: true }

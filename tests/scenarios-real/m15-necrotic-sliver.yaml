@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Necrotic Sliver: all Slivers have {3}, sacrifice this permanent: destroy target permanent (CR 613.1f)"
+cr: ["613.1f", "701.8a"]
+verifies: [Necrotic Sliver]
+players:
+  - battlefield: [Necrotic Sliver, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Necrotic Sliver ability 2"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: [Necrotic Sliver] }

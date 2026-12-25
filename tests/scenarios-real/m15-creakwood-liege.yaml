@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Creakwood Liege: other black and other green creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Creakwood Liege]
+players:
+  - battlefield: [Creakwood Liege, Grizzly Bears, Vampire Nighthawk, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [3, 3], Vampire Nighthawk: [3, 4], Memnite: [1, 1], Creakwood Liege: [2, 2] } }

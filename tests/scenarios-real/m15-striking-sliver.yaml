@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Striking Sliver: Slivers you control have first strike (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Striking Sliver]
+players:
+  - battlefield: [Striking Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Striking Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

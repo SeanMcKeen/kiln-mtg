@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scour from Existence: exile target permanent (CR 406.1)"
+cr: ["406.1", "115.1"]
+verifies: [Scour from Existence]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Scour from Existence]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scour from Existence
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Generous Pup: +1/+1 counters put on it put one on each other creature you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Generous Pup]
+players:
+  - battlefield: [Generous Pup, Grizzly Bears, Forest, Forest]
+    hand: ["Gaea's Gift"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gaea's Gift"
+  - choose: "Target Generous Pup (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

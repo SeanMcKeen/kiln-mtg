@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Giant Ankheg: other creatures you control have ward {2} (CR 702.21a)"
+cr: ["702.21a", "702.19b"]
+verifies: [Giant Ankheg]
+players:
+  - battlefield: [Giant Ankheg, Grizzly Bears]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: "Target Grizzly Bears (P1)" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P1.battlefield: [Giant Ankheg, Grizzly Bears] }

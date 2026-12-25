@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Goblin Chainwhirler: when it enters, 1 damage to each opponent and each creature they control (CR 120.3a)"
+cr: ["120.3a", "603.2"]
+verifies: [Goblin Chainwhirler]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Grizzly Bears]
+    hand: [Goblin Chainwhirler]
+  - battlefield: [Memnite, Wall of Omens]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Chainwhirler
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Wall of Omens], P1.battlefield: [Mountain, Mountain, Mountain, Grizzly Bears, Goblin Chainwhirler] }
+  life: { P2: 19, P1: 20 }

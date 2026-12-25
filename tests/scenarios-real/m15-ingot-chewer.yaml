@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ingot Chewer: when it enters, destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "702.74a"]
+verifies: [Ingot Chewer]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ingot Chewer]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ingot Chewer
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Ingot Chewer] }

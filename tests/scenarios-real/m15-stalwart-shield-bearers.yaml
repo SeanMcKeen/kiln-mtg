@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Stalwart Shield-Bearers: other creatures you control with defender get +0/+2 (CR 613.4c)"
+cr: ["613.4c", "702.3b"]
+verifies: [Stalwart Shield-Bearers]
+players:
+  - battlefield: [Stalwart Shield-Bearers, Wall of Omens, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Wall of Omens: [0, 6], Grizzly Bears: [2, 2], Stalwart Shield-Bearers: [0, 3] } }

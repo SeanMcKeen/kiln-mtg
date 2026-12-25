@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Underworld Connections: enchanted land has {T}, pay 1 life: draw a card (CR 613.1f)"
+cr: ["613.1f", "119.4"]
+verifies: [Underworld Connections]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Island]
+    hand: [Underworld Connections]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Underworld Connections
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - choose: "Activate Island ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 19 }
