@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Oppression: a player casting a spell discards a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Oppression]
+players:
+  - battlefield: [Oppression]
+  - hand: [Memnite, Sol Ring]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P2.battlefield: [Memnite] }

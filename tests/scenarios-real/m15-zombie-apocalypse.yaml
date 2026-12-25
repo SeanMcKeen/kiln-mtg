@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Zombie Apocalypse: return all Zombie creature cards tapped, then destroy all Humans (CR 701.8a)"
+cr: ["701.8a", "400.7"]
+verifies: [Zombie Apocalypse]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Zombie Apocalypse]
+    graveyard: [Undead Augur, Grizzly Bears, Headless Rider]
+  - battlefield: ["Ghoulcaller Gisa"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Zombie Apocalypse
+  - choose: "Pay with Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Zombie Apocalypse], P2.graveyard: ["Ghoulcaller Gisa"] }
+  tapped: { Undead Augur: true, Headless Rider: true }

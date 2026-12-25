@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Naya Charm: choose one, 3 damage to target creature (CR 700.2)"
+cr: ["700.2", "120.3a"]
+verifies: [Naya Charm]
+players:
+  - battlefield: [Mountain, Forest, Plains]
+    hand: [Naya Charm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Naya Charm
+  - choose: Mode 1
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Forest, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

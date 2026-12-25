@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Iridescent Vinelasher: landfall, 1 damage to target opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Iridescent Vinelasher]
+players:
+  - battlefield: [Iridescent Vinelasher]
+    hand: [Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Swamp
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

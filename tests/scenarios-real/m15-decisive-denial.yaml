@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Decisive Denial: choose one, your creature fights one you don't control (CR 701.14a)"
+cr: ["701.14a", "700.2"]
+verifies: [Decisive Denial]
+players:
+  - battlefield: [Forest, Island, Grizzly Bears]
+    hand: [Decisive Denial]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Decisive Denial
+  - choose: Mode 1
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.battlefield: [Forest, Island, Grizzly Bears] }

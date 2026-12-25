@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Starstorm: X damage to each creature (CR 107.3a)"
+cr: ["107.3a", "120.3a"]
+verifies: [Starstorm]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Starstorm]
+  - battlefield: [Wall of Omens, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Starstorm
+  - choose: Choose 2
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Starstorm], P2.graveyard: [Memnite], P2.battlefield: [Wall of Omens] }

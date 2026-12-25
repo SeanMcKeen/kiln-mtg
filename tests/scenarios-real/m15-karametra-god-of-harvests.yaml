@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Karametra, God of Harvests: casting a creature spell may search for a Forest or Plains, tapped (CR 701.23a)"
+cr: ["701.23a", "700.5"]
+verifies: ["Karametra, God of Harvests"]
+players:
+  - battlefield: ["Karametra, God of Harvests", Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Plains, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Plains
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Karametra, God of Harvests", Forest, Forest, Plains, Grizzly Bears] }
+  tapped: { Plains: true }

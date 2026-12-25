@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Otepec Huntmaster: Dinosaur spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "117.1"]
+verifies: [Otepec Huntmaster]
+players:
+  - battlefield: [Otepec Huntmaster, Forest, Test Wastes, Test Wastes]
+    hand: [Curious Altisaur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Curious Altisaur
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Otepec Huntmaster, Forest, Test Wastes, Test Wastes, Curious Altisaur] }

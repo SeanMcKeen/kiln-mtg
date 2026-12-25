@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Keeper of Fables: non-Human creatures dealing combat damage to a player draw a card (CR 510.3a)"
+cr: ["510.3a", "603.2c"]
+verifies: [Keeper of Fables]
+players:
+  - battlefield: [Keeper of Fables]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Keeper of Fables attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 16 }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Saw It Coming: counter target spell (CR 701.6a)"
+cr: ["701.6a", "702.143a"]
+verifies: [Saw It Coming]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Saw It Coming]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Saw It Coming
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reshape: as an additional cost, sacrifice an artifact; search for an artifact with mana value X or less (CR 601.2f)"
+cr: ["601.2f", "701.23a"]
+verifies: [Reshape]
+players:
+  - battlefield: [Island, Island, Test Wastes, Memnite]
+    hand: [Reshape]
+    library: [Sol Ring, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Reshape
+  - choose: Choose 1
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+  - choose: Find Sol Ring
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Sol Ring], P1.graveyard: [Memnite, Reshape] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Displacer: {2}{C}: exile another target creature, then return it tapped (CR 400.7)"
+cr: ["400.7", "702.114a"]
+verifies: [Eldrazi Displacer]
+players:
+  - battlefield: [Eldrazi Displacer, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Eldrazi Displacer ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears] }
+  tapped: { Grizzly Bears: true }

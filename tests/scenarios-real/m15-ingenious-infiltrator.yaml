@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ingenious Infiltrator: a Ninja dealing combat damage to a player draws a card (CR 510.3a)"
+cr: ["510.3a", "702.49a"]
+verifies: [Ingenious Infiltrator]
+players:
+  - battlefield: [Ingenious Infiltrator]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ingenious Infiltrator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 18 }
