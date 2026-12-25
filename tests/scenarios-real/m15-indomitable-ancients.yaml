@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Indomitable Ancients: a 2/10 (CR 208.1)"
+cr: ["208.1", "302.4"]
+verifies: [Indomitable Ancients]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Indomitable Ancients]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Indomitable Ancients
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Indomitable Ancients: [2, 10] }

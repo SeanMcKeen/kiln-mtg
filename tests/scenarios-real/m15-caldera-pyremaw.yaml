@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Caldera Pyremaw: casting an instant or sorcery puts a +1/+1 counter on it, then damage equal to its power to target opponent (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Caldera Pyremaw]
+players:
+  - battlefield: [Caldera Pyremaw, Mountain, Grizzly Bears]
+    hand: [Brute Force]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Brute Force
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  counters: { Caldera Pyremaw: { +1/+1: 1 } }
+  life: { P2: 16 }

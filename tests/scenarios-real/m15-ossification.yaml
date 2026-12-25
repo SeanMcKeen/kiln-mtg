@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ossification: when it enters, exile target creature an opponent controls until it leaves (CR 610.3)"
+cr: ["610.3", "303.4"]
+verifies: [Ossification]
+players:
+  - battlefield: [Plains, Test Wastes, Forest]
+    hand: [Ossification]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ossification
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

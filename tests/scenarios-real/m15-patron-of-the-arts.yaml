@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Patron of the Arts: when it enters, create a Treasure (CR 111.10a)"
+cr: ["111.10a", "603.2"]
+verifies: [Patron of the Arts]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Patron of the Arts]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Patron of the Arts
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Patron of the Arts, Treasure] }

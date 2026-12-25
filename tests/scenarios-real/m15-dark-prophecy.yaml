@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dark Prophecy: a creature you control dying draws a card and loses 1 life (CR 603.6c)"
+cr: ["603.6c", "121.1"]
+verifies: [Dark Prophecy]
+players:
+  - battlefield: [Dark Prophecy, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }
+  life: { P1: 19 }

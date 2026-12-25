@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Decoction Module: a creature you control entering gives you {E} (CR 107.14)"
+cr: ["107.14", "603.2"]
+verifies: [Decoction Module]
+players:
+  - battlefield: [Decoction Module]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  energy: { P1: 1 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stormsplitter: casting an instant or sorcery creates a token copy of it (CR 707.2)"
+cr: ["707.2", "603.2"]
+verifies: [Stormsplitter]
+players:
+  - battlefield: [Stormsplitter, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Stormsplitter, Mountain, Stormsplitter] }
+  life: { P2: 17 }

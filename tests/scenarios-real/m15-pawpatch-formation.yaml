@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pawpatch Formation: choose one, draw a card and create a Food (CR 700.2)"
+cr: ["700.2", "111.10b"]
+verifies: [Pawpatch Formation]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Pawpatch Formation]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pawpatch Formation
+  - choose: Mode 3
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.battlefield: [Forest, Test Wastes, Food] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Throne of the High City: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Throne of the High City]
+players:
+  - battlefield: [Throne of the High City]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Throne of the High City for {C}"
+expect:
+  pool: { P1: "{C}" }

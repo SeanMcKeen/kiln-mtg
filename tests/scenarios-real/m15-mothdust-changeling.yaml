@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Mothdust Changeling: changeling, every creature type (CR 702.73a)"
+cr: ["702.73a", "613.4c"]
+verifies: [Mothdust Changeling]
+players:
+  - battlefield: [Mothdust Changeling, Lord of Atlantis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Mothdust Changeling: [2, 2] } }

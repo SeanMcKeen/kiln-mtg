@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "High-Society Hunter: another nontoken creature dying draws a card (CR 603.6c)"
+cr: ["603.6c", "121.1"]
+verifies: [High-Society Hunter]
+players:
+  - battlefield: [High-Society Hunter, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }

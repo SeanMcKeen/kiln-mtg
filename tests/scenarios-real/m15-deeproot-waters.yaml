@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Deeproot Waters: casting a Merfolk spell makes a 1/1 hexproof Merfolk (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Deeproot Waters]
+players:
+  - battlefield: [Deeproot Waters, Island, Island]
+    hand: [Lord of Atlantis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lord of Atlantis
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Deeproot Waters, Island, Island, Merfolk Token, Lord of Atlantis] }

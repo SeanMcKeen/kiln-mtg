@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Fiend Artisan: +1/+1 for each creature card in your graveyard (CR 613.4c)"
+cr: ["613.4c", "604.1"]
+verifies: [Fiend Artisan]
+players:
+  - battlefield: [Fiend Artisan]
+    graveyard: [Grizzly Bears, Memnite, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Fiend Artisan: [3, 3] } }

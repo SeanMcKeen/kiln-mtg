@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Spawning Pit: sacrifice a creature: put a charge counter on it (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Spawning Pit]
+players:
+  - battlefield: [Spawning Pit, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spawning Pit ability 1"
+  - pass_all
+expect:
+  counters: { Spawning Pit: { charge: 1 } }

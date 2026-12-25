@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Unruly Catapult: {T}: 1 damage to each opponent (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Unruly Catapult]
+players:
+  - battlefield: [Unruly Catapult]
+  - {}
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Unruly Catapult ability 2"
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }

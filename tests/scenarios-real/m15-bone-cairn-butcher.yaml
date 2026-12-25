@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bone-Cairn Butcher: mobilize 2 (CR 702.181a)"
+cr: ["702.181a", "508.4"]
+verifies: [Bone-Cairn Butcher]
+players:
+  - battlefield: [Bone-Cairn Butcher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bone-Cairn Butcher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

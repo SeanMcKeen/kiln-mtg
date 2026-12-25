@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Dream Fracture: counter target spell; its controller draws; you draw (CR 701.6a)"
+cr: ["701.6a", "121.1"]
+verifies: [Dream Fracture]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Dream Fracture]
+    library: [Ornithopter]
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Dream Fracture
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.hand: [Memnite], P1.hand: [Ornithopter] }

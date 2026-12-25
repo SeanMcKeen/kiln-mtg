@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Suplex: choose one, exile target artifact (CR 700.2)"
+cr: ["700.2", "406.1"]
+verifies: [Suplex]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Suplex]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Suplex
+  - choose: Mode 2
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

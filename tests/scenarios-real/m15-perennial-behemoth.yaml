@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Perennial Behemoth: you may play lands from your graveyard (CR 305.1)"
+cr: ["305.1", "601.3"]
+verifies: [Perennial Behemoth]
+players:
+  - battlefield: [Perennial Behemoth]
+    graveyard: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+expect:
+  zones: { P1.battlefield: [Perennial Behemoth, Forest], P1.graveyard: [] }

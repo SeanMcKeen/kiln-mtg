@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Plumecreed Escort: when it enters, target creature you control gains hexproof (CR 702.11b)"
+cr: ["702.11b", "603.2"]
+verifies: [Plumecreed Escort]
+players:
+  - battlefield: [Island, Test Wastes, Grizzly Bears]
+    hand: [Plumecreed Escort]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Plumecreed Escort
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: Pass
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P1)"], options_include: ["Target Plumecreed Escort (P1)"] } }

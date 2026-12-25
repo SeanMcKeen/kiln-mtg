@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hanweir Garrison: attacking makes two 1/1 Humans tapped and attacking (CR 508.4)"
+cr: ["508.4", "111.1"]
+verifies: [Hanweir Garrison]
+players:
+  - battlefield: [Hanweir Garrison]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hanweir Garrison attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
