@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mystic Confluence: choose three, the same mode more than once, draw three cards (CR 700.2d)"
+cr: ["700.2d", "121.1"]
+verifies: [Mystic Confluence]
+players:
+  - battlefield: [Island, Island, Island, Island, Island]
+    hand: [Mystic Confluence]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mystic Confluence
+  - choose: Mode 10
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes] }

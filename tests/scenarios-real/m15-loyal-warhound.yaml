@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Loyal Warhound: when it enters, if an opponent controls more lands, search for a basic Plains tapped (CR 603.4)"
+cr: ["603.4", "701.23a"]
+verifies: [Loyal Warhound]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Loyal Warhound]
+    library: [Plains, Memnite]
+  - battlefield: [Forest, Forest, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Loyal Warhound
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: Find Plains
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Loyal Warhound, Plains], P1.library: [Memnite] }

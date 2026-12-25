@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Sword of Vengeance: +2/+0 with first strike, vigilance, trample and haste (CR 702.15b)"
+cr: ["702.15b", "702.7b"]
+verifies: [Sword of Vengeance]
+players:
+  - battlefield: [Sword of Vengeance, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sword of Vengeance ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  tapped: { Grizzly Bears: false }
+  life: { P2: 16 }

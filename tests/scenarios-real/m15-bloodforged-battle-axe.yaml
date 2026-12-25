@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Bloodforged Battle-Axe: combat damage to a player creates a token copy of it (CR 111.10, 707.2)"
+cr: ["707.2", "510.3a"]
+verifies: [Bloodforged Battle-Axe]
+players:
+  - battlefield: [Bloodforged Battle-Axe, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bloodforged Battle-Axe ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Bloodforged Battle-Axe, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Bloodforged Battle-Axe] }
+  life: { P2: 16 }

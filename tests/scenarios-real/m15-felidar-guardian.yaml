@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Felidar Guardian: when it enters, may exile another permanent you control and return it (CR 603.6a)"
+cr: ["603.6a", "400.7"]
+verifies: [Felidar Guardian]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Wall of Omens]
+    hand: [Felidar Guardian]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Felidar Guardian
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Wall of Omens (P1)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

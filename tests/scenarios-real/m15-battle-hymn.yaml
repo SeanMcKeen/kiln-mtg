@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Battle Hymn: add {R} for each creature you control (CR 106.4)"
+cr: ["106.4", "608.2c"]
+verifies: [Battle Hymn]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears, Memnite, Ornithopter]
+    hand: [Battle Hymn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Battle Hymn
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}{R}" }

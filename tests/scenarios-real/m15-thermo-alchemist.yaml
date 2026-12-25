@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Thermo-Alchemist: {T}: 1 damage to each opponent; casting an instant or sorcery untaps it (CR 603.2)"
+cr: ["603.2", "701.26b"]
+verifies: [Thermo-Alchemist]
+players:
+  - battlefield: [Thermo-Alchemist, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thermo-Alchemist ability 2"
+  - pass_all
+  - check: { life: { P2: 19 }, tapped: { Thermo-Alchemist: true } }
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Thermo-Alchemist: false }
+  life: { P2: 16 }

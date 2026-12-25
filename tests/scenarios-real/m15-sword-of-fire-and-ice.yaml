@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Sword of Fire and Ice: +2/+2; dealing combat damage to a player deals 2 damage to any target and draws a card (CR 510.3a)"
+cr: ["510.3a", "702.16b"]
+verifies: [Sword of Fire and Ice]
+players:
+  - battlefield: [Sword of Fire and Ice, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sword of Fire and Ice ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 4] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P1.hand: [Memnite] }

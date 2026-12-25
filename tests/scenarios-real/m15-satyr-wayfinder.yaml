@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Satyr Wayfinder: when it enters, reveal the top four, may take a land, the rest into your graveyard (CR 701.20a)"
+cr: ["701.20a", "603.2"]
+verifies: [Satyr Wayfinder]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Satyr Wayfinder]
+    library: [Memnite, Forest, Sol Ring, Lightning Bolt, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Satyr Wayfinder
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - check: { decision: { options_exclude: ["Take Memnite"] } }
+  - choose: Take Forest
+expect:
+  zones: { P1.hand: [Forest], P1.graveyard: [Memnite, Sol Ring, Lightning Bolt], P1.library: [Ornithopter] }

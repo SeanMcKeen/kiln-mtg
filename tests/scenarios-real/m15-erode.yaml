@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Erode: destroy target creature; its controller may search for a basic land tapped (CR 701.23a)"
+cr: ["701.8a", "701.23a"]
+verifies: [Erode]
+players:
+  - battlefield: [Plains]
+    hand: [Erode]
+  - battlefield: [Grizzly Bears]
+    library: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Erode
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - { player: P2, choose: "Yes" }
+  - { player: P2, choose: Find Forest }
+expect:
+  zones: { P2.battlefield: [Forest], P2.graveyard: [Grizzly Bears] }
+  tapped: { Forest: true }

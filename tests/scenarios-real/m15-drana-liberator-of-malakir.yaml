@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Drana, Liberator of Malakir: first-strike combat damage to a player puts a +1/+1 counter on each attacker (CR 510.4)"
+cr: ["510.4", "702.7b"]
+verifies: ["Drana, Liberator of Malakir"]
+players:
+  - battlefield: ["Drana, Liberator of Malakir", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Drana, Liberator of Malakir attacks P2"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Drana, Liberator of Malakir": { +1/+1: 1 }, Grizzly Bears: { +1/+1: 1 } }
+  life: { P2: 15 }

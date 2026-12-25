@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cryptic Command: choose two, return target permanent to its owner's hand and draw a card (CR 700.2)"
+cr: ["700.2", "601.2b"]
+verifies: [Cryptic Command]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Cryptic Command]
+    library: [Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cryptic Command
+  - choose: Mode 2
+  - choose: Mode 4
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.hand: [Memnite] }

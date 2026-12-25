@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Utter End: exile target nonland permanent (CR 406.1)"
+cr: ["406.1", "115.1"]
+verifies: [Utter End]
+players:
+  - battlefield: [Plains, Plains, Swamp, Swamp]
+    hand: [Utter End]
+  - battlefield: [Sol Ring, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Utter End
+  - check: { decision: { options_exclude: ["Target Forest (P2)"] } }
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Plains, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Forest], exile: [Sol Ring] }
