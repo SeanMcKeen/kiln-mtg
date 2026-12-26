@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Captivating Unicorn: an enchantment entering taps target creature an opponent controls (CR 603.2)"
+cr: ["603.2", "701.26a"]
+verifies: [Captivating Unicorn]
+players:
+  - battlefield: [Captivating Unicorn, Island, Island, Test Wastes, Test Wastes]
+    hand: [Levitation]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Levitation
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  tapped: { Memnite: true }

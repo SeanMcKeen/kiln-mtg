@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Aven Brigadier: other Soldier creatures get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Aven Brigadier]
+players:
+  - battlefield: [Aven Brigadier, "Bishop's Soldier", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { "Bishop's Soldier": [3, 3], Grizzly Bears: [2, 2], Aven Brigadier: [3, 5] } }

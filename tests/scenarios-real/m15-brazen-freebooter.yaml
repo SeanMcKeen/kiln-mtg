@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Brazen Freebooter: when it enters, a Treasure (CR 111.10a)"
+cr: ["111.10a", "603.2"]
+verifies: [Brazen Freebooter]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Brazen Freebooter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Brazen Freebooter"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Brazen Freebooter, Treasure] }

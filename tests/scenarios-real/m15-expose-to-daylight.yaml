@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Expose to Daylight: destroy target artifact or enchantment; scry 1 (CR 701.8a)"
+cr: ["701.8a", "701.22a"]
+verifies: [Expose to Daylight]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Expose to Daylight]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Expose to Daylight"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

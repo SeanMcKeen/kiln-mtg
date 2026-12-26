@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Faerie Swarm: P/T equal to the blue permanents you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Faerie Swarm]
+players:
+  - battlefield: [Faerie Swarm, Wall of Air, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Faerie Swarm: [2, 2] } }

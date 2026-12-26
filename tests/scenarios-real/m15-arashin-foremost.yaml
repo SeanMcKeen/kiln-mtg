@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Arashin Foremost: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Arashin Foremost]
+players:
+  - battlefield: [Arashin Foremost]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Arashin Foremost attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

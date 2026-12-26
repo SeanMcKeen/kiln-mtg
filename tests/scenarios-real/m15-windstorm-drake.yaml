@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Windstorm Drake: other creatures you control with flying get +1/+0 (CR 613.4c)"
+cr: ["613.4c", "702.9b"]
+verifies: [Windstorm Drake]
+players:
+  - battlefield: [Windstorm Drake, Ornithopter, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Ornithopter: [1, 2], Grizzly Bears: [2, 2], Windstorm Drake: [3, 3] } }

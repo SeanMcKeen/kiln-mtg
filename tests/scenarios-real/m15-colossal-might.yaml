@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Colossal Might: +4/+2 and trample (CR 611.2c)"
+cr: ["611.2c", "702.19b"]
+verifies: [Colossal Might]
+players:
+  - battlefield: [Mountain, Forest, Grizzly Bears]
+    hand: [Colossal Might]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Colossal Might"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 4] }

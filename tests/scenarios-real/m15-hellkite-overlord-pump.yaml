@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hellkite Overlord: {R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Hellkite Overlord]
+players:
+  - battlefield: [Hellkite Overlord, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hellkite Overlord ability 4"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Hellkite Overlord: [9, 8] }

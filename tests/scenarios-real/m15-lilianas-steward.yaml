@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Liliana's Steward: {T}, sacrifice it: target opponent discards a card (CR 701.9a)"
+cr: ["701.9a", "602.2"]
+verifies: ["Liliana's Steward"]
+players:
+  - battlefield: ["Liliana's Steward"]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Liliana's Steward ability 1"
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

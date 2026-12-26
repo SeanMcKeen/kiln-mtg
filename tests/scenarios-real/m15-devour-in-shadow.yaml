@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Devour in Shadow: destroy target creature; you lose life equal to its toughness (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Devour in Shadow]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Devour in Shadow]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Devour in Shadow"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 18 }

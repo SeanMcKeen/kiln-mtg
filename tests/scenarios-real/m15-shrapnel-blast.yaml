@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shrapnel Blast: sacrifice an artifact; 5 damage to any target (CR 601.2h)"
+cr: ["601.2h", "120.3a"]
+verifies: [Shrapnel Blast]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite]
+    hand: [Shrapnel Blast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shrapnel Blast"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.graveyard: [Memnite, Shrapnel Blast] }

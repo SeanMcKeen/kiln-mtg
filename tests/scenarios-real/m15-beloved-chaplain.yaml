@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Beloved Chaplain: attacks (CR 702.16b)"
+cr: ["702.16b", "510.1"]
+verifies: [Beloved Chaplain]
+players:
+  - battlefield: [Beloved Chaplain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Beloved Chaplain attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

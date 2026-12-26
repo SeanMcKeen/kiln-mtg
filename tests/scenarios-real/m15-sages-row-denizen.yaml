@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sage's Row Denizen: another blue creature entering makes target player mill two (CR 701.13a)"
+cr: ["701.13a", "603.2"]
+verifies: ["Sage's Row Denizen"]
+players:
+  - battlefield: ["Sage's Row Denizen", Island, Island, Test Wastes]
+    hand: [Wall of Air]
+  - library: [Memnite, Ornithopter, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Wall of Air
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

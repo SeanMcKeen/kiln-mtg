@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Umara Raptor: when it enters, you may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Umara Raptor]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Umara Raptor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Umara Raptor"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Umara Raptor: { +1/+1: 1 } }
