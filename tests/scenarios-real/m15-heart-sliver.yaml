@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Heart Sliver: all Sliver creatures have haste (CR 702.10b)"
+cr: ["702.10b", "613.1f"]
+verifies: [Heart Sliver]
+players:
+  - battlefield: [Heart Sliver, Island, Test Wastes]
+    hand: [Winged Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Winged Sliver
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Heart Sliver doesn't attack"
+  - check: { decision: { options_include: ["Winged Sliver attacks P2"] } }

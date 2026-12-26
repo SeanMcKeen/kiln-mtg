@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rumbleweed: costs {1} less per land card in your graveyard; when it enters, others get +3/+3 (CR 601.2f)"
+cr: ["601.2f", "611.2c"]
+verifies: [Rumbleweed]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Rumbleweed]
+    graveyard: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rumbleweed
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5], Rumbleweed: [8, 8] }

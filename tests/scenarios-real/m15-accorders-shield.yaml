@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Accorder's Shield: equipped creature gets +0/+3 and vigilance (CR 702.20b)"
+cr: ["702.20b", "702.6a"]
+verifies: ["Accorder's Shield"]
+players:
+  - battlefield: ["Accorder's Shield", Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Accorder's Shield ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 5] }
+  tapped: { Grizzly Bears: false }
+  life: { P2: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Azorius Charm: choose one, draw a card (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Azorius Charm]
+players:
+  - battlefield: [Plains, Island]
+    hand: [Azorius Charm]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Azorius Charm
+  - choose: Mode 2
+  - choose: "Pay with Plains, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Sandstorm Verge: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Sandstorm Verge"]
+players:
+  - battlefield: ["Sandstorm Verge"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Sandstorm Verge for {C}"
+expect:
+  pool: { P1: "{C}" }

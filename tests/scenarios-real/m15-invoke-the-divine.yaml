@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Invoke the Divine: destroy target artifact or enchantment; gain 4 (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Invoke the Divine]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Invoke the Divine]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Invoke the Divine
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P1: 24 }

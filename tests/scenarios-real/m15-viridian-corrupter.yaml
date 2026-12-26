@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Viridian Corrupter: infect; when it enters, destroy target artifact (CR 702.90b)"
+cr: ["702.90b", "701.8a"]
+verifies: [Viridian Corrupter]
+players:
+  - battlefield: [Forest, Forest, Test Wastes]
+    hand: [Viridian Corrupter]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Viridian Corrupter
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

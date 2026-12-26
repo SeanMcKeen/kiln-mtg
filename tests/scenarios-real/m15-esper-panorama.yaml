@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Esper Panorama: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Esper Panorama"]
+players:
+  - battlefield: ["Esper Panorama"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Esper Panorama for {C}"
+expect:
+  pool: { P1: "{C}" }

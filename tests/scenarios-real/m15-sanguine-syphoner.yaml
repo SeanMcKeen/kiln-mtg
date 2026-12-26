@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sanguine Syphoner: attacking drains each opponent 1 (CR 508.1m)"
+cr: ["508.1m", "119.3"]
+verifies: [Sanguine Syphoner]
+players:
+  - battlefield: [Sanguine Syphoner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sanguine Syphoner attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 18 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kazandu Nectarpot: landfall, gain 1 life (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: [Kazandu Nectarpot]
+players:
+  - battlefield: [Kazandu Nectarpot]
+    hand: [Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Forest
+  - pass_all
+expect:
+  life: { P1: 21 }

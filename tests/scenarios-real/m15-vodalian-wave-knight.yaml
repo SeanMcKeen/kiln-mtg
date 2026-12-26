@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vodalian Wave-Knight: drawing a card puts a +1/+1 counter on each other Merfolk and/or Knight (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Vodalian Wave-Knight]
+players:
+  - battlefield: [Vodalian Wave-Knight, Lord of Atlantis, Grizzly Bears, Forest, Island]
+    hand: [Pond Prophet]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pond Prophet
+  - choose: "Pay {G/U} with {G}"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Lord of Atlantis: { +1/+1: 1 } }
+  pt: { Grizzly Bears: [2, 2] }

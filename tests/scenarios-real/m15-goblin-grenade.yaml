@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Goblin Grenade: as an additional cost, sacrifice a Goblin; 5 damage to any target (CR 601.2f)"
+cr: ["601.2f", "120.3a"]
+verifies: [Goblin Grenade]
+players:
+  - battlefield: [Mountain, Reckless Lackey]
+    hand: [Goblin Grenade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Grenade
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.graveyard: [Reckless Lackey, Goblin Grenade] }

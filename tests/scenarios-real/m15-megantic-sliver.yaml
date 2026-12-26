@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Megantic Sliver: Sliver creatures you control get +3/+3 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Megantic Sliver]
+players:
+  - battlefield: [Megantic Sliver, Winged Sliver, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Megantic Sliver: [6, 6], Winged Sliver: [4, 4], Grizzly Bears: [2, 2] } }

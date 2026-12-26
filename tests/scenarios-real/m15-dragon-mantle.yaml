@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dragon Mantle: when this Aura enters, draw a card (CR 603.2)"
+cr: ["603.2", "303.4a"]
+verifies: [Dragon Mantle]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Dragon Mantle]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dragon Mantle
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

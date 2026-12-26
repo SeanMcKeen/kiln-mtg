@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sprite Dragon: casting a noncreature spell puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Sprite Dragon]
+players:
+  - battlefield: [Sprite Dragon, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Sprite Dragon: { +1/+1: 1 } }
+  life: { P2: 17 }

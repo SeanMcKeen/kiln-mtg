@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pond Prophet: hybrid cost; when it enters, draw a card (CR 107.4e)"
+cr: ["107.4e", "603.2"]
+verifies: [Pond Prophet]
+players:
+  - battlefield: [Forest, Island]
+    hand: [Pond Prophet]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pond Prophet
+  - choose: "Pay {G/U} with {G}"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

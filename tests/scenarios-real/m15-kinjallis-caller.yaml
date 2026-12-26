@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kinjalli's Caller: Dinosaur spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "205.3m"]
+verifies: ["Kinjalli's Caller"]
+players:
+  - battlefield: ["Kinjalli's Caller", Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Carnage Tyrant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Carnage Tyrant
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Kinjalli's Caller", Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Carnage Tyrant] }

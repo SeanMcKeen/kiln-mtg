@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fountain of Renewal: {3}, sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Fountain of Renewal]
+players:
+  - battlefield: [Fountain of Renewal, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fountain of Renewal ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Fountain of Renewal] }
