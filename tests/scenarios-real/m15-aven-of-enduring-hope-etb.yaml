@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aven of Enduring Hope: when it enters, you gain life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Aven of Enduring Hope]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Aven of Enduring Hope]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aven of Enduring Hope"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kheru Dreadmaw: {1}{G}, sacrifice another creature: gain life equal to its toughness (CR 608.2h)"
+cr: ["608.2h", "602.2"]
+verifies: [Kheru Dreadmaw]
+players:
+  - battlefield: [Kheru Dreadmaw, Memnite, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kheru Dreadmaw ability 2"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 21 }

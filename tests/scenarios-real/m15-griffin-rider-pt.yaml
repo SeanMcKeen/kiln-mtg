@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Griffin Rider: +3/+3 while you control a Griffin (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Griffin Rider]
+players:
+  - battlefield: [Griffin Rider, Wild Griffin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Griffin Rider: [4, 4] } }

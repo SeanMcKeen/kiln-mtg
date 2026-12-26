@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Quilled Wolf: activated ability gives +4/+4 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Quilled Wolf]
+players:
+  - battlefield: [Quilled Wolf, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Quilled Wolf ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Quilled Wolf: [6, 6] }

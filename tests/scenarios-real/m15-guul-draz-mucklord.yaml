@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Guul Draz Mucklord: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Guul Draz Mucklord]
+players:
+  - battlefield: [Guul Draz Mucklord]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Guul Draz Mucklord attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

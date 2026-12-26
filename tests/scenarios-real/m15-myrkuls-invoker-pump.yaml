@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Myrkul's Invoker: activated ability gives +2/+0 and menace (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Myrkul's Invoker"]
+players:
+  - battlefield: ["Myrkul's Invoker", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Myrkul's Invoker ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Myrkul's Invoker": [4, 3] }

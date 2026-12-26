@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ingenious Skaab: activated ability gives +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Ingenious Skaab]
+players:
+  - battlefield: [Ingenious Skaab, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ingenious Skaab ability 2"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Ingenious Skaab: [3, 2] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Viscid Lemures: activated ability gives -1/-0 and swampwalk (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Viscid Lemures]
+players:
+  - battlefield: [Viscid Lemures]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscid Lemures ability 1"
+  - pass_all
+expect:
+  pt: { Viscid Lemures: [3, 3] }

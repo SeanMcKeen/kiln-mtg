@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Griffin Rider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Griffin Rider]
+players:
+  - battlefield: [Griffin Rider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Griffin Rider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Metropolis Sprite: activated ability gives +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Metropolis Sprite]
+players:
+  - battlefield: [Metropolis Sprite, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Metropolis Sprite ability 2"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Metropolis Sprite: [2, 1] }

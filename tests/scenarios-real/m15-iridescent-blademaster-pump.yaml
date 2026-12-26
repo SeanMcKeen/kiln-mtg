@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Iridescent Blademaster: activated ability gives +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Iridescent Blademaster]
+players:
+  - battlefield: [Iridescent Blademaster, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Iridescent Blademaster ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Iridescent Blademaster: [4, 4] }

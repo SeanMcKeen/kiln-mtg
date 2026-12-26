@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vengeful Vampire: undying (CR 702.93a) (CR 603.6c)"
+cr: ["702.93a", "603.6c"]
+verifies: [Vengeful Vampire]
+players:
+  - battlefield: [Vengeful Vampire, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Vengeful Vampire: { +1/+1: 1 } }

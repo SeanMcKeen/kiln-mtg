@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stone Haven Medic: {W}, {T}: you gain 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Stone Haven Medic]
+players:
+  - battlefield: [Stone Haven Medic, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stone Haven Medic ability 1"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 21 }

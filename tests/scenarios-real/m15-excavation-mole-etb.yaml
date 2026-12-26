@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Excavation Mole: when it enters, mill three (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Excavation Mole]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Excavation Mole]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Excavation Mole"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [] }

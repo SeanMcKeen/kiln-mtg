@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Fangren Pathcutter: attacks (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Fangren Pathcutter]
+players:
+  - battlefield: [Fangren Pathcutter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fangren Pathcutter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

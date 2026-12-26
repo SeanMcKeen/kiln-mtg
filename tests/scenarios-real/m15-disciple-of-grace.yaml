@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disciple of Grace: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Disciple of Grace]
+players:
+  - battlefield: [Disciple of Grace]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Disciple of Grace attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

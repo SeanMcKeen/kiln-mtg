@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Warship Scout: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Warship Scout]
+players:
+  - battlefield: [Warship Scout]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Warship Scout attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

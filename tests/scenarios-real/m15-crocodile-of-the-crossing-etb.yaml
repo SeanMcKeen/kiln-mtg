@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crocodile of the Crossing: when it enters, a -1/-1 counter on target creature you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Crocodile of the Crossing]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Crocodile of the Crossing]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crocodile of the Crossing"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { -1/-1: 1 } }

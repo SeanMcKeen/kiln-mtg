@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Briarberry Cohort: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Briarberry Cohort]
+players:
+  - battlefield: [Briarberry Cohort]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Briarberry Cohort attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

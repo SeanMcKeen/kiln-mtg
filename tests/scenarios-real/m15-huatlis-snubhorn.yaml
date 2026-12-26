@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Huatli's Snubhorn: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: ["Huatli's Snubhorn"]
+players:
+  - battlefield: ["Huatli's Snubhorn"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Huatli's Snubhorn attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { "Huatli's Snubhorn": false }

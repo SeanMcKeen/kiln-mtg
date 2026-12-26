@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wingshield Agent: enters with a shield counter (CR 614.1c)"
+cr: ["614.1c", "122.1c"]
+verifies: [Wingshield Agent]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Wingshield Agent]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wingshield Agent"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Wingshield Agent: { shield: 1 } }

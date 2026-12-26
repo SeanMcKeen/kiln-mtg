@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Voracious Vampire: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Voracious Vampire]
+players:
+  - battlefield: [Voracious Vampire]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Voracious Vampire attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
