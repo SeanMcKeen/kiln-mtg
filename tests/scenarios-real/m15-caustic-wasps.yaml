@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Caustic Wasps: attacks (CR 510.3a)"
+cr: ["510.3a", "701.8a"]
+verifies: [Caustic Wasps]
+players:
+  - battlefield: [Caustic Wasps]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Caustic Wasps attacks P2
+  - pass_all
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 19 }
+  zones: { P2.graveyard: [Sol Ring] }

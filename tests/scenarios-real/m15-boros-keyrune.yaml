@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Boros Keyrune: {T}: add {R} or {W} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Boros Keyrune]
+players:
+  - battlefield: [Boros Keyrune]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Boros Keyrune for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

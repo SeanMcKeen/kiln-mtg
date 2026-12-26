@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Knightly Valor: a 2/2 Knight; enchanted creature gets +2/+2 and vigilance (CR 303.4a)"
+cr: ["303.4a", "111.1"]
+verifies: [Knightly Valor]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Knightly Valor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Knightly Valor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Knight Token: [2, 2] }

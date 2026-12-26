@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Runed Servitor: when it dies, each player draws a card (CR 603.6c)"
+cr: ["603.6c", "121.1"]
+verifies: [Runed Servitor]
+players:
+  - battlefield: [Runed Servitor, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Sol Ring, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.hand: [Sol Ring], P1.library: [] }

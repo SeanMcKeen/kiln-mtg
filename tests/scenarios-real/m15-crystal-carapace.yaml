@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Crystal Carapace: enchanted creature gets +3/+3 and ward {2} (CR 303.4a)"
+cr: ["303.4a", "702.21a"]
+verifies: [Crystal Carapace]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Crystal Carapace]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crystal Carapace"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

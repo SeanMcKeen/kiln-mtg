@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Might of Oaks: target creature gets +7/+7 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Might of Oaks]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Might of Oaks]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Might of Oaks"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [9, 9] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Super Strength: enchanted creature gets +4/+4, trample and ward {1} (CR 303.4a)"
+cr: ["303.4a", "702.21a"]
+verifies: [Super Strength]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Super Strength]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Super Strength"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 6] }

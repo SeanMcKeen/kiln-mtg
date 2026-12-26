@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Barrier of Bones: when it enters, surveil 1 (CR 701.25a)"
+cr: ["701.25a", "702.3b"]
+verifies: [Barrier of Bones]
+players:
+  - battlefield: [Swamp]
+    hand: [Barrier of Bones]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Barrier of Bones
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.library: [Memnite, Ornithopter, Test Wastes] }

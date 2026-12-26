@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dutiful Attendant: when it dies, return another target creature card from your graveyard (CR 603.6c)"
+cr: ["603.6c", "400.7"]
+verifies: [Dutiful Attendant]
+players:
+  - battlefield: [Dutiful Attendant, Swamp]
+    hand: [Village Rites]
+    graveyard: [Grizzly Bears]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dutiful Attendant, Village Rites] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kalastria Healer: rally, each opponent loses 1 and you gain 1 (CR 207.2c)"
+cr: ["207.2c", "119.3"]
+verifies: [Kalastria Healer]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Kalastria Healer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kalastria Healer
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
