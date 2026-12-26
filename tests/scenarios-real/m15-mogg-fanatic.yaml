@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mogg Fanatic: sacrifice it: 1 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Mogg Fanatic]
+players:
+  - battlefield: [Mogg Fanatic]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mogg Fanatic ability 1"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Mogg Fanatic] }

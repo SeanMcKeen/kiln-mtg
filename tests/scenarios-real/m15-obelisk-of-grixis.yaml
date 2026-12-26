@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Obelisk of Grixis: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Obelisk of Grixis]
+players:
+  - battlefield: [Obelisk of Grixis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Obelisk of Grixis for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

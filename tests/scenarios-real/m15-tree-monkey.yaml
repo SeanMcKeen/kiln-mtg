@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tree Monkey: attacks (CR 510.1)"
+cr: ["510.1", "702.17b"]
+verifies: [Tree Monkey]
+players:
+  - battlefield: [Tree Monkey]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tree Monkey attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

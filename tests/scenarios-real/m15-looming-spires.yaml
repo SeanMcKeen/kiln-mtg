@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Looming Spires: {T}: add {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Looming Spires]
+players:
+  - battlefield: [Looming Spires]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Looming Spires for {R}"
+expect:
+  pool: { P1: "{R}" }

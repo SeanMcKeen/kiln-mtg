@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Mechanical Glider: when it enters, attach it to target creature you control (CR 301.5)"
+cr: ["301.5", "702.9b"]
+verifies: [Mechanical Glider]
+players:
+  - battlefield: [Test Wastes, Grizzly Bears]
+    hand: [Mechanical Glider]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mechanical Glider
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

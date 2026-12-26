@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Guided Strike: target creature gets +1/+0 and first strike; draw (CR 702.7b)"
+cr: ["702.7b", "121.1"]
+verifies: [Guided Strike]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Guided Strike]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Guided Strike
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }
+  zones: { P1.hand: [Memnite] }

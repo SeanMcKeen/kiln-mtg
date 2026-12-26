@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "High Stride: target creature gets +1/+3 and reach; untap it (CR 611.2c)"
+cr: ["611.2c", "702.17b"]
+verifies: [High Stride]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [High Stride]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast High Stride
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 5] }

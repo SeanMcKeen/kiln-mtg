@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Solemn Offering: destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Solemn Offering]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Solemn Offering]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Solemn Offering
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P1: 24 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skittering Surveyor: when it enters, may search for a basic land card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Skittering Surveyor]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Skittering Surveyor]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Skittering Surveyor
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.hand: [Forest] }

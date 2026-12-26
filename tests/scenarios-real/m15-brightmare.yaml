@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Brightmare: when it enters, tap up to one target creature; gain life equal to its power (CR 701.26a)"
+cr: ["701.26a", "119.3"]
+verifies: [Brightmare]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Brightmare]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Brightmare
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }
+  life: { P1: 22 }

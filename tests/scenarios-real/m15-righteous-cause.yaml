@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Righteous Cause: whenever a creature attacks, gain 1 life (CR 508.1m)"
+cr: ["508.1m", "119.3"]
+verifies: [Righteous Cause]
+players:
+  - battlefield: [Righteous Cause, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 18 }

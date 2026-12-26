@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Unnerve: each opponent discards two cards (CR 701.9a)"
+cr: ["701.9a", "608.2"]
+verifies: [Unnerve]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Unnerve]
+  - hand: [Memnite, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Unnerve
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Sol Ring] }

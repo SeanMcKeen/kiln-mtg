@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Coastal Tower: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Coastal Tower]
+players:
+  - battlefield: [Coastal Tower]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Coastal Tower for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

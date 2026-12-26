@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Courier Bat: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Courier Bat]
+players:
+  - battlefield: [Courier Bat]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Courier Bat attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

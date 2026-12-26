@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Galewind Moose: attacks (CR 702.20b)"
+cr: ["702.20b", "702.19b"]
+verifies: [Galewind Moose]
+players:
+  - battlefield: [Galewind Moose]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Galewind Moose attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  tapped: { Galewind Moose: false }

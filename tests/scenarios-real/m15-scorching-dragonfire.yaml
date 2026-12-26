@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scorching Dragonfire: 3 damage; exile it if it would die (CR 614.1a)"
+cr: ["614.1a", "120.3a"]
+verifies: [Scorching Dragonfire]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Scorching Dragonfire]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scorching Dragonfire
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }
