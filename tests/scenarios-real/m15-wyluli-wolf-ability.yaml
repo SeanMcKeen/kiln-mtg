@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wyluli Wolf: {T}: target creature gets +1/+1 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Wyluli Wolf]
+players:
+  - battlefield: [Wyluli Wolf]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wyluli Wolf ability 1"
+  - choose: "Target Wyluli Wolf (P1)"
+  - pass_all
+expect:
+  pt: { Wyluli Wolf: [2, 2] }

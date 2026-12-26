@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rotcrown Ghoul: when it dies, target player mills five (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Rotcrown Ghoul]
+players:
+  - battlefield: [Rotcrown Ghoul, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Memnite, Ornithopter, Test Wastes, Island, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.library: [] }

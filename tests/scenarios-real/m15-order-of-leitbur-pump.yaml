@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Order of Leitbur: {W}{W}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Order of Leitbur]
+players:
+  - battlefield: [Order of Leitbur, Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Order of Leitbur ability 3"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Order of Leitbur: [3, 1] }

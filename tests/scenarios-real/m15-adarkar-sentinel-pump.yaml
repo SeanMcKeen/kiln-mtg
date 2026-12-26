@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Adarkar Sentinel: {1}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Adarkar Sentinel]
+players:
+  - battlefield: [Adarkar Sentinel, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Adarkar Sentinel ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Adarkar Sentinel: [3, 4] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bone Pit Brute: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Bone Pit Brute]
+players:
+  - battlefield: [Bone Pit Brute]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bone Pit Brute attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

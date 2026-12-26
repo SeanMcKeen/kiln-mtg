@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Skarrgan Skybreaker: sacrifice it: damage equal to its power to any target (CR 608.2h)"
+cr: ["608.2h", "120.3a"]
+verifies: [Skarrgan Skybreaker]
+players:
+  - battlefield: [Skarrgan Skybreaker, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skarrgan Skybreaker ability 2"
+  - choose: Target P2
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }

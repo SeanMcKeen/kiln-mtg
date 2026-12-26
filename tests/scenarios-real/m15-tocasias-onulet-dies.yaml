@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tocasia's Onulet: when it leaves the battlefield, you gain 2 life (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: ["Tocasia's Onulet"]
+players:
+  - battlefield: ["Tocasia's Onulet", Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Knight of the Tusk: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Knight of the Tusk]
+players:
+  - battlefield: [Knight of the Tusk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Knight of the Tusk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Knight of the Tusk: false }

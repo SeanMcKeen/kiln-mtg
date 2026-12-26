@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Crypt Ripper: {B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Crypt Ripper]
+players:
+  - battlefield: [Crypt Ripper, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Crypt Ripper ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Crypt Ripper: [3, 3] }

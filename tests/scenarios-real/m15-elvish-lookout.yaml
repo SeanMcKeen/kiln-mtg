@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Elvish Lookout: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Elvish Lookout]
+players:
+  - battlefield: [Elvish Lookout]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Elvish Lookout attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

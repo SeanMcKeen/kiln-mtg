@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Samite Archer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Samite Archer]
+players:
+  - battlefield: [Samite Archer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Samite Archer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

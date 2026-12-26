@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin Skycutter: sacrifice it: 2 damage to target creature with flying (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Goblin Skycutter]
+players:
+  - battlefield: [Goblin Skycutter]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Skycutter ability 1"
+  - choose: "Target Suntail Hawk (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

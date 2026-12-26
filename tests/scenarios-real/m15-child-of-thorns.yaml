@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Child of Thorns: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Child of Thorns]
+players:
+  - battlefield: [Child of Thorns]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Child of Thorns attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

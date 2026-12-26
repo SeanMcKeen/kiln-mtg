@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bone Pit Brute: when it enters, target creature gets a bonus (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Bone Pit Brute]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Bone Pit Brute]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bone Pit Brute"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 2] }

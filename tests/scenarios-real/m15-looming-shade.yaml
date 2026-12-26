@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Looming Shade: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Looming Shade]
+players:
+  - battlefield: [Looming Shade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Looming Shade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

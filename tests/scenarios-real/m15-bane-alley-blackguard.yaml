@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bane Alley Blackguard: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Bane Alley Blackguard]
+players:
+  - battlefield: [Bane Alley Blackguard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bane Alley Blackguard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

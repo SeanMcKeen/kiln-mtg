@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Flinthoof Boar: +1/+1 while you control a Mountain (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Flinthoof Boar]
+players:
+  - battlefield: [Flinthoof Boar, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Flinthoof Boar: [3, 3] } }

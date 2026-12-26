@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Straw Soldiers: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Straw Soldiers]
+players:
+  - battlefield: [Straw Soldiers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Straw Soldiers attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

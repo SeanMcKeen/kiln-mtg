@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Boggart Loggers: sacrifice it: destroy target Treefolk or Forest (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Boggart Loggers]
+players:
+  - battlefield: [Boggart Loggers, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Boggart Loggers ability 2"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

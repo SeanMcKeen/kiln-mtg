@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Scrapyard Steelbreaker: {1}, sacrifice another artifact: +2/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Scrapyard Steelbreaker]
+players:
+  - battlefield: [Scrapyard Steelbreaker, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scrapyard Steelbreaker ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Scrapyard Steelbreaker: [5, 5] }

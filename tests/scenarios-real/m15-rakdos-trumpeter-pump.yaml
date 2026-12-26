@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rakdos Trumpeter: {3}{R}: +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Rakdos Trumpeter]
+players:
+  - battlefield: [Rakdos Trumpeter, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rakdos Trumpeter ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Rakdos Trumpeter: [3, 3] }

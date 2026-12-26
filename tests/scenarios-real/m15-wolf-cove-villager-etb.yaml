@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wolf Cove Villager: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Wolf Cove Villager]
+players:
+  - battlefield: [Plains]
+    hand: [Wolf Cove Villager]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wolf Cove Villager"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  tapped: { Wolf Cove Villager: true }

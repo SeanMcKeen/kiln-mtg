@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mesa Falcon: {1}{W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Mesa Falcon]
+players:
+  - battlefield: [Mesa Falcon, Plains, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mesa Falcon ability 2"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Mesa Falcon: [1, 2] }

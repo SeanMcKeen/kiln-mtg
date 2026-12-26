@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cackling Imp: {T}: target player loses 1 life (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Cackling Imp]
+players:
+  - battlefield: [Cackling Imp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cackling Imp ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

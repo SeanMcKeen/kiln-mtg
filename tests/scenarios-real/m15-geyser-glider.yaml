@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Geyser Glider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Geyser Glider]
+players:
+  - battlefield: [Geyser Glider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Geyser Glider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

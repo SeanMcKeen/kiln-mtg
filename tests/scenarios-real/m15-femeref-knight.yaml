@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Femeref Knight: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Femeref Knight]
+players:
+  - battlefield: [Femeref Knight]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Femeref Knight attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

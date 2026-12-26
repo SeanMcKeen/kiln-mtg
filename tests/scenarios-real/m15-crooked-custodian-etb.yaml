@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crooked Custodian: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Crooked Custodian]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Crooked Custodian]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crooked Custodian"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Crooked Custodian: true }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pincer Spider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Pincer Spider]
+players:
+  - battlefield: [Pincer Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pincer Spider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

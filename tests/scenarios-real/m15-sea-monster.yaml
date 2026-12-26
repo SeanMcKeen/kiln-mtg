@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sea Monster: attacks (CR 508.1c)"
+cr: ["508.1c", "510.1"]
+verifies: [Sea Monster]
+players:
+  - battlefield: [Sea Monster]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sea Monster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

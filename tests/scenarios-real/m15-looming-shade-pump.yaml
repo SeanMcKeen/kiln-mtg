@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Looming Shade: {B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Looming Shade]
+players:
+  - battlefield: [Looming Shade, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Looming Shade ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Looming Shade: [2, 2] }

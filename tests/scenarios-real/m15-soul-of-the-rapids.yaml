@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soul of the Rapids: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Soul of the Rapids]
+players:
+  - battlefield: [Soul of the Rapids]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Soul of the Rapids attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

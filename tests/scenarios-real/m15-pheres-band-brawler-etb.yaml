@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pheres-Band Brawler: when it enters, it fights up to one target creature (CR 701.14a)"
+cr: ["701.14a", "603.2"]
+verifies: [Pheres-Band Brawler]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Pheres-Band Brawler]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pheres-Band Brawler"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

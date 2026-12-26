@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bogardan Rager: when it enters, target creature gets a bonus (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Bogardan Rager]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Bogardan Rager]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bogardan Rager"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 2] }

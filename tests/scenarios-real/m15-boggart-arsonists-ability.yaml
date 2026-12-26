@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Boggart Arsonists: sacrifice it: destroy target Scarecrow or Plains (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Boggart Arsonists]
+players:
+  - battlefield: [Boggart Arsonists, Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Plains]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Boggart Arsonists ability 2"
+  - choose: "Target Plains (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Plains] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Resplendent Griffin: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Resplendent Griffin]
+players:
+  - battlefield: [Resplendent Griffin]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Resplendent Griffin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

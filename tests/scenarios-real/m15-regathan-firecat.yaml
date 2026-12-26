@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Regathan Firecat: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Regathan Firecat]
+players:
+  - battlefield: [Regathan Firecat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Regathan Firecat attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

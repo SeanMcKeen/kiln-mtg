@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Felhide Minotaur: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Felhide Minotaur]
+players:
+  - battlefield: [Felhide Minotaur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Felhide Minotaur attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

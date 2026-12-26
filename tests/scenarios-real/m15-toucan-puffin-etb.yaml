@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Toucan-Puffin: when it enters, target creature gets a bonus (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Toucan-Puffin]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Toucan-Puffin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Toucan-Puffin"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

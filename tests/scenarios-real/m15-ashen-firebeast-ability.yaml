@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ashen Firebeast: {1}{R}: 1 damage to each creature without flying (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Ashen Firebeast]
+players:
+  - battlefield: [Ashen Firebeast, Mountain, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ashen Firebeast ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

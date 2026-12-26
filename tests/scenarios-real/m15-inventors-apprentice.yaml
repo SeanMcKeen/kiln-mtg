@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inventor's Apprentice: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Inventor's Apprentice"]
+players:
+  - battlefield: ["Inventor's Apprentice"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Inventor's Apprentice attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

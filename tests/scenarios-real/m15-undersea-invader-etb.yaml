@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Undersea Invader: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Undersea Invader]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Undersea Invader]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Undersea Invader"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Undersea Invader: true }

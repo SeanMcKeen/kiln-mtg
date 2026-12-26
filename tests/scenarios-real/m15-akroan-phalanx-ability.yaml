@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Akroan Phalanx: {2}{R}: creatures you control get +1/+0 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Akroan Phalanx]
+players:
+  - battlefield: [Akroan Phalanx, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Akroan Phalanx ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Akroan Phalanx: [4, 3] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Carrion Ants: {1}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Carrion Ants]
+players:
+  - battlefield: [Carrion Ants, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Carrion Ants ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Carrion Ants: [1, 2] }

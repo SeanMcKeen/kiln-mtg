@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flatten: target creature gets -4/-4 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Flatten]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Flatten]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flatten"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

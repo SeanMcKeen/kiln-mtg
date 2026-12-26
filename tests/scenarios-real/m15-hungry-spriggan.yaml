@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hungry Spriggan: attacks (CR 603.2)"
+cr: ["603.2", "702.19b"]
+verifies: [Hungry Spriggan]
+players:
+  - battlefield: [Hungry Spriggan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hungry Spriggan attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
