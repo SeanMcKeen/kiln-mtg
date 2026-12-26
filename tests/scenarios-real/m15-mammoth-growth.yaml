@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mammoth Growth: +4/+4 (CR 611.2c)"
+cr: ["611.2c", "702.143a"]
+verifies: [Mammoth Growth]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Mammoth Growth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mammoth Growth"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 6] }

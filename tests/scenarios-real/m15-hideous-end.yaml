@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hideous End: destroy target nonblack creature; its controller loses 2 life (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Hideous End]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Hideous End]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hideous End"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P2: 18 }

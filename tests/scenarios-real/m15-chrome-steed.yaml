@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chrome Steed: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Chrome Steed]
+players:
+  - battlefield: [Chrome Steed]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Chrome Steed attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soltari Monk: attacks (CR 702.28b)"
+cr: ["702.28b", "510.1"]
+verifies: [Soltari Monk]
+players:
+  - battlefield: [Soltari Monk]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Soltari Monk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

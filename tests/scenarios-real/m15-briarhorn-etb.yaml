@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Briarhorn: when it enters, target creature gets +3/+3 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Briarhorn]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Briarhorn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Briarhorn"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

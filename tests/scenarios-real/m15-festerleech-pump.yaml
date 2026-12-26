@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Festerleech: {1}{B}: +2/+2 once each turn (CR 602.5b)"
+cr: ["602.5b", "611.2c"]
+verifies: [Festerleech]
+players:
+  - battlefield: [Festerleech, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Festerleech ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Festerleech: [3, 3] }

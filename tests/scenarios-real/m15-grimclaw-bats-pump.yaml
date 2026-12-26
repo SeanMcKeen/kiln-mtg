@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Grimclaw Bats: {B}, pay 1 life: +1/+1 (CR 602.2)"
+cr: ["602.2", "119.4"]
+verifies: [Grimclaw Bats]
+players:
+  - battlefield: [Grimclaw Bats, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Grimclaw Bats ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grimclaw Bats: [2, 2] }
+  life: { P1: 19 }

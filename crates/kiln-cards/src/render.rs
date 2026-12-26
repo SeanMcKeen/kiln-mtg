@@ -6681,9 +6681,23 @@ fn activation_phrase(c: &Condition) -> String {
             format!("you control {}", parts.join(" or "))
         }
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
-            if f.zone == Some(crate::ir::ZoneName::Graveyard) && f.types.is_empty() =>
+            if f.zone == Some(crate::ir::ZoneName::Graveyard)
+                && f.types.is_empty()
+                && f.any_of.is_empty() =>
         {
             format!("there are {n} or more cards in your graveyard")
+        }
+        // "there are four or more permanent cards in your graveyard" (descend 4).
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
+            if f.zone == Some(crate::ir::ZoneName::Graveyard) && f.owner == PlayerRel::You =>
+        {
+            let mut g = f.clone();
+            g.zone = None;
+            g.owner = PlayerRel::Any;
+            format!(
+                "there are {n} or more {} in your graveyard",
+                card_phrase_n(&g, true)
+            )
         }
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n)) => {
             let mut g = f.clone();

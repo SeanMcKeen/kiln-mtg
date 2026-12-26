@@ -13905,6 +13905,21 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
                 Quantity::Fixed(n),
             ));
         }
+        // "there are four or more permanent cards in your graveyard"
+        // (descend 4, CR 207.2c), "two or more instant and/or sorcery cards":
+        // after a trigger condition, an intervening "if" (CR 603.4).
+        if c.lit(" or more ")
+            && let Some((mut f, true)) = filter(&mut c)
+            && c.lit(" in your graveyard")
+            && c.done()
+        {
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            return Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(n),
+            ));
+        }
         return None;
     }
     if text == "you control your commander" {
@@ -14412,6 +14427,24 @@ mod tests {
         assert!(
             json.contains(r#""types":["creature"],"with_keyword":["flying"]"#)
                 && !json.contains("any_of"),
+            "{json}"
+        );
+    }
+
+    #[test]
+    fn descend_is_an_intervening_if() {
+        // CR 603.4: "whenever ~ attacks, if there are four or more permanent
+        // cards in your graveyard, …" checks the condition as it triggers,
+        // so the ability isn't even put on the stack without it.
+        let p = one(
+            "Descend 4 — Whenever this creature attacks, if there are four or more permanent cards in your graveyard, put a +1/+1 counter on target creature.",
+            "Malamet Veteran",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#""trigger":{"attacks":{"this":true}},"condition":{"at_least":[{"count":{"types":["artifact","battle","creature","enchantment","land","planeswalker"],"zone":"graveyard","owner":"you"}},4]}"#)
+                && !json.contains(r#""if""#),
             "{json}"
         );
     }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Spitting Spider: sacrifice a land: 1 damage to each creature with flying (CR 602.2)"
+cr: ["602.2", "702.9b"]
+verifies: [Spitting Spider]
+players:
+  - battlefield: [Spitting Spider, Island]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spitting Spider ability 2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk], P1.graveyard: [Island] }

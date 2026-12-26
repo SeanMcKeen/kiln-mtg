@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kindled Heroism: +1/+0 and first strike; scry 1 (CR 611.2c)"
+cr: ["611.2c", "701.22a"]
+verifies: [Kindled Heroism]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Kindled Heroism]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kindled Heroism"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: Stop
+expect:
+  pt: { Grizzly Bears: [3, 2] }
