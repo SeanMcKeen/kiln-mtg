@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Roast: 5 damage to target creature without flying (CR 120.3a)"
+cr: ["120.3a", "702.9b"]
+verifies: [Roast]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Roast]
+  - battlefield: [Grizzly Bears, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roast"
+  - check: { decision: { options_exclude: ["Target Ornithopter (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

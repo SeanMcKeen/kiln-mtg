@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Kraken Hatchling: characteristics on the battlefield (CR 208.1)"
+cr: ["208.1", "302.4"]
+verifies: [Kraken Hatchling]
+players:
+  - battlefield: [Kraken Hatchling]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Kraken Hatchling: [0, 4] } }

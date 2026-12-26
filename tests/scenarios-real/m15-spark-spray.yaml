@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spark Spray: 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "702.29a"]
+verifies: [Spark Spray]
+players:
+  - battlefield: [Mountain]
+    hand: [Spark Spray]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spark Spray"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 19 }

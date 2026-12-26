@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Knight of Meadowgrain: attacks (CR 702.7b)"
+cr: ["702.7b", "702.15b"]
+verifies: [Knight of Meadowgrain]
+players:
+  - battlefield: [Knight of Meadowgrain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Knight of Meadowgrain attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

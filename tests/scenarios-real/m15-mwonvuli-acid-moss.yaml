@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mwonvuli Acid-Moss: destroy target land; search for a Forest card onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.8a"]
+verifies: [Mwonvuli Acid-Moss]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Mwonvuli Acid-Moss]
+    library: [Forest, Test Wastes]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mwonvuli Acid-Moss"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Find Forest
+expect:
+  zones: { P2.graveyard: [Island], P1.library: [Test Wastes] }
+  tapped: { Forest: true }

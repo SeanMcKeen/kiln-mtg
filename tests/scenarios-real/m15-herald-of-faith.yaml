@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Herald of Faith: attacks (CR 508.1m)"
+cr: ["508.1m", "702.9b"]
+verifies: [Herald of Faith]
+players:
+  - battlefield: [Herald of Faith]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Herald of Faith attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 16 }

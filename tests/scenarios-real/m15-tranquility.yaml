@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tranquility: destroy all enchantments (CR 701.8a)"
+cr: ["701.8a", "303.1"]
+verifies: [Tranquility]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Tranquility]
+  - battlefield: [Levitation, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tranquility"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Levitation], P2.battlefield: [Grizzly Bears] }

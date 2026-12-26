@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Guardians of Akrasa: characteristics on the battlefield (CR 208.1)"
+cr: ["208.1", "302.4"]
+verifies: [Guardians of Akrasa]
+players:
+  - battlefield: [Guardians of Akrasa]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Guardians of Akrasa: [0, 4] } }

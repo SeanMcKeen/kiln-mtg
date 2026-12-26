@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ridgescale Tusker: when it enters, a +1/+1 counter on each other creature you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Ridgescale Tusker]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Ridgescale Tusker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ridgescale Tusker"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

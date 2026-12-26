@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fire-Rim Form: enchanted creature gets +2/+0 (CR 303.4a)"
+cr: ["303.4a", "702.7b"]
+verifies: [Fire-Rim Form]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Fire-Rim Form]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fire-Rim Form"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
