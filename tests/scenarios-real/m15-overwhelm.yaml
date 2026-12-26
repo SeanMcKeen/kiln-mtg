@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Overwhelm: creatures you control get +3/+3 (CR 611.2c)"
+cr: ["611.2c", "702.51a"]
+verifies: [Overwhelm]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Overwhelm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Overwhelm"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

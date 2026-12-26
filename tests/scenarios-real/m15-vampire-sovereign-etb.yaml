@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vampire Sovereign: when it enters, target opponent loses 3 and you gain 3 (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Vampire Sovereign]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Vampire Sovereign]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vampire Sovereign"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

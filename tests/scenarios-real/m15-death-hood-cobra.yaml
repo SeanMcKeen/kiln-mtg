@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Death-Hood Cobra: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Death-Hood Cobra]
+players:
+  - battlefield: [Death-Hood Cobra]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Death-Hood Cobra attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

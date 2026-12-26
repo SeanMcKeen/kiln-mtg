@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flesh Carver: attacks (CR 702.13b)"
+cr: ["702.13b", "510.1"]
+verifies: [Flesh Carver]
+players:
+  - battlefield: [Flesh Carver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Flesh Carver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

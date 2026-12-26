@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Surly Farrier: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Surly Farrier]
+players:
+  - battlefield: [Surly Farrier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Surly Farrier attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

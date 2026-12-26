@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Goblin Battle Jester: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Goblin Battle Jester]
+players:
+  - battlefield: [Goblin Battle Jester]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Goblin Battle Jester attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

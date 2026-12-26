@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Excavating Anurid: threshold, +1/+1 with seven or more cards in your graveyard (CR 613.4c)"
+cr: ["613.4c", "207.2c"]
+verifies: [Excavating Anurid]
+players:
+  - battlefield: [Excavating Anurid]
+    graveyard: [Memnite, Ornithopter, Sol Ring, Island, Forest, Swamp, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Excavating Anurid: [5, 5] } }

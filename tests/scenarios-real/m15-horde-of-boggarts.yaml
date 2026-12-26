@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Horde of Boggarts: attacks (CR 702.111b)"
+cr: ["702.111b", "604.3"]
+verifies: [Horde of Boggarts]
+players:
+  - battlefield: [Horde of Boggarts]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Horde of Boggarts attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

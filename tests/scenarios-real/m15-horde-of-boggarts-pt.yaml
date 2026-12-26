@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Horde of Boggarts: P/T equal to the red permanents you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Horde of Boggarts]
+players:
+  - battlefield: [Horde of Boggarts, Goblin Marshal, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Horde of Boggarts: [2, 2] } }

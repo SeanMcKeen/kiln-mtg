@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kapsho Kitefins: it entering taps target creature an opponent controls (CR 603.2)"
+cr: ["603.2", "701.26a"]
+verifies: [Kapsho Kitefins]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Kapsho Kitefins]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kapsho Kitefins"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

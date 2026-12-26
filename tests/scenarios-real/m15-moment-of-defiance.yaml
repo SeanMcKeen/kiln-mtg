@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Moment of Defiance: +2/+1 and lifelink; draw a card (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: [Moment of Defiance]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Moment of Defiance]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Moment of Defiance"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }
+  zones: { P1.hand: [Memnite] }

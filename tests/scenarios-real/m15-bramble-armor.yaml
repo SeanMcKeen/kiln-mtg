@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bramble Armor: when it enters, attach it; +2/+1 (CR 301.5)"
+cr: ["301.5", "603.2"]
+verifies: [Bramble Armor]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Bramble Armor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bramble Armor"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }
