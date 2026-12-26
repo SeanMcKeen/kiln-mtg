@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Swarm of Bloodflies: enters with two +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "702.9b"]
+verifies: [Swarm of Bloodflies]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Swarm of Bloodflies]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Swarm of Bloodflies
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Swarm of Bloodflies: [2, 2] }

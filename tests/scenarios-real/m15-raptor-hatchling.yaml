@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Raptor Hatchling: enrage, a 3/3 Dinosaur with trample (CR 603.2)"
+cr: ["603.2", "603.10a"]
+verifies: [Raptor Hatchling]
+players:
+  - battlefield: [Raptor Hatchling, Mogg Fanatic]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mogg Fanatic ability 1"
+  - choose: "Target Raptor Hatchling (P1)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Dinosaur Token] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Obelisk of Esper: {T}: add one of three colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Obelisk of Esper]
+players:
+  - battlefield: [Obelisk of Esper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Obelisk of Esper for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

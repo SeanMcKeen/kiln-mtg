@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Raised by Wolves: two 2/2 Wolves; +1/+1 for each Wolf you control (CR 303.4a)"
+cr: ["303.4a", "111.1"]
+verifies: [Raised by Wolves]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Raised by Wolves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raised by Wolves"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

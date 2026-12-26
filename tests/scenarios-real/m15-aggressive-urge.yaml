@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Aggressive Urge: target creature gets +1/+1; draw (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: [Aggressive Urge]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Aggressive Urge]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aggressive Urge"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.hand: [Memnite] }

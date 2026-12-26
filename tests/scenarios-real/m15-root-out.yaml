@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Root Out: destroy target artifact or enchantment; investigate (CR 701.16a)"
+cr: ["701.16a", "701.8a"]
+verifies: [Root Out]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Root Out]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Root Out"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.battlefield: [Forest, Test Wastes, Test Wastes, Clue] }

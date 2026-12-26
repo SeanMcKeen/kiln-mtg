@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Shire Scarecrow: a 0/3 defender (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Shire Scarecrow]
+players:
+  - battlefield: [Shire Scarecrow]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Shire Scarecrow: [0, 3] } }

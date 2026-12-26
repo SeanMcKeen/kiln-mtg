@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Natural State: destroy target artifact or enchantment with mana value 3 or less (CR 701.8a)"
+cr: ["701.8a", "202.3"]
+verifies: [Natural State]
+players:
+  - battlefield: [Forest]
+    hand: [Natural State]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Natural State"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

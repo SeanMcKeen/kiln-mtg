@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Blighted Cataract: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Blighted Cataract]
+players:
+  - battlefield: [Blighted Cataract]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Blighted Cataract for {C}"
+expect:
+  pool: { P1: "{C}" }

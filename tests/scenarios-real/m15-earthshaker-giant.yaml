@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Earthshaker Giant: when it enters, other creatures you control get +3/+3 and trample (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Earthshaker Giant]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Earthshaker Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Earthshaker Giant
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5], Earthshaker Giant: [6, 6] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Go for Blood: target creature you control fights target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "702.29a"]
+verifies: [Go for Blood]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Go for Blood]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Go for Blood"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

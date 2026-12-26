@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Plaguelord: {T}, sacrifice it: target creature gets -4/-4 (CR 602.2)"
+cr: ["602.2", "704.5f"]
+verifies: [Phyrexian Plaguelord]
+players:
+  - battlefield: [Phyrexian Plaguelord]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Phyrexian Plaguelord ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Phyrexian Plaguelord] }

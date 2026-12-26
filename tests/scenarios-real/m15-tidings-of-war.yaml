@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tidings of War: amass Goblins 1 (CR 701.47a)"
+cr: ["701.47a", "702.34a"]
+verifies: [Tidings of War]
+players:
+  - battlefield: [Mountain]
+    hand: [Tidings of War]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tidings of War"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  counters: { Goblin Army Token: { +1/+1: 1 } }

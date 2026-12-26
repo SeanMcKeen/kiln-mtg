@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Savai Crystal: {T}: add one of three colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Savai Crystal]
+players:
+  - battlefield: [Savai Crystal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Savai Crystal for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }
