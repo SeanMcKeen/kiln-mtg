@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Kird Chieftain: +1/+1 while you control a Forest (CR 611.3a)"
+cr: ["611.3a", "613.4c"]
+verifies: [Kird Chieftain]
+players:
+  - battlefield: [Kird Chieftain, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Kird Chieftain: [4, 4] } }

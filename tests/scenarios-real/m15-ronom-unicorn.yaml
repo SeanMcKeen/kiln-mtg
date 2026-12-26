@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ronom Unicorn: sacrifice it: destroy target enchantment (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Ronom Unicorn]
+players:
+  - battlefield: [Ronom Unicorn]
+  - battlefield: [Levitation]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ronom Unicorn ability 1"
+  - choose: "Target Levitation (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Ronom Unicorn], P2.graveyard: [Levitation] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rending Volley: 4 damage to target white or blue creature (CR 120.3a)"
+cr: ["120.3a", "105.2"]
+verifies: [Rending Volley]
+players:
+  - battlefield: [Mountain]
+    hand: [Rending Volley]
+  - battlefield: [Segovian Angel, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rending Volley"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Segovian Angel (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Segovian Angel] }

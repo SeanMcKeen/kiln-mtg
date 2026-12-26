@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Shimmering Wings: enchanted creature has flying (CR 702.9b)"
+cr: ["702.9b", "303.4a"]
+verifies: [Shimmering Wings]
+players:
+  - battlefield: [Island, Grizzly Bears]
+    hand: [Shimmering Wings]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shimmering Wings"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Aeronaut's Wings: equipped creature gets +1/+0 and flying (CR 702.6a)"
+cr: ["702.6a", "702.9b"]
+verifies: ["Aeronaut's Wings"]
+players:
+  - battlefield: ["Aeronaut's Wings", Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Aeronaut's Wings ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

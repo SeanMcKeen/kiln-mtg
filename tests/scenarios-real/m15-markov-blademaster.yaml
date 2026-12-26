@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Markov Blademaster: attacks (CR 702.4b)"
+cr: ["702.4b", "510.3a"]
+verifies: [Markov Blademaster]
+players:
+  - battlefield: [Markov Blademaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Markov Blademaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  counters: { Markov Blademaster: { +1/+1: 2 } }

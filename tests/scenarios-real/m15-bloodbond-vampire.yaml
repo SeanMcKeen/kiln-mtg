@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bloodbond Vampire: whenever you gain life, a +1/+1 counter (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Bloodbond Vampire]
+players:
+  - battlefield: [Bloodbond Vampire, Healer of the Pride]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Bloodbond Vampire: { +1/+1: 1 } }

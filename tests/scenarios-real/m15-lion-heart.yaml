@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lion Heart: when it enters, 2 damage to any target (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Lion Heart]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Lion Heart]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lion Heart
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 18 }

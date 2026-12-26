@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Demolish: destroy target land (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Demolish]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Demolish]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Demolish"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

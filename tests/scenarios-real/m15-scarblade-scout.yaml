@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scarblade Scout: when it enters, mill two (CR 701.13a)"
+cr: ["701.13a", "702.15b"]
+verifies: [Scarblade Scout]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Scarblade Scout]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scarblade Scout
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter] }
