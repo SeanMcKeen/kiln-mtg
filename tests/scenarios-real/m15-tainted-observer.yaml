@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tainted Observer: attacks (CR 702.164c)"
+cr: ["702.164c", "510.1"]
+verifies: [Tainted Observer]
+players:
+  - battlefield: [Tainted Observer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tainted Observer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  poison: { P2: 1 }

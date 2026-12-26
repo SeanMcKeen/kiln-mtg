@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Battle Rampart: defender, it blocks (CR 702.3b)"
+cr: ["702.3b", "509.1a"]
+verifies: [Battle Rampart]
+players:
+  - battlefield: [Battle Rampart]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass_all
+  - choose: Battle Rampart blocks Grizzly Bears (P2)
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }

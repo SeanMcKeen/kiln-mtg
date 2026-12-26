@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Demon of Catastrophes: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Demon of Catastrophes]
+players:
+  - battlefield: [Demon of Catastrophes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Demon of Catastrophes attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

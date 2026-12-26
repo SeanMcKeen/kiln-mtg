@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Venomous Brutalizer: attacks (CR 702.164c)"
+cr: ["702.164c", "510.1"]
+verifies: [Venomous Brutalizer]
+players:
+  - battlefield: [Venomous Brutalizer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Venomous Brutalizer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  poison: { P2: 3 }

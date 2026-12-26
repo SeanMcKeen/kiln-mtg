@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Geist of the Archives: defender, it blocks (CR 702.3b)"
+cr: ["702.3b", "509.1a"]
+verifies: [Geist of the Archives]
+players:
+  - battlefield: [Geist of the Archives]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass_all
+  - choose: Geist of the Archives blocks Grizzly Bears (P2)
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }

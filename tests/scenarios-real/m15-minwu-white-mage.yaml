@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Minwu, White Mage: attacks (CR 702.20b)"
+cr: ["702.20b", "702.15b"]
+verifies: ["Minwu, White Mage"]
+players:
+  - battlefield: ["Minwu, White Mage"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Minwu, White Mage attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }
+  tapped: { "Minwu, White Mage": false }

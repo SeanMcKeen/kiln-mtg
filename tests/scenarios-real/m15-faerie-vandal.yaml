@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Faerie Vandal: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Faerie Vandal]
+players:
+  - battlefield: [Faerie Vandal]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Faerie Vandal attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

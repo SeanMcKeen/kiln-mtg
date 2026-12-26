@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ichorspit Basilisk: attacks (CR 702.164c)"
+cr: ["702.164c", "510.1"]
+verifies: [Ichorspit Basilisk]
+players:
+  - battlefield: [Ichorspit Basilisk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ichorspit Basilisk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  poison: { P2: 1 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Silvar, Devourer of the Free: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: ["Silvar, Devourer of the Free"]
+players:
+  - battlefield: ["Silvar, Devourer of the Free"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Silvar, Devourer of the Free attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

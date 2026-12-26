@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soul of Migration: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Soul of Migration]
+players:
+  - battlefield: [Soul of Migration]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Soul of Migration attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

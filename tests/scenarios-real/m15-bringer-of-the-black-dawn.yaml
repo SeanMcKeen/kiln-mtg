@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bringer of the Black Dawn: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Bringer of the Black Dawn]
+players:
+  - battlefield: [Bringer of the Black Dawn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bringer of the Black Dawn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

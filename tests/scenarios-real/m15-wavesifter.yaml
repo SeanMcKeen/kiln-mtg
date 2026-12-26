@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wavesifter: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Wavesifter]
+players:
+  - battlefield: [Wavesifter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wavesifter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

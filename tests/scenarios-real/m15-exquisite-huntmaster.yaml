@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Exquisite Huntmaster: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Exquisite Huntmaster]
+players:
+  - battlefield: [Exquisite Huntmaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Exquisite Huntmaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

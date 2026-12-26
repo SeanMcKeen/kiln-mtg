@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tolarian Terror: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Tolarian Terror]
+players:
+  - battlefield: [Tolarian Terror]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tolarian Terror attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

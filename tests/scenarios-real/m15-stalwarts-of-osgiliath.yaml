@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stalwarts of Osgiliath: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Stalwarts of Osgiliath]
+players:
+  - battlefield: [Stalwarts of Osgiliath]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stalwarts of Osgiliath attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

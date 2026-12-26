@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fear of Exposure: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Fear of Exposure]
+players:
+  - battlefield: [Fear of Exposure]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fear of Exposure attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

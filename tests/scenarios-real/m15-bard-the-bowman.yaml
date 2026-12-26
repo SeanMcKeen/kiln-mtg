@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bard the Bowman: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Bard the Bowman]
+players:
+  - battlefield: [Bard the Bowman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bard the Bowman attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

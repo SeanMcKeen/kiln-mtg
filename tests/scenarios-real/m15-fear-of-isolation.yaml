@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fear of Isolation: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Fear of Isolation]
+players:
+  - battlefield: [Fear of Isolation]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fear of Isolation attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

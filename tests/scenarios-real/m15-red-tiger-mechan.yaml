@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Red Tiger Mechan: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Red Tiger Mechan]
+players:
+  - battlefield: [Red Tiger Mechan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Red Tiger Mechan attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
