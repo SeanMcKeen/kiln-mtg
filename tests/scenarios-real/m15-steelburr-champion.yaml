@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Steelburr Champion: an opponent casting a noncreature spell puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Steelburr Champion]
+players:
+  - battlefield: [Steelburr Champion]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - pass_all
+  - pass_all
+expect:
+  counters: { Steelburr Champion: { +1/+1: 1 } }
+  life: { P1: 17 }

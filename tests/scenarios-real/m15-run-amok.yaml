@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Run Amok: target attacking creature gets +3/+3 and trample (CR 611.2c)"
+cr: ["611.2c", "508.1k"]
+verifies: [Run Amok]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Run Amok]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Cast Run Amok
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

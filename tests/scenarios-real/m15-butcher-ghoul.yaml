@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Butcher Ghoul: undying (CR 702.93a)"
+cr: ["702.93a", "603.6c"]
+verifies: [Butcher Ghoul]
+players:
+  - battlefield: [Butcher Ghoul, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Butcher Ghoul] }
+  counters: { Butcher Ghoul: { +1/+1: 1 } }

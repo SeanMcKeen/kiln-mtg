@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blustersquall: tap target creature you don't control (CR 701.26a)"
+cr: ["701.26a", "702.96a"]
+verifies: [Blustersquall]
+players:
+  - battlefield: [Island]
+    hand: [Blustersquall]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Blustersquall
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

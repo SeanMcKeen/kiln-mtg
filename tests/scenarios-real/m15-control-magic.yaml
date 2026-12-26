@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Control Magic: you control enchanted creature (CR 613.1b)"
+cr: ["613.1b", "303.4a"]
+verifies: [Control Magic]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Control Magic]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Control Magic
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Control Magic, Grizzly Bears] }

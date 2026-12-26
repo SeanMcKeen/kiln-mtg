@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Light of Hope: choose one, a +1/+1 counter on target creature (CR 700.2)"
+cr: ["700.2", "122.1"]
+verifies: [Light of Hope]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Light of Hope]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Light of Hope
+  - choose: Mode 3
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

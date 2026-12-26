@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "One with Nature: enchanted creature's combat damage to a player may fetch a basic land (CR 510.3a)"
+cr: ["510.3a", "701.23a"]
+verifies: [One with Nature]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [One with Nature]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast One with Nature
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.battlefield: [Forest, Grizzly Bears, One with Nature, Forest] }

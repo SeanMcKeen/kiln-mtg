@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thud: as an additional cost, sacrifice a creature; damage equal to its power (CR 601.2f)"
+cr: ["601.2f", "120.3a"]
+verifies: [Thud]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Thud]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thud
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Grizzly Bears, Thud] }

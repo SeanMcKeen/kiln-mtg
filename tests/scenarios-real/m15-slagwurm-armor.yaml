@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Slagwurm Armor: equipped creature gets +0/+6 (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: [Slagwurm Armor]
+players:
+  - battlefield: [Slagwurm Armor, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Slagwurm Armor ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 8] }

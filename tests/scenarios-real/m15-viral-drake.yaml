@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Viral Drake: flying, infect (CR 702.90b)"
+cr: ["702.90b", "702.9b"]
+verifies: [Viral Drake]
+players:
+  - battlefield: [Viral Drake]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Viral Drake attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 1 }
+  life: { P2: 20 }

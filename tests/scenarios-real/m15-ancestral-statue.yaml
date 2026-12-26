@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ancestral Statue: when it enters, return a nonland permanent you control to hand (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Ancestral Statue]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ancestral Statue]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ancestral Statue
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Ancestral Statue] }

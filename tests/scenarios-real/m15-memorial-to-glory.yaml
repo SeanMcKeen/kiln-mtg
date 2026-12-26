@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Memorial to Glory: {T}: add {W} (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Memorial to Glory]
+players:
+  - battlefield: [Memorial to Glory]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Memorial to Glory for {W}"
+expect:
+  pool: { P1: "{W}" }

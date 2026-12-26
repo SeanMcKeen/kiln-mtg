@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Chatter of the Squirrel: a 1/1 Squirrel (CR 111.1)"
+cr: ["111.1", "702.34a"]
+verifies: [Chatter of the Squirrel]
+players:
+  - battlefield: [Forest]
+    hand: [Chatter of the Squirrel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Chatter of the Squirrel
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Squirrel Token] }
