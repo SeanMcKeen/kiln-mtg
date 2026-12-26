@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dreamdrinker Vampire: {1}{B}: adapt 1 (CR 701.46a)"
+cr: ["701.46a", "122.1"]
+verifies: [Dreamdrinker Vampire]
+players:
+  - battlefield: [Dreamdrinker Vampire, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dreamdrinker Vampire ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Dreamdrinker Vampire: { +1/+1: 1 } }

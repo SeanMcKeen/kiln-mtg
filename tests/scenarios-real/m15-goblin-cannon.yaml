@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Cannon: 1 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Goblin Cannon]
+players:
+  - battlefield: [Goblin Cannon, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Cannon ability 1"
+  - choose: Target P2
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

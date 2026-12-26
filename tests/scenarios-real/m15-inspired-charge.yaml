@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Inspired Charge: creatures you control get +2/+1 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Inspired Charge]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Inspired Charge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inspired Charge"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }

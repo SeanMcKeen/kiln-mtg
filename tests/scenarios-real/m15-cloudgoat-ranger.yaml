@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cloudgoat Ranger: when it enters, three 1/1 Kithkin Soldiers (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Cloudgoat Ranger]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Cloudgoat Ranger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cloudgoat Ranger"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Cloudgoat Ranger, Kithkin Soldier Token, Kithkin Soldier Token, Kithkin Soldier Token] }

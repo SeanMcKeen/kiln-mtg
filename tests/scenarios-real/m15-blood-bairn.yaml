@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Blood Bairn: activated ability gives +2/+2 for a sacrifice (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Blood Bairn]
+players:
+  - battlefield: [Blood Bairn, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blood Bairn ability 1"
+  - pass_all
+expect:
+  pt: { Blood Bairn: [4, 4] }

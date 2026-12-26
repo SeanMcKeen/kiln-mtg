@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Confessor: a player discarding a card lets you gain 1 life (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Confessor]
+players:
+  - battlefield: [Confessor, Swamp]
+    hand: [Funeral Charm]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Funeral Charm
+  - choose: "Mode 1"
+  - choose: Target P2
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 21 }
+  zones: { P2.graveyard: [Memnite] }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Wizened Cenn: other Kithkin creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Wizened Cenn]
+players:
+  - battlefield: [Wizened Cenn, Goldmeadow Nomad, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Goldmeadow Nomad: [2, 3], Grizzly Bears: [2, 2], Wizened Cenn: [2, 2] } }

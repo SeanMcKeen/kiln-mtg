@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Loxodon Battle Priest: at the beginning of combat, a +1/+1 counter on another target creature you control (CR 603.2)"
+cr: ["603.2", "507.1"]
+verifies: [Loxodon Battle Priest]
+players:
+  - battlefield: [Loxodon Battle Priest, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Astral Steel: +1/+2, with storm (CR 702.40a)"
+cr: ["702.40a", "611.2c"]
+verifies: [Astral Steel]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Astral Steel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Astral Steel"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

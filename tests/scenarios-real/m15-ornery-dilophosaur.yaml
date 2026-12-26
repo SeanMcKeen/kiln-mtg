@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ornery Dilophosaur: attacks (CR 603.4)"
+cr: ["603.4", "508.1m"]
+verifies: [Ornery Dilophosaur]
+players:
+  - battlefield: [Ornery Dilophosaur, Elfhame Wurm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ornery Dilophosaur attacks P2
+  - choose: "Elfhame Wurm doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Knife: equipped creature gets a bonus (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: [Knife]
+players:
+  - battlefield: [Knife, Grizzly Bears, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Knife ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

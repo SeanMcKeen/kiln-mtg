@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Indomitable Will: enchanted creature gets +1/+2 (CR 303.4a)"
+cr: ["303.4a", "702.8a"]
+verifies: [Indomitable Will]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Indomitable Will]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Indomitable Will"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

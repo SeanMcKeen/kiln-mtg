@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Erratic Cyclops: casting a spell triggers it (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: [Erratic Cyclops]
+players:
+  - battlefield: [Erratic Cyclops, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Erratic Cyclops: [1, 8] }

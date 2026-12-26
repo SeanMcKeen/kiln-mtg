@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Depower: target creature gets -4/-0; draw a card (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: [Depower]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Depower]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Depower"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [-2, 2] }
+  zones: { P1.hand: [Memnite] }

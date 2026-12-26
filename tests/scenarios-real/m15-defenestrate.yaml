@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Defenestrate: destroy target creature without flying (CR 701.8a)"
+cr: ["701.8a", "702.9b"]
+verifies: [Defenestrate]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Defenestrate]
+  - battlefield: [Grizzly Bears, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Defenestrate"
+  - check: { decision: { options_exclude: ["Target Ornithopter (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

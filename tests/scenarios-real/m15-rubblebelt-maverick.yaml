@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rubblebelt Maverick: when it enters, surveil 2 (CR 701.25a)"
+cr: ["701.25a", "603.2"]
+verifies: [Rubblebelt Maverick]
+players:
+  - battlefield: [Forest]
+    hand: [Rubblebelt Maverick]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rubblebelt Maverick"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.library: [Memnite, Ornithopter, Test Wastes] }
