@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "White Dragon: when it enters, tap target creature an opponent controls (CR 701.26a)"
+cr: ["701.26a", "502.3"]
+verifies: [White Dragon]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [White Dragon]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast White Dragon"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

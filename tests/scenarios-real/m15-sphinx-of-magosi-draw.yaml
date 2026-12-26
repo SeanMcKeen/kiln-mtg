@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sphinx of Magosi: {2}{U}: draw, then a +1/+1 counter (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Sphinx of Magosi]
+players:
+  - battlefield: [Sphinx of Magosi, Island, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sphinx of Magosi ability 2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  counters: { Sphinx of Magosi: { +1/+1: 1 } }

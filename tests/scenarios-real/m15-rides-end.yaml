@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ride's End: exile target creature or Vehicle (CR 406.3)"
+cr: ["406.3", "601.2f"]
+verifies: ["Ride's End"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ride's End"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ride's End"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

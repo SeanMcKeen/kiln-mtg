@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Goblin Tomb Raider: characteristics on the battlefield (CR 611.3a)"
+cr: ["611.3a", "208.1"]
+verifies: [Goblin Tomb Raider]
+players:
+  - battlefield: [Goblin Tomb Raider, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Goblin Tomb Raider: [2, 2] } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Magma Jet: 2 damage to any target; scry 2 (CR 701.22a)"
+cr: ["701.22a", "120.3a"]
+verifies: [Magma Jet]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Magma Jet]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Magma Jet"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  life: { P2: 18 }

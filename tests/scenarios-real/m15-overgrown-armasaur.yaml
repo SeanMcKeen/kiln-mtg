@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Overgrown Armasaur: enrage, a 1/1 Saproling (CR 603.2)"
+cr: ["603.2", "207.2c"]
+verifies: [Overgrown Armasaur]
+players:
+  - battlefield: [Overgrown Armasaur, Mogg Fanatic]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mogg Fanatic ability 1"
+  - choose: "Target Overgrown Armasaur (P1)"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Saproling Token: [1, 1] }

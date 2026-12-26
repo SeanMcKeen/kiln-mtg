@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Guardians of Meletis: characteristics on the battlefield (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Guardians of Meletis]
+players:
+  - battlefield: [Guardians of Meletis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Guardians of Meletis: [0, 6] } }
