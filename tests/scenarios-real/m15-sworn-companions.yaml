@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sworn Companions: two 1/1 Soldiers with lifelink (CR 111.1)"
+cr: ["111.1", "115.1"]
+verifies: [Sworn Companions]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Sworn Companions]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sworn Companions"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Soldier Token, Soldier Token] }

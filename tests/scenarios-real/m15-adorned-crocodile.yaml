@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Adorned Crocodile: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Adorned Crocodile]
+players:
+  - battlefield: [Adorned Crocodile]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Adorned Crocodile attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

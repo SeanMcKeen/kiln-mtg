@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Penregon Strongbull: {1}, sacrifice an artifact: +1/+1 and 1 damage to each opponent (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Penregon Strongbull]
+players:
+  - battlefield: [Penregon Strongbull, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Penregon Strongbull ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Penregon Strongbull: [3, 4] }
+  life: { P2: 19 }

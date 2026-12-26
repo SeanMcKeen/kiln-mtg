@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cruel Edict: target opponent sacrifices a creature (CR 701.21a)"
+cr: ["701.21a", "115.1"]
+verifies: [Cruel Edict]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Cruel Edict]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cruel Edict"
+  - choose: Target P2
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

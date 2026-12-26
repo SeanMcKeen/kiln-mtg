@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mineshaft Spider: when it enters, you may mill two (CR 603.5)"
+cr: ["603.5", "701.13a"]
+verifies: [Mineshaft Spider]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mineshaft Spider]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mineshaft Spider"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter] }

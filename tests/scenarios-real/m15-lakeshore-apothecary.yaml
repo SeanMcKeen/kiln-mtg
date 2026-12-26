@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Lakeshore Apothecary: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Lakeshore Apothecary]
+players:
+  - battlefield: [Lakeshore Apothecary]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Lakeshore Apothecary attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Lakeshore Apothecary: false }

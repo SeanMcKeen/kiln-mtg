@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scavenged Blade: when it enters, attach it; +2/+0 (CR 301.5)"
+cr: ["301.5", "603.2"]
+verifies: [Scavenged Blade]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Scavenged Blade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scavenged Blade"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

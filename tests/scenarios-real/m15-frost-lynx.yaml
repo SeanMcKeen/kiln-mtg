@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Frost Lynx: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Frost Lynx]
+players:
+  - battlefield: [Frost Lynx]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Frost Lynx attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

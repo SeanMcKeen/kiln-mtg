@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Artisan's Sorrow: destroy target artifact or enchantment; scry 2 (CR 701.8a)"
+cr: ["701.8a", "701.22a"]
+verifies: ["Artisan's Sorrow"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Artisan's Sorrow"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Artisan's Sorrow"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

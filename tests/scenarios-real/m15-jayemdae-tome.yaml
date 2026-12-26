@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jayemdae Tome: {4}, {T}: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Jayemdae Tome]
+players:
+  - battlefield: [Jayemdae Tome, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jayemdae Tome ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
