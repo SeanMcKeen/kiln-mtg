@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Serrated Scorpion: when it dies, 2 damage to each opponent and gain 2 (CR 603.6c)"
+cr: ["603.6c", "120.3a"]
+verifies: [Serrated Scorpion]
+players:
+  - battlefield: [Serrated Scorpion, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

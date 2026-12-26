@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Psychic Strike: counter target spell; its controller mills two (CR 701.6a)"
+cr: ["701.6a", "701.13a"]
+verifies: [Psychic Strike]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: [Psychic Strike]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+    library: [Memnite, Ornithopter, Test Wastes]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Psychic Strike
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt, Memnite, Ornithopter] }
+  life: { P1: 20 }

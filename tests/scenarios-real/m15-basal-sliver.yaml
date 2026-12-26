@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Basal Sliver: Slivers have sacrifice this permanent: add {B}{B} (CR 605.1a)"
+cr: ["605.1a", "613.1f"]
+verifies: [Basal Sliver]
+players:
+  - battlefield: [Basal Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Basal Sliver for {B}{B}"
+expect:
+  pool: { P1: "{B}{B}" }

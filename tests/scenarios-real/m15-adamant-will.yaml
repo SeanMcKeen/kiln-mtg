@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Adamant Will: target creature gets +2/+2 and indestructible (CR 702.12b)"
+cr: ["702.12b", "611.2c"]
+verifies: [Adamant Will]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Adamant Will]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Adamant Will"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

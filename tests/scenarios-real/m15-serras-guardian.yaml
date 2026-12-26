@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Serra's Guardian: other creatures you control have vigilance (CR 702.20b)"
+cr: ["702.20b", "613.1f"]
+verifies: ["Serra's Guardian"]
+players:
+  - battlefield: ["Serra's Guardian", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Serra's Guardian doesn't attack"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Grizzly Bears: false }

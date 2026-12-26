@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rancid Rats: attacks (CR 702.118b)"
+cr: ["702.118b", "702.2b"]
+verifies: [Rancid Rats]
+players:
+  - battlefield: [Rancid Rats]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rancid Rats attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

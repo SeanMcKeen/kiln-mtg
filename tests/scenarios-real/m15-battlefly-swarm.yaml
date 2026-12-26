@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Battlefly Swarm: attacks (CR 702.9b)"
+cr: ["702.9b", "702.2b"]
+verifies: [Battlefly Swarm]
+players:
+  - battlefield: [Battlefly Swarm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Battlefly Swarm attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

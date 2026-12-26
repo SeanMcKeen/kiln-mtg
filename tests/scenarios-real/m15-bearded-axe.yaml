@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bearded Axe: +1/+1 for each Dwarf, Equipment, and/or Vehicle you control (CR 702.6a)"
+cr: ["702.6a", "613.4c"]
+verifies: [Bearded Axe]
+players:
+  - battlefield: [Bearded Axe, Grizzly Bears, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bearded Axe ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Gravedigger: when it enters, may return target creature card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Gravedigger]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Gravedigger]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gravedigger
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

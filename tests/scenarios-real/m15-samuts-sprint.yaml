@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Samut's Sprint: target creature gets +2/+1 and haste; scry 1 (CR 701.22a)"
+cr: ["701.22a", "702.10b"]
+verifies: ["Samut's Sprint"]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: ["Samut's Sprint"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Samut's Sprint"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: Stop
+expect:
+  pt: { Grizzly Bears: [4, 3] }

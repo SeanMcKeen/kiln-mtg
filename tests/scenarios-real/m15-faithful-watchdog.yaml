@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Faithful Watchdog: enters with three +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "702.20b"]
+verifies: [Faithful Watchdog]
+players:
+  - battlefield: [Forest, Plains]
+    hand: [Faithful Watchdog]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Faithful Watchdog
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+expect:
+  counters: { Faithful Watchdog: { +1/+1: 3 } }
+  pt: { Faithful Watchdog: [3, 3] }

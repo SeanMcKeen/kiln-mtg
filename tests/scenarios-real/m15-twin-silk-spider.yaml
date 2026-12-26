@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Twin-Silk Spider: when it enters, a 1/2 Spider with reach (CR 111.1)"
+cr: ["111.1", "702.17b"]
+verifies: [Twin-Silk Spider]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Twin-Silk Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Twin-Silk Spider
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Twin-Silk Spider, Spider Token] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Timber Gorge: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Timber Gorge]
+players:
+  - battlefield: [Timber Gorge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Timber Gorge for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

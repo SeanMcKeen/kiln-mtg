@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Slith: modular 1 (CR 702.43a)"
+cr: ["702.43a", "510.3a"]
+verifies: [Arcbound Slith]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Arcbound Slith]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Slith
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Arcbound Slith: [1, 1] }

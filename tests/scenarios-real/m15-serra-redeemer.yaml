@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Serra Redeemer: another creature with power 2 or less entering gets two +1/+1 counters (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Serra Redeemer]
+players:
+  - battlefield: [Serra Redeemer]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { +1/+1: 2 } }

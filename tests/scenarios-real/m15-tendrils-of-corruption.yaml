@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tendrils of Corruption: X damage to target creature and gain X, X your Swamps (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: [Tendrils of Corruption]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Tendrils of Corruption]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tendrils of Corruption
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Crack Open: destroy target artifact or enchantment; a Treasure (CR 701.8a)"
+cr: ["701.8a", "111.10a"]
+verifies: [Crack Open]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Crack Open]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Crack Open
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.battlefield: [Forest, Test Wastes, Test Wastes, Treasure] }

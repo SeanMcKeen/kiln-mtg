@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Stun: target creature can't block this turn; draw (CR 509.1a)"
+cr: ["509.1a", "121.1"]
+verifies: [Stun]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Stun]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stun
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite] }

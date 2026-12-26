@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Intrepid Hero: {T}: destroy target creature with power 4 or greater (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Intrepid Hero]
+players:
+  - battlefield: [Intrepid Hero]
+  - battlefield: [Aggressive Mammoth, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Intrepid Hero ability 1"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Aggressive Mammoth (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Aggressive Mammoth] }

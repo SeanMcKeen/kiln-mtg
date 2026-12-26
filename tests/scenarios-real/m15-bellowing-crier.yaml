@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bellowing Crier: when it enters, draw, then discard (CR 701.9a)"
+cr: ["701.9a", "121.1"]
+verifies: [Bellowing Crier]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Bellowing Crier]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bellowing Crier
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite] }

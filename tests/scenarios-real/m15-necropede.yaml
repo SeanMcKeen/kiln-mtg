@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Necropede: attacks (CR 702.90b)"
+cr: ["702.90b", "603.6c"]
+verifies: [Necropede]
+players:
+  - battlefield: [Necropede]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Necropede attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 1 }
