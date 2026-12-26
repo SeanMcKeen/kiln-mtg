@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Fangren Firstborn: attacks (CR 508.1m)"
+cr: ["508.1m", "122.1"]
+verifies: [Fangren Firstborn]
+players:
+  - battlefield: [Fangren Firstborn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fangren Firstborn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
+  counters: { Fangren Firstborn: { +1/+1: 1 } }

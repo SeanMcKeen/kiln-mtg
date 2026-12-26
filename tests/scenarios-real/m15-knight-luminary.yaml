@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Knight Luminary: when it enters, a 1/1 Human Soldier (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Knight Luminary]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Knight Luminary]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Knight Luminary"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Human Soldier Token: [1, 1] }

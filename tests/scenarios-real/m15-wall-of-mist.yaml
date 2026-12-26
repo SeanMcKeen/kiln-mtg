@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Wall of Mist: characteristics on the battlefield (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Wall of Mist]
+players:
+  - battlefield: [Wall of Mist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Wall of Mist: [0, 5] } }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Basilica Guards: characteristics on the battlefield (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Basilica Guards]
+players:
+  - battlefield: [Basilica Guards]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Basilica Guards: [1, 4] } }

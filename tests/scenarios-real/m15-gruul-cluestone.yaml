@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gruul Cluestone: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Gruul Cluestone]
+players:
+  - battlefield: [Gruul Cluestone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gruul Cluestone for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fungal Infection: target creature gets -1/-1; a 1/1 Saproling (CR 111.1)"
+cr: ["111.1", "611.2c"]
+verifies: [Fungal Infection]
+players:
+  - battlefield: [Swamp]
+    hand: [Fungal Infection]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fungal Infection"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Saproling Token: [1, 1] }

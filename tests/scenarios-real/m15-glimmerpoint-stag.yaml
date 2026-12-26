@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glimmerpoint Stag: when it enters, exile another target permanent (CR 406.3)"
+cr: ["406.3", "603.7a"]
+verifies: [Glimmerpoint Stag]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Glimmerpoint Stag]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glimmerpoint Stag"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring] }

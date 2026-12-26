@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Black Dragon: when it enters, target creature an opponent controls gets -3/-3 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Black Dragon]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Black Dragon]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Black Dragon"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

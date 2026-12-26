@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Biting Rain: all creatures get -2/-2 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Biting Rain]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Biting Rain]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Biting Rain"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

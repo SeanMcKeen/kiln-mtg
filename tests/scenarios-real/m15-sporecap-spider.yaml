@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Sporecap Spider: characteristics on the battlefield (CR 702.17b)"
+cr: ["702.17b", "208.1"]
+verifies: [Sporecap Spider]
+players:
+  - battlefield: [Sporecap Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Sporecap Spider: [1, 5] } }

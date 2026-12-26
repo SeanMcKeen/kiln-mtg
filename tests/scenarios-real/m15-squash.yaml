@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Squash: 6 damage to target creature or planeswalker (CR 120.3a)"
+cr: ["120.3a", "601.2f"]
+verifies: [Squash]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Squash]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Squash"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

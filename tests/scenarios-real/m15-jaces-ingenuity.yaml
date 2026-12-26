@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Jace's Ingenuity: draw three cards (CR 121.1)"
+cr: ["121.1", "121.2"]
+verifies: ["Jace's Ingenuity"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Jace's Ingenuity"]
+    library: [Memnite, Ornithopter, Test Wastes, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jace's Ingenuity"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.library: [Island] }

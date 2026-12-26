@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fountain Watch: artifacts and enchantments you control have shroud (CR 702.18a)"
+cr: ["702.18a", "115.1"]
+verifies: [Fountain Watch]
+players:
+  - battlefield: [Fountain Watch, Sol Ring]
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Shatter]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - check: { decision: { options_exclude: [Cast Shatter] } }
+expect:
+  zones: { P1.battlefield: [Fountain Watch, Sol Ring] }
