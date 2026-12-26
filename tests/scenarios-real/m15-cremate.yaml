@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cremate: exile target card from a graveyard; draw a card (CR 406.1)"
+cr: ["406.1", "121.1"]
+verifies: [Cremate]
+players:
+  - battlefield: [Swamp]
+    hand: [Cremate]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - graveyard: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cremate
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P1.hand: [Memnite] }

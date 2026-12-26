@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Kozilek's Channeler: {T}: add {C}{C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Kozilek's Channeler"]
+players:
+  - battlefield: ["Kozilek's Channeler"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Kozilek's Channeler for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

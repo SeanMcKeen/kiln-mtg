@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Isamaru, Hound of Konda: a legendary 2/2 (CR 205.4a)"
+cr: ["205.4a", "510.1"]
+verifies: ["Isamaru, Hound of Konda"]
+players:
+  - battlefield: ["Isamaru, Hound of Konda"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Isamaru, Hound of Konda attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

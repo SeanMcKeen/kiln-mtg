@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Harrier Strix: when it enters, tap target permanent (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Harrier Strix]
+players:
+  - battlefield: [Island]
+    hand: [Harrier Strix]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Harrier Strix
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

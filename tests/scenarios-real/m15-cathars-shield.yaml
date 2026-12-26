@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cathar's Shield: equipped creature gets +0/+3 and vigilance (CR 702.6a)"
+cr: ["702.6a", "702.20b"]
+verifies: ["Cathar's Shield"]
+players:
+  - battlefield: ["Cathar's Shield", Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cathar's Shield ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 5] }

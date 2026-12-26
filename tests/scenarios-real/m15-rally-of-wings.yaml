@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rally of Wings: untap creatures you control; fliers get +2/+2 (CR 611.2c)"
+cr: ["611.2c", "701.26b"]
+verifies: [Rally of Wings]
+players:
+  - battlefield: [Plains, Test Wastes, Ornithopter, Grizzly Bears]
+    hand: [Rally of Wings]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rally of Wings
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ornithopter: [2, 4], Grizzly Bears: [2, 2] }

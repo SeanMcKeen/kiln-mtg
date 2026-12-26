@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Electrolyze: 2 damage divided among one or two targets; draw a card (CR 601.2d)"
+cr: ["601.2d", "121.1"]
+verifies: [Electrolyze]
+players:
+  - battlefield: [Island, Mountain, Test Wastes]
+    hand: [Electrolyze]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Electrolyze
+  - choose: Target P2
+  - choose: "No more targets"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite] }

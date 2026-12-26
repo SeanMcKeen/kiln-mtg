@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mass Appeal: draw a card for each Human you control (CR 121.1)"
+cr: ["121.1", "205.3m"]
+verifies: [Mass Appeal]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Dragon Sniper, Grizzly Bears]
+    hand: [Mass Appeal]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mass Appeal
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

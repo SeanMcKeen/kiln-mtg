@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Dictate of Heliod: flash; creatures you control get +2/+2 (CR 613.4c)"
+cr: ["613.4c", "702.8a"]
+verifies: [Dictate of Heliod]
+players:
+  - battlefield: [Dictate of Heliod, Grizzly Bears]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [4, 4], Memnite: [1, 1] } }

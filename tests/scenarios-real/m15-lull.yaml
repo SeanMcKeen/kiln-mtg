@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Lull: prevent all combat damage this turn (CR 615.1)"
+cr: ["615.1", "702.29a"]
+verifies: [Lull]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Lull]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Cast Lull
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

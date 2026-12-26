@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hecteyes: when it enters, each opponent discards a card (CR 701.9a)"
+cr: ["701.9a", "603.2"]
+verifies: [Hecteyes]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Hecteyes]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hecteyes
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.hand: [] }

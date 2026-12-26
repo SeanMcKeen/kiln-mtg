@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ancient Grudge: destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "702.34a"]
+verifies: [Ancient Grudge]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Ancient Grudge]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ancient Grudge
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

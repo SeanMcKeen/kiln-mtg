@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Horned Sliver: all Sliver creatures have trample (CR 702.19b)"
+cr: ["702.19b", "613.1f"]
+verifies: [Horned Sliver]
+players:
+  - battlefield: [Horned Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Horned Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

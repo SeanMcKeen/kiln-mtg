@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hero of Iroas: heroic, a +1/+1 counter (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Hero of Iroas]
+players:
+  - battlefield: [Hero of Iroas, Forest, Test Wastes]
+    hand: [Titanic Growth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Titanic Growth
+  - choose: "Target Hero of Iroas (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Hero of Iroas: { +1/+1: 1 } }
+  pt: { Hero of Iroas: [7, 7] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Citanul Hierophants: creatures you control have {T}: add {G} (CR 605.1a)"
+cr: ["605.1a", "613.1f"]
+verifies: [Citanul Hierophants]
+players:
+  - battlefield: [Citanul Hierophants, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Grizzly Bears for {G}"
+expect:
+  pool: { P1: "{G}" }

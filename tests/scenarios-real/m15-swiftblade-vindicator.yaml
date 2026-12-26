@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Swiftblade Vindicator: double strike, vigilance, trample (CR 702.4b)"
+cr: ["702.4b", "702.20b"]
+verifies: [Swiftblade Vindicator]
+players:
+  - battlefield: [Swiftblade Vindicator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Swiftblade Vindicator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Swiftblade Vindicator: false }
