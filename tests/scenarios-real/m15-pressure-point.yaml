@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pressure Point: tap target creature; draw (CR 701.26a)"
+cr: ["701.26a", "121.1"]
+verifies: [Pressure Point]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Pressure Point]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pressure Point"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }
+  zones: { P1.hand: [Memnite] }

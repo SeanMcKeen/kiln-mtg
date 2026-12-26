@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Malcator's Watcher: attacks (CR 702.9b)"
+cr: ["702.9b", "702.20b"]
+verifies: ["Malcator's Watcher"]
+players:
+  - battlefield: ["Malcator's Watcher"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Malcator's Watcher attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { "Malcator's Watcher": false }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Mirkwood Pathmaker: characteristics on the battlefield (CR 604.3)"
+cr: ["604.3", "208.1"]
+verifies: [Mirkwood Pathmaker]
+players:
+  - battlefield: [Mirkwood Pathmaker, Forest, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Mirkwood Pathmaker: [3, 3] } }

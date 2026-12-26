@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Atog: sacrifice an artifact: +2/+2 (CR 602.2)"
+cr: ["602.2", "701.21a"]
+verifies: [Atog]
+players:
+  - battlefield: [Atog, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Atog ability 1"
+  - pass_all
+expect:
+  pt: { Atog: [3, 4] }

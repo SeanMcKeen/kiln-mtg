@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hunted Lammasu: when it enters, target opponent creates a 4/4 Horror (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Hunted Lammasu]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Hunted Lammasu]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hunted Lammasu
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  pt: { Horror Token: [4, 4] }
+  zones: { P2.battlefield: [Horror Token] }

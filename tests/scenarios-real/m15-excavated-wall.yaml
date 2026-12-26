@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Excavated Wall: characteristics on the battlefield (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Excavated Wall]
+players:
+  - battlefield: [Excavated Wall]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Excavated Wall: [0, 4] } }

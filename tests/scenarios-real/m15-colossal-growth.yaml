@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Colossal Growth: kicked, +4/+4, trample and haste (CR 702.33d)"
+cr: ["702.33d", "611.2c"]
+verifies: [Colossal Growth]
+players:
+  - battlefield: [Forest, Mountain, Test Wastes, Grizzly Bears]
+    hand: [Colossal Growth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Colossal Growth"
+  - choose: Kick
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 6] }

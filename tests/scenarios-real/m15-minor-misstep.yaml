@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Minor Misstep: counter target spell with mana value 1 or less (CR 701.6a)"
+cr: ["701.6a", "202.3"]
+verifies: [Minor Misstep]
+players:
+  - battlefield: [Island]
+    hand: [Minor Misstep]
+  - hand: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Memnite }
+  - { player: P2, choose: Pass }
+  - choose: Cast Minor Misstep
+  - choose: "Target Memnite"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Darksteel Pendant: {1}, {T}: scry 1 (CR 701.22a)"
+cr: ["701.22a", "602.2"]
+verifies: [Darksteel Pendant]
+players:
+  - battlefield: [Darksteel Pendant, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darksteel Pendant ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.library: [Memnite, Ornithopter, Test Wastes] }
