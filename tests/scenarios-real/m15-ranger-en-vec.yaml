@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ranger en-Vec: attacks (CR 702.7b)"
+cr: ["702.7b", "510.1"]
+verifies: [Ranger en-Vec]
+players:
+  - battlefield: [Ranger en-Vec]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ranger en-Vec attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

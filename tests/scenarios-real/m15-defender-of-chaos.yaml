@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Defender of Chaos: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Defender of Chaos]
+players:
+  - battlefield: [Defender of Chaos]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Defender of Chaos attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

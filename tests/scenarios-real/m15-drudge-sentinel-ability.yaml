@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Drudge Sentinel: {3}: tap it, indestructible (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Drudge Sentinel]
+players:
+  - battlefield: [Drudge Sentinel, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Drudge Sentinel ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Drudge Sentinel: true }

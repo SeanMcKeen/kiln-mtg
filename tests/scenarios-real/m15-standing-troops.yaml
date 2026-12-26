@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Standing Troops: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Standing Troops]
+players:
+  - battlefield: [Standing Troops]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Standing Troops attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Standing Troops: false }

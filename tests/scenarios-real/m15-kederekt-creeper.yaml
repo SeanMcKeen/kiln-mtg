@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kederekt Creeper: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Kederekt Creeper]
+players:
+  - battlefield: [Kederekt Creeper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kederekt Creeper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kozilek's Shrieker: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Kozilek's Shrieker"]
+players:
+  - battlefield: ["Kozilek's Shrieker"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Kozilek's Shrieker attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Debaser: {T}, sacrifice it: target creature gets -2/-2 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Phyrexian Debaser]
+players:
+  - battlefield: [Phyrexian Debaser]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Phyrexian Debaser ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

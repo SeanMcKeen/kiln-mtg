@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thunder Wall: {U}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Thunder Wall]
+players:
+  - battlefield: [Thunder Wall, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thunder Wall ability 3"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Thunder Wall: [1, 3] }

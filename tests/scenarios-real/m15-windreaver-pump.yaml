@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Windreaver: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Windreaver]
+players:
+  - battlefield: [Windreaver, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Windreaver ability 3"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Windreaver: [1, 4] }

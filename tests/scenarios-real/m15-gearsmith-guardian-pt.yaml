@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Gearsmith Guardian: +2/+0 while you control a blue creature (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Gearsmith Guardian]
+players:
+  - battlefield: [Gearsmith Guardian, Wandering Ones]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Gearsmith Guardian: [5, 5] } }

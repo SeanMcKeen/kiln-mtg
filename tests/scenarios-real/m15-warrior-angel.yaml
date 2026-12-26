@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Warrior Angel: attacks (CR 702.9b)"
+cr: ["702.9b", "603.2"]
+verifies: [Warrior Angel]
+players:
+  - battlefield: [Warrior Angel]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Warrior Angel attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stabbing Pain: target creature gets -1/-1, tap it (CR 611.2c)"
+cr: ["611.2c", "701.26a"]
+verifies: [Stabbing Pain]
+players:
+  - battlefield: [Swamp]
+    hand: [Stabbing Pain]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stabbing Pain"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1] }
+  tapped: { Grizzly Bears: true }

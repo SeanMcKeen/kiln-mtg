@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bog-Strider Ash: attacks (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Bog-Strider Ash]
+players:
+  - battlefield: [Bog-Strider Ash]
+  - battlefield: [Grizzly Bears, Swamp]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bog-Strider Ash attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

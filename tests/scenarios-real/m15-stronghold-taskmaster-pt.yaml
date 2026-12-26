@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Stronghold Taskmaster: a static -N/-N on other creatures (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Stronghold Taskmaster]
+players:
+  - battlefield: [Stronghold Taskmaster]
+  - battlefield: [Undead Minotaur]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Undead Minotaur: [1, 2] } }

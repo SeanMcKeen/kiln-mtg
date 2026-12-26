@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Flowstone Kavu: {R}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Flowstone Kavu]
+players:
+  - battlefield: [Flowstone Kavu, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flowstone Kavu ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Flowstone Kavu: [3, 2] }

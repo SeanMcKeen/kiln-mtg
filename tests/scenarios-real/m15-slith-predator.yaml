@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Slith Predator: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Slith Predator]
+players:
+  - battlefield: [Slith Predator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Slith Predator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

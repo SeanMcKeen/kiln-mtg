@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Frilled Sandwalla: {1}{G}: +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Frilled Sandwalla]
+players:
+  - battlefield: [Frilled Sandwalla, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Frilled Sandwalla ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Frilled Sandwalla: [3, 3] }

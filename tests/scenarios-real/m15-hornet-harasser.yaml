@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hornet Harasser: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Hornet Harasser]
+players:
+  - battlefield: [Hornet Harasser]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hornet Harasser attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

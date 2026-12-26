@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gluttonous Zombie: attacks (CR 702.36b)"
+cr: ["702.36b", "510.1"]
+verifies: [Gluttonous Zombie]
+players:
+  - battlefield: [Gluttonous Zombie]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gluttonous Zombie attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

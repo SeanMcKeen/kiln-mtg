@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Watchful Giant: when it enters, a 1/1 Human (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Watchful Giant]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Watchful Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Watchful Giant"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Human Token: [1, 1] }

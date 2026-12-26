@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kelinore Bat: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Kelinore Bat]
+players:
+  - battlefield: [Kelinore Bat]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kelinore Bat attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

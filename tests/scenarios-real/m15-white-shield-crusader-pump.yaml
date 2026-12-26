@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "White Shield Crusader: {W}{W}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [White Shield Crusader]
+players:
+  - battlefield: [White Shield Crusader, Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate White Shield Crusader ability 3"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { White Shield Crusader: [3, 1] }

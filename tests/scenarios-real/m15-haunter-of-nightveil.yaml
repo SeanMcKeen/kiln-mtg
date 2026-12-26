@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Haunter of Nightveil: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Haunter of Nightveil]
+players:
+  - battlefield: [Haunter of Nightveil]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Haunter of Nightveil attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

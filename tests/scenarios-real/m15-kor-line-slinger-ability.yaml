@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kor Line-Slinger: {T}: tap target creature with power 3 or less (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Kor Line-Slinger]
+players:
+  - battlefield: [Kor Line-Slinger]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kor Line-Slinger ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

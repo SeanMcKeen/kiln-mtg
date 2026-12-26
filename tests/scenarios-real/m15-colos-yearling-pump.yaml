@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Colos Yearling: {R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Colos Yearling]
+players:
+  - battlefield: [Colos Yearling, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Colos Yearling ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Colos Yearling: [2, 1] }

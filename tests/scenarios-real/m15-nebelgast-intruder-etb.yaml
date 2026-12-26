@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nebelgast Intruder: when it enters, up to one target creature gets -2/-0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Nebelgast Intruder]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Nebelgast Intruder]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nebelgast Intruder"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }

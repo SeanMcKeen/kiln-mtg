@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Storm God's Oracle: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Storm God's Oracle"]
+players:
+  - battlefield: ["Storm God's Oracle"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Storm God's Oracle attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

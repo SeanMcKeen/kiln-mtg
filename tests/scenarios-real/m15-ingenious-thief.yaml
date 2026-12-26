@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ingenious Thief: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Ingenious Thief]
+players:
+  - battlefield: [Ingenious Thief]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ingenious Thief attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

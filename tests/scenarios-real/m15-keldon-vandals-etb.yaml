@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Keldon Vandals: when it enters, destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Keldon Vandals]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Keldon Vandals]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Keldon Vandals"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

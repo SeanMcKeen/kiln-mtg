@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Defender of Law: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Defender of Law]
+players:
+  - battlefield: [Defender of Law]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Defender of Law attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

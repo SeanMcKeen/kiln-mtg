@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Balloon Peddler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Balloon Peddler]
+players:
+  - battlefield: [Balloon Peddler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Balloon Peddler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

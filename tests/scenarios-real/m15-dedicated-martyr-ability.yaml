@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dedicated Martyr: {W}, sacrifice it: you gain 3 life (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Dedicated Martyr]
+players:
+  - battlefield: [Dedicated Martyr, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dedicated Martyr ability 1"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 23 }

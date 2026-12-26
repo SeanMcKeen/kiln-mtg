@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Canal Monitor: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Canal Monitor]
+players:
+  - battlefield: [Canal Monitor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Canal Monitor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

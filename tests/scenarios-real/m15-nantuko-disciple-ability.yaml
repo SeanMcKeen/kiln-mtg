@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nantuko Disciple: {G}, {T}: target creature gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Nantuko Disciple]
+players:
+  - battlefield: [Nantuko Disciple, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nantuko Disciple ability 1"
+  - choose: "Target Nantuko Disciple (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Nantuko Disciple: [4, 4] }

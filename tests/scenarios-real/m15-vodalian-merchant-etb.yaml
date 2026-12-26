@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vodalian Merchant: when it enters, draw a card, then discard a card (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: [Vodalian Merchant]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Vodalian Merchant]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vodalian Merchant"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P1.hand: [] }

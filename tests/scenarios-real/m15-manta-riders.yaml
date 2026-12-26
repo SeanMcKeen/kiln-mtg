@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Manta Riders: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Manta Riders]
+players:
+  - battlefield: [Manta Riders]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Manta Riders attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

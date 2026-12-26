@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Storm God's Oracle: {1}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Storm God's Oracle"]
+players:
+  - battlefield: ["Storm God's Oracle", Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Storm God's Oracle ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { "Storm God's Oracle": [2, 2] }

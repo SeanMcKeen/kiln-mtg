@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Flowstone Thopter: {1}: +1/-1 and flying (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Flowstone Thopter]
+players:
+  - battlefield: [Flowstone Thopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flowstone Thopter ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Flowstone Thopter: [5, 3] }

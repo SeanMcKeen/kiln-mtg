@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Anaba Bodyguard: attacks (CR 702.7b)"
+cr: ["702.7b", "510.1"]
+verifies: [Anaba Bodyguard]
+players:
+  - battlefield: [Anaba Bodyguard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Anaba Bodyguard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
