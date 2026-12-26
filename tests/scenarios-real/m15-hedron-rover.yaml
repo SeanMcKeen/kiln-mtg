@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hedron Rover: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Hedron Rover]
+players:
+  - battlefield: [Hedron Rover]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hedron Rover attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

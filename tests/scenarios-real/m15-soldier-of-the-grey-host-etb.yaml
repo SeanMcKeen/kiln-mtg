@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soldier of the Grey Host: when it enters, target creature gets +2/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Soldier of the Grey Host]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Soldier of the Grey Host]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soldier of the Grey Host"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

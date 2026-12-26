@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reputable Merchant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Reputable Merchant]
+players:
+  - battlefield: [Reputable Merchant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Reputable Merchant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

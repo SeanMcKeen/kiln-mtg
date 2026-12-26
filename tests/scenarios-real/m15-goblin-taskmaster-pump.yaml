@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Taskmaster: activated ability gives +1/+0 to a Goblin (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Goblin Taskmaster]
+players:
+  - battlefield: [Goblin Taskmaster, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Taskmaster ability 1"
+  - choose: "Target Goblin Taskmaster (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Goblin Taskmaster: [2, 1] }

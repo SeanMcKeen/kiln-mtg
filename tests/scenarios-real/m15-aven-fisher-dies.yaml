@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Aven Fisher: when it dies, you may draw a card (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Aven Fisher]
+players:
+  - battlefield: [Aven Fisher, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.library: [] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rats of Rath: {B}: destroy target artifact, creature, or land you control (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Rats of Rath]
+players:
+  - battlefield: [Rats of Rath, Memnite, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rats of Rath ability 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leonin Squire: when it enters, return target artifact card with mana value 1 or less (CR 400.7)"
+cr: ["400.7", "202.3"]
+verifies: [Leonin Squire]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Leonin Squire]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leonin Squire"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring] }

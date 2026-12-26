@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Qarsi Sadist: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Qarsi Sadist]
+players:
+  - battlefield: [Qarsi Sadist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Qarsi Sadist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

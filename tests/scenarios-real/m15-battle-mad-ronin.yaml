@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Battle-Mad Ronin: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Battle-Mad Ronin]
+players:
+  - battlefield: [Battle-Mad Ronin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Battle-Mad Ronin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

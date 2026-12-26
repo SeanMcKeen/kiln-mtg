@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Monk Realist: when it enters, destroy target enchantment (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Monk Realist]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Monk Realist]
+  - battlefield: [Captive Flame]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Monk Realist"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Captive Flame (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Captive Flame] }

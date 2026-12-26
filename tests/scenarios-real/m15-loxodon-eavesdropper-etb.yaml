@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Loxodon Eavesdropper: when it enters, investigate (CR 701.16a)"
+cr: ["701.16a", "111.10f"]
+verifies: [Loxodon Eavesdropper]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Loxodon Eavesdropper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Loxodon Eavesdropper"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Clue: false }

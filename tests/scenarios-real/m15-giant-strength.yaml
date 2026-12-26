@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Giant Strength: enchanted creature gets +2/+2 (CR 303.4a)"
+cr: ["303.4a", "613.4c"]
+verifies: [Giant Strength]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: [Giant Strength]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Giant Strength"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

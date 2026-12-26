@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Uktabi Wildcats: P/T equal to Forests you control (CR 604.3)"
+cr: ["604.3", "613.4a"]
+verifies: [Uktabi Wildcats]
+players:
+  - battlefield: [Uktabi Wildcats, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Uktabi Wildcats: [2, 2] } }

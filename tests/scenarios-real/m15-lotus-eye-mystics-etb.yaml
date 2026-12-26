@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lotus-Eye Mystics: when it enters, return target enchantment card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Lotus-Eye Mystics]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Lotus-Eye Mystics]
+    graveyard: [Captive Flame]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lotus-Eye Mystics"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Captive Flame"
+  - pass_all
+expect:
+  zones: { P1.hand: [Captive Flame] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Oni of Wild Places: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Oni of Wild Places]
+players:
+  - battlefield: [Oni of Wild Places]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Oni of Wild Places attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

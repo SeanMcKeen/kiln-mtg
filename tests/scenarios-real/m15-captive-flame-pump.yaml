@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Captive Flame: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Captive Flame]
+players:
+  - battlefield: [Captive Flame, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Captive Flame ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

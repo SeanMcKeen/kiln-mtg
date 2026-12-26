@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Gravblade Heavy: +1/+0 while you control an artifact (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Gravblade Heavy]
+players:
+  - battlefield: [Gravblade Heavy, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Gravblade Heavy: [4, 4] } }

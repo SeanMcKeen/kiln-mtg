@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Iroas's Champion: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: ["Iroas's Champion"]
+players:
+  - battlefield: ["Iroas's Champion"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Iroas's Champion attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
