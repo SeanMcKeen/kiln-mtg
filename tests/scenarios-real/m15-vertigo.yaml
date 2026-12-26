@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vertigo: 2 damage to target creature with flying (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Vertigo]
+players:
+  - battlefield: [Mountain]
+    hand: [Vertigo]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vertigo"
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

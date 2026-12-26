@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stalking Bloodsucker: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Stalking Bloodsucker]
+players:
+  - battlefield: [Stalking Bloodsucker]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stalking Bloodsucker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

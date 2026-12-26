@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spring of Eternal Peace: life changes (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: [Spring of Eternal Peace]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spring of Eternal Peace]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spring of Eternal Peace"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 28, P2: 20 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Silkenfist Fighter: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Silkenfist Fighter]
+players:
+  - battlefield: [Silkenfist Fighter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Silkenfist Fighter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

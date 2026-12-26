@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blaster Mage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Blaster Mage]
+players:
+  - battlefield: [Blaster Mage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Blaster Mage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

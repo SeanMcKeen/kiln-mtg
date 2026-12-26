@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Chorus of Woe: creatures get a bonus (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: [Chorus of Woe]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Chorus of Woe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chorus of Woe"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

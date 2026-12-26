@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Blistering Dieflyn: {B/R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Blistering Dieflyn]
+players:
+  - battlefield: [Blistering Dieflyn, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blistering Dieflyn ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Blistering Dieflyn: [1, 1] }

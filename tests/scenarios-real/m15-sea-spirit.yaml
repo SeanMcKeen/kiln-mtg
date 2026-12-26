@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sea Spirit: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Sea Spirit]
+players:
+  - battlefield: [Sea Spirit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sea Spirit attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

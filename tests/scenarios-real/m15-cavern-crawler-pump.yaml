@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cavern Crawler: {R}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Cavern Crawler]
+players:
+  - battlefield: [Cavern Crawler, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cavern Crawler ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Cavern Crawler: [1, 2] }

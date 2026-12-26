@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pardic Collaborator: attacks (CR 702.7b)"
+cr: ["702.7b", "510.1"]
+verifies: [Pardic Collaborator]
+players:
+  - battlefield: [Pardic Collaborator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pardic Collaborator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

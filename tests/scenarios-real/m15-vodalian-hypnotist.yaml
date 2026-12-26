@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vodalian Hypnotist: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Vodalian Hypnotist]
+players:
+  - battlefield: [Vodalian Hypnotist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vodalian Hypnotist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

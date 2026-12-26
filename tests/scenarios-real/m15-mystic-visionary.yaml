@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mystic Visionary: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Mystic Visionary]
+players:
+  - battlefield: [Mystic Visionary]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mystic Visionary attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Scornful Aether-Lich: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Scornful Aether-Lich]
+players:
+  - battlefield: [Scornful Aether-Lich]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Scornful Aether-Lich attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

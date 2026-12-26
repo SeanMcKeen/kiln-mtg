@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bog Gnarr: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Bog Gnarr]
+players:
+  - battlefield: [Bog Gnarr]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bog Gnarr attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

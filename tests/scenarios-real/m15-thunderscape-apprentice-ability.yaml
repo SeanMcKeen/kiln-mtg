@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Thunderscape Apprentice: {B}, {T}: target player loses 1 life (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Thunderscape Apprentice]
+players:
+  - battlefield: [Thunderscape Apprentice, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thunderscape Apprentice ability 1"
+  - choose: Target P2
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  life: { P2: 19 }

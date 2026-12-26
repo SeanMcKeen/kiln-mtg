@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flowstone Crusher: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Flowstone Crusher]
+players:
+  - battlefield: [Flowstone Crusher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Flowstone Crusher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

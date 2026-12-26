@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Valorous Charge: creatures get a bonus (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: [Valorous Charge]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Grizzly Bears]
+    hand: [Valorous Charge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Valorous Charge"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

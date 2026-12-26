@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Talonrend: {U/R}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Talonrend]
+players:
+  - battlefield: [Talonrend, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Talonrend ability 2"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Talonrend: [1, 4] }
