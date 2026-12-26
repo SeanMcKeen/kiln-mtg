@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tome Scour: target player mills five (CR 701.13a)"
+cr: ["701.13a", "115.1"]
+verifies: [Tome Scour]
+players:
+  - battlefield: [Island]
+    hand: [Tome Scour]
+  - library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tome Scour
+  - choose: Target P2
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kalonian Tusker: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Kalonian Tusker]
+players:
+  - battlefield: [Kalonian Tusker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kalonian Tusker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stasis Snare: when it enters, exile target creature an opponent controls (CR 610.3)"
+cr: ["610.3", "702.8a"]
+verifies: [Stasis Snare]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: [Stasis Snare]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stasis Snare
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

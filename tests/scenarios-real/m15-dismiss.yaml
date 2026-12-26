@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Dismiss: counter target spell; draw (CR 701.6a)"
+cr: ["701.6a", "121.1"]
+verifies: [Dismiss]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Dismiss]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Dismiss
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P1.hand: [Memnite] }
+  life: { P1: 20 }

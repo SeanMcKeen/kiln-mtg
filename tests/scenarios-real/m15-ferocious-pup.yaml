@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ferocious Pup: when it enters, a 2/2 Wolf (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Ferocious Pup]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Ferocious Pup]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ferocious Pup
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Ferocious Pup, Wolf Token] }

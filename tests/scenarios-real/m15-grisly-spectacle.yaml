@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grisly Spectacle: destroy target nonartifact creature; its controller mills its power (CR 701.13a)"
+cr: ["701.13a", "701.8a"]
+verifies: [Grisly Spectacle]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Grisly Spectacle]
+  - battlefield: [Grizzly Bears]
+    library: [Memnite, Ornithopter, Test Wastes]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grisly Spectacle
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Memnite, Ornithopter] }

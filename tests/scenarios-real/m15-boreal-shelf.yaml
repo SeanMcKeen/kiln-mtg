@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Boreal Shelf: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Boreal Shelf]
+players:
+  - battlefield: [Boreal Shelf]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Boreal Shelf for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

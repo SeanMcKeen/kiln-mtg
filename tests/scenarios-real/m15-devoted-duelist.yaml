@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Devoted Duelist: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Devoted Duelist]
+players:
+  - battlefield: [Devoted Duelist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Devoted Duelist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

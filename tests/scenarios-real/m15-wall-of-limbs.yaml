@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wall of Limbs: whenever you gain life, a +1/+1 counter (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Wall of Limbs]
+players:
+  - battlefield: [Wall of Limbs, Healer of the Pride]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Wall of Limbs: { +1/+1: 1 } }

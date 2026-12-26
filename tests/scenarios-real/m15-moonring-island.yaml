@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Moonring Island: {T}: add mana (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Moonring Island]
+players:
+  - battlefield: [Moonring Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Moonring Island for {U}"
+expect:
+  pool: { P1: "{U}" }

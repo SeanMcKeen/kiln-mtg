@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hired Poisoner: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Hired Poisoner]
+players:
+  - battlefield: [Hired Poisoner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hired Poisoner attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

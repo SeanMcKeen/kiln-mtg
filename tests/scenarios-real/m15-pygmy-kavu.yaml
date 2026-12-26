@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pygmy Kavu: when it enters, draw for each black creature your opponents control (CR 603.2)"
+cr: ["603.2", "105.2"]
+verifies: [Pygmy Kavu]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Pygmy Kavu]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Hired Poisoner, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pygmy Kavu
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

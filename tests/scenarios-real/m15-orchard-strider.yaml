@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Orchard Strider: when it enters, two Food tokens (CR 111.10b)"
+cr: ["111.10b", "603.2"]
+verifies: [Orchard Strider]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Orchard Strider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Orchard Strider
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Orchard Strider, Food, Food] }
