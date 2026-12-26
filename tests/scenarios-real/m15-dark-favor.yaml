@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dark Favor: when it enters you lose 1 life; enchanted creature gets +3/+1 (CR 303.4a)"
+cr: ["303.4a", "603.2"]
+verifies: [Dark Favor]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: [Dark Favor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dark Favor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 3] }
+  life: { P1: 19 }

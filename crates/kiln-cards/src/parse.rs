@@ -1677,6 +1677,9 @@ struct Ctx {
     spell: bool,
     /// The next target slot must differ from this one ("another target").
     different_from: Option<u8>,
+    /// An earlier clause put a target "into its owner's hand": "that player"
+    /// is that card's owner (Recoil, Dinrova Horror).
+    owner_named: bool,
 }
 
 impl Ctx {
@@ -2830,6 +2833,19 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
             )
         {
             return Some(PlayerRef::Target(t));
+        }
+        // "return target permanent to its owner's hand, then that player
+        // discards a card" (Recoil, Dinrova Horror): the card's owner, who
+        // is not a triggering player (an enters trigger has none).
+        if let Some(t) = ctx.last()
+            && ctx.owner_named
+            && !ctx.about_other
+            && matches!(
+                ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                Some(TargetKind::Object(_))
+            )
+        {
+            return Some(PlayerRef::OwnerOf(ObjectRef::Target(t)));
         }
         return Some(PlayerRef::Triggering);
     }
@@ -8351,10 +8367,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 under_owners: false,
             });
         }
-        if !(c.lit(" to its owner's hand")
-            || c.lit(" to their owners' hands")
-            || c.lit(" to your hand"))
-        {
+        if c.lit(" to its owner's hand") {
+            ctx.owner_named = true;
+        } else if !(c.lit(" to their owners' hands") || c.lit(" to your hand")) {
             return None;
         }
         return Some(Effect::Move {
@@ -14447,6 +14462,31 @@ mod tests {
                 && !json.contains(r#""if""#),
             "{json}"
         );
+    }
+
+    #[test]
+    fn that_player_after_owners_hand_is_the_owner() {
+        // An enters trigger has no triggering player: "that player" is the
+        // owner of the card just returned to hand.
+        for (text, name, spell) in [
+            (
+                "When this creature enters, return target permanent to its owner's hand, then that player discards a card.",
+                "Dinrova Horror",
+                false,
+            ),
+            (
+                "Return target permanent to its owner's hand. Then that player discards a card.",
+                "Recoil",
+                true,
+            ),
+        ] {
+            let p = one(text, name, spell);
+            let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+            assert!(
+                json.contains(r#"{"discard":{"who":{"owner_of":{"target":0}}"#),
+                "{name}: {json}"
+            );
+        }
     }
 
     #[test]

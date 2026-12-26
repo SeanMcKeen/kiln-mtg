@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lightning Talons: enchanted creature gets +3/+0 and first strike (CR 303.4a)"
+cr: ["303.4a", "702.7b"]
+verifies: [Lightning Talons]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Lightning Talons]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Talons"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }

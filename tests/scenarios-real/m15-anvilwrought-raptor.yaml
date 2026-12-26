@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Anvilwrought Raptor: attacks (CR 702.7b)"
+cr: ["702.7b", "702.9b"]
+verifies: [Anvilwrought Raptor]
+players:
+  - battlefield: [Anvilwrought Raptor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Anvilwrought Raptor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

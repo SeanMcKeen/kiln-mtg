@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shambling Goblin: when it dies, target creature an opponent controls gets -1/-1 (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Shambling Goblin]
+players:
+  - battlefield: [Shambling Goblin, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

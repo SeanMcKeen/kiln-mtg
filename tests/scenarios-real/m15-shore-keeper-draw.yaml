@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shore Keeper: {7}{U}, {T}, sacrifice it: draw three cards (CR 602.2)"
+cr: ["602.2", "121.2"]
+verifies: [Shore Keeper]
+players:
+  - battlefield: [Shore Keeper, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shore Keeper ability 1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Test Wastes], P1.graveyard: [Shore Keeper] }

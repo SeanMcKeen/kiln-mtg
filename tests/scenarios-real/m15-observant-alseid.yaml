@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Observant Alseid: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Observant Alseid]
+players:
+  - battlefield: [Observant Alseid]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Observant Alseid attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Observant Alseid: false }

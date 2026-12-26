@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Timid Shieldbearer: activated ability gives +1/+1 to creatures you control (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Timid Shieldbearer]
+players:
+  - battlefield: [Timid Shieldbearer, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Timid Shieldbearer ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Timid Shieldbearer: [3, 3] }

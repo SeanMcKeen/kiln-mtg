@@ -2293,7 +2293,9 @@ fn player(p: &PlayerRef, targets: &[TargetSpec]) -> String {
         PlayerRef::ControllerOf(ObjectRef::Target(_) | ObjectRef::Triggering) => {
             "its controller".into()
         }
-        PlayerRef::Triggering => "that player".into(),
+        // "return target permanent to its owner's hand, then that player
+        // discards a card" (Recoil).
+        PlayerRef::Triggering | PlayerRef::OwnerOf(ObjectRef::Target(_)) => "that player".into(),
         PlayerRef::Each => "each player".into(),
         PlayerRef::Defending => "defending player".into(),
         other => format!("<{other:?}>"),

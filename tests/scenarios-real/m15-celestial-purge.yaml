@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Celestial Purge: exile target black or red permanent (CR 406.3)"
+cr: ["406.3", "105.2"]
+verifies: [Celestial Purge]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Celestial Purge]
+  - battlefield: [Grizzly Bears, Hulking Bugbear]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Celestial Purge"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Hulking Bugbear (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hulking Bugbear] }

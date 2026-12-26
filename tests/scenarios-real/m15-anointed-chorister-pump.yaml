@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Anointed Chorister: activated ability gives +3/+3 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Anointed Chorister]
+players:
+  - battlefield: [Anointed Chorister, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Anointed Chorister ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Anointed Chorister: [4, 4] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Malamet War Scribe: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Malamet War Scribe]
+players:
+  - battlefield: [Malamet War Scribe]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Malamet War Scribe attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

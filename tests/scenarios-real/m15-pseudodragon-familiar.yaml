@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pseudodragon Familiar: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Pseudodragon Familiar]
+players:
+  - battlefield: [Pseudodragon Familiar]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pseudodragon Familiar attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

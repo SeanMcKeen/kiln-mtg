@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dimir Guildmage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dimir Guildmage]
+players:
+  - battlefield: [Dimir Guildmage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dimir Guildmage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

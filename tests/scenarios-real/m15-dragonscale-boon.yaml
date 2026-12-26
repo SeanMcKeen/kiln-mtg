@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dragonscale Boon: two +1/+1 counters and untap target creature (CR 122.1)"
+cr: ["122.1", "701.26b"]
+verifies: [Dragonscale Boon]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Dragonscale Boon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dragonscale Boon"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 2 } }

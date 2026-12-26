@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kuro's Taken: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Kuro's Taken"]
+players:
+  - battlefield: ["Kuro's Taken"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Kuro's Taken attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

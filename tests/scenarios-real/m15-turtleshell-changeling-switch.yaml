@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Turtleshell Changeling: activated ability gives switched P/T (CR 613.4d) (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Turtleshell Changeling]
+players:
+  - battlefield: [Turtleshell Changeling, Island, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Turtleshell Changeling ability 2"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Turtleshell Changeling: [4, 1] }
