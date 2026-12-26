@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Exsanguinator Cavalry: a Knight dealing combat damage to a player gets a counter and makes Blood (CR 510.3a)"
+cr: ["510.3a", "111.10g"]
+verifies: [Exsanguinator Cavalry]
+players:
+  - battlefield: [Exsanguinator Cavalry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Exsanguinator Cavalry attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
+  counters: { Exsanguinator Cavalry: { +1/+1: 1 } }
+  zones: { P1.battlefield: [Exsanguinator Cavalry, Blood] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Call to the Netherworld: return target black creature card to your hand (CR 400.7)"
+cr: ["400.7", "702.35a"]
+verifies: [Call to the Netherworld]
+players:
+  - battlefield: [Swamp]
+    hand: [Call to the Netherworld]
+    graveyard: [Vampire Cutthroat, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Call to the Netherworld
+  - choose: "Target Vampire Cutthroat"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Vampire Cutthroat] }

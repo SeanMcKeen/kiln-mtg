@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Darksteel Splicer: when it enters, X 3/3 Phyrexian Golems, X your opponents (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Darksteel Splicer]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Darksteel Splicer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Darksteel Splicer
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Darksteel Splicer, Phyrexian Golem Token] }

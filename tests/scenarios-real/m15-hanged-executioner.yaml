@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hanged Executioner: when it enters, a 1/1 flying Spirit (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Hanged Executioner]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Hanged Executioner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hanged Executioner
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Hanged Executioner, Spirit Token] }

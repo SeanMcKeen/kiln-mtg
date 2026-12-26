@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Oath of Gideon: when it enters, two 1/1 Kor Allies (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Oath of Gideon]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Oath of Gideon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Oath of Gideon
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Oath of Gideon, Kor Ally Token, Kor Ally Token] }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Regal Imperiosaur: other Dinosaurs you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Regal Imperiosaur]
+players:
+  - battlefield: [Regal Imperiosaur, Carnage Tyrant, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Regal Imperiosaur: [5, 4], Carnage Tyrant: [8, 7], Grizzly Bears: [2, 2] } }

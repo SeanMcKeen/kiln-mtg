@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Generator Servant: {T}, sacrifice it: add {C}{C} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Generator Servant]
+players:
+  - battlefield: [Generator Servant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Generator Servant for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

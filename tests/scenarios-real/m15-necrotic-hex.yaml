@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Necrotic Hex: each player sacrifices six creatures; six tapped 2/2 Zombies (CR 701.21a)"
+cr: ["701.21a", "111.1"]
+verifies: [Necrotic Hex]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Necrotic Hex]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Necrotic Hex
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite, Necrotic Hex], P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Zombie Token, Zombie Token, Zombie Token, Zombie Token, Zombie Token, Zombie Token] }

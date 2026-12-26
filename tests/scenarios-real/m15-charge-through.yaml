@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Charge Through: target creature gains trample; draw a card (CR 702.19b)"
+cr: ["702.19b", "121.1"]
+verifies: [Charge Through]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Charge Through]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Charge Through
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

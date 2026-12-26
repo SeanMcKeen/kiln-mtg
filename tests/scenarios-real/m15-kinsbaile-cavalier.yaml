@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kinsbaile Cavalier: Knight creatures you control have double strike (CR 702.4b)"
+cr: ["702.4b", "613.1f"]
+verifies: [Kinsbaile Cavalier]
+players:
+  - battlefield: [Kinsbaile Cavalier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kinsbaile Cavalier attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bloodthirsty Aerialist: gaining life puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Bloodthirsty Aerialist]
+players:
+  - battlefield: [Bloodthirsty Aerialist]
+    hand: [Kazandu Refuge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Play Kazandu Refuge
+  - pass_all
+  - pass_all
+expect:
+  counters: { Bloodthirsty Aerialist: { +1/+1: 1 } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gift of Paradise: enchant land; when it enters, gain 3 (CR 303.4a)"
+cr: ["303.4a", "603.2"]
+verifies: [Gift of Paradise]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Gift of Paradise]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gift of Paradise
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }

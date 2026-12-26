@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Prying Blade: +1/+0; combat damage to a player makes a Treasure (CR 702.6a)"
+cr: ["702.6a", "510.3a"]
+verifies: [Prying Blade]
+players:
+  - battlefield: [Prying Blade, Grizzly Bears, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Prying Blade ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.battlefield: [Prying Blade, Grizzly Bears, Test Wastes, Test Wastes, Treasure] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bad River: {T}, sacrifice it: search for an Island or Swamp (CR 701.23a)"
+cr: ["701.23a", "602.2"]
+verifies: [Bad River]
+players:
+  - battlefield: [Bad River]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bad River ability 2"
+  - pass_all
+  - choose: Find Island
+expect:
+  zones: { P1.battlefield: [Island], P1.graveyard: [Bad River] }

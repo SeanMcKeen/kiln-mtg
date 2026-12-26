@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Chameleon Colossus: {2}{G}{G}: +X/+X, X its power (CR 611.2c)"
+cr: ["611.2c", "702.73a"]
+verifies: [Chameleon Colossus]
+players:
+  - battlefield: [Chameleon Colossus, Forest, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chameleon Colossus ability 3"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Chameleon Colossus: [8, 8] }

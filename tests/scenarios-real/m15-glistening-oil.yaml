@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Glistening Oil: enchanted creature has infect (CR 702.90b)"
+cr: ["702.90b", "303.4a"]
+verifies: [Glistening Oil]
+players:
+  - battlefield: [Swamp, Swamp, Grizzly Bears]
+    hand: [Glistening Oil]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Glistening Oil
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 2 }
+  life: { P2: 20 }

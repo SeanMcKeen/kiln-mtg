@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Seal of Removal: sacrifice it: return target creature to its owner's hand (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Seal of Removal]
+players:
+  - battlefield: [Seal of Removal]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Seal of Removal ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.graveyard: [Seal of Removal] }
