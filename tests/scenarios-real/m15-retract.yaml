@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Retract: return all artifacts you control to their owner's hand (CR 400.7)"
+cr: ["400.7", "608.2"]
+verifies: [Retract]
+players:
+  - battlefield: [Island, Sol Ring, Memnite]
+    hand: [Retract]
+  - battlefield: [Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Retract"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring, Memnite], P2.battlefield: [Ornithopter] }

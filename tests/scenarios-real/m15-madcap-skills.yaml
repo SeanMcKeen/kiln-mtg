@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Madcap Skills: enchanted creature gets +3/+0 and menace (CR 303.4a)"
+cr: ["303.4a", "702.111b"]
+verifies: [Madcap Skills]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Madcap Skills]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Madcap Skills"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }

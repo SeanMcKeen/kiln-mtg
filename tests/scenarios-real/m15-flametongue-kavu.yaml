@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flametongue Kavu: when it enters, 4 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "603.2"]
+verifies: [Flametongue Kavu]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Flametongue Kavu]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flametongue Kavu
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

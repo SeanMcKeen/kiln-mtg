@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bile-Vial Boggart: when it dies, a -1/-1 counter on up to one target creature (CR 603.6c)"
+cr: ["603.6c", "122.1"]
+verifies: [Bile-Vial Boggart]
+players:
+  - battlefield: [Bile-Vial Boggart, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

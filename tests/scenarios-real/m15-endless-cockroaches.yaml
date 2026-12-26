@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Endless Cockroaches: when it dies, return it to its owner's hand (CR 603.6c)"
+cr: ["603.6c", "400.7"]
+verifies: [Endless Cockroaches]
+players:
+  - battlefield: [Endless Cockroaches, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Village Rites] }

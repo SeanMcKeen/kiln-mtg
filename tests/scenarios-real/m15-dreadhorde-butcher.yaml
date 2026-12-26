@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dreadhorde Butcher: attacks (CR 510.3a)"
+cr: ["510.3a", "702.10b"]
+verifies: [Dreadhorde Butcher]
+players:
+  - battlefield: [Dreadhorde Butcher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dreadhorde Butcher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  counters: { Dreadhorde Butcher: { +1/+1: 1 } }
