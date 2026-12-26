@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fiery Finish: 7 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Fiery Finish]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Fiery Finish]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fiery Finish"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

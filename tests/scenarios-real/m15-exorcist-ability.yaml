@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Exorcist: {1}{W}, {T}: destroy target black creature (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Exorcist]
+players:
+  - battlefield: [Exorcist, Plains, Test Wastes]
+  - battlefield: [Vampire Noble]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Exorcist ability 1"
+  - choose: "Target Vampire Noble (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Vampire Noble] }

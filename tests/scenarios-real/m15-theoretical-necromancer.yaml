@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Theoretical Necromancer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Theoretical Necromancer]
+players:
+  - battlefield: [Theoretical Necromancer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Theoretical Necromancer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

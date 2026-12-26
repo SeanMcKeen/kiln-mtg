@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tuktuk Grunts: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Tuktuk Grunts]
+players:
+  - battlefield: [Tuktuk Grunts]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tuktuk Grunts attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cadaverous Knight: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cadaverous Knight]
+players:
+  - battlefield: [Cadaverous Knight]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cadaverous Knight attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

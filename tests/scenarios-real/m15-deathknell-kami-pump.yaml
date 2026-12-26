@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Deathknell Kami: {2}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Deathknell Kami]
+players:
+  - battlefield: [Deathknell Kami, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Deathknell Kami ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Deathknell Kami: [1, 2] }

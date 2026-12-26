@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rotting Fensnake: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Rotting Fensnake]
+players:
+  - battlefield: [Rotting Fensnake]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rotting Fensnake attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

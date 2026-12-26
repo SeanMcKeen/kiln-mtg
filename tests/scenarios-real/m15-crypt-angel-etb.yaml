@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Crypt Angel: when it enters, return target blue or red creature card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Crypt Angel]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Crypt Angel]
+    graveyard: [Coral Merfolk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crypt Angel"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Coral Merfolk"
+  - pass_all
+expect:
+  zones: { P1.hand: [Coral Merfolk] }

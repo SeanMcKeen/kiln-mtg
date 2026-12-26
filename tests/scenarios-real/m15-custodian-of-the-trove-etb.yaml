@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Custodian of the Trove: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Custodian of the Trove]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Custodian of the Trove]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Custodian of the Trove"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Custodian of the Trove: true }

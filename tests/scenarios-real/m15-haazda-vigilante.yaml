@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Haazda Vigilante: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Haazda Vigilante]
+players:
+  - battlefield: [Haazda Vigilante]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Haazda Vigilante attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

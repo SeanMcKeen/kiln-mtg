@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Take Down: mode 1, 4 damage to target creature with flying (CR 700.2)"
+cr: ["700.2", "120.3a"]
+verifies: [Take Down]
+players:
+  - battlefield: [Forest]
+    hand: [Take Down]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Take Down"
+  - choose: "Mode 1"
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

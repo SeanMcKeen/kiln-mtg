@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Aggressor: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Eldrazi Aggressor]
+players:
+  - battlefield: [Eldrazi Aggressor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Eldrazi Aggressor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

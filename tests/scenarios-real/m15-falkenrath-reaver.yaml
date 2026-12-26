@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Falkenrath Reaver: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Falkenrath Reaver]
+players:
+  - battlefield: [Falkenrath Reaver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Falkenrath Reaver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

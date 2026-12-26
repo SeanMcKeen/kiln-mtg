@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Chakram Slinger: {R}, {T}: 2 damage to target player (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Chakram Slinger]
+players:
+  - battlefield: [Chakram Slinger, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chakram Slinger ability 2"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }

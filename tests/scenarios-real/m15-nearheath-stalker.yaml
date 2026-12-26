@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nearheath Stalker: attacks (CR 702.93a)"
+cr: ["702.93a", "510.1"]
+verifies: [Nearheath Stalker]
+players:
+  - battlefield: [Nearheath Stalker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Nearheath Stalker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

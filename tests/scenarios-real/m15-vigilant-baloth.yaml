@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vigilant Baloth: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Vigilant Baloth]
+players:
+  - battlefield: [Vigilant Baloth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vigilant Baloth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
+  tapped: { Vigilant Baloth: false }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Steadfast Sentry: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Steadfast Sentry]
+players:
+  - battlefield: [Steadfast Sentry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Steadfast Sentry attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Steadfast Sentry: false }

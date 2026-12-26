@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unseen Walker: attacks (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Unseen Walker]
+players:
+  - battlefield: [Unseen Walker]
+  - battlefield: [Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Unseen Walker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

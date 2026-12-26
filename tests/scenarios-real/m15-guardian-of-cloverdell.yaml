@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Guardian of Cloverdell: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Guardian of Cloverdell]
+players:
+  - battlefield: [Guardian of Cloverdell]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Guardian of Cloverdell attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

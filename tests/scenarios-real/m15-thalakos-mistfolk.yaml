@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thalakos Mistfolk: attacks (CR 702.28b)"
+cr: ["702.28b", "510.1"]
+verifies: [Thalakos Mistfolk]
+players:
+  - battlefield: [Thalakos Mistfolk]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thalakos Mistfolk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

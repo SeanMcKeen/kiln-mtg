@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gulf Squid: when it enters, tap all lands target player controls (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Gulf Squid]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Gulf Squid]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gulf Squid"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  tapped: { Forest: true }

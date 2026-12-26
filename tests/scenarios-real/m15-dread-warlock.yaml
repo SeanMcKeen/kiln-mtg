@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dread Warlock: attacks (CR 509.1b)"
+cr: ["509.1b", "510.1"]
+verifies: [Dread Warlock]
+players:
+  - battlefield: [Dread Warlock]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dread Warlock attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

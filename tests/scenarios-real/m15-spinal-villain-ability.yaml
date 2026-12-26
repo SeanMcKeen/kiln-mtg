@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Spinal Villain: {T}: destroy target blue creature (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Spinal Villain]
+players:
+  - battlefield: [Spinal Villain]
+  - battlefield: [Coral Merfolk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spinal Villain ability 1"
+  - choose: "Target Coral Merfolk (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Coral Merfolk] }

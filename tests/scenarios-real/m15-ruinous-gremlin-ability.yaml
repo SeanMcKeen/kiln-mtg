@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ruinous Gremlin: {2}{R}, sacrifice it: destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Ruinous Gremlin]
+players:
+  - battlefield: [Ruinous Gremlin, Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ruinous Gremlin ability 1"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

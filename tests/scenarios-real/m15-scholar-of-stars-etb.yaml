@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scholar of Stars: when it enters with an artifact, draw a card (CR 603.4)"
+cr: ["603.4", "121.1"]
+verifies: [Scholar of Stars]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Scholar of Stars]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scholar of Stars"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [Ornithopter, Test Wastes] }

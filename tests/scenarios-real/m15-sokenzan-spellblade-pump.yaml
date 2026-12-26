@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sokenzan Spellblade: {1}{R}: +X/+0, X the cards in your hand (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Sokenzan Spellblade]
+players:
+  - battlefield: [Sokenzan Spellblade, Mountain, Test Wastes]
+    hand: [Memnite, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sokenzan Spellblade ability 2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Sokenzan Spellblade: [4, 3] }

@@ -9821,8 +9821,16 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
     } else if p.lit("its ") || p.lit("that creature's ") {
         // The last target, the triggering object, what the cost sacrificed,
         // or the ability's source ("you lose life equal to that creature's
-        // toughness": Vendetta; last known information, CR 608.2h).
-        let o = if let Some(t) = ctx.last() {
+        // toughness": Vendetta; last known information, CR 608.2h). Power
+        // is a creature's (CR 208.1), so after "target player" the
+        // word "its" is the source (Mortis Dogs: "target player loses life
+        // equal to its power").
+        let o = if let Some(t) = ctx.last().filter(|&t| {
+            !matches!(
+                ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                Some(TargetKind::Player(_))
+            )
+        }) {
             ObjectRef::Target(t)
         } else if ctx.about_other {
             ObjectRef::Triggering
@@ -14487,6 +14495,22 @@ mod tests {
                 "{name}: {json}"
             );
         }
+    }
+
+    #[test]
+    fn its_power_after_target_player_is_the_source() {
+        // Power is a creature's (CR 208.1): "target player loses life equal
+        // to its power" reads the source, not the targeted player.
+        let p = one(
+            "Whenever this creature attacks, it gets +2/+0 until end of turn.\nWhen this creature dies, target player loses life equal to its power.",
+            "Mortis Dogs",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#"{"power_of":"this"}"#) && !json.contains(r#""power_of":{"target""#),
+            "{json}"
+        );
     }
 
     #[test]

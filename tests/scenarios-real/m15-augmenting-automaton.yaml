@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Augmenting Automaton: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Augmenting Automaton]
+players:
+  - battlefield: [Augmenting Automaton]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Augmenting Automaton attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wakandan Shield Guard: when it enters, a 1/1 Soldier (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Wakandan Shield Guard]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Wakandan Shield Guard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wakandan Shield Guard"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1] }

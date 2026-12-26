@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cavalry Drillmaster: when it enters, target creature gets +2/+0 and first strike (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Cavalry Drillmaster]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Cavalry Drillmaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cavalry Drillmaster"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

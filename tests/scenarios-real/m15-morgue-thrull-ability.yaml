@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Morgue Thrull: sacrifice it: mill three (CR 701.17a)"
+cr: ["701.17a", "602.2"]
+verifies: [Morgue Thrull]
+players:
+  - battlefield: [Morgue Thrull]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Morgue Thrull ability 1"
+  - pass_all
+expect:
+  zones: { P1.library: [] }

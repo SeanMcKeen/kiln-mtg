@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Patron of the Wild: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Patron of the Wild]
+players:
+  - battlefield: [Patron of the Wild]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Patron of the Wild attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

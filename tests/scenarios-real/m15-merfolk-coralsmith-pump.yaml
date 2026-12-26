@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Merfolk Coralsmith: {1}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Merfolk Coralsmith]
+players:
+  - battlefield: [Merfolk Coralsmith, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Merfolk Coralsmith ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Merfolk Coralsmith: [3, 2] }

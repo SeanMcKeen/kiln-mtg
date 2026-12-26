@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Order of the White Shield: {W}{W}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Order of the White Shield]
+players:
+  - battlefield: [Order of the White Shield, Plains, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Order of the White Shield ability 3"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Order of the White Shield: [3, 1] }

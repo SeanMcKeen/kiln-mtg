@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eager First-Year: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Eager First-Year]
+players:
+  - battlefield: [Eager First-Year]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Eager First-Year attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

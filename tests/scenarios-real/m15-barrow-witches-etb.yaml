@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Barrow Witches: when it enters, return target Knight card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Barrow Witches]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Barrow Witches]
+    graveyard: [Knight of Stromgald]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Barrow Witches"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Knight of Stromgald"
+  - pass_all
+expect:
+  zones: { P1.hand: [Knight of Stromgald] }

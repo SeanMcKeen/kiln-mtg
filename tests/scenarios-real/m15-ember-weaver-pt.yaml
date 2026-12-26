@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Ember Weaver: +1/+0 while you control a red permanent (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Ember Weaver]
+players:
+  - battlefield: [Ember Weaver, Capital Guard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Ember Weaver: [3, 3] } }

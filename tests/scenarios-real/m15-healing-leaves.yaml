@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Healing Leaves: mode 1, target player gains 3 life (CR 700.2)"
+cr: ["700.2", "119.3"]
+verifies: [Healing Leaves]
+players:
+  - battlefield: [Forest]
+    hand: [Healing Leaves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Healing Leaves"
+  - choose: "Mode 1"
+  - choose: Target P1
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  life: { P1: 23 }
