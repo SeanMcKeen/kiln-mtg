@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sun-Collared Raptor: activated ability gives +3/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Sun-Collared Raptor]
+players:
+  - battlefield: [Sun-Collared Raptor, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sun-Collared Raptor ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Sun-Collared Raptor: [4, 2] }

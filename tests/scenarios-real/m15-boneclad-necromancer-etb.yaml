@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Boneclad Necromancer: when it enters, may exile a creature card from a graveyard; a 2/2 Zombie (CR 603.5)"
+cr: ["603.5", "111.1"]
+verifies: [Boneclad Necromancer]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Boneclad Necromancer]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Boneclad Necromancer"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { exile: [Grizzly Bears] }
+  pt: { Zombie Token: [2, 2] }

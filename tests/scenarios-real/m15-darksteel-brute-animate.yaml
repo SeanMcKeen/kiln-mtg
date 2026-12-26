@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Darksteel Brute: activated ability gives a 2/2 Beast creature (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Darksteel Brute]
+players:
+  - battlefield: [Darksteel Brute, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darksteel Brute ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Darksteel Brute: [2, 2] }

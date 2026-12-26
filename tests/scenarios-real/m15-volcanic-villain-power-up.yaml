@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Volcanic Villain: power-up, two +1/+1 counters (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Volcanic Villain]
+players:
+  - battlefield: [Volcanic Villain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Volcanic Villain ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Volcanic Villain: { +1/+1: 2 } }

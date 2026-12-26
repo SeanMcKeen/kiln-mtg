@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Steward of Solidarity: {T}, exert it: a 1/1 Warrior with vigilance (CR 701.43a)"
+cr: ["701.43a", "111.1"]
+verifies: [Steward of Solidarity]
+players:
+  - battlefield: [Steward of Solidarity]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Steward of Solidarity ability 1"
+  - pass_all
+expect:
+  pt: { Warrior Token: [1, 1] }

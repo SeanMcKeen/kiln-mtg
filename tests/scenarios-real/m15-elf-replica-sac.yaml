@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elf Replica: {1}{G}, sacrifice it: destroy target enchantment (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Elf Replica]
+players:
+  - battlefield: [Elf Replica, Forest, Test Wastes]
+  - battlefield: [Captive Flame]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Elf Replica ability 1"
+  - choose: "Target Captive Flame (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Captive Flame] }

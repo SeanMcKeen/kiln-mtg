@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Welder Automaton: {3}{R}: 1 damage to each opponent (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Welder Automaton]
+players:
+  - battlefield: [Welder Automaton, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Welder Automaton ability 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

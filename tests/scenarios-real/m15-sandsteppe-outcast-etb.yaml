@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sandsteppe Outcast: when it enters, mode 2, a 1/1 Spirit with flying (CR 700.2)"
+cr: ["700.2", "111.1"]
+verifies: [Sandsteppe Outcast]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Sandsteppe Outcast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sandsteppe Outcast"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }

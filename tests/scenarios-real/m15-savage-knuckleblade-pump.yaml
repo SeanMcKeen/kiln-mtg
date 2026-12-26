@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Savage Knuckleblade: activated ability gives +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Savage Knuckleblade]
+players:
+  - battlefield: [Savage Knuckleblade, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Savage Knuckleblade ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Savage Knuckleblade: [6, 6] }

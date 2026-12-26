@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lawbringer: {T}, sacrifice it: exile target red creature (CR 406.3)"
+cr: ["406.3", "105.2"]
+verifies: [Lawbringer]
+players:
+  - battlefield: [Lawbringer]
+  - battlefield: [Grizzly Bears, Spike Jester]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lawbringer ability 1"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Spike Jester (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Spike Jester] }

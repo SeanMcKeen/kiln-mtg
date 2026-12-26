@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Voracious Null: {1}{B}, sacrifice another creature: two +1/+1 counters (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Voracious Null]
+players:
+  - battlefield: [Voracious Null, Memnite, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Voracious Null ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Voracious Null: { +1/+1: 2 } }

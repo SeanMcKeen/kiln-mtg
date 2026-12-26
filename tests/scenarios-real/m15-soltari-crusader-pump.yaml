@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Soltari Crusader: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Soltari Crusader]
+players:
+  - battlefield: [Soltari Crusader, Plains, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Soltari Crusader ability 2"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Soltari Crusader: [3, 1] }

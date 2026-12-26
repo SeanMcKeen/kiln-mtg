@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mons's Goblin Raiders: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Mons's Goblin Raiders"]
+players:
+  - battlefield: ["Mons's Goblin Raiders"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Mons's Goblin Raiders attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

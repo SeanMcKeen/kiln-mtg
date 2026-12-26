@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crookclaw Transmuter: when it enters, switch target creature's power and toughness (CR 613.4d)"
+cr: ["613.4d", "603.2"]
+verifies: [Crookclaw Transmuter]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Crookclaw Transmuter]
+  - battlefield: [Wandering Tombshell]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crookclaw Transmuter"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Wandering Tombshell (P2)"
+  - pass_all
+expect:
+  pt: { Wandering Tombshell: [6, 1] }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Flora Colossus: P/T equal to lands you control (CR 604.3)"
+cr: ["604.3", "613.4a"]
+verifies: [Flora Colossus]
+players:
+  - battlefield: [Flora Colossus, Forest, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Flora Colossus: [3, 3] } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dwarven Lieutenant: activated ability gives +1/+0 to a Dwarf (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Dwarven Lieutenant]
+players:
+  - battlefield: [Dwarven Lieutenant, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dwarven Lieutenant ability 1"
+  - choose: "Target Dwarven Lieutenant (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Dwarven Lieutenant: [2, 2] }

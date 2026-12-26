@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Aegis Automaton: {4}{W}: return another target creature you control (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Aegis Automaton]
+players:
+  - battlefield: [Aegis Automaton, Grizzly Bears, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Aegis Automaton ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

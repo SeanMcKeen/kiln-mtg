@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sibsig Host: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Sibsig Host]
+players:
+  - battlefield: [Sibsig Host]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sibsig Host attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

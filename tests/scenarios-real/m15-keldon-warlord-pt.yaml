@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Keldon Warlord: P/T equal to non-Wall creatures you control (CR 604.3)"
+cr: ["604.3", "613.4a"]
+verifies: [Keldon Warlord]
+players:
+  - battlefield: [Keldon Warlord, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Keldon Warlord: [2, 2] } }

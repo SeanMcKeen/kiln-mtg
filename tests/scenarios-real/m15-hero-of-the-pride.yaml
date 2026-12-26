@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hero of the Pride: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Hero of the Pride]
+players:
+  - battlefield: [Hero of the Pride]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hero of the Pride attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

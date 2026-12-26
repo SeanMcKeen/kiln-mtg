@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fledgling Mawcor: {T}: 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Fledgling Mawcor]
+players:
+  - battlefield: [Fledgling Mawcor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fledgling Mawcor ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

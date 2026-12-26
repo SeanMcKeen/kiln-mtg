@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Swooping Protector: enters with a shield counter (CR 614.1c)"
+cr: ["614.1c", "122.1c"]
+verifies: [Swooping Protector]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Swooping Protector]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swooping Protector"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Swooping Protector: { shield: 1 } }

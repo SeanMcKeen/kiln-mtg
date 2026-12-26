@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Daring Thunder-Thief: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Daring Thunder-Thief]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Daring Thunder-Thief]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Daring Thunder-Thief"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Daring Thunder-Thief: true }

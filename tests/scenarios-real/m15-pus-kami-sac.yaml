@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pus Kami: {B}, sacrifice it: destroy target nonblack creature (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Pus Kami]
+players:
+  - battlefield: [Pus Kami, Swamp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pus Kami ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

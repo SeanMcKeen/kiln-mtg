@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blister Beetle: when it enters, target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Blister Beetle]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Blister Beetle]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blister Beetle"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
