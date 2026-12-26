@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Teeterpeak Ambusher: activated ability gives +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Teeterpeak Ambusher]
+players:
+  - battlefield: [Teeterpeak Ambusher, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Teeterpeak Ambusher ability 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Teeterpeak Ambusher: [3, 3] }

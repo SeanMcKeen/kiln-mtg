@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Screeching Skaab: when it enters, mill two (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Screeching Skaab]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Screeching Skaab]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Screeching Skaab"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [Test Wastes] }

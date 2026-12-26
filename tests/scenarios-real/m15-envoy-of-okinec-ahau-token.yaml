@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Envoy of Okinec Ahau: {4}{W}: a 1/1 Gnome artifact creature (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Envoy of Okinec Ahau]
+players:
+  - battlefield: [Envoy of Okinec Ahau, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Envoy of Okinec Ahau ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Gnome Token: [1, 1] }

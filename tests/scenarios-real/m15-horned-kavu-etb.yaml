@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Horned Kavu: when it enters, return a red or green creature you control (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Horned Kavu]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Horned Kavu]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Horned Kavu"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Horned Kavu] }

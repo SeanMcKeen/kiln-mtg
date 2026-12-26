@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vengeant Vampire: when it dies, destroy target creature an opponent controls; gain 4 (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Vengeant Vampire]
+players:
+  - battlefield: [Vengeant Vampire, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 24 }

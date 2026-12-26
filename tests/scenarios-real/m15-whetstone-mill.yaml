@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Whetstone: {3}: each player mills two cards (CR 701.17a)"
+cr: ["701.17a", "602.2"]
+verifies: [Whetstone]
+players:
+  - battlefield: [Whetstone, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Whetstone ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.library: [Test Wastes], P2.graveyard: [Memnite, Ornithopter] }

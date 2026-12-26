@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Girder Goons: when it dies, a tapped 2/2 Rogue (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Girder Goons]
+players:
+  - battlefield: [Girder Goons, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Rogue Token: true }

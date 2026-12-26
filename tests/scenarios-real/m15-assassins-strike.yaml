@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Assassin's Strike: destroy target creature; its controller discards a card (CR 701.8a)"
+cr: ["701.8a", "701.9a"]
+verifies: ["Assassin's Strike"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Assassin's Strike"]
+  - battlefield: [Grizzly Bears]
+    hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Assassin's Strike"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.hand: [] }

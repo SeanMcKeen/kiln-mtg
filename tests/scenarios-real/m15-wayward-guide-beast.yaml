@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wayward Guide-Beast: attacks (CR 702.10b)"
+cr: ["702.10b", "702.19b"]
+verifies: [Wayward Guide-Beast]
+players:
+  - battlefield: [Wayward Guide-Beast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wayward Guide-Beast attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

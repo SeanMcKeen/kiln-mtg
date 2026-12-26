@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wall of Fire: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Wall of Fire]
+players:
+  - battlefield: [Wall of Fire, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wall of Fire ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Wall of Fire: [1, 5] }

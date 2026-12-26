@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sage's Row Savant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Sage's Row Savant"]
+players:
+  - battlefield: ["Sage's Row Savant"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Sage's Row Savant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

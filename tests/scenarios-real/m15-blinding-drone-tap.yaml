@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blinding Drone: {C}, {T}: tap target creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Blinding Drone]
+players:
+  - battlefield: [Blinding Drone, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blinding Drone ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

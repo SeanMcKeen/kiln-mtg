@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Servant of Nefarox: attacks (CR 702.83a)"
+cr: ["702.83a", "702.83b"]
+verifies: [Servant of Nefarox]
+players:
+  - battlefield: [Servant of Nefarox]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Servant of Nefarox attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pillardrop Rescuer: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Pillardrop Rescuer]
+players:
+  - battlefield: [Pillardrop Rescuer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pillardrop Rescuer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Last Breath: exile target creature with power 2 or less; its controller gains 4 (CR 406.3)"
+cr: ["406.3", "119.3"]
+verifies: [Last Breath]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Last Breath]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Last Breath"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }
+  life: { P2: 24 }

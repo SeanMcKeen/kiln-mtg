@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Scion of the Wild: P/T equal to creatures you control (CR 604.3)"
+cr: ["604.3", "613.4a"]
+verifies: [Scion of the Wild]
+players:
+  - battlefield: [Scion of the Wild, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Scion of the Wild: [2, 2] } }

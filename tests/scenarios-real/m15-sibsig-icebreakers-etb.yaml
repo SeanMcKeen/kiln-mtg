@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sibsig Icebreakers: when it enters, each player discards a card (CR 701.9a)"
+cr: ["701.9a", "603.2"]
+verifies: [Sibsig Icebreakers]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Sibsig Icebreakers]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sibsig Icebreakers"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

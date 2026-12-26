@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Attended Socialite: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Attended Socialite]
+players:
+  - battlefield: [Attended Socialite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Attended Socialite attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

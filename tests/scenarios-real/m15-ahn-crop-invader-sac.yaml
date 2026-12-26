@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ahn-Crop Invader: activated ability gives +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Ahn-Crop Invader]
+players:
+  - battlefield: [Ahn-Crop Invader, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ahn-Crop Invader ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Ahn-Crop Invader: [4, 2] }

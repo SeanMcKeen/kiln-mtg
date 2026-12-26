@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nantuko Mentor: target creature gets +X/+X, X its power (CR 608.2h)"
+cr: ["608.2h", "602.2"]
+verifies: [Nantuko Mentor]
+players:
+  - battlefield: [Nantuko Mentor, Grizzly Bears, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nantuko Mentor ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sunlance: 3 damage to target nonwhite creature (CR 120.3a)"
+cr: ["120.3a", "105.2"]
+verifies: [Sunlance]
+players:
+  - battlefield: [Plains]
+    hand: [Sunlance]
+  - battlefield: [Grizzly Bears, Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sunlance"
+  - check: { decision: { options_exclude: ["Target Suntail Hawk (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

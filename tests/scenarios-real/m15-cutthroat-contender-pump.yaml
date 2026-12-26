@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cutthroat Contender: pay 1 life: +1/+0 (CR 119.4)"
+cr: ["119.4", "602.2"]
+verifies: [Cutthroat Contender]
+players:
+  - battlefield: [Cutthroat Contender]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cutthroat Contender ability 1"
+  - pass_all
+expect:
+  pt: { Cutthroat Contender: [2, 1] }
+  life: { P1: 19 }

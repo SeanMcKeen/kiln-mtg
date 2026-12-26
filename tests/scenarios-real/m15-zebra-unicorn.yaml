@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zebra Unicorn: attacks (CR 603.2)"
+cr: ["603.2", "510.1"]
+verifies: [Zebra Unicorn]
+players:
+  - battlefield: [Zebra Unicorn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Zebra Unicorn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
