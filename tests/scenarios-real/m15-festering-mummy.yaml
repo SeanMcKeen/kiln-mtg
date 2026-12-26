@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Festering Mummy: when it dies, may put a -1/-1 counter on target creature (CR 603.6c)"
+cr: ["603.6c", "122.1"]
+verifies: [Festering Mummy]
+players:
+  - battlefield: [Festering Mummy, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

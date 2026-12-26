@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Goblin Arsonist: when it dies, may deal 1 damage to any target (CR 603.6c)"
+cr: ["603.6c", "120.3a"]
+verifies: [Goblin Arsonist]
+players:
+  - battlefield: [Goblin Arsonist, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: Target P2
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P2: 19 }

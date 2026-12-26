@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Protective Bubble: enchanted creature can't be blocked and has shroud (CR 702.18a)"
+cr: ["702.18a", "509.1b"]
+verifies: [Protective Bubble]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Protective Bubble]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Protective Bubble"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

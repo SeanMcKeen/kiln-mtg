@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cephalopod Sentry: power equal to the artifacts you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Cephalopod Sentry]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes, Sol Ring]
+    hand: [Cephalopod Sentry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cephalopod Sentry
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Cephalopod Sentry: [2, 5] }

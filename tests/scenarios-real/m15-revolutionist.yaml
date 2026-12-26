@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Revolutionist: when it enters, return target instant or sorcery card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Revolutionist]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Revolutionist]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Revolutionist
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

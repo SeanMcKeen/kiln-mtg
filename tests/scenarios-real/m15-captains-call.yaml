@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Captain's Call: three 1/1 Soldiers (CR 111.1)"
+cr: ["111.1", "608.2"]
+verifies: ["Captain's Call"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Captain's Call"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Captain's Call"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Soldier Token, Soldier Token, Soldier Token] }

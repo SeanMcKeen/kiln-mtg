@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Soaring Seacliff: {T}: add {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Soaring Seacliff]
+players:
+  - battlefield: [Soaring Seacliff]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Soaring Seacliff for {U}"
+expect:
+  pool: { P1: "{U}" }

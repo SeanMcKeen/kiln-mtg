@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vraska's Contempt: exile target creature or planeswalker; gain 2 (CR 406.1)"
+cr: ["406.1", "119.3"]
+verifies: ["Vraska's Contempt"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: ["Vraska's Contempt"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vraska's Contempt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }
+  life: { P1: 22 }

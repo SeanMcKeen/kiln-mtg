@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gatekeeper of Malakir: kicked, target player sacrifices a creature (CR 603.4)"
+cr: ["603.4", "702.33d"]
+verifies: [Gatekeeper of Malakir]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Gatekeeper of Malakir]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gatekeeper of Malakir
+  - choose: Kick
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

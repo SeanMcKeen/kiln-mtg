@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vital Splicer: when it enters, a 3/3 Golem (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Vital Splicer]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Vital Splicer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vital Splicer
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Phyrexian Golem Token: [3, 3] }

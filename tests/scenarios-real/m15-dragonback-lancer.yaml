@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dragonback Lancer: attacks (CR 702.181a)"
+cr: ["702.181a", "508.1m"]
+verifies: [Dragonback Lancer]
+players:
+  - battlefield: [Dragonback Lancer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dragonback Lancer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Faith's Fetters: when it enters, gain 4 life (CR 603.2)"
+cr: ["603.2", "303.4a"]
+verifies: ["Faith's Fetters"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Faith's Fetters"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Faith's Fetters"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

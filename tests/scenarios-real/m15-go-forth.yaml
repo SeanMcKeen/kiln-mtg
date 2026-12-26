@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Go Forth: target creature gets +2/+2 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Go Forth]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Go Forth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Go Forth"
+  - choose: Mode 2
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

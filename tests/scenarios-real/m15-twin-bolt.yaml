@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twin Bolt: 2 damage divided among one or two targets (CR 601.2d)"
+cr: ["601.2d", "120.3a"]
+verifies: [Twin Bolt]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Twin Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Twin Bolt"
+  - choose: Target P2
+  - choose: No more targets
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

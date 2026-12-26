@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Revive: return target green card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7", "105.2"]
+verifies: [Revive]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Revive]
+    graveyard: [Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Revive"
+  - check: { decision: { options_exclude: ["Target Memnite"] } }
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

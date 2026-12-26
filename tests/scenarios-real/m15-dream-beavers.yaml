@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dream Beavers: when it enters, each opponent loses 1, you gain 1; scry 1 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: [Dream Beavers]
+players:
+  - battlefield: [Swamp]
+    hand: [Dream Beavers]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dream Beavers
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - choose: Stop
+expect:
+  life: { P1: 21, P2: 19 }

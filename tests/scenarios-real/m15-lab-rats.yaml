@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lab Rats: create a 1/1 Rat (CR 111.1)"
+cr: ["111.1", "702.27a"]
+verifies: [Lab Rats]
+players:
+  - battlefield: [Swamp]
+    hand: [Lab Rats]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lab Rats"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Rat Token] }

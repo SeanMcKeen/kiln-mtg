@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Disperse: return target nonland permanent to its owner's hand (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: [Disperse]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Disperse]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disperse"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Sol Ring] }

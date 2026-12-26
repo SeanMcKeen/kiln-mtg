@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Karametra's Favor: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Karametra's Favor"]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: ["Karametra's Favor"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+script:
+  - choose: "Cast Karametra's Favor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

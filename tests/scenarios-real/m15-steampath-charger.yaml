@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Steampath Charger: when it dies, 1 damage to target player (CR 603.6c)"
+cr: ["603.6c", "702.175a"]
+verifies: [Steampath Charger]
+players:
+  - battlefield: [Steampath Charger, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
