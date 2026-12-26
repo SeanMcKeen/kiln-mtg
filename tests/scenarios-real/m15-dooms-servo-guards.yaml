@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Doom's Servo-Guards: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Doom's Servo-Guards"]
+players:
+  - battlefield: ["Doom's Servo-Guards"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Doom's Servo-Guards attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

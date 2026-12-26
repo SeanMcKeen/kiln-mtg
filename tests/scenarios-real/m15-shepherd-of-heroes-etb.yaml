@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shepherd of Heroes: when it enters, gain 2 life per creature in your party (CR 700.8)"
+cr: ["700.8", "603.2"]
+verifies: [Shepherd of Heroes]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shepherd of Heroes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shepherd of Heroes"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

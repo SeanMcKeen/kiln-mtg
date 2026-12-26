@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Doom's Servo-Guards: when it enters, gain 2 life and mill two (CR 701.17a)"
+cr: ["701.17a", "119.3"]
+verifies: ["Doom's Servo-Guards"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Doom's Servo-Guards"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom's Servo-Guards"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.library: [Test Wastes] }

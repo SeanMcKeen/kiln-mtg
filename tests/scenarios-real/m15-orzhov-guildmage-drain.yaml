@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Orzhov Guildmage: {2}{B}: each player loses 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Orzhov Guildmage]
+players:
+  - battlefield: [Orzhov Guildmage, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Orzhov Guildmage ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }

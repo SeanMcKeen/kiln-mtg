@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stern Proctor: when it enters, return target artifact or enchantment (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Stern Proctor]
+players:
+  - battlefield: [Island, Island]
+    hand: [Stern Proctor]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stern Proctor"
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Sol Ring] }

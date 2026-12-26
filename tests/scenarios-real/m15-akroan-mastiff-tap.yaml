@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Akroan Mastiff: {W}, {T}: tap target creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Akroan Mastiff]
+players:
+  - battlefield: [Akroan Mastiff, Plains]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Akroan Mastiff ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Conclave Naturalists: when it enters, you may destroy target artifact or enchantment (CR 603.5)"
+cr: ["603.5", "701.8a"]
+verifies: [Conclave Naturalists]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Conclave Naturalists]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Conclave Naturalists"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eyeblight Assassin: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Eyeblight Assassin]
+players:
+  - battlefield: [Eyeblight Assassin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Eyeblight Assassin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

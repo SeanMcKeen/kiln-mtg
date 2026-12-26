@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Unburden: target player discards two cards (CR 701.9a)"
+cr: ["701.9a", "702.29a"]
+verifies: [Unburden]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Unburden]
+  - hand: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unburden"
+  - choose: Target P2
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

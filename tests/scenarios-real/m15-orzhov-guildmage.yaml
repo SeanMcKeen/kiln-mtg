@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Orzhov Guildmage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Orzhov Guildmage]
+players:
+  - battlefield: [Orzhov Guildmage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Orzhov Guildmage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

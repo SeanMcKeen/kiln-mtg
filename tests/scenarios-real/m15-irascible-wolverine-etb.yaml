@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Irascible Wolverine: when it enters, exile the top card; you may play it (CR 406.3)"
+cr: ["406.3", "603.2"]
+verifies: [Irascible Wolverine]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Irascible Wolverine]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Irascible Wolverine"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Griffin Dreamfinder: when it enters, return target enchantment card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Griffin Dreamfinder]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Griffin Dreamfinder]
+    graveyard: [Levitation]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Griffin Dreamfinder"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Levitation"
+  - pass_all
+expect:
+  zones: { P1.hand: [Levitation] }

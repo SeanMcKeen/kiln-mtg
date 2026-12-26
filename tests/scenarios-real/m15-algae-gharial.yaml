@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Algae Gharial: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Algae Gharial]
+players:
+  - battlefield: [Algae Gharial]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Algae Gharial attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

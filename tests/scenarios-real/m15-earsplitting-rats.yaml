@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Earsplitting Rats: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Earsplitting Rats]
+players:
+  - battlefield: [Earsplitting Rats]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Earsplitting Rats attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

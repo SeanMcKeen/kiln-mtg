@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Humbling Elder: when it enters, target creature an opponent controls gets -2/-0 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Humbling Elder]
+players:
+  - battlefield: [Island]
+    hand: [Humbling Elder]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Humbling Elder"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }
