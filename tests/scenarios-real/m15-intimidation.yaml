@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Intimidation: creatures you control have fear (CR 702.36b)"
+cr: ["702.36b", "613.1f"]
+verifies: [Intimidation]
+players:
+  - battlefield: [Intimidation, Grizzly Bears]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pest Control: destroy all nonland permanents with mana value 1 or less (CR 701.8a)"
+cr: ["701.8a", "202.3"]
+verifies: [Pest Control]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Pest Control]
+  - battlefield: [Memnite, Sol Ring, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pest Control"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Sol Ring], P2.battlefield: [Grizzly Bears] }

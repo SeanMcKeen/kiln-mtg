@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cower in Fear: creatures your opponents control get -1/-1 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Cower in Fear]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Cower in Fear]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cower in Fear"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

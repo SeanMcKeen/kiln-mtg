@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Channeled Dragonfire: 2 damage to any target (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Channeled Dragonfire]
+players:
+  - battlefield: [Mountain]
+    hand: [Channeled Dragonfire]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Channeled Dragonfire"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }

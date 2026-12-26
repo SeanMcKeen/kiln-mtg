@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crush of Wurms: three 6/6 Wurms (CR 111.1)"
+cr: ["111.1", "702.34a"]
+verifies: [Crush of Wurms]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Crush of Wurms]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crush of Wurms"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Wurm Token, Wurm Token, Wurm Token] }

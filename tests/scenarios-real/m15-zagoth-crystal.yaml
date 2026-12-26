@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Zagoth Crystal: {T}: add mana (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Zagoth Crystal]
+players:
+  - battlefield: [Zagoth Crystal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Zagoth Crystal for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

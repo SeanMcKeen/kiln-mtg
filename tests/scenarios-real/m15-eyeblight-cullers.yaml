@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Eyeblight Cullers: when it dies, three 1/1 Elf Warriors, then mill three (CR 603.6c)"
+cr: ["603.6c", "701.13a"]
+verifies: [Eyeblight Cullers]
+players:
+  - battlefield: [Eyeblight Cullers, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Elf Warrior Token, Elf Warrior Token, Elf Warrior Token], P1.library: [] }

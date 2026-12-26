@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stingerfling Spider: when it enters, may destroy target creature with flying (CR 701.8a)"
+cr: ["701.8a", "603.5"]
+verifies: [Stingerfling Spider]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Stingerfling Spider]
+  - battlefield: [Segovian Angel]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stingerfling Spider"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Segovian Angel (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Segovian Angel] }

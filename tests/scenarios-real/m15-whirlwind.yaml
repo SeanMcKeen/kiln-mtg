@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Whirlwind: destroy all creatures with flying (CR 701.8a)"
+cr: ["701.8a", "702.9b"]
+verifies: [Whirlwind]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Whirlwind]
+  - battlefield: [Segovian Angel, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Whirlwind"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Segovian Angel], P2.battlefield: [Grizzly Bears] }

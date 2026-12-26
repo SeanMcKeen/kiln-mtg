@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flamewave Invoker: {7}{R}: 5 damage to target player (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Flamewave Invoker]
+players:
+  - battlefield: [Flamewave Invoker, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flamewave Invoker ability 1"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }

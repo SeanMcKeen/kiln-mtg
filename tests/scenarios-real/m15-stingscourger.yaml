@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stingscourger: when it enters, return target creature an opponent controls (CR 400.7)"
+cr: ["400.7", "702.30a"]
+verifies: [Stingscourger]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Stingscourger]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stingscourger"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }
