@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Merfolk Seastalkers: {2}{U}: tap target creature without flying (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Merfolk Seastalkers]
+players:
+  - battlefield: [Merfolk Seastalkers, Island, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Merfolk Seastalkers ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

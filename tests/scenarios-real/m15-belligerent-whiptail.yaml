@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Belligerent Whiptail: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Belligerent Whiptail]
+players:
+  - battlefield: [Belligerent Whiptail]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Belligerent Whiptail attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

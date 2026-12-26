@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Undercity Necrolisk: sacrifice another creature: a +1/+1 counter and menace (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Undercity Necrolisk]
+players:
+  - battlefield: [Undercity Necrolisk, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Undercity Necrolisk ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  counters: { Undercity Necrolisk: { +1/+1: 1 } }

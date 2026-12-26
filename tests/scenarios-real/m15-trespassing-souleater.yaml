@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Trespassing Souleater: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Trespassing Souleater]
+players:
+  - battlefield: [Trespassing Souleater]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Trespassing Souleater attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fathom Fleet Firebrand: {1}{R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Fathom Fleet Firebrand]
+players:
+  - battlefield: [Fathom Fleet Firebrand, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fathom Fleet Firebrand ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Fathom Fleet Firebrand: [3, 2] }

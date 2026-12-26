@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nimble Mongoose: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Nimble Mongoose]
+players:
+  - battlefield: [Nimble Mongoose]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Nimble Mongoose attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

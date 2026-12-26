@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Welkin Tern: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Welkin Tern]
+players:
+  - battlefield: [Welkin Tern]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Welkin Tern attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

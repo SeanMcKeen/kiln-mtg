@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Stinging Barrier: {U}, {T}: 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Stinging Barrier]
+players:
+  - battlefield: [Stinging Barrier, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stinging Barrier ability 2"
+  - choose: Target P2
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  life: { P2: 19 }

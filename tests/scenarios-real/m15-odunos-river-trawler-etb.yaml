@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Odunos River Trawler: when it enters, return target enchantment creature card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Odunos River Trawler]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Odunos River Trawler]
+    graveyard: [Nyxborn Eidolon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Odunos River Trawler"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Nyxborn Eidolon"
+  - pass_all
+expect:
+  zones: { P1.hand: [Nyxborn Eidolon] }

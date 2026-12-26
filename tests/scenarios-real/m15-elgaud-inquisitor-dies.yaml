@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Elgaud Inquisitor: when it dies, a 1/1 Spirit with flying (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Elgaud Inquisitor]
+players:
+  - battlefield: [Elgaud Inquisitor, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }

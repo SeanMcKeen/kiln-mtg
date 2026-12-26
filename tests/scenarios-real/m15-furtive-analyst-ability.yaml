@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Furtive Analyst: {2}, {T}: draw a card, then discard a card (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: [Furtive Analyst]
+players:
+  - battlefield: [Furtive Analyst, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Furtive Analyst ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P1.hand: [] }

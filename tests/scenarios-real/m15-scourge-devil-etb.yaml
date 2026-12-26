@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scourge Devil: when it enters, creatures you control get +1/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Scourge Devil]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Scourge Devil]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scourge Devil"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

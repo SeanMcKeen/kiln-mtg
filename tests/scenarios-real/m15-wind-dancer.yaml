@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wind Dancer: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Wind Dancer]
+players:
+  - battlefield: [Wind Dancer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wind Dancer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

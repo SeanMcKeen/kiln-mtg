@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Anaba Ancestor: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Anaba Ancestor]
+players:
+  - battlefield: [Anaba Ancestor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Anaba Ancestor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

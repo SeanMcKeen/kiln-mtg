@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Last Kiss: 2 damage to target creature and you gain 2 (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: [Last Kiss]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Last Kiss]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Last Kiss"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Air Servant: {2}{U}: tap target creature with flying (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Air Servant]
+players:
+  - battlefield: [Air Servant, Island, Test Wastes, Test Wastes]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Air Servant ability 2"
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Suntail Hawk: true }

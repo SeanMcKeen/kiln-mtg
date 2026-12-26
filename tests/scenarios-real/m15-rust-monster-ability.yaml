@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rust Monster: sacrifice an artifact: +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Rust Monster]
+players:
+  - battlefield: [Rust Monster, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rust Monster ability 2"
+  - pass_all
+expect:
+  pt: { Rust Monster: [4, 1] }

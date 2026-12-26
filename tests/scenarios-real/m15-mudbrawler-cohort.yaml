@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mudbrawler Cohort: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Mudbrawler Cohort]
+players:
+  - battlefield: [Mudbrawler Cohort]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mudbrawler Cohort attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

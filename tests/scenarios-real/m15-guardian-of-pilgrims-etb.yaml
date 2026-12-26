@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Guardian of Pilgrims: when it enters, target creature gets +1/+1 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Guardian of Pilgrims]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Guardian of Pilgrims]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guardian of Pilgrims"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

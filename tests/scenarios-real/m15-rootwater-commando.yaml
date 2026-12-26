@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rootwater Commando: attacks (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Rootwater Commando]
+players:
+  - battlefield: [Rootwater Commando]
+  - battlefield: [Grizzly Bears, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rootwater Commando attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

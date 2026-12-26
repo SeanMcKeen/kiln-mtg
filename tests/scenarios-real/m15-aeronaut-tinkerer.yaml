@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Aeronaut Tinkerer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Aeronaut Tinkerer]
+players:
+  - battlefield: [Aeronaut Tinkerer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Aeronaut Tinkerer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

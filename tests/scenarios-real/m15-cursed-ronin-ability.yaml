@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cursed Ronin: {B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Cursed Ronin]
+players:
+  - battlefield: [Cursed Ronin, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cursed Ronin ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Cursed Ronin: [2, 2] }

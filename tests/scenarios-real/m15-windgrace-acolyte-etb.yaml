@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Windgrace Acolyte: when it enters, mill three and gain 3 (CR 701.17a)"
+cr: ["701.17a", "119.3"]
+verifies: [Windgrace Acolyte]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Windgrace Acolyte]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Windgrace Acolyte"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [] }
+  life: { P1: 23 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rib Cage Spider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Rib Cage Spider]
+players:
+  - battlefield: [Rib Cage Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rib Cage Spider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rhox Oracle: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Rhox Oracle]
+players:
+  - battlefield: [Rhox Oracle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rhox Oracle attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

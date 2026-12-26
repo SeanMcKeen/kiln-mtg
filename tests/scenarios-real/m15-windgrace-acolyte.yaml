@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Windgrace Acolyte: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Windgrace Acolyte]
+players:
+  - battlefield: [Windgrace Acolyte]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Windgrace Acolyte attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Akki Avalanchers: sacrifice a land: +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Akki Avalanchers]
+players:
+  - battlefield: [Akki Avalanchers, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Akki Avalanchers ability 1"
+  - pass_all
+expect:
+  pt: { Akki Avalanchers: [3, 1] }
+  zones: { P1.graveyard: [Mountain] }

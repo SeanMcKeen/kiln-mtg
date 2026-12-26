@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Mudbrawler Cohort: +1/+1 with another red creature (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Mudbrawler Cohort]
+players:
+  - battlefield: [Mudbrawler Cohort, Goblin Raider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Mudbrawler Cohort: [2, 2] } }

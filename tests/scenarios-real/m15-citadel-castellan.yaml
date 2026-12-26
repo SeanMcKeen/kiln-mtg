@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Citadel Castellan: attacks (CR 702.112a)"
+cr: ["702.112a", "702.20b"]
+verifies: [Citadel Castellan]
+players:
+  - battlefield: [Citadel Castellan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Citadel Castellan attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { Citadel Castellan: { +1/+1: 2 } }
+  tapped: { Citadel Castellan: false }

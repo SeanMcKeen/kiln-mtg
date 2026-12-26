@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Byway Courier: when it dies, investigate (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Byway Courier]
+players:
+  - battlefield: [Byway Courier, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Clue: false }

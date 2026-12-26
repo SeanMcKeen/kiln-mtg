@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Living Totem: when it enters, you may put a +1/+1 counter on another target creature (CR 603.5)"
+cr: ["603.5", "122.1"]
+verifies: [Living Totem]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Living Totem]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Living Totem"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Grizzly Bears: { +1/+1: 1 } }

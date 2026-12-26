@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Silkbind Faerie: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Silkbind Faerie]
+players:
+  - battlefield: [Silkbind Faerie]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Silkbind Faerie attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
