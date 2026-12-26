@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Valiant Knight: other Knights you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Valiant Knight]
+players:
+  - battlefield: [Valiant Knight, Shrike Force, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Valiant Knight: [3, 4], Shrike Force: [2, 4], Grizzly Bears: [2, 2] } }

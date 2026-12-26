@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Windreader Sphinx: a creature with flying attacking may draw (CR 508.1m)"
+cr: ["508.1m", "121.1"]
+verifies: [Windreader Sphinx]
+players:
+  - battlefield: [Windreader Sphinx]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Windreader Sphinx attacks P2
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }

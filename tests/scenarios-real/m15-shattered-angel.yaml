@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Shattered Angel: a land an opponent controls entering may gain 3 (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Shattered Angel]
+players:
+  - battlefield: [Shattered Angel]
+  - hand: [Forest]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Play Forest }
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 23 }

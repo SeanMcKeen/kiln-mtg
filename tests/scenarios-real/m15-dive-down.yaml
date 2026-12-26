@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dive Down: target creature you control gets +0/+3 and hexproof (CR 702.11b)"
+cr: ["702.11b", "611.2c"]
+verifies: [Dive Down]
+players:
+  - battlefield: [Island, Grizzly Bears]
+    hand: [Dive Down]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dive Down
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 5] }

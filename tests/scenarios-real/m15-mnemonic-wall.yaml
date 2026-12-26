@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mnemonic Wall: when it enters, may return target instant or sorcery card (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Mnemonic Wall]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mnemonic Wall]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mnemonic Wall
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Lightning Bolt"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

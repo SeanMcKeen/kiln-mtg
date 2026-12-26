@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Reinforced Ronin: haste (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: [Reinforced Ronin]
+players:
+  - battlefield: [Mountain]
+    hand: [Reinforced Ronin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Reinforced Ronin
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Reinforced Ronin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

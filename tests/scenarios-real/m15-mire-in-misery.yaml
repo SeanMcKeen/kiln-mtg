@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mire in Misery: each opponent sacrifices a creature or enchantment (CR 701.21a)"
+cr: ["701.21a", "608.2"]
+verifies: [Mire in Misery]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Mire in Misery]
+  - battlefield: [Grizzly Bears, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mire in Misery
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Sol Ring] }

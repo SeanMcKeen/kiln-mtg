@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Plague Wind: destroy all creatures you don't control (CR 701.8a)"
+cr: ["701.8a", "608.2"]
+verifies: [Plague Wind]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Plague Wind]
+  - battlefield: [Grizzly Bears, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Plague Wind
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Ornithopter], P1.graveyard: [Plague Wind] }

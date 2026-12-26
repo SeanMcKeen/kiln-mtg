@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ashen Rider: when it enters, exile target permanent (CR 406.1)"
+cr: ["406.1", "603.2"]
+verifies: [Ashen Rider]
+players:
+  - battlefield: [Plains, Plains, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ashen Rider]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ashen Rider
+  - choose: "Pay with Plains, Plains, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

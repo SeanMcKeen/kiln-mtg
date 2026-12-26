@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Goring Ceratops: attacking gives other creatures you control double strike (CR 702.4b)"
+cr: ["702.4b", "508.1m"]
+verifies: [Goring Ceratops]
+players:
+  - battlefield: [Goring Ceratops, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Goring Ceratops attacks P2
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 10 }

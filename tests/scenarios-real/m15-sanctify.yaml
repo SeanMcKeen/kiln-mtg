@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sanctify: destroy target artifact or enchantment; gain 3 (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Sanctify]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Sanctify]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sanctify
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P1: 23 }

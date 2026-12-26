@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Howling Golem: attacking or blocking makes each player draw (CR 508.1m)"
+cr: ["508.1m", "121.1"]
+verifies: [Howling Golem]
+players:
+  - battlefield: [Howling Golem]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Howling Golem attacks P2
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [Sol Ring] }

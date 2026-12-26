@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Herald of Kozilek: colorless spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "105.2c"]
+verifies: [Herald of Kozilek]
+players:
+  - battlefield: [Herald of Kozilek]
+    hand: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Herald of Kozilek, Sol Ring] }

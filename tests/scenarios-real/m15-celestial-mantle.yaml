@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Celestial Mantle: +3/+3; combat damage to a player doubles its controller's life (CR 701.10d)"
+cr: ["701.10d", "510.3a"]
+verifies: [Celestial Mantle]
+players:
+  - battlefield: [Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Celestial Mantle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Celestial Mantle
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 40, P2: 15 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pestilent Syphoner: flying, toxic 1 (CR 702.164c)"
+cr: ["702.164c", "702.9b"]
+verifies: [Pestilent Syphoner]
+players:
+  - battlefield: [Pestilent Syphoner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pestilent Syphoner attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  poison: { P2: 1 }

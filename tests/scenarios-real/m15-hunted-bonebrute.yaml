@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hunted Bonebrute: when it enters, target opponent creates two 1/1 Dogs (CR 111.2)"
+cr: ["111.2", "603.2"]
+verifies: [Hunted Bonebrute]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Hunted Bonebrute]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hunted Bonebrute
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Dog Token, Dog Token] }
