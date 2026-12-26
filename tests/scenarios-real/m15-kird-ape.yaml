@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Kird Ape: +1/+2 while you control a Forest (CR 611.3a)"
+cr: ["611.3a", "613.4c"]
+verifies: [Kird Ape]
+players:
+  - battlefield: [Kird Ape, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Kird Ape: [2, 3] } }

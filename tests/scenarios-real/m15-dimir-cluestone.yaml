@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dimir Cluestone: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Dimir Cluestone]
+players:
+  - battlefield: [Dimir Cluestone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Dimir Cluestone for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

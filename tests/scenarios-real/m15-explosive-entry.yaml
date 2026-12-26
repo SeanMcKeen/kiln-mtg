@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Explosive Entry: destroy up to one target artifact; a +1/+1 counter on up to one target creature (CR 115.1)"
+cr: ["115.1", "701.8a"]
+verifies: [Explosive Entry]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Explosive Entry]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Explosive Entry
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  counters: { Grizzly Bears: { +1/+1: 1 } }

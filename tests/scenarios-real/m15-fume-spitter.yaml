@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fume Spitter: sacrifice it: a -1/-1 counter on target creature (CR 602.2)"
+cr: ["602.2", "704.5f"]
+verifies: [Fume Spitter]
+players:
+  - battlefield: [Fume Spitter]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fume Spitter ability 1"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Fume Spitter], P2.graveyard: [Memnite] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Flesh-Eater Imp: attacks (CR 702.90b)"
+cr: ["702.90b", "702.9b"]
+verifies: [Flesh-Eater Imp]
+players:
+  - battlefield: [Flesh-Eater Imp]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Flesh-Eater Imp attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 2 }

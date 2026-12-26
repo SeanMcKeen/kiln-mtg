@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Giant Cindermaw: players can't gain life (CR 119.7)"
+cr: ["119.7", "702.19b"]
+verifies: [Giant Cindermaw]
+players:
+  - battlefield: [Giant Cindermaw, Healer of the Pride]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }

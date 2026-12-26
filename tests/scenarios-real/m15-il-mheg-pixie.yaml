@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Il Mheg Pixie: attacks (CR 701.25a)"
+cr: ["701.25a", "508.1m"]
+verifies: [Il Mheg Pixie]
+players:
+  - battlefield: [Il Mheg Pixie]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Il Mheg Pixie attacks P2
+  - pass_all
+  - choose: Stop
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

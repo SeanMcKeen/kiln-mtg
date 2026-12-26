@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fall of the Hammer: target creature you control deals damage equal to its power to another target creature (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Fall of the Hammer]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Fall of the Hammer]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fall of the Hammer
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

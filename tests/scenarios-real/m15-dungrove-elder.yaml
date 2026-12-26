@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Dungrove Elder: power and toughness equal to the Forests you control (CR 604.3)"
+cr: ["604.3", "702.11b"]
+verifies: [Dungrove Elder]
+players:
+  - battlefield: [Dungrove Elder, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Dungrove Elder: [2, 2] } }

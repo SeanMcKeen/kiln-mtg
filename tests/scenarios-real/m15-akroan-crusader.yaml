@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Akroan Crusader: heroic, a 1/1 Soldier with haste (CR 702.10b)"
+cr: ["603.2", "702.10b"]
+verifies: [Akroan Crusader]
+players:
+  - battlefield: [Akroan Crusader, Forest]
+    hand: [Pillar Launch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pillar Launch
+  - choose: "Target Akroan Crusader (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Akroan Crusader, Forest, Soldier Token] }
+  pt: { Akroan Crusader: [3, 3] }

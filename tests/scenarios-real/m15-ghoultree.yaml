@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ghoultree: costs {1} less for each creature card in your graveyard (CR 601.2f)"
+cr: ["601.2f", "117.1"]
+verifies: [Ghoultree]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ghoultree]
+    graveyard: [Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ghoultree
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ghoultree: [10, 10] }

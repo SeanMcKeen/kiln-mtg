@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Abyssal Gatekeeper: when it dies, each player sacrifices a creature (CR 701.21a)"
+cr: ["701.21a", "603.6c"]
+verifies: [Abyssal Gatekeeper]
+players:
+  - battlefield: [Abyssal Gatekeeper, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

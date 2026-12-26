@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vapor Snag: return target creature; its controller loses 1 life (CR 400.7)"
+cr: ["400.7", "119.3"]
+verifies: [Vapor Snag]
+players:
+  - battlefield: [Island]
+    hand: [Vapor Snag]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Vapor Snag
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }
+  life: { P2: 19 }

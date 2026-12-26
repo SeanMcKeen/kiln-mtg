@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lazotep Reaver: when it enters, amass Zombies 1 (CR 701.47a)"
+cr: ["701.47a", "603.2"]
+verifies: [Lazotep Reaver]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Lazotep Reaver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lazotep Reaver
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Zombie Army Token: { +1/+1: 1 } }

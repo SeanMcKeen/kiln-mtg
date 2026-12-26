@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Insight: an opponent casting a green spell draws you a card (CR 603.2)"
+cr: ["603.2", "105.2"]
+verifies: [Insight]
+players:
+  - battlefield: [Insight]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Forest, Test Wastes]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Test Wastes" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

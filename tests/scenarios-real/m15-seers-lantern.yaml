@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Seer's Lantern: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Seer's Lantern"]
+players:
+  - battlefield: ["Seer's Lantern"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Seer's Lantern for {C}"
+expect:
+  pool: { P1: "{C}" }

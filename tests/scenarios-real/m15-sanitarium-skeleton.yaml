@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sanitarium Skeleton: {2}{B}: return it from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Sanitarium Skeleton]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: [Sanitarium Skeleton]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sanitarium Skeleton ability 1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sanitarium Skeleton] }
