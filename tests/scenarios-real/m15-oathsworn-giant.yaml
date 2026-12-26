@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Oathsworn Giant: other creatures you control get +0/+2 and vigilance (CR 613.4c)"
+cr: ["613.4c", "702.20b"]
+verifies: [Oathsworn Giant]
+players:
+  - battlefield: [Oathsworn Giant, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [2, 4], Oathsworn Giant: [3, 4] } }

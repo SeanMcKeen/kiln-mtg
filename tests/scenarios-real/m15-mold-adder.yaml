@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mold Adder: an opponent casting a blue or black spell may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "105.2"]
+verifies: [Mold Adder]
+players:
+  - battlefield: [Mold Adder]
+  - battlefield: [Island]
+    hand: [Shorecomber Crab]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Shorecomber Crab }
+  - { player: P2, choose: "Pay with Island" }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  counters: { Mold Adder: { +1/+1: 1 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sunbeam Spellbomb: {W}, sacrifice it: gain 5 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Sunbeam Spellbomb]
+players:
+  - battlefield: [Sunbeam Spellbomb, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sunbeam Spellbomb ability 1"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 25 }

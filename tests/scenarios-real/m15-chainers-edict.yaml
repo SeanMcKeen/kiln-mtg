@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Chainer's Edict: target player sacrifices a creature (CR 701.21a)"
+cr: ["701.21a", "702.34a"]
+verifies: ["Chainer's Edict"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Chainer's Edict"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chainer's Edict"
+  - choose: Target P2
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
