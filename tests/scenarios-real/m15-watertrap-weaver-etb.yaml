@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Watertrap Weaver: when it enters, tap target creature an opponent controls (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Watertrap Weaver]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Watertrap Weaver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Watertrap Weaver"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

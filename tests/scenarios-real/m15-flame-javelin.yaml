@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flame Javelin: 4 damage to any target (CR 107.4e)"
+cr: ["107.4e", "120.3a"]
+verifies: [Flame Javelin]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Flame Javelin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flame Javelin"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 16 }

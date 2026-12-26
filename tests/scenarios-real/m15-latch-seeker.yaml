@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Latch Seeker: attacks (CR 509.1b)"
+cr: ["509.1b", "510.1"]
+verifies: [Latch Seeker]
+players:
+  - battlefield: [Latch Seeker]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Latch Seeker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

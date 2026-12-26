@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ripscale Predator: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Ripscale Predator]
+players:
+  - battlefield: [Ripscale Predator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ripscale Predator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Frillscare Mentor: when it enters, a menace counter on target non-Human creature you control (CR 122.1b)"
+cr: ["122.1b", "603.2"]
+verifies: [Frillscare Mentor]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Frillscare Mentor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frillscare Mentor"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { menace: 1 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dauntless Survivor: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dauntless Survivor]
+players:
+  - battlefield: [Dauntless Survivor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dauntless Survivor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

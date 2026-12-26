@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Unburied Earthcarver: {2}, sacrifice another creature: a +1/+1 counter (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Unburied Earthcarver]
+players:
+  - battlefield: [Unburied Earthcarver, Memnite, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Unburied Earthcarver ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Unburied Earthcarver: { +1/+1: 1 } }

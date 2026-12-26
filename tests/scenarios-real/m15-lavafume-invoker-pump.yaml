@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Lavafume Invoker: activated ability gives +3/+0 to creatures you control (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Lavafume Invoker]
+players:
+  - battlefield: [Lavafume Invoker, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lavafume Invoker ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Lavafume Invoker: [5, 2] }

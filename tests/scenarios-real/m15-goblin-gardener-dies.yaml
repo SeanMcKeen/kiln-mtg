@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Goblin Gardener: when it dies, destroy target land (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Goblin Gardener]
+players:
+  - battlefield: [Goblin Gardener, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Island (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

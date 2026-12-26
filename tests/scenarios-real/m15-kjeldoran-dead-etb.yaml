@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kjeldoran Dead: when it enters, sacrifice a creature (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Kjeldoran Dead]
+players:
+  - battlefield: [Swamp]
+    hand: [Kjeldoran Dead]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kjeldoran Dead"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Kjeldoran Dead] }

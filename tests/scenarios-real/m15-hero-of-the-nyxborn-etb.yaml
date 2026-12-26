@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hero of the Nyxborn: when it enters, a 1/1 Human Soldier (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Hero of the Nyxborn]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes]
+    hand: [Hero of the Nyxborn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hero of the Nyxborn"
+  - choose: "Pay with Mountain, Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Human Soldier Token: [1, 1] }

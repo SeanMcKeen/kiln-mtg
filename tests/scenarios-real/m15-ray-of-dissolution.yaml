@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ray of Dissolution: destroy target enchantment; gain 3 life (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Ray of Dissolution]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Ray of Dissolution]
+  - battlefield: [Levitation]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ray of Dissolution"
+  - choose: "Target Levitation (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Levitation] }
+  life: { P1: 23 }

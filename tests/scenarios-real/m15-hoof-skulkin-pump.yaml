@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hoof Skulkin: {3}: target green creature gets +1/+1 (CR 602.2)"
+cr: ["602.2", "105.2"]
+verifies: [Hoof Skulkin]
+players:
+  - battlefield: [Hoof Skulkin, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hoof Skulkin ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

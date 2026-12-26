@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Angel of the God-Pharaoh: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Angel of the God-Pharaoh]
+players:
+  - battlefield: [Angel of the God-Pharaoh]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Angel of the God-Pharaoh attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

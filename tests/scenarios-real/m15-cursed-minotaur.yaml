@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cursed Minotaur: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Cursed Minotaur]
+players:
+  - battlefield: [Cursed Minotaur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cursed Minotaur attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
