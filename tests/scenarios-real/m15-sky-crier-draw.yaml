@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sky Crier: {3}{W}: you and target opponent each draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Sky Crier]
+players:
+  - battlefield: [Sky Crier, Plains, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Sol Ring, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sky Crier ability 3"
+  - choose: Target P2
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [Sol Ring] }

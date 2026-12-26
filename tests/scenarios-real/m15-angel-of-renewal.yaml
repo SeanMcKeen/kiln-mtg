@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Angel of Renewal: when it enters, gain 1 life for each creature you control (CR 608.2h)"
+cr: ["608.2h", "119.3"]
+verifies: [Angel of Renewal]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Angel of Renewal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Angel of Renewal"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

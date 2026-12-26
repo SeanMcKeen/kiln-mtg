@@ -2241,30 +2241,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             // "artifact, enchantment, or creature with power 4 or greater"
             // (Exorcise): the power limits only the creature, as a
             // noncreature has no power (CR 208.3).
-            let others: Vec<String> = f
-                .types
-                .iter()
-                .filter(|t| *t != "creature")
-                .cloned()
-                .collect();
-            if f.any_of.is_empty() && !others.is_empty() && others.len() < f.types.len() {
-                f.types.clear();
-                f.any_of = vec![
-                    ObjectFilter {
-                        types: others,
-                        ..ObjectFilter::default()
-                    },
-                    ObjectFilter {
-                        types: vec!["creature".into()],
-                        min_power: min,
-                        max_power: max,
-                        ..ObjectFilter::default()
-                    },
-                ];
-            } else {
-                f.min_power = min;
-                f.max_power = max;
-            }
+            let g = creature_part(&mut f);
+            g.min_power = min;
+            g.max_power = max;
         }
     }
     // "with mana value 3 or less" / "or greater" (CR 202.3).
@@ -2281,18 +2260,20 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         }
     }
     // "creature with flying", "creatures without flying" (CR 702.9).
+    // "artifact, enchantment, or creature with flying" (Shattered Wings):
+    // the keyword limits only the creature, the noun it follows.
     let mut probe = *c;
     if probe.lit(" without ")
         && let Some(k) = keyword(&mut probe)
     {
-        f.without_keyword.push(k);
+        creature_part(&mut f).without_keyword.push(k);
         *c = probe;
     } else {
         let mut probe = *c;
         if probe.lit(" with ")
             && let Some(k) = keyword(&mut probe)
         {
-            f.with_keyword.push(k);
+            creature_part(&mut f).with_keyword.push(k);
             *c = probe;
         }
     }
@@ -2310,6 +2291,41 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         *c = probe;
     }
     Some((f, plural))
+}
+
+/// The part of a type list a trailing creature-only limit applies to: in
+/// "artifact, enchantment, or creature with power 4 or greater" (Exorcise)
+/// or "… or creature with flying" (Shattered Wings) the limit follows, and so
+/// modifies, only "creature". Such a list becomes `any_of` [the other types,
+/// creatures with the limit], and the creature filter is returned; any other
+/// filter is returned whole.
+fn creature_part(f: &mut ObjectFilter) -> &mut ObjectFilter {
+    let split_before = f.types.is_empty()
+        && f.any_of.len() == 2
+        && f.any_of[1].types == ["creature"]
+        && f.any_of[0].types.iter().all(|t| t != "creature");
+    let others: Vec<String> = f
+        .types
+        .iter()
+        .filter(|t| *t != "creature")
+        .cloned()
+        .collect();
+    if !split_before && f.any_of.is_empty() && !others.is_empty() && others.len() < f.types.len() {
+        f.types.clear();
+        f.any_of = vec![
+            ObjectFilter {
+                types: others,
+                ..ObjectFilter::default()
+            },
+            ObjectFilter {
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            },
+        ];
+    } else if !split_before {
+        return f;
+    }
+    &mut f.any_of[1]
 }
 
 // ---- targets and recipients ----------------------------------------------------
@@ -14373,6 +14389,31 @@ mod tests {
         );
         one("Scry 2, then draw a card.", "Preordain", true);
         one("Add {B}{B}{B}.", "Dark Ritual", true);
+    }
+
+    /// A trailing "with [keyword]" after a type list limits only the creature
+    /// it follows (Shattered Wings): any artifact or enchantment is a legal
+    /// target, a creature only with flying.
+    #[test]
+    fn keyword_limits_only_the_creature() {
+        let p = one(
+            "Destroy target artifact, enchantment, or creature with flying.",
+            "Shattered Wings",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#""any_of":[{"types":["artifact","enchantment"]},{"types":["creature"],"with_keyword":["flying"]}]"#),
+            "{json}"
+        );
+        // A lone creature keeps the keyword on the filter itself.
+        let p = one("Destroy all creatures with flying.", "Whirlwind", true);
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#""types":["creature"],"with_keyword":["flying"]"#)
+                && !json.contains("any_of"),
+            "{json}"
+        );
     }
 
     #[test]

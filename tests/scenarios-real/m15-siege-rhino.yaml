@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Siege Rhino: when it enters, each opponent loses 3 and you gain 3 (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Siege Rhino]
+players:
+  - battlefield: [Plains, Swamp, Forest, Test Wastes]
+    hand: [Siege Rhino]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Siege Rhino"
+  - choose: "Pay with Plains, Swamp, Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

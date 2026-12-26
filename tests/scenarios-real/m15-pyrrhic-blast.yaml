@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pyrrhic Blast: sacrifice a creature; damage equal to its power; draw (CR 601.2h)"
+cr: ["601.2h", "608.2h"]
+verifies: [Pyrrhic Blast]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Pyrrhic Blast]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pyrrhic Blast"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite], P1.graveyard: [Grizzly Bears, Pyrrhic Blast] }

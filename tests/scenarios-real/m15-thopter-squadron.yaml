@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Thopter Squadron: enters with three +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "702.9b"]
+verifies: [Thopter Squadron]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Thopter Squadron]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thopter Squadron"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Thopter Squadron: [3, 3] }
