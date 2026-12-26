@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Acid Web Spider: when it enters, you may destroy target Equipment (CR 701.8a)"
+cr: ["701.8a", "603.5"]
+verifies: [Acid Web Spider]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Acid Web Spider]
+  - battlefield: ["Ogre's Cleaver"]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Acid Web Spider"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Ogre's Cleaver (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: ["Ogre's Cleaver"] }

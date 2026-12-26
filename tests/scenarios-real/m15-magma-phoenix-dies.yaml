@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Magma Phoenix: when it dies, 3 damage to each creature and each player (CR 603.6c)"
+cr: ["603.6c", "120.3a"]
+verifies: [Magma Phoenix]
+players:
+  - battlefield: [Magma Phoenix, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 17 }
+  zones: { P2.graveyard: [Grizzly Bears] }

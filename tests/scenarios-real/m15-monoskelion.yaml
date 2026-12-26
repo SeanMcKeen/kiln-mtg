@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Monoskelion: it enters with a +1/+1 counter (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Monoskelion]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Monoskelion]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Monoskelion"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Monoskelion: { +1/+1: 1 } }

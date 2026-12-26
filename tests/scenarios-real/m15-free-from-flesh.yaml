@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Free from Flesh: +2/+2 and two oil counters (CR 122.1)"
+cr: ["122.1", "611.2c"]
+verifies: [Free from Flesh]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Free from Flesh]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Free from Flesh"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  counters: { Grizzly Bears: { oil: 2 } }

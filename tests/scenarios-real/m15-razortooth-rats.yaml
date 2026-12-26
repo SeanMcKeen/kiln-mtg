@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Razortooth Rats: attacks (CR 702.36b)"
+cr: ["702.36b", "510.1"]
+verifies: [Razortooth Rats]
+players:
+  - battlefield: [Razortooth Rats]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Razortooth Rats attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

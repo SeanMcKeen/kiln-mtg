@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grasping Longneck: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Grasping Longneck]
+players:
+  - battlefield: [Grasping Longneck]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grasping Longneck attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

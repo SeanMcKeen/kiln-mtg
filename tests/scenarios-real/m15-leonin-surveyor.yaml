@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Leonin Surveyor: attacks (CR 702.7b)"
+cr: ["702.7b", "611.3a"]
+verifies: [Leonin Surveyor]
+players:
+  - battlefield: [Leonin Surveyor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Leonin Surveyor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

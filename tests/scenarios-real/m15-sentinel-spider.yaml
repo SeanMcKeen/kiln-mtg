@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sentinel Spider: attacks (CR 702.20b)"
+cr: ["702.20b", "702.17b"]
+verifies: [Sentinel Spider]
+players:
+  - battlefield: [Sentinel Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sentinel Spider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  tapped: { Sentinel Spider: false }
