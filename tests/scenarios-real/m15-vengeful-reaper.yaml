@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vengeful Reaper: attacks (CR 702.9b)"
+cr: ["702.9b", "702.2b"]
+verifies: [Vengeful Reaper]
+players:
+  - battlefield: [Vengeful Reaper]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vengeful Reaper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

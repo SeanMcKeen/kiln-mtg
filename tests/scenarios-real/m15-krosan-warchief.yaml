@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Krosan Warchief: Beast spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "205.3m"]
+verifies: [Krosan Warchief]
+players:
+  - battlefield: [Krosan Warchief, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Thragtusk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thragtusk
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25 }

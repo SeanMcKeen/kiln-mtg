@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Strix Lookout: attacks (CR 702.20b)"
+cr: ["702.20b", "702.9b"]
+verifies: [Strix Lookout]
+players:
+  - battlefield: [Strix Lookout]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Strix Lookout attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Strix Lookout: false }

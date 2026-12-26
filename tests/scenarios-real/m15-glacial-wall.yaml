@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Glacial Wall: a 0/7 defender (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Glacial Wall]
+players:
+  - battlefield: [Glacial Wall]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Glacial Wall: [0, 7] } }

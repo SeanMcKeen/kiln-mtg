@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Corpse Cur: attacks (CR 702.90b)"
+cr: ["702.90b", "510.1"]
+verifies: [Corpse Cur]
+players:
+  - battlefield: [Corpse Cur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Corpse Cur attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 2 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shadow Sliver: attacks (CR 702.28b)"
+cr: ["702.28b", "613.1f"]
+verifies: [Shadow Sliver]
+players:
+  - battlefield: [Shadow Sliver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shadow Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

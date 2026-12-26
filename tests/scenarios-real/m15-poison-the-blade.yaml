@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Poison the Blade: target creature gains deathtouch; draw (CR 702.2b)"
+cr: ["702.2b", "121.1"]
+verifies: [Poison the Blade]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Poison the Blade]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Poison the Blade
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

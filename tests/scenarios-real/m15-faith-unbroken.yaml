@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Faith Unbroken: when it enters, exile target creature an opponent controls (CR 610.3)"
+cr: ["610.3", "303.4a"]
+verifies: [Faith Unbroken]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Faith Unbroken]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Faith Unbroken
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }
+  pt: { Grizzly Bears: [4, 4] }

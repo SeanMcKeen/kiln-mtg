@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Woodland Changeling: changeling, so it is a Sliver (CR 702.73a)"
+cr: ["702.73a", "205.3m"]
+verifies: [Woodland Changeling]
+players:
+  - battlefield: [Woodland Changeling, Cleaving Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Woodland Changeling: [4, 2] } }

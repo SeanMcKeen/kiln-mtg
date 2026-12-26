@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shivan Dragon: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Shivan Dragon]
+players:
+  - battlefield: [Shivan Dragon]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shivan Dragon attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

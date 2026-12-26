@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Leatherback Baloth: a 4/5 creature (CR 208.1)"
+cr: ["208.1", "202.1"]
+verifies: [Leatherback Baloth]
+players:
+  - battlefield: [Leatherback Baloth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Leatherback Baloth: [4, 5] } }

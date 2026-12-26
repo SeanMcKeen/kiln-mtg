@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Eject: return target nonland permanent; draw (CR 400.7)"
+cr: ["400.7", "101.2"]
+verifies: [Eject]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Eject]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Eject
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Sol Ring], P1.hand: [Memnite] }

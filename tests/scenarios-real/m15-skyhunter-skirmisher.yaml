@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skyhunter Skirmisher: attacks (CR 702.4b)"
+cr: ["702.4b", "702.9b"]
+verifies: [Skyhunter Skirmisher]
+players:
+  - battlefield: [Skyhunter Skirmisher]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skyhunter Skirmisher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gollum's Bite: target creature gets -2/-2 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: ["Gollum's Bite"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Gollum's Bite"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gollum's Bite"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

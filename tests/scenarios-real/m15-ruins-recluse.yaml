@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ruins Recluse: {3}{G}: a +1/+1 counter on it (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Ruins Recluse]
+players:
+  - battlefield: [Ruins Recluse, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ruins Recluse ability 3"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Ruins Recluse: { +1/+1: 1 } }

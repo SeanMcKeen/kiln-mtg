@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Cloak of Mists: enchanted creature can't be blocked (CR 509.1b)"
+cr: ["509.1b", "303.4a"]
+verifies: [Cloak of Mists]
+players:
+  - battlefield: [Island, Test Wastes, Grizzly Bears]
+    hand: [Cloak of Mists]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cloak of Mists
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

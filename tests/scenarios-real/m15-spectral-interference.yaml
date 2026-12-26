@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Spectral Interference: counter target artifact or creature spell unless its controller pays {4} (CR 701.6a)"
+cr: ["701.6a", "118.12"]
+verifies: [Spectral Interference]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Spectral Interference]
+  - battlefield: [Forest, Test Wastes]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Test Wastes" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Spectral Interference
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
