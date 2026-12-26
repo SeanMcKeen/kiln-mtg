@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bonds of Mortality: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Bonds of Mortality]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Bonds of Mortality]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bonds of Mortality
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

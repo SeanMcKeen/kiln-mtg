@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shroudstomper: when it enters, each opponent loses 2; gain 2 and draw (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Shroudstomper]
+players:
+  - battlefield: [Plains, Plains, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shroudstomper]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shroudstomper
+  - choose: "Pay with Plains, Plains, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
+  zones: { P1.hand: [Memnite] }

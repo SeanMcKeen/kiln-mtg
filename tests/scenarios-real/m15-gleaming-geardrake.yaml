@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gleaming Geardrake: when it enters, investigate (CR 701.16a)"
+cr: ["701.16a", "603.2"]
+verifies: [Gleaming Geardrake]
+players:
+  - battlefield: [Island, Mountain]
+    hand: [Gleaming Geardrake]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gleaming Geardrake
+  - choose: "Pay with Island, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Mountain, Gleaming Geardrake, Clue] }

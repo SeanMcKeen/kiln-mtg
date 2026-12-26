@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Angel's Feather: a player casting a white spell may gain you 1 life (CR 603.2)"
+cr: ["603.2", "105.2"]
+verifies: ["Angel's Feather"]
+players:
+  - battlefield: ["Angel's Feather", Plains]
+    hand: [Sacred Cat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sacred Cat
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P1: 21 }

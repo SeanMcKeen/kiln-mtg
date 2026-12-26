@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Jawbone Duelist: attacks (CR 702.164c)"
+cr: ["702.164c", "702.4b"]
+verifies: [Jawbone Duelist]
+players:
+  - battlefield: [Jawbone Duelist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Jawbone Duelist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  poison: { P2: 2 }

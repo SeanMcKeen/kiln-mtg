@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nylea's Forerunner: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: ["Nylea's Forerunner"]
+players:
+  - battlefield: ["Nylea's Forerunner"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Nylea's Forerunner attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

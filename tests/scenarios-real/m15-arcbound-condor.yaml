@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Condor: modular 3 (CR 702.43a)"
+cr: ["702.43a", "702.9b"]
+verifies: [Arcbound Condor]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Arcbound Condor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Condor
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Arcbound Condor: [3, 3] }

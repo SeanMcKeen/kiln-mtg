@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Boots of Speed: equipped creature gets +1/+0 and haste (CR 702.6a)"
+cr: ["702.6a", "702.10b"]
+verifies: [Boots of Speed]
+players:
+  - battlefield: [Boots of Speed, Grizzly Bears, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Boots of Speed ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

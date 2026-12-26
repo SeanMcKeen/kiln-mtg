@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Misty Palms Oasis: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Misty Palms Oasis]
+players:
+  - battlefield: [Misty Palms Oasis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Misty Palms Oasis for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

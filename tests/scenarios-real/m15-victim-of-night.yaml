@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Victim of Night: destroy target non-Vampire, non-Werewolf, non-Zombie creature (CR 701.8a)"
+cr: ["701.8a", "205.3m"]
+verifies: [Victim of Night]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Victim of Night]
+  - battlefield: [Grizzly Bears, Rotting Rats]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Victim of Night
+  - check: { decision: { options_exclude: ["Target Rotting Rats (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

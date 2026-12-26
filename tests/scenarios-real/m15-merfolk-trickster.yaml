@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Merfolk Trickster: when it enters, tap target creature an opponent controls (CR 701.26a)"
+cr: ["701.26a", "613.1f"]
+verifies: [Merfolk Trickster]
+players:
+  - battlefield: [Island, Island]
+    hand: [Merfolk Trickster]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Merfolk Trickster
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

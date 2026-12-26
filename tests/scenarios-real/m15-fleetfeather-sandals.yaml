@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Fleetfeather Sandals: equipped creature has flying and haste (CR 702.6a)"
+cr: ["702.6a", "702.9b"]
+verifies: [Fleetfeather Sandals]
+players:
+  - battlefield: [Fleetfeather Sandals, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fleetfeather Sandals ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

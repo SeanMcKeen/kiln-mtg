@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Smite the Deathless: 3 damage; if it would die, exile it instead (CR 614.1a)"
+cr: ["614.1a", "120.3a"]
+verifies: [Smite the Deathless]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Smite the Deathless]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Smite the Deathless
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

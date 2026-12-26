@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spore Swarm: three 1/1 Saprolings (CR 111.1)"
+cr: ["111.1", "608.2"]
+verifies: [Spore Swarm]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spore Swarm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Spore Swarm
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Saproling Token, Saproling Token, Saproling Token] }

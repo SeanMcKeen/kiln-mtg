@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Elvish Aberration: {T}: add {G}{G}{G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Elvish Aberration]
+players:
+  - battlefield: [Elvish Aberration]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Elvish Aberration for {G}{G}{G}"
+expect:
+  pool: { P1: "{G}{G}{G}" }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Penumbra Spider: when it dies, a 2/4 Spider with reach (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Penumbra Spider]
+players:
+  - battlefield: [Penumbra Spider, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Spider Token] }

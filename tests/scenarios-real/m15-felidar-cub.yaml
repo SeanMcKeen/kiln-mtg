@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Felidar Cub: sacrifice it: destroy target enchantment (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Felidar Cub]
+players:
+  - battlefield: [Felidar Cub]
+  - battlefield: [Levitation]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Felidar Cub ability 1"
+  - choose: "Target Levitation (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Felidar Cub], P2.graveyard: [Levitation] }
