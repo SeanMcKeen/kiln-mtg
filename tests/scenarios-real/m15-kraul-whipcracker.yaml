@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kraul Whipcracker: attacks (CR 510.1)"
+cr: ["510.1", "702.17b"]
+verifies: [Kraul Whipcracker]
+players:
+  - battlefield: [Kraul Whipcracker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kraul Whipcracker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

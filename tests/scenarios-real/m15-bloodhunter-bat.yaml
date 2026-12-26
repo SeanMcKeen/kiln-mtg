@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bloodhunter Bat: when it enters, target player loses 2 and you gain 2 (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Bloodhunter Bat]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Bloodhunter Bat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bloodhunter Bat"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

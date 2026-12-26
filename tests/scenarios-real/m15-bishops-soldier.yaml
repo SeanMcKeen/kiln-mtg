@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bishop's Soldier: attacks (CR 702.15b)"
+cr: ["702.15b", "510.1"]
+verifies: ["Bishop's Soldier"]
+players:
+  - battlefield: ["Bishop's Soldier"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Bishop's Soldier attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

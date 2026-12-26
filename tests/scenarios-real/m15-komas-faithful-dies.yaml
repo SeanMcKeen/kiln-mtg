@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Koma's Faithful: when it dies, each player mills three (CR 603.6c)"
+cr: ["603.6c", "701.13a"]
+verifies: ["Koma's Faithful"]
+players:
+  - battlefield: ["Koma's Faithful", Swamp]
+    hand: [Village Rites]
+    library: [Island, Island, Island, Forest, Forest]
+  - library: [Memnite, Ornithopter, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter, Sol Ring], P1.library: [] }

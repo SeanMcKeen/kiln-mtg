@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mage Hunter: an opponent casting an instant or sorcery loses 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Mage Hunter]
+players:
+  - battlefield: [Mage Hunter]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 19 }

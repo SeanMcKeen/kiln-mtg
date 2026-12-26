@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Glaring Aegis: enchanted creature gets +1/+3; when it enters, tap target creature an opponent controls (CR 303.4a)"
+cr: ["303.4a", "701.26a"]
+verifies: [Glaring Aegis]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Glaring Aegis]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glaring Aegis"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 5] }
+  tapped: { Memnite: true }

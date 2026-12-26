@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Enraged Huorn: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Enraged Huorn]
+players:
+  - battlefield: [Enraged Huorn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Enraged Huorn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Samite Herbalist: attacks (CR 603.2)"
+cr: ["603.2", "701.22a"]
+verifies: [Samite Herbalist]
+players:
+  - battlefield: [Samite Herbalist]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Samite Herbalist attacks P2
+  - pass_all
+  - choose: Stop
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 18 }

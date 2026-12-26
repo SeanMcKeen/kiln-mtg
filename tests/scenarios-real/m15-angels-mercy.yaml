@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Angel's Mercy: gain 7 life (CR 119.3)"
+cr: ["119.3", "115.1"]
+verifies: ["Angel's Mercy"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: ["Angel's Mercy"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Angel's Mercy"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 27 }

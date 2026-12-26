@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sickleslicer: living weapon; +2/+2 (CR 702.92a)"
+cr: ["702.92a", "301.5"]
+verifies: [Sickleslicer]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sickleslicer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sickleslicer"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Phyrexian Germ Token: [2, 2] }
