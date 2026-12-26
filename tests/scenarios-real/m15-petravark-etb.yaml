@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Petravark: when it enters, exile target land (CR 406.2)"
+cr: ["406.2", "603.2"]
+verifies: [Petravark]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Petravark]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Petravark"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Forest (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Forest] }

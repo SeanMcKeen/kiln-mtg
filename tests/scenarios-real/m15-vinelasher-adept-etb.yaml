@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vinelasher Adept: when it enters, three +1/+1 counters on target creature (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Vinelasher Adept]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Vinelasher Adept]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vinelasher Adept"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { +1/+1: 3 } }

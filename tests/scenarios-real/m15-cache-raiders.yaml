@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cache Raiders: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cache Raiders]
+players:
+  - battlefield: [Cache Raiders]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cache Raiders attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

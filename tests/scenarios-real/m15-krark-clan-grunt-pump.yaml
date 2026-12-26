@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Krark-Clan Grunt: sacrifice an artifact: +1/+0 and first strike (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Krark-Clan Grunt]
+players:
+  - battlefield: [Krark-Clan Grunt, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Krark-Clan Grunt ability 1"
+  - pass_all
+expect:
+  pt: { Krark-Clan Grunt: [3, 2] }

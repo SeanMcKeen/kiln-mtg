@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Museum Nightwatch: when it dies, a 2/2 Detective (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Museum Nightwatch]
+players:
+  - battlefield: [Museum Nightwatch, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Detective Token: [2, 2] }

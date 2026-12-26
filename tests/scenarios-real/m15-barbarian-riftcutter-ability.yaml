@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Barbarian Riftcutter: sacrifice it: destroy target land (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Barbarian Riftcutter]
+players:
+  - battlefield: [Barbarian Riftcutter, Mountain]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Barbarian Riftcutter ability 1"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

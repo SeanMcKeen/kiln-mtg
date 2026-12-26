@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Scuttling Death: sacrifice it: target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Scuttling Death]
+players:
+  - battlefield: [Scuttling Death]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scuttling Death ability 1"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

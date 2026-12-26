@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Prized Elephant: +1/+1 while you control a Forest (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Prized Elephant]
+players:
+  - battlefield: [Prized Elephant, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Prized Elephant: [4, 4] } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dementia Bat: sacrifice it: target player discards two cards (CR 701.9a)"
+cr: ["701.9a", "602.2"]
+verifies: [Dementia Bat]
+players:
+  - battlefield: [Dementia Bat, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dementia Bat ability 2"
+  - choose: Target P2
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter], P2.hand: [] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seasoned Consultant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Seasoned Consultant]
+players:
+  - battlefield: [Seasoned Consultant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Seasoned Consultant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

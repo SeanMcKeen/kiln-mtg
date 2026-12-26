@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Neurok Replica: sacrifice it: return target creature to its owner's hand (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Neurok Replica]
+players:
+  - battlefield: [Neurok Replica, Island, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Neurok Replica ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

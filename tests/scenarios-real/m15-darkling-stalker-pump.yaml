@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Darkling Stalker: {B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Darkling Stalker]
+players:
+  - battlefield: [Darkling Stalker, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darkling Stalker ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Darkling Stalker: [2, 2] }

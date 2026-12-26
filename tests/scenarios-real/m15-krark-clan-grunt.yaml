@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Krark-Clan Grunt: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Krark-Clan Grunt]
+players:
+  - battlefield: [Krark-Clan Grunt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Krark-Clan Grunt attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

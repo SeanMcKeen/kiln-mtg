@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cloud Crusader: attacks (CR 702.9b)"
+cr: ["702.9b", "702.7b"]
+verifies: [Cloud Crusader]
+players:
+  - battlefield: [Cloud Crusader]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cloud Crusader attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

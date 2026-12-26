@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kraul Warrior: {5}{G}: +3/+3 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Kraul Warrior]
+players:
+  - battlefield: [Kraul Warrior, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kraul Warrior ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Kraul Warrior: [5, 5] }

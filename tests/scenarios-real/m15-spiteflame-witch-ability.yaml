@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Spiteflame Witch: {B}{R}: each player loses 1 life (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Spiteflame Witch]
+players:
+  - battlefield: [Spiteflame Witch, Swamp, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spiteflame Witch ability 1"
+  - choose: "Pay with Swamp, Mountain"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }

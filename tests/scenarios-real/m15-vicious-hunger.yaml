@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vicious Hunger: 2 damage to target creature and you gain 2 (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: [Vicious Hunger]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Vicious Hunger]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vicious Hunger"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Feral Ridgewolf: {1}{R}: +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Feral Ridgewolf]
+players:
+  - battlefield: [Feral Ridgewolf, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Feral Ridgewolf ability 2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Feral Ridgewolf: [3, 2] }

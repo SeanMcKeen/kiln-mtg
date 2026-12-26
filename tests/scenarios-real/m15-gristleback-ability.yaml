@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gristleback: sacrifice it: gain life equal to its power (CR 119.3)"
+cr: ["119.3", "608.2h"]
+verifies: [Gristleback]
+players:
+  - battlefield: [Gristleback]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gristleback ability 2"
+  - pass_all
+expect:
+  life: { P1: 22 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pith Driller: when it enters, a -1/-1 counter on target creature (CR 122.1)"
+cr: ["122.1", "704.5f"]
+verifies: [Pith Driller]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Pith Driller]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pith Driller"
+  - choose: "Pay {B/P} with {B}"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

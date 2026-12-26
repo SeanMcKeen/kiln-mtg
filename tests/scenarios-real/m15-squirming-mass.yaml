@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Squirming Mass: attacks (CR 702.36b)"
+cr: ["702.36b", "510.1"]
+verifies: [Squirming Mass]
+players:
+  - battlefield: [Squirming Mass]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Squirming Mass attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

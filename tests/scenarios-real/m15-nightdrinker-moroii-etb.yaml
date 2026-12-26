@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nightdrinker Moroii: when it enters, you lose 3 life (CR 119.3)"
+cr: ["119.3", "603.2"]
+verifies: [Nightdrinker Moroii]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Nightdrinker Moroii]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nightdrinker Moroii"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17 }

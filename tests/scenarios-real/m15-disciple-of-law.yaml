@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disciple of Law: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Disciple of Law]
+players:
+  - battlefield: [Disciple of Law]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Disciple of Law attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

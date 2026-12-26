@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Masked Blackguard: {2}{B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Masked Blackguard]
+players:
+  - battlefield: [Masked Blackguard, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Masked Blackguard ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Masked Blackguard: [3, 2] }

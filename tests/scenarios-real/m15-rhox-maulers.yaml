@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rhox Maulers: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Rhox Maulers]
+players:
+  - battlefield: [Rhox Maulers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rhox Maulers attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

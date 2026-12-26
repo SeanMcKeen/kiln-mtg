@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Dapper Shieldmate: +2/+0 during your turn (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Dapper Shieldmate]
+players:
+  - battlefield: [Dapper Shieldmate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Dapper Shieldmate: [4, 2] } }

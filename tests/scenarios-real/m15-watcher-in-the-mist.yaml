@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Watcher in the Mist: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Watcher in the Mist]
+players:
+  - battlefield: [Watcher in the Mist]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Watcher in the Mist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

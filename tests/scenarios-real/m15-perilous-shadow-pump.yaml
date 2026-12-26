@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Perilous Shadow: {1}{B}: +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Perilous Shadow]
+players:
+  - battlefield: [Perilous Shadow, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Perilous Shadow ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Perilous Shadow: [2, 6] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Auriok Transfixer: {W}, {T}: tap target artifact (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Auriok Transfixer]
+players:
+  - battlefield: [Auriok Transfixer, Plains]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Auriok Transfixer ability 1"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  tapped: { Sol Ring: true }

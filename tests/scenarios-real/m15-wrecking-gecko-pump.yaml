@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wrecking Gecko: {6}{G}{G}: +4/+4 and trample (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Wrecking Gecko]
+players:
+  - battlefield: [Wrecking Gecko, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wrecking Gecko ability 2"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Wrecking Gecko: [9, 9] }

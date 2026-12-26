@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Yavimaya Ancients: {G}: +1/-2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Yavimaya Ancients]
+players:
+  - battlefield: [Yavimaya Ancients, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Yavimaya Ancients ability 1"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Yavimaya Ancients: [3, 5] }

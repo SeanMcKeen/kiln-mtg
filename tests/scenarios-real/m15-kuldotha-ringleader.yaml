@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kuldotha Ringleader: attacks (CR 702.91a)"
+cr: ["702.91a", "508.1d"]
+verifies: [Kuldotha Ringleader]
+players:
+  - battlefield: [Kuldotha Ringleader]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kuldotha Ringleader attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

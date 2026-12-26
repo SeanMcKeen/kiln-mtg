@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Two-Headed Zombie: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Two-Headed Zombie]
+players:
+  - battlefield: [Two-Headed Zombie]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Two-Headed Zombie attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
