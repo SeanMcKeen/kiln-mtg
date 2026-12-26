@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wu Infantry: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Wu Infantry]
+players:
+  - battlefield: [Wu Infantry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wu Infantry attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

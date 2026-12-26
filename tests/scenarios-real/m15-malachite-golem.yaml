@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Malachite Golem: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Malachite Golem]
+players:
+  - battlefield: [Malachite Golem]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Malachite Golem attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

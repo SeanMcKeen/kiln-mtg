@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Hardy Veteran: +0/+2 during your turn (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Hardy Veteran]
+players:
+  - battlefield: [Hardy Veteran]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Hardy Veteran: [2, 4] } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Storm Shaman: {R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Storm Shaman]
+players:
+  - battlefield: [Storm Shaman, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Storm Shaman ability 1"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Storm Shaman: [1, 4] }

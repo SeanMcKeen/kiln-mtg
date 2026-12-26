@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shu Defender: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Shu Defender]
+players:
+  - battlefield: [Shu Defender]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shu Defender attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

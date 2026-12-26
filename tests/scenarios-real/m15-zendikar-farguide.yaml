@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zendikar Farguide: attacks (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Zendikar Farguide]
+players:
+  - battlefield: [Zendikar Farguide]
+  - battlefield: [Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Zendikar Farguide attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

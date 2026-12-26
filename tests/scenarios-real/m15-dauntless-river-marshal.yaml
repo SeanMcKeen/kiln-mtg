@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dauntless River Marshal: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dauntless River Marshal]
+players:
+  - battlefield: [Dauntless River Marshal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dauntless River Marshal attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

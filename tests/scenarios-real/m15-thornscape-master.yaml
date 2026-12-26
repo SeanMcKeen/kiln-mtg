@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thornscape Master: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Thornscape Master]
+players:
+  - battlefield: [Thornscape Master]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thornscape Master attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

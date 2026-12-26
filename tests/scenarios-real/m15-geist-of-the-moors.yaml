@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Geist of the Moors: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Geist of the Moors]
+players:
+  - battlefield: [Geist of the Moors]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Geist of the Moors attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

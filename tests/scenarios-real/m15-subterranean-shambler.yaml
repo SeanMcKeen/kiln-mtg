@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Subterranean Shambler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Subterranean Shambler]
+players:
+  - battlefield: [Subterranean Shambler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Subterranean Shambler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

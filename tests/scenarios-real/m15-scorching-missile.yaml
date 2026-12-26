@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scorching Missile: 4 damage to target player (CR 120.3a)"
+cr: ["120.3a", "115.4"]
+verifies: [Scorching Missile]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Scorching Missile]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scorching Missile"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 16 }

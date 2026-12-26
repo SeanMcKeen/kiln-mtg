@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Imperial Outrider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Imperial Outrider]
+players:
+  - battlefield: [Imperial Outrider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Imperial Outrider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

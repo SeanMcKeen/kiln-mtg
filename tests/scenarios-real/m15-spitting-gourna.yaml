@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spitting Gourna: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Spitting Gourna]
+players:
+  - battlefield: [Spitting Gourna]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spitting Gourna attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

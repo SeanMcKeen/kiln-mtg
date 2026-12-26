@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mystic Penitent: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Mystic Penitent]
+players:
+  - battlefield: [Mystic Penitent]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mystic Penitent attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Mystic Penitent: false }

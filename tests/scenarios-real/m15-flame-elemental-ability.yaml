@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flame Elemental: sacrifice it: damage equal to its power to target creature (CR 608.2h)"
+cr: ["608.2h", "120.3a"]
+verifies: [Flame Elemental]
+players:
+  - battlefield: [Flame Elemental, Mountain]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flame Elemental ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

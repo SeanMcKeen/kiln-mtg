@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Defender en-Vec: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Defender en-Vec]
+players:
+  - battlefield: [Defender en-Vec]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Defender en-Vec attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

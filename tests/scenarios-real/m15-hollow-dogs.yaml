@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hollow Dogs: attacks (CR 603.2)"
+cr: ["603.2", "510.1"]
+verifies: [Hollow Dogs]
+players:
+  - battlefield: [Hollow Dogs]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hollow Dogs attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Darigaaz's Attendant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Darigaaz's Attendant"]
+players:
+  - battlefield: ["Darigaaz's Attendant"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Darigaaz's Attendant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

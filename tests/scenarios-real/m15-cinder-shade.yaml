@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cinder Shade: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cinder Shade]
+players:
+  - battlefield: [Cinder Shade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cinder Shade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

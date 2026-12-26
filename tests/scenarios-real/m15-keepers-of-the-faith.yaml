@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Keepers of the Faith: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Keepers of the Faith]
+players:
+  - battlefield: [Keepers of the Faith]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Keepers of the Faith attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

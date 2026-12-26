@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bramble Creeper: attacks (CR 603.2)"
+cr: ["603.2", "510.1"]
+verifies: [Bramble Creeper]
+players:
+  - battlefield: [Bramble Creeper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bramble Creeper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

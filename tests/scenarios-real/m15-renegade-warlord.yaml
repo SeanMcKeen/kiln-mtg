@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Renegade Warlord: attacks (CR 702.7b)"
+cr: ["702.7b", "603.2"]
+verifies: [Renegade Warlord]
+players:
+  - battlefield: [Renegade Warlord]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Renegade Warlord attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Slashing Tiger: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Slashing Tiger]
+players:
+  - battlefield: [Slashing Tiger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Slashing Tiger attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

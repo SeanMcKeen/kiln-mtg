@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cinder Shade: {B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Cinder Shade]
+players:
+  - battlefield: [Cinder Shade, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cinder Shade ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Cinder Shade: [2, 2] }

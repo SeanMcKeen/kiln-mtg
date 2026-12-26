@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Welkin Guide: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Welkin Guide]
+players:
+  - battlefield: [Welkin Guide]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Welkin Guide attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

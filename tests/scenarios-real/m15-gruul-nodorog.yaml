@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gruul Nodorog: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Gruul Nodorog]
+players:
+  - battlefield: [Gruul Nodorog]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gruul Nodorog attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

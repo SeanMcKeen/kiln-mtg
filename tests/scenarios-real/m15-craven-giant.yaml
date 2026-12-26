@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Craven Giant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Craven Giant]
+players:
+  - battlefield: [Craven Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Craven Giant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

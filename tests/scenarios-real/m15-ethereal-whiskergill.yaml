@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ethereal Whiskergill: attacks (CR 508.1c)"
+cr: ["508.1c", "702.9b"]
+verifies: [Ethereal Whiskergill]
+players:
+  - battlefield: [Ethereal Whiskergill]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ethereal Whiskergill attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

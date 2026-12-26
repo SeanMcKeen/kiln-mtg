@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Harvest Gwyllion: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Harvest Gwyllion]
+players:
+  - battlefield: [Harvest Gwyllion]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Harvest Gwyllion attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

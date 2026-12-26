@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pewter Golem: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Pewter Golem]
+players:
+  - battlefield: [Pewter Golem]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pewter Golem attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dakmor Ghoul: when it enters, target opponent loses 2, you gain 2 (CR 119.3)"
+cr: ["119.3", "603.2"]
+verifies: [Dakmor Ghoul]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Dakmor Ghoul]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dakmor Ghoul"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
