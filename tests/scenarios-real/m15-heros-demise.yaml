@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hero's Demise: destroy target legendary creature (CR 701.8a)"
+cr: ["701.8a", "205.4d"]
+verifies: ["Hero's Demise"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Hero's Demise"]
+  - battlefield: [Rorix Bladewing, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hero's Demise"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Rorix Bladewing (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Rorix Bladewing] }

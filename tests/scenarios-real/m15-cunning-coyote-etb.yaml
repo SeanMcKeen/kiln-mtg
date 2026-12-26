@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cunning Coyote: when it enters, another target creature you control gets +1/+1 and haste (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Cunning Coyote]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Cunning Coyote]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cunning Coyote"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

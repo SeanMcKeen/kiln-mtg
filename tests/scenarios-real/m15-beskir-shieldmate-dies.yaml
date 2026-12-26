@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Beskir Shieldmate: when it dies, a 1/1 Human Warrior (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Beskir Shieldmate]
+players:
+  - battlefield: [Beskir Shieldmate, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Human Warrior Token: [1, 1] }

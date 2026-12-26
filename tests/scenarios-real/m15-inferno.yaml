@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Inferno: 6 damage to each creature and each player (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Inferno]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Inferno]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inferno"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 14, P2: 14 }
+  zones: { P2.graveyard: [Grizzly Bears] }

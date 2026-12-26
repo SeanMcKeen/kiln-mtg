@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tsunami: destroy all Islands (CR 701.8a)"
+cr: ["701.8a", "205.3i"]
+verifies: [Tsunami]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Tsunami]
+  - battlefield: [Island, Mountain]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tsunami"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], P2.battlefield: [Mountain] }

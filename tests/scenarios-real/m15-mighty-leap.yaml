@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mighty Leap: +2/+2 and flying (CR 611.2c)"
+cr: ["611.2c", "702.9b"]
+verifies: [Mighty Leap]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Mighty Leap]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mighty Leap"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

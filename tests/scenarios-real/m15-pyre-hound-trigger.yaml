@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pyre Hound: casting an instant or sorcery puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Pyre Hound]
+players:
+  - battlefield: [Pyre Hound, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Pyre Hound: { +1/+1: 1 } }

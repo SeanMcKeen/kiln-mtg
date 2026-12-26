@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grizzled Outrider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Grizzled Outrider]
+players:
+  - battlefield: [Grizzled Outrider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzled Outrider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

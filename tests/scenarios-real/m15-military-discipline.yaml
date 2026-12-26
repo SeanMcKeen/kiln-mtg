@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Military Discipline: enchanted creature gets +1/+0 (CR 303.4a)"
+cr: ["303.4a", "702.7b"]
+verifies: [Military Discipline]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Military Discipline]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Military Discipline"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sightless Ghoul: undying returns it with a +1/+1 counter (CR 702.93a)"
+cr: ["702.93a", "603.6c"]
+verifies: [Sightless Ghoul]
+players:
+  - battlefield: [Sightless Ghoul, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Sightless Ghoul: { +1/+1: 1 } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Imperial Ceratops: enrage, being dealt damage gains you 2 life (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Imperial Ceratops]
+players:
+  - battlefield: [Imperial Ceratops, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Imperial Ceratops (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

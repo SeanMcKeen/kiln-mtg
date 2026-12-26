@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boltwing Marauder: another creature you control entering triggers it (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Boltwing Marauder]
+players:
+  - battlefield: [Boltwing Marauder, Forest, Test Wastes]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
