@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dispersal Technician: when it enters, you may return target artifact to its owner's hand (CR 603.5)"
+cr: ["603.5", "400.7"]
+verifies: [Dispersal Technician]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dispersal Technician]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dispersal Technician"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.hand: [Sol Ring] }

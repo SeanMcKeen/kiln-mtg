@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Duskworker: {3}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Duskworker]
+players:
+  - battlefield: [Duskworker, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Duskworker ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Duskworker: [3, 2] }

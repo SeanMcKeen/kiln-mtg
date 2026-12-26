@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kor Aeronaut: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Kor Aeronaut]
+players:
+  - battlefield: [Kor Aeronaut]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kor Aeronaut attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

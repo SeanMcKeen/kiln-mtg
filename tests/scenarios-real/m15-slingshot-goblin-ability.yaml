@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Slingshot Goblin: {R}, {T}: 2 damage to target blue creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Slingshot Goblin]
+players:
+  - battlefield: [Slingshot Goblin, Mountain]
+  - battlefield: [Vodalian Soldiers]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Slingshot Goblin ability 1"
+  - choose: "Target Vodalian Soldiers (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Vodalian Soldiers] }

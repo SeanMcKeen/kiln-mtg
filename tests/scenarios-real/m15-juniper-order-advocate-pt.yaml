@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Juniper Order Advocate: a static bonus to other creatures (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Juniper Order Advocate]
+players:
+  - battlefield: [Juniper Order Advocate, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [3, 3] } }

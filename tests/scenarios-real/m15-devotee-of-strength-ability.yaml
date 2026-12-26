@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Devotee of Strength: {4}{G}: target creature gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Devotee of Strength]
+players:
+  - battlefield: [Devotee of Strength, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Devotee of Strength ability 1"
+  - choose: "Target Devotee of Strength (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Devotee of Strength: [5, 4] }

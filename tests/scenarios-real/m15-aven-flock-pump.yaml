@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Aven Flock: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Aven Flock]
+players:
+  - battlefield: [Aven Flock, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Aven Flock ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Aven Flock: [2, 4] }

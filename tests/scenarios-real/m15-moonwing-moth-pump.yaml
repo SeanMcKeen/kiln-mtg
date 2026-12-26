@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Moonwing Moth: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Moonwing Moth]
+players:
+  - battlefield: [Moonwing Moth, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Moonwing Moth ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Moonwing Moth: [2, 2] }

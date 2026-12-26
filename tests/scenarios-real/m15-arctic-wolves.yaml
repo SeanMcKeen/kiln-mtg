@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Arctic Wolves: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Arctic Wolves]
+players:
+  - battlefield: [Arctic Wolves]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Arctic Wolves attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

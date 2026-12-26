@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Relentless Hunter: {1}{R}{G}: +1/+1 and trample (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Relentless Hunter]
+players:
+  - battlefield: [Relentless Hunter, Mountain, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Relentless Hunter ability 1"
+  - choose: "Pay with Mountain, Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Relentless Hunter: [4, 4] }

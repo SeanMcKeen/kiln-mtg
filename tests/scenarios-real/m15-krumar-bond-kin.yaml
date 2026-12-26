@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Krumar Bond-Kin: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Krumar Bond-Kin]
+players:
+  - battlefield: [Krumar Bond-Kin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Krumar Bond-Kin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

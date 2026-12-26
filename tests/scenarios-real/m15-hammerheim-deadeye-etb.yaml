@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hammerheim Deadeye: when it enters, destroy target creature with flying (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Hammerheim Deadeye]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Hammerheim Deadeye]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hammerheim Deadeye"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Suntail Hawk (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

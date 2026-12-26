@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Sulfur Elemental: a static bonus to other creatures (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Sulfur Elemental]
+players:
+  - battlefield: [Sulfur Elemental]
+  - battlefield: [Squire]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Squire: [2, 1] } }

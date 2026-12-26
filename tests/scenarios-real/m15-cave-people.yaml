@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cave People: attacks (CR 603.2)"
+cr: ["603.2", "510.1"]
+verifies: [Cave People]
+players:
+  - battlefield: [Cave People]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cave People attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

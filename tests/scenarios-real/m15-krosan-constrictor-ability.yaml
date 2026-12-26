@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Krosan Constrictor: {T}: target black creature gets -2/-0 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Krosan Constrictor]
+players:
+  - battlefield: [Krosan Constrictor]
+  - battlefield: [Python]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Krosan Constrictor ability 2"
+  - choose: "Target Python (P2)"
+  - pass_all
+expect:
+  pt: { Python: [1, 2] }

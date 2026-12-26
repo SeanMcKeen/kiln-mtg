@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ghost-Lit Nourisher: {2}{G}, {T}: target creature gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Ghost-Lit Nourisher]
+players:
+  - battlefield: [Ghost-Lit Nourisher, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ghost-Lit Nourisher ability 1"
+  - choose: "Target Ghost-Lit Nourisher (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ghost-Lit Nourisher: [4, 3] }

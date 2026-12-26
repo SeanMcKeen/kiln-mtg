@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lathnu Sailback: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Lathnu Sailback]
+players:
+  - battlefield: [Lathnu Sailback]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Lathnu Sailback attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gravelgill Axeshark: persist: it returns with a -1/-1 counter (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Gravelgill Axeshark]
+players:
+  - battlefield: [Gravelgill Axeshark, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Gravelgill Axeshark: { -1/-1: 1 } }

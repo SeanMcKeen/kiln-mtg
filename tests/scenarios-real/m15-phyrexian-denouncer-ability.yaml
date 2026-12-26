@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Denouncer: {T}, sacrifice it: target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Phyrexian Denouncer]
+players:
+  - battlefield: [Phyrexian Denouncer]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Phyrexian Denouncer ability 1"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

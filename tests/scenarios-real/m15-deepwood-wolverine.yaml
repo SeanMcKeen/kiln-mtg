@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deepwood Wolverine: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Deepwood Wolverine]
+players:
+  - battlefield: [Deepwood Wolverine]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Deepwood Wolverine attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

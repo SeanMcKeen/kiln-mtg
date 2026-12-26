@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ember Shot: 3 damage to any target, draw a card (CR 120.3a)"
+cr: ["120.3a", "121.1"]
+verifies: [Ember Shot]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ember Shot]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ember Shot"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.library: [Ornithopter, Test Wastes] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Consuming Bonfire: mode 1, 4 damage to target non-Elemental creature (CR 700.2)"
+cr: ["700.2", "120.3a"]
+verifies: [Consuming Bonfire]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Consuming Bonfire]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Consuming Bonfire"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

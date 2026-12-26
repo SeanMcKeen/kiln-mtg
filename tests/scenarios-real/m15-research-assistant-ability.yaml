@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Research Assistant: {3}{U}, {T}: draw a card, then discard a card (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: [Research Assistant]
+players:
+  - battlefield: [Research Assistant, Island, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Research Assistant ability 1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P1.hand: [] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Starlight Invoker: {7}{W}: you gain 5 life (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Starlight Invoker]
+players:
+  - battlefield: [Starlight Invoker, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Starlight Invoker ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 25 }

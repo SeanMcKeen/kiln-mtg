@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Marshdrinker Giant: when it enters, destroy target Island or Swamp an opponent controls (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Marshdrinker Giant]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Marshdrinker Giant]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Marshdrinker Giant"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Island (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

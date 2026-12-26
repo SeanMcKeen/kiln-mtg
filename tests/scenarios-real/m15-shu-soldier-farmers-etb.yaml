@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shu Soldier-Farmers: when it enters, a life change (CR 119.3)"
+cr: ["119.3", "603.2"]
+verifies: [Shu Soldier-Farmers]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shu Soldier-Farmers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shu Soldier-Farmers"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

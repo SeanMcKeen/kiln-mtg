@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Honor Guard: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Honor Guard]
+players:
+  - battlefield: [Honor Guard, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Honor Guard ability 1"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Honor Guard: [1, 2] }

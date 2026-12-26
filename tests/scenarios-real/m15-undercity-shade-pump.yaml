@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Undercity Shade: {B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Undercity Shade]
+players:
+  - battlefield: [Undercity Shade, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Undercity Shade ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Undercity Shade: [2, 2] }

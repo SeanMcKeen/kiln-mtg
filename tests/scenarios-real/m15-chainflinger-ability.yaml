@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Chainflinger: {1}{R}, {T}: 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Chainflinger]
+players:
+  - battlefield: [Chainflinger, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chainflinger ability 1"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

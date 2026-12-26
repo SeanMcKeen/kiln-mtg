@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Border Guard: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Border Guard]
+players:
+  - battlefield: [Border Guard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Border Guard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

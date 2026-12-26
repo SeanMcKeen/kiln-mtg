@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ebony Treefolk: {B}{G}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Ebony Treefolk]
+players:
+  - battlefield: [Ebony Treefolk, Swamp, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ebony Treefolk ability 1"
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+expect:
+  pt: { Ebony Treefolk: [4, 4] }

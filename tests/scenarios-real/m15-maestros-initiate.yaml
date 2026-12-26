@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Maestros Initiate: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Maestros Initiate]
+players:
+  - battlefield: [Maestros Initiate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Maestros Initiate attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

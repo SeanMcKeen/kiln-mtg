@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Charging Paladin: attacks (CR 603.2)"
+cr: ["603.2", "510.1"]
+verifies: [Charging Paladin]
+players:
+  - battlefield: [Charging Paladin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Charging Paladin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

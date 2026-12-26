@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Yavimaya Scion: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Yavimaya Scion]
+players:
+  - battlefield: [Yavimaya Scion]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Yavimaya Scion attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

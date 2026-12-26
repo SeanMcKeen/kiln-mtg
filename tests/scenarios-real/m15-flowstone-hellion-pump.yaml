@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Flowstone Hellion: {0}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Flowstone Hellion]
+players:
+  - battlefield: [Flowstone Hellion]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flowstone Hellion ability 2"
+  - pass_all
+expect:
+  pt: { Flowstone Hellion: [4, 2] }

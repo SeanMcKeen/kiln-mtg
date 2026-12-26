@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rootwalla: {1}{G}: +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Rootwalla]
+players:
+  - battlefield: [Rootwalla, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rootwalla ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Rootwalla: [4, 4] }

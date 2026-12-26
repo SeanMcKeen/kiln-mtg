@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wu Warship: attacks (CR 508.1c)"
+cr: ["508.1c", "510.1"]
+verifies: [Wu Warship]
+players:
+  - battlefield: [Wu Warship]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wu Warship attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

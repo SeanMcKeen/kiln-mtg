@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Viashivan Dragon: {R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Viashivan Dragon]
+players:
+  - battlefield: [Viashivan Dragon, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viashivan Dragon ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Viashivan Dragon: [5, 4] }

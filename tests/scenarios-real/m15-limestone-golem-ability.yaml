@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Limestone Golem: sacrifice it: target player draws a card (CR 121.1)"
+cr: ["121.1", "602.2"]
+verifies: [Limestone Golem]
+players:
+  - battlefield: [Limestone Golem, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Limestone Golem ability 1"
+  - choose: Target P1
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.library: [Ornithopter, Test Wastes] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Moonwing Moth: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Moonwing Moth]
+players:
+  - battlefield: [Moonwing Moth]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Moonwing Moth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

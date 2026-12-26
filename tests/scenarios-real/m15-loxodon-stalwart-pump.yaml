@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Loxodon Stalwart: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Loxodon Stalwart]
+players:
+  - battlefield: [Loxodon Stalwart, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Loxodon Stalwart ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Loxodon Stalwart: [3, 4] }

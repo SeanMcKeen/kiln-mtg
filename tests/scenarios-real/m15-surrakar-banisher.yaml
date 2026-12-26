@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Surrakar Banisher: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Surrakar Banisher]
+players:
+  - battlefield: [Surrakar Banisher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Surrakar Banisher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

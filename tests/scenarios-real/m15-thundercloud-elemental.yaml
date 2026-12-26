@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thundercloud Elemental: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Thundercloud Elemental]
+players:
+  - battlefield: [Thundercloud Elemental]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thundercloud Elemental attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
