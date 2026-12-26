@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Oakenform: enchanted creature gets +3/+3 (CR 303.4a)"
+cr: ["303.4a", "611.3a"]
+verifies: [Oakenform]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Oakenform]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oakenform"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

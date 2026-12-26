@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Skyway Sniper: {2}{G}: 1 damage to target creature with flying (CR 602.2)"
+cr: ["602.2", "702.9b"]
+verifies: [Skyway Sniper]
+players:
+  - battlefield: [Skyway Sniper, Forest, Test Wastes, Test Wastes]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skyway Sniper ability 2"
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Affectionate Indrik: when it enters, you may have it fight target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "603.5"]
+verifies: [Affectionate Indrik]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Affectionate Indrik]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Affectionate Indrik"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

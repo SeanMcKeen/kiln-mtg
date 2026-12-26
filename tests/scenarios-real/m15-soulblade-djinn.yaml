@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soulblade Djinn: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Soulblade Djinn]
+players:
+  - battlefield: [Soulblade Djinn]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Soulblade Djinn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

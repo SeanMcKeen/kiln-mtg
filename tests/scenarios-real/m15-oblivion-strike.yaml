@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Oblivion Strike: exile target creature (CR 406.3)"
+cr: ["406.3", "702.114a"]
+verifies: [Oblivion Strike]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Oblivion Strike]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oblivion Strike"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

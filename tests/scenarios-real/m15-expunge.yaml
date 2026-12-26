@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Expunge: destroy target nonartifact, nonblack creature (CR 701.8a)"
+cr: ["701.8a", "105.2"]
+verifies: [Expunge]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Expunge]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Expunge"
+  - check: { decision: { options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

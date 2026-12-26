@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Reprisal: destroy target creature with power 4 or greater (CR 701.8a)"
+cr: ["701.8a", "208.1"]
+verifies: [Reprisal]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Reprisal]
+  - battlefield: [Grizzly Bears, Panther Warriors]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reprisal"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Panther Warriors (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Panther Warriors] }

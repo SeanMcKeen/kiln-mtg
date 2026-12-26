@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Saurian Symbiote: when it enters, mode 1, a +1/+1 counter on it (CR 700.2)"
+cr: ["700.2", "122.1"]
+verifies: [Saurian Symbiote]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Saurian Symbiote]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Saurian Symbiote"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - pass_all
+expect:
+  counters: { Saurian Symbiote: { +1/+1: 1 } }

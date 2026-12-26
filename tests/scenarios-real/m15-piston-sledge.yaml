@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Piston Sledge: when it enters, attach it; +3/+1 (CR 301.5)"
+cr: ["301.5", "603.2"]
+verifies: [Piston Sledge]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Piston Sledge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Piston Sledge"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 3] }

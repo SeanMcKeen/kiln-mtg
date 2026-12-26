@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Beacon Hawk: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Beacon Hawk]
+players:
+  - battlefield: [Beacon Hawk, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Beacon Hawk ability 3"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Beacon Hawk: [1, 2] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Symbiotic Beast: when it dies, four 1/1 Insects (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Symbiotic Beast]
+players:
+  - battlefield: [Symbiotic Beast, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Insect Token, Insect Token, Insect Token, Insect Token] }
