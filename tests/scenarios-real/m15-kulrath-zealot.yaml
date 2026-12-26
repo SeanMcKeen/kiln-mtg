@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kulrath Zealot: when it enters, exile the top card; you may play it (CR 603.2)"
+cr: ["603.2", "406.3"]
+verifies: [Kulrath Zealot]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Kulrath Zealot]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kulrath Zealot"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite] }

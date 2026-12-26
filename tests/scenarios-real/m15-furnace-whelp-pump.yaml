@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Furnace Whelp: {R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Furnace Whelp]
+players:
+  - battlefield: [Furnace Whelp, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Furnace Whelp ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Furnace Whelp: [3, 2] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Goldnight Redeemer: when it enters, gain 2 life for each other creature you control (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Goldnight Redeemer]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Goldnight Redeemer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Goldnight Redeemer"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

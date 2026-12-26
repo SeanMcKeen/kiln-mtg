@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Acidic Sliver: Slivers have {2}, sacrifice: 2 damage to any target (CR 613.1f)"
+cr: ["613.1f", "602.2"]
+verifies: [Acidic Sliver]
+players:
+  - battlefield: [Acidic Sliver, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Acidic Sliver ability 2"
+  - choose: Target P2
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

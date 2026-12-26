@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vampire Envoy: attacks (CR 603.2)"
+cr: ["603.2", "702.9b"]
+verifies: [Vampire Envoy]
+players:
+  - battlefield: [Vampire Envoy]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vampire Envoy attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

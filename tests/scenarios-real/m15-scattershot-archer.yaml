@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Scattershot Archer: {T}: 1 damage to each creature with flying (CR 602.2)"
+cr: ["602.2", "702.9b"]
+verifies: [Scattershot Archer]
+players:
+  - battlefield: [Scattershot Archer]
+  - battlefield: [Aven Skirmisher, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scattershot Archer ability 1"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Aven Skirmisher], P2.battlefield: [Grizzly Bears] }

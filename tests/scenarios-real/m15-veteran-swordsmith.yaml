@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Veteran Swordsmith: other Soldier creatures you control get +1/+0 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Veteran Swordsmith]
+players:
+  - battlefield: [Veteran Swordsmith, "Bishop's Soldier", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { "Bishop's Soldier": [3, 2], Grizzly Bears: [2, 2], Veteran Swordsmith: [3, 2] } }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Civic Wayfinder: when it enters, you may search for a basic land card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Civic Wayfinder]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Civic Wayfinder]
+    library: [Island, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Civic Wayfinder"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Island
+expect:
+  zones: { P1.library: [Test Wastes], P1.hand: [Island] }

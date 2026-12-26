@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mogg Alarm: two 1/1 Goblins (CR 111.1)"
+cr: ["111.1", "118.9"]
+verifies: [Mogg Alarm]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: [Mogg Alarm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mogg Alarm"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Goblin Token, Goblin Token] }

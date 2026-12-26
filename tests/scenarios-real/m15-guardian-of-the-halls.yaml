@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Guardian of the Halls: {5}{G}{G}: three +1/+1 counters (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Guardian of the Halls]
+players:
+  - battlefield: [Guardian of the Halls, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Guardian of the Halls ability 2"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Guardian of the Halls: { +1/+1: 3 } }

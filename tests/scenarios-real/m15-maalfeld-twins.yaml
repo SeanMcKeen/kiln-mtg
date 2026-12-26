@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Maalfeld Twins: when it dies, two 2/2 Zombies (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Maalfeld Twins]
+players:
+  - battlefield: [Maalfeld Twins, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Zombie Token, Zombie Token] }

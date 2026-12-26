@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Baseball Bat: when it enters, attach it; +1/+1 (CR 301.5)"
+cr: ["301.5", "603.2"]
+verifies: [Baseball Bat]
+players:
+  - battlefield: [Forest, Plains, Grizzly Bears]
+    hand: [Baseball Bat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Baseball Bat"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

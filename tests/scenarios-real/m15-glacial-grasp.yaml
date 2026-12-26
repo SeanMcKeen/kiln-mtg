@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Glacial Grasp: tap target creature; its controller mills two; draw a card (CR 701.26a)"
+cr: ["701.26a", "701.13a"]
+verifies: [Glacial Grasp]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Glacial Grasp]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+    library: [Memnite, Ornithopter, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glacial Grasp"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }
+  zones: { P2.graveyard: [Memnite, Ornithopter], P1.hand: [Memnite] }
