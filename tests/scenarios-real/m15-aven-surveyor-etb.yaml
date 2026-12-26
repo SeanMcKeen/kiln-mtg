@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aven Surveyor: when it enters, mode 1, a +1/+1 counter on it (CR 700.2)"
+cr: ["700.2", "122.1"]
+verifies: [Aven Surveyor]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Aven Surveyor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aven Surveyor"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - pass_all
+expect:
+  counters: { Aven Surveyor: { +1/+1: 1 } }

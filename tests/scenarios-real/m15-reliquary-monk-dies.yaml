@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reliquary Monk: when it dies, destroy target artifact or enchantment (CR 603.6c)"
+cr: ["603.6c", "701.8a"]
+verifies: [Reliquary Monk]
+players:
+  - battlefield: [Reliquary Monk, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Accursed Centaur: when it enters, sacrifice a creature (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Accursed Centaur]
+players:
+  - battlefield: [Swamp]
+    hand: [Accursed Centaur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Accursed Centaur"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Accursed Centaur] }

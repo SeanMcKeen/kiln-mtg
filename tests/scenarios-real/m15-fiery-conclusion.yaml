@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fiery Conclusion: sacrifice a creature; 5 damage to target creature (CR 601.2h)"
+cr: ["601.2h", "120.3a"]
+verifies: [Fiery Conclusion]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite]
+    hand: [Fiery Conclusion]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fiery Conclusion"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite, Fiery Conclusion] }

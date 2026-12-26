@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Temporal Adept: {U}{U}{U}, {T}: return target permanent (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Temporal Adept]
+players:
+  - battlefield: [Temporal Adept, Island, Island, Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Temporal Adept ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

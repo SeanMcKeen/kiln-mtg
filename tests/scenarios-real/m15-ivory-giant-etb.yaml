@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ivory Giant: when it enters, tap all nonwhite creatures (CR 701.26a)"
+cr: ["701.26a", "105.2"]
+verifies: [Ivory Giant]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ivory Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ivory Giant"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Crusading Knight: +1/+1 per Swamp your opponents control (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Crusading Knight]
+players:
+  - battlefield: [Crusading Knight]
+  - battlefield: [Swamp]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Crusading Knight: [3, 3] } }

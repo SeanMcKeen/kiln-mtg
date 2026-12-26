@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Festergloom: nonblack creatures get -1/-1 (CR 611.2c)"
+cr: ["611.2c", "704.5f"]
+verifies: [Festergloom]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Festergloom]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Festergloom"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

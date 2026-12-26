@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Eager Glyphmage: when it enters, a 1/1 token (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Eager Glyphmage]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Eager Glyphmage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eager Glyphmage"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Inkling Token: [1, 1] }

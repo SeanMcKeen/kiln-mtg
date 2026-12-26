@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thaumaturge's Familiar: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: ["Thaumaturge's Familiar"]
+players:
+  - battlefield: ["Thaumaturge's Familiar"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Thaumaturge's Familiar attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

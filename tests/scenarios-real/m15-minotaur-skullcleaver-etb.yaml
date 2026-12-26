@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Minotaur Skullcleaver: when it enters, it gets +2/+0 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Minotaur Skullcleaver]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Minotaur Skullcleaver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Minotaur Skullcleaver"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Minotaur Skullcleaver: [4, 2] }

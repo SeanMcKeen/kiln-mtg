@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Baloth Gorger: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Baloth Gorger]
+players:
+  - battlefield: [Baloth Gorger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Baloth Gorger attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

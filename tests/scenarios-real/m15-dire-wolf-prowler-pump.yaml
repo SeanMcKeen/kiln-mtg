@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dire Wolf Prowler: activated ability gives +2/+2 and haste (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Dire Wolf Prowler]
+players:
+  - battlefield: [Dire Wolf Prowler, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dire Wolf Prowler ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Dire Wolf Prowler: [4, 4] }

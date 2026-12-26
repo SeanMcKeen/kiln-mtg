@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vanguard of the Rose: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Vanguard of the Rose]
+players:
+  - battlefield: [Vanguard of the Rose]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vanguard of the Rose attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

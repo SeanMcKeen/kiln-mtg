@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dread Shade: activated ability gives +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Dread Shade]
+players:
+  - battlefield: [Dread Shade, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dread Shade ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Dread Shade: [4, 4] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wall of Faith: activated ability gives +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Wall of Faith]
+players:
+  - battlefield: [Wall of Faith, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wall of Faith ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Wall of Faith: [0, 6] }

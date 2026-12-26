@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pierce Strider: when it enters, target opponent loses 3 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Pierce Strider]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Pierce Strider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pierce Strider"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 17 }

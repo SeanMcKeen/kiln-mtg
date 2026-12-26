@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Herald of the Sun: {3}{W}: a +1/+1 counter on another target creature with flying (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Herald of the Sun]
+players:
+  - battlefield: [Herald of the Sun, Suntail Hawk, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Herald of the Sun ability 2"
+  - choose: "Target Suntail Hawk (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Suntail Hawk: { +1/+1: 1 } }

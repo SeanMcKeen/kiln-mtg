@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vanguard of the Rose: {1}, sacrifice another creature or artifact: indestructible; tap it (CR 602.2)"
+cr: ["602.2", "702.12b"]
+verifies: [Vanguard of the Rose]
+players:
+  - battlefield: [Vanguard of the Rose, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vanguard of the Rose ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Vanguard of the Rose: true }
+  zones: { P1.graveyard: [Memnite] }

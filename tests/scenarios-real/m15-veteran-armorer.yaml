@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Veteran Armorer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Veteran Armorer]
+players:
+  - battlefield: [Veteran Armorer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Veteran Armorer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

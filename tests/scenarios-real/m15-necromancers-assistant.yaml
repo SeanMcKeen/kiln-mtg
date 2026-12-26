@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Necromancer's Assistant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Necromancer's Assistant"]
+players:
+  - battlefield: ["Necromancer's Assistant"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Necromancer's Assistant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

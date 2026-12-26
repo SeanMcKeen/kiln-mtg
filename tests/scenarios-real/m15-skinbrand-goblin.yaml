@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Skinbrand Goblin: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Skinbrand Goblin]
+players:
+  - battlefield: [Skinbrand Goblin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skinbrand Goblin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

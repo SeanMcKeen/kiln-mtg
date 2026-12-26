@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Colossus of Sardia: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Colossus of Sardia]
+players:
+  - battlefield: [Colossus of Sardia]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Colossus of Sardia attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 11 }
