@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Abbey Griffin: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Abbey Griffin]
+players:
+  - battlefield: [Abbey Griffin]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Abbey Griffin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Abbey Griffin: false }

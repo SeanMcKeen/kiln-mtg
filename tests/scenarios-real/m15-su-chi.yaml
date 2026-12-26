@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Su-Chi: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Su-Chi]
+players:
+  - battlefield: [Su-Chi]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Su-Chi attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

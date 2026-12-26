@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Reluctant Dounguard: enters with two -1/-1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Reluctant Dounguard]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Reluctant Dounguard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reluctant Dounguard"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Reluctant Dounguard: { -1/-1: 2 } }

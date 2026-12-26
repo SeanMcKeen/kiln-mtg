@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Healer of the Glade: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Healer of the Glade]
+players:
+  - battlefield: [Healer of the Glade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Healer of the Glade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

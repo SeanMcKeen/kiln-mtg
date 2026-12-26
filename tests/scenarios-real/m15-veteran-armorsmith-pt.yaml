@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Veteran Armorsmith: other Soldiers you control get +0/+1 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Veteran Armorsmith]
+players:
+  - battlefield: [Veteran Armorsmith, Dual-Sun Adepts]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Dual-Sun Adepts: [2, 3], Veteran Armorsmith: [2, 3] } }

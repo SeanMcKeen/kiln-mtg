@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Infected Vermin: {2}{B}: 1 damage to each creature and each player (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Infected Vermin]
+players:
+  - battlefield: [Infected Vermin, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Infected Vermin ability 1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }
+  zones: { P2.graveyard: [Memnite] }

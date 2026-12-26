@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Denizen of the Deep: when it enters, return each other creature you control (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Denizen of the Deep]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Denizen of the Deep]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Denizen of the Deep"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

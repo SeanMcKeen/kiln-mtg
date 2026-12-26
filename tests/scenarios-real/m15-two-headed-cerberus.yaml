@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Two-Headed Cerberus: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Two-Headed Cerberus]
+players:
+  - battlefield: [Two-Headed Cerberus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Two-Headed Cerberus attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rush of Battle: creatures you control get +2/+1 (CR 611.2c)"
+cr: ["611.2c", "702.15b"]
+verifies: [Rush of Battle]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Rush of Battle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rush of Battle"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }

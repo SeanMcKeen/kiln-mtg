@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Stinging Shot: three -1/-1 counters on target creature with flying (CR 122.1)"
+cr: ["122.1", "704.5f"]
+verifies: [Stinging Shot]
+players:
+  - battlefield: [Forest]
+    hand: [Stinging Shot]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stinging Shot"
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

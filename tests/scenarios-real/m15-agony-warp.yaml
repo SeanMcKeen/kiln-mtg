@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Agony Warp: -3/-0 to one target and -0/-3 to another (CR 115.3)"
+cr: ["115.3", "704.5f"]
+verifies: [Agony Warp]
+players:
+  - battlefield: [Island, Swamp]
+    hand: [Agony Warp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Agony Warp"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

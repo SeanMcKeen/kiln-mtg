@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blessed Wine: you gain 1 life; draw a card at the next upkeep (CR 603.7a)"
+cr: ["603.7a", "119.3"]
+verifies: [Blessed Wine]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Blessed Wine]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blessed Wine"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 21 }

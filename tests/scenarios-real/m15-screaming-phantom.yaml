@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Screaming Phantom: attacks (CR 508.1m)"
+cr: ["508.1m", "701.17a"]
+verifies: [Screaming Phantom]
+players:
+  - battlefield: [Screaming Phantom]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Screaming Phantom attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Memnite] }

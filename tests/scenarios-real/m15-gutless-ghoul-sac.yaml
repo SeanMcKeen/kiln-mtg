@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gutless Ghoul: sacrifice a creature: you gain life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Gutless Ghoul]
+players:
+  - battlefield: [Gutless Ghoul, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gutless Ghoul ability 1"
+  - choose: "Pay with Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  life: { P1: 22 }

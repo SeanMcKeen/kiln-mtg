@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Caller of Gales: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Caller of Gales]
+players:
+  - battlefield: [Caller of Gales]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Caller of Gales attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

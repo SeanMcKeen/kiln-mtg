@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Serpent Assassin: when it enters, you may destroy target nonblack creature (CR 603.5)"
+cr: ["603.5", "701.8a"]
+verifies: [Serpent Assassin]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Serpent Assassin]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Serpent Assassin"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

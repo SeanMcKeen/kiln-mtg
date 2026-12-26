@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nest Robber: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Nest Robber]
+players:
+  - battlefield: [Nest Robber]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Nest Robber attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

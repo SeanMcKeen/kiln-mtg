@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Briarblade Adept: attacks (CR 508.1m)"
+cr: ["508.1m", "704.5f"]
+verifies: [Briarblade Adept]
+players:
+  - battlefield: [Briarblade Adept]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Briarblade Adept attacks P2
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P2.graveyard: [Memnite] }

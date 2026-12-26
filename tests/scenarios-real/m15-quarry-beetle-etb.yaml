@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Quarry Beetle: when it enters, you may return target land card from your graveyard to the battlefield (CR 603.5)"
+cr: ["603.5", "400.7"]
+verifies: [Quarry Beetle]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Quarry Beetle]
+    graveyard: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quarry Beetle"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Island"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [] }

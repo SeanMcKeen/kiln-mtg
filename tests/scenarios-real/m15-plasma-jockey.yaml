@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Plasma Jockey: attacks (CR 508.1m)"
+cr: ["508.1m", "509.1b"]
+verifies: [Plasma Jockey]
+players:
+  - battlefield: [Plasma Jockey]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Plasma Jockey attacks P2
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
