@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gigantic Big Bear: attacks (CR 702.11b)"
+cr: ["702.11b", "702.10b"]
+verifies: [Gigantic Big Bear]
+players:
+  - battlefield: [Gigantic Big Bear]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gigantic Big Bear attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 10 }

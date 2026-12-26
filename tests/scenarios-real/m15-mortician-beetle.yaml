@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mortician Beetle: a player sacrificing a creature may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: [Mortician Beetle]
+players:
+  - battlefield: [Mortician Beetle, Swamp, Test Wastes]
+    hand: [Sudden Edict]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sudden Edict
+  - choose: Target P2
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Mortician Beetle: { +1/+1: 1 } }

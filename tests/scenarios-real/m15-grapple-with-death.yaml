@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grapple with Death: destroy target artifact or creature; gain 1 (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Grapple with Death]
+players:
+  - battlefield: [Swamp, Forest, Test Wastes]
+    hand: [Grapple with Death]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grapple with Death
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Swamp, Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P1: 21 }

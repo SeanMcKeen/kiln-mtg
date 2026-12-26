@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tyrant's Scorn: return target creature to its owner's hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: ["Tyrant's Scorn"]
+players:
+  - battlefield: [Island, Swamp]
+    hand: ["Tyrant's Scorn"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tyrant's Scorn"
+  - choose: Mode 2
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

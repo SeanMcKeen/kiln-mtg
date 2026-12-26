@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blazing Rootwalla: {R}: +2/+0, once each turn (CR 602.5b)"
+cr: ["602.5b", "611.2c"]
+verifies: [Blazing Rootwalla]
+players:
+  - battlefield: [Blazing Rootwalla, Mountain, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blazing Rootwalla ability 1"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - check: { decision: { options_exclude: ["Activate Blazing Rootwalla ability 1"] } }
+expect:
+  pt: { Blazing Rootwalla: [3, 1] }

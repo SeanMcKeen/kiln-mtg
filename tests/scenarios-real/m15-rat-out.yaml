@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rat Out: up to one target creature gets -1/-1; a 1/1 Rat (CR 111.1)"
+cr: ["111.1", "115.1"]
+verifies: [Rat Out]
+players:
+  - battlefield: [Swamp]
+    hand: [Rat Out]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rat Out
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.battlefield: [Swamp, Rat Token] }

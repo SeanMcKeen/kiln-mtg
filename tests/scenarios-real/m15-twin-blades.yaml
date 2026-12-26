@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twin Blades: when it enters, attach it to target creature you control (CR 301.5)"
+cr: ["301.5", "702.4b"]
+verifies: [Twin Blades]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Twin Blades]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Twin Blades
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

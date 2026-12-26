@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gnawing Vermin: when it enters, target player mills two (CR 701.13a)"
+cr: ["701.13a", "603.2"]
+verifies: [Gnawing Vermin]
+players:
+  - battlefield: [Swamp]
+    hand: [Gnawing Vermin]
+  - library: [Memnite, Ornithopter, Test Wastes]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gnawing Vermin
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

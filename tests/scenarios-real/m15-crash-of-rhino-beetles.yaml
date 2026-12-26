@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Crash of Rhino Beetles: attacks (CR 702.19b)"
+cr: ["702.19b", "611.3a"]
+verifies: [Crash of Rhino Beetles]
+players:
+  - battlefield: [Crash of Rhino Beetles]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Crash of Rhino Beetles attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

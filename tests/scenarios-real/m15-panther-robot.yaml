@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Panther Robot: attacks (CR 702.19b)"
+cr: ["702.19b", "702.41a"]
+verifies: [Panther Robot]
+players:
+  - battlefield: [Panther Robot]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Panther Robot attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

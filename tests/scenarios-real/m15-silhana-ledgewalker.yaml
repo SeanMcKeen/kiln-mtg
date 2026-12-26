@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Silhana Ledgewalker: attacks (CR 702.11b)"
+cr: ["702.11b", "509.1b"]
+verifies: [Silhana Ledgewalker]
+players:
+  - battlefield: [Silhana Ledgewalker]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Silhana Ledgewalker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

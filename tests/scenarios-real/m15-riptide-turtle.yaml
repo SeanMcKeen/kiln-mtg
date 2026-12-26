@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Riptide Turtle: a 0/5 defender (CR 702.3b)"
+cr: ["702.3b", "702.8a"]
+verifies: [Riptide Turtle]
+players:
+  - battlefield: [Riptide Turtle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Riptide Turtle: [0, 5] } }

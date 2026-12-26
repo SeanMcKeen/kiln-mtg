@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pull from the Grave: return up to two target creature cards; gain 2 (CR 400.7)"
+cr: ["400.7", "119.3"]
+verifies: [Pull from the Grave]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Pull from the Grave]
+    graveyard: [Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pull from the Grave
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Memnite"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite] }
+  life: { P1: 22 }

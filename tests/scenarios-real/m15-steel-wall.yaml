@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Steel Wall: a 0/4 defender (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Steel Wall]
+players:
+  - battlefield: [Steel Wall]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Steel Wall: [0, 4] } }

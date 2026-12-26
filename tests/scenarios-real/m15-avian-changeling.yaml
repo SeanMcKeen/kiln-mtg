@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Avian Changeling: attacks (CR 702.73a)"
+cr: ["702.73a", "702.9b"]
+verifies: [Avian Changeling]
+players:
+  - battlefield: [Avian Changeling]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Avian Changeling attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

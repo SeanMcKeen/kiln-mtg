@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Battle Squadron: power and toughness equal to the creatures you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Battle Squadron]
+players:
+  - battlefield: [Battle Squadron, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Battle Squadron: [2, 2] } }

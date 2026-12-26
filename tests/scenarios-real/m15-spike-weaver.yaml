@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spike Weaver: enters with three +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Spike Weaver]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Spike Weaver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Spike Weaver
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Spike Weaver: [3, 3] }
