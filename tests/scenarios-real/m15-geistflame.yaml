@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Geistflame: 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "702.34a"]
+verifies: [Geistflame]
+players:
+  - battlefield: [Mountain]
+    hand: [Geistflame]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Geistflame"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 19 }

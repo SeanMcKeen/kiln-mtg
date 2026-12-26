@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Deconstruct: destroy target artifact; add {G}{G}{G} (CR 106.4)"
+cr: ["106.4", "701.8a"]
+verifies: [Deconstruct]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Deconstruct]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deconstruct"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  pool: { P1: "{G}{G}{G}" }

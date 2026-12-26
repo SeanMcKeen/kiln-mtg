@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Courageous Goblin: attacks (CR 603.4)"
+cr: ["603.4", "510.1"]
+verifies: [Courageous Goblin]
+players:
+  - battlefield: [Courageous Goblin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Courageous Goblin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Moment of Craving: -2/-2; gain 2 (CR 611.2c)"
+cr: ["611.2c", "119.3"]
+verifies: [Moment of Craving]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Moment of Craving]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Moment of Craving"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

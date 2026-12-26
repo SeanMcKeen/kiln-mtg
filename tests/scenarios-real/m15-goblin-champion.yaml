@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Goblin Champion: attacks (CR 702.83a)"
+cr: ["702.83a", "702.10b"]
+verifies: [Goblin Champion]
+players:
+  - battlefield: [Goblin Champion]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Goblin Champion attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

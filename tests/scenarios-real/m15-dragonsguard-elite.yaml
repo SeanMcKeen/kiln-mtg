@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dragonsguard Elite: magecraft, a +1/+1 counter (CR 207.2c)"
+cr: ["207.2c", "603.2"]
+verifies: [Dragonsguard Elite]
+players:
+  - battlefield: [Dragonsguard Elite, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Dragonsguard Elite: { +1/+1: 1 } }
+  life: { P2: 17 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grim Bauble: when it enters, target creature an opponent controls gets -2/-2 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Grim Bauble]
+players:
+  - battlefield: [Swamp]
+    hand: [Grim Bauble]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grim Bauble"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

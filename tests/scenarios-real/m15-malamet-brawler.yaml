@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Malamet Brawler: attacks (CR 508.1m)"
+cr: ["508.1m", "702.19b"]
+verifies: [Malamet Brawler]
+players:
+  - battlefield: [Malamet Brawler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Malamet Brawler attacks P2
+  - choose: "Target Malamet Brawler (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
