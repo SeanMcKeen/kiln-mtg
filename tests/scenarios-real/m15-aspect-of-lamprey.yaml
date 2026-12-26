@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Aspect of Lamprey: when it enters, target opponent discards two (CR 701.9a)"
+cr: ["701.9a", "303.4a"]
+verifies: [Aspect of Lamprey]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Aspect of Lamprey]
+  - hand: [Memnite, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aspect of Lamprey"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Sol Ring] }

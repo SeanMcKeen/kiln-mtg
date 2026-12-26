@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Canopy Baloth: attacks (CR 510.1)"
+cr: ["510.1", "207.2c"]
+verifies: [Canopy Baloth]
+players:
+  - battlefield: [Canopy Baloth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Canopy Baloth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inordinate Rage: target creature gets +3/+2; scry 1 (CR 611.2c)"
+cr: ["611.2c", "701.22a"]
+verifies: [Inordinate Rage]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Inordinate Rage]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inordinate Rage"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  pt: { Grizzly Bears: [5, 4] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Archon of Justice: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Archon of Justice]
+players:
+  - battlefield: [Archon of Justice]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Archon of Justice attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

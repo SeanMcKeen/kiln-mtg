@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Basking Rootwalla: {1}{G}: +2/+2 once each turn (CR 602.5b)"
+cr: ["602.5b", "611.2c"]
+verifies: [Basking Rootwalla]
+players:
+  - battlefield: [Basking Rootwalla, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Basking Rootwalla ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Basking Rootwalla: [3, 3] }

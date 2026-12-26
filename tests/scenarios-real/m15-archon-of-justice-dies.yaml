@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Archon of Justice: when it dies, exile target permanent (CR 603.6c)"
+cr: ["603.6c", "406.3"]
+verifies: [Archon of Justice]
+players:
+  - battlefield: [Archon of Justice, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring] }

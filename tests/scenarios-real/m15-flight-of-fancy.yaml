@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flight of Fancy: when it enters, draw two; enchanted creature has flying (CR 303.4a)"
+cr: ["303.4a", "121.1"]
+verifies: [Flight of Fancy]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Flight of Fancy]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flight of Fancy"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

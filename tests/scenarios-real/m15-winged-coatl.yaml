@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Winged Coatl: attacks (CR 702.9b)"
+cr: ["702.9b", "702.2b"]
+verifies: [Winged Coatl]
+players:
+  - battlefield: [Winged Coatl]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Winged Coatl attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

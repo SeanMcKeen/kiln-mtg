@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Charging Monstrosaur: attacks (CR 702.19b)"
+cr: ["702.19b", "702.10b"]
+verifies: [Charging Monstrosaur]
+players:
+  - battlefield: [Charging Monstrosaur]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Charging Monstrosaur attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
