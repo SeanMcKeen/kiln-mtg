@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Angelic Shield: sacrifice it: return target creature (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Angelic Shield]
+players:
+  - battlefield: [Angelic Shield]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Angelic Shield ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.graveyard: [Angelic Shield] }

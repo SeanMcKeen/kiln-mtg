@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Locust Spray: target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c", "702.29a"]
+verifies: [Locust Spray]
+players:
+  - battlefield: [Swamp]
+    hand: [Locust Spray]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Locust Spray"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

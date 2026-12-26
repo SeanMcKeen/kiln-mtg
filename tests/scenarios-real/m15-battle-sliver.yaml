@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Battle Sliver: characteristics on the battlefield (CR 613.4c)"
+cr: ["613.4c", "208.1"]
+verifies: [Battle Sliver]
+players:
+  - battlefield: [Battle Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Battle Sliver: [5, 3] } }

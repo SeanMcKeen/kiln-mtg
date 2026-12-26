@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sage of Mysteries: constellation, target player mills two (CR 207.2c)"
+cr: ["207.2c", "701.13a"]
+verifies: [Sage of Mysteries]
+players:
+  - battlefield: [Sage of Mysteries, Island, Island, Test Wastes, Test Wastes]
+    hand: [Levitation]
+  - library: [Memnite, Ornithopter, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Levitation
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

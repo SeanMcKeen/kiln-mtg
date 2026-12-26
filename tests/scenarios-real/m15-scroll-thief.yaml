@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Scroll Thief: attacks (CR 510.3a)"
+cr: ["510.3a", "121.1"]
+verifies: [Scroll Thief]
+players:
+  - battlefield: [Scroll Thief]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Scroll Thief attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Memnite] }

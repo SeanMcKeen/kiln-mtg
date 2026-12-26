@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Virulent Plague: creature tokens get -2/-2 (CR 613.4c)"
+cr: ["613.4c", "704.5f"]
+verifies: [Virulent Plague]
+players:
+  - battlefield: [Virulent Plague, Mountain, Sol Ring]
+    hand: [Kuldotha Rebirth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kuldotha Rebirth
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Virulent Plague, Mountain] }

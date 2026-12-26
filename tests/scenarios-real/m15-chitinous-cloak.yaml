@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Chitinous Cloak: equipped creature gets +2/+2 and menace (CR 702.6a)"
+cr: ["702.6a", "702.111b"]
+verifies: [Chitinous Cloak]
+players:
+  - battlefield: [Chitinous Cloak, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chitinous Cloak ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

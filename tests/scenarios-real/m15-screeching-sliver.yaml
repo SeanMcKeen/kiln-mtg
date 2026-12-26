@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Screeching Sliver: Slivers have {T}: target player mills a card (CR 613.1f)"
+cr: ["613.1f", "701.13a"]
+verifies: [Screeching Sliver]
+players:
+  - battlefield: [Screeching Sliver]
+  - library: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Screeching Sliver ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

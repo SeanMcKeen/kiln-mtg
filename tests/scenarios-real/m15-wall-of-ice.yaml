@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Wall of Ice: characteristics on the battlefield (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Wall of Ice]
+players:
+  - battlefield: [Wall of Ice]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Wall of Ice: [0, 7] } }
