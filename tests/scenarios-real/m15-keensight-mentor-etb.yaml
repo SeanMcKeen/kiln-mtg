@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Keensight Mentor: when it enters, a vigilance counter on target non-Human creature you control (CR 122.1b)"
+cr: ["122.1b", "603.2"]
+verifies: [Keensight Mentor]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Keensight Mentor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Keensight Mentor"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { vigilance: 1 } }

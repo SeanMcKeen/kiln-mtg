@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Desolation Giant: when it enters, destroy all other creatures you control (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Desolation Giant]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Desolation Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Desolation Giant"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears] }

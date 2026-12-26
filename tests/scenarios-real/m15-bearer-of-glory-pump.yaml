@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bearer of Glory: activated ability gives +1/+1 to creatures you control (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Bearer of Glory]
+players:
+  - battlefield: [Bearer of Glory, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bearer of Glory ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Bearer of Glory: [3, 2] }

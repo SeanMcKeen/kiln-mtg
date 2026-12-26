@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hollowhenge Beast: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Hollowhenge Beast]
+players:
+  - battlefield: [Hollowhenge Beast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hollowhenge Beast attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

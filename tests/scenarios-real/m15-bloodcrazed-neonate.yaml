@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bloodcrazed Neonate: attacks (CR 510.3a)"
+cr: ["510.3a", "122.1"]
+verifies: [Bloodcrazed Neonate]
+players:
+  - battlefield: [Bloodcrazed Neonate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bloodcrazed Neonate attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { Bloodcrazed Neonate: { +1/+1: 1 } }

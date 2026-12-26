@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Glint-Nest Crane: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Glint-Nest Crane]
+players:
+  - battlefield: [Glint-Nest Crane]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Glint-Nest Crane attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

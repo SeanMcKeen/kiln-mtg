@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mortus Strider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Mortus Strider]
+players:
+  - battlefield: [Mortus Strider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mortus Strider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

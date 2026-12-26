@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kithkin Billyrider: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Kithkin Billyrider]
+players:
+  - battlefield: [Kithkin Billyrider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kithkin Billyrider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

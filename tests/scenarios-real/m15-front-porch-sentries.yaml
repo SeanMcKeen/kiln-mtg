@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Front Porch Sentries: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Front Porch Sentries]
+players:
+  - battlefield: [Front Porch Sentries]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Front Porch Sentries attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

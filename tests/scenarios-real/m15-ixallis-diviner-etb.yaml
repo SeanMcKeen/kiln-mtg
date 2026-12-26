@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ixalli's Diviner: when it enters, it explores (CR 701.44a)"
+cr: ["701.44a", "603.2"]
+verifies: ["Ixalli's Diviner"]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Ixalli's Diviner"]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ixalli's Diviner"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

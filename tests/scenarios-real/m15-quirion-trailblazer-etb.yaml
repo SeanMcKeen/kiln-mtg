@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Quirion Trailblazer: when it enters, you may search for a basic land, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "603.5"]
+verifies: [Quirion Trailblazer]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Quirion Trailblazer]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quirion Trailblazer"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.library: [Memnite] }

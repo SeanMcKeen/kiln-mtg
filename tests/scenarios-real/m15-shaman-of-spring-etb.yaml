@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shaman of Spring: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Shaman of Spring]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shaman of Spring]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shaman of Spring"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

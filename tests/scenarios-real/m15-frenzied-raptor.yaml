@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Frenzied Raptor: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Frenzied Raptor]
+players:
+  - battlefield: [Frenzied Raptor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Frenzied Raptor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

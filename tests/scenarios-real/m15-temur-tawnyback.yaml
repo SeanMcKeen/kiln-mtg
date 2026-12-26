@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Temur Tawnyback: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Temur Tawnyback]
+players:
+  - battlefield: [Temur Tawnyback]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Temur Tawnyback attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

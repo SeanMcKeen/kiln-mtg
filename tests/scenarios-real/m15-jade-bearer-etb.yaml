@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Jade Bearer: when it enters, a +1/+1 counter on another target Merfolk you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Jade Bearer]
+players:
+  - battlefield: [Forest, Swift Warden]
+    hand: [Jade Bearer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jade Bearer"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Target Swift Warden (P1)"
+  - pass_all
+expect:
+  counters: { Swift Warden: { +1/+1: 1 } }

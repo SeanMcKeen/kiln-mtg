@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shocking Grasp: -2/-0; draw a card (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: [Shocking Grasp]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Shocking Grasp]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shocking Grasp"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }
+  zones: { P1.hand: [Memnite] }
