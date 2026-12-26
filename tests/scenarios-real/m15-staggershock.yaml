@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Staggershock: 2 damage to any target; rebound exiles it (CR 702.88a)"
+cr: ["702.88a", "120.3a"]
+verifies: [Staggershock]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Staggershock]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Staggershock"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { exile: [Staggershock] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Knight of Obligation: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Knight of Obligation]
+players:
+  - battlefield: [Knight of Obligation]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Knight of Obligation attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Knight of Obligation: false }

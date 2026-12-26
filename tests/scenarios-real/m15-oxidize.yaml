@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Oxidize: destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "701.19c"]
+verifies: [Oxidize]
+players:
+  - battlefield: [Forest]
+    hand: [Oxidize]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oxidize"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

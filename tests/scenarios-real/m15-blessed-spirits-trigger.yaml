@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blessed Spirits: casting an enchantment spell puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Blessed Spirits]
+players:
+  - battlefield: [Blessed Spirits, Island, Island, Test Wastes, Test Wastes]
+    hand: [Levitation]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Levitation
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Blessed Spirits: { +1/+1: 1 } }

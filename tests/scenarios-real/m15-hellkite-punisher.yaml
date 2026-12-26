@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hellkite Punisher: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Hellkite Punisher]
+players:
+  - battlefield: [Hellkite Punisher]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hellkite Punisher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

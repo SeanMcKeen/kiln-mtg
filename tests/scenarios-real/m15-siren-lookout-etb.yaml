@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Siren Lookout: when it enters, it explores (CR 701.44a)"
+cr: ["701.44a", "603.2"]
+verifies: [Siren Lookout]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Siren Lookout]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Siren Lookout"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

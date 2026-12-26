@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Spined Megalodon: attacks (CR 508.1m)"
+cr: ["508.1m", "701.22a"]
+verifies: [Spined Megalodon]
+players:
+  - battlefield: [Spined Megalodon]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spined Megalodon attacks P2
+  - pass_all
+  - choose: Stop
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

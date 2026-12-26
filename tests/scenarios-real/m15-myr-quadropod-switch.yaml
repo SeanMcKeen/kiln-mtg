@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Myr Quadropod: activated ability gives switched P/T (CR 613.4d) (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Myr Quadropod]
+players:
+  - battlefield: [Myr Quadropod, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Myr Quadropod ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Myr Quadropod: [4, 1] }

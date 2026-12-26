@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Avalanche Riders: when it enters, destroy target land (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Avalanche Riders]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Avalanche Riders]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Avalanche Riders"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Island (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

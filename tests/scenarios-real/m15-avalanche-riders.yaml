@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Avalanche Riders: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Avalanche Riders]
+players:
+  - battlefield: [Avalanche Riders]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Avalanche Riders attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

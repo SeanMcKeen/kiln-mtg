@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vanquish the Weak: destroy target creature with power 3 or less (CR 701.8a)"
+cr: ["701.8a", "208.1"]
+verifies: [Vanquish the Weak]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Vanquish the Weak]
+  - battlefield: [Grizzly Bears, Panther Warriors]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vanquish the Weak"
+  - check: { decision: { options_exclude: ["Target Panther Warriors (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
