@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Lightning Berserker: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Lightning Berserker]
+players:
+  - battlefield: [Lightning Berserker, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lightning Berserker ability 1"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Lightning Berserker: [2, 1] }

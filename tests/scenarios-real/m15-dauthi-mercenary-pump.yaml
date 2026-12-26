@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dauthi Mercenary: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Dauthi Mercenary]
+players:
+  - battlefield: [Dauthi Mercenary, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dauthi Mercenary ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Dauthi Mercenary: [3, 1] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bladed Ambassador: enters with an oil counter (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Bladed Ambassador]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Bladed Ambassador]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bladed Ambassador"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Bladed Ambassador: { oil: 1 } }

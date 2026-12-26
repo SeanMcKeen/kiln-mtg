@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Silverchase Fox: {1}{W}, sacrifice it: exile target enchantment (CR 406.3)"
+cr: ["406.3", "602.2"]
+verifies: [Silverchase Fox]
+players:
+  - battlefield: [Silverchase Fox, Plains, Test Wastes]
+  - battlefield: [Levitation]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Silverchase Fox ability 1"
+  - choose: "Target Levitation (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Levitation] }

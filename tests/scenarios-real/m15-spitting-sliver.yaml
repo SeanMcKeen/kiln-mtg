@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spitting Sliver: attacks (CR 702.7b)"
+cr: ["702.7b", "510.1"]
+verifies: [Spitting Sliver]
+players:
+  - battlefield: [Spitting Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spitting Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

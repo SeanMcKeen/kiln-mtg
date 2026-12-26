@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Frontline War-Rager: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Frontline War-Rager]
+players:
+  - battlefield: [Frontline War-Rager]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Frontline War-Rager attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

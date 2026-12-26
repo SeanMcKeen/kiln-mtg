@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stitched Mangler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Stitched Mangler]
+players:
+  - battlefield: [Stitched Mangler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stitched Mangler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

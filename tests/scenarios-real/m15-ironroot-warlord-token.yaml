@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ironroot Warlord: {3}{G}{W}: a 1/1 Soldier (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Ironroot Warlord]
+players:
+  - battlefield: [Ironroot Warlord, Forest, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ironroot Warlord ability 2"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1], Ironroot Warlord: [2, 5] }

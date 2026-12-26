@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Graypelt Hunter: it entering, you may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "603.5"]
+verifies: [Graypelt Hunter]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Graypelt Hunter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Graypelt Hunter"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Graypelt Hunter: { +1/+1: 1 } }

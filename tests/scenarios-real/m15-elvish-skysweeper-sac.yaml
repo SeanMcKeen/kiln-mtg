@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elvish Skysweeper: {4}{G}, sacrifice a creature: destroy target creature with flying (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Elvish Skysweeper]
+players:
+  - battlefield: [Elvish Skysweeper, Memnite, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Elvish Skysweeper ability 1"
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

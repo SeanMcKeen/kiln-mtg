@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Barbed Lightning: mode 2, 3 damage to target player (CR 700.2)"
+cr: ["700.2", "702.42a"]
+verifies: [Barbed Lightning]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Barbed Lightning]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Barbed Lightning"
+  - choose: "Mode 2"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }
