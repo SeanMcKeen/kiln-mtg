@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vines of the Recluse: target creature gets a bonus (CR 611.2c)"
+cr: ["611.2c", "608.2b"]
+verifies: [Vines of the Recluse]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Vines of the Recluse]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vines of the Recluse"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

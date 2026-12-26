@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Allied Reinforcements: two 2/2 Knight Allies (CR 111.1)"
+cr: ["111.1", "115.1"]
+verifies: [Allied Reinforcements]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Allied Reinforcements]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Allied Reinforcements"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Knight Ally Token, Knight Ally Token] }

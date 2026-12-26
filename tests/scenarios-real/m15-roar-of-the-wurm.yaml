@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Roar of the Wurm: a 6/6 Wurm (CR 111.1)"
+cr: ["111.1", "702.34a"]
+verifies: [Roar of the Wurm]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Roar of the Wurm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roar of the Wurm"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Wurm Token: [6, 6] }

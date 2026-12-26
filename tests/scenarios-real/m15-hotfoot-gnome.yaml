@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hotfoot Gnome: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Hotfoot Gnome]
+players:
+  - battlefield: [Hotfoot Gnome]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hotfoot Gnome attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

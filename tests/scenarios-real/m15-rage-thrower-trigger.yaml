@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rage Thrower: another creature dying deals 2 damage to target player (CR 603.10a)"
+cr: ["603.10a", "120.3a"]
+verifies: [Rage Thrower]
+players:
+  - battlefield: [Rage Thrower, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

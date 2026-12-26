@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Duty-Bound Dead: attacks (CR 702.83a)"
+cr: ["702.83a", "510.1"]
+verifies: [Duty-Bound Dead]
+players:
+  - battlefield: [Duty-Bound Dead]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Duty-Bound Dead attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

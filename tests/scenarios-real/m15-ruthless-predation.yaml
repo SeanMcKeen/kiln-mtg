@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ruthless Predation: +1/+2, then it fights (CR 701.14a)"
+cr: ["701.14a", "611.2c"]
+verifies: [Ruthless Predation]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Ruthless Predation]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ruthless Predation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [3, 4] }

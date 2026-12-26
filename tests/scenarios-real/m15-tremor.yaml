@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tremor: 1 damage to each creature without flying (CR 120.3a)"
+cr: ["120.3a", "702.9b"]
+verifies: [Tremor]
+players:
+  - battlefield: [Mountain]
+    hand: [Tremor]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tremor"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Ornithopter] }

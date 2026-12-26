@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bloodrage Brawler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Bloodrage Brawler]
+players:
+  - battlefield: [Bloodrage Brawler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bloodrage Brawler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

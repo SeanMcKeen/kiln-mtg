@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Halo Scarab: {2}, exile it from your graveyard: a Treasure (CR 602.2)"
+cr: ["602.2", "111.10a"]
+verifies: [Halo Scarab]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    graveyard: [Halo Scarab]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Halo Scarab ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Halo Scarab], P1.battlefield: [Test Wastes, Test Wastes, Treasure] }

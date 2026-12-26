@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tel-Jilad Justice: destroy target artifact; scry 2 (CR 701.8a)"
+cr: ["701.8a", "701.22a"]
+verifies: [Tel-Jilad Justice]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Tel-Jilad Justice]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tel-Jilad Justice"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

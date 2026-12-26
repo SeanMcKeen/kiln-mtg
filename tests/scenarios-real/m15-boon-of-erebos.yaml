@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boon of Erebos: +2/+0 and regenerate; you lose 2 life (CR 701.19a)"
+cr: ["701.19a", "119.3"]
+verifies: [Boon of Erebos]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Boon of Erebos]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Boon of Erebos"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  life: { P1: 18 }
