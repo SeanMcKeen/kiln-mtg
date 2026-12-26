@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spark Jolt: 1 damage to any target; scry 1 (CR 701.22a)"
+cr: ["701.22a", "120.3a"]
+verifies: [Spark Jolt]
+players:
+  - battlefield: [Mountain]
+    hand: [Spark Jolt]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spark Jolt"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: Stop
+expect:
+  life: { P2: 19 }

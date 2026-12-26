@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Portcullis Vine: {2}, {T}, sacrifice a creature with defender: draw (CR 602.2)"
+cr: ["602.2", "702.3b"]
+verifies: [Portcullis Vine]
+players:
+  - battlefield: [Portcullis Vine, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Portcullis Vine ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Portcullis Vine] }

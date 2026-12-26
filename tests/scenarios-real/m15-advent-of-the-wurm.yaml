@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Advent of the Wurm: a 5/5 Wurm with trample (CR 111.1)"
+cr: ["111.1", "702.19b"]
+verifies: [Advent of the Wurm]
+players:
+  - battlefield: [Forest, Forest, Plains, Test Wastes]
+    hand: [Advent of the Wurm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Advent of the Wurm"
+  - choose: "Pay with Forest, Forest, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Wurm Token: [5, 5] }

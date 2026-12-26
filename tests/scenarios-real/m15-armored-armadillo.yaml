@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Armored Armadillo: {3}{W}: +X/+0, X its toughness (CR 608.2h)"
+cr: ["608.2h", "702.21a"]
+verifies: [Armored Armadillo]
+players:
+  - battlefield: [Armored Armadillo, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Armored Armadillo ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Armored Armadillo: [4, 4] }

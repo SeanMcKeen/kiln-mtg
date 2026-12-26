@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Divine Offering: destroy target artifact; gain life equal to its mana value (CR 608.2h)"
+cr: ["608.2h", "202.3"]
+verifies: [Divine Offering]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Divine Offering]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Divine Offering"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P1: 21 }

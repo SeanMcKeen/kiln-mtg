@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Roc Egg: when it dies, a 3/3 flying Bird (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Roc Egg]
+players:
+  - battlefield: [Roc Egg, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Bird Token: [3, 3] }

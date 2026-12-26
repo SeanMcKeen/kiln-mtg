@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Blink Dog: attacks (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: [Blink Dog]
+players:
+  - battlefield: [Blink Dog]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Blink Dog attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

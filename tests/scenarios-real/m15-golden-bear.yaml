@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Golden Bear: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Golden Bear]
+players:
+  - battlefield: [Golden Bear]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Golden Bear attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

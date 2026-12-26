@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Exclusion Mage: when it enters, return target creature an opponent controls (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Exclusion Mage]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Exclusion Mage]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Exclusion Mage"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hierophant's Chalice: when it enters, target opponent loses 1 and you gain 1 (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: ["Hierophant's Chalice"]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Hierophant's Chalice"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hierophant's Chalice"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

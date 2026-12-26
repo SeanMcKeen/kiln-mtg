@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hammerhand: when it enters, target creature can't block; +1/+1 and haste (CR 303.4a)"
+cr: ["303.4a", "509.1b"]
+verifies: [Hammerhand]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Hammerhand]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hammerhand"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

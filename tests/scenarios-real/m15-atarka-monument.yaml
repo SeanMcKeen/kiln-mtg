@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Atarka Monument: {T}: add {R} or {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Atarka Monument]
+players:
+  - battlefield: [Atarka Monument]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Atarka Monument for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }
