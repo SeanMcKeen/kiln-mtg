@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mortal Obstinacy: enchanted creature gets +1/+1 (CR 303.4a)"
+cr: ["303.4a", "611.3a"]
+verifies: [Mortal Obstinacy]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Mortal Obstinacy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mortal Obstinacy"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

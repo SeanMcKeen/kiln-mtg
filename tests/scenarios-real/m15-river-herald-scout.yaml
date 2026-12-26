@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "River Herald Scout: when it enters, it explores (CR 701.44a)"
+cr: ["701.44a", "603.2"]
+verifies: [River Herald Scout]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [River Herald Scout]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast River Herald Scout"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest], P1.library: [Memnite] }

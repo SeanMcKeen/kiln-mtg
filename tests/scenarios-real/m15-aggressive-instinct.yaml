@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aggressive Instinct: target creature you control deals damage equal to its power (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Aggressive Instinct]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Aggressive Instinct]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aggressive Instinct"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

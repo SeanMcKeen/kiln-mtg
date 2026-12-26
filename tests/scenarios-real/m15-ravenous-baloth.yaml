@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Ravenous Baloth: sacrifice a Beast: gain 4 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Ravenous Baloth]
+players:
+  - battlefield: [Ravenous Baloth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ravenous Baloth ability 1"
+  - pass_all
+expect:
+  life: { P1: 24 }

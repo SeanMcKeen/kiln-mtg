@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Omenspeaker: when it enters, scry 2 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: [Omenspeaker]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Omenspeaker]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Omenspeaker"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.library: [Memnite, Ornithopter, Test Wastes] }

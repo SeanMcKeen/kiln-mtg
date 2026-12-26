@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wildsize: +2/+2 and trample; draw (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: [Wildsize]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Wildsize]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wildsize"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.hand: [Memnite] }

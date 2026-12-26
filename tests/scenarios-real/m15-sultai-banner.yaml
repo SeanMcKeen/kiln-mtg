@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sultai Banner: {T}: add one of three colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Sultai Banner]
+players:
+  - battlefield: [Sultai Banner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Sultai Banner for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

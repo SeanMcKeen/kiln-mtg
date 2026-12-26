@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sanctum Gargoyle: when it enters, may return target artifact card from your graveyard (CR 603.5)"
+cr: ["603.5", "400.7"]
+verifies: [Sanctum Gargoyle]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sanctum Gargoyle]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sanctum Gargoyle"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring] }

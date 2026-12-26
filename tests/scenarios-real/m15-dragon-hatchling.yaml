@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dragon Hatchling: {R}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Dragon Hatchling]
+players:
+  - battlefield: [Dragon Hatchling, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dragon Hatchling ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Dragon Hatchling: [1, 1] }

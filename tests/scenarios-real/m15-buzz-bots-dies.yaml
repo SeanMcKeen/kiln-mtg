@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Buzz Bots: when it dies, draw a card (CR 603.6c)"
+cr: ["603.6c", "121.1"]
+verifies: [Buzz Bots]
+players:
+  - battlefield: [Buzz Bots, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [] }

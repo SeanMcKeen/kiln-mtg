@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shatterstorm: destroy all artifacts (CR 701.8a)"
+cr: ["701.8a", "701.19c"]
+verifies: [Shatterstorm]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: [Shatterstorm]
+  - battlefield: [Sol Ring, Memnite, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shatterstorm"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring, Memnite], P2.battlefield: [Grizzly Bears] }

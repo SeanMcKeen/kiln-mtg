@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Relearn: return target instant or sorcery card from your graveyard (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: [Relearn]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Relearn]
+    graveyard: [Lightning Bolt, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Relearn"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

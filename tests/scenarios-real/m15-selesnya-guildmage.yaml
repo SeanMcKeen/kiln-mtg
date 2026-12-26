@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Selesnya Guildmage: {3}{G}: a 1/1 Saproling (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Selesnya Guildmage]
+players:
+  - battlefield: [Selesnya Guildmage, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Selesnya Guildmage ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Saproling Token: [1, 1] }

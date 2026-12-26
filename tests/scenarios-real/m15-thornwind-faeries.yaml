@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thornwind Faeries: {T}: 1 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Thornwind Faeries]
+players:
+  - battlefield: [Thornwind Faeries]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thornwind Faeries ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }
