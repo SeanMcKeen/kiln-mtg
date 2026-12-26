@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bounty of Might: three targets each get +3/+3 (CR 115.3)"
+cr: ["115.3", "611.2c"]
+verifies: [Bounty of Might]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Bounty of Might]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bounty of Might"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [11, 11] }

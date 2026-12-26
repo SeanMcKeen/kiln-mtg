@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cogwork Wrestler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cogwork Wrestler]
+players:
+  - battlefield: [Cogwork Wrestler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cogwork Wrestler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

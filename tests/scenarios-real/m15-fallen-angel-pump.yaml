@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fallen Angel: activated ability gives +2/+1 for a sacrifice (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Fallen Angel]
+players:
+  - battlefield: [Fallen Angel, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fallen Angel ability 2"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Fallen Angel: [5, 4] }

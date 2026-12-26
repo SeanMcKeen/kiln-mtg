@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cogwork Wrestler: when it enters, target creature an opponent controls gets -2/-0 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Cogwork Wrestler]
+players:
+  - battlefield: [Island]
+    hand: [Cogwork Wrestler]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cogwork Wrestler"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }

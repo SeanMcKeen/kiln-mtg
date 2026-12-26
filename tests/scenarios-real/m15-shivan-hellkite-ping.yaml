@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shivan Hellkite: {1}{R}: 1 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Shivan Hellkite]
+players:
+  - battlefield: [Shivan Hellkite, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shivan Hellkite ability 2"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

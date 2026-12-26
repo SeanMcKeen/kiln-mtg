@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Raging Redcap: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Raging Redcap]
+players:
+  - battlefield: [Raging Redcap]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Raging Redcap attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

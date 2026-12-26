@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Smite the Monstrous: destroy target creature with power 4 or greater (CR 701.8a)"
+cr: ["701.8a", "208.1"]
+verifies: [Smite the Monstrous]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Smite the Monstrous]
+  - battlefield: [Panther Warriors, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Smite the Monstrous"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Panther Warriors (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Panther Warriors] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Martial Glory: +3/+0 to one target and +0/+3 to another (CR 115.3)"
+cr: ["115.3", "611.2c"]
+verifies: [Martial Glory]
+players:
+  - battlefield: [Mountain, Plains, Grizzly Bears]
+    hand: [Martial Glory]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Martial Glory"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Unholy Strength: enchanted creature gets a bonus (CR 303.4a)"
+cr: ["303.4a", "611.3a"]
+verifies: [Unholy Strength]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Unholy Strength]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unholy Strength"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }

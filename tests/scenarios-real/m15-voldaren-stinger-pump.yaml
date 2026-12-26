@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Voldaren Stinger: activated ability gives +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Voldaren Stinger]
+players:
+  - battlefield: [Voldaren Stinger, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Voldaren Stinger ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Voldaren Stinger: [3, 1] }

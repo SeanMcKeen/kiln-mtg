@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Drown in Sorrow: all creatures get -2/-2; scry 1 (CR 611.2c)"
+cr: ["611.2c", "701.22a"]
+verifies: [Drown in Sorrow]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Drown in Sorrow]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Drown in Sorrow"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

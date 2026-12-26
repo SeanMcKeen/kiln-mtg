@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sphinx of Jwar Isle: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Sphinx of Jwar Isle]
+players:
+  - battlefield: [Sphinx of Jwar Isle]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sphinx of Jwar Isle attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

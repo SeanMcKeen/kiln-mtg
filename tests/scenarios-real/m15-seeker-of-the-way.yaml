@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seeker of the Way: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Seeker of the Way]
+players:
+  - battlefield: [Seeker of the Way]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Seeker of the Way attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

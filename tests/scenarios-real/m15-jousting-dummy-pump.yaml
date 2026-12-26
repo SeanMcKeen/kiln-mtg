@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Jousting Dummy: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Jousting Dummy]
+players:
+  - battlefield: [Jousting Dummy, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jousting Dummy ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Jousting Dummy: [3, 1] }

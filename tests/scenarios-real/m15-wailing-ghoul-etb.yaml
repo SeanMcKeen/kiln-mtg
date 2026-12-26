@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wailing Ghoul: when it enters, mill two (CR 701.13a)"
+cr: ["701.13a", "603.2"]
+verifies: [Wailing Ghoul]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Wailing Ghoul]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wailing Ghoul"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter] }

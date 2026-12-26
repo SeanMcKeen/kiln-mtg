@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "King Crab: {1}{U}, {T}: put target green creature on top of its owner's library (CR 401.4)"
+cr: ["401.4", "602.2"]
+verifies: [King Crab]
+players:
+  - battlefield: [King Crab, Island, Test Wastes]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate King Crab ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.library: [Grizzly Bears, Island] }

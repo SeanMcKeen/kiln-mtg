@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Faerie Duelist: when it enters, target creature an opponent controls gets -2/-0 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Faerie Duelist]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Faerie Duelist]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Faerie Duelist"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }
