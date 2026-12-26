@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kami of the Tended Garden: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Kami of the Tended Garden]
+players:
+  - battlefield: [Kami of the Tended Garden]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kami of the Tended Garden attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

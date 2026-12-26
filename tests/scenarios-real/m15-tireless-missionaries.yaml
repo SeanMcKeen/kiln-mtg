@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tireless Missionaries: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Tireless Missionaries]
+players:
+  - battlefield: [Tireless Missionaries]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tireless Missionaries attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

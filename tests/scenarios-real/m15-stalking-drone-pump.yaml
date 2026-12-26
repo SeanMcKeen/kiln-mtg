@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stalking Drone: {C}: +1/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Stalking Drone]
+players:
+  - battlefield: [Stalking Drone, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stalking Drone ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Stalking Drone: [3, 4] }

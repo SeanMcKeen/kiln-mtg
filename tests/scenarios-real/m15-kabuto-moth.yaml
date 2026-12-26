@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kabuto Moth: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Kabuto Moth]
+players:
+  - battlefield: [Kabuto Moth]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kabuto Moth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wall of Lava: {R}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Wall of Lava]
+players:
+  - battlefield: [Wall of Lava, Mountain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wall of Lava ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Wall of Lava: [2, 4] }

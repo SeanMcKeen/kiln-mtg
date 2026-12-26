@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bloodpyre Elemental: sacrifice it: 4 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Bloodpyre Elemental]
+players:
+  - battlefield: [Bloodpyre Elemental]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bloodpyre Elemental ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

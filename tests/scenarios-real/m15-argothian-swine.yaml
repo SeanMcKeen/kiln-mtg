@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Argothian Swine: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Argothian Swine]
+players:
+  - battlefield: [Argothian Swine]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Argothian Swine attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Marble Gargoyle: {W}: +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Marble Gargoyle]
+players:
+  - battlefield: [Marble Gargoyle, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Marble Gargoyle ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Marble Gargoyle: [2, 3] }

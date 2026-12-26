@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Devkarin Dissident: {4}{G}: +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Devkarin Dissident]
+players:
+  - battlefield: [Devkarin Dissident, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Devkarin Dissident ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Devkarin Dissident: [4, 4] }

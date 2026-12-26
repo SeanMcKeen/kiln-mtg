@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Fire-Field Ogre: attacks (CR 702.7b)"
+cr: ["702.7b", "510.1"]
+verifies: [Fire-Field Ogre]
+players:
+  - battlefield: [Fire-Field Ogre]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fire-Field Ogre attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

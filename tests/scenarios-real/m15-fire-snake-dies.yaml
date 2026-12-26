@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fire Snake: when it dies, destroy target land (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Fire Snake]
+players:
+  - battlefield: [Fire Snake, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Forest (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

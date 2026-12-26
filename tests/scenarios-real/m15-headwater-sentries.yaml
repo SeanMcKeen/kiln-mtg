@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Headwater Sentries: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Headwater Sentries]
+players:
+  - battlefield: [Headwater Sentries]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Headwater Sentries attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

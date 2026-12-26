@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Disciple of Tevesh Szat: {T}: target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Disciple of Tevesh Szat]
+players:
+  - battlefield: [Disciple of Tevesh Szat]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Disciple of Tevesh Szat ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tattered Apparition: {1}{B}: +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Tattered Apparition]
+players:
+  - battlefield: [Tattered Apparition, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tattered Apparition ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Tattered Apparition: [3, 3] }

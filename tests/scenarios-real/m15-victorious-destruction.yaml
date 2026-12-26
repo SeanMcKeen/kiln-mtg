@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Victorious Destruction: destroy target artifact or land, its controller loses 1 life (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Victorious Destruction]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Victorious Destruction]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Victorious Destruction"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P2: 19 }

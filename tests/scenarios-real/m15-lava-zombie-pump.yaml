@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Lava Zombie: {2}: +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Lava Zombie]
+players:
+  - battlefield: [Lava Zombie, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lava Zombie ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Lava Zombie: [5, 3] }

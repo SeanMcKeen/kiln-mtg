@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Horned Cheetah: attacks (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Horned Cheetah]
+players:
+  - battlefield: [Horned Cheetah]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Horned Cheetah attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

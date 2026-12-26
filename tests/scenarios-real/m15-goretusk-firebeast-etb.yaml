@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Goretusk Firebeast: when it enters, 4 damage to target player (CR 120.3a)"
+cr: ["120.3a", "603.2"]
+verifies: [Goretusk Firebeast]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Goretusk Firebeast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Goretusk Firebeast"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 16 }

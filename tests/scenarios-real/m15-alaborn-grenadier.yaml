@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Alaborn Grenadier: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Alaborn Grenadier]
+players:
+  - battlefield: [Alaborn Grenadier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Alaborn Grenadier attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Alaborn Grenadier: false }

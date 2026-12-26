@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Beetleform Mage: {G}{U}: +2/+2 and flying (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Beetleform Mage]
+players:
+  - battlefield: [Beetleform Mage, Forest, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Beetleform Mage ability 1"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  pt: { Beetleform Mage: [4, 4] }

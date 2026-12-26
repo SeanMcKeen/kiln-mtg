@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ogre Arsonist: when it enters, destroy target land (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Ogre Arsonist]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ogre Arsonist]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ogre Arsonist"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Forest (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

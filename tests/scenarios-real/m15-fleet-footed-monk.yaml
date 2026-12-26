@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fleet-Footed Monk: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Fleet-Footed Monk]
+players:
+  - battlefield: [Fleet-Footed Monk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fleet-Footed Monk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

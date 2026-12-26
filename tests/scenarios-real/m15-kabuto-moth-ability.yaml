@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kabuto Moth: {T}: target creature gets +1/+2 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Kabuto Moth]
+players:
+  - battlefield: [Kabuto Moth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kabuto Moth ability 2"
+  - choose: "Target Kabuto Moth (P1)"
+  - pass_all
+expect:
+  pt: { Kabuto Moth: [2, 4] }

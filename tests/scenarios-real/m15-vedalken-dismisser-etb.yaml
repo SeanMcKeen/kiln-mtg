@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vedalken Dismisser: when it enters, put target creature on top of its owner's library (CR 401.4)"
+cr: ["401.4", "603.2"]
+verifies: [Vedalken Dismisser]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Vedalken Dismisser]
+  - battlefield: [Grizzly Bears]
+    library: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vedalken Dismisser"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.library: [Grizzly Bears, Memnite] }

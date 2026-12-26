@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Toxic Abomination: when it enters, a life change (CR 119.3)"
+cr: ["119.3", "603.2"]
+verifies: [Toxic Abomination]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Toxic Abomination]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Toxic Abomination"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

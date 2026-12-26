@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cyclops of One-Eyed Pass: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cyclops of One-Eyed Pass]
+players:
+  - battlefield: [Cyclops of One-Eyed Pass]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cyclops of One-Eyed Pass attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bala Ged Scorpion: when it enters, you may destroy target creature with power 1 or less (CR 603.5)"
+cr: ["603.5", "701.8a"]
+verifies: [Bala Ged Scorpion]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Bala Ged Scorpion]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bala Ged Scorpion"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Memnite] }

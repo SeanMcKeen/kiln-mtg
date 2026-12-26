@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Foul Imp: when it enters, a life change (CR 119.3)"
+cr: ["119.3", "603.2"]
+verifies: [Foul Imp]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Foul Imp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Foul Imp"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

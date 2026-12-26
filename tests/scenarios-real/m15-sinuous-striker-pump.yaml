@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sinuous Striker: {U}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Sinuous Striker]
+players:
+  - battlefield: [Sinuous Striker, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sinuous Striker ability 1"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Sinuous Striker: [3, 1] }

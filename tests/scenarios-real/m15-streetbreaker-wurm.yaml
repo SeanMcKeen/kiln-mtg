@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Streetbreaker Wurm: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Streetbreaker Wurm]
+players:
+  - battlefield: [Streetbreaker Wurm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Streetbreaker Wurm attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

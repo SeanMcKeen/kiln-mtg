@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scorching Spear: 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "115.4"]
+verifies: [Scorching Spear]
+players:
+  - battlefield: [Mountain]
+    hand: [Scorching Spear]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scorching Spear"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 19 }

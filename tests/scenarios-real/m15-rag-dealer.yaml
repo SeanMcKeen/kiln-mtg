@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rag Dealer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Rag Dealer]
+players:
+  - battlefield: [Rag Dealer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rag Dealer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

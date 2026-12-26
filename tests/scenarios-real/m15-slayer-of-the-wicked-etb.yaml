@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Slayer of the Wicked: when it enters, you may destroy target Zombie (CR 603.5)"
+cr: ["603.5", "701.8a"]
+verifies: [Slayer of the Wicked]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Slayer of the Wicked]
+  - battlefield: [Warpath Ghoul]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Slayer of the Wicked"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Warpath Ghoul (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Warpath Ghoul] }

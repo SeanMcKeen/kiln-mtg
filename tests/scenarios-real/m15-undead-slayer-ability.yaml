@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Undead Slayer: {W}, {T}: exile target Skeleton, Vampire, or Zombie (CR 406.2)"
+cr: ["406.2", "602.2"]
+verifies: [Undead Slayer]
+players:
+  - battlefield: [Undead Slayer, Plains]
+  - battlefield: [Warpath Ghoul]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Undead Slayer ability 1"
+  - choose: "Target Warpath Ghoul (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { exile: [Warpath Ghoul] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wild Colos: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Wild Colos]
+players:
+  - battlefield: [Wild Colos]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wild Colos attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

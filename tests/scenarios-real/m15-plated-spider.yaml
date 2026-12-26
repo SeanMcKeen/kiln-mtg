@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Plated Spider: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Plated Spider]
+players:
+  - battlefield: [Plated Spider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Plated Spider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

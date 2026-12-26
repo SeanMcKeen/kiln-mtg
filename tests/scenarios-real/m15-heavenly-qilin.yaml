@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Heavenly Qilin: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Heavenly Qilin]
+players:
+  - battlefield: [Heavenly Qilin]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Heavenly Qilin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

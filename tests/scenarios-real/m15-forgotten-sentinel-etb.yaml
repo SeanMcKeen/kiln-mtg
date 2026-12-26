@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Forgotten Sentinel: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Forgotten Sentinel]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Forgotten Sentinel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Forgotten Sentinel"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Forgotten Sentinel: true }

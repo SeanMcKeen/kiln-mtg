@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Nightguard Patrol: attacks (CR 702.7b)"
+cr: ["702.7b", "702.20b"]
+verifies: [Nightguard Patrol]
+players:
+  - battlefield: [Nightguard Patrol]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Nightguard Patrol attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Nightguard Patrol: false }

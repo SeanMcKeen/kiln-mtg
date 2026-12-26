@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Frostburn Weird: {U/R}: +1/-1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Frostburn Weird]
+players:
+  - battlefield: [Frostburn Weird, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Frostburn Weird ability 1"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Frostburn Weird: [2, 3] }

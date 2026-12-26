@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Merfolk Assassin: {T}: destroy target creature with islandwalk (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Merfolk Assassin]
+players:
+  - battlefield: [Merfolk Assassin]
+  - battlefield: [Segovian Leviathan]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Merfolk Assassin ability 1"
+  - choose: "Target Segovian Leviathan (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Segovian Leviathan] }

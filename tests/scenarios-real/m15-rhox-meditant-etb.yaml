@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rhox Meditant: when it enters with a green permanent, draw a card (CR 603.4)"
+cr: ["603.4", "121.1"]
+verifies: [Rhox Meditant]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Rhox Meditant]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rhox Meditant"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [Ornithopter, Test Wastes] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Steadfast Cathar: attacks (CR 603.2)"
+cr: ["603.2", "510.1"]
+verifies: [Steadfast Cathar]
+players:
+  - battlefield: [Steadfast Cathar]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Steadfast Cathar attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

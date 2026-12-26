@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lava Hounds: when it enters, a life change (CR 119.3)"
+cr: ["119.3", "603.2"]
+verifies: [Lava Hounds]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: [Lava Hounds]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lava Hounds"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 16 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kami of Twisted Reflection: sacrifice it: return target creature you control to its owner's hand (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Kami of Twisted Reflection]
+players:
+  - battlefield: [Kami of Twisted Reflection, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kami of Twisted Reflection ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
