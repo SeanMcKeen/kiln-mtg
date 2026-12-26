@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Fireborn Knight: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Fireborn Knight]
+players:
+  - battlefield: [Fireborn Knight]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fireborn Knight attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

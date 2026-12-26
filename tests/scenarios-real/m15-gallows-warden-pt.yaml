@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Gallows Warden: other Spirits you control get +0/+1 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Gallows Warden]
+players:
+  - battlefield: [Gallows Warden, Lantern Kami]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Lantern Kami: [1, 2] } }

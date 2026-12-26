@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Devout Lightcaster: when it enters, exile target black permanent (CR 406.3)"
+cr: ["406.3", "105.2"]
+verifies: [Devout Lightcaster]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Devout Lightcaster]
+  - battlefield: [Grizzly Bears, Gutter Skulk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Devout Lightcaster"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Gutter Skulk (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Gutter Skulk] }

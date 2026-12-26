@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rural Recruit: when it enters, a 3/1 Boar (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Rural Recruit]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rural Recruit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rural Recruit"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Boar Token: [3, 1] }

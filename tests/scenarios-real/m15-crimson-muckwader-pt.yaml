@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Crimson Muckwader: +1/+1 while you control a Swamp (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Crimson Muckwader]
+players:
+  - battlefield: [Crimson Muckwader, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Crimson Muckwader: [3, 2] } }

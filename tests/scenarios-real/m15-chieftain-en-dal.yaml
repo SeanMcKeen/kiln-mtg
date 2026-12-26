@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Chieftain en-Dal: attacks (CR 508.1m)"
+cr: ["508.1m", "702.7b"]
+verifies: [Chieftain en-Dal]
+players:
+  - battlefield: [Chieftain en-Dal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Chieftain en-Dal attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

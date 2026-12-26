@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Jungle Delver: {3}{G}: a +1/+1 counter (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Jungle Delver]
+players:
+  - battlefield: [Jungle Delver, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jungle Delver ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Jungle Delver: { +1/+1: 1 } }

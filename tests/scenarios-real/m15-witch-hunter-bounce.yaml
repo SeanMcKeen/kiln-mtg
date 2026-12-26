@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Witch Hunter: {1}{W}{W}, {T}: return target creature an opponent controls (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Witch Hunter]
+players:
+  - battlefield: [Witch Hunter, Plains, Plains, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Witch Hunter ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

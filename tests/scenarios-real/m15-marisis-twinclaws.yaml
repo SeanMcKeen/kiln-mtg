@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Marisi's Twinclaws: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: ["Marisi's Twinclaws"]
+players:
+  - battlefield: ["Marisi's Twinclaws"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Marisi's Twinclaws attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

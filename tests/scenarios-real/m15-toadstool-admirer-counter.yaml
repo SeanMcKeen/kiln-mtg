@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Toadstool Admirer: {3}{G}: a +1/+1 counter (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Toadstool Admirer]
+players:
+  - battlefield: [Toadstool Admirer, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Toadstool Admirer ability 2"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Toadstool Admirer: { +1/+1: 1 } }

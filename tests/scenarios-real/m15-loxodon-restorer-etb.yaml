@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Loxodon Restorer: when it enters, you gain life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Loxodon Restorer]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Loxodon Restorer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Loxodon Restorer"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

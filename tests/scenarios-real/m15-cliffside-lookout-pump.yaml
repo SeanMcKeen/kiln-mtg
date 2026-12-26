@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cliffside Lookout: {4}{W}: creatures you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Cliffside Lookout]
+players:
+  - battlefield: [Cliffside Lookout, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cliffside Lookout ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Cliffside Lookout: [2, 2] }

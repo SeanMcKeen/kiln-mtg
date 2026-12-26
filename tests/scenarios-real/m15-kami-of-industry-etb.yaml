@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kami of Industry: when it enters, return target artifact card with mana value 3 or less to the battlefield (CR 400.7)"
+cr: ["400.7", "202.3"]
+verifies: [Kami of Industry]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Kami of Industry]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kami of Industry"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [] }
+  tapped: { Sol Ring: false }

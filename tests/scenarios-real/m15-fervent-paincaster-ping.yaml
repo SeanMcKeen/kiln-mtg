@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fervent Paincaster: {T}: 1 damage to target player (CR 120.3a)"
+cr: ["120.3a", "602.2"]
+verifies: [Fervent Paincaster]
+players:
+  - battlefield: [Fervent Paincaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fervent Paincaster ability 1"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

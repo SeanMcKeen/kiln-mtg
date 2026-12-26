@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Third Path Savant: {7}: draw two cards (CR 121.1)"
+cr: ["121.1", "602.2"]
+verifies: [Third Path Savant]
+players:
+  - battlefield: [Third Path Savant, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Third Path Savant ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.library: [Test Wastes] }

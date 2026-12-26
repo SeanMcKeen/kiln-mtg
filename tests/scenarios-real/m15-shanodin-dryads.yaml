@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shanodin Dryads: attacks (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Shanodin Dryads]
+players:
+  - battlefield: [Shanodin Dryads]
+  - battlefield: [Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shanodin Dryads attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

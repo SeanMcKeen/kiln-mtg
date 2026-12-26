@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vile Deacon: attacks (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Vile Deacon]
+players:
+  - battlefield: [Vile Deacon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vile Deacon attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

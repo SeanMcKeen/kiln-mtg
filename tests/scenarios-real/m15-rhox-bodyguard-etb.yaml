@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rhox Bodyguard: when it enters, you gain life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Rhox Bodyguard]
+players:
+  - battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rhox Bodyguard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rhox Bodyguard"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }

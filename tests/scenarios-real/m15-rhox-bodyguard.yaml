@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rhox Bodyguard: attacks (CR 702.83a)"
+cr: ["702.83a", "702.83b"]
+verifies: [Rhox Bodyguard]
+players:
+  - battlefield: [Rhox Bodyguard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rhox Bodyguard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

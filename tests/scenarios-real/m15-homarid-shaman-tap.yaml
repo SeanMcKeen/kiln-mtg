@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Homarid Shaman: {U}: tap target green creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Homarid Shaman]
+players:
+  - battlefield: [Homarid Shaman, Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Homarid Shaman ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

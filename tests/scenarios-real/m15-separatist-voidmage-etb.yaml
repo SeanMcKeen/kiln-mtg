@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Separatist Voidmage: when it enters, you may return target creature (CR 603.5)"
+cr: ["603.5", "400.7"]
+verifies: [Separatist Voidmage]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Separatist Voidmage]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Separatist Voidmage"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.hand: [Grizzly Bears] }
