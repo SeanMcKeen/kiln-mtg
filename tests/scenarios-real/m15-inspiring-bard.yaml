@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inspiring Bard: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Inspiring Bard]
+players:
+  - battlefield: [Inspiring Bard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Inspiring Bard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

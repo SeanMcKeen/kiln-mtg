@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wu Scout: attacks (CR 702.31b)"
+cr: ["702.31b", "509.1b"]
+verifies: [Wu Scout]
+players:
+  - battlefield: [Wu Scout]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wu Scout attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

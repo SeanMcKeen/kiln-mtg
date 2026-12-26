@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Coralhelm Guide: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Coralhelm Guide]
+players:
+  - battlefield: [Coralhelm Guide]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Coralhelm Guide attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

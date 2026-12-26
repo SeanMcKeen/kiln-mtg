@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lagonna-Band Storyteller: may put an enchantment card on top of library; gain life equal to its mana value (CR 603.5)"
+cr: ["603.5", "202.3"]
+verifies: [Lagonna-Band Storyteller]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Lagonna-Band Storyteller]
+    graveyard: ["Hero's Resolve"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lagonna-Band Storyteller"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hero's Resolve"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 22 }
+  zones: { P1.graveyard: [] }

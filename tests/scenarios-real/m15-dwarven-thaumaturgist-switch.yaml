@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dwarven Thaumaturgist: switch target creature's power and toughness (CR 613.4d)"
+cr: ["613.4d", "602.2"]
+verifies: [Dwarven Thaumaturgist]
+players:
+  - battlefield: [Dwarven Thaumaturgist]
+  - battlefield: [Wandering Tombshell]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dwarven Thaumaturgist ability 1"
+  - choose: "Target Wandering Tombshell (P2)"
+  - pass_all
+expect:
+  pt: { Wandering Tombshell: [6, 1] }

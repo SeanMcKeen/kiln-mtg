@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Knight of the Last Breath: sacrifice another nontoken creature: a 1/1 Spirit (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Knight of the Last Breath]
+players:
+  - battlefield: [Knight of the Last Breath, Memnite, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Knight of the Last Breath ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }
+  zones: { P1.graveyard: [Memnite] }

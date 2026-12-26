@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glare of Heresy: exile target white permanent (CR 406.3)"
+cr: ["406.3", "105.2"]
+verifies: [Glare of Heresy]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Glare of Heresy]
+  - battlefield: [Grizzly Bears, Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glare of Heresy"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Suntail Hawk] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Scrivener: when it enters, you may return target instant card (CR 603.5)"
+cr: ["603.5", "400.7"]
+verifies: [Scrivener]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Scrivener]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scrivener"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Lightning Bolt"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

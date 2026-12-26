@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Facet Reader: {1}, {T}: draw a card, then discard a card (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: [Facet Reader]
+players:
+  - battlefield: [Facet Reader, Test Wastes]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Facet Reader ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P1.hand: [] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Primordial Pachyderm: when it enters, you gain 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Primordial Pachyderm]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Primordial Pachyderm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primordial Pachyderm"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

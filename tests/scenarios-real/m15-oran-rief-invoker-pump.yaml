@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Oran-Rief Invoker: activated ability gives +5/+5 and trample (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Oran-Rief Invoker]
+players:
+  - battlefield: [Oran-Rief Invoker, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Oran-Rief Invoker ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Oran-Rief Invoker: [7, 7] }

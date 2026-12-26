@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Faultgrinder: when it enters, destroy target land (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Faultgrinder]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Faultgrinder]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Faultgrinder"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Forest (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

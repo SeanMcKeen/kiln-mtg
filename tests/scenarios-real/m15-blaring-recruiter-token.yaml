@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Blaring Recruiter: {2}{W}: a 1/1 Warrior (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Blaring Recruiter]
+players:
+  - battlefield: [Blaring Recruiter, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blaring Recruiter ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Warrior Token: [1, 1] }

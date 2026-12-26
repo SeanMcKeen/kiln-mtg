@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Knight of the Last Breath: afterlife 3 (CR 702.135a) (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Knight of the Last Breath]
+players:
+  - battlefield: [Knight of the Last Breath, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Spirit Token, Spirit Token, Spirit Token] }
