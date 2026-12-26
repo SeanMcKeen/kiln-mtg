@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wizard's Lightning: costs {2} less with a Wizard; 3 damage to any target (CR 601.2f)"
+cr: ["601.2f", "120.3a"]
+verifies: ["Wizard's Lightning"]
+players:
+  - battlefield: [Treasure Mage, Mountain]
+    hand: ["Wizard's Lightning"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wizard's Lightning"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 17 }

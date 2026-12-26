@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Strangled Cemetery: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Strangled Cemetery]
+players:
+  - battlefield: [Strangled Cemetery]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Strangled Cemetery for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

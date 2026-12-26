@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thragtusk: when it enters, gain 5 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Thragtusk]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Thragtusk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thragtusk
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25 }

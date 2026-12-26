@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Repulse: return target creature to its owner's hand; draw (CR 400.7)"
+cr: ["400.7", "121.1"]
+verifies: [Repulse]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Repulse]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Repulse
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.hand: [Memnite] }

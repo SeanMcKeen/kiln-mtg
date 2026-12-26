@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Child of Alara: attacks (CR 702.19b)"
+cr: ["702.19b", "205.4a"]
+verifies: [Child of Alara]
+players:
+  - battlefield: [Child of Alara]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Child of Alara attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

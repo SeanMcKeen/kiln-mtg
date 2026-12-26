@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Demon of Loathing: attacks (CR 701.21a)"
+cr: ["701.21a", "510.3a"]
+verifies: [Demon of Loathing]
+players:
+  - battlefield: [Demon of Loathing]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Demon of Loathing attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
+  zones: { P2.graveyard: [Memnite] }

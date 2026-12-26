@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Zhur-Taa Ancient: tapping a land for mana adds one more of that type (CR 605.1b)"
+cr: ["605.1b", "106.12"]
+verifies: [Zhur-Taa Ancient]
+players:
+  - battlefield: [Zhur-Taa Ancient, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

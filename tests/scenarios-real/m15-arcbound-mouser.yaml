@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Mouser: modular 1, lifelink (CR 702.43a)"
+cr: ["702.43a", "702.15b"]
+verifies: [Arcbound Mouser]
+players:
+  - battlefield: [Plains]
+    hand: [Arcbound Mouser]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Mouser
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Arcbound Mouser: [1, 1] }

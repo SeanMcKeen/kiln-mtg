@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tajuru Blightblade: attacks (CR 702.2b)"
+cr: ["702.2b", "510.2"]
+verifies: [Tajuru Blightblade]
+players:
+  - battlefield: [Tajuru Blightblade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tajuru Blightblade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

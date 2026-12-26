@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Stinger: flying, modular 1 (CR 702.43a)"
+cr: ["702.43a", "702.9b"]
+verifies: [Arcbound Stinger]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Arcbound Stinger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Stinger
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Arcbound Stinger: [1, 1] }

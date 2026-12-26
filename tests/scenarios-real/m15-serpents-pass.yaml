@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Serpent's Pass: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Serpent's Pass"]
+players:
+  - battlefield: ["Serpent's Pass"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Serpent's Pass for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

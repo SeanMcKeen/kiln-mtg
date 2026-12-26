@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rakdos Locket: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Rakdos Locket]
+players:
+  - battlefield: [Rakdos Locket]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Rakdos Locket for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

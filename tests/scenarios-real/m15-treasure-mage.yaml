@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Treasure Mage: when it enters, may search for an artifact card with mana value 6 or greater (CR 701.23a)"
+cr: ["701.23a", "202.3"]
+verifies: [Treasure Mage]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Treasure Mage]
+    library: [Meteor Sword, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Treasure Mage
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Meteor Sword
+expect:
+  zones: { P1.hand: [Meteor Sword] }

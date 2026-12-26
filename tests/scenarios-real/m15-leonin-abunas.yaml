@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Leonin Abunas: artifacts you control have hexproof (CR 702.11b)"
+cr: ["702.11b", "601.2c"]
+verifies: [Leonin Abunas]
+players:
+  - battlefield: [Leonin Abunas, Sol Ring]
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Ancient Grudge]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - check: { decision: { player: P2, options_exclude: [Cast Ancient Grudge] } }

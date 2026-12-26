@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sacred Cat: lifelink (CR 702.15b)"
+cr: ["702.15b", "702.128a"]
+verifies: [Sacred Cat]
+players:
+  - battlefield: [Sacred Cat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sacred Cat attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

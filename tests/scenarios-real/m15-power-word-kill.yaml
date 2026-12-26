@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Power Word Kill: destroy target non-Angel, non-Demon, non-Devil, non-Dragon creature (CR 701.8a)"
+cr: ["701.8a", "205.3m"]
+verifies: [Power Word Kill]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Power Word Kill]
+  - battlefield: [Grizzly Bears, Segovian Angel]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Power Word Kill
+  - check: { decision: { options_exclude: ["Target Segovian Angel (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

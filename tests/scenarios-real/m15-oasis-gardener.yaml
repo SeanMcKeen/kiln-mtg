@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Oasis Gardener: when it enters, gain 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Oasis Gardener]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Oasis Gardener]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Oasis Gardener
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

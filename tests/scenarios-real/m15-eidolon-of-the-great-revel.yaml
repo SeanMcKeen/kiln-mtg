@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Eidolon of the Great Revel: a player casting a spell with mana value 3 or less takes 2 (CR 603.2)"
+cr: ["603.2", "202.3"]
+verifies: [Eidolon of the Great Revel]
+players:
+  - battlefield: [Eidolon of the Great Revel]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }
