@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fragmentize: destroy target artifact or enchantment with mana value 4 or less (CR 701.8a)"
+cr: ["701.8a", "202.3"]
+verifies: [Fragmentize]
+players:
+  - battlefield: [Plains]
+    hand: [Fragmentize]
+  - battlefield: [Levitation]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fragmentize"
+  - choose: "Target Levitation (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Levitation] }

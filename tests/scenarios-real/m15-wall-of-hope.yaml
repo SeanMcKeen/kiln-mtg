@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Wall of Hope: a 0/3 defender (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Wall of Hope]
+players:
+  - battlefield: [Wall of Hope]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Wall of Hope: [0, 3] } }

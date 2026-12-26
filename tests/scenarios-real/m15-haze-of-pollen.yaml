@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Haze of Pollen: prevent all combat damage this turn (CR 615.1)"
+cr: ["615.1", "702.29a"]
+verifies: [Haze of Pollen]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Haze of Pollen]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Haze of Pollen"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

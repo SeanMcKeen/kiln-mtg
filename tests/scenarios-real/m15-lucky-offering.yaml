@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lucky Offering: destroy target artifact with mana value 3 or less; gain 3 (CR 701.8a)"
+cr: ["701.8a", "119.3"]
+verifies: [Lucky Offering]
+players:
+  - battlefield: [Plains]
+    hand: [Lucky Offering]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lucky Offering"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  life: { P1: 23 }

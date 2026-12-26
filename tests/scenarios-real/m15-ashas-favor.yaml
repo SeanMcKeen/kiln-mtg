@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Asha's Favor: enchanted creature has flying, first strike, and vigilance (CR 702.20b)"
+cr: ["702.20b", "303.4a"]
+verifies: ["Asha's Favor"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Asha's Favor"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Asha's Favor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Grizzly Bears: false }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Messenger's Speed: enchanted creature has trample and haste (CR 702.10b)"
+cr: ["702.10b", "303.4a"]
+verifies: ["Messenger's Speed"]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: ["Messenger's Speed"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Messenger's Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

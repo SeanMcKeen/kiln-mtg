@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Academy Wall: a 0/5 defender (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Academy Wall]
+players:
+  - battlefield: [Academy Wall]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Academy Wall: [0, 5] } }

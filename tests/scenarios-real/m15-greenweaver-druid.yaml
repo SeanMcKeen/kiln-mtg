@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Greenweaver Druid: {T}: add {G}{G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Greenweaver Druid]
+players:
+  - battlefield: [Greenweaver Druid]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Greenweaver Druid for {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }

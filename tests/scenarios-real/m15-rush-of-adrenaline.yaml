@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rush of Adrenaline: target creature gets +2/+1 and trample (CR 611.2c)"
+cr: ["611.2c", "702.19b"]
+verifies: [Rush of Adrenaline]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Rush of Adrenaline]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rush of Adrenaline"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }
