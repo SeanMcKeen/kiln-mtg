@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cat-Gator: when it enters, damage equal to the Swamps you control (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Cat-Gator]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Cat-Gator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cat-Gator"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 18 }

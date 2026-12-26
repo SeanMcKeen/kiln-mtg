@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Legion Vanguard: {1}, sacrifice another creature: it explores (CR 701.44a)"
+cr: ["701.44a", "602.2"]
+verifies: [Legion Vanguard]
+players:
+  - battlefield: [Legion Vanguard, Memnite, Test Wastes]
+    library: [Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Legion Vanguard ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }

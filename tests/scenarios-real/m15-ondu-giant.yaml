@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ondu Giant: when it enters, you may search for a basic land card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Ondu Giant]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ondu Giant]
+    library: [Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ondu Giant"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.library: [Test Wastes] }
+  tapped: { Forest: true }

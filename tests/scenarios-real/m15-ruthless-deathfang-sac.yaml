@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ruthless Deathfang: sacrificing a creature makes target opponent sacrifice one (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: [Ruthless Deathfang]
+players:
+  - battlefield: [Ruthless Deathfang, Grizzly Bears, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

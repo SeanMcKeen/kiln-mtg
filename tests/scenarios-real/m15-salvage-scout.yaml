@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Salvage Scout: {W}, sacrifice it: return target artifact card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Salvage Scout]
+players:
+  - battlefield: [Salvage Scout, Plains]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Salvage Scout ability 1"
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring] }

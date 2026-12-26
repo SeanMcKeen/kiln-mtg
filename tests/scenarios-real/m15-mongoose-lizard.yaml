@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mongoose Lizard: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Mongoose Lizard]
+players:
+  - battlefield: [Mongoose Lizard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mongoose Lizard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

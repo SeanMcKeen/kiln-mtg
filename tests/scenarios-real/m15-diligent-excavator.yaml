@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Diligent Excavator: casting a historic spell makes target player mill two (CR 700.6)"
+cr: ["700.6", "701.13a"]
+verifies: [Diligent Excavator]
+players:
+  - battlefield: [Diligent Excavator, Test Wastes]
+    hand: [Sol Ring]
+  - library: [Memnite, Ornithopter, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sol Ring
+  - choose: "Pay with Test Wastes"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

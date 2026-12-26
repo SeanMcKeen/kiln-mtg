@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Living Lightning: when it dies, return target instant or sorcery card from your graveyard (CR 603.6c)"
+cr: ["603.6c", "400.7"]
+verifies: [Living Lightning]
+players:
+  - battlefield: [Living Lightning, Swamp]
+    hand: [Village Rites]
+    graveyard: [Lightning Bolt]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Lightning Bolt"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt, Memnite, Ornithopter] }

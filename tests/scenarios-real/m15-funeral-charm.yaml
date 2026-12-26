@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Funeral Charm: mode 2, target creature gets +2/-1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Funeral Charm]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: [Funeral Charm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Funeral Charm"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 1] }

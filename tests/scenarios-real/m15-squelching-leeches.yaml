@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Squelching Leeches: P/T equal to the Swamps you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Squelching Leeches]
+players:
+  - battlefield: [Squelching Leeches, Swamp, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Squelching Leeches: [3, 3] } }

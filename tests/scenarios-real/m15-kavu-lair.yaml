@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kavu Lair: a creature with power 4 or greater entering draws its controller a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Kavu Lair]
+players:
+  - battlefield: [Kavu Lair, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Elfhame Wurm]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Elfhame Wurm
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

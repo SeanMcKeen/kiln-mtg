@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Angry Rabble: {5}{R}: two +1/+1 counters (CR 602.5d)"
+cr: ["602.5d", "122.1"]
+verifies: [Angry Rabble]
+players:
+  - battlefield: [Angry Rabble, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Angry Rabble ability 3"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Angry Rabble: { +1/+1: 2 } }

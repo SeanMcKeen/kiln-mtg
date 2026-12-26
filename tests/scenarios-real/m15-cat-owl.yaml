@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Cat-Owl: attacks (CR 508.1m)"
+cr: ["508.1m", "701.26b"]
+verifies: [Cat-Owl]
+players:
+  - battlefield: [Cat-Owl]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cat-Owl attacks P2
+  - choose: "Target Cat-Owl (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Cat-Owl: false }
