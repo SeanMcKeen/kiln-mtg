@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Militant Inquisitor: +1/+0 per Equipment you control (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Militant Inquisitor]
+players:
+  - battlefield: [Militant Inquisitor, Greatsword]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Militant Inquisitor: [3, 3] } }

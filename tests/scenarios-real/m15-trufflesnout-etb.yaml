@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trufflesnout: when it enters, mode 2, you gain 4 life (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Trufflesnout]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Trufflesnout]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trufflesnout"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - pass_all
+expect:
+  life: { P1: 24 }

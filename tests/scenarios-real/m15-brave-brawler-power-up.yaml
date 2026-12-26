@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Brave Brawler: power-up, two +1/+1 counters (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Brave Brawler]
+players:
+  - battlefield: [Brave Brawler, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brave Brawler ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Brave Brawler: { +1/+1: 2 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rakdos Guildmage: {3}{R}: a 2/1 Goblin with haste (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Rakdos Guildmage]
+players:
+  - battlefield: [Rakdos Guildmage, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rakdos Guildmage ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Goblin Token: [2, 1] }

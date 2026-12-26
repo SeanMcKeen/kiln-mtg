@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Into the Core: exile two target artifacts (CR 406.3)"
+cr: ["406.3", "115.1"]
+verifies: [Into the Core]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: [Into the Core]
+  - battlefield: [Sol Ring, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Into the Core"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }

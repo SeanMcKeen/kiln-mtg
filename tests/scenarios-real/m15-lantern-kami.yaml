@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lantern Kami: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Lantern Kami]
+players:
+  - battlefield: [Lantern Kami]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Lantern Kami attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

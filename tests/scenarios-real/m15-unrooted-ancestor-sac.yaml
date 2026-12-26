@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Unrooted Ancestor: {1}, sacrifice another creature: indestructible; tap it (CR 602.2)"
+cr: ["602.2", "702.12b"]
+verifies: [Unrooted Ancestor]
+players:
+  - battlefield: [Unrooted Ancestor, Memnite, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Unrooted Ancestor ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Unrooted Ancestor: true }
+  zones: { P1.graveyard: [Memnite] }

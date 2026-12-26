@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rootwater Diver: {T}, sacrifice it: return target artifact card (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Rootwater Diver]
+players:
+  - battlefield: [Rootwater Diver]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rootwater Diver ability 1"
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Parhelion Patrol: attacks (CR 702.9b)"
+cr: ["702.9b", "702.20b"]
+verifies: [Parhelion Patrol]
+players:
+  - battlefield: [Parhelion Patrol]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Parhelion Patrol attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Parhelion Patrol: false }

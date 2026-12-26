@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Daraja Griffin: sacrifice it: destroy target black creature (CR 701.8a)"
+cr: ["701.8a", "105.2"]
+verifies: [Daraja Griffin]
+players:
+  - battlefield: [Daraja Griffin]
+  - battlefield: [Grizzly Bears, Gutter Skulk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Daraja Griffin ability 2"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Gutter Skulk (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Gutter Skulk] }

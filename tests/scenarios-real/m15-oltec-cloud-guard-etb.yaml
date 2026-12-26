@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Oltec Cloud Guard: when it enters, a 1/1 token (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Oltec Cloud Guard]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Oltec Cloud Guard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oltec Cloud Guard"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Gnome Token: [1, 1] }

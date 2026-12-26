@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rootwater Diver: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Rootwater Diver]
+players:
+  - battlefield: [Rootwater Diver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rootwater Diver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

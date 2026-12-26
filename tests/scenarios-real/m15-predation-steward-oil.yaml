@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Predation Steward: enters with two oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Predation Steward]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Predation Steward]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Predation Steward"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Predation Steward: { oil: 2 } }

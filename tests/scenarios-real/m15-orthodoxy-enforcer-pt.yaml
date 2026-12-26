@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Orthodoxy Enforcer: +2/+0 with two or more artifacts (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Orthodoxy Enforcer]
+players:
+  - battlefield: [Orthodoxy Enforcer, Sol Ring, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Orthodoxy Enforcer: [4, 4] } }

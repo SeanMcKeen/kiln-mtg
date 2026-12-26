@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Redtooth Genealogist: when it enters, a Royal Role on another target creature you control (CR 111.10m)"
+cr: ["111.10m", "303.7"]
+verifies: [Redtooth Genealogist]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Redtooth Genealogist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Redtooth Genealogist"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

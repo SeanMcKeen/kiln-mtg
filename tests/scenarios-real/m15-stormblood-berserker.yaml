@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stormblood Berserker: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Stormblood Berserker]
+players:
+  - battlefield: [Stormblood Berserker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stormblood Berserker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

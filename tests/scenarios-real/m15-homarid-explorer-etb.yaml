@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Homarid Explorer: when it enters, target player mills four (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Homarid Explorer]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Homarid Explorer]
+  - library: [Memnite, Ornithopter, Island, Forest, Plains]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Homarid Explorer"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.library: [Plains] }

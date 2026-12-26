@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Eastern Paladin: {B}{B}, {T}: destroy target green creature (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Eastern Paladin]
+players:
+  - battlefield: [Eastern Paladin, Swamp, Swamp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Eastern Paladin ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

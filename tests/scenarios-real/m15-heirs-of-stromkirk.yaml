@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Heirs of Stromkirk: attacks (CR 702.13b)"
+cr: ["702.13b", "510.3a"]
+verifies: [Heirs of Stromkirk]
+players:
+  - battlefield: [Heirs of Stromkirk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Heirs of Stromkirk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { Heirs of Stromkirk: { +1/+1: 1 } }
