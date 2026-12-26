@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Moment of Valor: destroy target creature with power 4 or greater (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: [Moment of Valor]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Moment of Valor]
+  - battlefield: [Ordinary Bear]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Moment of Valor"
+  - choose: Mode 2
+  - choose: "Target Ordinary Bear (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ordinary Bear] }

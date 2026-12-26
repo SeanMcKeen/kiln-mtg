@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Merfolk Branchwalker: when it enters, it explores; a land goes to hand (CR 701.44a)"
+cr: ["701.44a", "603.2"]
+verifies: [Merfolk Branchwalker]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Merfolk Branchwalker]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Merfolk Branchwalker"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest], P1.library: [Memnite] }

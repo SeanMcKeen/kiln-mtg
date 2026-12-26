@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Temur Banner: {T}: add mana (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Temur Banner]
+players:
+  - battlefield: [Temur Banner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Temur Banner for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

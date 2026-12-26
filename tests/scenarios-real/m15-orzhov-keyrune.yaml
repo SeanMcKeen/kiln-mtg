@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Orzhov Keyrune: {T}: add mana (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Orzhov Keyrune]
+players:
+  - battlefield: [Orzhov Keyrune]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Orzhov Keyrune for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

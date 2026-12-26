@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mold Shambler: kicked, destroy target noncreature permanent (CR 702.33d)"
+cr: ["702.33d", "603.4"]
+verifies: [Mold Shambler]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mold Shambler]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mold Shambler"
+  - choose: Kick
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

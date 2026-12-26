@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Yoked Ox: a vanilla 0/4 (CR 208.1)"
+cr: ["208.1", "302.4"]
+verifies: [Yoked Ox]
+players:
+  - battlefield: [Yoked Ox]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Yoked Ox: [0, 4] } }

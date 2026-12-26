@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ravenous Baboons: when it enters, destroy target nonbasic land (CR 701.8a)"
+cr: ["701.8a", "205.4c"]
+verifies: [Ravenous Baboons]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ravenous Baboons]
+  - battlefield: [Blighted Cataract, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ravenous Baboons"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Blighted Cataract (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Blighted Cataract] }

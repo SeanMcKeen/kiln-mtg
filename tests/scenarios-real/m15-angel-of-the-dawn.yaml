@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Angel of the Dawn: when it enters, creatures you control get +1/+1 and vigilance (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Angel of the Dawn]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Angel of the Dawn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Angel of the Dawn"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3], Angel of the Dawn: [4, 4] }

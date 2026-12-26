@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Seismic Spike: destroy target land; add {R}{R} (CR 106.4)"
+cr: ["106.4", "701.8a"]
+verifies: [Seismic Spike]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: [Seismic Spike]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seismic Spike"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }
+  pool: { P1: "{R}{R}" }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Searing Spear: 3 damage to any target (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Searing Spear]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Searing Spear]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Searing Spear"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Welding Sparks: X damage, X 3 plus your artifacts (CR 608.2h)"
+cr: ["608.2h", "120.3a"]
+verifies: [Welding Sparks]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Sol Ring]
+    hand: [Welding Sparks]
+  - battlefield: [Yoked Ox]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Welding Sparks"
+  - choose: "Target Yoked Ox (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Yoked Ox] }
