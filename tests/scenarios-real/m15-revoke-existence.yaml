@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Revoke Existence: exile target artifact or enchantment (CR 406.1)"
+cr: ["406.1", "115.1"]
+verifies: [Revoke Existence]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Revoke Existence]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Revoke Existence
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

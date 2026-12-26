@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hard Evidence: a 0/3 Crab; investigate (CR 701.16a)"
+cr: ["701.16a", "111.1"]
+verifies: [Hard Evidence]
+players:
+  - battlefield: [Island]
+    hand: [Hard Evidence]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hard Evidence
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Crab Token, Clue] }

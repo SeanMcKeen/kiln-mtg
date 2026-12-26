@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Filigree Attendant: power equal to the artifacts you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Filigree Attendant]
+players:
+  - battlefield: [Filigree Attendant, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Filigree Attendant: [2, 3] } }

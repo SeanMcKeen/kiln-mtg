@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Skorpekh Lord: other artifact creatures you control get +1/+0 and menace (CR 613.4c)"
+cr: ["613.4c", "702.111b"]
+verifies: [Skorpekh Lord]
+players:
+  - battlefield: [Skorpekh Lord, Memnite, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Skorpekh Lord: [3, 2], Memnite: [2, 1], Grizzly Bears: [2, 2] } }

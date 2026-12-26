@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Skybridge Towers: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Skybridge Towers]
+players:
+  - battlefield: [Skybridge Towers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Skybridge Towers for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

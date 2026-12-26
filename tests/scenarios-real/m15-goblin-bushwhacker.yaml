@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Goblin Bushwhacker: kicked, creatures you control get +1/+0 and haste (CR 702.33d)"
+cr: ["702.33d", "603.4"]
+verifies: [Goblin Bushwhacker]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: [Goblin Bushwhacker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Goblin Bushwhacker
+  - choose: Kick
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], Goblin Bushwhacker: [2, 1] }

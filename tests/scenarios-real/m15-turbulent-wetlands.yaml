@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Turbulent Wetlands: {T}: add {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Turbulent Wetlands]
+players:
+  - battlefield: [Turbulent Wetlands]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Turbulent Wetlands for {B}"
+expect:
+  pool: { P1: "{B}" }

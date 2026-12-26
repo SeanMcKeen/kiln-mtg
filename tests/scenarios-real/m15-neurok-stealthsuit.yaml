@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Neurok Stealthsuit: equipped creature has shroud (CR 702.18a)"
+cr: ["702.18a", "702.6a"]
+verifies: [Neurok Stealthsuit]
+players:
+  - battlefield: [Neurok Stealthsuit, Grizzly Bears, Test Wastes, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Neurok Stealthsuit ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - check: { decision: { options_include: ["Target P2"], options_exclude: ["Target Grizzly Bears (P1)"] } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wriggling Grub: when it dies, two 1/1 Worms (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Wriggling Grub]
+players:
+  - battlefield: [Wriggling Grub, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Worm Token, Worm Token] }

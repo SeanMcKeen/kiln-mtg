@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Darksteel Relic: indestructible (CR 702.12b)"
+cr: ["702.12b", "701.8a"]
+verifies: [Darksteel Relic]
+players:
+  - battlefield: [Darksteel Relic, Mountain, Test Wastes]
+    hand: [Ancient Grudge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ancient Grudge
+  - choose: "Target Darksteel Relic (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Darksteel Relic, Mountain, Test Wastes] }

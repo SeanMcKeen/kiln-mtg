@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Marshal of Zhalfir: other Knights you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Marshal of Zhalfir]
+players:
+  - battlefield: [Marshal of Zhalfir, Shrike Force, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Marshal of Zhalfir: [2, 2], Shrike Force: [2, 4], Grizzly Bears: [2, 2] } }

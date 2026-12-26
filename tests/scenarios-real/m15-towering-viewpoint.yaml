@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Towering Viewpoint: {3}: target creature gains flying (CR 702.9b)"
+cr: ["702.9b", "602.2"]
+verifies: [Towering Viewpoint]
+players:
+  - battlefield: [Towering Viewpoint, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Towering Viewpoint ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Man-o'-War: when it enters, return target creature to its owner's hand (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: ["Man-o'-War"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Man-o'-War"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Man-o'-War"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

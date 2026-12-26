@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Invasion Reinforcements: flash; when it enters, a 1/1 Ally (CR 111.1)"
+cr: ["111.1", "702.8a"]
+verifies: [Invasion Reinforcements]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Invasion Reinforcements]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Invasion Reinforcements
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Invasion Reinforcements, Ally Token] }

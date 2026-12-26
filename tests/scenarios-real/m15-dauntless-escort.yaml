@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dauntless Escort: sacrifice it: creatures you control gain indestructible (CR 702.12b)"
+cr: ["702.12b", "602.2"]
+verifies: [Dauntless Escort]
+players:
+  - battlefield: [Dauntless Escort, Grizzly Bears, Swamp, Swamp]
+    hand: [Fell]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dauntless Escort ability 1"
+  - pass_all
+  - choose: Cast Fell
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Swamp], P1.graveyard: [Dauntless Escort, Fell] }
