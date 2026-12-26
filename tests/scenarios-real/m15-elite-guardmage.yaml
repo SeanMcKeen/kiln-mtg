@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Elite Guardmage: when it enters, gain 3 and draw (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Elite Guardmage]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes]
+    hand: [Elite Guardmage]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Elite Guardmage
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.hand: [Memnite] }

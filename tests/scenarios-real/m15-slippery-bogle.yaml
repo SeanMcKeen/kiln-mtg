@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Slippery Bogle: hexproof (CR 702.11b)"
+cr: ["702.11b", "115.1"]
+verifies: [Slippery Bogle]
+players:
+  - battlefield: [Slippery Bogle]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_include: ["Target P1"], options_exclude: ["Target Slippery Bogle (P1)"] } }

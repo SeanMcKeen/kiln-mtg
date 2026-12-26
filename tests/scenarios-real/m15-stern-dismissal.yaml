@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Stern Dismissal: return target creature or enchantment an opponent controls (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: [Stern Dismissal]
+players:
+  - battlefield: [Island]
+    hand: [Stern Dismissal]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Stern Dismissal
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

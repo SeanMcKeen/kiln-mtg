@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fountain of Youth: {2}, {T}: gain 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Fountain of Youth]
+players:
+  - battlefield: [Fountain of Youth, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fountain of Youth ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 21 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vampire's Kiss: target player loses 2, you gain 2; two Blood tokens (CR 111.10g)"
+cr: ["111.10g", "119.3"]
+verifies: ["Vampire's Kiss"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Vampire's Kiss"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vampire's Kiss"
+  - choose: Target P2
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
+  zones: { P1.battlefield: [Swamp, Test Wastes, Blood, Blood] }

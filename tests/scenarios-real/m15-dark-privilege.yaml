@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dark Privilege: enchanted creature gets +1/+1 (CR 303.4a)"
+cr: ["303.4a", "701.19a"]
+verifies: [Dark Privilege]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: [Dark Privilege]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Dark Privilege
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

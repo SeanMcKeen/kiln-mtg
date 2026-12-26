@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ephemeral Shields: target creature gains indestructible (CR 702.12b)"
+cr: ["702.12b", "702.51a"]
+verifies: [Ephemeral Shields]
+players:
+  - battlefield: [Plains, Test Wastes, Swamp, Swamp, Grizzly Bears]
+    hand: [Ephemeral Shields, Fell]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Ephemeral Shields
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: Cast Fell
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Swamp, Swamp, Grizzly Bears] }

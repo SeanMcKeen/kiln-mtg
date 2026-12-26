@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Elfhame Palace: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Elfhame Palace]
+players:
+  - battlefield: [Elfhame Palace]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Elfhame Palace for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

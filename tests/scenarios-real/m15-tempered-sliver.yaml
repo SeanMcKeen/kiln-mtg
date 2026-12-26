@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Tempered Sliver: attacks (CR 510.3a)"
+cr: ["510.3a", "122.1"]
+verifies: [Tempered Sliver]
+players:
+  - battlefield: [Tempered Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tempered Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { Tempered Sliver: { +1/+1: 1 } }

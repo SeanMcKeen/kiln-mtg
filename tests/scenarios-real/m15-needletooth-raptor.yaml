@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Needletooth Raptor: enrage, 5 damage to target creature an opponent controls (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Needletooth Raptor]
+players:
+  - battlefield: [Needletooth Raptor, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: "Target Needletooth Raptor (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Lightning Bolt, Needletooth Raptor], P2.graveyard: [Grizzly Bears] }

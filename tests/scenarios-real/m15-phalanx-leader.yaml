@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Phalanx Leader: heroic, a +1/+1 counter on each creature you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Phalanx Leader]
+players:
+  - battlefield: [Plains, Phalanx Leader, Grizzly Bears]
+    hand: [Acrobatic Leap]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Acrobatic Leap
+  - choose: "Target Phalanx Leader (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Phalanx Leader: [3, 5], Grizzly Bears: [3, 3] }

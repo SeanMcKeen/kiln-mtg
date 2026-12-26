@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Clammy Prowler: attacks (CR 603.3d)"
+cr: ["603.3d", "510.1"]
+verifies: [Clammy Prowler]
+players:
+  - battlefield: [Clammy Prowler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Clammy Prowler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

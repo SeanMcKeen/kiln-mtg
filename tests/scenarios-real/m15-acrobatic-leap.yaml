@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Acrobatic Leap: target creature gets +1/+3 and flying; untap it (CR 611.2c)"
+cr: ["611.2c", "701.26b"]
+verifies: [Acrobatic Leap]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Acrobatic Leap]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Acrobatic Leap
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 5] }

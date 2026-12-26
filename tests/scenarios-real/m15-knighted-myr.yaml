@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Knighted Myr: {2}{W}: adapt 1 (CR 701.46a)"
+cr: ["701.46a", "603.2"]
+verifies: [Knighted Myr]
+players:
+  - battlefield: [Knighted Myr, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Knighted Myr ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Knighted Myr: { +1/+1: 1 } }

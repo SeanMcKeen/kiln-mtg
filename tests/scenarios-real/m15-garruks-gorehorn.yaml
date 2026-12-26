@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Garruk's Gorehorn: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Garruk's Gorehorn]
+players:
+  - battlefield: [Garruk's Gorehorn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Garruk's Gorehorn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
