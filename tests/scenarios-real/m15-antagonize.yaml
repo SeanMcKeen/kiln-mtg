@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Antagonize: target creature gets +4/+3 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Antagonize]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Antagonize]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Antagonize
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 5] }

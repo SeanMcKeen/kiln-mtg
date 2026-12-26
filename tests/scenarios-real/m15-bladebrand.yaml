@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bladebrand: target creature gains deathtouch; draw (CR 702.2b)"
+cr: ["702.2b", "121.1"]
+verifies: [Bladebrand]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: [Bladebrand]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bladebrand
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

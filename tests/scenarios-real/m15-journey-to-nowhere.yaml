@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Journey to Nowhere: when it enters, exile target creature (CR 406.1)"
+cr: ["406.1", "610.3"]
+verifies: [Journey to Nowhere]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Journey to Nowhere]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Journey to Nowhere
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

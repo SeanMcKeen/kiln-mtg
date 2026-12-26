@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dimir Locket: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Dimir Locket]
+players:
+  - battlefield: [Dimir Locket]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Dimir Locket for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

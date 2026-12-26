@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Field Marshal: other Soldier creatures get +1/+1 and first strike (CR 613.4c)"
+cr: ["613.4c", "702.7b"]
+verifies: [Field Marshal]
+players:
+  - battlefield: [Field Marshal, Resolute Reinforcements, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Field Marshal: [2, 2], Resolute Reinforcements: [2, 2], Grizzly Bears: [2, 2] } }

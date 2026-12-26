@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Levitation: creatures you control have flying (CR 702.9b)"
+cr: ["702.9b", "613.1f"]
+verifies: [Levitation]
+players:
+  - battlefield: [Levitation, Grizzly Bears]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

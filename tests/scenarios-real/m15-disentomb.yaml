@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Disentomb: return target creature card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: [Disentomb]
+players:
+  - battlefield: [Swamp]
+    hand: [Disentomb]
+    graveyard: [Grizzly Bears, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Disentomb
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

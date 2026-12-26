@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Inner Fire: add {R} for each card in your hand (CR 106.4)"
+cr: ["106.4", "608.2"]
+verifies: [Inner Fire]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Inner Fire, Memnite, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Inner Fire
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}" }

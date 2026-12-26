@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Murky Sewer: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Murky Sewer]
+players:
+  - battlefield: [Murky Sewer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Murky Sewer for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shower of Arrows: destroy target artifact, enchantment, or creature with flying (CR 701.8a)"
+cr: ["701.8a", "701.22a"]
+verifies: [Shower of Arrows]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Shower of Arrows]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Segovian Angel, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Shower of Arrows
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Segovian Angel (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.graveyard: [Segovian Angel] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bloodthrone Vampire: sacrifice a creature: +2/+2 (CR 602.2)"
+cr: ["602.2", "701.21a"]
+verifies: [Bloodthrone Vampire]
+players:
+  - battlefield: [Bloodthrone Vampire, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bloodthrone Vampire ability 1"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Bloodthrone Vampire: [3, 3] }
+  zones: { P1.graveyard: [Memnite] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fields of Strife: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Fields of Strife]
+players:
+  - battlefield: [Fields of Strife]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Fields of Strife for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

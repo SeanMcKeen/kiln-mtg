@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scouring Sands: 1 damage to each creature your opponents control (CR 120.3a)"
+cr: ["120.3a", "701.22a"]
+verifies: [Scouring Sands]
+players:
+  - battlefield: [Mountain, Test Wastes, Ornithopter]
+    hand: [Scouring Sands]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scouring Sands
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.graveyard: [Memnite], P1.battlefield: [Mountain, Test Wastes, Ornithopter] }

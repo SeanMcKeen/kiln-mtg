@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Angelsong: prevent all combat damage this turn (CR 615.1)"
+cr: ["615.1", "702.29a"]
+verifies: [Angelsong]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Angelsong]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: Cast Angelsong
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
