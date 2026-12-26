@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Risen Sanctuary: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Risen Sanctuary]
+players:
+  - battlefield: [Risen Sanctuary]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Risen Sanctuary attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }
+  tapped: { Risen Sanctuary: false }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Scaled Herbalist: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Scaled Herbalist]
+players:
+  - battlefield: [Scaled Herbalist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Scaled Herbalist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

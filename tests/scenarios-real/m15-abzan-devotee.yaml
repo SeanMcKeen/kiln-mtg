@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abzan Devotee: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Abzan Devotee]
+players:
+  - battlefield: [Abzan Devotee]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Abzan Devotee attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

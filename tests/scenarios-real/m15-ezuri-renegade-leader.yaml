@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ezuri, Renegade Leader: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Ezuri, Renegade Leader"]
+players:
+  - battlefield: ["Ezuri, Renegade Leader"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Ezuri, Renegade Leader attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

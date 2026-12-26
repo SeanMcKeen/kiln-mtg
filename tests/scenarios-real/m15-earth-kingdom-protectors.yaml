@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Earth Kingdom Protectors: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Earth Kingdom Protectors]
+players:
+  - battlefield: [Earth Kingdom Protectors]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Earth Kingdom Protectors attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Earth Kingdom Protectors: false }

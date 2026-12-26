@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Immersturm Raider: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Immersturm Raider]
+players:
+  - battlefield: [Immersturm Raider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Immersturm Raider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

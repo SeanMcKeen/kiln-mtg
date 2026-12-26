@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zuko, Avatar Hunter: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: ["Zuko, Avatar Hunter"]
+players:
+  - battlefield: ["Zuko, Avatar Hunter"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Zuko, Avatar Hunter attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

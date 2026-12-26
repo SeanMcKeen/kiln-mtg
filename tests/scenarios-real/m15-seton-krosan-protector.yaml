@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seton, Krosan Protector: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Seton, Krosan Protector"]
+players:
+  - battlefield: ["Seton, Krosan Protector"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Seton, Krosan Protector attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

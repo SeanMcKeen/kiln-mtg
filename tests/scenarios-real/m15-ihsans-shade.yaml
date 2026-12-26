@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ihsan's Shade: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Ihsan's Shade"]
+players:
+  - battlefield: ["Ihsan's Shade"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Ihsan's Shade attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

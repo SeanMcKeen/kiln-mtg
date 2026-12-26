@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abbot of Keral Keep: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Abbot of Keral Keep]
+players:
+  - battlefield: [Abbot of Keral Keep]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Abbot of Keral Keep attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

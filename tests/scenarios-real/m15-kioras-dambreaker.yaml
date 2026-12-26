@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kiora's Dambreaker: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Kiora's Dambreaker"]
+players:
+  - battlefield: ["Kiora's Dambreaker"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Kiora's Dambreaker attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

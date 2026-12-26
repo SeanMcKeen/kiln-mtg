@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Agent Phil Coulson: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Agent Phil Coulson]
+players:
+  - battlefield: [Agent Phil Coulson]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Agent Phil Coulson attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Agent Phil Coulson: false }

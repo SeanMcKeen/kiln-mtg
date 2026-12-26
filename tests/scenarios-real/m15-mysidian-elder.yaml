@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mysidian Elder: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Mysidian Elder]
+players:
+  - battlefield: [Mysidian Elder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mysidian Elder attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

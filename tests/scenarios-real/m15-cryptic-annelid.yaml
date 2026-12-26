@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cryptic Annelid: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cryptic Annelid]
+players:
+  - battlefield: [Cryptic Annelid]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cryptic Annelid attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

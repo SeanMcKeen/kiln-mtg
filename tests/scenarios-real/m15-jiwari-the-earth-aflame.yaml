@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jiwari, the Earth Aflame: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Jiwari, the Earth Aflame"]
+players:
+  - battlefield: ["Jiwari, the Earth Aflame"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Jiwari, the Earth Aflame attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

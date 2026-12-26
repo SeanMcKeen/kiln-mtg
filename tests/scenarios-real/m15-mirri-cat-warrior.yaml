@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mirri, Cat Warrior: attacks (CR 702.14c)"
+cr: ["702.14c", "702.20b"]
+verifies: ["Mirri, Cat Warrior"]
+players:
+  - battlefield: ["Mirri, Cat Warrior"]
+  - battlefield: [Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Mirri, Cat Warrior attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { "Mirri, Cat Warrior": false }

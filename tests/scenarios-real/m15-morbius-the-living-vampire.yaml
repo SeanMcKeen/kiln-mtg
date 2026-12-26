@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Morbius the Living Vampire: attacks (CR 702.9b)"
+cr: ["702.9b", "702.15b"]
+verifies: [Morbius the Living Vampire]
+players:
+  - battlefield: [Morbius the Living Vampire]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Morbius the Living Vampire attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }
+  tapped: { Morbius the Living Vampire: false }

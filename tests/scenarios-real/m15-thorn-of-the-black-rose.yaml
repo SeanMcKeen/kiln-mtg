@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thorn of the Black Rose: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Thorn of the Black Rose]
+players:
+  - battlefield: [Thorn of the Black Rose]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thorn of the Black Rose attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

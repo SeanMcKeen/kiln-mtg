@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Manic Vandal: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Manic Vandal]
+players:
+  - battlefield: [Manic Vandal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Manic Vandal attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

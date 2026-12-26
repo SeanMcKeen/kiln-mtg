@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Primal Forcemage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Primal Forcemage]
+players:
+  - battlefield: [Primal Forcemage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Primal Forcemage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

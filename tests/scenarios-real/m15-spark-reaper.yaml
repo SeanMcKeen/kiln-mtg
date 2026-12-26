@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spark Reaper: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Spark Reaper]
+players:
+  - battlefield: [Spark Reaper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spark Reaper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

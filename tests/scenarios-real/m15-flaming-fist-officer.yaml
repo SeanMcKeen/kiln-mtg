@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flaming Fist Officer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Flaming Fist Officer]
+players:
+  - battlefield: [Flaming Fist Officer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Flaming Fist Officer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

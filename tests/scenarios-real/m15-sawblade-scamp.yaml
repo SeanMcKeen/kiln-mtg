@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sawblade Scamp: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Sawblade Scamp]
+players:
+  - battlefield: [Sawblade Scamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sawblade Scamp attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

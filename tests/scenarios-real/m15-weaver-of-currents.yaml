@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Weaver of Currents: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Weaver of Currents]
+players:
+  - battlefield: [Weaver of Currents]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Weaver of Currents attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

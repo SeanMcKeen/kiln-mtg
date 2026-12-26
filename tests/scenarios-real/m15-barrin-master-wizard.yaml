@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Barrin, Master Wizard: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Barrin, Master Wizard"]
+players:
+  - battlefield: ["Barrin, Master Wizard"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Barrin, Master Wizard attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

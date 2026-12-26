@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Watcher of the Wayside: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Watcher of the Wayside]
+players:
+  - battlefield: [Watcher of the Wayside]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Watcher of the Wayside attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

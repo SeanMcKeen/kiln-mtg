@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eron the Relentless: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Eron the Relentless]
+players:
+  - battlefield: [Eron the Relentless]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Eron the Relentless attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deadeye Duelist: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Deadeye Duelist]
+players:
+  - battlefield: [Deadeye Duelist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Deadeye Duelist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

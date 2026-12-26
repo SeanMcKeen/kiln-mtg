@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Forecasting Fortune Teller: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Forecasting Fortune Teller]
+players:
+  - battlefield: [Forecasting Fortune Teller]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Forecasting Fortune Teller attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

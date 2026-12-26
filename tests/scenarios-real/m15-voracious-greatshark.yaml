@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Voracious Greatshark: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Voracious Greatshark]
+players:
+  - battlefield: [Voracious Greatshark]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Voracious Greatshark attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

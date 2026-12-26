@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "S.H.I.E.L.D. Deployment Drone: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [S.H.I.E.L.D. Deployment Drone]
+players:
+  - battlefield: [S.H.I.E.L.D. Deployment Drone]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: S.H.I.E.L.D. Deployment Drone attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

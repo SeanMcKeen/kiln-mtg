@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Twins of Maurer Estate: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Twins of Maurer Estate]
+players:
+  - battlefield: [Twins of Maurer Estate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Twins of Maurer Estate attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

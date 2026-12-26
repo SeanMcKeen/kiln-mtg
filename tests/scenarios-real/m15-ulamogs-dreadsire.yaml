@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ulamog's Dreadsire: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: ["Ulamog's Dreadsire"]
+players:
+  - battlefield: ["Ulamog's Dreadsire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Ulamog's Dreadsire attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 10 }
+  tapped: { "Ulamog's Dreadsire": false }

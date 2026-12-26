@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nemata, Grove Guardian: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Nemata, Grove Guardian"]
+players:
+  - battlefield: ["Nemata, Grove Guardian"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Nemata, Grove Guardian attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

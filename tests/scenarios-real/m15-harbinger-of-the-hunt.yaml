@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Harbinger of the Hunt: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Harbinger of the Hunt]
+players:
+  - battlefield: [Harbinger of the Hunt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Harbinger of the Hunt attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

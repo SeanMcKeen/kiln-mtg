@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Paramecia Coloniex: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Paramecia Coloniex]
+players:
+  - battlefield: [Paramecia Coloniex]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Paramecia Coloniex attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

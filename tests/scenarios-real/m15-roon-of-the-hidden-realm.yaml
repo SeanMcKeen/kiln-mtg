@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Roon of the Hidden Realm: attacks (CR 702.19b)"
+cr: ["702.19b", "702.20b"]
+verifies: [Roon of the Hidden Realm]
+players:
+  - battlefield: [Roon of the Hidden Realm]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Roon of the Hidden Realm attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  tapped: { Roon of the Hidden Realm: false }

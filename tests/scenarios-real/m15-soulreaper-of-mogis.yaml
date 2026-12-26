@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soulreaper of Mogis: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Soulreaper of Mogis]
+players:
+  - battlefield: [Soulreaper of Mogis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Soulreaper of Mogis attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jade Avenger: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Jade Avenger]
+players:
+  - battlefield: [Jade Avenger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Jade Avenger attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

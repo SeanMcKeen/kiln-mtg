@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Daring Archaeologist: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Daring Archaeologist]
+players:
+  - battlefield: [Daring Archaeologist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Daring Archaeologist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

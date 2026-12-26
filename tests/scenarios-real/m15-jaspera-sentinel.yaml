@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jaspera Sentinel: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Jaspera Sentinel]
+players:
+  - battlefield: [Jaspera Sentinel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Jaspera Sentinel attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

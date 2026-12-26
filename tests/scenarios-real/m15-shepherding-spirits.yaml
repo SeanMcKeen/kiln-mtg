@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shepherding Spirits: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Shepherding Spirits]
+players:
+  - battlefield: [Shepherding Spirits]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shepherding Spirits attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

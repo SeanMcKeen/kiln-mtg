@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disruptive Pitmage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Disruptive Pitmage]
+players:
+  - battlefield: [Disruptive Pitmage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Disruptive Pitmage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

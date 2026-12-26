@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Zetalpa, Primal Dawn: attacks (CR 702.9b)"
+cr: ["702.9b", "702.20b"]
+verifies: ["Zetalpa, Primal Dawn"]
+players:
+  - battlefield: ["Zetalpa, Primal Dawn"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Zetalpa, Primal Dawn attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }
+  tapped: { "Zetalpa, Primal Dawn": false }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Typhoid Rats: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Typhoid Rats]
+players:
+  - battlefield: [Typhoid Rats]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Typhoid Rats attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

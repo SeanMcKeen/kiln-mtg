@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mukotai Ambusher: attacks (CR 702.15b)"
+cr: ["702.15b", "510.1"]
+verifies: [Mukotai Ambusher]
+players:
+  - battlefield: [Mukotai Ambusher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mukotai Ambusher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

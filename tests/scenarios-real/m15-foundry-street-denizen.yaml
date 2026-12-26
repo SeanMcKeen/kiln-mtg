@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Foundry Street Denizen: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Foundry Street Denizen]
+players:
+  - battlefield: [Foundry Street Denizen]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Foundry Street Denizen attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

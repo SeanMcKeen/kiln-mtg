@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Captain Sisay: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Captain Sisay]
+players:
+  - battlefield: [Captain Sisay]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Captain Sisay attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

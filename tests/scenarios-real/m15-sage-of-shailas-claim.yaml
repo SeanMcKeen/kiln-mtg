@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sage of Shaila's Claim: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Sage of Shaila's Claim"]
+players:
+  - battlefield: ["Sage of Shaila's Claim"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Sage of Shaila's Claim attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

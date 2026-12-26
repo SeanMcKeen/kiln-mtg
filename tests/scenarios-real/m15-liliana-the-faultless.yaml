@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Liliana the Faultless: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Liliana the Faultless]
+players:
+  - battlefield: [Liliana the Faultless]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Liliana the Faultless attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

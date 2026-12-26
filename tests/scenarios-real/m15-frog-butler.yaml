@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Frog Butler: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Frog Butler]
+players:
+  - battlefield: [Frog Butler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Frog Butler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

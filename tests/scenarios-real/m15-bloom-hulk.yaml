@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bloom Hulk: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Bloom Hulk]
+players:
+  - battlefield: [Bloom Hulk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bloom Hulk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

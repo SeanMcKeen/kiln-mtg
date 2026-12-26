@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Silver Raven: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Silver Raven]
+players:
+  - battlefield: [Silver Raven]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Silver Raven attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

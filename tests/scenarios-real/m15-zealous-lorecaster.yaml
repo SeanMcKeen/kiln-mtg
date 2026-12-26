@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zealous Lorecaster: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Zealous Lorecaster]
+players:
+  - battlefield: [Zealous Lorecaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Zealous Lorecaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

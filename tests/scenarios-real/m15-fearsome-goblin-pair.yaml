@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fearsome Goblin Pair: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Fearsome Goblin Pair]
+players:
+  - battlefield: [Fearsome Goblin Pair]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fearsome Goblin Pair attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

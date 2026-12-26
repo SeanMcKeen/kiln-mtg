@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ballista Squad: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Ballista Squad]
+players:
+  - battlefield: [Ballista Squad]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ballista Squad attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

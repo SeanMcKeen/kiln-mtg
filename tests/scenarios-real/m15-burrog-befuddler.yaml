@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Burrog Befuddler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Burrog Befuddler]
+players:
+  - battlefield: [Burrog Befuddler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Burrog Befuddler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

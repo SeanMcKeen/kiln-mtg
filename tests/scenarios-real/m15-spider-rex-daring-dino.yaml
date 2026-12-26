@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spider-Rex, Daring Dino: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: ["Spider-Rex, Daring Dino"]
+players:
+  - battlefield: ["Spider-Rex, Daring Dino"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Spider-Rex, Daring Dino attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

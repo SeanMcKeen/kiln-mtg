@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nezumi Cutthroat: attacks (CR 702.36b)"
+cr: ["702.36b", "510.1"]
+verifies: [Nezumi Cutthroat]
+players:
+  - battlefield: [Nezumi Cutthroat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Nezumi Cutthroat attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

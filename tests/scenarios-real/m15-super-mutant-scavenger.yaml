@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Super Mutant Scavenger: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Super Mutant Scavenger]
+players:
+  - battlefield: [Super Mutant Scavenger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Super Mutant Scavenger attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

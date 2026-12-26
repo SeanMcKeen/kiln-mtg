@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Saruman the White: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Saruman the White]
+players:
+  - battlefield: [Saruman the White]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Saruman the White attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

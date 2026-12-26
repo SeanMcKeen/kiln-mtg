@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gulping Scraptrap: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Gulping Scraptrap]
+players:
+  - battlefield: [Gulping Scraptrap]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gulping Scraptrap attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

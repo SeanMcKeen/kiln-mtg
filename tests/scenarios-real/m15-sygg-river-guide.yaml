@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sygg, River Guide: attacks (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: ["Sygg, River Guide"]
+players:
+  - battlefield: ["Sygg, River Guide"]
+  - battlefield: [Grizzly Bears, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Sygg, River Guide attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

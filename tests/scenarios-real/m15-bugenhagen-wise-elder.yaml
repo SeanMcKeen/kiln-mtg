@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bugenhagen, Wise Elder: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: ["Bugenhagen, Wise Elder"]
+players:
+  - battlefield: ["Bugenhagen, Wise Elder"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Bugenhagen, Wise Elder attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

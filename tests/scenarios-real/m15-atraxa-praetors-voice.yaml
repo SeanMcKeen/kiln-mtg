@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Atraxa, Praetors' Voice: attacks (CR 702.9b)"
+cr: ["702.9b", "702.15b"]
+verifies: ["Atraxa, Praetors' Voice"]
+players:
+  - battlefield: ["Atraxa, Praetors' Voice"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Atraxa, Praetors' Voice attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24, P2: 16 }
+  tapped: { "Atraxa, Praetors' Voice": false }

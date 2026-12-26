@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Phantasmal Shieldback: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Phantasmal Shieldback]
+players:
+  - battlefield: [Phantasmal Shieldback]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Phantasmal Shieldback attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

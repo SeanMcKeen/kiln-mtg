@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Champion of the Perished: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Champion of the Perished]
+players:
+  - battlefield: [Champion of the Perished]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Champion of the Perished attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rowdy Snowballers: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Rowdy Snowballers]
+players:
+  - battlefield: [Rowdy Snowballers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rowdy Snowballers attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

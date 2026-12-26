@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Madame Hydra: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Madame Hydra]
+players:
+  - battlefield: [Madame Hydra]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Madame Hydra attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

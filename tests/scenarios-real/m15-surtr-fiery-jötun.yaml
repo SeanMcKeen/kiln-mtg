@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Surtr, Fiery Jötun: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: ["Surtr, Fiery Jötun"]
+players:
+  - battlefield: ["Surtr, Fiery Jötun"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Surtr, Fiery Jötun attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

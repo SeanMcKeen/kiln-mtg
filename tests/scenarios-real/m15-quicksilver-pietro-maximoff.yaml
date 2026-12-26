@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Quicksilver, Pietro Maximoff: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: ["Quicksilver, Pietro Maximoff"]
+players:
+  - battlefield: ["Quicksilver, Pietro Maximoff"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Quicksilver, Pietro Maximoff attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

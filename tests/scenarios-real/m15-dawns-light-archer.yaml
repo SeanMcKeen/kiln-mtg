@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dawn's Light Archer: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: ["Dawn's Light Archer"]
+players:
+  - battlefield: ["Dawn's Light Archer"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Dawn's Light Archer attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

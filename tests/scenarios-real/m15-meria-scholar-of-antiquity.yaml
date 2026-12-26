@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Meria, Scholar of Antiquity: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Meria, Scholar of Antiquity"]
+players:
+  - battlefield: ["Meria, Scholar of Antiquity"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Meria, Scholar of Antiquity attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

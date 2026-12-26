@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Living Phone: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Living Phone]
+players:
+  - battlefield: [Living Phone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Living Phone attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chandra's Magmutt: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Chandra's Magmutt"]
+players:
+  - battlefield: ["Chandra's Magmutt"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Chandra's Magmutt attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

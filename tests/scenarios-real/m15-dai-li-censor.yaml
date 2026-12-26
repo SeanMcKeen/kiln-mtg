@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dai Li Censor: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dai Li Censor]
+players:
+  - battlefield: [Dai Li Censor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dai Li Censor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

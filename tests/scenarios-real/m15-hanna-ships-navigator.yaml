@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hanna, Ship's Navigator: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Hanna, Ship's Navigator"]
+players:
+  - battlefield: ["Hanna, Ship's Navigator"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Hanna, Ship's Navigator attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

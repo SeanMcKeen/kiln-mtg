@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Headless Horseman: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Headless Horseman]
+players:
+  - battlefield: [Headless Horseman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Headless Horseman attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

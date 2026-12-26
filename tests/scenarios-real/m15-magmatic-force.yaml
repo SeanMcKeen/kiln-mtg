@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Magmatic Force: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Magmatic Force]
+players:
+  - battlefield: [Magmatic Force]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Magmatic Force attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }

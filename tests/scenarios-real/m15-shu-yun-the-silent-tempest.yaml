@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shu Yun, the Silent Tempest: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Shu Yun, the Silent Tempest"]
+players:
+  - battlefield: ["Shu Yun, the Silent Tempest"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Shu Yun, the Silent Tempest attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

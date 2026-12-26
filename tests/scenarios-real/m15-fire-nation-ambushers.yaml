@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fire Nation Ambushers: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Fire Nation Ambushers]
+players:
+  - battlefield: [Fire Nation Ambushers]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fire Nation Ambushers attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

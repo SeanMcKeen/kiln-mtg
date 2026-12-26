@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "End-Raze Forerunners: attacks (CR 702.19b)"
+cr: ["702.19b", "702.20b"]
+verifies: [End-Raze Forerunners]
+players:
+  - battlefield: [End-Raze Forerunners]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: End-Raze Forerunners attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
+  tapped: { End-Raze Forerunners: false }

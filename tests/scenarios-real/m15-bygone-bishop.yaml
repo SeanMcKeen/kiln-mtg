@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bygone Bishop: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Bygone Bishop]
+players:
+  - battlefield: [Bygone Bishop]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bygone Bishop attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Trostani, Three Whispers: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Trostani, Three Whispers"]
+players:
+  - battlefield: ["Trostani, Three Whispers"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Trostani, Three Whispers attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

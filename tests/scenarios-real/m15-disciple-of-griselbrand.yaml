@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disciple of Griselbrand: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Disciple of Griselbrand]
+players:
+  - battlefield: [Disciple of Griselbrand]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Disciple of Griselbrand attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cavalier of Night: attacks (CR 702.15b)"
+cr: ["702.15b", "510.1"]
+verifies: [Cavalier of Night]
+players:
+  - battlefield: [Cavalier of Night]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cavalier of Night attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24, P2: 16 }

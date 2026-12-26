@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mechanized Ninja Cavalry: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Mechanized Ninja Cavalry]
+players:
+  - battlefield: [Mechanized Ninja Cavalry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mechanized Ninja Cavalry attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

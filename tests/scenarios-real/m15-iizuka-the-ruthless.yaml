@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Iizuka the Ruthless: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Iizuka the Ruthless]
+players:
+  - battlefield: [Iizuka the Ruthless]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Iizuka the Ruthless attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

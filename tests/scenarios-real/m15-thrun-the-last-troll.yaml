@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thrun, the Last Troll: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Thrun, the Last Troll"]
+players:
+  - battlefield: ["Thrun, the Last Troll"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Thrun, the Last Troll attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

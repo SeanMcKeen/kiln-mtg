@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dancing Scimitar: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Dancing Scimitar]
+players:
+  - battlefield: [Dancing Scimitar]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dancing Scimitar attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

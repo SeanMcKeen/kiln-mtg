@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Copper Host Crusher: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Copper Host Crusher]
+players:
+  - battlefield: [Copper Host Crusher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Copper Host Crusher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shinen of Fear's Chill: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Shinen of Fear's Chill"]
+players:
+  - battlefield: ["Shinen of Fear's Chill"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Shinen of Fear's Chill attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "White Tiger, Amulet Keeper: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["White Tiger, Amulet Keeper"]
+players:
+  - battlefield: ["White Tiger, Amulet Keeper"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "White Tiger, Amulet Keeper attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

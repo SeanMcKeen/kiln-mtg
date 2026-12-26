@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reya Dawnbringer: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Reya Dawnbringer]
+players:
+  - battlefield: [Reya Dawnbringer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Reya Dawnbringer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

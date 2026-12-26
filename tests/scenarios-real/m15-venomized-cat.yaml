@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Venomized Cat: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Venomized Cat]
+players:
+  - battlefield: [Venomized Cat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Venomized Cat attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

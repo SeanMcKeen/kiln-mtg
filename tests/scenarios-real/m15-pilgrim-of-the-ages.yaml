@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pilgrim of the Ages: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Pilgrim of the Ages]
+players:
+  - battlefield: [Pilgrim of the Ages]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pilgrim of the Ages attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

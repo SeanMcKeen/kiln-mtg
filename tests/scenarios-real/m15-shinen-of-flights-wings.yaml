@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shinen of Flight's Wings: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: ["Shinen of Flight's Wings"]
+players:
+  - battlefield: ["Shinen of Flight's Wings"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Shinen of Flight's Wings attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Champion of Wits: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Champion of Wits]
+players:
+  - battlefield: [Champion of Wits]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Champion of Wits attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

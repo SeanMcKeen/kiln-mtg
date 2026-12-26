@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thanos, Death's Consort: attacks (CR 702.15b)"
+cr: ["702.15b", "510.1"]
+verifies: ["Thanos, Death's Consort"]
+players:
+  - battlefield: ["Thanos, Death's Consort"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Thanos, Death's Consort attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

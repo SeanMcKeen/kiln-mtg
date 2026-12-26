@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Prowler, Clawed Thief: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: ["Prowler, Clawed Thief"]
+players:
+  - battlefield: ["Prowler, Clawed Thief"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Prowler, Clawed Thief attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

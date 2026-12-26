@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Blade-Blizzard Kitsune: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Blade-Blizzard Kitsune]
+players:
+  - battlefield: [Blade-Blizzard Kitsune]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Blade-Blizzard Kitsune attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

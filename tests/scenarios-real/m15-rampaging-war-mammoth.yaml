@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rampaging War Mammoth: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Rampaging War Mammoth]
+players:
+  - battlefield: [Rampaging War Mammoth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rampaging War Mammoth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 11 }

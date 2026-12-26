@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Faceless Devourer: attacks (CR 702.28b)"
+cr: ["702.28b", "510.1"]
+verifies: [Faceless Devourer]
+players:
+  - battlefield: [Faceless Devourer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Faceless Devourer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

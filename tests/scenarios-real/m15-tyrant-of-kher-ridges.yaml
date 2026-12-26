@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tyrant of Kher Ridges: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Tyrant of Kher Ridges]
+players:
+  - battlefield: [Tyrant of Kher Ridges]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tyrant of Kher Ridges attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Miner's Bane: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Miner's Bane"]
+players:
+  - battlefield: ["Miner's Bane"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Miner's Bane attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dismissive Pyromancer: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dismissive Pyromancer]
+players:
+  - battlefield: [Dismissive Pyromancer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dismissive Pyromancer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

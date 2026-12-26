@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Songbird, Sonic Screamer: attacks (CR 702.15b)"
+cr: ["702.15b", "510.1"]
+verifies: ["Songbird, Sonic Screamer"]
+players:
+  - battlefield: ["Songbird, Sonic Screamer"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Songbird, Sonic Screamer attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

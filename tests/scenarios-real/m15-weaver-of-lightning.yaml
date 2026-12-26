@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Weaver of Lightning: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Weaver of Lightning]
+players:
+  - battlefield: [Weaver of Lightning]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Weaver of Lightning attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

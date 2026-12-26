@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stone Retrieval Unit: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Stone Retrieval Unit]
+players:
+  - battlefield: [Stone Retrieval Unit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stone Retrieval Unit attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

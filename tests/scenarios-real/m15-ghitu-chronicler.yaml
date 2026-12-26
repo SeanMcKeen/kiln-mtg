@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ghitu Chronicler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Ghitu Chronicler]
+players:
+  - battlefield: [Ghitu Chronicler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ghitu Chronicler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

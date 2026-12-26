@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Novice Inspector: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Novice Inspector]
+players:
+  - battlefield: [Novice Inspector]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Novice Inspector attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

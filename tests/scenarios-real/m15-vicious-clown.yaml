@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vicious Clown: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Vicious Clown]
+players:
+  - battlefield: [Vicious Clown]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vicious Clown attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

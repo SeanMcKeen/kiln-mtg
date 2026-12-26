@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tazeem Roilmage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Tazeem Roilmage]
+players:
+  - battlefield: [Tazeem Roilmage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Tazeem Roilmage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

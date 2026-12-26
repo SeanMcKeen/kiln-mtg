@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dokuchi Shadow-Walker: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dokuchi Shadow-Walker]
+players:
+  - battlefield: [Dokuchi Shadow-Walker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dokuchi Shadow-Walker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

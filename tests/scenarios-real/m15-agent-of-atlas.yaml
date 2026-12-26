@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Agent of Atlas: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Agent of Atlas]
+players:
+  - battlefield: [Agent of Atlas]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Agent of Atlas attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

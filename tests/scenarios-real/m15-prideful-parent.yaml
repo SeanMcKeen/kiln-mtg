@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Prideful Parent: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Prideful Parent]
+players:
+  - battlefield: [Prideful Parent]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Prideful Parent attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Prideful Parent: false }

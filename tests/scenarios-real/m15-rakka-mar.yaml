@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rakka Mar: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: [Rakka Mar]
+players:
+  - battlefield: [Rakka Mar]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rakka Mar attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

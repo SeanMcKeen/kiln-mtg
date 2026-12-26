@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dire Fleet Hoarder: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dire Fleet Hoarder]
+players:
+  - battlefield: [Dire Fleet Hoarder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dire Fleet Hoarder attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

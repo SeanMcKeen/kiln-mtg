@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flamekin Gildweaver: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Flamekin Gildweaver]
+players:
+  - battlefield: [Flamekin Gildweaver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Flamekin Gildweaver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

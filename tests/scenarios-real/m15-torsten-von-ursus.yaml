@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Torsten Von Ursus: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Torsten Von Ursus]
+players:
+  - battlefield: [Torsten Von Ursus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Torsten Von Ursus attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

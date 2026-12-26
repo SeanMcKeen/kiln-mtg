@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cephalid Broker: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Cephalid Broker]
+players:
+  - battlefield: [Cephalid Broker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Cephalid Broker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ninja of the New Moon: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Ninja of the New Moon]
+players:
+  - battlefield: [Ninja of the New Moon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ninja of the New Moon attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

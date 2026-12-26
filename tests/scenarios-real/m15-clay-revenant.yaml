@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Clay Revenant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Clay Revenant]
+players:
+  - battlefield: [Clay Revenant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Clay Revenant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Angel of Flight Alabaster: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Angel of Flight Alabaster]
+players:
+  - battlefield: [Angel of Flight Alabaster]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Angel of Flight Alabaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

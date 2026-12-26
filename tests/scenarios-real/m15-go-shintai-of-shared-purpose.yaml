@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Go-Shintai of Shared Purpose: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Go-Shintai of Shared Purpose]
+players:
+  - battlefield: [Go-Shintai of Shared Purpose]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Go-Shintai of Shared Purpose attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Go-Shintai of Shared Purpose: false }

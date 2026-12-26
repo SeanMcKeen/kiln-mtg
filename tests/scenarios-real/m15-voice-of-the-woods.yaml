@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Voice of the Woods: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Voice of the Woods]
+players:
+  - battlefield: [Voice of the Woods]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Voice of the Woods attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

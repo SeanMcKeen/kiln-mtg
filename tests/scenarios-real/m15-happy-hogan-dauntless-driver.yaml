@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Happy Hogan, Dauntless Driver: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Happy Hogan, Dauntless Driver"]
+players:
+  - battlefield: ["Happy Hogan, Dauntless Driver"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Happy Hogan, Dauntless Driver attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

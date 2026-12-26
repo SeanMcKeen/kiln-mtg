@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soul of New Phyrexia: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Soul of New Phyrexia]
+players:
+  - battlefield: [Soul of New Phyrexia]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Soul of New Phyrexia attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

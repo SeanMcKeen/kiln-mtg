@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Isao, Enlightened Bushi: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Isao, Enlightened Bushi"]
+players:
+  - battlefield: ["Isao, Enlightened Bushi"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Isao, Enlightened Bushi attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

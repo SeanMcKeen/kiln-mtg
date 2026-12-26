@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kalakscion, Hunger Tyrant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Kalakscion, Hunger Tyrant"]
+players:
+  - battlefield: ["Kalakscion, Hunger Tyrant"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Kalakscion, Hunger Tyrant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }

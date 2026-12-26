@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Murasa Rootgrazer: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Murasa Rootgrazer]
+players:
+  - battlefield: [Murasa Rootgrazer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Murasa Rootgrazer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Murasa Rootgrazer: false }

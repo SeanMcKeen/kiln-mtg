@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gangly Stompling: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Gangly Stompling]
+players:
+  - battlefield: [Gangly Stompling]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Gangly Stompling attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

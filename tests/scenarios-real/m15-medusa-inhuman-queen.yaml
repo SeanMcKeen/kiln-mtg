@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Medusa, Inhuman Queen: attacks (CR 702.17b)"
+cr: ["702.17b", "702.20b"]
+verifies: ["Medusa, Inhuman Queen"]
+players:
+  - battlefield: ["Medusa, Inhuman Queen"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Medusa, Inhuman Queen attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { "Medusa, Inhuman Queen": false }

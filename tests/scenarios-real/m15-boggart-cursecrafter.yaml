@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Boggart Cursecrafter: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Boggart Cursecrafter]
+players:
+  - battlefield: [Boggart Cursecrafter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Boggart Cursecrafter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

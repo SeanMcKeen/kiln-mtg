@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sire of Seven Deaths: attacks (CR 702.7b)"
+cr: ["702.7b", "702.15b"]
+verifies: [Sire of Seven Deaths]
+players:
+  - battlefield: [Sire of Seven Deaths]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sire of Seven Deaths attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 27, P2: 13 }
+  tapped: { Sire of Seven Deaths: false }

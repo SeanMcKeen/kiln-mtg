@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ragged Playmate: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Ragged Playmate]
+players:
+  - battlefield: [Ragged Playmate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ragged Playmate attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

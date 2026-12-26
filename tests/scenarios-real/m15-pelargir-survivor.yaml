@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pelargir Survivor: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Pelargir Survivor]
+players:
+  - battlefield: [Pelargir Survivor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pelargir Survivor attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

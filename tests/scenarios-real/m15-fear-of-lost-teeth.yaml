@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fear of Lost Teeth: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Fear of Lost Teeth]
+players:
+  - battlefield: [Fear of Lost Teeth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fear of Lost Teeth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

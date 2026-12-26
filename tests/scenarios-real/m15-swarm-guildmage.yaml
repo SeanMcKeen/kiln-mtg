@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Swarm Guildmage: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Swarm Guildmage]
+players:
+  - battlefield: [Swarm Guildmage]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Swarm Guildmage attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

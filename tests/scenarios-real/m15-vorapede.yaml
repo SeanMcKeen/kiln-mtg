@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vorapede: attacks (CR 702.19b)"
+cr: ["702.19b", "702.20b"]
+verifies: [Vorapede]
+players:
+  - battlefield: [Vorapede]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vorapede attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
+  tapped: { Vorapede: false }

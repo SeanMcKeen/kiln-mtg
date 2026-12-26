@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Referee Squad: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Referee Squad]
+players:
+  - battlefield: [Referee Squad]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Referee Squad attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Referee Squad: false }

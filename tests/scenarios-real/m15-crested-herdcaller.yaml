@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Crested Herdcaller: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Crested Herdcaller]
+players:
+  - battlefield: [Crested Herdcaller]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Crested Herdcaller attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

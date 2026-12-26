@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Berserkers of Blood Ridge: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Berserkers of Blood Ridge]
+players:
+  - battlefield: [Berserkers of Blood Ridge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Berserkers of Blood Ridge attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

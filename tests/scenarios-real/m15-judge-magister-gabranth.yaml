@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Judge Magister Gabranth: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Judge Magister Gabranth]
+players:
+  - battlefield: [Judge Magister Gabranth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Judge Magister Gabranth attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

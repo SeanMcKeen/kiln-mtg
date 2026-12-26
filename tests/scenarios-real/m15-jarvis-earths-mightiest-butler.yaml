@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jarvis, Earth's Mightiest Butler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Jarvis, Earth's Mightiest Butler"]
+players:
+  - battlefield: ["Jarvis, Earth's Mightiest Butler"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Jarvis, Earth's Mightiest Butler attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

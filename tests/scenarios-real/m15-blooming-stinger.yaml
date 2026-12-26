@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blooming Stinger: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Blooming Stinger]
+players:
+  - battlefield: [Blooming Stinger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Blooming Stinger attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

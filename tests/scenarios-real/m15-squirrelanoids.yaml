@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Squirrelanoids: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: [Squirrelanoids]
+players:
+  - battlefield: [Squirrelanoids]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Squirrelanoids attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

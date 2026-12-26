@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eidolon of Philosophy: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Eidolon of Philosophy]
+players:
+  - battlefield: [Eidolon of Philosophy]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Eidolon of Philosophy attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

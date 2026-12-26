@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fourth Bridge Prowler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Fourth Bridge Prowler]
+players:
+  - battlefield: [Fourth Bridge Prowler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Fourth Bridge Prowler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

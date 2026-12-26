@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Captain of the Mists: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Captain of the Mists]
+players:
+  - battlefield: [Captain of the Mists]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Captain of the Mists attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

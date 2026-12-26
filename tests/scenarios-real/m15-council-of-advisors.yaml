@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Council of Advisors: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Council of Advisors]
+players:
+  - battlefield: [Council of Advisors]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Council of Advisors attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

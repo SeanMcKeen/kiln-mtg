@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dreamscape Artist: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Dreamscape Artist]
+players:
+  - battlefield: [Dreamscape Artist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dreamscape Artist attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

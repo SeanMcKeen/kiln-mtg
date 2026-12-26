@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sage of Lat-Nam: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Sage of Lat-Nam]
+players:
+  - battlefield: [Sage of Lat-Nam]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sage of Lat-Nam attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

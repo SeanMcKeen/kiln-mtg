@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Skirk Fire Marshal: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Skirk Fire Marshal]
+players:
+  - battlefield: [Skirk Fire Marshal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skirk Fire Marshal attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

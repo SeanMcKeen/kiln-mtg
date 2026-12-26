@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Monster Mashup: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Monster Mashup]
+players:
+  - battlefield: [Monster Mashup]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Monster Mashup attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

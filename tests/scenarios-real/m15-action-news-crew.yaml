@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Action News Crew: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Action News Crew]
+players:
+  - battlefield: [Action News Crew]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Action News Crew attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Action News Crew: false }

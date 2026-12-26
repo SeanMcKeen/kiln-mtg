@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Geology Enthusiast: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Geology Enthusiast]
+players:
+  - battlefield: [Geology Enthusiast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Geology Enthusiast attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

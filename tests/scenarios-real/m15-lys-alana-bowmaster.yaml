@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lys Alana Bowmaster: attacks (CR 702.17b)"
+cr: ["702.17b", "510.1"]
+verifies: [Lys Alana Bowmaster]
+players:
+  - battlefield: [Lys Alana Bowmaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Lys Alana Bowmaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

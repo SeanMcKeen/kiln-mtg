@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sailor of Means: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Sailor of Means]
+players:
+  - battlefield: [Sailor of Means]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sailor of Means attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

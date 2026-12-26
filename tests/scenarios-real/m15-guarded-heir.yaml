@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Guarded Heir: attacks (CR 702.15b)"
+cr: ["702.15b", "510.1"]
+verifies: [Guarded Heir]
+players:
+  - battlefield: [Guarded Heir]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Guarded Heir attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
