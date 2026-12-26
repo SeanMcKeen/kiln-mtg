@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kithkin Rabble: attacks (CR 702.20b)"
+cr: ["702.20b", "604.3"]
+verifies: [Kithkin Rabble]
+players:
+  - battlefield: [Kithkin Rabble]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Kithkin Rabble attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Kithkin Rabble: false }

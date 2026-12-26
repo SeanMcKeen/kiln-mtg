@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Kithkin Rabble: P/T equal to the white permanents you control (CR 604.3)"
+cr: ["604.3", "105.2"]
+verifies: [Kithkin Rabble]
+players:
+  - battlefield: [Kithkin Rabble, Knight of New Benalia, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Kithkin Rabble: [2, 2] } }

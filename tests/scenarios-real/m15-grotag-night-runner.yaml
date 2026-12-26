@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Grotag Night-Runner: attacks (CR 510.3a)"
+cr: ["510.3a", "406.3"]
+verifies: [Grotag Night-Runner]
+players:
+  - battlefield: [Grotag Night-Runner]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Grotag Night-Runner attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { exile: [Memnite] }

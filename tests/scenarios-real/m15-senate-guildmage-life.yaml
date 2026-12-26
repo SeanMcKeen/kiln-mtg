@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Senate Guildmage: {W}, {T}: you gain 2 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Senate Guildmage]
+players:
+  - battlefield: [Senate Guildmage, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Senate Guildmage ability 1"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 22 }

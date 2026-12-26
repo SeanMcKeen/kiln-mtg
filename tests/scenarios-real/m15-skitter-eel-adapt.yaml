@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Skitter Eel: {2}{U}: adapt 2 (CR 701.46a)"
+cr: ["701.46a", "602.2"]
+verifies: [Skitter Eel]
+players:
+  - battlefield: [Skitter Eel, Island, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skitter Eel ability 1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Skitter Eel: { +1/+1: 2 } }

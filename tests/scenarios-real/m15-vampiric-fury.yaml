@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vampiric Fury: Vampires you control get +2/+0 and first strike (CR 611.2c)"
+cr: ["611.2c", "702.7b"]
+verifies: [Vampiric Fury]
+players:
+  - battlefield: [Mountain, Test Wastes, Voldaren Duelist]
+    hand: [Vampiric Fury]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vampiric Fury"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Voldaren Duelist: [5, 2] }

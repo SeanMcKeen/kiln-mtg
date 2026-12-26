@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Atzocan Archer: when it enters, you may have it fight another target creature (CR 701.14a)"
+cr: ["701.14a", "603.5"]
+verifies: [Atzocan Archer]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Atzocan Archer]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Atzocan Archer"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Memnite] }

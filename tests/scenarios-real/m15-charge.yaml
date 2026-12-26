@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Charge: creatures you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c", "608.2b"]
+verifies: [Charge]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Charge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Charge"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

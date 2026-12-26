@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Skyclave Geopede: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Skyclave Geopede]
+players:
+  - battlefield: [Skyclave Geopede]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skyclave Geopede attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

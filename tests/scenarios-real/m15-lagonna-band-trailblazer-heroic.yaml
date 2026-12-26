@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lagonna-Band Trailblazer: heroic, a +1/+1 counter when a spell you cast targets it (CR 603.2)"
+cr: ["603.2", "207.2c"]
+verifies: [Lagonna-Band Trailblazer]
+players:
+  - battlefield: [Lagonna-Band Trailblazer, Forest, Test Wastes]
+    hand: [Monstrous Growth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Monstrous Growth
+  - choose: "Target Lagonna-Band Trailblazer (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Lagonna-Band Trailblazer: { +1/+1: 1 } }
+  pt: { Lagonna-Band Trailblazer: [5, 9] }

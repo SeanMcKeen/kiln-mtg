@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wilderness Elemental: attacks (CR 604.3)"
+cr: ["604.3", "510.1"]
+verifies: [Wilderness Elemental]
+players:
+  - battlefield: [Wilderness Elemental]
+  - battlefield: [Command Tower]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wilderness Elemental attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

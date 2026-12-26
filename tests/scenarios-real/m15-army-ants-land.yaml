@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Army Ants: {T}, sacrifice a land: destroy target land (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Army Ants]
+players:
+  - battlefield: [Army Ants, Swamp]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Army Ants ability 1"
+  - choose: "Target Island (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], P1.graveyard: [Swamp] }

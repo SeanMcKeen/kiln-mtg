@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Arborea Pegasus: when it enters, target creature gets +1/+1 and flying (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Arborea Pegasus]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Arborea Pegasus]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arborea Pegasus"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

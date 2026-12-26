@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Scorched Rusalka: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Scorched Rusalka]
+players:
+  - battlefield: [Scorched Rusalka]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Scorched Rusalka attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
