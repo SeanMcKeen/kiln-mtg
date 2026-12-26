@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Restoration Gearsmith: when it enters, return target artifact or creature card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Restoration Gearsmith]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Test Wastes]
+    hand: [Restoration Gearsmith]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Restoration Gearsmith"
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring] }

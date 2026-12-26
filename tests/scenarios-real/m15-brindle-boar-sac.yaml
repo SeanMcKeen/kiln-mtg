@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Brindle Boar: sacrifice it: you gain 4 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Brindle Boar]
+players:
+  - battlefield: [Brindle Boar]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brindle Boar ability 1"
+  - pass_all
+expect:
+  life: { P1: 24 }

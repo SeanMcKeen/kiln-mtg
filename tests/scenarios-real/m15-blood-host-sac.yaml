@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blood Host: {1}{B}, sacrifice another creature: a +1/+1 counter and gain 2 (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Blood Host]
+players:
+  - battlefield: [Blood Host, Memnite, Swamp, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blood Host ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Blood Host: { +1/+1: 1 } }
+  life: { P1: 22 }

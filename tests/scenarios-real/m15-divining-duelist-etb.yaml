@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Divining Duelist: when it enters, mode 1, tap target creature (CR 700.2)"
+cr: ["700.2", "701.26a"]
+verifies: [Divining Duelist]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Divining Duelist]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Divining Duelist"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

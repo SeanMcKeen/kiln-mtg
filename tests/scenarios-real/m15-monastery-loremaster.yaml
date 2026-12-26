@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Monastery Loremaster: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Monastery Loremaster]
+players:
+  - battlefield: [Monastery Loremaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Monastery Loremaster attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

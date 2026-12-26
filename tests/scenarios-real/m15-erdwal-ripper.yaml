@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Erdwal Ripper: attacks (CR 702.10b)"
+cr: ["702.10b", "510.3a"]
+verifies: [Erdwal Ripper]
+players:
+  - battlefield: [Erdwal Ripper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Erdwal Ripper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { Erdwal Ripper: { +1/+1: 1 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Centaur's Herald: {2}{G}, sacrifice it: a 3/3 Centaur (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: ["Centaur's Herald"]
+players:
+  - battlefield: ["Centaur's Herald", Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Centaur's Herald ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Centaur Token: [3, 3] }

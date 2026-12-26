@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dukhara Scavenger: may put target artifact or creature card on top of your library (CR 603.5)"
+cr: ["603.5", "401.1"]
+verifies: [Dukhara Scavenger]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dukhara Scavenger]
+    graveyard: [Grizzly Bears]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dukhara Scavenger"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.library: [Grizzly Bears, Memnite, Ornithopter, Test Wastes] }

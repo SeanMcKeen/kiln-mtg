@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Blessed Orator: other creatures you control get +0/+1 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Blessed Orator]
+players:
+  - battlefield: [Blessed Orator, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [2, 3] } }

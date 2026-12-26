@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Keldon Marauders: vanishing 2; when it enters, 1 damage to target player (CR 702.63a)"
+cr: ["702.63a", "120.3a"]
+verifies: [Keldon Marauders]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Keldon Marauders]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Keldon Marauders"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }
+  counters: { Keldon Marauders: { time: 2 } }

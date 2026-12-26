@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Benalish Trapper: {W}, {T}: tap target creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Benalish Trapper]
+players:
+  - battlefield: [Benalish Trapper, Plains]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Benalish Trapper ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pharika's Disciple: attacks (CR 702.112a)"
+cr: ["702.112a", "510.3a"]
+verifies: [Pharika's Disciple]
+players:
+  - battlefield: [Pharika's Disciple]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pharika's Disciple attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  counters: { "Pharika's Disciple": { +1/+1: 1 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Flame-Chain Mauler: activated ability gives +1/+0 and menace (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Flame-Chain Mauler]
+players:
+  - battlefield: [Flame-Chain Mauler, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flame-Chain Mauler ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Flame-Chain Mauler: [3, 2] }

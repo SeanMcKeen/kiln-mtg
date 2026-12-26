@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Vampire Opportunist: {6}{B}: each opponent loses 2, you gain 2 (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Vampire Opportunist]
+players:
+  - battlefield: [Vampire Opportunist, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vampire Opportunist ability 1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

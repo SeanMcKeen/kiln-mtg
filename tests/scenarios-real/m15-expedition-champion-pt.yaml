@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Expedition Champion: +2/+0 with another Warrior (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Expedition Champion]
+players:
+  - battlefield: [Expedition Champion, Flame-Chain Mauler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Expedition Champion: [4, 3] } }

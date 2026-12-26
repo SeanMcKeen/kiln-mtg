@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Shepherd of the Lost: attacks (CR 702.7b)"
+cr: ["702.7b", "702.20b"]
+verifies: [Shepherd of the Lost]
+players:
+  - battlefield: [Shepherd of the Lost]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shepherd of the Lost attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Shepherd of the Lost: false }

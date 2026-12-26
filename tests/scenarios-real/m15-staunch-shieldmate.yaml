@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Staunch Shieldmate: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Staunch Shieldmate]
+players:
+  - battlefield: [Staunch Shieldmate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Staunch Shieldmate attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lotus Guardian: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Lotus Guardian]
+players:
+  - battlefield: [Lotus Guardian]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Lotus Guardian attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Knight Watch: two 2/2 Knights with vigilance (CR 111.1)"
+cr: ["111.1", "608.2"]
+verifies: [Knight Watch]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Knight Watch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Knight Watch"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Knight Token, Knight Token] }

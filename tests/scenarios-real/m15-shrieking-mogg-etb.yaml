@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shrieking Mogg: when it enters, tap all other creatures (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Shrieking Mogg]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Shrieking Mogg]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shrieking Mogg"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true, Shrieking Mogg: false }

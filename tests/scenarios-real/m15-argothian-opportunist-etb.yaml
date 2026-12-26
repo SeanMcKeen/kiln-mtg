@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Argothian Opportunist: when it enters, a tapped Powerstone (CR 111.10)"
+cr: ["111.10", "603.2"]
+verifies: [Argothian Opportunist]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Argothian Opportunist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Argothian Opportunist"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Powerstone: true }

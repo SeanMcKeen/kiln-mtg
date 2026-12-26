@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stromgald Crusader: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Stromgald Crusader]
+players:
+  - battlefield: [Stromgald Crusader, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stromgald Crusader ability 3"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Stromgald Crusader: [3, 1] }

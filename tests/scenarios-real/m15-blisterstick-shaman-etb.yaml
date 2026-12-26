@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blisterstick Shaman: when it enters, 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "603.2"]
+verifies: [Blisterstick Shaman]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Blisterstick Shaman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blisterstick Shaman"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

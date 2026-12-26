@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Piranha Fly: enters tapped (CR 614.1d)"
+cr: ["614.1d", "110.5"]
+verifies: [Piranha Fly]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Piranha Fly]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Piranha Fly"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Piranha Fly: true }

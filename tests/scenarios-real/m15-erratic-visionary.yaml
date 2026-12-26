@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Erratic Visionary: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Erratic Visionary]
+players:
+  - battlefield: [Erratic Visionary]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Erratic Visionary attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
