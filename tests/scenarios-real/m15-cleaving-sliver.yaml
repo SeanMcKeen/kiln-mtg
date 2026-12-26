@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Cleaving Sliver: Sliver creatures you control get +2/+0 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Cleaving Sliver, Venomous Changeling]
+players:
+  - battlefield: [Cleaving Sliver, Venomous Changeling, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Cleaving Sliver: [4, 2], Venomous Changeling: [3, 3], Grizzly Bears: [2, 2] } }

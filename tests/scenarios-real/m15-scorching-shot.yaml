@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scorching Shot: 5 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Scorching Shot]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Scorching Shot]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Scorching Shot
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Agent of Erebos: an enchantment entering exiles target player's graveyard (CR 603.2)"
+cr: ["603.2", "406.1"]
+verifies: [Agent of Erebos]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Agent of Erebos]
+  - graveyard: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Agent of Erebos
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [] }

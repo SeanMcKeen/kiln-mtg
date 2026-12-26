@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Boros Cluestone: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Boros Cluestone]
+players:
+  - battlefield: [Boros Cluestone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Boros Cluestone for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

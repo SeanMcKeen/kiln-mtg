@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pulse of Murasa: return target creature or land card from a graveyard; gain 6 (CR 400.7)"
+cr: ["400.7", "119.3"]
+verifies: [Pulse of Murasa]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Pulse of Murasa]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pulse of Murasa
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
+  life: { P1: 26 }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Crimson Kobolds: a 0/1 creature (CR 208.1)"
+cr: ["208.1", "202.1"]
+verifies: [Crimson Kobolds]
+players:
+  - battlefield: [Crimson Kobolds]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Crimson Kobolds: [0, 1] } }

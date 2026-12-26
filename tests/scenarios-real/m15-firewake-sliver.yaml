@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Firewake Sliver: all Sliver creatures have haste (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: [Firewake Sliver]
+players:
+  - battlefield: [Firewake Sliver, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Cleaving Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cleaving Sliver
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Firewake Sliver doesn't attack"
+  - choose: Cleaving Sliver attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

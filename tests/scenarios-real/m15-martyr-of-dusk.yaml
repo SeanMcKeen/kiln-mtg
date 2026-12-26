@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Martyr of Dusk: when it dies, a 1/1 Vampire with lifelink (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Martyr of Dusk]
+players:
+  - battlefield: [Martyr of Dusk, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Vampire Token] }

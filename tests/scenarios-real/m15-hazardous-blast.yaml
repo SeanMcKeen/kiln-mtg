@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hazardous Blast: 1 damage to each creature your opponents control (CR 120.3a)"
+cr: ["120.3a", "509.1a"]
+verifies: [Hazardous Blast]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Ornithopter]
+    hand: [Hazardous Blast]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hazardous Blast
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Ornithopter] }

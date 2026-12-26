@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Bonesplitter Sliver: all Sliver creatures get +2/+0 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Bonesplitter Sliver]
+players:
+  - battlefield: [Bonesplitter Sliver, Fury Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Bonesplitter Sliver: [4, 2], Fury Sliver: [5, 3] } }

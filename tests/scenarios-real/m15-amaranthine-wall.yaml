@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Amaranthine Wall: a 0/6 defender (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Amaranthine Wall]
+players:
+  - battlefield: [Amaranthine Wall]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Amaranthine Wall: [0, 6] } }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ebon Stronghold: {T}: add {B} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Ebon Stronghold]
+players:
+  - battlefield: [Ebon Stronghold]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Ebon Stronghold for {B}"
+expect:
+  pool: { P1: "{B}" }

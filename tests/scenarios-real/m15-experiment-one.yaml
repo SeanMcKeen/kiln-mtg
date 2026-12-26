@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Experiment One: evolve (CR 702.100a)"
+cr: ["702.100a", "603.4"]
+verifies: [Experiment One]
+players:
+  - battlefield: [Experiment One, Forest, Test Wastes]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Grizzly Bears
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Experiment One: { +1/+1: 1 } }

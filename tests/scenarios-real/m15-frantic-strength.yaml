@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Frantic Strength: enchanted creature gets +2/+2 and trample (CR 303.4a)"
+cr: ["303.4a", "702.19b"]
+verifies: [Frantic Strength]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Frantic Strength]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Frantic Strength
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

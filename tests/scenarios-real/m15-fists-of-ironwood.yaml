@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fists of Ironwood: when it enters, two 1/1 Saprolings (CR 111.1)"
+cr: ["111.1", "303.4a"]
+verifies: [Fists of Ironwood]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Fists of Ironwood]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fists of Ironwood
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Grizzly Bears, Fists of Ironwood, Saproling Token, Saproling Token] }
