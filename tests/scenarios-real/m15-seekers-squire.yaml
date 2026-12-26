@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seekers' Squire: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Seekers' Squire"]
+players:
+  - battlefield: ["Seekers' Squire"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Seekers' Squire attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

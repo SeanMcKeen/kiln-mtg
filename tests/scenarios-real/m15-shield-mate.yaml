@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shield Mate: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Shield Mate]
+players:
+  - battlefield: [Shield Mate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shield Mate attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Hyalopterous Lemure: activated ability gives -1/-0 and flying (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Hyalopterous Lemure]
+players:
+  - battlefield: [Hyalopterous Lemure]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hyalopterous Lemure ability 1"
+  - pass_all
+expect:
+  pt: { Hyalopterous Lemure: [3, 3] }

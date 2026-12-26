@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Duergar Assailant: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Duergar Assailant]
+players:
+  - battlefield: [Duergar Assailant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Duergar Assailant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

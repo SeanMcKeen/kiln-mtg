@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Llanowar Elite: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Llanowar Elite]
+players:
+  - battlefield: [Llanowar Elite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Llanowar Elite attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chandra's Emberling: attacks (CR 702.10b)"
+cr: ["702.10b", "510.1"]
+verifies: ["Chandra's Emberling"]
+players:
+  - battlefield: ["Chandra's Emberling"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Chandra's Emberling attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

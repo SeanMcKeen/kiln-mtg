@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Earth-Origin Yak: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Earth-Origin Yak]
+players:
+  - battlefield: [Earth-Origin Yak]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Earth-Origin Yak attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

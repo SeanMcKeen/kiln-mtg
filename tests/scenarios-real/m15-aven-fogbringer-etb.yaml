@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aven Fogbringer: when it enters, return target land (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Aven Fogbringer]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Aven Fogbringer]
+  - battlefield: [Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aven Fogbringer"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Forest (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Forest] }

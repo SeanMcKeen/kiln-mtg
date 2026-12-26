@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wu Light Cavalry: attacks (CR 702.31b)"
+cr: ["702.31b", "509.1b"]
+verifies: [Wu Light Cavalry]
+players:
+  - battlefield: [Wu Light Cavalry]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wu Light Cavalry attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

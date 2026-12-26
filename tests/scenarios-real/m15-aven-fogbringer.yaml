@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Aven Fogbringer: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Aven Fogbringer]
+players:
+  - battlefield: [Aven Fogbringer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Aven Fogbringer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

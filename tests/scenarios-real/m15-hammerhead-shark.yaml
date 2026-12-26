@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hammerhead Shark: attacks (CR 508.1c)"
+cr: ["508.1c", "510.1"]
+verifies: [Hammerhead Shark]
+players:
+  - battlefield: [Hammerhead Shark]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Hammerhead Shark attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

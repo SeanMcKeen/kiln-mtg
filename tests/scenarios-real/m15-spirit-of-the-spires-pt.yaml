@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Spirit of the Spires: other flyers you control get +0/+1 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Spirit of the Spires]
+players:
+  - battlefield: [Spirit of the Spires, Suntail Hawk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Suntail Hawk: [1, 2] } }

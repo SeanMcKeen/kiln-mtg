@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Auriok Bladewarden: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Auriok Bladewarden]
+players:
+  - battlefield: [Auriok Bladewarden]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Auriok Bladewarden attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

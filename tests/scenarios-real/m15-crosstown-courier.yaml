@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crosstown Courier: attacks (CR 701.17a)"
+cr: ["701.17a", "510.3a"]
+verifies: [Crosstown Courier]
+players:
+  - battlefield: [Crosstown Courier]
+  - library: [Memnite, Ornithopter, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Crosstown Courier attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.library: [Island] }

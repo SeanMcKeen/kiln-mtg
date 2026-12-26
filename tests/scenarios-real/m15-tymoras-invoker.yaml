@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tymora's Invoker: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Tymora's Invoker"]
+players:
+  - battlefield: ["Tymora's Invoker"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Tymora's Invoker attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

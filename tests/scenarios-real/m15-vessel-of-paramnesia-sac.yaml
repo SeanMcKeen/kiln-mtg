@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vessel of Paramnesia: {U}, sacrifice it: target player mills three; draw a card (CR 701.17a)"
+cr: ["701.17a", "121.1"]
+verifies: [Vessel of Paramnesia]
+players:
+  - battlefield: [Vessel of Paramnesia, Island]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Memnite, Ornithopter, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vessel of Paramnesia ability 1"
+  - choose: Target P2
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.library: [], P1.library: [Ornithopter, Test Wastes] }

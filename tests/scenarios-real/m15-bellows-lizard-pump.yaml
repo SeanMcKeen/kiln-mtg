@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bellows Lizard: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Bellows Lizard]
+players:
+  - battlefield: [Bellows Lizard, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bellows Lizard ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Bellows Lizard: [2, 1] }

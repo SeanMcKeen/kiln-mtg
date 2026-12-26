@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thirsting Shade: activated ability gives +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Thirsting Shade]
+players:
+  - battlefield: [Thirsting Shade, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thirsting Shade ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Thirsting Shade: [2, 2] }

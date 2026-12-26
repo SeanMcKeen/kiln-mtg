@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Clickslither: activated ability gives +2/+2 and trample (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Clickslither]
+players:
+  - battlefield: [Clickslither, Swab Goblin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Clickslither ability 2"
+  - pass_all
+expect:
+  pt: { Clickslither: [5, 5] }

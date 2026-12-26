@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bellows Lizard: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Bellows Lizard]
+players:
+  - battlefield: [Bellows Lizard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bellows Lizard attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

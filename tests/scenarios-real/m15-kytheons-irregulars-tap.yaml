@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kytheon's Irregulars: {W}{W}: tap target creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: ["Kytheon's Irregulars"]
+players:
+  - battlefield: ["Kytheon's Irregulars", Plains, Plains]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kytheon's Irregulars ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

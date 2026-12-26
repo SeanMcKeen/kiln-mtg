@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Screeching Phoenix: activated ability gives +1/+0 to your creatures (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Screeching Phoenix]
+players:
+  - battlefield: [Screeching Phoenix, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Screeching Phoenix ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Screeching Phoenix: [5, 4] }

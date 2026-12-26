@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gitaxian Raptor: enters with three oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Gitaxian Raptor]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Gitaxian Raptor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gitaxian Raptor"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Gitaxian Raptor: { oil: 3 } }

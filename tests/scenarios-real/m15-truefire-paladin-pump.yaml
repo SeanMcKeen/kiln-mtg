@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Truefire Paladin: activated ability gives +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Truefire Paladin]
+players:
+  - battlefield: [Truefire Paladin, Mountain, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Truefire Paladin ability 2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+expect:
+  pt: { Truefire Paladin: [4, 2] }

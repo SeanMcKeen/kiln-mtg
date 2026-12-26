@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dirtwater Wraith: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Dirtwater Wraith]
+players:
+  - battlefield: [Dirtwater Wraith, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dirtwater Wraith ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Dirtwater Wraith: [2, 3] }

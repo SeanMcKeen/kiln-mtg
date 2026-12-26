@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Western Paladin: destroy target white permanent (CR 701.8a)"
+cr: ["701.8a", "105.2"]
+verifies: [Western Paladin]
+players:
+  - battlefield: [Western Paladin, Swamp, Swamp]
+  - battlefield: [Grizzly Bears, Suntail Hawk]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Western Paladin ability 1"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Suntail Hawk (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Suntail Hawk] }

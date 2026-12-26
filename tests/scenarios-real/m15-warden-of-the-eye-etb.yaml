@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Warden of the Eye: when it enters, return target noncreature, nonland card (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Warden of the Eye]
+players:
+  - battlefield: [Island, Mountain, Plains, Test Wastes, Test Wastes]
+    hand: [Warden of the Eye]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Warden of the Eye"
+  - choose: "Pay with Island, Mountain, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dire Fleet Interloper: attacks (CR 702.111b)"
+cr: ["702.111b", "510.1"]
+verifies: [Dire Fleet Interloper]
+players:
+  - battlefield: [Dire Fleet Interloper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dire Fleet Interloper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tunnel Surveyor: when it enters, a 1/1 Glimmer enchantment creature (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Tunnel Surveyor]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Tunnel Surveyor]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tunnel Surveyor"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Glimmer Token: [1, 1] }

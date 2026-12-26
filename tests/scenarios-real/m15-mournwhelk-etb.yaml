@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mournwhelk: when it enters, target player discards two cards (CR 701.9a)"
+cr: ["701.9a", "603.2"]
+verifies: [Mournwhelk]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mournwhelk]
+  - hand: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mournwhelk"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }
