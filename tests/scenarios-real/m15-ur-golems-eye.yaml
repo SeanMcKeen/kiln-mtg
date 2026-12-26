@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ur-Golem's Eye: {T}: add {C}{C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: ["Ur-Golem's Eye"]
+players:
+  - battlefield: ["Ur-Golem's Eye"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Ur-Golem's Eye for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

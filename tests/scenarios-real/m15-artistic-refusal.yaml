@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Artistic Refusal: choose one or both, counter target spell (CR 700.2)"
+cr: ["700.2", "701.6a"]
+verifies: [Artistic Refusal]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Artistic Refusal]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - { player: P2, choose: Target P1 }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: Cast Artistic Refusal
+  - choose: Mode 1
+  - choose: "No more modes"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt] }
+  life: { P1: 20 }

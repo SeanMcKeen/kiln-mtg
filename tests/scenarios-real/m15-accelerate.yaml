@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Accelerate: target creature gains haste; draw a card (CR 702.10b)"
+cr: ["702.10b", "121.1"]
+verifies: [Accelerate]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Accelerate]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Accelerate
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

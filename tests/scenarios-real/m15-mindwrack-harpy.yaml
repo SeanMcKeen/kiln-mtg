@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mindwrack Harpy: at the beginning of combat on your turn, each player mills three (CR 701.13a)"
+cr: ["701.13a", "507.2"]
+verifies: [Mindwrack Harpy]
+players:
+  - battlefield: [Mindwrack Harpy]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - library: [Sol Ring, Grizzly Bears, Forest]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Ornithopter, Test Wastes], P2.graveyard: [Sol Ring, Grizzly Bears, Forest] }

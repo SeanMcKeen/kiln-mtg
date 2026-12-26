@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Druid of the Cowl: {T}: add {G} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Druid of the Cowl]
+players:
+  - battlefield: [Druid of the Cowl]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Druid of the Cowl for {G}"
+expect:
+  pool: { P1: "{G}" }

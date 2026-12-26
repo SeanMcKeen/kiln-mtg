@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Biogenic Ooze: when it enters, a 2/2 Ooze (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Biogenic Ooze]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Biogenic Ooze]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Biogenic Ooze
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Biogenic Ooze, Ooze Token] }

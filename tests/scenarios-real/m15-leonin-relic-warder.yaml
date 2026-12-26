@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leonin Relic-Warder: when it enters, may exile target artifact or enchantment (CR 406.1)"
+cr: ["406.1", "610.3"]
+verifies: [Leonin Relic-Warder]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Leonin Relic-Warder]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Leonin Relic-Warder
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

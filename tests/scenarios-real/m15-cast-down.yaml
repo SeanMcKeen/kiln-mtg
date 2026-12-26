@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cast Down: destroy target nonlegendary creature (CR 701.8a)"
+cr: ["701.8a", "205.4a"]
+verifies: [Cast Down]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Cast Down]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Cast Down
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

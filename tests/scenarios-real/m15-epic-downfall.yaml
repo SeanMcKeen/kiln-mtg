@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Epic Downfall: exile target creature with mana value 3 or greater (CR 406.1)"
+cr: ["406.1", "202.3"]
+verifies: [Epic Downfall]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Epic Downfall]
+  - battlefield: [Aggressive Mammoth, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Epic Downfall
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Aggressive Mammoth (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears], P2.graveyard: [] }

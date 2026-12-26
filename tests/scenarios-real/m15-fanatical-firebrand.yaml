@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fanatical Firebrand: {T}, sacrifice it: 1 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Fanatical Firebrand]
+players:
+  - battlefield: [Fanatical Firebrand]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fanatical Firebrand ability 2"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Fanatical Firebrand] }

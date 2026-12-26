@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Aegis of the Gods: you have hexproof (CR 702.11c)"
+cr: ["702.11c", "115.1"]
+verifies: [Aegis of the Gods]
+players:
+  - battlefield: [Aegis of the Gods]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Lightning Bolt }
+  - check: { decision: { player: P2, options_include: ["Target P2"], options_exclude: ["Target P1"] } }

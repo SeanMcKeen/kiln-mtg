@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Might Sliver: all Sliver creatures get +2/+2 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Might Sliver]
+players:
+  - battlefield: [Might Sliver, Winged Sliver, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Might Sliver: [4, 4], Winged Sliver: [3, 3], Grizzly Bears: [2, 2] } }

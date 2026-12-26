@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Volt Charge: 3 damage to any target; proliferate (CR 701.34a)"
+cr: ["701.34a", "120.3a"]
+verifies: [Volt Charge]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Volt Charge]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Volt Charge
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Terminal Agony: destroy target creature (CR 701.8a)"
+cr: ["701.8a", "702.35a"]
+verifies: [Terminal Agony]
+players:
+  - battlefield: [Swamp, Mountain, Test Wastes, Test Wastes]
+    hand: [Terminal Agony]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Terminal Agony
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

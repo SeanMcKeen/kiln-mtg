@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Petrified Field: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Petrified Field]
+players:
+  - battlefield: [Petrified Field]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Petrified Field for {C}"
+expect:
+  pool: { P1: "{C}" }

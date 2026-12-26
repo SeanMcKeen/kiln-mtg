@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tempest Angler: casting a noncreature spell puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Tempest Angler]
+players:
+  - battlefield: [Tempest Angler, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Tempest Angler: { +1/+1: 1 } }

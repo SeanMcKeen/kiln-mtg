@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Pearl of Wisdom: draw two cards (CR 121.1)"
+cr: ["121.1", "601.2f"]
+verifies: [Pearl of Wisdom]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Pearl of Wisdom]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pearl of Wisdom
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

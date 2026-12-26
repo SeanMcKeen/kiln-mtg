@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Vivid Crag: {T}: add {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Vivid Crag]
+players:
+  - battlefield: [Vivid Crag]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Vivid Crag for {R}"
+expect:
+  pool: { P1: "{R}" }
