@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pharika's Chosen: attacks (CR 702.2b)"
+cr: ["702.2b", "510.1"]
+verifies: ["Pharika's Chosen"]
+players:
+  - battlefield: ["Pharika's Chosen"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Pharika's Chosen attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Fyndhorn Elder: {T}: add mana (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Fyndhorn Elder]
+players:
+  - battlefield: [Fyndhorn Elder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Fyndhorn Elder for {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }

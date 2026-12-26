@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lionheart Glimmer: whenever you attack, creatures you control get +1/+1 (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Lionheart Glimmer]
+players:
+  - battlefield: [Lionheart Glimmer, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Lionheart Glimmer doesn't attack"
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Bandage: prevent the next 1 damage to any target; draw (CR 615.1)"
+cr: ["615.1", "121.1"]
+verifies: [Bandage]
+players:
+  - battlefield: [Plains, Mountain]
+    hand: [Bandage, Lightning Bolt]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bandage
+  - choose: Target P2
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite] }

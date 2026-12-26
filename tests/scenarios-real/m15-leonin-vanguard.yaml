@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Leonin Vanguard: at the beginning of combat, with three or more creatures, +1/+1 and gain 1 (CR 603.4)"
+cr: ["603.4", "507.2"]
+verifies: [Leonin Vanguard]
+players:
+  - battlefield: [Leonin Vanguard, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }
+  pt: { Leonin Vanguard: [2, 2] }

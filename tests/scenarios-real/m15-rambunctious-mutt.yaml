@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rambunctious Mutt: when it enters, destroy target artifact or enchantment an opponent controls (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Rambunctious Mutt]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rambunctious Mutt]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rambunctious Mutt
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

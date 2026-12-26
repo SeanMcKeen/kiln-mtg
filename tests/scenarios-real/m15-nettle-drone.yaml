@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Nettle Drone: {T}: 1 damage to each opponent (CR 602.2)"
+cr: ["602.2", "702.114a"]
+verifies: [Nettle Drone]
+players:
+  - battlefield: [Nettle Drone]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nettle Drone ability 2"
+  - pass_all
+expect:
+  life: { P2: 19 }

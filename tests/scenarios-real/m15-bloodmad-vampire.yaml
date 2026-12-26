@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Bloodmad Vampire: attacks (CR 510.3a)"
+cr: ["510.3a", "122.1"]
+verifies: [Bloodmad Vampire]
+players:
+  - battlefield: [Bloodmad Vampire]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bloodmad Vampire attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  counters: { Bloodmad Vampire: { +1/+1: 1 } }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lost Leonin: attacks (CR 702.90b)"
+cr: ["702.90b", "510.1"]
+verifies: [Lost Leonin]
+players:
+  - battlefield: [Lost Leonin]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Lost Leonin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 2 }

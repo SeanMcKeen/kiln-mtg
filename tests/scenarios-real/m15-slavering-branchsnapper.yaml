@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Slavering Branchsnapper: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Slavering Branchsnapper]
+players:
+  - battlefield: [Slavering Branchsnapper]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Slavering Branchsnapper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }

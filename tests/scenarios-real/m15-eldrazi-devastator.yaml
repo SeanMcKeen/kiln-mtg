@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Devastator: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Eldrazi Devastator]
+players:
+  - battlefield: [Eldrazi Devastator]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Eldrazi Devastator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

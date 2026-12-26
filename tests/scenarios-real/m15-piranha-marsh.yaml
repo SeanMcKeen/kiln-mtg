@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Piranha Marsh: {T}: add mana (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Piranha Marsh]
+players:
+  - battlefield: [Piranha Marsh]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Piranha Marsh for {B}"
+expect:
+  pool: { P1: "{B}" }

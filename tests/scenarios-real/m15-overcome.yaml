@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Overcome: creatures you control get +2/+2 and trample (CR 611.2c)"
+cr: ["611.2c", "702.19b"]
+verifies: [Overcome]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Overcome]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Overcome
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

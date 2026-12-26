@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Steel Leaf Champion: attacks (CR 509.1b)"
+cr: ["509.1b", "510.1"]
+verifies: [Steel Leaf Champion]
+players:
+  - battlefield: [Steel Leaf Champion]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Steel Leaf Champion attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vorstclaw: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Vorstclaw]
+players:
+  - battlefield: [Vorstclaw]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Vorstclaw attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }

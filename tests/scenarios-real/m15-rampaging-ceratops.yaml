@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rampaging Ceratops: attacks (CR 509.1b)"
+cr: ["509.1b", "510.1"]
+verifies: [Rampaging Ceratops]
+players:
+  - battlefield: [Rampaging Ceratops]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rampaging Ceratops attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
