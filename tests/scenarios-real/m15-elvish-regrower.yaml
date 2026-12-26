@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Elvish Regrower: when it enters, return target permanent card from your graveyard (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Elvish Regrower]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Elvish Regrower]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Elvish Regrower
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring] }

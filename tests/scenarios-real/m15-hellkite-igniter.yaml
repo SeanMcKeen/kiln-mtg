@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hellkite Igniter: {1}{R}: +X/+0, X the artifacts you control (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Hellkite Igniter]
+players:
+  - battlefield: [Hellkite Igniter, Sol Ring, Memnite, Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hellkite Igniter ability 3"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Hellkite Igniter: [7, 5] }

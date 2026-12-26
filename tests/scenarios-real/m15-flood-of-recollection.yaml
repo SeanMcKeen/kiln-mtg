@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flood of Recollection: return target instant or sorcery card; exile it (CR 400.7)"
+cr: ["400.7", "406.1"]
+verifies: [Flood of Recollection]
+players:
+  - battlefield: [Island, Island]
+    hand: [Flood of Recollection]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Flood of Recollection
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt], P1.graveyard: [] }

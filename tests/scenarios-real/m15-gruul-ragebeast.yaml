@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gruul Ragebeast: it or another creature entering fights target creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "603.2"]
+verifies: [Gruul Ragebeast]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Gruul Ragebeast]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gruul Ragebeast
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Meditation Pools: {T}: add one of two colors (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Meditation Pools]
+players:
+  - battlefield: [Meditation Pools]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Meditation Pools for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

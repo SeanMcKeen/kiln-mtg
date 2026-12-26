@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ant Queen: {1}{G}: a 1/1 Insect (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Ant Queen]
+players:
+  - battlefield: [Ant Queen, Forest, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ant Queen ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ant Queen, Forest, Test Wastes, Insect Token] }

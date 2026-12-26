@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Battle Screech: two 1/1 flying Birds (CR 111.1)"
+cr: ["111.1", "702.34a"]
+verifies: [Battle Screech]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Battle Screech]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Battle Screech
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Bird Token, Bird Token] }

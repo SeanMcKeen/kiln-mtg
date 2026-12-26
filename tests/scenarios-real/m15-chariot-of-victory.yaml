@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Chariot of Victory: equipped creature has first strike, trample, and haste (CR 702.10b)"
+cr: ["702.10b", "702.6a"]
+verifies: [Chariot of Victory]
+players:
+  - battlefield: [Chariot of Victory, Test Wastes]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - choose: "Activate Chariot of Victory ability 3"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Memnite attacks P2"] } }

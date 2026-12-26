@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Overwhelming Remorse: costs {1} less per creature card in your graveyard; exile target creature (CR 601.2f)"
+cr: ["601.2f", "406.1"]
+verifies: [Overwhelming Remorse]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Overwhelming Remorse]
+    graveyard: [Grizzly Bears, Memnite]
+  - battlefield: [Aggressive Mammoth]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Overwhelming Remorse
+  - choose: "Target Aggressive Mammoth (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

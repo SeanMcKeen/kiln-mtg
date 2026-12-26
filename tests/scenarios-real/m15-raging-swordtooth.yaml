@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Raging Swordtooth: when it enters, 1 damage to each other creature (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Raging Swordtooth]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Raging Swordtooth]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Raging Swordtooth
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: [] }

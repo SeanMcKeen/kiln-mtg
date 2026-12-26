@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Core Prowler: infect (CR 702.90b)"
+cr: ["702.90b", "701.34a"]
+verifies: [Core Prowler]
+players:
+  - battlefield: [Core Prowler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Core Prowler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 2 }
+  life: { P2: 20 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thopter Engineer: when it enters, a 1/1 flying Thopter; artifact creatures have haste (CR 702.10b)"
+cr: ["702.10b", "111.1"]
+verifies: [Thopter Engineer]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Thopter Engineer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Thopter Engineer
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { options_include: ["Thopter Token attacks P2"] } }

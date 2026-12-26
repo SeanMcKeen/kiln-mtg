@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Playful Shove: 1 damage to any target; draw a card (CR 120.3a)"
+cr: ["120.3a", "121.1"]
+verifies: [Playful Shove]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Playful Shove]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Playful Shove
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Memnite] }

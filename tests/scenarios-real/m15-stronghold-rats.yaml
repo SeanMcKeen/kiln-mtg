@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Stronghold Rats: shadow; combat damage to a player makes each player discard (CR 702.28b)"
+cr: ["702.28b", "701.9a"]
+verifies: [Stronghold Rats]
+players:
+  - battlefield: [Stronghold Rats]
+    hand: [Memnite]
+  - battlefield: [Grizzly Bears]
+    hand: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stronghold Rats attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Memnite], P2.graveyard: [Sol Ring] }
