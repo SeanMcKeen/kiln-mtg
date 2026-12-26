@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Silumgar Spell-Eater: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Silumgar Spell-Eater]
+players:
+  - battlefield: [Silumgar Spell-Eater]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Silumgar Spell-Eater attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

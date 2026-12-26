@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Oracle of Nectars: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Oracle of Nectars]
+players:
+  - battlefield: [Oracle of Nectars]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Oracle of Nectars attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

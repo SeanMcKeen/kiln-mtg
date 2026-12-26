@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cutthroat Centurion: sacrifice another permanent: +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Cutthroat Centurion]
+players:
+  - battlefield: [Cutthroat Centurion, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cutthroat Centurion ability 1"
+  - pass_all
+expect:
+  pt: { Cutthroat Centurion: [4, 4] }
+  zones: { P1.graveyard: [Memnite] }

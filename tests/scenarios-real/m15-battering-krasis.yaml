@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Battering Krasis: attacks (CR 702.19b)"
+cr: ["702.19b", "510.1"]
+verifies: [Battering Krasis]
+players:
+  - battlefield: [Battering Krasis]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Battering Krasis attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

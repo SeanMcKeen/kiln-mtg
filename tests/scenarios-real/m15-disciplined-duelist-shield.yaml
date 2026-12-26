@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Disciplined Duelist: enters with a shield counter (CR 614.1c)"
+cr: ["614.1c", "122.1c"]
+verifies: [Disciplined Duelist]
+players:
+  - battlefield: [Forest, Plains, Island]
+    hand: [Disciplined Duelist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disciplined Duelist"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  counters: { Disciplined Duelist: { shield: 1 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bulwark Giant: when it enters, you gain 5 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Bulwark Giant]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Bulwark Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bulwark Giant"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25 }

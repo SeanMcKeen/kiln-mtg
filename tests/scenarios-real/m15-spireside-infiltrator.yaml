@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spireside Infiltrator: attacks (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Spireside Infiltrator]
+players:
+  - battlefield: [Spireside Infiltrator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spireside Infiltrator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nimana Skydancer: when it enters, target opponent mills two (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Nimana Skydancer]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Nimana Skydancer]
+  - library: [Memnite, Ornithopter, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nimana Skydancer"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  zones: { P2.library: [Island] }

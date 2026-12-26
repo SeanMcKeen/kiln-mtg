@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chartooth Cougar: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Chartooth Cougar]
+players:
+  - battlefield: [Chartooth Cougar]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Chartooth Cougar attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

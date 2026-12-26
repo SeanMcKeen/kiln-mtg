@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tibalt's Rager: when it dies, 1 damage to any target (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: ["Tibalt's Rager"]
+players:
+  - battlefield: ["Tibalt's Rager", Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

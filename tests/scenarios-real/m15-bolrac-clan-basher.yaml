@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bolrac-Clan Basher: attacks (CR 702.4b)"
+cr: ["702.4b", "510.1"]
+verifies: [Bolrac-Clan Basher]
+players:
+  - battlefield: [Bolrac-Clan Basher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bolrac-Clan Basher attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

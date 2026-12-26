@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Weirding Shaman: {3}{B}, sacrifice a Goblin: two 1/1 Goblin Rogues (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Weirding Shaman]
+players:
+  - battlefield: [Weirding Shaman, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Weirding Shaman ability 1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Goblin Rogue Token, Goblin Rogue Token] }

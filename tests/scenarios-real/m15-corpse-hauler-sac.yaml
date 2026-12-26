@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Corpse Hauler: {2}{B}, sacrifice it: return target creature card (CR 400.7)"
+cr: ["400.7", "602.2"]
+verifies: [Corpse Hauler]
+players:
+  - battlefield: [Corpse Hauler, Swamp, Test Wastes, Test Wastes]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Corpse Hauler ability 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

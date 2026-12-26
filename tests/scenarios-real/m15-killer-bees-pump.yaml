@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Killer Bees: activated ability gives +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Killer Bees]
+players:
+  - battlefield: [Killer Bees, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Killer Bees ability 2"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Killer Bees: [1, 2] }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Darling of the Masses: other Citizens you control get +1/+0 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Darling of the Masses]
+players:
+  - battlefield: [Darling of the Masses, Disciplined Duelist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Disciplined Duelist: [3, 1] } }

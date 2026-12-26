@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Lavastep Raider: activated ability gives +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Lavastep Raider]
+players:
+  - battlefield: [Lavastep Raider, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lavastep Raider ability 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Lavastep Raider: [3, 2] }

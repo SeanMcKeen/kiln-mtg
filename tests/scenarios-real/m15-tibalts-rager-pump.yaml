@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tibalt's Rager: activated ability gives +2/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Tibalt's Rager"]
+players:
+  - battlefield: ["Tibalt's Rager", Mountain, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tibalt's Rager ability 2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Tibalt's Rager": [3, 2] }

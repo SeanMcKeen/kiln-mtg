@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Wanderwine Distracter: attacks (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Wanderwine Distracter]
+players:
+  - battlefield: [Wanderwine Distracter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wanderwine Distracter attacks P2
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears doesn't block" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  pt: { Grizzly Bears: [-1, 2] }

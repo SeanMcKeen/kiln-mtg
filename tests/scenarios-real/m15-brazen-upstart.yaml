@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Brazen Upstart: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Brazen Upstart]
+players:
+  - battlefield: [Brazen Upstart]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Brazen Upstart attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  tapped: { Brazen Upstart: false }

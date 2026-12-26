@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skyhunter Prowler: attacks (CR 702.9b)"
+cr: ["702.9b", "702.20b"]
+verifies: [Skyhunter Prowler]
+players:
+  - battlefield: [Skyhunter Prowler]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skyhunter Prowler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Skyhunter Prowler: false }

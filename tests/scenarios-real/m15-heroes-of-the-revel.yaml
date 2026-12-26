@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Heroes of the Revel: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Heroes of the Revel]
+players:
+  - battlefield: [Heroes of the Revel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Heroes of the Revel attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

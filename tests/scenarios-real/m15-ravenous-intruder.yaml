@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ravenous Intruder: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Ravenous Intruder]
+players:
+  - battlefield: [Ravenous Intruder]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ravenous Intruder attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

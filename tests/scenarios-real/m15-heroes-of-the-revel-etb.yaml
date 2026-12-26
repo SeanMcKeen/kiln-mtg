@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Heroes of the Revel: when it enters, a 1/1 Satyr that can't block (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Heroes of the Revel]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Heroes of the Revel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Heroes of the Revel"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Satyr Token: [1, 1] }

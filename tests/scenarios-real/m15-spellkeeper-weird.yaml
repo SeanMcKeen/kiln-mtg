@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spellkeeper Weird: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Spellkeeper Weird]
+players:
+  - battlefield: [Spellkeeper Weird]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Spellkeeper Weird attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
