@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ravenhill Flock: drawing a card puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Ravenhill Flock]
+players:
+  - battlefield: [Ravenhill Flock, Island, Test Wastes, Test Wastes]
+    hand: [Tome Raider]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Tome Raider
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Ravenhill Flock: { +1/+1: 1 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tarfire: 2 damage to any target (CR 120.3a)"
+cr: ["120.3a", "308.1"]
+verifies: [Tarfire]
+players:
+  - battlefield: [Mountain]
+    hand: [Tarfire]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tarfire"
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }

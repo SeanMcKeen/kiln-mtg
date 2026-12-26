@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Alpha Myr: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Alpha Myr]
+players:
+  - battlefield: [Alpha Myr]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Alpha Myr attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

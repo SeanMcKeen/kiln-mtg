@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wary Watchdog: when it enters, surveil 1 (CR 701.25a)"
+cr: ["701.25a", "603.2"]
+verifies: [Wary Watchdog]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Wary Watchdog]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wary Watchdog"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.library: [Memnite, Ornithopter, Test Wastes] }

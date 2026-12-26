@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Celestial Crusader: other white creatures get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "702.61a"]
+verifies: [Celestial Crusader]
+players:
+  - battlefield: [Celestial Crusader, Devilthorn Fox]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Devilthorn Fox: [4, 2], Celestial Crusader: [2, 2] } }

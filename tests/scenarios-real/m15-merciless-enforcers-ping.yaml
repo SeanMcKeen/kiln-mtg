@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Merciless Enforcers: {3}{B}: 1 damage to each opponent (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: [Merciless Enforcers]
+players:
+  - battlefield: [Merciless Enforcers, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Merciless Enforcers ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

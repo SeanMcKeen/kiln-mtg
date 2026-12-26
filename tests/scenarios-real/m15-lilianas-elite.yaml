@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Liliana's Elite: characteristics on the battlefield (CR 613.4c)"
+cr: ["613.4c", "208.1"]
+verifies: ["Liliana's Elite"]
+players:
+  - battlefield: ["Liliana's Elite"]
+    graveyard: [Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { "Liliana's Elite": [3, 3] } }

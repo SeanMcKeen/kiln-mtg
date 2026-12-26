@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Steadfast Unicorn: {3}{W}: creatures you control get +1/+1 and vigilance (CR 611.2c)"
+cr: ["611.2c", "602.5b"]
+verifies: [Steadfast Unicorn]
+players:
+  - battlefield: [Steadfast Unicorn, Grizzly Bears, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Steadfast Unicorn ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Steadfast Unicorn: [2, 3], Grizzly Bears: [3, 3] }

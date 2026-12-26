@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Loam Lion: characteristics on the battlefield (CR 611.3a)"
+cr: ["611.3a", "208.1"]
+verifies: [Loam Lion]
+players:
+  - battlefield: [Loam Lion, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Loam Lion: [2, 3] } }

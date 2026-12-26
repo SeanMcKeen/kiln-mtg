@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Lancer: modular 4 (CR 702.43a)"
+cr: ["702.43a", "702.7b"]
+verifies: [Arcbound Lancer]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Arcbound Lancer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcbound Lancer"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Arcbound Lancer: [4, 4] }

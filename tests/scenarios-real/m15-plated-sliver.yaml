@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Plated Sliver: characteristics on the battlefield (CR 613.4c)"
+cr: ["613.4c", "208.1"]
+verifies: [Plated Sliver]
+players:
+  - battlefield: [Plated Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Plated Sliver: [1, 2] } }

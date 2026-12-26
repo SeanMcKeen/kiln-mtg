@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Juvenile Gloomwidow: attacks (CR 702.80a)"
+cr: ["702.80a", "510.1"]
+verifies: [Juvenile Gloomwidow]
+players:
+  - battlefield: [Juvenile Gloomwidow]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Juvenile Gloomwidow attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
