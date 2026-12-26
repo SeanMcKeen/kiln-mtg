@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Screamreach Brawler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Screamreach Brawler]
+players:
+  - battlefield: [Screamreach Brawler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Screamreach Brawler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

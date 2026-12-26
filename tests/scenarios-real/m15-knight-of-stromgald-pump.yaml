@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Knight of Stromgald: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Knight of Stromgald]
+players:
+  - battlefield: [Knight of Stromgald, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Knight of Stromgald ability 3"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Knight of Stromgald: [3, 1] }

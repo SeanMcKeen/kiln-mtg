@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Martyr's Soul: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: ["Martyr's Soul"]
+players:
+  - battlefield: ["Martyr's Soul"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Martyr's Soul attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

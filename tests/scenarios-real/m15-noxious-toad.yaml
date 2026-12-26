@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Noxious Toad: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Noxious Toad]
+players:
+  - battlefield: [Noxious Toad]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Noxious Toad attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

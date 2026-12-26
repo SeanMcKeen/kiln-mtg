@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sparkmage Apprentice: when it enters, 1 damage to any target (CR 120.3a)"
+cr: ["120.3a", "603.2"]
+verifies: [Sparkmage Apprentice]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Sparkmage Apprentice]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sparkmage Apprentice"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

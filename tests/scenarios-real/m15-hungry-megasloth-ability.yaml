@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hungry Megasloth: {2}, {T}: a +1/+1 counter (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Hungry Megasloth]
+players:
+  - battlefield: [Hungry Megasloth, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hungry Megasloth ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Hungry Megasloth: { +1/+1: 1 } }

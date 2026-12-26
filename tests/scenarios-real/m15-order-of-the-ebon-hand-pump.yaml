@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Order of the Ebon Hand: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Order of the Ebon Hand]
+players:
+  - battlefield: [Order of the Ebon Hand, Swamp, Swamp]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Order of the Ebon Hand ability 3"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Order of the Ebon Hand: [3, 1] }

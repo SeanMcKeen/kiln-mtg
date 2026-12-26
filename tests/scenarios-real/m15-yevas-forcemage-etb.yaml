@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Yeva's Forcemage: when it enters, target creature gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Yeva's Forcemage"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Yeva's Forcemage"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yeva's Forcemage"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

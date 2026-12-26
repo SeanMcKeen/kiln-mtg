@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin Digging Team: {T}, sacrifice it: destroy target Wall (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Goblin Digging Team]
+players:
+  - battlefield: [Goblin Digging Team]
+  - battlefield: [Wall of Fire]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Digging Team ability 1"
+  - choose: "Target Wall of Fire (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Wall of Fire] }

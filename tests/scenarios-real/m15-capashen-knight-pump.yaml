@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Capashen Knight: activated ability gives +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Capashen Knight]
+players:
+  - battlefield: [Capashen Knight, Plains, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Capashen Knight ability 2"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Capashen Knight: [2, 1] }

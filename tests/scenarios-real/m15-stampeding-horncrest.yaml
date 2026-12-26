@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stampeding Horncrest: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Stampeding Horncrest]
+players:
+  - battlefield: [Stampeding Horncrest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Stampeding Horncrest attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pouncing Cheetah: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Pouncing Cheetah]
+players:
+  - battlefield: [Pouncing Cheetah]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Pouncing Cheetah attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

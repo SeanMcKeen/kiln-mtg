@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Noxious Toad: when it dies, each opponent discards a card (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Noxious Toad]
+players:
+  - battlefield: [Noxious Toad, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - hand: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

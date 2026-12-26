@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cabal Trainee: sacrifice it: target creature gets -2/-0 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Cabal Trainee]
+players:
+  - battlefield: [Cabal Trainee]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cabal Trainee ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }

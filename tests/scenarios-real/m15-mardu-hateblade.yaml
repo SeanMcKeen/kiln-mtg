@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mardu Hateblade: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Mardu Hateblade]
+players:
+  - battlefield: [Mardu Hateblade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mardu Hateblade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

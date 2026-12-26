@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inner-Flame Acolyte: when it enters, target creature gets +2/+0 and haste (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Inner-Flame Acolyte]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Grizzly Bears]
+    hand: [Inner-Flame Acolyte]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inner-Flame Acolyte"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

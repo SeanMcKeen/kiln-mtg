@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sanguine Glorifier: when it enters, a +1/+1 counter on another target Vampire you control (CR 122.1)"
+cr: ["122.1", "603.2"]
+verifies: [Sanguine Glorifier]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Shadowcloak Vampire]
+    hand: [Sanguine Glorifier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sanguine Glorifier"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Shadowcloak Vampire (P1)"
+  - pass_all
+expect:
+  counters: { Shadowcloak Vampire: { +1/+1: 1 } }

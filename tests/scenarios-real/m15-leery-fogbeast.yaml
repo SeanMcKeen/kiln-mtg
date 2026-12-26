@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leery Fogbeast: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Leery Fogbeast]
+players:
+  - battlefield: [Leery Fogbeast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Leery Fogbeast attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Shadowcloak Vampire: pay 2 life: flying (CR 119.4)"
+cr: ["119.4", "602.2"]
+verifies: [Shadowcloak Vampire]
+players:
+  - battlefield: [Shadowcloak Vampire]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadowcloak Vampire ability 1"
+  - pass_all
+expect:
+  life: { P1: 18 }

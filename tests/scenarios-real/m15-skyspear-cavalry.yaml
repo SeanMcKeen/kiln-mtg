@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skyspear Cavalry: attacks (CR 702.9b)"
+cr: ["702.9b", "702.4b"]
+verifies: [Skyspear Cavalry]
+players:
+  - battlefield: [Skyspear Cavalry]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skyspear Cavalry attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

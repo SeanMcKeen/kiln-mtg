@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hurly-Burly: mode 1, 1 damage to each creature without flying (CR 700.2)"
+cr: ["700.2", "120.3a"]
+verifies: [Hurly-Burly]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Hurly-Burly]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hurly-Burly"
+  - choose: "Mode 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

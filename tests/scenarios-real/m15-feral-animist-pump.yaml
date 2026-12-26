@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Feral Animist: activated ability gives +X/+0, X its power (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Feral Animist]
+players:
+  - battlefield: [Feral Animist, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Feral Animist ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Feral Animist: [4, 1] }

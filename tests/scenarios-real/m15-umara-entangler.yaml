@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Umara Entangler: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Umara Entangler]
+players:
+  - battlefield: [Umara Entangler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Umara Entangler attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

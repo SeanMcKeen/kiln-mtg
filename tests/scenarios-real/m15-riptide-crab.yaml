@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Riptide Crab: attacks (CR 702.20b)"
+cr: ["702.20b", "510.1"]
+verifies: [Riptide Crab]
+players:
+  - battlefield: [Riptide Crab]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Riptide Crab attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Riptide Crab: false }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Skarrgan Pit-Skulk: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Skarrgan Pit-Skulk]
+players:
+  - battlefield: [Skarrgan Pit-Skulk]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Skarrgan Pit-Skulk attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

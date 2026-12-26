@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wardscale Crocodile: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Wardscale Crocodile]
+players:
+  - battlefield: [Wardscale Crocodile]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wardscale Crocodile attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

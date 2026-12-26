@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Breath of Fire: 2 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Breath of Fire]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Breath of Fire]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Breath of Fire"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

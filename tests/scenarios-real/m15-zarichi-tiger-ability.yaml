@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Zarichi Tiger: {1}{W}, {T}: you gain 2 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Zarichi Tiger]
+players:
+  - battlefield: [Zarichi Tiger, Plains, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Zarichi Tiger ability 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nightwind Glider: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Nightwind Glider]
+players:
+  - battlefield: [Nightwind Glider]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Nightwind Glider attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

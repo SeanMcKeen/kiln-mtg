@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Darkthicket Wolf: activated ability gives +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Darkthicket Wolf]
+players:
+  - battlefield: [Darkthicket Wolf, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darkthicket Wolf ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Darkthicket Wolf: [4, 4] }

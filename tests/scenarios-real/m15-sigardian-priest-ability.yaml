@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sigardian Priest: {1}, {T}: tap target non-Human creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Sigardian Priest]
+players:
+  - battlefield: [Sigardian Priest, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sigardian Priest ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Selfless Cathar: sacrifice it: creatures you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Selfless Cathar]
+players:
+  - battlefield: [Selfless Cathar, Grizzly Bears, Plains, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Selfless Cathar ability 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
