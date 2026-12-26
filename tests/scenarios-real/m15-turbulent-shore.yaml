@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Turbulent Shore: {T}: add {W} (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: [Turbulent Shore]
+players:
+  - battlefield: [Turbulent Shore]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Turbulent Shore for {W}"
+expect:
+  pool: { P1: "{W}" }

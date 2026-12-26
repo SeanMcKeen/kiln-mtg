@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wasteland Viper: attacks for its power (CR 702.2b)"
+cr: ["702.2b", "510.2"]
+verifies: [Wasteland Viper]
+players:
+  - battlefield: [Wasteland Viper]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Wasteland Viper attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

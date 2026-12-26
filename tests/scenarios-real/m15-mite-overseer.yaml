@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mite Overseer: attacks for its power (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Mite Overseer]
+players:
+  - battlefield: [Mite Overseer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Mite Overseer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

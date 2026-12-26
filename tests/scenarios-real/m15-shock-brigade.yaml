@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shock Brigade: attacks for its power (CR 702.181a)"
+cr: ["702.181a", "508.1m"]
+verifies: [Shock Brigade]
+players:
+  - battlefield: [Shock Brigade]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Shock Brigade attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Final Judgment: exile all creatures (CR 406.1)"
+cr: ["406.1", "608.2"]
+verifies: [Final Judgment]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Final Judgment]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Final Judgment
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [], P1.graveyard: [Final Judgment] }

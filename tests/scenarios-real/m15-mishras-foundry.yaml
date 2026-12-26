@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Mishra's Foundry: {T}: add {C} (CR 106.4)"
+cr: ["106.4", "305.6"]
+verifies: ["Mishra's Foundry"]
+players:
+  - battlefield: ["Mishra's Foundry"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Mishra's Foundry for {C}"
+expect:
+  pool: { P1: "{C}" }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Druid of the Anima: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Druid of the Anima]
+players:
+  - battlefield: [Druid of the Anima]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Druid of the Anima for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

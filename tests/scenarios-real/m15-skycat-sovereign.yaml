@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Skycat Sovereign: +1/+1 for each other creature you control with flying (CR 613.4c)"
+cr: ["613.4c", "702.9b"]
+verifies: [Skycat Sovereign]
+players:
+  - battlefield: [Skycat Sovereign, Ornithopter, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Skycat Sovereign: [2, 2] } }

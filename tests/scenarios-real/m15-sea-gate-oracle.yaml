@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sea Gate Oracle: look at the top two, one to hand, the other to the bottom (CR 401.4)"
+cr: ["401.4", "603.2"]
+verifies: [Sea Gate Oracle]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Sea Gate Oracle]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sea Gate Oracle
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Take Ornithopter"
+expect:
+  zones: { P1.hand: [Ornithopter] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Worker: modular 1 (CR 702.43a)"
+cr: ["702.43a", "614.1c"]
+verifies: [Arcbound Worker]
+players:
+  - battlefield: [Test Wastes]
+    hand: [Arcbound Worker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Arcbound Worker
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Arcbound Worker: [1, 1] }

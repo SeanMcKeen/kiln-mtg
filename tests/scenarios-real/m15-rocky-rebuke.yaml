@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rocky Rebuke: target creature you control deals damage equal to its power to target creature (CR 120.3a)"
+cr: ["120.3a", "115.1"]
+verifies: [Rocky Rebuke]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Rocky Rebuke]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rocky Rebuke
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

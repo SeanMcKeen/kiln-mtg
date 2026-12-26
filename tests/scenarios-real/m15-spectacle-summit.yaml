@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Spectacle Summit: {T}: add one of several colors (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Spectacle Summit]
+players:
+  - battlefield: [Spectacle Summit]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Spectacle Summit for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

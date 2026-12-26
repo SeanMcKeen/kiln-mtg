@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dusk Legion Sergeant: attacks for its power (CR 702.111b)"
+cr: ["702.111b", "509.1b"]
+verifies: [Dusk Legion Sergeant]
+players:
+  - battlefield: [Dusk Legion Sergeant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Dusk Legion Sergeant attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

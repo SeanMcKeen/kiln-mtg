@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Benalish Marshal: other creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Benalish Marshal]
+players:
+  - battlefield: [Benalish Marshal, Grizzly Bears]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Benalish Marshal: [3, 3], Grizzly Bears: [3, 3], Memnite: [1, 1] } }

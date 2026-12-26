@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Blight Mamba: attacks for its power (CR 702.90b)"
+cr: ["702.90b", "701.19a"]
+verifies: [Blight Mamba]
+players:
+  - battlefield: [Blight Mamba]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Blight Mamba attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  poison: { P2: 1 }
