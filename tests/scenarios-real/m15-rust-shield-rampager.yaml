@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rust-Shield Rampager: attacks (CR 509.1b)"
+cr: ["509.1b", "510.1"]
+verifies: [Rust-Shield Rampager]
+players:
+  - battlefield: [Rust-Shield Rampager]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Rust-Shield Rampager attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

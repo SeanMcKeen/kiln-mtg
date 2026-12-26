@@ -1717,6 +1717,16 @@ impl Game {
                     .iter()
                     .zip(&board.chars)
                     .filter(|(id, c)| self.chars_match(c, **id, per, l.controller, this));
+                // CR 613.4c, 611.3a: "enchanted creature gets +1/+1 for each
+                // other creature you control" (Bravado): "other" means other
+                // than the affected creature (the card's ruling), so each
+                // affected object leaves itself out of the count; the
+                // source already is.
+                let counted: Vec<ObjectId> = if per.other {
+                    matching.clone().map(|(id, _)| *id).collect()
+                } else {
+                    Vec::new()
+                };
                 let n = if per.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
                     // "for each land card in your graveyard" (Knight of the
                     // Reliquary): cards there have their printed
@@ -1746,6 +1756,7 @@ impl Game {
                 let n = i32::try_from(n).unwrap_or(i32::MAX);
                 for id in set {
                     if let Some(i) = board.pos(*id) {
+                        let n = n - i32::from(counted.contains(id));
                         board.touched[i] = true;
                         let c = &mut board.chars[i];
                         c.power = c.power.map(|p| p + n);

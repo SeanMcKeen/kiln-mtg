@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Primal Druid: when it dies, may search for a basic land card onto the battlefield (CR 701.23a)"
+cr: ["701.23a", "603.6c"]
+verifies: [Primal Druid]
+players:
+  - battlefield: [Primal Druid, Swamp]
+    hand: [Village Rites]
+    library: [Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Forest] }

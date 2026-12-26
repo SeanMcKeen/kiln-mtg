@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Seething Anger: target creature gets +3/+0 (CR 611.2c)"
+cr: ["611.2c", "702.27a"]
+verifies: [Seething Anger]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Seething Anger]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seething Anger"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }

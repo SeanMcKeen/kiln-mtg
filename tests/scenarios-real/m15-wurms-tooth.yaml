@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wurm's Tooth: a player casting a green spell may gain you 1 life (CR 603.2)"
+cr: ["603.2", "105.2"]
+verifies: ["Wurm's Tooth"]
+players:
+  - battlefield: [Forest, Test Wastes, "Wurm's Tooth"]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  life: { P1: 21 }

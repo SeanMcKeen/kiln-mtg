@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bravado: enchanted creature gets +1/+1 for each other creature you control (CR 303.4a)"
+cr: ["303.4a", "608.2h"]
+verifies: [Bravado]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears, Memnite]
+    hand: [Bravado]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bravado"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

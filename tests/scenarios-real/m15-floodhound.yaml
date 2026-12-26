@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Floodhound: {3}, {T}: investigate (CR 701.16a)"
+cr: ["701.16a", "602.2"]
+verifies: [Floodhound]
+players:
+  - battlefield: [Floodhound, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Floodhound ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Floodhound, Test Wastes, Test Wastes, Test Wastes, Clue] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Darkheart Sliver: Slivers have sacrifice this permanent: gain 3 life (CR 602.2)"
+cr: ["602.2", "613.1f"]
+verifies: [Darkheart Sliver]
+players:
+  - battlefield: [Darkheart Sliver]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darkheart Sliver ability 2"
+  - pass_all
+expect:
+  life: { P1: 23 }

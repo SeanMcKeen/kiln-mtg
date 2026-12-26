@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Night Clubber: when it enters, creatures your opponents control get -1/-1 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Night Clubber]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Night Clubber]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Night Clubber
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

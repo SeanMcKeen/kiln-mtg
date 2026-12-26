@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Canyon Crawler: when it enters, a Food (CR 111.10b)"
+cr: ["111.10b", "603.2"]
+verifies: [Canyon Crawler]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Canyon Crawler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Canyon Crawler
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Canyon Crawler, Food] }

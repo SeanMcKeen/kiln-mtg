@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Greataxe: equipped creature gets +4/+0 (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: [Greataxe]
+players:
+  - battlefield: [Greataxe, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Greataxe ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 2] }

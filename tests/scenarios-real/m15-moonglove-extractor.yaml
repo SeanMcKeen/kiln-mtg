@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Moonglove Extractor: attacks (CR 508.1m)"
+cr: ["508.1m", "121.1"]
+verifies: [Moonglove Extractor]
+players:
+  - battlefield: [Moonglove Extractor]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Moonglove Extractor attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19, P2: 18 }
+  zones: { P1.hand: [Memnite] }

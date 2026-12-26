@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Warren Elder: {3}{W}: creatures you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Warren Elder]
+players:
+  - battlefield: [Warren Elder, Grizzly Bears, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Warren Elder ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Warren Elder: [3, 3], Grizzly Bears: [3, 3] }

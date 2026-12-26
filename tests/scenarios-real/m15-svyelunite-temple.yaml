@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Svyelunite Temple: {T}: add {U} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Svyelunite Temple]
+players:
+  - battlefield: [Svyelunite Temple]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Svyelunite Temple for {U}"
+expect:
+  pool: { P1: "{U}" }
