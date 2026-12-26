@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Seal of Doom: sacrifice it: destroy target nonblack creature (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Seal of Doom]
+players:
+  - battlefield: [Seal of Doom]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Seal of Doom ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Seal of Doom], P2.graveyard: [Grizzly Bears] }

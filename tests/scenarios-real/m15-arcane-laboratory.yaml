@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Arcane Laboratory: each player can't cast more than one spell each turn (CR 101.2)"
+cr: ["101.2", "601.2"]
+verifies: [Arcane Laboratory]
+players:
+  - battlefield: [Arcane Laboratory, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: "Pay with Mountain"
+  - pass_all
+  - check: { decision: { options_exclude: [Cast Lightning Bolt] } }
+expect:
+  life: { P2: 17 }

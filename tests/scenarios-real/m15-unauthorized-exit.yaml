@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unauthorized Exit: return target nonland permanent to its owner's hand; surveil 1 (CR 701.25a)"
+cr: ["701.25a", "400.7"]
+verifies: [Unauthorized Exit]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Unauthorized Exit]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Unauthorized Exit
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P2.hand: [Sol Ring] }

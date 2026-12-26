@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Thunderclap Wyvern: other creatures you control with flying get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "702.9b"]
+verifies: [Thunderclap Wyvern]
+players:
+  - battlefield: [Thunderclap Wyvern, Ornithopter, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Thunderclap Wyvern: [2, 3], Ornithopter: [1, 3], Grizzly Bears: [2, 2] } }

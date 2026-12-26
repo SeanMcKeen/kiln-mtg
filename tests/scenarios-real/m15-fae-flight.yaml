@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fae Flight: flash; enchanted creature gets +1/+0 and flying (CR 702.9b)"
+cr: ["702.9b", "303.4a"]
+verifies: [Fae Flight]
+players:
+  - battlefield: [Island, Test Wastes, Grizzly Bears]
+    hand: [Fae Flight]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Fae Flight
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

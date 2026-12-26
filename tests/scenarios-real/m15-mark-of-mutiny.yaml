@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Mark of Mutiny: gain control of target creature, a +1/+1 counter, untap, haste (CR 613.1b)"
+cr: ["613.1b", "122.1"]
+verifies: [Mark of Mutiny]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Mark of Mutiny]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mark of Mutiny
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

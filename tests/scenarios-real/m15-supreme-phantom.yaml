@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Supreme Phantom: other Spirits you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Supreme Phantom]
+players:
+  - battlefield: [Supreme Phantom, Eidolon of the Great Revel, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Supreme Phantom: [1, 3], Eidolon of the Great Revel: [3, 3], Grizzly Bears: [2, 2] } }

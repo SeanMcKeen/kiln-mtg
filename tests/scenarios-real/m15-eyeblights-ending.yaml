@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Eyeblight's Ending: destroy target non-Elf creature (CR 701.8a)"
+cr: ["701.8a", "205.3m"]
+verifies: ["Eyeblight's Ending"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Eyeblight's Ending"]
+  - battlefield: [Grizzly Bears, Tajuru Blightblade]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eyeblight's Ending"
+  - check: { decision: { options_exclude: ["Target Tajuru Blightblade (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

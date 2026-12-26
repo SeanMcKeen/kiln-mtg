@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Hijack: gain control of target artifact or creature until end of turn; untap; haste (CR 613.1b)"
+cr: ["613.1b", "702.10b"]
+verifies: [Hijack]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: [Hijack]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Hijack
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

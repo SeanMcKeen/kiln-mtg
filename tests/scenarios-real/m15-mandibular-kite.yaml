@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mandibular Kite: living weapon; equipped creature gets +1/+1 and flying (CR 702.92a)"
+cr: ["702.92a", "301.5"]
+verifies: [Mandibular Kite]
+players:
+  - battlefield: [Plains]
+    hand: [Mandibular Kite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Mandibular Kite
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Phyrexian Germ Token: [1, 1] }

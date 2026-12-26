@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Seal from Existence: when it enters, exile target nonland permanent an opponent controls (CR 610.3)"
+cr: ["610.3", "406.1"]
+verifies: [Seal from Existence]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: [Seal from Existence]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Seal from Existence
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [] }

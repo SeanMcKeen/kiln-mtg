@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Aegis Turtle: a 0/5 creature (CR 208.1)"
+cr: ["208.1", "302.4"]
+verifies: [Aegis Turtle]
+players:
+  - battlefield: [Aegis Turtle]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Aegis Turtle: [0, 5] } }

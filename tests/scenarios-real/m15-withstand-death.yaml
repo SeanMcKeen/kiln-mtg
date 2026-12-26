@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Withstand Death: target creature gains indestructible (CR 702.12b)"
+cr: ["702.12b", "701.8a"]
+verifies: [Withstand Death]
+players:
+  - battlefield: [Forest, Swamp, Swamp, Grizzly Bears]
+    hand: [Withstand Death, Fell]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Withstand Death
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: Cast Fell
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Swamp, Swamp, Grizzly Bears] }

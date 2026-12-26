@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Back to Nature: destroy all enchantments (CR 701.8a)"
+cr: ["701.8a", "608.2"]
+verifies: [Back to Nature]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Back to Nature]
+  - battlefield: [Levitation, Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Back to Nature
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Levitation], P2.battlefield: [Sol Ring] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gravitic Punch: target creature you control deals damage equal to its power to target player (CR 120.3a)"
+cr: ["120.3a", "702.133a"]
+verifies: [Gravitic Punch]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Gravitic Punch]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Gravitic Punch
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: Target P2
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
