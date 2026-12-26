@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scuzzback Marauders: persist returns it with a -1/-1 counter (CR 702.79a)"
+cr: ["702.79a", "603.10a"]
+verifies: [Scuzzback Marauders]
+players:
+  - battlefield: [Scuzzback Marauders, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Scuzzback Marauders: { -1/-1: 1 } }

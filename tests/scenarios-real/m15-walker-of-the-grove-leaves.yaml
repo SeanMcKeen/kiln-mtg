@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Walker of the Grove: when it leaves, a 4/4 Elemental (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Walker of the Grove]
+players:
+  - battlefield: [Walker of the Grove, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Elemental Token: [4, 4] }

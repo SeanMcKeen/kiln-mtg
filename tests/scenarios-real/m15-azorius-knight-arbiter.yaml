@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Azorius Knight-Arbiter: attacks (CR 509.1b)"
+cr: ["509.1b", "702.20b"]
+verifies: [Azorius Knight-Arbiter]
+players:
+  - battlefield: [Azorius Knight-Arbiter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Azorius Knight-Arbiter attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Azorius Knight-Arbiter: false }

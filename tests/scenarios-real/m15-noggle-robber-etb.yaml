@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Noggle Robber: when it enters, a Treasure (CR 111.10a)"
+cr: ["111.10a", "603.2"]
+verifies: [Noggle Robber]
+players:
+  - battlefield: [Forest, Mountain, Test Wastes]
+    hand: [Noggle Robber]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Noggle Robber"
+  - choose: "Pay {R/G} with {R}"
+  - choose: "Pay with Forest, Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Mountain, Test Wastes, Noggle Robber, Treasure] }

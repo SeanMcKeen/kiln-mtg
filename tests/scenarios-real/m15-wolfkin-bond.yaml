@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wolfkin Bond: when it enters, a 2/2 Wolf; enchanted creature gets +2/+2 (CR 303.4a)"
+cr: ["303.4a", "603.2"]
+verifies: [Wolfkin Bond]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Wolfkin Bond]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wolfkin Bond"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Wolf Token: [2, 2] }

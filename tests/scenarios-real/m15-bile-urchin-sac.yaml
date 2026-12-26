@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bile Urchin: sacrifice it: target player loses 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Bile Urchin]
+players:
+  - battlefield: [Bile Urchin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bile Urchin ability 1"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Bile Urchin] }

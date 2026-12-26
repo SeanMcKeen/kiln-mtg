@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Serpent of the Endless Sea: attacks (CR 508.1c)"
+cr: ["508.1c", "604.3"]
+verifies: [Serpent of the Endless Sea]
+players:
+  - battlefield: [Serpent of the Endless Sea, Island]
+  - battlefield: [Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Serpent of the Endless Sea attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

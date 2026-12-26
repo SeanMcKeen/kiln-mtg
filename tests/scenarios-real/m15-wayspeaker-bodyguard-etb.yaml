@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wayspeaker Bodyguard: when it enters, return a nonland permanent card with mana value 2 or less (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Wayspeaker Bodyguard]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Wayspeaker Bodyguard]
+    graveyard: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wayspeaker Bodyguard"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

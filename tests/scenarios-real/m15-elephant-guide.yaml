@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elephant Guide: enchanted creature gets +3/+3 (CR 303.4a)"
+cr: ["303.4a", "611.3a"]
+verifies: [Elephant Guide]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Elephant Guide]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elephant Guide"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

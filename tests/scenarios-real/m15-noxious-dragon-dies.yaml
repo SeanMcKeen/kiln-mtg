@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Noxious Dragon: when it dies, you may destroy target creature with mana value 3 or less (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Noxious Dragon]
+players:
+  - battlefield: [Noxious Dragon, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

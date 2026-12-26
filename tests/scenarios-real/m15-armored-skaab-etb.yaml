@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Armored Skaab: when it enters, mill four (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Armored Skaab]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Armored Skaab]
+    library: [Memnite, Ornithopter, Test Wastes, Island, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Armored Skaab"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [Forest] }

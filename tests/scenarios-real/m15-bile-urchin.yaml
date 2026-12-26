@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bile Urchin: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Bile Urchin]
+players:
+  - battlefield: [Bile Urchin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bile Urchin attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

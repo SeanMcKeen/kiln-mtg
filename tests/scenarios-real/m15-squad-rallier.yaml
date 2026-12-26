@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Squad Rallier: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Squad Rallier]
+players:
+  - battlefield: [Squad Rallier]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Squad Rallier attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

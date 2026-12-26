@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Chief of the Scale: other Warriors you control get +0/+1 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Chief of the Scale]
+players:
+  - battlefield: [Chief of the Scale, Goblin Assailant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Goblin Assailant: [2, 3], Chief of the Scale: [2, 3] } }

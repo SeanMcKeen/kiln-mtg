@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disciple of the Sun: when it enters, return a permanent card with mana value 3 or less (CR 400.7)"
+cr: ["400.7", "603.2"]
+verifies: [Disciple of the Sun]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Disciple of the Sun]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disciple of the Sun"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring] }

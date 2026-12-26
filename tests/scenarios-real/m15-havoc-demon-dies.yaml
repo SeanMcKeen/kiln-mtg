@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Havoc Demon: when it dies, all creatures get -5/-5 (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Havoc Demon]
+players:
+  - battlefield: [Havoc Demon, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

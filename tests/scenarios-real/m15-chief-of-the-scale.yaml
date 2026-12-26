@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chief of the Scale: attacks (CR 510.1)"
+cr: ["510.1", "120.3a"]
+verifies: [Chief of the Scale]
+players:
+  - battlefield: [Chief of the Scale]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Chief of the Scale attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Marrow Bats: pay 4 life: regenerate it (CR 701.19a)"
+cr: ["701.19a", "119.4"]
+verifies: [Marrow Bats]
+players:
+  - battlefield: [Marrow Bats]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Marrow Bats ability 2"
+  - pass_all
+expect:
+  life: { P1: 16 }

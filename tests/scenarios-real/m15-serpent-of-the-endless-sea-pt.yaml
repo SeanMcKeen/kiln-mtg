@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Serpent of the Endless Sea: P/T equal to the Islands you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Serpent of the Endless Sea]
+players:
+  - battlefield: [Serpent of the Endless Sea, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Serpent of the Endless Sea: [2, 2] } }
