@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sunblade Angel: attacks (CR 702.15b)"
+cr: ["702.15b", "702.7b"]
+verifies: [Sunblade Angel]
+players:
+  - battlefield: [Sunblade Angel]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Sunblade Angel attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }
+  tapped: { Sunblade Angel: false }

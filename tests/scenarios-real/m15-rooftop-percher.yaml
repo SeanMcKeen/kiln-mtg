@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rooftop Percher: when it enters, exile up to two target cards from graveyards; gain 3 (CR 115.1)"
+cr: ["115.1", "119.3"]
+verifies: [Rooftop Percher]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rooftop Percher]
+  - graveyard: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Rooftop Percher
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }
+  life: { P1: 23 }

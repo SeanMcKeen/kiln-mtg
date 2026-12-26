@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Sprite Noble: other creatures you control with flying get +0/+1 (CR 613.4c)"
+cr: ["613.4c", "702.9b"]
+verifies: [Sprite Noble]
+players:
+  - battlefield: [Sprite Noble, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Ornithopter: [0, 3], Sprite Noble: [2, 2] } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Recover: return target creature card from your graveyard to your hand; draw (CR 400.7)"
+cr: ["400.7", "121.1"]
+verifies: [Recover]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Recover]
+    graveyard: [Grizzly Bears]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Recover"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite] }

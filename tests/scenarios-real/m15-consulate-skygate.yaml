@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Consulate Skygate: characteristics on the battlefield (CR 702.17b)"
+cr: ["702.17b", "208.1"]
+verifies: [Consulate Skygate]
+players:
+  - battlefield: [Consulate Skygate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Consulate Skygate: [0, 4] } }

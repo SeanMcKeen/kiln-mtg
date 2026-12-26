@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Illness in the Ranks: creature tokens get -1/-1 (CR 613.4c)"
+cr: ["613.4c", "704.5f"]
+verifies: [Illness in the Ranks]
+players:
+  - battlefield: [Illness in the Ranks, Mountain, Sol Ring]
+    hand: [Kuldotha Rebirth]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Kuldotha Rebirth
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Illness in the Ranks, Mountain], P1.graveyard: [Sol Ring, Kuldotha Rebirth] }

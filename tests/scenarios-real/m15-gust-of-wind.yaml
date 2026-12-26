@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gust of Wind: costs {2} less with a flyer; return target nonland permanent you don't control; draw (CR 601.2f)"
+cr: ["601.2f", "400.7"]
+verifies: [Gust of Wind]
+players:
+  - battlefield: [Island, Test Wastes, Ornithopter]
+    hand: [Gust of Wind]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gust of Wind"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.hand: [Memnite] }

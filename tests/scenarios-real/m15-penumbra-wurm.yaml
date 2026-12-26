@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Penumbra Wurm: when it dies, a 6/6 Wurm with trample (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Penumbra Wurm]
+players:
+  - battlefield: [Penumbra Wurm, Swamp]
+    hand: [Village Rites]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Wurm Token: [6, 6] }

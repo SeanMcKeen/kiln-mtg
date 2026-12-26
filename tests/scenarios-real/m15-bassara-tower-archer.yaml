@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bassara Tower Archer: attacks (CR 702.11b)"
+cr: ["702.11b", "510.1"]
+verifies: [Bassara Tower Archer]
+players:
+  - battlefield: [Bassara Tower Archer]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Bassara Tower Archer attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

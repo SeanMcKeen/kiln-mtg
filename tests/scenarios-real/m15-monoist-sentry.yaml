@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Monoist Sentry: characteristics on the battlefield (CR 702.3b)"
+cr: ["702.3b", "208.1"]
+verifies: [Monoist Sentry]
+players:
+  - battlefield: [Monoist Sentry]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Monoist Sentry: [4, 1] } }

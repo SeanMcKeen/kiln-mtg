@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ashes to Ashes: exile two target nonartifact creatures; 5 damage to you (CR 406.3)"
+cr: ["406.3", "120.3a"]
+verifies: [Ashes to Ashes]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Ashes to Ashes]
+  - battlefield: [Grizzly Bears, Segovian Angel]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ashes to Ashes"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Segovian Angel (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears, Segovian Angel] }
+  life: { P1: 15 }

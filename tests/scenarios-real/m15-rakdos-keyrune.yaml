@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rakdos Keyrune: {T}: add {B} or {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Rakdos Keyrune]
+players:
+  - battlefield: [Rakdos Keyrune]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Rakdos Keyrune for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

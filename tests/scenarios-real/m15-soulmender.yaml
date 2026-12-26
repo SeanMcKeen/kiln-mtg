@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Soulmender: {T}: gain 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Soulmender]
+players:
+  - battlefield: [Soulmender]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Soulmender ability 1"
+  - pass_all
+expect:
+  life: { P1: 21 }
