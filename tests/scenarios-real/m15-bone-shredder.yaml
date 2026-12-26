@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bone Shredder: when it enters, destroy target nonartifact, nonblack creature (CR 701.8a)"
+cr: ["701.8a", "603.2"]
+verifies: [Bone Shredder]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Bone Shredder]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Bone Shredder
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Atraxa's Fall: destroy target artifact, battle, enchantment, or creature with flying (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Atraxa's Fall"]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Atraxa's Fall"]
+  - battlefield: [Segovian Angel, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Atraxa's Fall"
+  - check: { decision: { options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Segovian Angel (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Segovian Angel] }

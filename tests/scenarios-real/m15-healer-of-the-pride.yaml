@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Healer of the Pride: another creature you control entering gains you 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Healer of the Pride]
+players:
+  - battlefield: [Healer of the Pride]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

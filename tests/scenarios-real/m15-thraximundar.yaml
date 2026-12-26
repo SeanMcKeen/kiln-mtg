@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Thraximundar: attacks (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Thraximundar]
+players:
+  - battlefield: [Thraximundar]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Thraximundar attacks P2
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
+  zones: { P2.graveyard: [Memnite] }
+  counters: { Thraximundar: { +1/+1: 1 } }

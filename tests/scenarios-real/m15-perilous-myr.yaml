@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Perilous Myr: when it dies, 2 damage to any target (CR 603.6c)"
+cr: ["603.6c", "120.3a"]
+verifies: [Perilous Myr]
+players:
+  - battlefield: [Perilous Myr, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - choose: Target P2
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

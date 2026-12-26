@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Banehound: attacks (CR 702.15b)"
+cr: ["702.15b", "702.10b"]
+verifies: [Banehound]
+players:
+  - battlefield: [Banehound]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Banehound attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P1: 21 }

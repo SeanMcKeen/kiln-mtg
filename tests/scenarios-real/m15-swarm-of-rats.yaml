@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Swarm of Rats: power equal to the Rats you control (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Swarm of Rats]
+players:
+  - battlefield: [Swarm of Rats, Undercity Dire Rat]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Swarm of Rats: [2, 1] } }

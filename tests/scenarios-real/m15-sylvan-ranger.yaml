@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sylvan Ranger: when it enters, may search for a basic land card (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Sylvan Ranger]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Sylvan Ranger]
+    library: [Forest, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Sylvan Ranger
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: Find Forest
+expect:
+  zones: { P1.hand: [Forest] }

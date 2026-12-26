@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Undercity Dire Rat: when it dies, a Treasure (CR 603.6c)"
+cr: ["603.6c", "111.10a"]
+verifies: [Undercity Dire Rat]
+players:
+  - battlefield: [Undercity Dire Rat, Swamp]
+    hand: [Village Rites]
+    library: [Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Village Rites
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Treasure] }

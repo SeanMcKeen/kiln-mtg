@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Celestial Unicorn: whenever you gain life, a +1/+1 counter (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Celestial Unicorn]
+players:
+  - battlefield: [Celestial Unicorn, Healer of the Pride]
+    hand: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Memnite
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Celestial Unicorn: { +1/+1: 1 } }
+  life: { P1: 22 }
