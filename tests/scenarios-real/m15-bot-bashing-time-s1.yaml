@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bot Bashing Time: deals 6 damage to a creature, exiled instead of dying (CR 614.1a)"
+cr: ["614.1a", "120.3a"]
+verifies: ["Bot Bashing Time"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Bot Bashing Time"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bot Bashing Time"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Craw Wurm], P2.graveyard: [], P1.graveyard: ["Bot Bashing Time"] }

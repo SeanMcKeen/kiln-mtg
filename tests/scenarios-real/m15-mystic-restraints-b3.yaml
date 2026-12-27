@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mystic Restraints: when it enters, tap enchanted creature (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: ["Mystic Restraints"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: ["Mystic Restraints"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mystic Restraints"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

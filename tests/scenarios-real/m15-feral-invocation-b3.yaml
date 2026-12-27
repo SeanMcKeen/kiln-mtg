@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Feral Invocation: enchanted creature gets +2/+2 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Feral Invocation"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Feral Invocation"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feral Invocation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Detained by Legionnaires: enchanted creature can't attack (CR 508.1a)"
+cr: ["508.1a", "303.4"]
+verifies: ["Detained by Legionnaires"]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite, Grizzly Bears]
+    hand: ["Detained by Legionnaires"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Detained by Legionnaires"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Memnite attacks P2"], options_exclude: ["Grizzly Bears attacks P2"] } }

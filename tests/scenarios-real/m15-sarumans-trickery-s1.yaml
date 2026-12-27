@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Saruman's Trickery: counter target spell; amass Orc 1 (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Saruman's Trickery"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Mountain]
+    hand: ["Saruman's Trickery", Lightning Bolt]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Saruman's Trickery"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Saruman's Trickery", Lightning Bolt], P1.battlefield: [Island, Island, Test Wastes, Mountain, Orc Army Token] }
+  counters: { Orc Army Token: { +1/+1: 1 } }

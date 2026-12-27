@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sleek Schooner: crew 1: tapping a creature with power 1 or more makes it an artifact creature that attacks (CR 702.122a)"
+cr: ["702.122a", "301.7"]
+verifies: ["Sleek Schooner"]
+players:
+  - battlefield: ["Sleek Schooner", Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sleek Schooner ability 1"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Sleek Schooner attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  tapped: { Memnite: true }

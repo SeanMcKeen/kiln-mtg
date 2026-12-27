@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tiger Claws: enchanted creature gets +1/+1 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Tiger Claws"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Tiger Claws"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tiger Claws"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

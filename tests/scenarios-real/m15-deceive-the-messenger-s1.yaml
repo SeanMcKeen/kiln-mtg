@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deceive the Messenger: target creature gets -3/+0; amass Orc 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Deceive the Messenger"]
+players:
+  - battlefield: [Island]
+    hand: ["Deceive the Messenger"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deceive the Messenger"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 4] }
+  zones: { P1.battlefield: [Island, Orc Army Token], P1.graveyard: ["Deceive the Messenger"] }
+  counters: { Orc Army Token: { +1/+1: 1 } }

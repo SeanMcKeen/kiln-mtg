@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Excavation Explosion: deals 3 damage to a player; create a tapped Powerstone (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Excavation Explosion"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Excavation Explosion"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Excavation Explosion"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  tapped: { Powerstone: true }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Powerstone], P1.graveyard: ["Excavation Explosion"] }

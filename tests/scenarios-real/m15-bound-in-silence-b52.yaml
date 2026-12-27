@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bound in Silence: enchanted creature can't attack (CR 508.1a)"
+cr: ["508.1a", "303.4"]
+verifies: ["Bound in Silence"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite, Grizzly Bears]
+    hand: ["Bound in Silence"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bound in Silence"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Memnite attacks P2"], options_exclude: ["Grizzly Bears attacks P2"] } }

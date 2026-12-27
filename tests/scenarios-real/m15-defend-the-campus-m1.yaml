@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Defend the Campus: mode 1, creatures you control get +1/+1 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Defend the Campus"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Defend the Campus"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Defend the Campus"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: ["Defend the Campus"] }

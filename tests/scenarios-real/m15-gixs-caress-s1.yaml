@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gix's Caress: you choose a nonland card from their hand; they discard it; create a tapped Powerstone (CR 701.9b)"
+cr: ["701.9b", "608.2c"]
+verifies: ["Gix's Caress"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Gix's Caress"]
+  - { battlefield: [], hand: [Lightning Bolt, Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gix's Caress"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Powerstone: true }
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island], P1.battlefield: [Swamp, Test Wastes, Test Wastes, Powerstone], P1.graveyard: ["Gix's Caress"] }

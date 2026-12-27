@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ob Nixilis's Cruelty: target creature gets -5/-5, exiled instead of dying (CR 614.1a)"
+cr: ["614.1a", "611.2c"]
+verifies: ["Ob Nixilis's Cruelty"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Ob Nixilis's Cruelty"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ob Nixilis's Cruelty"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Craw Wurm], P2.graveyard: [], P1.graveyard: ["Ob Nixilis's Cruelty"] }

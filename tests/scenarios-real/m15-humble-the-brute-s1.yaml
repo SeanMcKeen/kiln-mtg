@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Humble the Brute: destroy target creature with power 4 or greater; investigate (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Humble the Brute"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Humble the Brute"]
+  - { battlefield: [Craw Wurm, Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Humble the Brute"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Clue], P1.graveyard: ["Humble the Brute"] }

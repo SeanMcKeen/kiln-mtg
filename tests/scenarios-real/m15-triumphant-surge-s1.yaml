@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Triumphant Surge: destroy target creature with power 4 or greater; gain 3 life (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Triumphant Surge"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Triumphant Surge"]
+  - { battlefield: [Craw Wurm, Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Triumphant Surge"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: ["Triumphant Surge"] }

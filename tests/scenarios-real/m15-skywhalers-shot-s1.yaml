@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skywhaler's Shot: destroy target creature with power 3 or greater; scry 1 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Skywhaler's Shot"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Skywhaler's Shot"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Hill Giant, Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skywhaler's Shot"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Skywhaler's Shot"] }
+  library_top: { P1: [Ornithopter] }

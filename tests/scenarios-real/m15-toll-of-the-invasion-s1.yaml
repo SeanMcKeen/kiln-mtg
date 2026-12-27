@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Toll of the Invasion: you choose a nonland card from their hand; they discard it; amass Zombie 1 (CR 701.9b)"
+cr: ["701.9b", "608.2c"]
+verifies: ["Toll of the Invasion"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Toll of the Invasion"]
+  - { battlefield: [], hand: [Lightning Bolt, Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Toll of the Invasion"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island], P1.battlefield: [Swamp, Test Wastes, Test Wastes, Zombie Army Token], P1.graveyard: ["Toll of the Invasion"] }
+  counters: { Zombie Army Token: { +1/+1: 1 } }

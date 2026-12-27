@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tiger Claws: flash: cast it on an opponent's turn, enchanting their attacker (CR 702.8a)"
+cr: ["702.8a", "303.4"]
+verifies: ["Tiger Claws"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Tiger Claws"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Craw Wurm attacks P1 }
+  - pass: 1
+  - choose: "Cast Tiger Claws"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, "Tiger Claws"] }

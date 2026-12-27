@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Consulate Dreadnought: crew 6: tapping a creature with power 6 or more makes it an artifact creature that attacks (CR 702.122a)"
+cr: ["702.122a", "301.7"]
+verifies: ["Consulate Dreadnought"]
+players:
+  - battlefield: ["Consulate Dreadnought", Craw Wurm]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Consulate Dreadnought ability 1"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Consulate Dreadnought attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
+  tapped: { Craw Wurm: true }

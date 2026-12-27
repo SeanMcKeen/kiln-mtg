@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "The Torment of Gollum: you choose a nonland card from their hand; they discard it; amass Orc 2 (CR 701.9b)"
+cr: ["701.9b", "608.2c"]
+verifies: ["The Torment of Gollum"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["The Torment of Gollum"]
+  - { battlefield: [], hand: [Lightning Bolt, Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast The Torment of Gollum"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island], P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Orc Army Token], P1.graveyard: ["The Torment of Gollum"] }
+  counters: { Orc Army Token: { +1/+1: 2 } }

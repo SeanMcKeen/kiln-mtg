@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glissa's Scorn: destroy target artifact, and its controller loses 1 life (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Glissa's Scorn"]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Glissa's Scorn"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glissa's Scorn"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Glissa's Scorn"] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Cultivator's Caravan: crew 3: tapping a creature with power 3 or more makes it an artifact creature that attacks (CR 702.122a)"
+cr: ["702.122a", "301.7"]
+verifies: ["Cultivator's Caravan"]
+players:
+  - battlefield: ["Cultivator's Caravan", Hill Giant]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cultivator's Caravan ability 2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cultivator's Caravan attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
+  tapped: { Hill Giant: true }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Guiding Bolt: destroy target creature with power 4 or greater; scry 2 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Guiding Bolt"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Guiding Bolt"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [Craw Wurm, Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guiding Bolt"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: ["Guiding Bolt"] }
+  library_top: { P1: [Ornithopter] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Despoil: destroy target land, and its controller loses 2 life (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Despoil"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Despoil"]
+  - { battlefield: [Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Despoil"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Island], P1.graveyard: ["Despoil"] }

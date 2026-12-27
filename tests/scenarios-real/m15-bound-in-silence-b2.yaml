@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Bound in Silence: enchanted creature can't block (CR 509.1a)"
+cr: ["509.1a", "303.4"]
+verifies: ["Bound in Silence"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Bound in Silence"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bound in Silence"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

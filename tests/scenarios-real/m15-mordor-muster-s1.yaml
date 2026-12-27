@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mordor Muster: draw a card and lose life; amass Orc 1 (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: ["Mordor Muster"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Mordor Muster"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mordor Muster"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.hand: [Memnite], P1.battlefield: [Swamp, Test Wastes, Orc Army Token], P1.graveyard: ["Mordor Muster"] }
+  counters: { Orc Army Token: { +1/+1: 1 } }

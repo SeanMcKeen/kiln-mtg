@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Bonds of Quicksilver: enchanted creature doesn't untap during its controller's untap step (CR 502.3)"
+cr: ["502.3", "303.4"]
+verifies: ["Bonds of Quicksilver"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Bonds of Quicksilver"]
+  - { battlefield: [{ card: Hill Giant, tapped: true }] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bonds of Quicksilver"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, tapped: { Hill Giant: true } }

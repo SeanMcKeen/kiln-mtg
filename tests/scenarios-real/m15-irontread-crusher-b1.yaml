@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Irontread Crusher: crew 3: tapping a creature with power 3 or more makes it an artifact creature that attacks (CR 702.122a)"
+cr: ["702.122a", "301.7"]
+verifies: ["Irontread Crusher"]
+players:
+  - battlefield: ["Irontread Crusher", Hill Giant]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Irontread Crusher ability 1"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Irontread Crusher attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  tapped: { Hill Giant: true }

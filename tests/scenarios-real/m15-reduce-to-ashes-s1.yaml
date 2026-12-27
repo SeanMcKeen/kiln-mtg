@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Reduce to Ashes: deals 5 damage to a creature, exiled instead of dying (CR 614.1a)"
+cr: ["614.1a", "120.3a"]
+verifies: ["Reduce to Ashes"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Reduce to Ashes"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reduce to Ashes"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Craw Wurm], P2.graveyard: [], P1.graveyard: ["Reduce to Ashes"] }
