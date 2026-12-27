@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Merrow Harbinger: islandwalk, unblockable while the defender controls an Island (CR 702.14c)"
+cr: ["702.14c", "509.1b"]
+verifies: [Merrow Harbinger]
+players:
+  - battlefield: [Merrow Harbinger]
+  - battlefield: [Island, Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Merrow Harbinger attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

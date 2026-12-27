@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Treefolk Harbinger: when it enters, you may search for a Treefolk or Forest card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Treefolk Harbinger"]
+players:
+  - battlefield: [Forest]
+    hand: ["Treefolk Harbinger"]
+    library: [Memnite, Ornithopter, Forest, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Treefolk Harbinger"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Forest"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Forest"
+expect:
+  library_top: { P1: [Forest] }

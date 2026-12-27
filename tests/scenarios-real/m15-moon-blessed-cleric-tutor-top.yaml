@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Moon-Blessed Cleric: when it enters, you may search for a enchantment card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Moon-Blessed Cleric"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Moon-Blessed Cleric"]
+    library: [Memnite, Ornithopter, Crumbling Ashes, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Moon-Blessed Cleric"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Crumbling Ashes"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Crumbling Ashes"
+expect:
+  library_top: { P1: [Crumbling Ashes] }

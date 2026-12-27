@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fountainport Bell: {1}, sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Fountainport Bell]
+players:
+  - battlefield: [Fountainport Bell, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fountainport Bell ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Fountainport Bell] }

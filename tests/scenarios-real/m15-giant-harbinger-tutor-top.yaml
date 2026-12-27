@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Giant Harbinger: when it enters, you may search for a Giant card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Giant Harbinger"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Giant Harbinger"]
+    library: [Memnite, Ornithopter, Hill Giant, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Giant Harbinger"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Hill Giant"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Hill Giant"
+expect:
+  library_top: { P1: [Hill Giant] }

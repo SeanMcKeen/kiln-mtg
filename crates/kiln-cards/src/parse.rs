@@ -6000,12 +6000,17 @@ fn reveal_until_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// [`effect_text`] to keep its stack frame small.
 #[inline(never)]
 fn tutor_to_top(sentence: &str, ctx: &mut Ctx) -> Option<Option<Effect>> {
+    // "you may search …" (Merrow Harbinger): an optional search (CR 701.23a).
+    let (may, sentence) = match sentence.strip_prefix("you may ") {
+        Some(rest) => (true, rest),
+        None => (false, sentence),
+    };
     let head = sentence.strip_suffix(", then shuffle and put that card on top")?;
     if !head.starts_with("search your library for ") {
         return None;
     }
     let text = format!("{head}, put it on top of your library");
-    Some(clause_with_and(&text, ctx))
+    Some(clause_with_and(&text, ctx).map(|e| if may { Effect::May(Box::new(e)) } else { e }))
 }
 
 /// "exile it / sacrifice it at the beginning of the next end step" right

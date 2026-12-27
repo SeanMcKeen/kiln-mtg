@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Boggart Harbinger: when it enters, you may search for a Goblin card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Boggart Harbinger"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Boggart Harbinger"]
+    library: [Memnite, Ornithopter, Raging Goblin, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Boggart Harbinger"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Raging Goblin"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Raging Goblin"
+expect:
+  library_top: { P1: [Raging Goblin] }

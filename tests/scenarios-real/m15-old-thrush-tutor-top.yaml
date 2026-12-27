@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Old Thrush: when it enters, gain 2 life; you may put a basic land on top (CR 701.23a)"
+cr: ["701.23a", "401.3"]
+verifies: [Old Thrush]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Old Thrush]
+    library: [Memnite, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Old Thrush"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Forest"
+expect:
+  library_top: { P1: [Forest] }
+  life: { P1: 22 }

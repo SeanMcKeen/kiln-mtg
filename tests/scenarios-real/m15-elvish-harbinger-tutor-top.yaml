@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Elvish Harbinger: when it enters, you may search for a Elf card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Elvish Harbinger"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Elvish Harbinger"]
+    library: [Memnite, Ornithopter, Llanowar Elves, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elvish Harbinger"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Llanowar Elves"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Llanowar Elves"
+expect:
+  library_top: { P1: [Llanowar Elves] }

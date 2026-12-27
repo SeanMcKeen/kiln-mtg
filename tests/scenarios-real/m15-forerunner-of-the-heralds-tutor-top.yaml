@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Forerunner of the Heralds: when it enters, you may search for a Merfolk card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Forerunner of the Heralds"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Forerunner of the Heralds"]
+    library: [Memnite, Ornithopter, Lord of Atlantis, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Forerunner of the Heralds"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Lord of Atlantis"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Lord of Atlantis"
+expect:
+  library_top: { P1: [Lord of Atlantis] }

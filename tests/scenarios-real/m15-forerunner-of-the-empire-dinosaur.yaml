@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Forerunner of the Empire: a Dinosaur enters, it may deal 1 damage to each creature (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: [Forerunner of the Empire]
+players:
+  - battlefield: [Forerunner of the Empire, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Colossal Dreadmaw]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Colossal Dreadmaw"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Memnite] }

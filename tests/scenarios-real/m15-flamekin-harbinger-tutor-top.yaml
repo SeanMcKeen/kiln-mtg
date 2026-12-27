@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Flamekin Harbinger: when it enters, you may search for a Elemental card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Flamekin Harbinger"]
+players:
+  - battlefield: [Mountain]
+    hand: ["Flamekin Harbinger"]
+    library: [Memnite, Ornithopter, Air Elemental, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flamekin Harbinger"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Air Elemental"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Air Elemental"
+expect:
+  library_top: { P1: [Air Elemental] }

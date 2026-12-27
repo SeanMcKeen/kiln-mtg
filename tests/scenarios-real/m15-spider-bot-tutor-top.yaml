@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Spider-Bot: when it enters, you may search for a basic land card and put it on top (CR 701.23a, 401.3)"
+cr: ["701.23a", "401.3"]
+verifies: ["Spider-Bot"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Spider-Bot"]
+    library: [Memnite, Ornithopter, Forest, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spider-Bot"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_include: ["Find Forest"], options_exclude: ["Find Memnite", "Find Sol Ring"] } }
+  - choose: "Find Forest"
+expect:
+  library_top: { P1: [Forest] }
