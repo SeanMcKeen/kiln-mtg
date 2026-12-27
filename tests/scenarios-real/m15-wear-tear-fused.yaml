@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wear // Tear: fused from hand, both halves in order (CR 702.102a, 702.102d): destroy target artifact, then target enchantment"
+cr: ["702.102a", "702.102d"]
+verifies: ["Wear // Tear"]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes]
+    hand: ["Wear // Tear"]
+  - battlefield: [Memnite, Glorious Anthem]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wear // Tear"
+  - choose: "Cast Wear // Tear"
+  - choose: "Target Memnite (P2)"
+  - choose: "Target Glorious Anthem (P2)"
+  - choose: "Pay with Mountain, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }

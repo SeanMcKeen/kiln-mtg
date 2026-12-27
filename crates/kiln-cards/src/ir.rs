@@ -237,6 +237,8 @@ pub enum Keyword {
     Rampage(u32),
     /// Myriad (CR 702.116a).
     Myriad,
+    /// Fuse (CR 702.102a), on both halves of a split card.
+    Fuse,
     /// Unearth [cost] (CR 702.84a): from the graveyard, as a sorcery.
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.

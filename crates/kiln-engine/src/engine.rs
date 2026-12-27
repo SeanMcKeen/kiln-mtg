@@ -4226,9 +4226,14 @@ impl Game {
             return Vec::new();
         };
         let mut faces = Vec::new();
-        // CR 709.3: a split card's halves, each judged as that half.
+        // CR 709.3: a split card's halves, each judged as that half; CR
+        // 702.102a: with fuse, both halves at once from its owner's hand.
         if let Some(halves) = self.def(front).split {
-            for half in halves {
+            let fused = self.def(front).fused.filter(|_| {
+                self.obj(id)
+                    .is_some_and(|o| matches!(o.zone, ZoneId::Hand(_)))
+            });
+            for half in halves.into_iter().chain(fused) {
                 let mut g = self.clone();
                 if let Some(o) = g.objects.get_mut(id) {
                     o.def = half;

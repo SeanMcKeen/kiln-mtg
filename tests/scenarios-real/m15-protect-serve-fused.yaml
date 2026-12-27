@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Protect // Serve: fused from hand, both halves in order (CR 702.102a, 702.102d): one target +2/+4, another -6/-0"
+cr: ["702.102a", "702.102d"]
+verifies: ["Protect // Serve"]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Protect // Serve"]
+  - battlefield: [Hill Giant]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Protect // Serve"
+  - choose: "Cast Protect // Serve"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 6], Hill Giant: [-3, 3] }

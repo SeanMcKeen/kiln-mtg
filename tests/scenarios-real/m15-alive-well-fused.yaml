@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Alive // Well: fused from hand, both halves in order (CR 702.102a, 702.102d): the Centaur is made first, so the life gain counts it"
+cr: ["702.102a", "702.102d"]
+verifies: ["Alive // Well"]
+players:
+  - battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Alive // Well"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Alive // Well"
+  - choose: "Cast Alive // Well"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Centaur Token] }

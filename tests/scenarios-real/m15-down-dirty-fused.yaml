@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Down // Dirty: fused from hand, both halves in order (CR 702.102a, 702.102d): target player discards two, then return a card from your graveyard"
+cr: ["702.102a", "702.102d"]
+verifies: ["Down // Dirty"]
+players:
+  - battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Down // Dirty"]
+    graveyard: [Memnite]
+  - hand: [Ornithopter, Island]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Down // Dirty"
+  - choose: "Cast Down // Dirty"
+  - choose: "Target P2"
+  - choose: "Target Memnite"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [] }

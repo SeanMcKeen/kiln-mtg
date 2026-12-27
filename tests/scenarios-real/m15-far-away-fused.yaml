@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Far // Away: fused from hand, both halves in order (CR 702.102a, 702.102d): bounce one creature, then that player sacrifices another"
+cr: ["702.102a", "702.102d"]
+verifies: ["Far // Away"]
+players:
+  - battlefield: [Island, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Far // Away"]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Far // Away"
+  - choose: "Cast Far // Away"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P2.graveyard: [Grizzly Bears] }

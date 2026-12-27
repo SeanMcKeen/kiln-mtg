@@ -205,6 +205,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
                 | kiln_cards::ir::Keyword::Myriad
+                | kiln_cards::ir::Keyword::Fuse
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
                 | kiln_cards::ir::Keyword::Encore(_)

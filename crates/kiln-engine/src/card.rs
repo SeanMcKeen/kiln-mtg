@@ -511,6 +511,13 @@ pub struct CardDef {
     /// Before pooling: a split card's halves.
     #[serde(skip)]
     pub split_faces: Vec<CardDef>,
+    /// A fuse card's fused spell (CR 702.102), set by the pool on the whole
+    /// card; its `front` is the whole card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fused: Option<DefId>,
+    /// Before pooling: the fused spell's definition.
+    #[serde(skip)]
+    pub fused_face: Option<Box<CardDef>>,
 }
 
 /// Bitmask of the target slots an effect refers to.
@@ -1117,6 +1124,8 @@ impl CardDef {
             back_face: None,
             split: None,
             split_faces: Vec::new(),
+            fused: None,
+            fused_face: None,
         };
         crate::support::check(&def).map_err(|reason| Unsupported {
             name: def.name.clone(),
@@ -1821,15 +1830,20 @@ impl CardDef {
         if rec.faces.len() != 2 || faces.len() != 2 {
             return Err(unsupported("a split card without two halves"));
         }
+        // CR 702.102a: fuse is on both halves; it only adds the fused cast.
+        let is_fuse = |a: &Ability| matches!(a, Ability::Keyword(ir::Keyword::Fuse));
+        let fuse = faces.iter().all(|f| f.abilities.iter().any(is_fuse));
+        let half_abilities = |i: usize| -> Vec<Ability> {
+            faces[i]
+                .abilities
+                .iter()
+                .filter(|a| !(fuse && is_fuse(a)))
+                .cloned()
+                .collect()
+        };
         let halves = [
-            CardDef::new(
-                Characteristics::from_face(rec, 0)?,
-                faces[0].abilities.clone(),
-            )?,
-            CardDef::new(
-                Characteristics::from_face(rec, 1)?,
-                faces[1].abilities.clone(),
-            )?,
+            CardDef::new(Characteristics::from_face(rec, 0)?, half_abilities(0))?,
+            CardDef::new(Characteristics::from_face(rec, 1)?, half_abilities(1))?,
         ];
         // CR 709.5: Rooms (split permanents) lock and unlock their halves.
         if halves
@@ -1887,6 +1901,37 @@ impl CardDef {
             }
         }
         whole.type_line = types;
+        // CR 702.102b-d: the fused spell has the combined characteristics,
+        // both halves' targets, and follows the left half, then the right.
+        if fuse {
+            let simple = |s: &ir::SpellAbility| {
+                s.alternative_costs.is_empty()
+                    && s.additional_costs.is_empty()
+                    && s.additional_cost_options.is_empty()
+                    && s.per_extra_target.is_empty()
+                    && s.cost_reduction.is_none()
+                    && s.cast_condition.is_none()
+                    && s.flash_if_targets.is_none()
+                    && !matches!(s.effect, ir::Effect::Modal { .. })
+            };
+            let (Some(a), Some(b)) = (halves[0].spell(), halves[1].spell()) else {
+                return Err(unsupported("a fuse half without a spell ability"));
+            };
+            if !(simple(a) && simple(b)) {
+                return Err(unsupported("fusing halves with extra costs or modes"));
+            }
+            let mut s = a.clone();
+            let n = a.targets.len() as u64;
+            let map: Vec<(u64, u64)> = (0..b.targets.len() as u64).map(|i| (i, i + n)).collect();
+            s.targets.extend(b.targets.iter().cloned());
+            s.effect = ir::Effect::Seq(vec![a.effect.clone(), remap_targets(&b.effect, &map)]);
+            let mut f = CardDef::new(Characteristics::from_face(rec, 0)?, vec![Ability::Spell(s)])?;
+            f.name = rec.name.clone();
+            f.mana_cost = whole.mana_cost.clone();
+            f.colors = whole.colors;
+            f.type_line = whole.type_line.clone();
+            whole.fused_face = Some(Box::new(f));
+        }
         // The halves' spell abilities work only on the stack, as the half
         // being cast (CR 709.3b).
         whole.abilities = Vec::new();
@@ -4355,6 +4400,7 @@ impl CardPool {
         let mut def = def;
         let back_face = def.back_face.take();
         let split_faces = std::mem::take(&mut def.split_faces);
+        let fused_face = def.fused_face.take();
         let alias = def.card_name.clone();
         let granted = granted_land_types(&def.abilities);
         let mut grants: Vec<(String, CardDef)> = granted_abilities(&both)
@@ -4455,6 +4501,12 @@ impl CardPool {
             let ia = self.push(a);
             let ib = self.push(b);
             self.defs[id.0 as usize].split = Some([ia, ib]);
+        }
+        // CR 702.102: the fused spell, the whole card outside the stack.
+        if let Some(mut f) = fused_face.map(|f| *f) {
+            f.front = Some(id);
+            let fid = self.push(f);
+            self.defs[id.0 as usize].fused = Some(fid);
         }
         if let Some(full) = alias {
             self.by_name.entry(full).or_insert(id);
