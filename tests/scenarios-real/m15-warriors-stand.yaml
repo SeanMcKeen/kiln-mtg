@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Warrior's Stand: creatures you control get +2/+2, only if you've been attacked this step (CR 601.3)"
+cr: ["601.3", "611.2c"]
+verifies: ["Warrior's Stand"]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: ["Warrior's Stand"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Warrior's Stand"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }

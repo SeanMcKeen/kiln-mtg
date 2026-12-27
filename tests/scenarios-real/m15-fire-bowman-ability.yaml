@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fire Bowman: sacrifice it: 1 damage to any target, only during your turn before attackers are declared (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: [Fire Bowman]
+players:
+  - battlefield: [Fire Bowman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fire Bowman ability 1"
+  - choose: Target P2
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Shard Phoenix: not outside your upkeep (CR 602.5b)"
+cr: ["602.5b", "503.1"]
+verifies: [Shard Phoenix]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    graveyard: [Shard Phoenix]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Shard Phoenix ability 3"] } }

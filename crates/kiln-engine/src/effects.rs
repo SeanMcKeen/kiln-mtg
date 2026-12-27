@@ -5786,6 +5786,62 @@ impl Game {
         i64::try_from(n).unwrap_or(0)
     }
 
+    /// "Cast this spell only during [window]" (CR 601.3): the current step
+    /// is in the window, on the right player's turn; `attacked_you`: a
+    /// creature attacks `p` (CR 508.1b).
+    fn in_window(
+        &self,
+        p: PlayerId,
+        window: kiln_cards::ir::TurnWindow,
+        whose: kiln_cards::ir::PlayerRel,
+        attacked_you: bool,
+    ) -> bool {
+        use crate::state::Step as S;
+        use kiln_cards::ir::{PlayerRel, TurnWindow as W};
+        let s = self.turn.step;
+        let turn_ok = match whose {
+            PlayerRel::Any => true,
+            PlayerRel::You => self.turn.active == p,
+            PlayerRel::Opponent => self.player_rel(PlayerRel::Opponent, p, self.turn.active),
+        };
+        let step_ok = match window {
+            W::Turn => true,
+            W::Upkeep => s == S::Upkeep,
+            W::End => s == S::End,
+            W::Combat => matches!(
+                s,
+                S::BeginCombat
+                    | S::DeclareAttackers
+                    | S::DeclareBlockers
+                    | S::FirstStrikeDamage
+                    | S::CombatDamage
+                    | S::EndCombat
+            ),
+            W::DeclareAttackers => s == S::DeclareAttackers,
+            W::DeclareBlockers => s == S::DeclareBlockers,
+            W::CombatBeforeBlockers => matches!(s, S::BeginCombat | S::DeclareAttackers),
+            W::CombatAfterBlockers => matches!(
+                s,
+                S::DeclareBlockers | S::FirstStrikeDamage | S::CombatDamage | S::EndCombat
+            ),
+            W::AfterCombat => matches!(s, S::PostcombatMain | S::End | S::Cleanup),
+            W::BeforeAttackers => {
+                self.combats_ended == 0
+                    && matches!(
+                        s,
+                        S::Untap | S::Upkeep | S::Draw | S::PrecombatMain | S::BeginCombat
+                    )
+            }
+        };
+        let attacked_ok = !attacked_you
+            || self.combat.as_ref().is_some_and(|c| {
+                c.attackers
+                    .iter()
+                    .any(|a| a.defending == p && a.planeswalker.is_none())
+            });
+        turn_ok && step_ok && attacked_ok
+    }
+
     pub(crate) fn condition(&self, ctx: &EffectCtx, c: &Condition) -> bool {
         match c {
             Condition::PlayerIsOpponent(p) => self.player_ref(ctx, p).is_some_and(|q| {
@@ -5796,6 +5852,26 @@ impl Game {
             Condition::YourUpkeep => {
                 self.turn.active == ctx.controller && self.turn.step == crate::state::Step::Upkeep
             }
+            // CR 508.1: before the declare attackers step of the turn's first
+            // combat (once a combat has ended, attackers have been declared).
+            Condition::YourTurnBeforeAttackers => {
+                use crate::state::Step;
+                self.turn.active == ctx.controller
+                    && self.combats_ended == 0
+                    && matches!(
+                        self.turn.step,
+                        Step::Untap
+                            | Step::Upkeep
+                            | Step::Draw
+                            | Step::PrecombatMain
+                            | Step::BeginCombat
+                    )
+            }
+            Condition::Window {
+                window,
+                whose,
+                attacked_you,
+            } => self.in_window(ctx.controller, *window, *whose, *attacked_you),
             Condition::HadNoCounters(k) => self.had_no_counters(ctx.source, *k),
             Condition::YourTurnNumberAtMost(n) => {
                 self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n

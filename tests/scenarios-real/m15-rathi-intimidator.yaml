@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rathi Intimidator: attacks (CR 702.36b)"
+cr: ["702.36b", "510.1"]
+verifies: [Rathi Intimidator]
+players:
+  - battlefield: [Rathi Intimidator]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rathi Intimidator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

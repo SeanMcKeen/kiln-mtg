@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Alaborn Veteran: target creature gets +2/+2, only during your turn before attackers are declared (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: [Alaborn Veteran]
+players:
+  - battlefield: [Alaborn Veteran]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Alaborn Veteran ability 1"
+  - choose: "Target Alaborn Veteran (P1)"
+  - pass_all
+expect:
+  pt: { Alaborn Veteran: [4, 4] }

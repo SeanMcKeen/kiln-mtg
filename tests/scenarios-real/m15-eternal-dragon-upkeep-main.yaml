@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Eternal Dragon: not outside your upkeep (CR 602.5b)"
+cr: ["602.5b", "503.1"]
+verifies: [Eternal Dragon]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Eternal Dragon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Eternal Dragon ability 2"] } }

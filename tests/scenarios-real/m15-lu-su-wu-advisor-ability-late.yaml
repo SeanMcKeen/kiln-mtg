@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Lu Su, Wu Advisor: not after attackers are declared (CR 508.1)"
+cr: ["602.5b", "508.1"]
+verifies: ["Lu Su, Wu Advisor"]
+players:
+  - battlefield: ["Lu Su, Wu Advisor"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Lu Su, Wu Advisor ability 1"] } }

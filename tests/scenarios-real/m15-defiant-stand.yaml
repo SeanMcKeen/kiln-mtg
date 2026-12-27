@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Defiant Stand: target creature gets +1/+3 and untaps, only if you've been attacked this step (CR 601.3)"
+cr: ["601.3", "611.2c"]
+verifies: [Defiant Stand]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Defiant Stand]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Defiant Stand"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 4] }

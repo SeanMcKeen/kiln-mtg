@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stone Catapult: destroy target tapped nonblack creature, only during your turn before attackers are declared (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: [Stone Catapult]
+players:
+  - battlefield: [Stone Catapult]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stone Catapult ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

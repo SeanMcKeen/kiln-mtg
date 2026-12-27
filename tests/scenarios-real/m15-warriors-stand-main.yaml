@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Warrior's Stand: not castable outside the declare attackers step (CR 601.3)"
+cr: ["601.3", "611.2c"]
+verifies: ["Warrior's Stand"]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: ["Warrior's Stand"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Warrior's Stand"] } }

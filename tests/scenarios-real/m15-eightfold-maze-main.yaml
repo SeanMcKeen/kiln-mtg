@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Eightfold Maze: not castable outside the declare attackers step (CR 601.3)"
+cr: ["601.3", "701.8a"]
+verifies: [Eightfold Maze]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [Eightfold Maze]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Eightfold Maze"] } }

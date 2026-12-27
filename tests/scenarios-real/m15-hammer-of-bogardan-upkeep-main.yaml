@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Hammer of Bogardan: not outside your upkeep (CR 602.5b)"
+cr: ["602.5b", "503.1"]
+verifies: [Hammer of Bogardan]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Test Wastes, Test Wastes]
+    graveyard: [Hammer of Bogardan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Hammer of Bogardan ability 1"] } }

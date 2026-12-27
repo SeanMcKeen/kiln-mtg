@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dragonstorm: search for a Dragon permanent card onto the battlefield (CR 701.23a)"
+cr: ["701.23a", "702.40a"]
+verifies: [Dragonstorm]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dragonstorm]
+    library: [Memnite, Shivan Dragon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dragonstorm"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: Find Shivan Dragon
+expect:
+  zones: { P1.library: [Memnite] }

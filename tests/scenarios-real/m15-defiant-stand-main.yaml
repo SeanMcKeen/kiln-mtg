@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Defiant Stand: not castable outside the declare attackers step (CR 601.3)"
+cr: ["601.3", "611.2c"]
+verifies: [Defiant Stand]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Defiant Stand]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Defiant Stand"] } }

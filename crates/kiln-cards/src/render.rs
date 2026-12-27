@@ -899,8 +899,19 @@ fn ability(a: &Ability) -> String {
                 } => "the battlefield tapped",
                 _ => "your hand",
             };
+            // "Activate only during your upkeep" (Eternal Dragon), "activate
+            // only if …" (Haunt of the Dead Marshes): CR 602.5b.
+            let restriction = match &x.condition {
+                Some(Condition::YourTurn) => ". activate only during your turn".to_owned(),
+                Some(Condition::YourUpkeep) => ". activate only during your upkeep".to_owned(),
+                Some(Condition::YourTurnBeforeAttackers) => {
+                    ". activate only during your turn, before attackers are declared".to_owned()
+                }
+                Some(c) => format!(". activate only if {}", activation_phrase(c)),
+                None => String::new(),
+            };
             format!(
-                "{}: return ~ from your graveyard to {to}{}",
+                "{}: return ~ from your graveyard to {to}{}{restriction}",
                 costs(&x.cost),
                 if x.timing == Timing::Sorcery {
                     ". activate only as a sorcery"
@@ -935,6 +946,9 @@ fn ability(a: &Ability) -> String {
                 // CR 602.5b.
                 Some(Condition::YourTurn) => s.push_str(". activate only during your turn"),
                 Some(Condition::YourUpkeep) => s.push_str(". activate only during your upkeep"),
+                Some(Condition::YourTurnBeforeAttackers) => {
+                    s.push_str(". activate only during your turn, before attackers are declared");
+                }
                 Some(c) => {
                     s.push_str(". activate only if ");
                     s.push_str(&activation_phrase(c));

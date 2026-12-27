@@ -307,6 +307,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let has_cleave = text.lines().any(|l| l.trim().starts_with("Cleave {"));
     let mut bestow: Option<Vec<CostPart>> = None;
     let mut free_if: Option<Condition> = None;
+    let mut cast_only: Option<Condition> = None;
     let mut cond_alt: Vec<crate::ir::AltCost> = Vec::new();
     let all: Vec<String> = text
         .lines()
@@ -436,6 +437,18 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             && let Some(cost) = alt_cost_text(cost_text)
         {
             alt_costs.push(cost);
+            out.lines.push((line, true));
+            continue;
+        }
+        // "Cast this spell only during combat" (CR 601.3).
+        if is_spell
+            && cast_only.is_none()
+            && let Some(c) = line
+                .strip_prefix("cast ~ only ")
+                .and_then(|r| r.strip_suffix('.'))
+                .and_then(cast_window)
+        {
+            cast_only = Some(c);
             out.lines.push((line, true));
             continue;
         }
@@ -736,6 +749,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             s.additional_costs = extra_costs;
             s.additional_cost_options = cost_options;
             s.cost_reduction = reduction;
+            s.cast_condition = cast_only;
             if !alt_costs.is_empty() {
                 s.alternative_costs.push(crate::ir::AltCost {
                     cost: alt_costs,
@@ -1860,7 +1874,9 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
         out.push(creature_type(&mut probe)?.0);
     }
     let next = probe.s.strip_prefix(' ')?;
-    if TYPES.iter().any(|t| next.starts_with(t)) {
+    // "a Goblin permanent card" (Moggcatcher): a subtype before "permanent
+    // card" is an adjective, as before a type (CR 110.4a, 205.3m).
+    if TYPES.iter().any(|t| next.starts_with(t)) || next.starts_with("permanent card") {
         *c = probe;
         Some(out)
     } else {
@@ -10899,6 +10915,13 @@ fn activated(line: &str) -> Option<Ability> {
         condition = Some(Condition::YourTurn);
     }
     if condition.is_none()
+        && let Some(stripped) =
+            text.strip_suffix(". activate only during your turn, before attackers are declared")
+    {
+        text = stripped.to_owned();
+        condition = Some(Condition::YourTurnBeforeAttackers);
+    }
+    if condition.is_none()
         && let Some(stripped) = text.strip_suffix(". activate only during your upkeep")
     {
         text = stripped.to_owned();
@@ -13570,6 +13593,48 @@ fn alt_cost_text(text: &str) -> Option<CostPart> {
     (parts.len() == 1).then(|| parts.remove(0))
 }
 
+/// The window of "cast this spell only [window]" (CR 601.3).
+fn cast_window(text: &str) -> Option<Condition> {
+    use crate::ir::TurnWindow as W;
+    let (window, whose, attacked_you) = match text {
+        "during combat" => (W::Combat, PlayerRel::Any, false),
+        "during combat on your turn" => (W::Combat, PlayerRel::You, false),
+        "during combat on an opponent's turn" => (W::Combat, PlayerRel::Opponent, false),
+        "during combat before blockers are declared" => {
+            (W::CombatBeforeBlockers, PlayerRel::Any, false)
+        }
+        "during combat on your turn before blockers are declared" => {
+            (W::CombatBeforeBlockers, PlayerRel::You, false)
+        }
+        "during combat after blockers are declared" => {
+            (W::CombatAfterBlockers, PlayerRel::Any, false)
+        }
+        "during the declare attackers step" => (W::DeclareAttackers, PlayerRel::Any, false),
+        "during your declare attackers step" => (W::DeclareAttackers, PlayerRel::You, false),
+        "during the declare attackers step and only if you've been attacked this step" => {
+            (W::DeclareAttackers, PlayerRel::Any, true)
+        }
+        "during the declare blockers step" => (W::DeclareBlockers, PlayerRel::Any, false),
+        "during the declare blockers step on an opponent's turn" => {
+            (W::DeclareBlockers, PlayerRel::Opponent, false)
+        }
+        "after combat" => (W::AfterCombat, PlayerRel::Any, false),
+        "during your end step" => (W::End, PlayerRel::You, false),
+        "during an opponent's upkeep" => (W::Upkeep, PlayerRel::Opponent, false),
+        "during an opponent's turn" => (W::Turn, PlayerRel::Opponent, false),
+        "during an opponent's turn, before attackers are declared" => {
+            (W::BeforeAttackers, PlayerRel::Opponent, false)
+        }
+        "during your turn" => return Some(Condition::YourTurn),
+        _ => return None,
+    };
+    Some(Condition::Window {
+        window,
+        whose,
+        attacked_you,
+    })
+}
+
 /// "an opponent controls an Island and you control a Mountain": each part
 /// "an opponent controls a [filter]" or "you control a [filter]".
 fn free_cast_condition(text: &str) -> Option<Condition> {
@@ -14681,6 +14746,39 @@ Cycling {2}",
             "X",
             false,
         );
+    }
+
+    #[test]
+    fn timing_restrictions_and_subtype_permanent_cards() {
+        // ("a Goblin permanent card" needs the card database's creature
+        // types; tests/scenarios-real covers it with Moggcatcher.)
+        // A graveyard ability keeps its restriction (CR 602.5b).
+        let p = checked(
+            "{3}{W}{W}: Return Eternal Dragon from your graveyard to your hand. Activate only during your upkeep.",
+            "Eternal Dragon",
+            false,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Activated(a)
+            if a.condition == Some(Condition::YourUpkeep)));
+        let p = checked(
+            "{T}: Target creature gets +2/+2 until end of turn. Activate only during your turn, before attackers are declared.",
+            "Stern Marshal",
+            false,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Activated(a)
+            if a.condition == Some(Condition::YourTurnBeforeAttackers)));
+        // "Cast this spell only during combat" (CR 601.3).
+        let p = checked(
+            "Cast this spell only during the declare attackers step and only if you've been attacked this step.\nTarget creature gets +2/+2 until end of turn.",
+            "Zq Stand",
+            true,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Spell(s)
+        if s.cast_condition == Some(Condition::Window {
+            window: crate::ir::TurnWindow::DeclareAttackers,
+            whose: PlayerRel::Any,
+            attacked_you: true,
+        })));
     }
 
     #[test]

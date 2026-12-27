@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Champion's Victory: not castable outside the declare attackers step (CR 601.3)"
+cr: ["601.3", "400.7"]
+verifies: ["Champion's Victory"]
+players:
+  - battlefield: [Island, Memnite]
+    hand: ["Champion's Victory"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Champion's Victory"] } }

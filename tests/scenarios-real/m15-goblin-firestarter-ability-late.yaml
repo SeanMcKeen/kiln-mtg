@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Goblin Firestarter: not after attackers are declared (CR 508.1)"
+cr: ["602.5b", "508.1"]
+verifies: [Goblin Firestarter]
+players:
+  - battlefield: [Goblin Firestarter]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Goblin Firestarter ability 1"] } }

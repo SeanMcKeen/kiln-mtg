@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stern Marshal: target creature gets +2/+2, only during your turn before attackers are declared (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: [Stern Marshal]
+players:
+  - battlefield: [Stern Marshal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stern Marshal ability 1"
+  - choose: "Target Stern Marshal (P1)"
+  - pass_all
+expect:
+  pt: { Stern Marshal: [4, 4] }

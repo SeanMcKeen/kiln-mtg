@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Moggcatcher: search for a Goblin permanent card onto the battlefield (CR 701.23a)"
+cr: ["701.23a", "110.4a"]
+verifies: [Moggcatcher]
+players:
+  - battlefield: [Moggcatcher, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Goblin Bushwhacker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Moggcatcher ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: Find Goblin Bushwhacker
+expect:
+  zones: { P1.battlefield: [Moggcatcher, Test Wastes, Test Wastes, Test Wastes, Goblin Bushwhacker], P1.library: [Memnite] }

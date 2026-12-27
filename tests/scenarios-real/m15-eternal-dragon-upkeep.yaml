@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Eternal Dragon: return it from your graveyard during your upkeep (CR 602.5b)"
+cr: ["602.5b", "503.1"]
+verifies: [Eternal Dragon]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Eternal Dragon]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - choose: "Activate Eternal Dragon ability 2"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Eternal Dragon] }

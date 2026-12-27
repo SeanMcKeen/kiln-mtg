@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Xun Yu, Wei Advisor: not after attackers are declared (CR 508.1)"
+cr: ["602.5b", "508.1"]
+verifies: ["Xun Yu, Wei Advisor"]
+players:
+  - battlefield: ["Xun Yu, Wei Advisor", Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Xun Yu, Wei Advisor ability 1"] } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hammer of Bogardan: return it from your graveyard during your upkeep (CR 602.5b)"
+cr: ["602.5b", "503.1"]
+verifies: [Hammer of Bogardan]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Test Wastes, Test Wastes]
+    graveyard: [Hammer of Bogardan]
+  - {}
+turn: { number: 3, active: P1, step: upkeep }
+script:
+  - choose: "Activate Hammer of Bogardan ability 1"
+  - choose: "Pay with Mountain, Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hammer of Bogardan] }

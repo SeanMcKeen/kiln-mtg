@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Talas Researcher: not after attackers are declared (CR 508.1)"
+cr: ["602.5b", "508.1"]
+verifies: [Talas Researcher]
+players:
+  - battlefield: [Talas Researcher]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate Talas Researcher ability 1"] } }

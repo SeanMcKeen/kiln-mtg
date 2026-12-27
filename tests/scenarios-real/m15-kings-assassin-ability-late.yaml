@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "King's Assassin: not after attackers are declared (CR 508.1)"
+cr: ["602.5b", "508.1"]
+verifies: ["King's Assassin"]
+players:
+  - battlefield: ["King's Assassin"]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 3, active: P1, step: postcombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Activate King's Assassin ability 1"] } }

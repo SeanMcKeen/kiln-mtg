@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Lu Su, Wu Advisor: draw a card, only during your turn before attackers are declared (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: ["Lu Su, Wu Advisor"]
+players:
+  - battlefield: ["Lu Su, Wu Advisor"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lu Su, Wu Advisor ability 1"
+  - pass_all
+expect:
+  zones: { P1.library: [Ornithopter, Test Wastes] }

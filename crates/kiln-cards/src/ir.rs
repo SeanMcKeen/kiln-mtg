@@ -3570,10 +3570,45 @@ pub enum QuantityExpr {
     },
 }
 
+/// A part of a turn, for "cast this spell only during …" (CR 601.3, 500.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum TurnWindow {
+    /// The whole turn ("during an opponent's turn").
+    Turn,
+    Upkeep,
+    End,
+    /// The combat phase (CR 506.1).
+    Combat,
+    DeclareAttackers,
+    DeclareBlockers,
+    /// "During combat before blockers are declared": the beginning of
+    /// combat and declare attackers steps (CR 507, 508).
+    CombatBeforeBlockers,
+    /// "During combat after blockers are declared": the declare blockers
+    /// step through the end of combat step (CR 509-511).
+    CombatAfterBlockers,
+    /// "After combat": the postcombat main phase and the ending phase.
+    AfterCombat,
+    /// "Before attackers are declared": the turn before its first combat's
+    /// declare attackers step (CR 508.1).
+    BeforeAttackers,
+}
+
 /// Conditions (intervening ifs, "if you control …").
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Condition {
+    /// "Cast this spell only during [window] [on whose turn]" (CR 601.3);
+    /// `attacked_you`: "and only if you've been attacked this step" (Defiant
+    /// Stand: a creature attacks you, CR 508.1b).
+    Window {
+        window: TurnWindow,
+        #[serde(default, skip_serializing_if = "is_default")]
+        whose: PlayerRel,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        attacked_you: bool,
+    },
     /// "[player] is an opponent" of the ability's controller (Snort's
     /// "each opponent who discarded their hand this way").
     PlayerIsOpponent(PlayerRef),
@@ -3585,6 +3620,10 @@ pub enum Condition {
     /// "Activate only during your upkeep" (Icatian Moneychanger; CR 602.5b,
     /// 503.1).
     YourUpkeep,
+    /// "Activate only during your turn, before attackers are declared"
+    /// (Stern Marshal; CR 602.5b, 508.1): your turn, before its first
+    /// combat's declare attackers step.
+    YourTurnBeforeAttackers,
     /// "If this permanent came under your control since the beginning of
     /// your last upkeep" (echo, CR 702.30a).
     CameUnderControlSinceLastUpkeep,

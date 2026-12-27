@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ramosian Captain: attacks (CR 702.7b)"
+cr: ["702.7b", "510.1"]
+verifies: [Ramosian Captain]
+players:
+  - battlefield: [Ramosian Captain]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Ramosian Captain attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Champion's Victory: return target attacking creature, only if you've been attacked this step (CR 601.3)"
+cr: ["601.3", "400.7"]
+verifies: ["Champion's Victory"]
+players:
+  - battlefield: [Island, Memnite]
+    hand: ["Champion's Victory"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Champion's Victory"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

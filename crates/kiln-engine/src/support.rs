@@ -1342,6 +1342,8 @@ fn condition(c: &Condition) -> Check {
         Condition::TopOfLibraryMatches { who, .. } => player(who),
         Condition::YourTurn
         | Condition::YourUpkeep
+        | Condition::YourTurnBeforeAttackers
+        | Condition::Window { .. }
         | Condition::YourTurnNumberAtMost(_)
         | Condition::HadNoCounters(_)
         | Condition::Bargained

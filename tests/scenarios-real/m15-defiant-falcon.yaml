@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Defiant Falcon: attacks (CR 702.9b)"
+cr: ["702.9b", "510.1"]
+verifies: [Defiant Falcon]
+players:
+  - battlefield: [Defiant Falcon]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Defiant Falcon attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
