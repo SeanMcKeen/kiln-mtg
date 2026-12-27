@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cyclops of Eternal Fury: creatures you control have haste (CR 613.1f)"
+cr: ["613.1f", "702.10b"]
+verifies: ["Cyclops of Eternal Fury"]
+players:
+  - battlefield: [{ card: Grizzly Bears, sick: true }, "Cyclops of Eternal Fury"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cyclops of Eternal Fury doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

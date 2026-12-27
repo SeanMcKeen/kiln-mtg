@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sudden Strength: target creature gets +3/+3; draw 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Sudden Strength"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Sudden Strength"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sudden Strength"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Sudden Strength"] }

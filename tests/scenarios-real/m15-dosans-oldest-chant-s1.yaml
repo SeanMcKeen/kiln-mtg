@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dosan's Oldest Chant: gain 6 life; draw 1 (CR 119.3)"
+cr: ["119.3", "608.2c"]
+verifies: ["Dosan's Oldest Chant"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Dosan's Oldest Chant"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dosan's Oldest Chant"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 26 }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Dosan's Oldest Chant"] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Consult the Necrosages: mode 1, target player draws 2 (CR 700.2a)"
+cr: ["700.2a", "121.1"]
+verifies: ["Consult the Necrosages"]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: ["Consult the Necrosages"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Consult the Necrosages"
+  - choose: "Mode 1"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: ["Consult the Necrosages"] }

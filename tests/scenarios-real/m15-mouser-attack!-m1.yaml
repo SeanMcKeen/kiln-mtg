@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mouser Attack!: mode 1, create a 1/1 Robot (CR 700.2a)"
+cr: ["700.2a", "111.1"]
+verifies: ["Mouser Attack!"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: ["Mouser Attack!"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mouser Attack!"
+  - choose: "Mode 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Robot Token": [1, 1] }
+  zones: { P1.graveyard: ["Mouser Attack!"] }

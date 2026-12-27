@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spectral Reserves: create 2 1/1 Spirit tokens; gain 2 life (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Spectral Reserves"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Spectral Reserves"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Reserves"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Spirit Token#2": [1, 1] }
+  life: { P1: 22 }
+  zones: { P1.graveyard: ["Spectral Reserves"] }

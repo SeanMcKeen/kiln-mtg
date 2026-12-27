@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Survey the Wreckage: destroy target land; create a 1/1 Goblin (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Survey the Wreckage"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Survey the Wreckage"]
+  - { battlefield: [Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Survey the Wreckage"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Goblin Token": [1, 1] }
+  zones: { P2.graveyard: [Island], P1.graveyard: ["Survey the Wreckage"] }

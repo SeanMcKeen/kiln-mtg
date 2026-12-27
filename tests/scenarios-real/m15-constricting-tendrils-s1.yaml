@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Constricting Tendrils: target creature gets -3/+0 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Constricting Tendrils"]
+players:
+  - battlefield: [Island]
+    hand: ["Constricting Tendrils"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Constricting Tendrils"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 4] }
+  zones: { P1.graveyard: ["Constricting Tendrils"] }

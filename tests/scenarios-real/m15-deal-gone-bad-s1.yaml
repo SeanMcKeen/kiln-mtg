@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Deal Gone Bad: target creature gets -3/-3; target player mills 3 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Deal Gone Bad"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Deal Gone Bad"]
+    library: [Memnite, Ornithopter, Sol Ring, Island]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deal Gone Bad"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Target P1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 1] }
+  zones: { P1.graveyard: ["Deal Gone Bad", Memnite, Ornithopter, Sol Ring] }

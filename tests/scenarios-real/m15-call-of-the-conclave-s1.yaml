@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Call of the Conclave: create a 3/3 Centaur (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Call of the Conclave"]
+players:
+  - battlefield: [Forest, Plains]
+    hand: ["Call of the Conclave"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call of the Conclave"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+expect:
+  pt: { "Centaur Token": [3, 3] }
+  zones: { P1.graveyard: ["Call of the Conclave"] }

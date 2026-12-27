@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Earth Rift: flashback from the graveyard, then exiled; destroy target land (CR 702.34a)"
+cr: ["702.34a", "701.8a"]
+verifies: ["Earth Rift"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Earth Rift"]
+  - { battlefield: [Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Earth Rift"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], exile: ["Earth Rift"] }

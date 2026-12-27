@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Springsage Ritual: destroy target artifact or enchantment; gain 4 life (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Springsage Ritual"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Springsage Ritual"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Springsage Ritual"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Springsage Ritual"] }

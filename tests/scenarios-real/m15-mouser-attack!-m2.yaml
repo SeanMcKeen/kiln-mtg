@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mouser Attack!: mode 2, target creature gets +3/+0 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Mouser Attack!"]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: ["Mouser Attack!"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mouser Attack!"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }
+  zones: { P1.graveyard: ["Mouser Attack!"] }

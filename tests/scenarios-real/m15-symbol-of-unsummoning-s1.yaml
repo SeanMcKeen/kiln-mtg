@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Symbol of Unsummoning: bounce target creature; draw 1 (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Symbol of Unsummoning"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Symbol of Unsummoning"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Symbol of Unsummoning"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.hand: [Memnite], P1.graveyard: ["Symbol of Unsummoning"] }

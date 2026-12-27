@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Winter's Intervention: deals 2 damage to a creature; gain 2 life (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: ["Winter's Intervention"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Winter's Intervention"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Winter's Intervention"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: ["Winter's Intervention"] }

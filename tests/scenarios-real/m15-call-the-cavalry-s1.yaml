@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Call the Cavalry: create 2 2/2 Knight tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Call the Cavalry"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Call the Cavalry"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call the Cavalry"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Knight Token#2": [2, 2] }
+  zones: { P1.graveyard: ["Call the Cavalry"] }

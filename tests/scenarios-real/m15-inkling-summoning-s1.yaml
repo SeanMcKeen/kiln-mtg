@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Inkling Summoning: create a 2/1 Inkling (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Inkling Summoning"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: ["Inkling Summoning"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inkling Summoning"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Inkling Token": [2, 1] }
+  zones: { P1.graveyard: ["Inkling Summoning"] }

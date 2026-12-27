@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Forsake the Worldly: exile target artifact or enchantment (CR 406.2)"
+cr: ["406.2", "115.1"]
+verifies: ["Forsake the Worldly"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Forsake the Worldly"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Forsake the Worldly"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring], P1.graveyard: ["Forsake the Worldly"] }

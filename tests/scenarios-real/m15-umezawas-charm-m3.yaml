@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Umezawa's Charm: mode 3, gain 2 life (CR 700.2a)"
+cr: ["700.2a", "119.3"]
+verifies: ["Umezawa's Charm"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Umezawa's Charm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Umezawa's Charm"
+  - choose: "Mode 3"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.graveyard: ["Umezawa's Charm"] }

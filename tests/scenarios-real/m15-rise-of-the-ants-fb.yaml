@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rise of the Ants: flashback from the graveyard, then exiled; create 2 3/3 Insect tokens; gain 2 life (CR 702.34a)"
+cr: ["702.34a", "111.1"]
+verifies: ["Rise of the Ants"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Rise of the Ants"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rise of the Ants"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Insect Token#2": [3, 3] }
+  life: { P1: 22 }
+  zones: { exile: ["Rise of the Ants"] }

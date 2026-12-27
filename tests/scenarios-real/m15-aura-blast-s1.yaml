@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aura Blast: destroy target enchantment; draw 1 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Aura Blast"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Aura Blast"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Crumbling Ashes] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aura Blast"
+  - choose: "Target Crumbling Ashes (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Crumbling Ashes], P1.hand: [Memnite], P1.graveyard: ["Aura Blast"] }

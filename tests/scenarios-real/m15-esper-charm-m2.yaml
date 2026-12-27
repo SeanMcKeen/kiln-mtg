@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Esper Charm: mode 2, draw 2 (CR 700.2a)"
+cr: ["700.2a", "121.1"]
+verifies: ["Esper Charm"]
+players:
+  - battlefield: [Plains, Island, Swamp]
+    hand: ["Esper Charm"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Esper Charm"
+  - choose: "Mode 2"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: ["Esper Charm"] }

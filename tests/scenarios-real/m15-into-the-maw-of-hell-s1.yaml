@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Into the Maw of Hell: destroy target land; deals 13 damage to a creature (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Into the Maw of Hell"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Into the Maw of Hell"]
+  - { battlefield: [Island, Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Into the Maw of Hell"
+  - choose: "Target Island (P2)"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Craw Wurm], P1.graveyard: ["Into the Maw of Hell"] }

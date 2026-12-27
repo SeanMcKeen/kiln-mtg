@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Orcish Oriflamme: attacking creatures you control get +1/+0 (CR 613.4c)"
+cr: ["613.4c", "506.4"]
+verifies: ["Orcish Oriflamme"]
+players:
+  - battlefield: [Grizzly Bears, "Orcish Oriflamme"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - check: { pt: { Grizzly Bears: [3, 2] } }

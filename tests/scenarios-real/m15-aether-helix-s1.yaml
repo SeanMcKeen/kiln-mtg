@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Aether Helix: bounce target permanent; return a creature card from your graveyard (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Aether Helix"]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Aether Helix"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aether Helix"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.hand: [Grizzly Bears], P1.graveyard: ["Aether Helix"] }

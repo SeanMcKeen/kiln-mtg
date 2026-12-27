@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Compelling Argument: target player mills 5 (CR 701.17a)"
+cr: ["701.17a", "115.1"]
+verifies: ["Compelling Argument"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Compelling Argument"]
+    library: [Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Compelling Argument"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Compelling Argument", Memnite, Ornithopter, Sol Ring, Island, Plains] }

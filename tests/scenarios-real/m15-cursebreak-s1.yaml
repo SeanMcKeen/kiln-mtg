@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cursebreak: destroy target enchantment; gain 2 life (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Cursebreak"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Cursebreak"]
+  - { battlefield: [Crumbling Ashes] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cursebreak"
+  - choose: "Target Crumbling Ashes (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P2.graveyard: [Crumbling Ashes], P1.graveyard: ["Cursebreak"] }

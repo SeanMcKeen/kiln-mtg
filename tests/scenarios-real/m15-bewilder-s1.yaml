@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bewilder: target creature gets -3/+0; draw 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Bewilder"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Bewilder"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bewilder"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 4] }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Bewilder"] }

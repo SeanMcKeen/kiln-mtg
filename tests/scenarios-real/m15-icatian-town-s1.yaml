@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Icatian Town: create 4 1/1 Citizen tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Icatian Town"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Icatian Town"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Icatian Town"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Citizen Token#4": [1, 1] }
+  zones: { P1.graveyard: ["Icatian Town"] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Beast Attack: flashback from the graveyard, then exiled; create a 4/4 Beast (CR 702.34a)"
+cr: ["702.34a", "111.1"]
+verifies: ["Beast Attack"]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes]
+    graveyard: ["Beast Attack"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Beast Attack"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Beast Token": [4, 4] }
+  zones: { exile: ["Beast Attack"] }

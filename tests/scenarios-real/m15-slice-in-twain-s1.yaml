@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Slice in Twain: destroy target artifact or enchantment; draw 1 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Slice in Twain"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: ["Slice in Twain"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Slice in Twain"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.hand: [Memnite], P1.graveyard: ["Slice in Twain"] }

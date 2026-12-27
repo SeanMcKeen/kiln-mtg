@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Join the Ranks: create 2 1/1 Soldier Ally tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Join the Ranks"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Join the Ranks"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Join the Ranks"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Soldier Ally Token#2": [1, 1] }
+  zones: { P1.graveyard: ["Join the Ranks"] }

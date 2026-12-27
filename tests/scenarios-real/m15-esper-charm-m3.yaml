@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Esper Charm: mode 3, discard 2 (CR 700.2a)"
+cr: ["700.2a", "701.9a"]
+verifies: ["Esper Charm"]
+players:
+  - battlefield: [Plains, Island, Swamp]
+    hand: ["Esper Charm"]
+  - { battlefield: [], hand: [Memnite, Ornithopter] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Esper Charm"
+  - choose: "Mode 3"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter], P1.graveyard: ["Esper Charm"] }

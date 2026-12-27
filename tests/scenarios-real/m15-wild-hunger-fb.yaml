@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wild Hunger: flashback from the graveyard, then exiled; target creature gets +3/+1 (CR 702.34a)"
+cr: ["702.34a", "611.2c"]
+verifies: ["Wild Hunger"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    graveyard: ["Wild Hunger"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wild Hunger"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 3] }
+  zones: { exile: ["Wild Hunger"] }

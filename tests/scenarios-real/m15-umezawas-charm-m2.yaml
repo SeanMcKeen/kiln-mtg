@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Umezawa's Charm: mode 2, target creature gets -1/-1 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Umezawa's Charm"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Umezawa's Charm"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Umezawa's Charm"
+  - choose: "Mode 2"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [5, 3] }
+  zones: { P1.graveyard: ["Umezawa's Charm"] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Darigaaz's Charm: mode 3, target creature gets +3/+3 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Darigaaz's Charm"]
+players:
+  - battlefield: [Swamp, Mountain, Forest, Grizzly Bears]
+    hand: ["Darigaaz's Charm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Darigaaz's Charm"
+  - choose: "Mode 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Mountain, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }
+  zones: { P1.graveyard: ["Darigaaz's Charm"] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spirit Summoning: create a 3/2 Spirit (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Spirit Summoning"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: ["Spirit Summoning"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spirit Summoning"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Spirit Token": [3, 2] }
+  zones: { P1.graveyard: ["Spirit Summoning"] }

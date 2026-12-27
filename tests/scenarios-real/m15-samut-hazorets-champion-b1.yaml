@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Samut, Hazoret's Champion: creatures you control have haste (CR 613.1f)"
+cr: ["613.1f", "702.10b"]
+verifies: ["Samut, Hazoret's Champion"]
+players:
+  - battlefield: [{ card: Grizzly Bears, sick: true }, "Samut, Hazoret's Champion"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Samut, Hazoret's Champion doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

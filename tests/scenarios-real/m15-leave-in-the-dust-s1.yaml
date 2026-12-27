@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Leave in the Dust: bounce target nonland permanent; draw 1 (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Leave in the Dust"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Leave in the Dust"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leave in the Dust"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.hand: [Memnite], P1.graveyard: ["Leave in the Dust"] }

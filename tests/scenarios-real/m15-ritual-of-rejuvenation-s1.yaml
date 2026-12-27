@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ritual of Rejuvenation: gain 4 life; draw 1 (CR 119.3)"
+cr: ["119.3", "608.2c"]
+verifies: ["Ritual of Rejuvenation"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Ritual of Rejuvenation"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ritual of Rejuvenation"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Ritual of Rejuvenation"] }

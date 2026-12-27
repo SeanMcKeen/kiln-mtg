@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Compelling Argument: cycling, discard it to draw a card (CR 702.29a)"
+cr: ["702.29a", "602.2"]
+verifies: ["Compelling Argument"]
+players:
+  - battlefield: [Island]
+    hand: ["Compelling Argument"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Compelling Argument ability 3"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Compelling Argument"] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crushing Canopy: mode 1, destroy target creature with flying (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: ["Crushing Canopy"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Crushing Canopy"]
+  - { battlefield: [Ornithopter] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crushing Canopy"
+  - choose: "Mode 1"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P1.graveyard: ["Crushing Canopy"] }

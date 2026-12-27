@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rebellious Strike: target creature gets +3/+0; draw 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Rebellious Strike"]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: ["Rebellious Strike"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rebellious Strike"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Rebellious Strike"] }

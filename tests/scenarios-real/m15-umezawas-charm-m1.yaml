@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Umezawa's Charm: mode 1, target creature gets +2/+2 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Umezawa's Charm"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Umezawa's Charm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Umezawa's Charm"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.graveyard: ["Umezawa's Charm"] }

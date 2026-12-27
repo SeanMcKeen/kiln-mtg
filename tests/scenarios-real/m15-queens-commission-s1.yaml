@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Queen's Commission: create 2 1/1 Vampire tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Queen's Commission"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Queen's Commission"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Queen's Commission"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Vampire Token#2": [1, 1] }
+  zones: { P1.graveyard: ["Queen's Commission"] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elemental Summoning: create a 4/4 Elemental (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Elemental Summoning"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Elemental Summoning"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elemental Summoning"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Elemental Token": [4, 4] }
+  zones: { P1.graveyard: ["Elemental Summoning"] }

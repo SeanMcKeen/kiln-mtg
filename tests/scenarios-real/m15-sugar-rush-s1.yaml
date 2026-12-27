@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sugar Rush: target creature gets +3/+0; draw 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Sugar Rush"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Sugar Rush"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sugar Rush"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Sugar Rush"] }

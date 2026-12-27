@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Moment of Triumph: target creature gets +2/+2; gain 2 life (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Moment of Triumph"]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Moment of Triumph"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Moment of Triumph"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  life: { P1: 22 }
+  zones: { P1.graveyard: ["Moment of Triumph"] }

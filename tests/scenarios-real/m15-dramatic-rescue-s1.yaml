@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dramatic Rescue: bounce target creature; gain 2 life (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Dramatic Rescue"]
+players:
+  - battlefield: [Plains, Island]
+    hand: ["Dramatic Rescue"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dramatic Rescue"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Island"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P2.hand: [Hill Giant], P1.graveyard: ["Dramatic Rescue"] }

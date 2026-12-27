@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Call of the Herd: flashback from the graveyard, then exiled; create a 3/3 Elephant (CR 702.34a)"
+cr: ["702.34a", "111.1"]
+verifies: ["Call of the Herd"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Call of the Herd"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call of the Herd"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Elephant Token": [3, 3] }
+  zones: { exile: ["Call of the Herd"] }

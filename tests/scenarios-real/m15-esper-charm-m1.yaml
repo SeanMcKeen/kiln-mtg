@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Esper Charm: mode 1, destroy target enchantment (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: ["Esper Charm"]
+players:
+  - battlefield: [Plains, Island, Swamp]
+    hand: ["Esper Charm"]
+  - { battlefield: [Crumbling Ashes] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Esper Charm"
+  - choose: "Mode 1"
+  - choose: "Target Crumbling Ashes (P2)"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Crumbling Ashes], P1.graveyard: ["Esper Charm"] }

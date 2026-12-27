@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glimmerburst: draw 2; create a 1/1 Glimmer (CR 121.1)"
+cr: ["121.1", "608.2c"]
+verifies: ["Glimmerburst"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Glimmerburst"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glimmerburst"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Glimmer Token": [1, 1] }
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: ["Glimmerburst"] }

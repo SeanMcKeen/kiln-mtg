@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Midnight Haunting: create 2 1/1 Spirit tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Midnight Haunting"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Midnight Haunting"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Midnight Haunting"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Spirit Token#2": [1, 1] }
+  zones: { P1.graveyard: ["Midnight Haunting"] }

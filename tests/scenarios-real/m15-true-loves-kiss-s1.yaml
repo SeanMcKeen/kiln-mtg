@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "True Love's Kiss: exile target artifact or enchantment; draw 1 (CR 406.2)"
+cr: ["406.2", "115.1"]
+verifies: ["True Love's Kiss"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: ["True Love's Kiss"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast True Love's Kiss"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring], P1.hand: [Memnite], P1.graveyard: ["True Love's Kiss"] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Flurry of Horns: create 2 2/3 Minotaur tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Flurry of Horns"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Flurry of Horns"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flurry of Horns"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Minotaur Token#2": [2, 3] }
+  zones: { P1.graveyard: ["Flurry of Horns"] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fiery Intervention: mode 1, deals 5 damage to a creature (CR 700.2a)"
+cr: ["700.2a", "120.3a"]
+verifies: ["Fiery Intervention"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Fiery Intervention"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fiery Intervention"
+  - choose: "Mode 1"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: ["Fiery Intervention"] }

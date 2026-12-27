@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Darigaaz's Charm: mode 1, return a creature card from your graveyard (CR 700.2a)"
+cr: ["700.2a", "400.7"]
+verifies: ["Darigaaz's Charm"]
+players:
+  - battlefield: [Swamp, Mountain, Forest]
+    hand: ["Darigaaz's Charm"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Darigaaz's Charm"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Mountain, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Darigaaz's Charm"] }

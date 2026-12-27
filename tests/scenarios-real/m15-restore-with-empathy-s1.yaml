@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Restore with Empathy: return a creature card from your graveyard; gain 4 life (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Restore with Empathy"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Restore with Empathy"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Restore with Empathy"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Restore with Empathy"] }

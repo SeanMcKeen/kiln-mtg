@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elephant Ambush: flashback from the graveyard, then exiled; create a 3/3 Elephant (CR 702.34a)"
+cr: ["702.34a", "111.1"]
+verifies: ["Elephant Ambush"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Elephant Ambush"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elephant Ambush"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Elephant Token": [3, 3] }
+  zones: { exile: ["Elephant Ambush"] }

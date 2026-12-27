@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Revel of the Fallen God: create 4 2/2 Satyr tokens (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Revel of the Fallen God"]
+players:
+  - battlefield: [Mountain, Mountain, Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Revel of the Fallen God"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Revel of the Fallen God"
+  - choose: "Pay with Mountain, Mountain, Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Satyr Token#4": [2, 2] }
+  zones: { P1.graveyard: ["Revel of the Fallen God"] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Start from Scratch: mode 1, deals 1 damage to a player (CR 700.2a)"
+cr: ["700.2a", "120.3a"]
+verifies: ["Start from Scratch"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Start from Scratch"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Start from Scratch"
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: ["Start from Scratch"] }

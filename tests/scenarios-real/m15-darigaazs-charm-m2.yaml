@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Darigaaz's Charm: mode 2, deals 3 damage to a player (CR 700.2a)"
+cr: ["700.2a", "120.3a"]
+verifies: ["Darigaaz's Charm"]
+players:
+  - battlefield: [Swamp, Mountain, Forest]
+    hand: ["Darigaaz's Charm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Darigaaz's Charm"
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Mountain, Forest"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: ["Darigaaz's Charm"] }

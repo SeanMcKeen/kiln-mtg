@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ready to Rumble: mode 2, destroy target artifact (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: ["Ready to Rumble"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ready to Rumble"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ready to Rumble"
+  - choose: "Mode 2"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Ready to Rumble"] }
