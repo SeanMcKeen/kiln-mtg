@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Broadside Barrage: deals 5 damage to a creature; draw a card, then discard a card (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: ["Broadside Barrage"]
+players:
+  - battlefield: [Island, Mountain, Test Wastes]
+    hand: ["Broadside Barrage", Island]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Broadside Barrage"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+  - choose: "Discard Island"
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.hand: [Memnite], P1.graveyard: ["Broadside Barrage", Island] }

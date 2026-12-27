@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Trailblazer: target creature can't be blocked this turn (CR 509.1b)"
+cr: ["509.1b", "611.2a"]
+verifies: ["Trailblazer"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Trailblazer"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trailblazer"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: ["Trailblazer"] }

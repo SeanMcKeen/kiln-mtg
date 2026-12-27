@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tempest of Light: destroy all enchantments (CR 701.8a)"
+cr: ["701.8a", "608.2c"]
+verifies: ["Tempest of Light"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Tempest of Light"]
+  - { battlefield: [Crumbling Ashes] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tempest of Light"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Crumbling Ashes], P1.graveyard: ["Tempest of Light"] }

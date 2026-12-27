@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Frontline Sage: exalted: a creature attacking alone gets +1/+1 (CR 702.83a)"
+cr: ["702.83a", "506.5"]
+verifies: ["Frontline Sage"]
+players:
+  - battlefield: [Grizzly Bears, "Frontline Sage"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Frontline Sage doesn't attack"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }

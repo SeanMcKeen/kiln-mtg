@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tangletrap: mode 2, destroy target artifact (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: ["Tangletrap"]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Tangletrap"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tangletrap"
+  - choose: "Mode 2"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Tangletrap"] }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Take into Custody: tap target creature; it doesn't untap during its controller's next untap step (CR 502.3)"
+cr: ["502.3", "701.26a"]
+verifies: ["Take into Custody"]
+players:
+  - battlefield: [Island]
+    hand: ["Take into Custody"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Take into Custody"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, tapped: { Hill Giant: true } }
+expect:
+  zones: { P1.graveyard: ["Take into Custody"] }

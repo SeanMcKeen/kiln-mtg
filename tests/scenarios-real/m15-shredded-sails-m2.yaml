@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shredded Sails: mode 2, deals 4 damage to target creature with flying (CR 700.2a)"
+cr: ["700.2a", "120.3a"]
+verifies: ["Shredded Sails"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: ["Shredded Sails"]
+  - { battlefield: [Ornithopter] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shredded Sails"
+  - choose: "Mode 2"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P1.graveyard: ["Shredded Sails"] }

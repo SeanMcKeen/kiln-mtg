@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thrór's Map: when it enters, search for a basic land to hand (CR 603.2)"
+cr: ["603.2", "701.23a"]
+verifies: ["Thrór's Map"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Thrór's Map"]
+    library: [Plains, Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thrór's Map"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  zones: { P1.hand: [Plains] }

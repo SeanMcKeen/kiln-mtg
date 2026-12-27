@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Frontline Sage: {U}, {T}: draw a card, then discard a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["Frontline Sage"]
+players:
+  - battlefield: ["Frontline Sage", Island]
+    hand: [Island]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Frontline Sage ability 2"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Discard Island"
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Island] }

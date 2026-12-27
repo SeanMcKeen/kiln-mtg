@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "To Arms!: untap all creatures you control; draw 1 (CR 701.26b)"
+cr: ["701.26b", "608.2c"]
+verifies: ["To Arms!"]
+players:
+  - battlefield: [Plains, Test Wastes, { card: Grizzly Bears, tapped: true }]
+    hand: ["To Arms!"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast To Arms!"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["To Arms!"] }

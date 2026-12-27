@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shredded Sails: mode 1, destroy target artifact (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: ["Shredded Sails"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: ["Shredded Sails"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shredded Sails"
+  - choose: "Mode 1"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Shredded Sails"] }
