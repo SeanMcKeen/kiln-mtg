@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Audacious Thief: when it attacks, draw a card and lose life (CR 508.1m)"
+cr: ["508.1m", "121.1"]
+verifies: ["Audacious Thief"]
+players:
+  - battlefield: ["Audacious Thief"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Audacious Thief attacks P2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 19 }

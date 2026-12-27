@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mythic Proportions: enchanted creature gets +8/+8 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Mythic Proportions"]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Mythic Proportions"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mythic Proportions"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [10, 10] }

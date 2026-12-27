@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Veteran's Sidearm: equipped creature gets +1/+1 (CR 613.4c)"
+cr: ["613.4c", "301.5"]
+verifies: ["Veteran's Sidearm"]
+players:
+  - battlefield: ["Veteran's Sidearm", Grizzly Bears, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Veteran's Sidearm ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

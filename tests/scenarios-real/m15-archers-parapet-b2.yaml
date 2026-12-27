@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Archers' Parapet: {1}{B}, {T}: each opponent loses 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Archers' Parapet"]
+players:
+  - battlefield: ["Archers' Parapet", Swamp, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Archers' Parapet ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

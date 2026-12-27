@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Engine Rat: {5}{B}: each opponent loses 2 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Engine Rat"]
+players:
+  - battlefield: ["Engine Rat", Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Engine Rat ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

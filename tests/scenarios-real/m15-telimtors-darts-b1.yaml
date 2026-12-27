@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Telim'Tor's Darts: {2}, {T}: deals 1 damage to a player (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: ["Telim'Tor's Darts"]
+players:
+  - battlefield: ["Telim'Tor's Darts", Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Telim'Tor's Darts ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

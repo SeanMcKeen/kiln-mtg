@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Trip Noose: {2}, {T}: tap target creature (CR 602.2)"
+cr: ["602.2", "701.26a"]
+verifies: ["Trip Noose"]
+players:
+  - battlefield: ["Trip Noose", Test Wastes, Test Wastes]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Trip Noose ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

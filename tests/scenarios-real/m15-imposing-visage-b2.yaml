@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Imposing Visage: enchanted creature has menace (CR 702.111b)"
+cr: ["702.111b", "613.1f"]
+verifies: ["Imposing Visage"]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: ["Imposing Visage"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Imposing Visage"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

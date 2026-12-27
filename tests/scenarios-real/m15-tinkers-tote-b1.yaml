@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tinker's Tote: when it enters, create 2 1/1 Gnome tokens (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Tinker's Tote"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Tinker's Tote"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tinker's Tote"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Gnome Token#2": [1, 1] }

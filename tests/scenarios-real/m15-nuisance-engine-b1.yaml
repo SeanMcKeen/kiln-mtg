@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nuisance Engine: {2}, {T}: create a 0/1 Pest (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: ["Nuisance Engine"]
+players:
+  - battlefield: ["Nuisance Engine", Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nuisance Engine ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Pest Token": [0, 1] }

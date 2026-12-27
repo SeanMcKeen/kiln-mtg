@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Moonglove Extract: sacrifice it: deals 2 damage to a player (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: ["Moonglove Extract"]
+players:
+  - battlefield: ["Moonglove Extract"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Moonglove Extract ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: ["Moonglove Extract"] }

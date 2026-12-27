@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Scavenged Weaponry: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: ["Scavenged Weaponry"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Scavenged Weaponry"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scavenged Weaponry"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

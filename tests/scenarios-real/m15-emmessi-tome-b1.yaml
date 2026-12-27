@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Emmessi Tome: {5}, {T}: draw 2, then discard 1 (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["Emmessi Tome"]
+players:
+  - battlefield: ["Emmessi Tome", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Emmessi Tome ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  zones: { P1.hand: [Ornithopter], P1.graveyard: [Memnite] }

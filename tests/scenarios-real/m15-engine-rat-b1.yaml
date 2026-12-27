@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Engine Rat: deathtouch: any damage it deals to a creature is lethal (CR 702.2b)"
+cr: ["702.2b", "704.5h"]
+verifies: ["Engine Rat"]
+players:
+  - battlefield: ["Engine Rat"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Engine Rat attacks P2"
+  - pass_all
+  - { player: P2, choose: "Craw Wurm blocks Engine Rat (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm] }

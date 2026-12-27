@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Adaptive Shimmerer: it enters with 3 +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: ["Adaptive Shimmerer"]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Adaptive Shimmerer"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Adaptive Shimmerer"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { "Adaptive Shimmerer": { "+1/+1": 3 } }

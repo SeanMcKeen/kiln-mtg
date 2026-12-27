@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Centaur Glade: {2}{G}{G}: create a 3/3 Centaur (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: ["Centaur Glade"]
+players:
+  - battlefield: ["Centaur Glade", Forest, Forest, Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Centaur Glade ability 1"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Centaur Token": [3, 3] }

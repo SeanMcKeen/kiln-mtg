@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Torch Gauntlet: equipped creature gets +2/+0 (CR 613.4c)"
+cr: ["613.4c", "301.5"]
+verifies: ["Torch Gauntlet"]
+players:
+  - battlefield: ["Torch Gauntlet", Grizzly Bears, Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Torch Gauntlet ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

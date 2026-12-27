@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Seal of Primordium: sacrifice it: destroy target artifact or enchantment (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: ["Seal of Primordium"]
+players:
+  - battlefield: ["Seal of Primordium"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Seal of Primordium ability 1"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Seal of Primordium"] }

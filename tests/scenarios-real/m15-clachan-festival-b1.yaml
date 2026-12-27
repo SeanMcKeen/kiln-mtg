@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Clachan Festival: when it enters, create 2 1/1 Kithkin tokens (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Clachan Festival"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Clachan Festival"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clachan Festival"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Kithkin Token#2": [1, 1] }

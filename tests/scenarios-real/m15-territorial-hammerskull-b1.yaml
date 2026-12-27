@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Territorial Hammerskull: when it attacks, tap target creature (CR 508.1m)"
+cr: ["508.1m", "701.26a"]
+verifies: ["Territorial Hammerskull"]
+players:
+  - battlefield: ["Territorial Hammerskull"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Territorial Hammerskull attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

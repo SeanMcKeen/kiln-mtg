@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vicious Conquistador: when it attacks, each opponent loses 1 life (CR 508.1m)"
+cr: ["508.1m", "119.3"]
+verifies: ["Vicious Conquistador"]
+players:
+  - battlefield: ["Vicious Conquistador"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Vicious Conquistador attacks P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

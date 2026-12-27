@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Primal Visitation: enchanted creature gets +3/+3 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Primal Visitation"]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Primal Visitation"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primal Visitation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

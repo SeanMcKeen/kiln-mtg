@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Necrogen Spellbomb: sacrifice it: discard 1 (CR 602.2)"
+cr: ["602.2", "701.9a"]
+verifies: ["Necrogen Spellbomb"]
+players:
+  - battlefield: ["Necrogen Spellbomb", Swamp]
+  - { battlefield: [], hand: [Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Necrogen Spellbomb ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: ["Necrogen Spellbomb"] }

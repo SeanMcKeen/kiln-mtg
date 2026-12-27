@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tower of Fortunes: {8}, {T}: draw 4 (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["Tower of Fortunes"]
+players:
+  - battlefield: ["Tower of Fortunes", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Sol Ring, Island, Plains]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tower of Fortunes ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Sol Ring, Island] }

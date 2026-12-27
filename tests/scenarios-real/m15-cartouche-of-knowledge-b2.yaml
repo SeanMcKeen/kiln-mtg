@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cartouche of Knowledge: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: ["Cartouche of Knowledge"]
+players:
+  - battlefield: [Island, Test Wastes, Grizzly Bears]
+    hand: ["Cartouche of Knowledge"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cartouche of Knowledge"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

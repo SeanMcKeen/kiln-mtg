@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dragon Blood: {3}, {T}: +1/+1 counters on target creature (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: ["Dragon Blood"]
+players:
+  - battlefield: ["Dragon Blood", Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dragon Blood ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

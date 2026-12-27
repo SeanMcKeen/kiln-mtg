@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tower of Eons: {8}, {T}: gain 10 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Tower of Eons"]
+players:
+  - battlefield: ["Tower of Eons", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tower of Eons ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 30 }

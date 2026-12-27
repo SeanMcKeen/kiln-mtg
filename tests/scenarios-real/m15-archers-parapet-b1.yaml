@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Archers' Parapet: defender: it can't attack (CR 702.3b)"
+cr: ["702.3b", "508.1a"]
+verifies: ["Archers' Parapet"]
+players:
+  - battlefield: ["Archers' Parapet", Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Archers' Parapet attacks P2", "Archers' Parapet doesn't attack"] } }

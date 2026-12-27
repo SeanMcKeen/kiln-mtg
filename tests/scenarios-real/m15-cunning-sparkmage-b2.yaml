@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cunning Sparkmage: {T}: deals 1 damage to a player (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: ["Cunning Sparkmage"]
+players:
+  - battlefield: ["Cunning Sparkmage"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cunning Sparkmage ability 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ranger's Longbow: equipped creature gets +2/+1 (CR 613.4c)"
+cr: ["613.4c", "301.5"]
+verifies: ["Ranger's Longbow"]
+players:
+  - battlefield: ["Ranger's Longbow", Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ranger's Longbow ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }

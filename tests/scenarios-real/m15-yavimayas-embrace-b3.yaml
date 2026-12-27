@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Yavimaya's Embrace: enchanted creature gets +2/+2 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Yavimaya's Embrace"]
+players:
+  - battlefield: [Forest, Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Yavimaya's Embrace"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yavimaya's Embrace"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

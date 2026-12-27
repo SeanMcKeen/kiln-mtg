@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Torment: enchanted creature gets -3/+0 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Torment"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Torment"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Torment"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 4] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tinker's Tote: sacrifice it: gain 3 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Tinker's Tote"]
+players:
+  - battlefield: ["Tinker's Tote", Plains]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tinker's Tote ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.graveyard: ["Tinker's Tote"] }

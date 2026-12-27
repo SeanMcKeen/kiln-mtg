@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Treasure Trove: {2}{U}{U}: draw 1 (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["Treasure Trove"]
+players:
+  - battlefield: ["Treasure Trove", Island, Island, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Treasure Trove ability 1"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
