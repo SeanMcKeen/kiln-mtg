@@ -7337,6 +7337,14 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::BlocksEachCombat) => "~ blocks each combat if able".into(),
         StaticEffect::Rule(RuleMod::MustBeBlocked) => "~ must be blocked if able".into(),
         StaticEffect::Rule(RuleMod::AllAbleBlockIt) => "all creatures able to block ~ do so".into(),
+        StaticEffect::Rule(RuleMod::Alone { attack, block }) => format!(
+            "~ can't {} alone",
+            match (attack, block) {
+                (true, true) => "attack or block",
+                (true, false) => "attack",
+                _ => "block",
+            }
+        ),
         StaticEffect::Rule(RuleMod::TopRevealed) => {
             "play with the top card of your library revealed".into()
         }

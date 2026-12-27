@@ -1108,6 +1108,9 @@ pub enum RuleMod {
     MustBeBlocked,
     /// "All creatures able to block [this creature] do so" (CR 509.1c).
     AllAbleBlockIt,
+    /// "[This creature] can't attack alone", "… can't block alone", "…
+    /// can't attack or block alone" (CR 506.5, 508.1c, 509.1b).
+    Alone { attack: bool, block: bool },
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
     /// "~ [saddles Mounts and] crews Vehicles as though its power were N

@@ -12478,6 +12478,25 @@ fn static_line(line: &str) -> Option<Ability> {
         "all creatures able to block ~ do so" => {
             return fixed(StaticEffect::Rule(RuleMod::AllAbleBlockIt));
         }
+        // CR 506.5, 508.1c, 509.1b.
+        "~ can't attack alone" => {
+            return fixed(StaticEffect::Rule(RuleMod::Alone {
+                attack: true,
+                block: false,
+            }));
+        }
+        "~ can't block alone" => {
+            return fixed(StaticEffect::Rule(RuleMod::Alone {
+                attack: false,
+                block: true,
+            }));
+        }
+        "~ can't attack or block alone" => {
+            return fixed(StaticEffect::Rule(RuleMod::Alone {
+                attack: true,
+                block: true,
+            }));
+        }
         "you may look at the top card of your library any time" => {
             return fixed(StaticEffect::Rule(RuleMod::LookAtTop));
         }

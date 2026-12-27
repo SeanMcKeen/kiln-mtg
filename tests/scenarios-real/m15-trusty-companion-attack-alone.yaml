@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trusty Companion: it can't attack alone, so with no other creature it doesn't attack (CR 506.5, 508.1c)"
+cr: ["506.5", "508.1c"]
+verifies: [Trusty Companion]
+players:
+  - battlefield: ["Trusty Companion"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Trusty Companion doesn't attack"], options_exclude: ["Trusty Companion attacks P2"] } }
+  - choose: "Trusty Companion doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

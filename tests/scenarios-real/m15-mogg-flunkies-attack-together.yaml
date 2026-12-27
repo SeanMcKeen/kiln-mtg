@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mogg Flunkies: it attacks with another creature, which then can't stay home (CR 506.5, 508.1c)"
+cr: ["506.5", "508.1c"]
+verifies: [Mogg Flunkies]
+players:
+  - battlefield: ["Mogg Flunkies", Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Mogg Flunkies attacks P2"
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Grizzly Bears attacks P2"], options_exclude: ["Grizzly Bears doesn't attack"] } }
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

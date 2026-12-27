@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Raging Kronch: it can't attack alone, so with no other creature it doesn't attack (CR 506.5, 508.1c)"
+cr: ["506.5", "508.1c"]
+verifies: [Raging Kronch]
+players:
+  - battlefield: ["Raging Kronch"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Raging Kronch doesn't attack"], options_exclude: ["Raging Kronch attacks P2"] } }
+  - choose: "Raging Kronch doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

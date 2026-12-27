@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mogg Flunkies: it can't attack alone, so with no other creature it doesn't attack (CR 506.5, 508.1c)"
+cr: ["506.5", "508.1c"]
+verifies: [Mogg Flunkies]
+players:
+  - battlefield: ["Mogg Flunkies"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Mogg Flunkies doesn't attack"], options_exclude: ["Mogg Flunkies attacks P2"] } }
+  - choose: "Mogg Flunkies doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

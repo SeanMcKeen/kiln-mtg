@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mogg Flunkies: it can't block alone, so with no other blocker it doesn't block (CR 506.5, 509.1b)"
+cr: ["506.5", "509.1b"]
+verifies: [Mogg Flunkies]
+players:
+  - battlefield: ["Mogg Flunkies"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

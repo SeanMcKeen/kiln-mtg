@@ -221,6 +221,23 @@ impl Game {
                     targets = vec![None];
                 }
             }
+            // CR 506.5, 508.1c: "can't attack alone". The last candidate
+            // can't leave such a creature attacking alone; one with no later
+            // company doesn't attack by itself.
+            if self.pool.has_rule_statics() {
+                let later = t.candidates.len() > t.next + 1;
+                let lone =
+                    matches!(t.declared.as_slice(), [(only, _, _)] if self.alone_rule(*only, true));
+                if !later && t.declared.is_empty() && self.alone_rule(creature, true) {
+                    targets = vec![None];
+                    planeswalkers.clear();
+                } else if !later
+                    && lone
+                    && (targets.iter().any(Option::is_some) || !planeswalkers.is_empty())
+                {
+                    targets.retain(Option::is_some);
+                }
+            }
             self.tasks.push(Task::DeclareAttackers(t));
             self.decide(
                 active,
@@ -674,6 +691,7 @@ impl Game {
                     &t.chosen,
                     options,
                 );
+                let options = self.block_alone(c, d, mine, &attackers, &t, options);
                 if options.len() == 1 && options[0].is_none() {
                     // No legal block exists for this creature: not a choice.
                     t.next += 1;
@@ -778,6 +796,56 @@ impl Game {
         }
         if mine == 0 && has(c, RuleMod::BlocksEachCombat) && options.iter().any(Option::is_some) {
             return options.into_iter().filter(Option::is_some).collect();
+        }
+        options
+    }
+
+    /// Whether `id` "can't attack alone" (`attack`) or "can't block alone"
+    /// (CR 506.5, 508.1c, 509.1b).
+    fn alone_rule(&self, id: ObjectId, attack: bool) -> bool {
+        self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(s, _, e)| {
+                *s == id
+                    && matches!(e, kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::Alone { attack: a, block: b },
+                    ) if if attack { *a } else { *b })
+            })
+    }
+
+    /// CR 506.5, 509.1b: "can't block alone" among defender `d`'s blockers.
+    /// A creature with no later candidate to join it doesn't block by
+    /// itself; the last candidate able to block can't leave one alone.
+    fn block_alone(
+        &self,
+        c: ObjectId,
+        d: PlayerId,
+        mine: usize,
+        attackers: &[ObjectId],
+        t: &BlockTask,
+        mut options: Vec<Option<ObjectId>>,
+    ) -> Vec<Option<ObjectId>> {
+        if !self.pool.has_rule_statics() || mine > 0 {
+            return options;
+        }
+        let later = t.candidates[t.next + 1..]
+            .iter()
+            .any(|r| attackers.iter().any(|a| self.can_block(*r, *a)));
+        if later {
+            return options;
+        }
+        let mut blockers: SmallVec<[ObjectId; 4]> = SmallVec::new();
+        for (b, _) in &t.chosen {
+            if self.obj(*b).is_some_and(|o| o.controller == d) && !blockers.contains(b) {
+                blockers.push(*b);
+            }
+        }
+        if blockers.is_empty() && self.alone_rule(c, false) {
+            options.retain(Option::is_none);
+        } else if let [only] = blockers.as_slice()
+            && self.alone_rule(*only, false)
+            && options.iter().any(Option::is_some)
+        {
+            options.retain(Option::is_some);
         }
         options
     }

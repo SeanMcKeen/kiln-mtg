@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Militia Rallier: it can't attack alone, so with no other creature it doesn't attack (CR 506.5, 508.1c)"
+cr: ["506.5", "508.1c"]
+verifies: [Militia Rallier]
+players:
+  - battlefield: ["Militia Rallier"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Militia Rallier doesn't attack"], options_exclude: ["Militia Rallier attacks P2"] } }
+  - choose: "Militia Rallier doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
