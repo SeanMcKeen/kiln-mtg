@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Mardu Warshrieker: raid, it adds {R}{W}{B} (CR 207.2c, 106.4)"
+cr: ["207.2c", "106.4"]
+verifies: [Mardu Warshrieker]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mardu Warshrieker]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Mardu Warshrieker"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { pool: { P1: "{W}{B}{R}" } }

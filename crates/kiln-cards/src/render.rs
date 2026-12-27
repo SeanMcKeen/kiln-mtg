@@ -1285,7 +1285,7 @@ fn ability(a: &Ability) -> String {
                 if f.this =>
             {
                 format!(
-                    "{}~ enters with {} {} {} on it",
+                    "{}~ enters with {} {} {} on it{}",
                     if r.condition == Some(Condition::Kicked) {
                         "if ~ was kicked, "
                     } else {
@@ -1293,7 +1293,12 @@ fn ability(a: &Ability) -> String {
                     },
                     qty(amount),
                     counter_word(counter),
-                    plural_word("counter", amount)
+                    plural_word("counter", amount),
+                    if r.condition == Some(Condition::YouAttackedThisTurn) {
+                        " if you attacked this turn"
+                    } else {
+                        ""
+                    }
                 )
             }
             // Metallic Mimic.
@@ -6388,6 +6393,11 @@ fn trigger_raw(tr: &Trigger) -> String {
         }
         Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
         Trigger::RingTemptsYou => "whenever the ring tempts you".into(),
+        Trigger::AttackerBlockedBy { attacker, blocker } if blocker.this => format!(
+            "whenever ~ blocks {} {}",
+            article(&filter_phrase(attacker, false)),
+            filter_phrase(attacker, false)
+        ),
         Trigger::AttackerBlockedBy { attacker, blocker } => format!(
             "whenever {} becomes blocked by {} {}",
             filter_phrase(attacker, false),
@@ -6741,6 +6751,7 @@ fn if_phrase(c: &Condition) -> Option<String> {
 
 fn activation_phrase(c: &Condition) -> String {
     match c {
+        Condition::YouAttackedThisTurn => "you attacked this turn".into(),
         // "enchanted creature is white and untapped" (Nature's Chosen).
         Condition::AttachedToMatches(f)
             if *f

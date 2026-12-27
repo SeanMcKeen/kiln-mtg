@@ -260,6 +260,13 @@ impl Game {
                 object: id,
                 defending,
             });
+            // Raid: "if you attacked this turn" (CR 207.2c).
+            if self.pool.tracks_attacked()
+                && let Some(o) = self.obj(id)
+                && !self.attacked_this_turn.contains(&o.controller)
+            {
+                self.attacked_this_turn.push(o.controller);
+            }
             attackers.push(Attacker {
                 object: id,
                 defending,

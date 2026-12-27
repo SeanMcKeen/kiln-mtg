@@ -398,6 +398,7 @@ impl GameBuilder {
             pairs: Vec::new(),
             class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
+            attacked_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
             regen_shields: Vec::new(),

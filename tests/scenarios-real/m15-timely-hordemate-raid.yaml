@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Timely Hordemate: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Timely Hordemate"]
+players:
+  - battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Timely Hordemate"]
+    library: [Memnite]
+    graveyard: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Timely Hordemate"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [] }

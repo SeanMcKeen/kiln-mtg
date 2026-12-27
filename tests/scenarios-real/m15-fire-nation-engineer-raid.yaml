@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Fire Nation Engineer: raid, its end step trigger after you attacked (CR 207.2c, 513.1a)"
+cr: ["207.2c", "603.4"]
+verifies: ["Fire Nation Engineer"]
+players:
+  - battlefield: [Grizzly Bears, "Fire Nation Engineer"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Fire Nation Engineer doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

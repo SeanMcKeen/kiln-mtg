@@ -3767,6 +3767,9 @@ pub enum Condition {
     AtLeast(Quantity, Quantity),
     /// "if you haven't added mana with this ability this turn" (Carpet of Flowers).
     UnusedThisTurn,
+    /// "If you attacked this turn" (raid): its controller attacked with one
+    /// or more creatures this turn (CR 207.2c, 508.1).
+    YouAttackedThisTurn,
     /// "As long as this is attached to a creature" (The Reality Chip).
     ThisAttached,
     /// "if ... this one [is] unpaired" (soulbond, CR 702.95a).

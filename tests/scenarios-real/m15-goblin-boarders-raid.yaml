@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Goblin Boarders: raid, it enters with a +1/+1 counter after you attacked (CR 207.2c, 614.1c)"
+cr: ["207.2c", "614.1c"]
+verifies: ["Goblin Boarders"]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes]
+    hand: ["Goblin Boarders"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Goblin Boarders"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Goblin Boarders": [4, 3] }

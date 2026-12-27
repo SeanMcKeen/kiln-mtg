@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Boarders: without an attack this turn it enters with no counter (CR 207.2c)"
+cr: ["207.2c", "614.1c"]
+verifies: ["Goblin Boarders"]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes]
+    hand: ["Goblin Boarders"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Goblin Boarders"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Goblin Boarders": [3, 2] }

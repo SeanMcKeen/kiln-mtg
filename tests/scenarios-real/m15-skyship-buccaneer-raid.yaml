@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Skyship Buccaneer: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Skyship Buccaneer"]
+players:
+  - battlefield: [Grizzly Bears, Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Skyship Buccaneer"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Skyship Buccaneer"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

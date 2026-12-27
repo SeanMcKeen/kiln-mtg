@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Searslicer Goblin: raid, its end step trigger after you attacked (CR 207.2c, 513.1a)"
+cr: ["207.2c", "603.4"]
+verifies: ["Searslicer Goblin"]
+players:
+  - battlefield: [Grizzly Bears, "Searslicer Goblin"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Searslicer Goblin doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Searslicer Goblin, Goblin Token] }

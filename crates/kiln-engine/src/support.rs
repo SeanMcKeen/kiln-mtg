@@ -1115,6 +1115,7 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
                     None | Some(
                         kiln_cards::ir::Condition::Kicked
                             | kiln_cards::ir::Condition::OpponentDealtDamageThisTurn
+                            | kiln_cards::ir::Condition::YouAttackedThisTurn
                             // Riot, unleash: the "as this enters" choice.
                             | kiln_cards::ir::Condition::ChoiceIn { .. }
                     )
@@ -1385,6 +1386,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::InCombat
         | Condition::ThisAttacking
         | Condition::UnusedThisTurn
+        | Condition::YouAttackedThisTurn
         | Condition::Kicked
         | Condition::CastWhenSorceryCouldnt
         | Condition::WasCast

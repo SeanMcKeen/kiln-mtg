@@ -2142,6 +2142,10 @@ pub struct CardPool {
     /// Scion of War): games keep that tally.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_life_lost: bool,
+    /// Some definition asks "if you attacked this turn" (raid): games keep
+    /// the players who attacked.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_attacked: bool,
     /// Some definition asks whether this is the turn's first combat phase
     /// (Raph & Leo): games count the combat phases that ended.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -5020,6 +5024,9 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"life_lost_this_turn\"")));
+        self.tracks_attacked |= def.abilities.iter().any(|a| {
+            serde_json::to_string(a).is_ok_and(|j| j.contains("\"you_attacked_this_turn\""))
+        });
         self.has_ascend |= def
             .abilities
             .contains(&Ability::Keyword(ir::Keyword::Ascend));
@@ -5201,6 +5208,11 @@ impl CardPool {
     /// Whether games keep each player's life lost this turn; see the field.
     pub fn tracks_life_lost(&self) -> bool {
         self.tracks_life_lost
+    }
+
+    /// Whether games keep the players who attacked this turn; see the field.
+    pub fn tracks_attacked(&self) -> bool {
+        self.tracks_attacked
     }
 
     /// Whether games count the combat phases that ended this turn.

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Storm Fleet Aerialist: raid, it enters with a +1/+1 counter after you attacked (CR 207.2c, 614.1c)"
+cr: ["207.2c", "614.1c"]
+verifies: ["Storm Fleet Aerialist"]
+players:
+  - battlefield: [Grizzly Bears, Island, Test Wastes]
+    hand: ["Storm Fleet Aerialist"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Storm Fleet Aerialist"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Storm Fleet Aerialist": [2, 3] }

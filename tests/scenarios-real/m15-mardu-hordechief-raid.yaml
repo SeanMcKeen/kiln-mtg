@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Mardu Hordechief: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Mardu Hordechief"]
+players:
+  - battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes]
+    hand: ["Mardu Hordechief"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Mardu Hordechief"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes, Mardu Hordechief, Warrior Token] }

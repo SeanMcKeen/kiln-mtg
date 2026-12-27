@@ -459,6 +459,9 @@ pub struct Game {
     /// How many times each permanent became tapped this turn, recorded only
     /// when a definition asks (`triggering_first_tapped_this_turn`).
     pub(crate) tapped_this_turn: Vec<(ObjectId, u32)>,
+    /// Players who attacked with one or more creatures this turn (raid,
+    /// CR 207.2c).
+    pub(crate) attacked_this_turn: Vec<PlayerId>,
     /// Each battle's protector (CR 310.8).
     pub(crate) protectors: Vec<(ObjectId, PlayerId)>,
     /// Cards encoded on creatures: (card in exile, creature) (CR 702.99c).
@@ -756,6 +759,7 @@ impl Game {
             pairs: Vec::new(),
             class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
+            attacked_this_turn: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
             regen_shields: Vec::new(),
@@ -1300,6 +1304,9 @@ impl Game {
         if !self.tapped_this_turn.is_empty() {
             self.tapped_this_turn.hash(&mut h);
         }
+        if !self.attacked_this_turn.is_empty() {
+            self.attacked_this_turn.hash(&mut h);
+        }
         if !self.protectors.is_empty() {
             self.protectors.hash(&mut h);
         }
@@ -1712,6 +1719,9 @@ impl Game {
                                     None => true,
                                     Some(ir::Condition::OpponentDealtDamageThisTurn) => {
                                         self.opponent_damaged(o.controller)
+                                    }
+                                    Some(ir::Condition::YouAttackedThisTurn) => {
+                                        self.attacked_this_turn.contains(&o.controller)
                                     }
                                     // Riot, unleash: the "as this enters" choice
                                     // (CR 614.12), made before it moves.
@@ -3573,6 +3583,7 @@ impl Game {
         self.activated_this_turn.clear();
         self.entered_this_turn.clear();
         self.tapped_this_turn.clear();
+        self.attacked_this_turn.clear();
         self.triggered_this_turn.clear();
         self.resolved_this_turn.clear();
         self.convoked.clear();
@@ -4905,6 +4916,9 @@ impl Game {
                                     Some(ir::Condition::Kicked) => kicked_spell,
                                     Some(ir::Condition::OpponentDealtDamageThisTurn) => {
                                         self.opponent_damaged(item.controller)
+                                    }
+                                    Some(ir::Condition::YouAttackedThisTurn) => {
+                                        self.attacked_this_turn.contains(&item.controller)
                                     }
                                     Some(ir::Condition::ChoiceIn { store, indices }) => {
                                         self.object_vars.iter().any(|v| {

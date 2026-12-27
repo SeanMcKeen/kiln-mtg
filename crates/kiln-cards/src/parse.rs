@@ -11385,6 +11385,26 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ becomes tapped") {
         // CR 701.26a.
         Trigger::BecomesTapped(this)
+    } else if let Some(attacker) = {
+        // "whenever ~ blocks a creature with flying" (High-Rise Sawjack):
+        // once for each such creature it blocks (CR 509.3a).
+        let mut p = c;
+        if p.lit("~ blocks a ") || p.lit("~ blocks an ") {
+            match filter(&mut p) {
+                Some((f, false)) if p.done() && !f.this => {
+                    c = p;
+                    Some(f)
+                }
+                _ => None,
+            }
+        } else {
+            None
+        }
+    } {
+        Trigger::AttackerBlockedBy {
+            attacker,
+            blocker: this,
+        }
     } else if c.lit("~ blocks") {
         Trigger::Blocks(this)
     } else if c.lit("~ attacks") || c.lit("~ attack") {
@@ -13281,8 +13301,13 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         return None;
     }
-    // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6).
+    // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6); raid's
+    // "… if you attacked this turn" (War-Name Aspirant).
     if let Some(rest) = l.strip_prefix("~ enters with ") {
+        let (rest, raid) = match rest.strip_suffix(" if you attacked this turn") {
+            Some(r) => (r, true),
+            None => (rest, false),
+        };
         let mut c = Cur::new(rest);
         let amount = if c.word("x") {
             Quantity::Expr(QuantityExpr::X)
@@ -13326,8 +13351,11 @@ fn static_line(line: &str) -> Option<Ability> {
             return Some(Ability::Replacement(ReplacementAbility {
                 event: ReplaceEvent::WouldEnter(this),
                 instead: Effect::EntersWithCounters { counter, amount },
-                condition: None,
+                condition: raid.then_some(Condition::YouAttackedThisTurn),
             }));
+        }
+        if raid {
+            return None;
         }
         return None;
     }
@@ -14094,6 +14122,10 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
     }
     // "if ~ is untapped" (Howling Mine; CR 603.4).
     match text {
+        // Raid (CR 207.2c).
+        "you attacked this turn" | "you attacked with a creature this turn" => {
+            return Some(Condition::YouAttackedThisTurn);
+        }
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
         "~ is tapped" => return Some(Condition::ThisTapped),
         "~ entered this turn" => return Some(Condition::ThisEnteredThisTurn),

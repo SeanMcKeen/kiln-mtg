@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crimson Roc: blocking a creature without flying, +1/+0 and first strike (CR 702.7b)"
+cr: ["509.3a", "702.7b"]
+verifies: ["Crimson Roc"]
+players:
+  - battlefield: ["Crimson Roc"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - pass_all
+  - choose: "Crimson Roc blocks Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Crimson Roc] }

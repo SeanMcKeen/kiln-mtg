@@ -1355,7 +1355,8 @@ impl Game {
                 Event::BlockerDeclared { blocker, attacker },
             ) => (self.matches_filter(*attacker, af, you, Some(source))
                 && self.matches_filter(*blocker, bf, you, Some(source)))
-            .then(|| seen(Some(*blocker), None)),
+            // "Whenever ~ blocks a creature, … that creature": the attacker.
+            .then(|| seen(Some(if bf.this { *attacker } else { *blocker }), None)),
             // CR 701.54d.
             (Trigger::RingTemptsYou, Event::RingTempted { player, .. }) => {
                 (*player == you).then(|| seen(None, Some(*player)))

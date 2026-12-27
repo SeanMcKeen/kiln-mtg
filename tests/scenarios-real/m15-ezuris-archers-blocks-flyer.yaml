@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ezuri's Archers: blocking a creature with flying, it gets +3/+0 (CR 509.3a)"
+cr: ["509.3a", "603.2"]
+verifies: ["Ezuri's Archers"]
+players:
+  - battlefield: ["Ezuri's Archers"]
+  - battlefield: [Wind Drake]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Wind Drake attacks P1" }
+  - pass_all
+  - choose: "Ezuri's Archers blocks Wind Drake (P2)"
+  - pass_all
+expect:
+  pt: { "Ezuri's Archers": [4, 2] }

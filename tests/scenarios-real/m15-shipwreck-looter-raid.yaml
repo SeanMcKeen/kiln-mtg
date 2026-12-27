@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Shipwreck Looter: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Shipwreck Looter"]
+players:
+  - battlefield: [Grizzly Bears, Island, Test Wastes]
+    hand: ["Shipwreck Looter"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Shipwreck Looter"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Memnite] }

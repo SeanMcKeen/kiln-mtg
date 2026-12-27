@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Deadeye Rig-Hauler: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Deadeye Rig-Hauler"]
+players:
+  - battlefield: [Grizzly Bears, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Deadeye Rig-Hauler"]
+    library: [Memnite]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant doesn't block" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Deadeye Rig-Hauler"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.hand: [Hill Giant] }

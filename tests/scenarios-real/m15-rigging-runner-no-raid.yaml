@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rigging Runner: without an attack this turn it enters with no counter (CR 207.2c)"
+cr: ["207.2c", "614.1c"]
+verifies: ["Rigging Runner"]
+players:
+  - battlefield: [Grizzly Bears, Mountain]
+    hand: ["Rigging Runner"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rigging Runner"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { "Rigging Runner": [1, 1] }

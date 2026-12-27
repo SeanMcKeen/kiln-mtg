@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Storm Fleet Pyromancer: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Storm Fleet Pyromancer"]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Storm Fleet Pyromancer"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Storm Fleet Pyromancer"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 16 }

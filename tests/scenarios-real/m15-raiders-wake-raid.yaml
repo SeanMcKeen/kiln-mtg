@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Raiders' Wake: raid, its end step trigger after you attacked (CR 207.2c, 513.1a)"
+cr: ["207.2c", "603.4"]
+verifies: ["Raiders' Wake"]
+players:
+  - battlefield: [Grizzly Bears, "Raiders' Wake"]
+    library: [Memnite]
+  - battlefield: []
+    hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }
+  life: { P2: 16 }

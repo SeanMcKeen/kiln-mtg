@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Repeating Barrage: raid, return it from your graveyard after you attacked (CR 602.5b)"
+cr: ["207.2c", "602.5b"]
+verifies: [Repeating Barrage]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Repeating Barrage]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Activate Repeating Barrage ability 1"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Repeating Barrage] }

@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Deadeye Tormentor: raid, its enters trigger after you attacked this turn (CR 207.2c, 603.4)"
+cr: ["207.2c", "603.4"]
+verifies: ["Deadeye Tormentor"]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes]
+    hand: ["Deadeye Tormentor"]
+    library: [Memnite]
+  - battlefield: []
+    hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Cast Deadeye Tormentor"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Frostweb Spider: blocking a flyer, a +1/+1 counter at end of combat (CR 603.7, 511.1)"
+cr: ["603.7", "511.1"]
+verifies: ["Frostweb Spider"]
+players:
+  - battlefield: ["Frostweb Spider"]
+  - battlefield: [Wind Drake]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Wind Drake attacks P1" }
+  - pass_all
+  - choose: "Frostweb Spider blocks Wind Drake (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Frostweb Spider: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [] }

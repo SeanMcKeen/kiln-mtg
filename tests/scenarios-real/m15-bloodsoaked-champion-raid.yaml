@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Bloodsoaked Champion: raid, return it from your graveyard to the battlefield (CR 602.5b)"
+cr: ["207.2c", "602.5b"]
+verifies: [Bloodsoaked Champion]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Test Wastes]
+    graveyard: [Bloodsoaked Champion]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Activate Bloodsoaked Champion ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Test Wastes, Bloodsoaked Champion] }
