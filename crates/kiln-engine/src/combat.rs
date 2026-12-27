@@ -667,6 +667,13 @@ impl Game {
                     !options.is_empty(),
                     "menace feasibility always leaves an option"
                 );
+                let options = self.block_requirements(
+                    c,
+                    mine,
+                    &t.candidates[t.next + 1..],
+                    &t.chosen,
+                    options,
+                );
                 if options.len() == 1 && options[0].is_none() {
                     // No legal block exists for this creature: not a choice.
                     t.next += 1;
@@ -721,6 +728,58 @@ impl Game {
             None => t.next += 1,
         }
         self.tasks.push(Task::DeclareBlockers(t));
+    }
+
+    /// CR 509.1c: blocking requirements narrow `c`'s legal `options` when an
+    /// option still obeys them. "Must be blocked if able": the last candidate
+    /// that can block such an unblocked attacker must. "All creatures able to
+    /// block it do so" (Lure): `c` blocks one of those it can. "Blocks each
+    /// combat if able": `c` blocks something.
+    fn block_requirements(
+        &self,
+        c: ObjectId,
+        mine: usize,
+        later: &[ObjectId],
+        chosen: &[(ObjectId, ObjectId)],
+        options: Vec<Option<ObjectId>>,
+    ) -> Vec<Option<ObjectId>> {
+        use kiln_cards::ir::{RuleMod, StaticEffect};
+        if !self.pool.has_rule_statics() {
+            return options;
+        }
+        let rules = self.active_rule_statics();
+        let has = |id: ObjectId, m: RuleMod| {
+            rules
+                .iter()
+                .any(|(s, _, e)| *s == id && matches!(e, StaticEffect::Rule(r) if *r == m))
+        };
+        let forced: Vec<Option<ObjectId>> = options
+            .iter()
+            .copied()
+            .filter(|o| {
+                o.is_some_and(|a| {
+                    has(a, RuleMod::MustBeBlocked)
+                        && !chosen.iter().any(|(_, x)| *x == a)
+                        && later.iter().filter(|r| self.can_block(**r, a)).count()
+                            < self.min_blockers(a)
+                })
+            })
+            .collect();
+        if !forced.is_empty() {
+            return forced;
+        }
+        let lure: Vec<Option<ObjectId>> = options
+            .iter()
+            .copied()
+            .filter(|o| o.is_some_and(|a| has(a, RuleMod::AllAbleBlockIt)))
+            .collect();
+        if !lure.is_empty() {
+            return lure;
+        }
+        if mine == 0 && has(c, RuleMod::BlocksEachCombat) && options.iter().any(Option::is_some) {
+            return options.into_iter().filter(Option::is_some).collect();
+        }
+        options
     }
 
     /// How many attackers `b` may block (CR 509.1a), at most `cap`.

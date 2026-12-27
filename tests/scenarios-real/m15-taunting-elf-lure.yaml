@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Taunting Elf: all creatures able to block it do so (CR 509.1c)"
+cr: ["509.1c"]
+verifies: [Taunting Elf]
+players:
+  - battlefield: [Grizzly Bears]
+  - battlefield: ["Taunting Elf", Memnite]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Taunting Elf attacks P1" }
+  - { player: P2, choose: Memnite attacks P1 }
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_blocker, options_include: ["Grizzly Bears blocks Taunting Elf (P2)"], options_exclude: ["Grizzly Bears doesn't block", "Grizzly Bears blocks Memnite (P2)"] } }
+  - choose: "Grizzly Bears blocks Taunting Elf (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }

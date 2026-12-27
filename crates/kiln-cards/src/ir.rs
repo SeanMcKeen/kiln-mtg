@@ -1094,6 +1094,12 @@ pub enum RuleMod {
     OpponentsSorceryTiming,
     /// "[This creature] attacks each combat if able" (CR 508.1d).
     AttacksEachCombat,
+    /// "[This creature] blocks each combat if able" (CR 509.1c).
+    BlocksEachCombat,
+    /// "[This creature] must be blocked if able" (CR 509.1c).
+    MustBeBlocked,
+    /// "All creatures able to block [this creature] do so" (CR 509.1c).
+    AllAbleBlockIt,
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
     /// "~ [saddles Mounts and] crews Vehicles as though its power were N

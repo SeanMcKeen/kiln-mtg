@@ -12235,6 +12235,24 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "~ can't be blocked by walls", "… by white creatures", "… by
+    // creatures with flying" (CR 509.1b): no blocker matching the filter.
+    if let Some(rest) = l.strip_prefix("~ can't be blocked by ")
+        && !rest.starts_with("creatures with power ")
+        && !rest.starts_with("more than ")
+    {
+        let mut c = Cur::new(rest);
+        if let Some((f, true)) = filter(&mut c)
+            && c.done()
+            && f.controller == PlayerRel::Any
+            && !f.this
+        {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::CantBeBlockedBy(f)),
+                condition: None,
+            }));
+        }
+    }
     // "~ can't be blocked except by three or more creatures" (CR 509.1b).
     if let Some(rest) = l.strip_prefix("~ can't be blocked except by ")
         && let Some(n) = rest.strip_suffix(" or more creatures")
@@ -12419,6 +12437,16 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "~ attacks each combat if able" => {
             return fixed(StaticEffect::Rule(RuleMod::AttacksEachCombat));
+        }
+        // CR 509.1c: blocking requirements.
+        "~ blocks each combat if able" => {
+            return fixed(StaticEffect::Rule(RuleMod::BlocksEachCombat));
+        }
+        "~ must be blocked if able" => {
+            return fixed(StaticEffect::Rule(RuleMod::MustBeBlocked));
+        }
+        "all creatures able to block ~ do so" => {
+            return fixed(StaticEffect::Rule(RuleMod::AllAbleBlockIt));
         }
         "you may look at the top card of your library any time" => {
             return fixed(StaticEffect::Rule(RuleMod::LookAtTop));

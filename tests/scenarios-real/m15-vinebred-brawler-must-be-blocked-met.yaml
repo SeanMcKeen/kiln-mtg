@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Vinebred Brawler: once it is blocked, other creatures block freely (CR 509.1c)"
+cr: ["509.1c"]
+verifies: [Vinebred Brawler]
+players:
+  - battlefield: [Grizzly Bears, Hill Giant]
+  - battlefield: ["Vinebred Brawler", Memnite]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Vinebred Brawler attacks P1" }
+  - { player: P2, choose: Memnite attacks P1 }
+  - pass_all
+  - choose: "Grizzly Bears blocks Vinebred Brawler (P2)"
+  - check: { decision: { player: P1, kind: declare_blocker, options_include: ["Hill Giant doesn't block", "Hill Giant blocks Memnite (P2)"], options_exclude: [] } }
+  - choose: Hill Giant blocks Memnite (P2)
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }

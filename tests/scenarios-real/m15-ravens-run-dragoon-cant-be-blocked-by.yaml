@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Raven's Run Dragoon: it can't be blocked by black creatures (CR 509.1b)"
+cr: ["509.1b"]
+verifies: ["Raven's Run Dragoon"]
+players:
+  - battlefield: ["Walking Corpse", "Grizzly Bears"]
+  - battlefield: ["Raven's Run Dragoon", Hill Giant]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Raven's Run Dragoon attacks P1" }
+  - { player: P2, choose: Hill Giant attacks P1 }
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_blocker, options_include: ["Walking Corpse blocks Hill Giant (P2)"], options_exclude: ["Walking Corpse blocks Raven's Run Dragoon (P2)"] } }
+  - choose: "Walking Corpse doesn't block"
+  - check: { decision: { player: P1, kind: declare_blocker, options_include: ["Grizzly Bears blocks Raven's Run Dragoon (P2)"], options_exclude: [] } }
+  - choose: "Grizzly Bears blocks Raven's Run Dragoon (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17 }

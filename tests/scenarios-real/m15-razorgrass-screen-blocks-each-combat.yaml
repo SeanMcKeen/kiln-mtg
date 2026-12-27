@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Razorgrass Screen: it blocks each combat if able (CR 509.1c)"
+cr: ["509.1c"]
+verifies: [Razorgrass Screen]
+players:
+  - battlefield: [Razorgrass Screen]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Memnite attacks P1 }
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_blocker, options_include: ["Razorgrass Screen blocks Grizzly Bears (P2)", "Razorgrass Screen blocks Memnite (P2)"], options_exclude: ["Razorgrass Screen doesn't block"] } }
+  - choose: Razorgrass Screen blocks Memnite (P2)
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

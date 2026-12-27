@@ -496,6 +496,9 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::OwnCreatureCardsHaveFlash
                     | kiln_cards::ir::RuleMod::HexproofFromAbilities
                     | kiln_cards::ir::RuleMod::AttacksEachCombat
+                    | kiln_cards::ir::RuleMod::BlocksEachCombat
+                    | kiln_cards::ir::RuleMod::MustBeBlocked
+                    | kiln_cards::ir::RuleMod::AllAbleBlockIt
                     | kiln_cards::ir::RuleMod::PreventAllDamageToThis
                     | kiln_cards::ir::RuleMod::CrewPowerBonus { .. }
                     | kiln_cards::ir::RuleMod::MayExertAsAttacks { .. }

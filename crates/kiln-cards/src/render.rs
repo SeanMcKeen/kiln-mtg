@@ -7238,6 +7238,9 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)) => {
             format!("~ can't be blocked by creatures with power {n} or less")
         }
+        StaticEffect::Rule(RuleMod::CantBeBlockedBy(f)) => {
+            format!("~ can't be blocked by {}", filter_phrase(f, true))
+        }
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtLeast(n)) => {
             format!("~ can't be blocked by creatures with power {n} or greater")
         }
@@ -7297,6 +7300,9 @@ fn static_effect(s: &StaticEffect) -> String {
             rule: PlayerRuleKind::Shroud,
         } => "you have shroud".into(),
         StaticEffect::Rule(RuleMod::AttacksEachCombat) => "~ attacks each combat if able".into(),
+        StaticEffect::Rule(RuleMod::BlocksEachCombat) => "~ blocks each combat if able".into(),
+        StaticEffect::Rule(RuleMod::MustBeBlocked) => "~ must be blocked if able".into(),
+        StaticEffect::Rule(RuleMod::AllAbleBlockIt) => "all creatures able to block ~ do so".into(),
         StaticEffect::Rule(RuleMod::TopRevealed) => {
             "play with the top card of your library revealed".into()
         }
