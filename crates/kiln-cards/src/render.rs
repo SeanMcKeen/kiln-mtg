@@ -1388,6 +1388,7 @@ fn keyword(k: &Keyword) -> String {
         }
         Keyword::Bushido(n) => format!("bushido {n}"),
         Keyword::Rampage(n) => format!("rampage {n}"),
+        Keyword::Backup(n) => format!("backup {n}"),
         Keyword::Myriad => "myriad".into(),
         Keyword::Fuse => "fuse".into(),
         Keyword::Aftermath => "aftermath".into(),

@@ -10575,6 +10575,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .and_then(|n| u32::try_from(n).ok())
             .map(Keyword::Rampage);
     }
+    if c.lit("backup ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Backup);
+    }
     if c.lit("casualty ") {
         return c
             .number()

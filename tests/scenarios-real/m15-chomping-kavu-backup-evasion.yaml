@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Chomping Kavu: backup 1 puts counters on another creature, which gains its block restriction until end of turn (CR 702.165a)"
+cr: ["702.165a", "122.1"]
+verifies: [Chomping Kavu]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Chomping Kavu]
+  - battlefield: [Memnite]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chomping Kavu"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

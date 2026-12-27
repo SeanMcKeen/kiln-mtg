@@ -1,0 +1,27 @@
+scenario: kiln-scenario/1
+name: "Bola Slinger: backup 1 puts counters on another creature, which gains its attack trigger until end of turn (CR 702.165a)"
+cr: ["702.165a", "122.1"]
+verifies: [Bola Slinger]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Bola Slinger]
+  - battlefield: [Hill Giant]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bola Slinger"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }
+  life: { P2: 17 }

@@ -664,6 +664,17 @@ impl CardDef {
             name: ch.name.clone(),
             reason,
         };
+        // CR 702.165a: backup N, granting the printed abilities below it
+        // (CR 702.165c: only printed ones, so read before any expansion).
+        let backups: Vec<Ability> = abilities
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| match a {
+                Ability::Keyword(ir::Keyword::Backup(n)) => Some(backup(*n, &abilities[i + 1..])),
+                _ => None,
+            })
+            .collect();
+        abilities.extend(backups);
         // CR 305.6: lands with basic land types have the matching mana abilities.
         if ch.type_line.has_type(CardType::Land) {
             for (_, color) in ch.type_line.basic_land_types() {
@@ -3584,6 +3595,70 @@ fn training() -> Ability {
             otherwise: None,
         },
     )
+}
+
+/// CR 702.165a: "When this creature enters, put N +1/+1 counters on target
+/// creature. If that's another creature, it also gains the non-backup
+/// abilities of this creature printed below this one until end of turn."
+fn backup(n: u32, below: &[Ability]) -> Ability {
+    let gains: Vec<ir::Effect> = below
+        .iter()
+        .filter(|a| !matches!(a, Ability::Keyword(ir::Keyword::Backup(_))))
+        .map(|a| match a {
+            Ability::Keyword(k) => ir::Effect::GainKeyword {
+                what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+                keyword: k.clone(),
+            },
+            _ => ir::Effect::GainAbility {
+                what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+                ability: Box::new(a.clone()),
+                permanent: false,
+            },
+        })
+        .collect();
+    let counters = ir::Effect::PutCounters {
+        what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+        counter: ir::CounterKind::PlusOne,
+        amount: Quantity::Fixed(i64::from(n)),
+    };
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(this_filter()),
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: vec![ir::TargetSpec {
+            what: ir::TargetKind::Object(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                ..ir::ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            same_zone: false,
+            distinct_mana_values: false,
+            count_x: false,
+            at_least: None,
+        }],
+        effect: if gains.is_empty() {
+            counters
+        } else {
+            ir::Effect::Seq(vec![
+                counters,
+                ir::Effect::If {
+                    condition: ir::Condition::TargetMatches {
+                        target: 0,
+                        filter: ir::ObjectFilter {
+                            other: true,
+                            ..ir::ObjectFilter::default()
+                        },
+                    },
+                    then: Box::new(ir::Effect::Seq(gains)),
+                    otherwise: None,
+                },
+            ])
+        },
+    })
 }
 
 /// CR 702.115a: "Whenever this creature deals combat damage to a player,

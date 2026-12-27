@@ -235,6 +235,8 @@ pub enum Keyword {
     Bushido(u32),
     /// Rampage N (CR 702.23a).
     Rampage(u32),
+    /// Backup N (CR 702.165a).
+    Backup(u32),
     /// Myriad (CR 702.116a).
     Myriad,
     /// Fuse (CR 702.102a), on both halves of a split card.

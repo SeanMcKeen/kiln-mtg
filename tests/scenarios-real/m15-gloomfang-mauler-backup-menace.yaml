@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Gloomfang Mauler: backup 2 puts counters on another creature, which gains menace until end of turn (CR 702.165a)"
+cr: ["702.165a", "122.1"]
+verifies: [Gloomfang Mauler]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Gloomfang Mauler]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gloomfang Mauler"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 4] } }
+  - pass_all
+  - pass_all
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

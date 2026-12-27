@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Voldaren Thrillseeker: backup 2 grants its fling ability; the 4/4 deals 4 (CR 702.165a)"
+cr: ["702.165a", "122.1"]
+verifies: [Voldaren Thrillseeker]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Voldaren Thrillseeker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Voldaren Thrillseeker"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 16 }
+  zones: { P1.graveyard: [Grizzly Bears] }

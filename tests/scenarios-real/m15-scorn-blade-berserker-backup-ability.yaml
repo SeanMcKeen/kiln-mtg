@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Scorn-Blade Berserker: backup grants its sacrifice ability; the other creature uses it (CR 702.165a)"
+cr: ["702.165a", "122.1"]
+verifies: [Scorn-Blade Berserker]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: [Scorn-Blade Berserker]
+    library: [Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scorn-Blade Berserker"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.hand: [Memnite] }
