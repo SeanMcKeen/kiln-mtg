@@ -235,6 +235,8 @@ pub enum Keyword {
     Bushido(u32),
     /// Rampage N (CR 702.23a).
     Rampage(u32),
+    /// Myriad (CR 702.116a).
+    Myriad,
     /// Unearth [cost] (CR 702.84a): from the graveyard, as a sorcery.
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.
@@ -2547,6 +2549,11 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "is_default_except")]
         except: CopyExcept,
     },
+    /// Myriad (CR 702.116a): for each opponent other than the defending
+    /// player (the triggering player), its controller may create a token
+    /// copy of the source tapped and attacking that player or a
+    /// planeswalker they control; the tokens are remembered as "myriad".
+    Myriad,
     /// "Create a token that's a copy of [object], except ..." (CR 707.9, 111.10).
     CreateTokenCopy {
         of: ObjectSet,

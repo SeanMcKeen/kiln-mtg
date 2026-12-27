@@ -1227,6 +1227,8 @@ impl Policy for GreedyPolicy {
                 OptionalKind::KeepTapped => usize::from(view.holds_while_tapped(d)),
                 // More counters for opponents (poison), not oneself.
                 OptionalKind::Proliferate(p) => usize::from(*p != view.me()),
+                // A free attacking copy, exiled at end of combat anyway.
+                OptionalKind::Myriad(_) => 1,
                 // A revealed nonland card stays as the next draw.
                 OptionalKind::ExploreToGraveyard(_) => 0,
             },

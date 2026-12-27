@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Banshee of the Dread Choir: myriad; the original and its copy each trigger on combat damage (CR 702.116a, 603.3b)"
+cr: ["702.116a", "603.3b"]
+verifies: [Banshee of the Dread Choir]
+players:
+  - battlefield: ["Banshee of the Dread Choir"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Banshee of the Dread Choir attacks P2"
+  - pass_all
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - choose: "Put Banshee of the Dread Choir ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16, P3: 16 }
+  zones: { P1.battlefield: [Banshee of the Dread Choir] }

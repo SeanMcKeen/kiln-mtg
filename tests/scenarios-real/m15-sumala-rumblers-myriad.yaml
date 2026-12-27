@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sumala Rumblers: myriad, a token copy attacks the other opponent and is exiled at end of combat (CR 702.116a)"
+cr: ["702.116a", "508.4"]
+verifies: [Sumala Rumblers]
+players:
+  - battlefield: ["Sumala Rumblers"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sumala Rumblers attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: optional, options_include: ["Create a copy attacking P3", "No copy attacking P3"] } }
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18, P3: 18 }
+  zones: { P1.battlefield: ["Sumala Rumblers"] }

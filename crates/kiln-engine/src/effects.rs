@@ -226,8 +226,18 @@ pub(crate) enum Frame {
     SylvanCard { card: ObjectId },
     /// Tap or untap these objects, as the controller chooses.
     TapOrUntap { ids: Vec<ObjectId> },
-    /// A creature put onto the battlefield attacking: what it attacks (CR 508.4).
-    EnterAttacking { creature: ObjectId },
+    /// A creature put onto the battlefield attacking: what it attacks (CR
+    /// 508.4); `only`: that player or a planeswalker they control (myriad).
+    EnterAttacking {
+        creature: ObjectId,
+        only: Option<PlayerId>,
+    },
+    /// Myriad (CR 702.116a): the opponents still to ask about, and the one
+    /// being asked.
+    Myriad {
+        left: SmallVec<[PlayerId; 4]>,
+        asked: Option<PlayerId>,
+    },
     /// Paying "remove N counters from among [filter]": `who` removes one
     /// counter at a time, `left` more to go (CR 118.3).
     RemoveCountersAmong {
@@ -834,7 +844,10 @@ impl Game {
                     .into_iter()
                     .rev()
                 {
-                    t.frames.push(Frame::EnterAttacking { creature: id });
+                    t.frames.push(Frame::EnterAttacking {
+                        creature: id,
+                        only: None,
+                    });
                 }
             }
             let Some(frame) = t.frames.pop() else {
@@ -1211,7 +1224,19 @@ impl Game {
                 }
             }
             (
-                Frame::EnterAttacking { creature },
+                Frame::Myriad {
+                    left,
+                    asked: Some(p),
+                },
+                DecisionKind::Optional { .. },
+            ) => {
+                t.frames.push(Frame::Myriad { left, asked: None });
+                if option == 1 {
+                    self.myriad_token(&mut t, p);
+                }
+            }
+            (
+                Frame::EnterAttacking { creature, .. },
                 DecisionKind::ChooseAttacked {
                     players,
                     planeswalkers,
@@ -1391,7 +1416,34 @@ impl Game {
                 )
             }
             Frame::TaintedPact { names, last } => self.tainted_pact_step(t, names, last),
-            Frame::EnterAttacking { creature } => {
+            Frame::Myriad {
+                mut left,
+                asked: None,
+            } => {
+                while !left.is_empty() {
+                    let p = left.remove(0);
+                    if self.in_game(p) {
+                        t.frames.push(Frame::Myriad {
+                            left,
+                            asked: Some(p),
+                        });
+                        return Flow::Decide(
+                            t.ctx.controller,
+                            DecisionKind::Optional {
+                                source: t.ctx.source,
+                                kind: OptionalKind::Myriad(p),
+                            },
+                            "702.116a",
+                        );
+                    }
+                }
+                Flow::Continue
+            }
+            Frame::Myriad { asked: Some(_), .. } => {
+                debug_assert!(false, "an asked myriad frame is answered, not run");
+                Flow::Continue
+            }
+            Frame::EnterAttacking { creature, only } => {
                 let Some(o) = self.obj(creature).copied() else {
                     return Flow::Continue;
                 };
@@ -1405,24 +1457,25 @@ impl Game {
                 let players: Vec<PlayerId> = self
                     .turn_order_from(active)
                     .into_iter()
-                    .filter(|p| *p != active && self.in_game(*p))
+                    .filter(|p| *p != active && self.in_game(*p) && only.is_none_or(|q| q == *p))
                     .collect();
                 let planeswalkers: Vec<ObjectId> = self
                     .battlefield
                     .iter()
                     .copied()
                     .filter(|id| {
-                        self.obj(*id).is_some_and(|x| x.controller != active)
-                            && self
-                                .chars(*id)
-                                .is_some_and(|c| c.is(kiln_types::CardType::Planeswalker))
+                        self.obj(*id).is_some_and(|x| {
+                            x.controller != active && only.is_none_or(|q| q == x.controller)
+                        }) && self
+                            .chars(*id)
+                            .is_some_and(|c| c.is(kiln_types::CardType::Planeswalker))
                     })
                     .collect();
                 match (players.as_slice(), planeswalkers.is_empty()) {
                     ([], true) => {}
                     ([only], true) => self.enter_attacking(creature, *only, None),
                     _ => {
-                        t.frames.push(Frame::EnterAttacking { creature });
+                        t.frames.push(Frame::EnterAttacking { creature, only });
                         return Flow::Decide(
                             active,
                             DecisionKind::ChooseAttacked {
@@ -4631,6 +4684,18 @@ impl Game {
                     then: AfterPick::EnterAsCopy { node: path.clone() },
                 }));
             }
+            // CR 702.116a: each opponent other than the defending player (the
+            // triggering player), in turn order.
+            Effect::Myriad => {
+                let you = t.ctx.controller;
+                let defending = t.ctx.triggering_player;
+                let left: SmallVec<[PlayerId; 4]> = self
+                    .turn_order_from(you)
+                    .into_iter()
+                    .filter(|p| *p != you && Some(*p) != defending && self.in_game(*p))
+                    .collect();
+                t.frames.push(Frame::Myriad { left, asked: None });
+            }
             Effect::CreateTokenCopy {
                 of,
                 except,
@@ -7813,6 +7878,35 @@ impl Game {
     }
 
     /// CR 111.10, 707.2: a token that's a copy, under `controller`'s control.
+    /// Myriad's token copy of the source, tapped and attacking `p` or a
+    /// planeswalker `p` controls (CR 702.116a, 508.4), remembered as "myriad".
+    fn myriad_token(&mut self, t: &mut EffectTask, p: PlayerId) {
+        let (src, granter) = (t.ctx.source, t.ctx.ability.def);
+        let except = kiln_cards::ir::CopyExcept::default();
+        let cv = if self.obj(src).is_some() {
+            self.copy_values_with(src, &except, granter)
+        } else {
+            self.printed_copy_values(granter, &except, granter)
+        };
+        let Some(token) = cv.and_then(|cv| self.create_token_copy(cv, t.ctx.controller)) else {
+            return;
+        };
+        if let Some(o) = self.objects.get_mut(token) {
+            o.tapped = true;
+        }
+        match t.ctx.remembered.iter_mut().find(|(k, _)| k == "myriad") {
+            Some((_, v)) => v.push(token),
+            None => t
+                .ctx
+                .remembered
+                .push(("myriad".into(), std::iter::once(token).collect())),
+        }
+        t.frames.push(Frame::EnterAttacking {
+            creature: token,
+            only: Some(p),
+        });
+    }
+
     fn create_token_copy(
         &mut self,
         cv: crate::layers::CopyValues,
@@ -8265,7 +8359,10 @@ impl Game {
                 if let Some(o) = self.objects.get_mut(id) {
                     o.tapped = true;
                 }
-                t.frames.push(Frame::EnterAttacking { creature: id });
+                t.frames.push(Frame::EnterAttacking {
+                    creature: id,
+                    only: None,
+                });
             }
         }
         // "Other tapped creatures you control have …" (Saryth) now applies

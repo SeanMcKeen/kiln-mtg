@@ -734,6 +734,7 @@ impl CardDef {
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
+                Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
                 Ability::Keyword(ir::Keyword::Flanking) => Some(flanking()),
                 _ => None,
             })
@@ -2807,6 +2808,40 @@ fn bushido(n: u32) -> Ability {
             toughness: Quantity::Fixed(i64::from(n)),
         },
     })
+}
+
+/// CR 702.116a: "Whenever this creature attacks, for each opponent other
+/// than defending player, you may create a token that's a copy of this
+/// creature that's tapped and attacking that player or a planeswalker they
+/// control. If one or more tokens are created this way, exile the tokens at
+/// end of combat."
+fn myriad() -> Ability {
+    let name = "myriad".to_owned();
+    triggered(
+        ir::Trigger::Attacks(this_filter()),
+        ir::Effect::Seq(vec![
+            ir::Effect::Myriad,
+            ir::Effect::If {
+                condition: ir::Condition::RememberedMatches {
+                    name: name.clone(),
+                    filter: ir::ObjectFilter::default(),
+                },
+                then: Box::new(ir::Effect::Delayed {
+                    at: ir::Trigger::BeginningOf {
+                        step: ir::StepName::EndOfCombat,
+                        whose: ir::PlayerRel::Any,
+                    },
+                    effect: Box::new(ir::Effect::Exile {
+                        what: ir::ObjectSet::One(ir::ObjectRef::Remembered(name)),
+                        face_down: false,
+                        remember: None,
+                    }),
+                    about: None,
+                }),
+                otherwise: None,
+            },
+        ]),
+    )
 }
 
 /// CR 702.23a: "Whenever this creature becomes blocked, it gets +N/+N until

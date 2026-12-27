@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Warchief Giant: myriad is optional; without a copy only the defending player is hit (CR 702.116a)"
+cr: ["702.116a"]
+verifies: [Warchief Giant]
+players:
+  - battlefield: [Warchief Giant]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Warchief Giant attacks P2
+  - pass_all
+  - choose: No copy attacking P3
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15, P3: 20 }
+  zones: { P1.battlefield: [Warchief Giant] }

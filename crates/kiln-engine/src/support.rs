@@ -204,6 +204,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
+                | kiln_cards::ir::Keyword::Myriad
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
                 | kiln_cards::ir::Keyword::Encore(_)
@@ -903,6 +904,7 @@ fn effect(e: &Effect) -> Check {
             without_paying: true,
         } => set(what),
         Effect::Cast { .. } => Err("casting a spell during resolution and paying for it".into()),
+        Effect::Myriad => Ok(()),
         Effect::EntersTapped | Effect::EntersWithCounters { .. } => {
             Err("\"enters tapped\" is a replacement effect (M4)".into())
         }

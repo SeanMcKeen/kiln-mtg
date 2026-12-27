@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Goldlust Triad: myriad; the original and its copy each trigger on combat damage (CR 702.116a, 603.3b)"
+cr: ["702.116a", "603.3b"]
+verifies: [Goldlust Triad]
+players:
+  - battlefield: ["Goldlust Triad"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Goldlust Triad attacks P2"
+  - pass_all
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - choose: "Put Goldlust Triad ability 3 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16, P3: 16 }
+  zones: { P1.battlefield: [Goldlust Triad, Treasure, Treasure] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Chittering Dispatcher: myriad; the copy exiled at end of combat leaves an Eldrazi Spawn (CR 702.116a, 603.6c)"
+cr: ["702.116a", "603.6c"]
+verifies: [Chittering Dispatcher]
+players:
+  - battlefield: [Chittering Dispatcher]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Chittering Dispatcher attacks P2
+  - pass_all
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18, P3: 18 }
+  zones: { P1.battlefield: [Chittering Dispatcher, Eldrazi Spawn Token] }

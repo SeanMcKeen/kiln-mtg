@@ -327,6 +327,9 @@ pub enum OptionalKind {
     Buyback,
     /// Proliferate: whether to give this player more counters (CR 701.34a).
     Proliferate(PlayerId),
+    /// Myriad: whether to create a token copy attacking this player (CR
+    /// 702.116a).
+    Myriad(PlayerId),
     /// Explore: whether to put the revealed nonland card into the graveyard
     /// (CR 701.44a).
     ExploreToGraveyard(ObjectId),

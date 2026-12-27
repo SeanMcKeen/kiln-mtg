@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Wyrm's Crossing Patrol: myriad, a token copy attacks the other opponent and is exiled at end of combat (CR 702.116a)"
+cr: ["702.116a", "508.4"]
+verifies: ["Wyrm's Crossing Patrol"]
+players:
+  - battlefield: ["Wyrm's Crossing Patrol"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Wyrm's Crossing Patrol attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: optional, options_include: ["Create a copy attacking P3", "No copy attacking P3"] } }
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P3: 19 }
+  zones: { P1.battlefield: ["Wyrm's Crossing Patrol"] }

@@ -397,6 +397,8 @@ impl Game {
                 (OptionalKind::ExploreToGraveyard(c), _) => {
                     format!("Put {} into the graveyard", name(*c))
                 }
+                (OptionalKind::Myriad(p), 0) => format!("No copy attacking {p}"),
+                (OptionalKind::Myriad(p), _) => format!("Create a copy attacking {p}"),
                 (OptionalKind::Proliferate(p), 0) => format!("Don't proliferate {p}"),
                 (OptionalKind::Proliferate(p), _) => format!("Proliferate {p}"),
                 (OptionalKind::Bargain, 0) => "Don't bargain".into(),

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Tiamat's Fanatics: myriad, a token copy attacks the other opponent and is exiled at end of combat (CR 702.116a)"
+cr: ["702.116a", "508.4"]
+verifies: ["Tiamat's Fanatics"]
+players:
+  - battlefield: ["Tiamat's Fanatics"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Tiamat's Fanatics attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: optional, options_include: ["Create a copy attacking P3", "No copy attacking P3"] } }
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16, P3: 16 }
+  zones: { P1.battlefield: ["Tiamat's Fanatics"] }

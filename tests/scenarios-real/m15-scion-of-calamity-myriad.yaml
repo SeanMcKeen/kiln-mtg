@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Scion of Calamity: myriad, a copy attacks the other opponent and is exiled at end of combat (CR 702.116a)"
+cr: ["702.116a", "603.3d"]
+verifies: [Scion of Calamity]
+players:
+  - battlefield: [Scion of Calamity]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Scion of Calamity attacks P2"
+  - pass_all
+  - choose: Create a copy attacking P3
+  - pass_all
+  - pass_all
+  - choose: "Put Scion of Calamity ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15, P3: 15 }
+  zones: { P1.battlefield: [Scion of Calamity] }
