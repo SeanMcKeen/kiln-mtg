@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Collective Nightmare: convoke, a creature pays for part of it; target creature gets -3/-3 (CR 702.51a)"
+cr: ["702.51a", "611.2c"]
+verifies: ["Collective Nightmare"]
+players:
+  - battlefield: [Swamp, Test Wastes, Llanowar Elves]
+    hand: ["Collective Nightmare"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Collective Nightmare"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 1] }
+  tapped: { Llanowar Elves: true }
+  zones: { P1.graveyard: ["Collective Nightmare"] }

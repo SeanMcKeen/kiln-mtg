@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Exhibition Magician: when it enters, mode 2, create a Treasure (CR 700.2b)"
+cr: ["700.2b", "111.10"]
+verifies: ["Exhibition Magician"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Exhibition Magician"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Exhibition Magician"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, "Exhibition Magician", Treasure] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Feral Incarnation: convoke, a creature pays for part of it; create 3 3/3 Beast tokens (CR 702.51a)"
+cr: ["702.51a", "111.1"]
+verifies: ["Feral Incarnation"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Feral Incarnation"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feral Incarnation"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  pt: { "Beast Token#3": [3, 3] }
+  tapped: { Llanowar Elves: true }
+  zones: { P1.graveyard: ["Feral Incarnation"] }

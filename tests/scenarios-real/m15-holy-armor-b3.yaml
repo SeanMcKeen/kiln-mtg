@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Holy Armor: {W}: enchanted creature gets +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Holy Armor"]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears]
+    hand: ["Holy Armor"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Holy Armor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Activate Holy Armor ability 3"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 5] }

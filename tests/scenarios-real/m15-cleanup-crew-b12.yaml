@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cleanup Crew: when it enters, mode 2, destroy target enchantment (CR 700.2b)"
+cr: ["700.2b", "701.8a"]
+verifies: ["Cleanup Crew"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Cleanup Crew"]
+  - { battlefield: [Crumbling Ashes] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cleanup Crew"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - choose: "Target Crumbling Ashes (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Crumbling Ashes] }

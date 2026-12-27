@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Experimental Aviator: when it enters, create 2 1/1 Thopter tokens (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Experimental Aviator"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Experimental Aviator"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Experimental Aviator"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Thopter Token#2": [1, 1] }

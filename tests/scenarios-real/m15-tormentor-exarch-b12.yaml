@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tormentor Exarch: when it enters, mode 2, target creature gets +0/-2 (CR 700.2b)"
+cr: ["700.2b", "611.2c"]
+verifies: ["Tormentor Exarch"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Tormentor Exarch"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tormentor Exarch"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - choose: "Target Craw Wurm (P2)"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [6, 2] }

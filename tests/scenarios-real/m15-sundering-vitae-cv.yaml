@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sundering Vitae: convoke, a creature pays for part of it; destroy target artifact or enchantment (CR 702.51a)"
+cr: ["702.51a", "701.8a"]
+verifies: ["Sundering Vitae"]
+players:
+  - battlefield: [Forest, Test Wastes, Llanowar Elves]
+    hand: ["Sundering Vitae"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sundering Vitae"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: true }
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Sundering Vitae"] }

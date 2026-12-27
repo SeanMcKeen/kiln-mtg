@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Meditation Puzzle: convoke, a creature pays for part of it; gain 8 life (CR 702.51a)"
+cr: ["702.51a", "119.3"]
+verifies: ["Meditation Puzzle"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Meditation Puzzle"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Meditation Puzzle"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  life: { P1: 28 }
+  tapped: { Llanowar Elves: true }
+  zones: { P1.graveyard: ["Meditation Puzzle"] }

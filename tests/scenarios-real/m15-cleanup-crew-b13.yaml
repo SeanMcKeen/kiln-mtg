@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cleanup Crew: when it enters, mode 3, exile target card from a graveyard (CR 700.2b)"
+cr: ["700.2b", "406.2"]
+verifies: ["Cleanup Crew"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Cleanup Crew"]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cleanup Crew"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 3"
+  - choose: "Target Hill Giant"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Exhibition Magician: when it enters, mode 1, create a 1/1 Citizen (CR 700.2b)"
+cr: ["700.2b", "111.1"]
+verifies: ["Exhibition Magician"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Exhibition Magician"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Exhibition Magician"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - pass_all
+expect:
+  pt: { "Citizen Token": [1, 1] }

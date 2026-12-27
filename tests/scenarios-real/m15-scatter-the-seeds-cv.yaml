@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scatter the Seeds: convoke, a creature pays for part of it; create 3 1/1 Saproling tokens (CR 702.51a)"
+cr: ["702.51a", "111.1"]
+verifies: ["Scatter the Seeds"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Scatter the Seeds"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scatter the Seeds"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  pt: { "Saproling Token#3": [1, 1] }
+  tapped: { Llanowar Elves: true }
+  zones: { P1.graveyard: ["Scatter the Seeds"] }

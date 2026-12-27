@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cleanup Crew: when it enters, mode 1, destroy target artifact (CR 700.2b)"
+cr: ["700.2b", "701.8a"]
+verifies: ["Cleanup Crew"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Cleanup Crew"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cleanup Crew"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Armor of Faith: {W}: enchanted creature gets +0/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Armor of Faith"]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears]
+    hand: ["Armor of Faith"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Armor of Faith"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Activate Armor of Faith ability 3"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Blessing: {W}: enchanted creature gets +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Blessing"]
+players:
+  - battlefield: [Plains, Plains, Plains, Grizzly Bears]
+    hand: ["Blessing"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blessing"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Activate Blessing ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

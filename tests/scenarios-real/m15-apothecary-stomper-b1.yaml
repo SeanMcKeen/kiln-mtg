@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Apothecary Stomper: vigilance: attacking doesn't tap it (CR 702.20b)"
+cr: ["702.20b", "508.1f"]
+verifies: ["Apothecary Stomper"]
+players:
+  - battlefield: ["Apothecary Stomper"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Apothecary Stomper attacks P2"
+  - check: { tapped: { "Apothecary Stomper": false } }

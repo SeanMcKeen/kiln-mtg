@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unexpected Assistance: convoke, a creature pays for part of it; draw 3, then discard 1 (CR 702.51a)"
+cr: ["702.51a", "121.1"]
+verifies: ["Unexpected Assistance"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Unexpected Assistance"]
+    library: [Memnite, Ornithopter, Sol Ring, Island]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unexpected Assistance"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  tapped: { Llanowar Elves: true }
+  zones: { P1.hand: [Ornithopter, Sol Ring], P1.graveyard: ["Unexpected Assistance", Memnite] }

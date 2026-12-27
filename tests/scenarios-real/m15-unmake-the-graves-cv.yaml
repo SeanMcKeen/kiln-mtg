@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unmake the Graves: convoke, a creature pays for part of it; return a creature card to hand (CR 702.51a)"
+cr: ["702.51a", "400.7"]
+verifies: ["Unmake the Graves"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Unmake the Graves"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unmake the Graves"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: true }
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Unmake the Graves"] }

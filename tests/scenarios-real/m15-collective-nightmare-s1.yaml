@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Collective Nightmare: target creature gets -3/-3 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Collective Nightmare"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Collective Nightmare"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Collective Nightmare"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [3, 1] }
+  zones: { P1.graveyard: ["Collective Nightmare"] }

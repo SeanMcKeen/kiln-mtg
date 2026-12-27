@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Triplicate Spirits: convoke, a creature pays for part of it; create 3 1/1 Spirit tokens (CR 702.51a)"
+cr: ["702.51a", "111.1"]
+verifies: ["Triplicate Spirits"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Triplicate Spirits"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Triplicate Spirits"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  pt: { "Spirit Token#3": [1, 1] }
+  tapped: { Llanowar Elves: true }
+  zones: { P1.graveyard: ["Triplicate Spirits"] }

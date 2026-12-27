@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vote Out: convoke, a creature pays for part of it; destroy target creature (CR 702.51a)"
+cr: ["702.51a", "701.8a"]
+verifies: ["Vote Out"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Vote Out"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vote Out"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: true }
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Vote Out"] }

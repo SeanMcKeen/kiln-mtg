@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Stonehands: {R}: enchanted creature gets +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Stonehands"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Mountain, Grizzly Bears]
+    hand: ["Stonehands"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stonehands"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Stonehands ability 3"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

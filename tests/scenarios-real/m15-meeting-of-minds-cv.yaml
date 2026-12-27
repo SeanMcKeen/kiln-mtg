@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Meeting of Minds: convoke, a creature pays for part of it; draw 2 (CR 702.51a)"
+cr: ["702.51a", "121.1"]
+verifies: ["Meeting of Minds"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Llanowar Elves]
+    hand: ["Meeting of Minds"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Meeting of Minds"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Llanowar Elves"
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: true }
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: ["Meeting of Minds"] }

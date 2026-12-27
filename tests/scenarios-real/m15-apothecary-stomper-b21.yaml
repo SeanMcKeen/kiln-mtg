@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Apothecary Stomper: when it enters, mode 1, +1/+1 counters on target creature (CR 700.2b)"
+cr: ["700.2b", "122.1"]
+verifies: ["Apothecary Stomper"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Apothecary Stomper"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Apothecary Stomper"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
