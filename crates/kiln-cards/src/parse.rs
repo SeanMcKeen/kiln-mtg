@@ -10270,8 +10270,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 33] = [
+    static PLAIN: [(&str, Keyword); 34] = [
         ("exalted", Keyword::Exalted),
+        ("aftermath", Keyword::Aftermath),
         ("fuse", Keyword::Fuse),
         ("myriad", Keyword::Myriad),
         ("riot", Keyword::Riot),

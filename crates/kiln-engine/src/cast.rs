@@ -839,7 +839,13 @@ impl Game {
             .is_some_and(|o| matches!(o.zone, ZoneId::Graveyard(_)));
         let being_cast = self.graveyard_casts.iter().find(|(s, _)| *s == ctx.source);
         let from_graveyard = in_graveyard || being_cast.is_some();
-        let permitted = self.cast_permitted(ctx.source, p) || being_cast.is_some_and(|(_, ok)| *ok);
+        // CR 702.127a: an aftermath half may be cast from its owner's graveyard.
+        let own_gy = self
+            .obj(ctx.source)
+            .is_some_and(|o| o.zone == ZoneId::Graveyard(p) || o.zone == ZoneId::Stack);
+        let permitted = self.cast_permitted(ctx.source, p)
+            || being_cast.is_some_and(|(_, ok)| *ok)
+            || (def.aftermath && own_gy);
         let mut candidates: Vec<CastCost> = Vec::new();
         // CR 118.9: cast through a "without paying" permission.
         if self.free_casts.contains(&ctx.source)
@@ -1127,6 +1133,13 @@ impl Game {
         (0..=PER_X_CAP).find(|x| self.shape_payable(p, ctx, shape, *x, &[], except))
     }
 
+    /// CR 702.127a: an aftermath half cast from a graveyard is exiled
+    /// instead of going anywhere else (as flashback is).
+    fn aftermath_from_graveyard(&self, spell: ObjectId) -> bool {
+        self.obj(spell).is_some_and(|o| self.def(o.def).aftermath)
+            && self.graveyard_casts.iter().any(|(s, _)| *s == spell)
+    }
+
     /// Whether `p` may begin casting card `id` from hand right now, with a
     /// complete legal cast guaranteed to exist.
     pub(crate) fn can_cast(&self, p: PlayerId, id: ObjectId, sorcery_timing: bool) -> bool {
@@ -1151,6 +1164,10 @@ impl Game {
         let def = self.def(def_id);
         // The whole split card is never the spell (CR 709.3a).
         if def.split.is_some() || !self.cast_allowed(p, id) {
+            return false;
+        }
+        // CR 702.127a: an aftermath half only from its owner's graveyard.
+        if def.aftermath && !self.obj(id).is_some_and(|o| o.zone == ZoneId::Graveyard(p)) {
             return false;
         }
         // CR 117.1a, 702.8a: instants and flash any time the player has
@@ -2052,7 +2069,9 @@ impl Game {
                     if let Some(i) = self.item_mut(t.spell) {
                         i.cost = only;
                     }
-                    if matches!(only, CastCost::Flashback | CastCost::Harmonize { .. }) {
+                    if matches!(only, CastCost::Flashback | CastCost::Harmonize { .. })
+                        || self.aftermath_from_graveyard(t.spell)
+                    {
                         self.flashback.push(t.spell);
                     }
                     self.apply_bestow(t.spell);
@@ -3363,7 +3382,8 @@ impl Game {
                 if matches!(
                     options[option],
                     CastCost::Flashback | CastCost::Harmonize { .. }
-                ) {
+                ) || self.aftermath_from_graveyard(t.spell)
+                {
                     self.flashback.push(t.spell);
                 }
                 self.apply_bestow(t.spell);

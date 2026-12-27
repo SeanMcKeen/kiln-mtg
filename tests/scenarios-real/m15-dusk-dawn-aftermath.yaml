@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dusk // Dawn: aftermath, Dawn is cast from the graveyard and then exiled (CR 702.127a): creature cards with power 2 or less return to hand"
+cr: ["702.127a", "709.3"]
+verifies: ["Dusk // Dawn"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Dusk // Dawn", Grizzly Bears, Hill Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dusk // Dawn"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: ["Dusk // Dawn"], P1.hand: [Grizzly Bears], P1.graveyard: [Hill Giant] }

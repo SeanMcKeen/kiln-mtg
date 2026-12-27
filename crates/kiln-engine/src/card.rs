@@ -518,6 +518,10 @@ pub struct CardDef {
     /// Before pooling: the fused spell's definition.
     #[serde(skip)]
     pub fused_face: Option<Box<CardDef>>,
+    /// An aftermath half (CR 702.127a): cast only from its owner's
+    /// graveyard, then exiled.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub aftermath: bool,
 }
 
 /// Bitmask of the target slots an effect refers to.
@@ -1126,6 +1130,7 @@ impl CardDef {
             split_faces: Vec::new(),
             fused: None,
             fused_face: None,
+            aftermath: false,
         };
         crate::support::check(&def).map_err(|reason| Unsupported {
             name: def.name.clone(),
@@ -1833,18 +1838,23 @@ impl CardDef {
         // CR 702.102a: fuse is on both halves; it only adds the fused cast.
         let is_fuse = |a: &Ability| matches!(a, Ability::Keyword(ir::Keyword::Fuse));
         let fuse = faces.iter().all(|f| f.abilities.iter().any(is_fuse));
+        // CR 702.127a: aftermath marks the half cast from a graveyard.
+        let is_aftermath = |a: &Ability| matches!(a, Ability::Keyword(ir::Keyword::Aftermath));
         let half_abilities = |i: usize| -> Vec<Ability> {
             faces[i]
                 .abilities
                 .iter()
-                .filter(|a| !(fuse && is_fuse(a)))
+                .filter(|a| !(fuse && is_fuse(a)) && !is_aftermath(a))
                 .cloned()
                 .collect()
         };
-        let halves = [
+        let mut halves = [
             CardDef::new(Characteristics::from_face(rec, 0)?, half_abilities(0))?,
             CardDef::new(Characteristics::from_face(rec, 1)?, half_abilities(1))?,
         ];
+        for (h, f) in halves.iter_mut().zip(faces) {
+            h.aftermath = f.abilities.iter().any(is_aftermath);
+        }
         // CR 709.5: Rooms (split permanents) lock and unlock their halves.
         if halves
             .iter()

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Heaven // Earth: aftermath, Earth is cast from the graveyard and then exiled (CR 702.127a): X damage to each creature without flying"
+cr: ["702.127a", "709.3"]
+verifies: ["Heaven // Earth"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    graveyard: ["Heaven // Earth"]
+  - battlefield: [Grizzly Bears, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Heaven // Earth"
+  - choose: Choose 2
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: ["Heaven // Earth"], P2.graveyard: [Grizzly Bears], P2.battlefield: [Ornithopter] }

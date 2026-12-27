@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Claim // Fame: aftermath, Fame is cast from the graveyard and then exiled (CR 702.127a): target creature gets +2/+0 and haste"
+cr: ["702.127a", "709.3"]
+verifies: ["Claim // Fame"]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    graveyard: ["Claim // Fame"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Claim // Fame"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  zones: { exile: ["Claim // Fame"] }

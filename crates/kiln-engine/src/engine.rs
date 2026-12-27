@@ -4592,7 +4592,11 @@ impl Game {
                 continue;
             }
             let flashback = self.obj_def(id).is_some_and(|d| {
-                d.flashback_cost().is_some() || d.harmonize_cost().is_some() || d.has_retrace()
+                d.flashback_cost().is_some()
+                    || d.harmonize_cost().is_some()
+                    || d.has_retrace()
+                    // CR 702.127a: a split card's aftermath half.
+                    || d.split.is_some_and(|h| h.iter().any(|x| self.def(*x).aftermath))
             }) || self.granted_flashback.contains(&id)
                 || self.retrace_granted(id, p);
             if (self.cast_permitted(id, p) || self.escape_cost(id, p).is_some() || flashback)

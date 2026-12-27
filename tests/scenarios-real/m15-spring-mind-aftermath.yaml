@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spring // Mind: aftermath, Mind is cast from the graveyard and then exiled (CR 702.127a): draw two cards"
+cr: ["702.127a", "709.3"]
+verifies: ["Spring // Mind"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Spring // Mind"]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spring // Mind"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: ["Spring // Mind"], P1.library: [Test Wastes] }
