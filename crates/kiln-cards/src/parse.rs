@@ -4991,7 +4991,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         // "If that creature would die this turn, exile it instead" (CR 614.1a).
         if (sentence == "if that creature would die this turn, exile it instead"
             || sentence == "if that creature or planeswalker would die this turn, exile it instead"
-            || sentence == "if it would die this turn, exile it instead")
+            || sentence == "if it would die this turn, exile it instead"
+            // "… dealt damage this way" (Yamabushi's Flame): the target, if
+            // it's a creature (a player target is no object).
+            || sentence
+                == "if a creature dealt damage this way would die this turn, exile it instead"
+            || sentence
+                == "if a permanent dealt damage this way would die this turn, exile it instead")
             && let Some(t) = ctx.last()
         {
             effects.push(Effect::ExileIfDiesThisTurn(ObjectSet::One(
@@ -9592,6 +9598,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     ctx.targets.truncate(mark);
+    // "All creatures able to block target creature this turn do so"
+    // (Taunting Challenge): Lure's requirement until end of turn (CR 509.1c).
+    let mut lure = *c;
+    if lure.lit("all creatures able to block ") {
+        if let Some(what) = objects(&mut lure, ctx)
+            && lure.lit(" this turn do so")
+        {
+            *c = lure;
+            return Some(Effect::GainAbility {
+                what,
+                ability: Box::new(Ability::Static(StaticAbility {
+                    effect: StaticEffect::Rule(RuleMod::AllAbleBlockIt),
+                    condition: None,
+                })),
+                permanent: false,
+            });
+        }
+        ctx.targets.truncate(mark);
+    }
     // "<objects> can't block this turn" / "can't be blocked this turn".
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx) {

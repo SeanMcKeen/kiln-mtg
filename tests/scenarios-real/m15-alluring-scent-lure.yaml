@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Alluring Scent: all creatures able to block the target this turn do so (CR 509.1c)"
+cr: ["509.1c", "611.2a"]
+verifies: ["Alluring Scent"]
+players:
+  - battlefield: [Grizzly Bears, Forest, Forest, Test Wastes]
+    hand: ["Alluring Scent"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Alluring Scent"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_exclude: ["Hill Giant doesn't block"] } }
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }

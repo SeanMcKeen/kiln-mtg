@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Taunting Arbormage: kicked, its enters trigger makes the target a lure this turn (CR 702.33d, 509.1c)"
+cr: ["702.33d", "509.1c"]
+verifies: [Taunting Arbormage]
+players:
+  - battlefield: [Grizzly Bears, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Taunting Arbormage]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Taunting Arbormage"
+  - choose: "Kick"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_exclude: ["Hill Giant doesn't block"] } }
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }

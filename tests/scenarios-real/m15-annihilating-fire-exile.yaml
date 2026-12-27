@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Annihilating Fire: a creature it kills is exiled instead (CR 614.1a)"
+cr: ["614.1a", "704.5g"]
+verifies: ["Annihilating Fire"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: ["Annihilating Fire"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Annihilating Fire"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P2.graveyard: [] }

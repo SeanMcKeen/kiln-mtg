@@ -78,6 +78,14 @@ pub fn canonical(text: &str) -> Vec<String> {
             );
         }
     }
+    for dealt in [
+        "if a creature dealt damage this way would die this turn",
+        "if a permanent dealt damage this way would die this turn",
+    ] {
+        if lower.contains(dealt) {
+            lower = lower.replace(dealt, "if that creature would die this turn");
+        }
+    }
     if lower.contains("create a token that's a copy of ") {
         lower = lower.replace(". it gains haste", ". the token gains haste");
     }
@@ -4808,6 +4816,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let line = crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]));
             let rest = line.strip_prefix("~ can't be blocked except by ").unwrap_or(&line);
             format!("{} can't be blocked this turn except by {rest}", subject(what, t))
+        }
+        // Taunting Challenge.
+        Effect::GainAbility {
+            what,
+            ability,
+            permanent: false,
+        } if matches!(
+            &**ability,
+            crate::ir::Ability::Static(crate::ir::StaticAbility {
+                effect: StaticEffect::Rule(crate::ir::RuleMod::AllAbleBlockIt),
+                condition: None,
+            })
+        ) =>
+        {
+            format!("all creatures able to block {} this turn do so", objects(what, t))
         }
         Effect::GainKeyword { what, keyword: k } => {
             format!("{} gain {} until end of turn", subject(what, t), keyword(k))

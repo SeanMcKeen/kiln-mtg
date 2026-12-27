@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Pillar of Flame: a creature it kills is exiled instead (CR 614.1a)"
+cr: ["614.1a", "704.5g"]
+verifies: ["Pillar of Flame"]
+players:
+  - battlefield: [Mountain]
+    hand: ["Pillar of Flame"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pillar of Flame"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.graveyard: [] }

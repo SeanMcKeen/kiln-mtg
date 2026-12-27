@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shinen of Life's Roar: all creatures able to block it do so (CR 509.1c)"
+cr: ["509.1c"]
+verifies: [Shinen of Life's Roar]
+players:
+  - battlefield: ["Shinen of Life's Roar"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Shinen of Life's Roar attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_exclude: ["Hill Giant doesn't block"] } }
+  - { player: P2, choose: "Hill Giant blocks Shinen of Life's Roar (P1)" }
