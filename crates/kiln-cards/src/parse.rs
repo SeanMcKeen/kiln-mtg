@@ -9225,6 +9225,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.word("proliferate") {
         return Some(Effect::Proliferate);
     }
+    // CR 701.48a.
+    if c.word("learn") {
+        return Some(Effect::Learn);
+    }
     // "mill four cards" (CR 701.17a).
     let mut probe = *c;
     if probe.lit("mill ")

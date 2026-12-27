@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Field Trip: fetch a basic Forest, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Field Trip]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Field Trip, Memnite]
+    library: [Sol Ring, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Field Trip"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Forest"
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Field Trip, Memnite] }

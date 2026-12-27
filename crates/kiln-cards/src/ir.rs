@@ -2360,6 +2360,11 @@ pub enum Effect {
     /// CR 701.34a: choose any number of permanents and/or players with
     /// counters; each gets one more counter of each kind it has.
     Proliferate,
+    /// "Learn" (CR 701.48a): "you may discard a card. If you do, draw a
+    /// card. If you didn't discard a card, you may reveal a Lesson card you
+    /// own from outside the game and put it into your hand." Commander
+    /// games have no sideboard (CR 903.5e), so the Lesson part finds nothing.
+    Learn,
     /// "[player] gets N poison counters" (CR 122.1f).
     GetPoison {
         who: PlayerRef,

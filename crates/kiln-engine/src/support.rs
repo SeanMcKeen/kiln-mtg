@@ -854,6 +854,7 @@ fn effect(e: &Effect) -> Check {
         | Effect::HasteIfSpentOnCreature { .. }
         | Effect::KeepUnspentMana(_)
         | Effect::Proliferate
+        | Effect::Learn
         | Effect::Adapt(_)
         | Effect::Unearthed
         | Effect::SetClassLevel(_) => Ok(()),

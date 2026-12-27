@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cram Session: gain 4 life, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Cram Session]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Cram Session, Memnite]
+    library: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cram Session"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Cram Session, Memnite] }
+  life: { P1: 24 }

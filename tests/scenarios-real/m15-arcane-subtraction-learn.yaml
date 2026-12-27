@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Arcane Subtraction: give a creature -4/-0, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Arcane Subtraction]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Arcane Subtraction, Memnite]
+    library: [Sol Ring]
+  - battlefield: [Craw Wurm]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcane Subtraction"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Arcane Subtraction, Memnite] }
+  pt: { Craw Wurm: [2, 4] }

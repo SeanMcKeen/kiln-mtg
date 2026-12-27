@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gnarled Professor: it enters, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Gnarled Professor]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Gnarled Professor, Memnite]
+    library: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gnarled Professor"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Memnite] }

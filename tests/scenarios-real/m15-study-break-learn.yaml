@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Study Break: tap a creature, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Study Break]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Study Break, Memnite]
+    library: [Sol Ring]
+  - battlefield: [Hill Giant]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Study Break"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Study Break, Memnite] }
+  tapped: { Hill Giant: true }

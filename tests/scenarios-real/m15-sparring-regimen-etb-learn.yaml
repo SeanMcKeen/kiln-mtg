@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sparring Regimen: it enters, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Sparring Regimen]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Sparring Regimen, Memnite]
+    library: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sparring Regimen"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Memnite] }

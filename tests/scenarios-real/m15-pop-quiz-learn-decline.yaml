@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pop Quiz: learn is optional; declining keeps the hand (CR 701.48a)"
+cr: ["701.48a", "903.5e"]
+verifies: [Pop Quiz]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Pop Quiz, Memnite]
+    library: [Ornithopter, Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: Cast Pop Quiz
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "No"
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Pop Quiz], P1.library: [Sol Ring] }

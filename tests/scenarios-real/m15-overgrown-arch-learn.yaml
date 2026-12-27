@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Overgrown Arch: {2}, sacrifice it: learn (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Overgrown Arch]
+players:
+  - battlefield: [Overgrown Arch, Test Wastes, Test Wastes]
+    hand: [Memnite]
+    library: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Overgrown Arch ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Overgrown Arch, Memnite] }

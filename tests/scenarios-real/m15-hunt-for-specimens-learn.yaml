@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hunt for Specimens: create a Pest, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Hunt for Specimens]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Hunt for Specimens, Memnite]
+    library: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hunt for Specimens"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Hunt for Specimens, Memnite] }

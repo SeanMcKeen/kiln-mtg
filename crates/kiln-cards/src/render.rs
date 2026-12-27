@@ -4900,6 +4900,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "flip a coin".into()
         }
         Effect::Proliferate => "proliferate".into(),
+        Effect::Learn => "learn".into(),
         Effect::WinGame(PlayerRef::You) => "you win the game".into(),
         Effect::LoseGame(PlayerRef::You) => "you lose the game".into(),
         Effect::Adapt(n) => format!("adapt {n}"),

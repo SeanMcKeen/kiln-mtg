@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Poet's Quill: it enters, then learn: discard a card to draw one; no Lesson outside the game in Commander (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Poet's Quill]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Poet's Quill, Memnite]
+    library: [Sol Ring]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Poet's Quill"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.graveyard: [Memnite] }

@@ -577,6 +577,24 @@ static SUSPEND_CAST_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::n
     ])))
 });
 
+/// Learn's rummage (CR 701.48a). Commander games use no sideboards
+/// (CR 903.5e), so there is no Lesson card outside the game to reveal.
+static LEARN_EFFECT: std::sync::LazyLock<Effect> = std::sync::LazyLock::new(|| Effect::IfDoes {
+    who: PlayerRef::You,
+    action: Box::new(Effect::Discard {
+        who: PlayerRef::You,
+        what: kiln_cards::ir::DiscardSpec::Chosen {
+            count: Quantity::Fixed(1),
+            filter: kiln_cards::ir::ObjectFilter::default(),
+        },
+    }),
+    then: Box::new(Effect::Draw {
+        who: PlayerRef::You,
+        amount: Quantity::Fixed(1),
+    }),
+    otherwise: None,
+});
+
 pub(crate) fn root(pool: &CardPool, a: AbilityRef) -> Option<&Effect> {
     if a.ability == DASH_RETURN {
         return Some(&DASH_RETURN_EFFECT);
@@ -747,6 +765,7 @@ fn child(e: &Effect, i: u8) -> Option<&Effect> {
     let i = usize::from(i);
     match e {
         Effect::Seq(v) => v.get(i),
+        Effect::Learn => (i == 0).then_some(&*LEARN_EFFECT),
         Effect::Modal { modes, .. } => modes.get(i),
         Effect::Vote { choices, .. } => choices.get(i).map(|c| &c.per_vote),
         Effect::May(x)
@@ -2078,6 +2097,7 @@ impl Game {
                         .push(Frame::Run(with(path, u8::try_from(i).unwrap_or(u8::MAX))));
                 }
             }
+            Effect::Learn => t.frames.push(Frame::Run(with(path, 0))),
             Effect::Modal { .. } => {
                 for m in t.ctx.modes.clone().into_iter().rev() {
                     t.frames.push(Frame::Run(with(path, m)));

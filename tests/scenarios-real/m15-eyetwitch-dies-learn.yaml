@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Eyetwitch: when it dies, learn (CR 701.48a, 903.5e)"
+cr: ["701.48a", "903.5e"]
+verifies: [Eyetwitch]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Eyetwitch]
+    hand: [Igneous Inspiration, Memnite, Ornithopter]
+    library: [Sol Ring, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Igneous Inspiration"
+  - choose: "Target Eyetwitch (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Discard Memnite"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Discard Ornithopter"
+expect:
+  zones: { P1.hand: [Sol Ring, Grizzly Bears], P1.graveyard: [Igneous Inspiration, Memnite, Ornithopter, Eyetwitch] }
