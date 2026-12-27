@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mystical Tether: cast with flash for {2} more; it exiles the attacker until it leaves (CR 601.3b, 610.3a)"
+cr: ["601.3b", "610.3a"]
+verifies: [Mystical Tether]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mystical Tether]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - pass: 1
+  - choose: "Cast Mystical Tether"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

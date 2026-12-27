@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jandor's Saddlebags: {3}, {T}: untap target creature (CR 602.2)"
+cr: ["602.2", "701.26b"]
+verifies: ["Jandor's Saddlebags"]
+players:
+  - battlefield: ["Jandor's Saddlebags", Test Wastes, Test Wastes, Test Wastes, { card: Grizzly Bears, tapped: true }]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jandor's Saddlebags ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

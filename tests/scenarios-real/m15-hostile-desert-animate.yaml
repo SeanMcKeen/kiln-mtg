@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hostile Desert: exile a land card from your graveyard: it becomes a 3/4 creature (CR 602.2, 613.1d)"
+cr: ["602.2", "613.1d"]
+verifies: [Hostile Desert]
+players:
+  - battlefield: [Hostile Desert, Test Wastes, Test Wastes]
+    graveyard: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hostile Desert ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Hostile Desert: [3, 4] }

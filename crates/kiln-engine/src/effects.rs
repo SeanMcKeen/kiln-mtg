@@ -9277,11 +9277,20 @@ impl Game {
                     .count()
                     >= *count as usize
             }
-            CostPart::ExileFromGraveyard { count, other } => {
+            CostPart::ExileFromGraveyard {
+                count,
+                other,
+                filter,
+            } => {
                 self.player(who)
                     .graveyard
                     .iter()
                     .filter(|id| !*other || **id != ctx.source)
+                    .filter(|id| {
+                        filter
+                            .as_ref()
+                            .is_none_or(|f| self.matches_card(ctx, **id, f))
+                    })
                     .count()
                     >= *count as usize
             }
@@ -9580,7 +9589,11 @@ impl Game {
                 )));
                 Flow::Continue
             }
-            CostPart::ExileFromGraveyard { count, other } => {
+            CostPart::ExileFromGraveyard {
+                count,
+                other,
+                filter,
+            } => {
                 let source = t.ctx.source;
                 let candidates: Vec<ObjectId> = self
                     .player(who)
@@ -9588,6 +9601,11 @@ impl Game {
                     .iter()
                     .copied()
                     .filter(|id| !other || *id != source)
+                    .filter(|id| {
+                        filter
+                            .as_ref()
+                            .is_none_or(|f| self.matches_card(&t.ctx, *id, f))
+                    })
                     .collect();
                 t.frames.push(Frame::Pick(exact_pick(
                     who,

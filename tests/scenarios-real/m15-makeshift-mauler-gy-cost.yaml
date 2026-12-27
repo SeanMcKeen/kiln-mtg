@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Makeshift Mauler: as an additional cost, exile a creature card from your graveyard (CR 601.2h)"
+cr: ["601.2h", "118.3"]
+verifies: ["Makeshift Mauler"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Makeshift Mauler"]
+    graveyard: [Grizzly Bears, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Makeshift Mauler"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Makeshift Mauler": [4, 5] }
+  zones: { exile: [Grizzly Bears], P1.graveyard: [Forest] }

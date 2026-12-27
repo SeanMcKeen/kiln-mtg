@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glamermite: flash: cast it on an opponent's turn (CR 702.8a)"
+cr: ["702.8a", "307.1"]
+verifies: ["Glamermite"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Glamermite"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass: 1
+  - choose: "Cast Glamermite"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, "Glamermite"] }

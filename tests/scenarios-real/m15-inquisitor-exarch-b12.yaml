@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inquisitor Exarch: when it enters, mode 2, target opponent loses 2 life (CR 700.2b)"
+cr: ["700.2b", "119.3"]
+verifies: ["Inquisitor Exarch"]
+players:
+  - battlefield: [Plains, Plains]
+    hand: ["Inquisitor Exarch"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inquisitor Exarch"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

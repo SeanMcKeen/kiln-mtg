@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fevered Convulsions: {2}{B}{B}: a -1/-1 counter on target creature (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: ["Fevered Convulsions"]
+players:
+  - battlefield: ["Fevered Convulsions", Swamp, Swamp, Test Wastes, Test Wastes]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fevered Convulsions ability 1"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [5, 3] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Glamermite: when it enters, mode 1, tap target creature (CR 700.2b)"
+cr: ["700.2b", "701.26a"]
+verifies: ["Glamermite"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Glamermite"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glamermite"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

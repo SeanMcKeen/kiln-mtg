@@ -126,6 +126,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             ) => cast_cost(c)?,
             // CR 702.120a: added to the cost for each extra mode (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => cast_cost(c)?,
+            // CR 601.3b, 601.2f: a timing permission with a surcharge (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::FlashSurcharge(c)) => cast_cost(c)?,
             // CR 702.42a: all modes for an additional cost (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Entwine(c)) => cast_cost(c)?,
             // CR 702.190a; a permanent spell would enter attacking (702.190b).

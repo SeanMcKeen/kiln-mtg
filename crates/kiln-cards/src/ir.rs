@@ -322,6 +322,10 @@ pub enum Keyword {
     /// "You may cast this card as though it had flash" (Necromancy): a
     /// permission of the card itself, not the flash keyword (CR 601.3b).
     MayCastAsThoughFlash,
+    /// "You may cast this spell as though it had flash if you pay {2} more
+    /// to cast it" (Rout): the extra cost applies only when no other
+    /// permission lets it be cast then (CR 601.2f, 601.3b).
+    FlashSurcharge(Vec<CostPart>),
     /// Echo [cost] (CR 702.30a).
     Echo(Vec<CostPart>),
     /// Delve (CR 702.66a): exiling a card from your graveyard pays {1}.
@@ -3934,10 +3938,13 @@ pub enum CostPart {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         max: Option<u32>,
     },
-    /// Exile N other cards from your graveyard (escape).
+    /// Exile N other cards from your graveyard (escape); "exile a creature
+    /// card from your graveyard" (Makeshift Mauler) has a `filter`.
     ExileFromGraveyard {
         count: u32,
         other: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        filter: Option<ObjectFilter>,
     },
     /// Exile an object (e.g. "Exile a creature you control"); `remember` names it for the effect.
     Exile {

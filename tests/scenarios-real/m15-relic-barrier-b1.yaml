@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Relic Barrier: {T}: tap target artifact (CR 602.2)"
+cr: ["602.2", "701.26a"]
+verifies: ["Relic Barrier"]
+players:
+  - battlefield: ["Relic Barrier"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Relic Barrier ability 1"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+expect:
+  tapped: { Sol Ring: true }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Makeshift Mauler: with no creature card in your graveyard it can't be cast (CR 601.2h, 118.3)"
+cr: ["601.2h", "118.3"]
+verifies: [Makeshift Mauler]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Makeshift Mauler]
+    graveyard: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Makeshift Mauler"] } }

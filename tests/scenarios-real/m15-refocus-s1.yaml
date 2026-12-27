@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Refocus: untap target creature; draw 1 (CR 701.26b)"
+cr: ["701.26b", "115.1"]
+verifies: ["Refocus"]
+players:
+  - battlefield: [Island, Test Wastes, { card: Grizzly Bears, tapped: true }]
+    hand: ["Refocus"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Refocus"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Refocus"] }

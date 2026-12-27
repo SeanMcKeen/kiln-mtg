@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bump in the Night: target opponent loses 3 life (CR 119.3)"
+cr: ["119.3", "115.1"]
+verifies: ["Bump in the Night"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Bump in the Night"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bump in the Night"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: ["Bump in the Night"] }

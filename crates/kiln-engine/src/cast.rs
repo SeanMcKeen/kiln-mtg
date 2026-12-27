@@ -324,6 +324,16 @@ fn bargain_cost(def: &CardDef) -> Option<Vec<CostPart>> {
 }
 
 /// Adds cost parts (mana symbols and other parts) to a cost shape.
+/// The surcharge of "as though it had flash if you pay [cost] more".
+fn flash_surcharge(def: &CardDef) -> Option<&[CostPart]> {
+    def.abilities.iter().find_map(|a| match a {
+        kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::FlashSurcharge(c)) => {
+            Some(c.as_slice())
+        }
+        _ => None,
+    })
+}
+
 fn add_parts(shape: &mut CostShape, parts: &[CostPart]) {
     for p in parts {
         match p {
@@ -655,7 +665,35 @@ impl Game {
         } else {
             ctx
         };
-        if !self.can_pay(ctx, p, &shape.other) {
+        // CR 601.2a, 601.2h: a spell is on the stack as its costs are paid,
+        // so a card cast from the graveyard can't exile itself for its cost
+        // (Skaab Ruinator).
+        let own_card;
+        let other = if shape.spell
+            && shape
+                .other
+                .iter()
+                .any(|c| matches!(c, CostPart::ExileFromGraveyard { other: false, .. }))
+        {
+            own_card = shape
+                .other
+                .iter()
+                .map(|c| match c {
+                    CostPart::ExileFromGraveyard { count, filter, .. } => {
+                        CostPart::ExileFromGraveyard {
+                            count: *count,
+                            other: true,
+                            filter: filter.clone(),
+                        }
+                    }
+                    c => c.clone(),
+                })
+                .collect::<Vec<_>>();
+            &own_card
+        } else {
+            &shape.other
+        };
+        if !self.can_pay(ctx, p, other) {
             return false;
         }
         let fixed_life: i64 = shape
@@ -1287,6 +1325,28 @@ impl Game {
             }))
     }
 
+    /// Whether a [`kiln_cards::ir::Keyword::FlashSurcharge`] card pays its
+    /// surcharge: it's cast when a sorcery couldn't be (recorded once it's
+    /// on the stack, CR 601.2a) and no other permission allows that.
+    fn flash_surcharge_due(&self, def: &CardDef, object: ObjectId, caster: PlayerId) -> bool {
+        let off_timing = match self.obj(object).map(|o| o.zone) {
+            Some(ZoneId::Stack) => self.instant_cast.contains(&object),
+            _ => !(self.turn.active == caster && self.turn.step.is_main() && self.stack.is_empty()),
+        };
+        if !off_timing {
+            return false;
+        }
+        let mut plain = def.clone();
+        plain.abilities.retain(|a| {
+            !matches!(
+                a,
+                kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::FlashSurcharge(_))
+            )
+        });
+        !(self.cast_any_time_always(caster, &plain, object)
+            || self.conditional_flash_ok(caster, &plain, object))
+    }
+
     /// [`Game::cast_any_time`] without "as though it had flash if it targets".
     fn cast_any_time_always(&self, p: PlayerId, def: &CardDef, card: ObjectId) -> bool {
         use kiln_cards::ir::PlayerRuleKind as R;
@@ -1353,6 +1413,7 @@ impl Game {
             || def.abilities.contains(&kiln_cards::ir::Ability::Keyword(
                 kiln_cards::ir::Keyword::MayCastAsThoughFlash,
             ))
+            || flash_surcharge(def).is_some()
             || self.player_has_rule(p, R::CastAsThoughFlash)
             || (!def.is(CardType::Creature)
                 && self.player_has_rule(p, R::CastNoncreatureAsThoughFlash))
@@ -1691,7 +1752,7 @@ impl Game {
             && self.obj_def(card).is_some_and(|d| {
                 d.abilities.contains(&kiln_cards::ir::Ability::Keyword(
                     kiln_cards::ir::Keyword::MayCastAsThoughFlash,
-                ))
+                )) || flash_surcharge(d).is_some()
             });
         let restricted = {
             !sorcery_timing
@@ -2880,6 +2941,13 @@ impl Game {
                     self.escape_cost(object, p)
                 })?;
             add_parts(&mut shape, &extra);
+        }
+        // "as though it had flash if you pay {2} more" (CR 601.2f, 601.3b).
+        if ability.is_none()
+            && let Some(extra) = flash_surcharge(def)
+            && self.flash_surcharge_due(def, object, caster)
+        {
+            add_parts(&mut shape, extra);
         }
         // "This ability costs {1} less to activate for each ...": generic mana only.
         if let Some(i) = ability

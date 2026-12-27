@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stitched Drake: as an additional cost, exile a creature card from your graveyard (CR 601.2h)"
+cr: ["601.2h", "118.3"]
+verifies: ["Stitched Drake"]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: ["Stitched Drake"]
+    graveyard: [Grizzly Bears, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stitched Drake"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Stitched Drake": [3, 4] }
+  zones: { exile: [Grizzly Bears], P1.graveyard: [Forest] }

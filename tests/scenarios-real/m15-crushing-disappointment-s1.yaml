@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crushing Disappointment: each player loses 2 life; draw 2 (CR 119.3)"
+cr: ["119.3", "608.2c"]
+verifies: ["Crushing Disappointment"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Crushing Disappointment"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crushing Disappointment"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 18, P2: 18 }
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: ["Crushing Disappointment"] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Instill Infection: a -1/-1 counter on target creature; draw 1 (CR 122.1)"
+cr: ["122.1", "115.1"]
+verifies: ["Instill Infection"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Instill Infection"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Instill Infection"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [5, 3] }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Instill Infection"] }

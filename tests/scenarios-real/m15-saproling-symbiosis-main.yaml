@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Saproling Symbiosis: in your main phase it costs only its mana cost (CR 601.2f)"
+cr: ["601.3b", "601.2f"]
+verifies: [Saproling Symbiosis]
+players:
+  - battlefield: [Llanowar Elves, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Saproling Symbiosis]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Saproling Symbiosis"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Saproling Token: [1, 1] }

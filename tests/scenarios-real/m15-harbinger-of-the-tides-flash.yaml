@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Harbinger of the Tides: cast with flash for {2} more; it returns the tapped attacker (CR 601.3b, 603.2)"
+cr: ["601.3b", "601.2f"]
+verifies: [Harbinger of the Tides]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Harbinger of the Tides]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - pass: 1
+  - choose: "Cast Harbinger of the Tides"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

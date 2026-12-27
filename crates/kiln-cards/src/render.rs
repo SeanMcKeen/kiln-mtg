@@ -1526,6 +1526,10 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Sneak(c) => format!("sneak {}", costs(c)),
         Keyword::Suspend { time, cost } => format!("suspend {time}—{}", costs(cost)),
         Keyword::Echo(c) => format!("echo {}", costs(c)),
+        Keyword::FlashSurcharge(c) => format!(
+            "you may cast ~ as though it had flash if you pay {} more to cast it",
+            costs(c)
+        ),
         Keyword::Flanking => "flanking".into(),
         Keyword::Infect => "infect".into(),
         Keyword::Wither => "wither".into(),
@@ -1622,9 +1626,14 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::ExileFromGraveyard {
                 count,
                 other: false,
+                filter,
             } => format!(
-                "exile {} {} from your graveyard",
+                "exile {} {}{} from your graveyard",
                 qty(&Quantity::Fixed(i64::from(*count))),
+                filter.as_ref().map_or(String::new(), |f| format!(
+                    "{} ",
+                    filter_phrase(f, false).replace(" permanent", "")
+                )),
                 if *count == 1 { "card" } else { "cards" }
             ),
             CostPart::Sacrifice(ObjectSet::One(ObjectRef::This)) => "sacrifice ~".into(),

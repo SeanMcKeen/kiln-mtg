@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Woodwraith Strangler: exile a creature card from your graveyard: regenerate it (CR 701.19a)"
+cr: ["701.19a", "118.3"]
+verifies: [Woodwraith Strangler]
+players:
+  - battlefield: [Woodwraith Strangler, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Woodwraith Strangler ability 1"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Woodwraith Strangler (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Woodwraith Strangler] }
+  tapped: { Woodwraith Strangler: true }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Skaab Ruinator: it can't exile itself for its cost, so two other creature cards aren't enough (CR 601.2a)"
+cr: ["601.2h", "601.2a"]
+verifies: [Skaab Ruinator]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    graveyard: [Skaab Ruinator, Grizzly Bears, Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Skaab Ruinator"] } }

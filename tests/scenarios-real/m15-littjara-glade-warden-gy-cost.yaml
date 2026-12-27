@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Littjara Glade-Warden: an ability whose cost exiles a creature card from your graveyard (CR 602.2, 118.3)"
+cr: ["602.2", "118.3"]
+verifies: ["Littjara Glade-Warden"]
+players:
+  - battlefield: ["Littjara Glade-Warden", Hill Giant, Forest, Test Wastes, Test Wastes]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Littjara Glade-Warden ability 2"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Hill Giant: { "+1/+1": 2 } }
+  zones: { exile: [Grizzly Bears] }

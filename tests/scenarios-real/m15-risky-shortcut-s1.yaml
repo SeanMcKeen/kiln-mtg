@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Risky Shortcut: draw 2; each player loses 2 life (CR 121.1)"
+cr: ["121.1", "608.2c"]
+verifies: ["Risky Shortcut"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Risky Shortcut"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Risky Shortcut"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 18, P2: 18 }
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: ["Risky Shortcut"] }

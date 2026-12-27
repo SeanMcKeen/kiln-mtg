@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vault Robber: an ability whose cost exiles a creature card from your graveyard (CR 602.2, 118.3)"
+cr: ["602.2", "118.3"]
+verifies: ["Vault Robber"]
+players:
+  - battlefield: ["Vault Robber", Test Wastes]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vault Robber ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P1.battlefield: [Test Wastes, Treasure, Vault Robber] }

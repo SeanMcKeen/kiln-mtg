@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Headless Skaab: as an additional cost, exile a creature card from your graveyard (CR 601.2h)"
+cr: ["601.2h", "118.3"]
+verifies: ["Headless Skaab"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Headless Skaab"]
+    graveyard: [Grizzly Bears, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Headless Skaab"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Headless Skaab": [3, 6] }
+  zones: { exile: [Grizzly Bears], P1.graveyard: [Forest] }
+  tapped: { Headless Skaab: true }

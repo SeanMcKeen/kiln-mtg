@@ -2918,17 +2918,27 @@ fn loyalty_cost(s: &str) -> Option<i32> {
 }
 
 /// "exile a card from your graveyard", "exile two cards from your graveyard".
-fn graveyard_exile_cost(c: &mut Cur) -> Option<u32> {
+fn graveyard_exile_cost(c: &mut Cur) -> Option<(u32, Option<ObjectFilter>)> {
     let mut p = *c;
     if !p.lit("exile ") {
         return None;
     }
     let n = u32::try_from(p.number()?).ok()?;
-    if !(p.lit(" cards from your graveyard") || p.lit(" card from your graveyard")) {
+    if p.lit(" cards from your graveyard") || p.lit(" card from your graveyard") {
+        *c = p;
+        return Some((n, None));
+    }
+    // "exile a creature card from your graveyard" (CR 601.2h).
+    p.lit(" ");
+    let (f, _) = filter(&mut p)?;
+    if !(p.lit(" cards from your graveyard")
+        || p.lit(" card from your graveyard")
+        || p.lit(" from your graveyard"))
+    {
         return None;
     }
     *c = p;
-    Some(n)
+    Some((n, Some(f)))
 }
 
 fn cost_list(s: &str) -> Option<Vec<CostPart>> {
@@ -2962,10 +2972,11 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 },
                 remember: "exiled_self".into(),
             }
-        } else if let Some(count) = graveyard_exile_cost(&mut c) {
+        } else if let Some((count, filter)) = graveyard_exile_cost(&mut c) {
             CostPart::ExileFromGraveyard {
                 count,
                 other: false,
+                filter,
             }
         } else if c.s.starts_with("pay {e}") {
             c.lit("pay ");
@@ -10643,6 +10654,16 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     if c.word("rebound") {
         return Some(Keyword::Rebound);
+    }
+    // CR 601.3b: the card's own permission, with or without a surcharge.
+    if c.lit("you may cast ~ as though it had flash if you pay ") {
+        let m = c.mana()?;
+        return c
+            .lit(" more to cast it")
+            .then(|| Keyword::FlashSurcharge(vec![CostPart::Mana(m)]));
+    }
+    if c.lit("you may cast ~ as though it had flash") {
+        return Some(Keyword::MayCastAsThoughFlash);
     }
     if c.word("delve") {
         return Some(Keyword::Delve);

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rout: cast with flash for {2} more; destroy all creatures (CR 601.3b, 701.8a)"
+cr: ["601.3b", "701.8a"]
+verifies: [Rout]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rout]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - pass: 1
+  - choose: "Cast Rout"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

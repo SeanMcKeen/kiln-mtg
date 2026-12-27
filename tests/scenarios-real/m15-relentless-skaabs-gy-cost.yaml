@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Relentless Skaabs: as an additional cost, exile a creature card from your graveyard (CR 601.2h)"
+cr: ["601.2h", "118.3"]
+verifies: ["Relentless Skaabs"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Relentless Skaabs"]
+    graveyard: [Grizzly Bears, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Relentless Skaabs"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Relentless Skaabs": [4, 4] }
+  zones: { exile: [Grizzly Bears], P1.graveyard: [Forest] }

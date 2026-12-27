@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twilight's Call: each player returns all creature cards from their graveyard to the battlefield (CR 608.2c)"
+cr: ["601.3b", "608.2c"]
+verifies: [Twilight's Call]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Twilight's Call"]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+    graveyard: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Twilight's Call"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes] , P2.battlefield: [Hill Giant] }

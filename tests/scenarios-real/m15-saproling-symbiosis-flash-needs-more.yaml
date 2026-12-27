@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Saproling Symbiosis: at instant speed it costs {2} more, so four lands aren't enough (CR 601.2f)"
+cr: ["601.3b", "601.2f"]
+verifies: [Saproling Symbiosis]
+players:
+  - battlefield: [Llanowar Elves, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Saproling Symbiosis]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass: 1
+  - check: { decision: { player: P1, options_exclude: ["Cast Saproling Symbiosis"] } }

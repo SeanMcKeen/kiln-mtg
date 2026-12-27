@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ghitu Fire: cast with flash for {2} more; X damage to any target (CR 601.3b, 107.3)"
+cr: ["601.3b", "107.3"]
+verifies: [Ghitu Fire]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ghitu Fire]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - pass: 1
+  - choose: "Cast Ghitu Fire"
+  - choose: "Choose 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }

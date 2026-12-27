@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rust Harvester: exile an artifact card from your graveyard: a +1/+1 counter, then damage equal to its power (CR 602.2, 118.3)"
+cr: ["602.2", "118.3"]
+verifies: [Rust Harvester]
+players:
+  - battlefield: [Rust Harvester, Test Wastes, Test Wastes]
+    graveyard: [Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rust Harvester ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Rust Harvester: [2, 2] }
+  life: { P2: 18 }
