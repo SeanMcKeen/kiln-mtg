@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shattering Blow: exile target artifact (CR 406.2)"
+cr: ["406.2", "115.1"]
+verifies: ["Shattering Blow"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: ["Shattering Blow"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shattering Blow"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Sol Ring] }

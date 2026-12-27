@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Banners Raised: creatures you control get +1/+0 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Banners Raised"]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: ["Banners Raised"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Banners Raised"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [3, 2] }

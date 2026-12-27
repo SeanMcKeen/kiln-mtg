@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wring Flesh: target creature gets -3/-1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Wring Flesh"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Wring Flesh"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wring Flesh"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { "Craw Wurm": [3, 3] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Righteous Blow: deals 2 damage to target attacking creature (CR 120.3a)"
+cr: ["120.3a", "506.4"]
+verifies: ["Righteous Blow"]
+players:
+  - battlefield: [Plains]
+    hand: ["Righteous Blow"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass: 1
+  - choose: "Cast Righteous Blow"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

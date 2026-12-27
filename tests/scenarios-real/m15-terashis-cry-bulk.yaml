@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Terashi's Cry: tap target creatures (CR 701.26a)"
+cr: ["701.26a", "115.1"]
+verifies: ["Terashi's Cry"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Terashi's Cry"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Terashi's Cry"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

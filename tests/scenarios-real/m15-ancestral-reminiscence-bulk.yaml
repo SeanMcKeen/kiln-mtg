@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ancestral Reminiscence: draw 3, then discard 1 (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: ["Ancestral Reminiscence"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ancestral Reminiscence"]
+    library: [Memnite, Ornithopter, Sol Ring, Island]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ancestral Reminiscence"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  zones: { P1.hand: [Ornithopter, Sol Ring], P1.graveyard: ["Ancestral Reminiscence", Memnite] }

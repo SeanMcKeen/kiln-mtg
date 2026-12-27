@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Give In to Violence: target creature gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Give In to Violence"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Give In to Violence"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Give In to Violence"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [4, 4] }

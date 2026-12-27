@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pharika's Cure: deals 2 damage to a creature and you gain 2 life (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Pharika's Cure"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: ["Pharika's Cure"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pharika's Cure"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

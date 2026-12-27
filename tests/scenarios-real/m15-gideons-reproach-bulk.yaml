@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gideon's Reproach: deals 4 damage to target attacking creature (CR 120.3a)"
+cr: ["120.3a", "506.4"]
+verifies: ["Gideon's Reproach"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Gideon's Reproach"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Craw Wurm attacks P1 }
+  - pass: 1
+  - choose: "Cast Gideon's Reproach"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Righteous Charge: creatures you control get +2/+2 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Righteous Charge"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Grizzly Bears]
+    hand: ["Righteous Charge"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Righteous Charge"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [4, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Douse in Gloom: deals 2 damage to a creature and you gain 2 life (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Douse in Gloom"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Douse in Gloom"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Douse in Gloom"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

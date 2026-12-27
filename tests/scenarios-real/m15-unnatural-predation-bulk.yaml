@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Unnatural Predation: target creature gets +1/+1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Unnatural Predation"]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: ["Unnatural Predation"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Predation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [3, 3] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Breath of Malfegor: deals 5 damage to a player (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Breath of Malfegor"]
+players:
+  - battlefield: [Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Breath of Malfegor"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Breath of Malfegor"
+  - choose: "Pay with Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }

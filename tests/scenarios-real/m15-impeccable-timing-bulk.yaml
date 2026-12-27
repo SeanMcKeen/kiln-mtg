@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Impeccable Timing: deals 3 damage to target attacking creature (CR 120.3a)"
+cr: ["120.3a", "506.4"]
+verifies: ["Impeccable Timing"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Impeccable Timing"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Hill Giant attacks P1 }
+  - pass: 1
+  - choose: "Cast Impeccable Timing"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

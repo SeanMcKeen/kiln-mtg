@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Path of Anger's Flame: creatures you control get +2/+0 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Path of Anger's Flame"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Path of Anger's Flame"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Path of Anger's Flame"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [4, 2] }

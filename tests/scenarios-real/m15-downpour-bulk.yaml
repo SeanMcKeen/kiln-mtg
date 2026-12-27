@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Downpour: tap target creatures (CR 701.26a)"
+cr: ["701.26a", "115.1"]
+verifies: ["Downpour"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Downpour"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Downpour"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

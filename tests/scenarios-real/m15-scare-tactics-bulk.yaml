@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scare Tactics: creatures you control get +1/+0 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Scare Tactics"]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: ["Scare Tactics"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scare Tactics"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [3, 2] }

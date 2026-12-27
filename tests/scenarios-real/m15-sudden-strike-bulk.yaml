@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sudden Strike: destroy target attacking or blocking creature (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Sudden Strike"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Sudden Strike"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Hill Giant attacks P1 }
+  - pass: 1
+  - choose: "Cast Sudden Strike"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

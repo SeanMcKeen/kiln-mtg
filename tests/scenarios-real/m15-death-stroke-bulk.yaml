@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Death Stroke: destroy target tapped creature (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Death Stroke"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: ["Death Stroke"]
+  - { battlefield: [{ card: Hill Giant, tapped: true }] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Death Stroke"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

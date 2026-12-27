@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Enhanced Awareness: draw 3, then discard 1 (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: ["Enhanced Awareness"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Enhanced Awareness"]
+    library: [Memnite, Ornithopter, Sol Ring, Island]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Enhanced Awareness"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  zones: { P1.hand: [Ornithopter, Sol Ring], P1.graveyard: ["Enhanced Awareness", Memnite] }

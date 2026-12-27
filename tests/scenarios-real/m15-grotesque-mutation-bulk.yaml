@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Grotesque Mutation: target creature gets +3/+1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Grotesque Mutation"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Grotesque Mutation"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grotesque Mutation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [5, 3] }

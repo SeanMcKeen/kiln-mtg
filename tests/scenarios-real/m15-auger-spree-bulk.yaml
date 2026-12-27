@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Auger Spree: target creature gets +4/-4 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Auger Spree"]
+players:
+  - battlefield: [Swamp, Mountain, Test Wastes]
+    hand: ["Auger Spree"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Auger Spree"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm] }

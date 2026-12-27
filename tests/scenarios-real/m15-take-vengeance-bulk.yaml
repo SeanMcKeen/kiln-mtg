@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Take Vengeance: destroy target tapped creature (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Take Vengeance"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Take Vengeance"]
+  - { battlefield: [{ card: Hill Giant, tapped: true }] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Take Vengeance"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

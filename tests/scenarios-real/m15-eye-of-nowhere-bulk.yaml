@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Eye of Nowhere: return a permanent to its owner's hand (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Eye of Nowhere"]
+players:
+  - battlefield: [Island, Island]
+    hand: ["Eye of Nowhere"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eye of Nowhere"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant] }

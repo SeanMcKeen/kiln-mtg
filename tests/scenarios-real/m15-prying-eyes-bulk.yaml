@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Prying Eyes: draw 4, then discard 2 (CR 121.1)"
+cr: ["121.1", "701.9a"]
+verifies: ["Prying Eyes"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Prying Eyes"]
+    library: [Memnite, Ornithopter, Sol Ring, Island, Plains]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Prying Eyes"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+  - choose: "Discard Ornithopter"
+expect:
+  zones: { P1.hand: [Sol Ring, Island], P1.graveyard: ["Prying Eyes", Memnite, Ornithopter] }

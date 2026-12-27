@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Languish: all creatures get -4/-4 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Languish"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Languish"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Languish"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: [Grizzly Bears, "Languish"] }

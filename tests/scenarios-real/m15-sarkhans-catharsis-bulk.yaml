@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sarkhan's Catharsis: deals 5 damage to a player (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Sarkhan's Catharsis"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Sarkhan's Catharsis"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sarkhan's Catharsis"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }

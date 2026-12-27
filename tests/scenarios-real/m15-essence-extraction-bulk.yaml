@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Essence Extraction: deals 3 damage to a creature and you gain 3 life (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Essence Extraction"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: ["Essence Extraction"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Essence Extraction"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P1: 23 }

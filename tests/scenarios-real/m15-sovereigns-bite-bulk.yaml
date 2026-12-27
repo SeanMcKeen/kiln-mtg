@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sovereign's Bite: drain 3 (CR 119.3)"
+cr: ["119.3", "608.2c"]
+verifies: ["Sovereign's Bite"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Sovereign's Bite"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sovereign's Bite"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

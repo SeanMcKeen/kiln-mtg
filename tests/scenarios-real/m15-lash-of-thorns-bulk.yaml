@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lash of Thorns: target creature gets +2/+1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Lash of Thorns"]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: ["Lash of Thorns"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lash of Thorns"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [4, 3] }

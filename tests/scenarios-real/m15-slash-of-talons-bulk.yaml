@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Slash of Talons: deals 2 damage to target attacking creature (CR 120.3a)"
+cr: ["120.3a", "506.4"]
+verifies: ["Slash of Talons"]
+players:
+  - battlefield: [Plains]
+    hand: ["Slash of Talons"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass: 1
+  - choose: "Cast Slash of Talons"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

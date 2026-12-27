@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rain of Embers: deals 1 damage to each creature and each player (CR 120.3a)"
+cr: ["120.3a", "120.3c"]
+verifies: ["Rain of Embers"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: ["Rain of Embers"]
+  - { battlefield: [Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rain of Embers"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }
+  zones: { P2.graveyard: [Memnite] }

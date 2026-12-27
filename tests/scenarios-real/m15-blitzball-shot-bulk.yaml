@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blitzball Shot: target creature gets +3/+3 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Blitzball Shot"]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: ["Blitzball Shot"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blitzball Shot"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [5, 5] }

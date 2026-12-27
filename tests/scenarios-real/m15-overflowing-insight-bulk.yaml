@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Overflowing Insight: target player draws 7 (CR 121.1)"
+cr: ["121.1", "115.1"]
+verifies: ["Overflowing Insight"]
+players:
+  - battlefield: [Island, Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Overflowing Insight"]
+    library: [Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Overflowing Insight"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp, Forest] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Seize the Initiative: target creature gets +1/+1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Seize the Initiative"]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Seize the Initiative"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seize the Initiative"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [3, 3] }

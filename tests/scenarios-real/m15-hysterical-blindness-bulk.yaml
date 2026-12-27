@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hysterical Blindness: creatures your opponents control get -4/+0 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Hysterical Blindness"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Hysterical Blindness"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hysterical Blindness"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Craw Wurm": [2, 4] }
