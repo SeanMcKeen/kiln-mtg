@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fists of the Anvil: target creature gets +4/+0 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Fists of the Anvil]
+players:
+  - battlefield: [Test Wastes, Mountain, Grizzly Bears]
+    hand: [Fists of the Anvil]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fists of the Anvil"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 2] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aegis of the Heavens: target creature gets +1/+7 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Aegis of the Heavens]
+players:
+  - battlefield: [Test Wastes, Plains, Grizzly Bears]
+    hand: [Aegis of the Heavens]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aegis of the Heavens"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 9] }

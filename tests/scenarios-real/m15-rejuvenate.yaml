@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rejuvenate: you gain 6 life (CR 119.3)"
+cr: ["119.3", "608.2"]
+verifies: [Rejuvenate]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Forest]
+    hand: [Rejuvenate]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rejuvenate"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Forest"
+  - pass_all
+expect:
+  life: { P1: 26 }

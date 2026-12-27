@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scrap: destroy target artifact (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Scrap]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain]
+    hand: [Scrap]
+  - battlefield: [Sol Ring]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scrap"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

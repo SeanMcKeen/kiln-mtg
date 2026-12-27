@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Engulfing Eruption: 5 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Engulfing Eruption]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain, Mountain]
+    hand: [Engulfing Eruption]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Engulfing Eruption"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

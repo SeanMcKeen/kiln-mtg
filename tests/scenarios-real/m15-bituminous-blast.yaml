@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bituminous Blast: 4 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Bituminous Blast]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Swamp, Mountain]
+    hand: [Bituminous Blast]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bituminous Blast"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Swamp, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

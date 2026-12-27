@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wielding the Green Dragon: target creature gets +4/+4 (CR 611.2c)"
+cr: ["611.2c", "115.1"]
+verifies: [Wielding the Green Dragon]
+players:
+  - battlefield: [Test Wastes, Forest, Grizzly Bears]
+    hand: [Wielding the Green Dragon]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wielding the Green Dragon"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 6] }

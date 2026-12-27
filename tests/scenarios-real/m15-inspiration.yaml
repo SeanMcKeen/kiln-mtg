@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Inspiration: target player draws two cards (CR 121.1)"
+cr: ["121.1", "115.1"]
+verifies: [Inspiration]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Island]
+    hand: [Inspiration]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inspiration"
+  - choose: Target P1
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Island"
+  - pass_all
+expect:
+  zones: { P1.library: [Test Wastes] }

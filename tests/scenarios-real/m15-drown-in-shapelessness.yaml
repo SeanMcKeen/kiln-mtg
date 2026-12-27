@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Drown in Shapelessness: bounce target creature (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: [Drown in Shapelessness]
+players:
+  - battlefield: [Test Wastes, Island]
+    hand: [Drown in Shapelessness]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Drown in Shapelessness"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }

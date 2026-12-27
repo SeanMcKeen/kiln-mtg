@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Obsessive Search: draw a card (CR 121.1)"
+cr: ["121.1", "608.2"]
+verifies: [Obsessive Search]
+players:
+  - battlefield: [Island]
+    hand: [Obsessive Search]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Obsessive Search"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.library: [Ornithopter, Test Wastes] }

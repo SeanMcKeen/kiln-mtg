@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Repulsor Rays: 3 damage to target creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: [Repulsor Rays]
+players:
+  - battlefield: [Mountain]
+    hand: [Repulsor Rays]
+  - battlefield: [Grizzly Bears]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Repulsor Rays"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

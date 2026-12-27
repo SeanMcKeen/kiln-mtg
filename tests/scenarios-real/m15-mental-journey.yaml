@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mental Journey: draw three cards (CR 121.1)"
+cr: ["121.1", "608.2"]
+verifies: [Mental Journey]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Island, Island]
+    hand: [Mental Journey]
+    library: [Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mental Journey"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.library: [] }
