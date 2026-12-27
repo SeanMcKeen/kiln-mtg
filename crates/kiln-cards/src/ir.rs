@@ -235,6 +235,8 @@ pub enum Keyword {
     Bushido(u32),
     /// Graft N (CR 702.58a).
     Graft(u32),
+    /// Dredge N (CR 702.52a), from the graveyard.
+    Dredge(u32),
     /// Rampage N (CR 702.23a).
     Rampage(u32),
     /// Backup N (CR 702.165a).
@@ -615,6 +617,10 @@ pub enum ReplaceEvent {
         /// "except the first one they draw in each of their draw steps".
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         except_first_in_draw_step: bool,
+        /// Dredge: it functions only while its card is in its owner's
+        /// graveyard, for that player's draws (CR 702.52a).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        from_graveyard: bool,
     },
     /// "If [object] would be put into a graveyard from anywhere".
     WouldGoToGraveyard(ObjectFilter),

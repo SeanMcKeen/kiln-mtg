@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Moldervine Cloak: dredge 2 replaces the draw: mill 2, return it to hand (CR 702.52a)"
+cr: ["702.52a", "614.11"]
+verifies: ["Moldervine Cloak"]
+players:
+  - battlefield: []
+    library: [Memnite, Ornithopter, Sol Ring]
+    graveyard: ["Moldervine Cloak"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: ["Moldervine Cloak"], P1.library: [Sol Ring], P1.graveyard: [Memnite, Ornithopter] }

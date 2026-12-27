@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shenanigans and Darkblast: the drawing player chooses which dredge to apply (CR 616.1)"
+cr: ["616.1", "702.52a"]
+verifies: [Darkblast]
+players:
+  - battlefield: []
+    library: [Memnite, Ornithopter, Sol Ring, Plains, Island]
+    graveyard: [Shenanigans, Darkblast]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: "Apply Darkblast ability 3"
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Darkblast], P1.graveyard: [Shenanigans, Memnite, Ornithopter, Sol Ring], P1.library: [Plains, Island] }

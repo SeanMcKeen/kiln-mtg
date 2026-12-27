@@ -115,6 +115,7 @@ impl Game {
                 let ReplaceEvent::WouldDraw {
                     by,
                     except_first_in_draw_step,
+                    from_graveyard: false,
                 } = &r.event
                 else {
                     continue;
@@ -132,6 +133,41 @@ impl Game {
                 }
                 if let Some(c) = &r.condition {
                     let ctx = self.replacement_ctx(rref, o.controller, p, applied);
+                    if !self.condition(&ctx, c) {
+                        continue;
+                    }
+                }
+                out.push(rref);
+            }
+        }
+        // CR 702.52a: dredge functions while its card is in the drawing
+        // player's graveyard.
+        for &source in &self.player(p).graveyard {
+            let Some(o) = self.obj(source) else { continue };
+            for (i, a) in self.def(o.def).abilities.iter().enumerate() {
+                let Ability::Replacement(r) = a else { continue };
+                if !matches!(
+                    r.event,
+                    ReplaceEvent::WouldDraw {
+                        from_graveyard: true,
+                        ..
+                    }
+                ) {
+                    continue;
+                }
+                let Ok(ability) = u8::try_from(i) else {
+                    continue;
+                };
+                let rref = ReplacementRef {
+                    source,
+                    def: o.def,
+                    ability,
+                };
+                if applied.contains(&rref) {
+                    continue;
+                }
+                if let Some(c) = &r.condition {
+                    let ctx = self.replacement_ctx(rref, o.owner, p, applied);
                     if !self.condition(&ctx, c) {
                         continue;
                     }
@@ -178,7 +214,14 @@ impl Game {
     /// CR 614.6: the draw never happens; the replacement's effect does,
     /// carrying what has been applied so far (CR 616.1f).
     fn apply_draw_replacement(&mut self, t: &DrawTask, r: ReplacementRef) {
-        let controller = self.obj(r.source).map_or(t.player, |o| o.controller);
+        // A card in a graveyard is its owner's (dredge, CR 702.52a).
+        let controller = self.obj(r.source).map_or(t.player, |o| {
+            if o.zone == crate::state::ZoneId::Graveyard(o.owner) {
+                o.owner
+            } else {
+                o.controller
+            }
+        });
         let ctx = self.replacement_ctx(r, controller, t.player, &t.applied);
         self.log(Event::Replaced {
             source: r.source,

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gatekeeper Gargoyle: a counter for each Gate you control (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Gatekeeper Gargoyle]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Azorius Guildgate, Boros Guildgate]
+    hand: [Gatekeeper Gargoyle]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gatekeeper Gargoyle"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Azorius Guildgate, Boros Guildgate"
+  - pass_all
+expect:
+  pt: { Gatekeeper Gargoyle: [5, 5] }

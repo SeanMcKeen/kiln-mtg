@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Greater Mossdog: dredge is optional; declining draws the card (CR 702.52a)"
+cr: ["702.52a", "614.11"]
+verifies: [Greater Mossdog]
+players:
+  - battlefield: []
+    library: [Memnite, Ornithopter, Sol Ring, Plains]
+    graveyard: [Greater Mossdog]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: "No"
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Greater Mossdog] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Greater Mossdog: dredge 3 replaces the draw: mill 3, return it to hand (CR 702.52a)"
+cr: ["702.52a", "614.11"]
+verifies: ["Greater Mossdog"]
+players:
+  - battlefield: []
+    library: [Memnite, Ornithopter, Sol Ring, Plains]
+    graveyard: ["Greater Mossdog"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: ["Greater Mossdog"], P1.library: [Plains], P1.graveyard: [Memnite, Ornithopter, Sol Ring] }

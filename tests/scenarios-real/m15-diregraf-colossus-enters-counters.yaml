@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Diregraf Colossus: enters with a +1/+1 counter for each counted card (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: ["Diregraf Colossus"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Diregraf Colossus"]
+    graveyard: [Diregraf Ghoul, Walking Corpse, Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Diregraf Colossus"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Diregraf Colossus": [4, 4] }
+  counters: { "Diregraf Colossus": { "+1/+1": 2 } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shenanigans: dredge 1 replaces the draw: mill 1, return it to hand (CR 702.52a)"
+cr: ["702.52a", "614.11"]
+verifies: ["Shenanigans"]
+players:
+  - battlefield: []
+    library: [Memnite, Ornithopter]
+    graveyard: ["Shenanigans"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: ["Shenanigans"], P1.library: [Ornithopter], P1.graveyard: [Memnite] }

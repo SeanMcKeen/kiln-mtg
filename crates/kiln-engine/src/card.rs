@@ -787,6 +787,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
                 Ability::Keyword(ir::Keyword::Ingest) => Some(ingest()),
+                Ability::Keyword(ir::Keyword::Dredge(n)) => Some(dredge(*n)),
                 Ability::Keyword(ir::Keyword::ForMirrodin) => Some(for_mirrodin()),
                 Ability::Keyword(ir::Keyword::Reinforce { n, cost }) => {
                     Some(reinforce(*n, cost.clone()))
@@ -2938,6 +2939,44 @@ fn graft(n: u32) -> [Ability; 2] {
             ]))),
         }),
     ]
+}
+
+/// CR 702.52a: "As long as you have at least N cards in your library, if
+/// you would draw a card, you may instead mill N cards and return this card
+/// from your graveyard to your hand" (only from the graveyard). Declining
+/// draws the card; that draw carries this replacement as applied, so
+/// another dredge card can still replace it (CR 616.1f).
+fn dredge(n: u32) -> Ability {
+    let n = Quantity::Fixed(i64::from(n));
+    Ability::Replacement(ir::ReplacementAbility {
+        event: ir::ReplaceEvent::WouldDraw {
+            by: ir::PlayerRel::You,
+            except_first_in_draw_step: false,
+            from_graveyard: true,
+        },
+        instead: ir::Effect::IfDoes {
+            who: ir::PlayerRef::You,
+            action: Box::new(ir::Effect::Mill {
+                who: ir::PlayerRef::You,
+                count: n.clone(),
+                remember: None,
+            }),
+            then: Box::new(ir::Effect::Move {
+                what: ir::ObjectSet::One(ir::ObjectRef::This),
+                to: ir::Destination::Hand,
+                under_owners: false,
+            }),
+            otherwise: Some(Box::new(ir::Effect::Draw {
+                who: ir::PlayerRef::You,
+                amount: Quantity::Fixed(1),
+            })),
+        },
+        // CR 702.52b: not with fewer than N cards in the library.
+        condition: Some(ir::Condition::AtLeast(
+            Quantity::Expr(ir::QuantityExpr::CardsInLibrary(ir::PlayerRef::You)),
+            n,
+        )),
+    })
 }
 
 fn bushido(n: u32) -> Ability {

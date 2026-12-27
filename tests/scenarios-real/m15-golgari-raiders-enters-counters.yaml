@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Golgari Raiders: enters with a +1/+1 counter for each counted card (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: ["Golgari Raiders"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Golgari Raiders"]
+    graveyard: [Grizzly Bears, Hill Giant, Lightning Bolt]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Golgari Raiders"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Golgari Raiders": [2, 2] }
+  counters: { "Golgari Raiders": { "+1/+1": 2 } }

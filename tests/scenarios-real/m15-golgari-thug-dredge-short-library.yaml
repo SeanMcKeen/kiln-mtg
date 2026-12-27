@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Golgari Thug: with fewer than 4 cards in the library it can't dredge (CR 702.52b)"
+cr: ["702.52b", "504.1"]
+verifies: [Golgari Thug]
+players:
+  - battlefield: []
+    library: [Memnite, Ornithopter, Sol Ring]
+    graveyard: [Golgari Thug]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - pass_all
+  - check: { step: draw }
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Golgari Thug] }

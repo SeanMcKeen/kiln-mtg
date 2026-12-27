@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Avatar of the Resolute: a counter for each other creature you control with a +1/+1 counter (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Avatar of the Resolute]
+players:
+  - battlefield: [Forest, Forest, { card: Grizzly Bears, counters: { "+1/+1": 1 } }, Memnite]
+    hand: [Avatar of the Resolute]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Avatar of the Resolute"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  pt: { Avatar of the Resolute: [4, 3] }

@@ -10657,6 +10657,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .and_then(|n| u32::try_from(n).ok())
             .map(Keyword::Graft);
     }
+    if c.lit("dredge ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Dredge);
+    }
     if c.lit("rampage ") {
         return c
             .number()
@@ -13290,6 +13296,22 @@ fn static_line(line: &str) -> Option<Ability> {
                 instead: Effect::EntersWithCounters {
                     counter,
                     amount: Quantity::Expr(QuantityExpr::ColorsSpentToCast(ObjectRef::This)),
+                },
+                condition: None,
+            }));
+        }
+        // "~ enters with a +1/+1 counter on it for each creature card in
+        // your graveyard" (Golgari Grave-Troll; CR 614.1c).
+        if amount == Quantity::Fixed(1)
+            && c.lit(" counter on it for each ")
+            && let Some(q) = for_each_qty(&mut c)
+            && c.done()
+        {
+            return Some(Ability::Replacement(ReplacementAbility {
+                event: ReplaceEvent::WouldEnter(this),
+                instead: Effect::EntersWithCounters {
+                    counter,
+                    amount: Quantity::Expr(q),
                 },
                 condition: None,
             }));

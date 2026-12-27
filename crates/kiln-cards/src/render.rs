@@ -1270,6 +1270,17 @@ fn ability(a: &Ability) -> String {
                 "~ enters with a {} counter on it for each color of mana spent to cast it",
                 counter_word(counter)
             ),
+            (
+                ReplaceEvent::WouldEnter(f),
+                Effect::EntersWithCounters {
+                    counter,
+                    amount: Quantity::Expr(e),
+                },
+            ) if f.this && r.condition.is_none() && for_each_text(e).is_some() => format!(
+                "~ enters with a {} counter on it for each {}",
+                counter_word(counter),
+                for_each_text(e).unwrap_or_default()
+            ),
             (ReplaceEvent::WouldEnter(f), Effect::EntersWithCounters { counter, amount })
                 if f.this =>
             {
@@ -1454,6 +1465,7 @@ fn keyword(k: &Keyword) -> String {
         }
         Keyword::Bushido(n) => format!("bushido {n}"),
         Keyword::Graft(n) => format!("graft {n}"),
+        Keyword::Dredge(n) => format!("dredge {n}"),
         Keyword::Rampage(n) => format!("rampage {n}"),
         Keyword::Backup(n) => format!("backup {n}"),
         Keyword::ForMirrodin => "for mirrodin!".into(),
@@ -6643,6 +6655,17 @@ fn for_each_text_q(q: &Quantity) -> Option<String> {
 fn for_each_text(e: &QuantityExpr) -> Option<String> {
     Some(match e {
         QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
+        // "creature card in your graveyard" (Golgari Grave-Troll).
+        QuantityExpr::Count(f)
+            if f.zone == Some(ZoneName::Graveyard) && f.owner == PlayerRel::You =>
+        {
+            let bare = ObjectFilter {
+                zone: None,
+                owner: PlayerRel::Any,
+                ..f.clone()
+            };
+            format!("{} card in your graveyard", filter_phrase(&bare, false))
+        }
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
         QuantityExpr::BlockingThis => "creature blocking it".into(),
         QuantityExpr::Plus(q, -1) if **q == Quantity::Expr(QuantityExpr::BlockingThis) => {
