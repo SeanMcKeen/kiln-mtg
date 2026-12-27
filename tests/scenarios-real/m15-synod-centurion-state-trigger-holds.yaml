@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Synod Centurion: while you control Millstone it stays (CR 603.8)"
+cr: ["603.8"]
+verifies: ["Synod Centurion"]
+players:
+  - battlefield: ["Synod Centurion", Millstone]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Synod Centurion", Millstone] }

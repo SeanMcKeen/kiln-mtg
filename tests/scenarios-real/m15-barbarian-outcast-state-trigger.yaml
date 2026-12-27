@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Barbarian Outcast: when you control no Swamps, sacrifice it (a state trigger, CR 603.8)"
+cr: ["603.8", "701.21a"]
+verifies: ["Barbarian Outcast"]
+players:
+  - battlefield: ["Barbarian Outcast"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Barbarian Outcast"] }

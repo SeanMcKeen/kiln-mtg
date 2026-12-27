@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pirate Ship: while you control Island it stays (CR 603.8)"
+cr: ["603.8"]
+verifies: ["Pirate Ship"]
+players:
+  - battlefield: ["Pirate Ship", Island]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Pirate Ship", Island] }

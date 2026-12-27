@@ -11214,6 +11214,12 @@ fn counters_put_on_this(c: &mut Cur) -> Option<CounterKind> {
 }
 
 fn trigger_phrase(s: &str) -> Option<Trigger> {
+    // A state trigger: "when you control no Islands" (CR 603.8).
+    if s.starts_with("you control no ")
+        && let Some(c) = activation_condition(s)
+    {
+        return Some(Trigger::State(c));
+    }
     // "one or more opponents each lose exactly 1 life" (Ob Nixilis, Captive
     // Kingpin; CR 603.2c).
     if let Some(n) = s

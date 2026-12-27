@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Tethered Griffin: while you control Glorious Anthem it stays (CR 603.8)"
+cr: ["603.8"]
+verifies: ["Tethered Griffin"]
+players:
+  - battlefield: ["Tethered Griffin", Glorious Anthem]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Tethered Griffin", Glorious Anthem] }

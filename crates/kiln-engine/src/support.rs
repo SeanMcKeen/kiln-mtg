@@ -1165,6 +1165,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
     match t {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
         T::ThisTurn(t) => trigger(t),
+        T::State(c) => condition(c),
         T::Cycled
         | T::RingTemptsYou
         | T::AttackerBlockedBy { .. }

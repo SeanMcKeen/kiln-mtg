@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dandân: destroying your last Island triggers the sacrifice (CR 603.8)"
+cr: ["603.8", "701.8a"]
+verifies: [Dandân]
+players:
+  - battlefield: [Dandân, Island, Mountain, Test Wastes]
+    hand: [Stone Rain]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stone Rain"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dandân, Island, Stone Rain] }

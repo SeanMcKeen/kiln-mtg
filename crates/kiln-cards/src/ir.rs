@@ -858,6 +858,10 @@ pub enum Trigger {
     Chapter(u32),
     /// Several trigger conditions for one ability ("When ~ enters and whenever …").
     AnyOf(Vec<Trigger>),
+    /// A state trigger, "when [condition]" (CR 603.8): it triggers whenever
+    /// the condition holds and it isn't already waiting to go on the stack
+    /// or on the stack ("when you control no Islands").
+    State(Condition),
 }
 
 /// Where a played card came from, for [`Trigger::Plays`].

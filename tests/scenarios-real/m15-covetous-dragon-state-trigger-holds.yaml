@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Covetous Dragon: while you control Millstone it stays (CR 603.8)"
+cr: ["603.8"]
+verifies: ["Covetous Dragon"]
+players:
+  - battlefield: ["Covetous Dragon", Millstone]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Covetous Dragon", Millstone] }

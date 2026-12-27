@@ -2102,6 +2102,10 @@ pub struct CardPool {
     /// (Vivi's Persistence; CR 113.6m); only then are graveyards scanned.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_graveyard_triggers: bool,
+    /// Whether some triggered ability is a state trigger (CR 603.8); only
+    /// then are they checked before each priority.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    has_state_triggers: bool,
     /// Whether some filter asks for "the creature it's blocking"; only then
     /// do games remember the blocks of blockers that left.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -5002,6 +5006,9 @@ impl CardPool {
                 Ability::Keyword(ir::Keyword::Undying | ir::Keyword::Persist)
             )
         });
+        self.has_state_triggers |= def.abilities.iter().any(
+            |a| matches!(a, Ability::Triggered(t) if matches!(t.trigger, ir::Trigger::State(_))),
+        );
         self.has_graveyard_triggers |= def.abilities.iter().any(|a| {
             matches!(a, Ability::Triggered(t) if t.condition == Some(ir::Condition::ThisInGraveyard))
         });
@@ -5140,6 +5147,11 @@ impl CardPool {
     /// Whether graveyards are scanned for triggers; see the field.
     pub fn has_graveyard_triggers(&self) -> bool {
         self.has_graveyard_triggers
+    }
+
+    /// Whether state triggers are checked; see the field.
+    pub fn has_state_triggers(&self) -> bool {
+        self.has_state_triggers
     }
 
     /// Whether games remember the blocks of blockers that left; see the field.

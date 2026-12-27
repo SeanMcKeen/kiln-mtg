@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Barbarian Outcast: while you control Swamp it stays (CR 603.8)"
+cr: ["603.8"]
+verifies: ["Barbarian Outcast"]
+players:
+  - battlefield: ["Barbarian Outcast", Swamp]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Barbarian Outcast", Swamp] }

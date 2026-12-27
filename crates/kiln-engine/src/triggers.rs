@@ -361,6 +361,55 @@ impl Game {
         self.pending_triggers.extend(found);
     }
 
+    /// CR 603.8: a state trigger triggers as soon as its condition holds,
+    /// and not again until it has left the stack. Checked when triggered
+    /// abilities would next be put on the stack, the next opportunity.
+    fn check_state_triggers(&mut self) {
+        if !self.pool.has_state_triggers() {
+            return;
+        }
+        let mut found: Vec<PendingTrigger> = Vec::new();
+        for &source in &self.battlefield {
+            let Some(o) = self.obj(source) else { continue };
+            for (r, t) in self.triggered_of(source) {
+                let Trigger::State(c) = &t.trigger else {
+                    continue;
+                };
+                let waiting = self
+                    .pending_triggers
+                    .iter()
+                    .any(|p| p.source == source && p.ability == r.ability)
+                    || self
+                        .stack
+                        .iter()
+                        .any(|i| i.object == source && i.ability == Some(r.ability));
+                if waiting {
+                    continue;
+                }
+                let ctx = EffectCtx::new(r, source, o.controller);
+                if self.condition(&ctx, c) {
+                    found.push(PendingTrigger {
+                        source,
+                        source_def: r.def,
+                        ability: r.ability,
+                        controller: o.controller,
+                        info: TriggerInfo {
+                            became: None,
+                            object: None,
+                            player: None,
+                            lki: None,
+                            mana: None,
+                            stack_ability: None,
+                            amount: None,
+                        },
+                        delayed: None,
+                    });
+                }
+            }
+        }
+        self.pending_triggers.extend(found);
+    }
+
     pub(crate) fn match_triggers(&mut self, e: &Event) {
         let mut found: Vec<PendingTrigger> = Vec::new();
         // Permanents on the battlefield now.
@@ -1624,6 +1673,9 @@ impl Game {
     pub(crate) fn stack_triggers_step(&mut self, mut t: StackTriggersTask) {
         if !t.started {
             self.flush_life_batch();
+        }
+        if !t.started {
+            self.check_state_triggers();
         }
         // CR 800.4d: abilities controlled by players who left don't go on the stack.
         self.pending_triggers

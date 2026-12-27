@@ -6205,6 +6205,7 @@ fn trigger(tr: &Trigger) -> String {
 
 fn trigger_raw(tr: &Trigger) -> String {
     match tr {
+        Trigger::State(c) => format!("when {}", activation_phrase(c)),
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
         Trigger::PlayerAttacksWith { by, with, at_least } => {
             let s = rel_subject(*by);

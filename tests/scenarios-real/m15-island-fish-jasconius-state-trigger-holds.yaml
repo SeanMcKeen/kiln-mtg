@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Island Fish Jasconius: while you control Island it stays (CR 603.8)"
+cr: ["603.8"]
+verifies: ["Island Fish Jasconius"]
+players:
+  - battlefield: ["Island Fish Jasconius", Island]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Island Fish Jasconius", Island] }
