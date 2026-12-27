@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cunning Strike: damage to target creature and to target player or planeswalker (CR 601.2c)"
+cr: ["601.2c", "120.3a"]
+verifies: ["Cunning Strike"]
+players:
+  - battlefield: [Mountain, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Cunning Strike"]
+    library: [Memnite]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cunning Strike"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.hand: [Memnite] }
+  life: { P2: 18 }

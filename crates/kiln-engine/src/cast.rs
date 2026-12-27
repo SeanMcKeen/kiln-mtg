@@ -608,6 +608,15 @@ fn cast_ctx(
 }
 
 impl Game {
+    /// How many times `ability` of `source` has been activated this turn,
+    /// for "activate no more than twice each turn" (CR 602.5b).
+    pub(crate) fn times_activated(&self, source: ObjectId, ability: u8) -> usize {
+        self.activated_this_turn
+            .iter()
+            .filter(|e| **e == (source, ability))
+            .count()
+    }
+
     // ---- payability -------------------------------------------------------
 
     /// Whether `p` can pay `shape` with this X and these symbol choices so far
@@ -1423,8 +1432,10 @@ impl Game {
         if matches!(x.timing, Timing::Sorcery | Timing::SpecialActionSorcery) && !sorcery_timing {
             return false;
         }
-        // CR 602.5b: "activate only once each turn".
-        if x.once_per_turn && self.activated_this_turn.contains(&(source, ability)) {
+        // CR 602.5b: "activate only once each turn", "no more than twice".
+        if x.per_turn_limit()
+            .is_some_and(|n| self.times_activated(source, ability) >= n)
+        {
             return false;
         }
         // CR 702.193a: a power-up ability only once.
@@ -2713,7 +2724,7 @@ impl Game {
                 }
                 // CR 602.2b (applying 601.2i): the ability becomes activated.
                 Some(ability) => {
-                    if activated(def, ability).is_some_and(|x| x.once_per_turn) {
+                    if activated(def, ability).is_some_and(|x| x.per_turn_limit().is_some()) {
                         self.activated_this_turn.push((t.spell, ability));
                     }
                     if activated(def, ability).is_some_and(|x| x.power_up) {
@@ -3830,10 +3841,12 @@ impl Game {
                         "a power-up ability can be activated only once, and already was",
                     ));
                 }
-                if x.once_per_turn && self.activated_this_turn.contains(&(source, r.ability)) {
+                if x.per_turn_limit()
+                    .is_some_and(|n| self.times_activated(source, r.ability) >= n)
+                {
                     out.push(explain(
                         "602.5b",
-                        "it can be activated only once each turn, and already was",
+                        "it can be activated only so many times each turn, and already was that often",
                     ));
                 }
                 if is_loyalty(x) {

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Inferno Jet: deals 6 damage to a player (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Inferno Jet"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Inferno Jet"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inferno Jet"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P1.graveyard: ["Inferno Jet"] }

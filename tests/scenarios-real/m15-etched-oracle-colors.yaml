@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Etched Oracle: a counter for each color of mana spent to cast it"
+cr: ["702.44a", "601.2h"]
+verifies: ["Etched Oracle"]
+players:
+  - battlefield: [Plains, Island, Swamp, Swamp]
+    hand: ["Etched Oracle"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Etched Oracle"
+  - choose: "Pay with Plains, Island, Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Etched Oracle: [3, 3] }

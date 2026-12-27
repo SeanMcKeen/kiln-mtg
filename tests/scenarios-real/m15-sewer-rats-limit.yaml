@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Sewer Rats: {B}, pay 1 life pump, no more than three times each turn (CR 602.5b)"
+cr: ["602.5b", "119.4"]
+verifies: [Sewer Rats]
+players:
+  - battlefield: [Sewer Rats, Swamp, Swamp, Swamp, Swamp]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sewer Rats ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Activate Sewer Rats ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Activate Sewer Rats ability 1"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Activate Sewer Rats ability 1"] } }
+expect:
+  pt: { Sewer Rats: [4, 1] }
+  life: { P1: 17 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Stensia Banquet: target opponent or planeswalker, damage equal to your Vampires (CR 115.1)"
+cr: ["115.1", "120.3a"]
+verifies: [Stensia Banquet]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Vampire Nighthawk, Stromkirk Patrol]
+    hand: [Stensia Banquet]
+    library: [Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stensia Banquet"
+  - check: { decision: { player: P1, options_include: ["Target P2"], options_exclude: ["Target P1"] } }
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite] }

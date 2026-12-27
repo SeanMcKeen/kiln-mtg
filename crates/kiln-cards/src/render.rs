@@ -52,6 +52,32 @@ pub fn canonical(text: &str) -> Vec<String> {
     }
     // "Create a token that's a copy of …. It gains haste": "it" is the token
     // (CR 111.10), which the renderer names "that token".
+    // "~ deals 2 damage to target creature and 2 damage to target player or
+    // planeswalker" (Injury) renders as two sentences.
+    if let Some(i) = lower.find(" damage to target creature and ") {
+        let rest = &lower[i + " damage to target creature and ".len()..];
+        let digits = rest.chars().take_while(char::is_ascii_digit).count();
+        if digits > 0 && rest[digits..].starts_with(" damage to target ") {
+            lower = format!("{} damage to target creature. ~ deals {rest}", &lower[..i]);
+        }
+    }
+    // "~ deals damage to target creature equal to …" renders as "~ deals
+    // damage equal to … to target creature".
+    if let Some(i) = lower.find("deals damage to ")
+        && let Some(j) = lower[i..].find(" equal to ")
+    {
+        let who = &lower[i + "deals damage to ".len()..i + j];
+        let tail = &lower[i + j + " equal to ".len()..];
+        let end = tail.find('.').unwrap_or(tail.len());
+        if !who.contains(' ') || who.starts_with("target ") || who == "any target" {
+            lower = format!(
+                "{}deals damage equal to {} to {who}{}",
+                &lower[..i],
+                &tail[..end],
+                &tail[end..]
+            );
+        }
+    }
     if lower.contains("create a token that's a copy of ") {
         lower = lower.replace(". it gains haste", ". the token gains haste");
     }
@@ -951,6 +977,11 @@ fn ability(a: &Ability) -> String {
             if x.once_per_turn && !joined {
                 s.push_str(". activate only once each turn");
             }
+            match x.max_per_turn {
+                2 => s.push_str(". activate no more than twice each turn"),
+                3 => s.push_str(". activate no more than three times each turn"),
+                _ => {}
+            }
             match &x.condition {
                 // CR 602.5b.
                 Some(Condition::YourTurn) => s.push_str(". activate only during your turn"),
@@ -1213,6 +1244,16 @@ fn ability(a: &Ability) -> String {
                 ),
                 _ => "<replacement>".into(),
             },
+            (
+                ReplaceEvent::WouldEnter(f),
+                Effect::EntersWithCounters {
+                    counter,
+                    amount: Quantity::Expr(QuantityExpr::ColorsSpentToCast(ObjectRef::This)),
+                },
+            ) if f.this && r.condition.is_none() => format!(
+                "~ enters with a {} counter on it for each color of mana spent to cast it",
+                counter_word(counter)
+            ),
             (ReplaceEvent::WouldEnter(f), Effect::EntersWithCounters { counter, amount })
                 if f.this =>
             {
@@ -1404,6 +1445,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Fuse => "fuse".into(),
         Keyword::Aftermath => "aftermath".into(),
         Keyword::Ingest => "ingest".into(),
+        Keyword::Sunburst => "sunburst".into(),
         Keyword::Unearth(c) => format!("unearth {}", costs(c)),
         Keyword::Encore(c) => format!("encore {}", costs(c)),
         Keyword::Embalm(c) => format!("embalm {}", costs(c)),
@@ -2271,6 +2313,7 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             "target player who was dealt combat damage by ~ this turn".to_owned()
         }
         TargetKind::PlayerOrPlaneswalker => "target player or planeswalker".to_owned(),
+        TargetKind::OpponentOrPlaneswalker => "target opponent or planeswalker".to_owned(),
         TargetKind::SpellOrAbility(f) if f.types == ["instant", "sorcery"] && !f.single_target => {
             "target instant spell, sorcery spell, activated ability, or triggered ability"
                 .to_owned()

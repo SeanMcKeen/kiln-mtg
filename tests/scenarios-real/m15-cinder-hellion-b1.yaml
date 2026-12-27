@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cinder Hellion: trample: blocked, it may assign excess damage to the player (CR 702.19b)"
+cr: ["702.19b", "510.1c"]
+verifies: ["Cinder Hellion"]
+players:
+  - battlefield: ["Cinder Hellion"]
+  - { battlefield: [Memnite] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Cinder Hellion attacks P2"
+  - pass_all
+  - { player: P2, choose: "Memnite blocks Cinder Hellion (P1)" }
+  - pass_all
+  - check: { decision: { player: P1, kind: assign_damage } }

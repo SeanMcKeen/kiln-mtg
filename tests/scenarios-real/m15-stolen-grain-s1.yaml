@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stolen Grain: deals 5 damage to a player; gain 5 life (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Stolen Grain"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Stolen Grain"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stolen Grain"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15, P1: 25 }
+  zones: { P1.graveyard: ["Stolen Grain"] }

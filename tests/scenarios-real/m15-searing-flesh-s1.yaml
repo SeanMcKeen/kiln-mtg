@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Searing Flesh: deals 7 damage to a player (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Searing Flesh"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Searing Flesh"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Searing Flesh"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 13 }
+  zones: { P1.graveyard: ["Searing Flesh"] }

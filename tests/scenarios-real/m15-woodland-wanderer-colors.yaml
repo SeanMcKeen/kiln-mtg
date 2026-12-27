@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Woodland Wanderer: a counter for each color of mana spent to cast it"
+cr: ["614.1c", "601.2h"]
+verifies: ["Woodland Wanderer"]
+players:
+  - battlefield: [Forest, Plains, Island, Island]
+    hand: ["Woodland Wanderer"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Woodland Wanderer"
+  - choose: "Pay with Forest, Plains, Island, Island"
+  - pass_all
+expect:
+  pt: { Woodland Wanderer: [5, 5] }

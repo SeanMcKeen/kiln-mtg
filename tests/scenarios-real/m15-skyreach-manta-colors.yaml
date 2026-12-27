@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Skyreach Manta: a counter for each color of mana spent to cast it"
+cr: ["702.44a", "601.2h"]
+verifies: ["Skyreach Manta"]
+players:
+  - battlefield: [Plains, Island, Swamp, Mountain, Forest]
+    hand: ["Skyreach Manta"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skyreach Manta"
+  - choose: "Pay with Plains, Island, Swamp, Mountain, Forest"
+  - pass_all
+expect:
+  pt: { Skyreach Manta: [5, 5] }

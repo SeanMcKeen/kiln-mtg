@@ -5803,6 +5803,20 @@ impl Game {
                             .sum()
                     })
                 }
+                // CR 702.44a: the colors of mana spent (W, U, B, R, G; not C).
+                QuantityExpr::ColorsSpentToCast(r) => self
+                    .object_refs(ctx, r)
+                    .first()
+                    .and_then(|o| self.mana_spent_types.iter().find(|(s, _)| s == o))
+                    .map_or(0, |(_, v)| {
+                        i64::try_from(
+                            v[..crate::card::ManaType::Colorless.index()]
+                                .iter()
+                                .filter(|n| **n > 0)
+                                .count(),
+                        )
+                        .unwrap_or(0)
+                    }),
                 QuantityExpr::ManaSpentToCast(r) => self
                     .object_refs(ctx, r)
                     .first()

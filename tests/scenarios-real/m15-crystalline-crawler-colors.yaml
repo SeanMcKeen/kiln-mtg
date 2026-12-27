@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crystalline Crawler: a counter for each color of mana spent to cast it"
+cr: ["614.1c", "601.2h"]
+verifies: ["Crystalline Crawler"]
+players:
+  - battlefield: [Plains, Island, Swamp, Test Wastes]
+    hand: ["Crystalline Crawler"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crystalline Crawler"
+  - choose: "Pay with Plains, Island, Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Crystalline Crawler: [4, 4] }

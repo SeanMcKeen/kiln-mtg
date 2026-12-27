@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pit Imp: {B} pump, activate no more than twice each turn (CR 602.5b)"
+cr: ["602.5b", "611.2c"]
+verifies: [Pit Imp]
+players:
+  - battlefield: [Pit Imp, Swamp, Swamp, Swamp]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pit Imp ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Activate Pit Imp ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Activate Pit Imp ability 2"] } }
+expect:
+  pt: { Pit Imp: [2, 1] }

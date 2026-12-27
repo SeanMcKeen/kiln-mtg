@@ -801,7 +801,9 @@ impl Game {
             return false;
         }
         // CR 602.5b: "Activate only once each turn" (Vivi Ornitier).
-        if x.once_per_turn && self.activated_this_turn.contains(&(source, r.ability)) {
+        if x.per_turn_limit()
+            .is_some_and(|n| self.times_activated(source, r.ability) >= n)
+        {
             return false;
         }
         let ctx = EffectCtx::new(r, source, p);
@@ -857,7 +859,7 @@ impl Game {
         else {
             return;
         };
-        if x.once_per_turn {
+        if x.per_turn_limit().is_some() {
             self.activated_this_turn.push((source, r.ability));
         }
         let mut ctx = EffectCtx::new(r, source, o.controller);

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pentad Prism: a counter for each color of mana spent to cast it"
+cr: ["702.44a", "601.2h"]
+verifies: ["Pentad Prism"]
+players:
+  - battlefield: [Forest, Swamp]
+    hand: ["Pentad Prism"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pentad Prism"
+  - choose: "Pay with Forest, Swamp"
+  - pass_all
+expect:
+  counters: { Pentad Prism: { charge: 2 } }

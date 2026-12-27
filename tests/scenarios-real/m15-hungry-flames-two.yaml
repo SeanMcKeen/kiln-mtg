@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hungry Flames: damage to target creature and to target player or planeswalker (CR 601.2c)"
+cr: ["601.2c", "120.3a"]
+verifies: ["Hungry Flames"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Hungry Flames"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hungry Flames"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P2: 18 }

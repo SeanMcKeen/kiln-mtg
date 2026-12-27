@@ -599,9 +599,15 @@ impl Game {
                 );
             }
             TargetKind::Player(rel) => players(*rel, &mut out),
-            // "target player or planeswalker" (CR 115.1).
-            TargetKind::PlayerOrPlaneswalker => {
-                players(PlayerRel::Any, &mut out);
+            // "target player or planeswalker", "target opponent or
+            // planeswalker" (CR 115.1).
+            TargetKind::PlayerOrPlaneswalker | TargetKind::OpponentOrPlaneswalker => {
+                let rel = if matches!(kind, TargetKind::OpponentOrPlaneswalker) {
+                    PlayerRel::Opponent
+                } else {
+                    PlayerRel::Any
+                };
+                players(rel, &mut out);
                 out.extend(
                     self.battlefield
                         .iter()
@@ -874,6 +880,12 @@ impl Game {
                     && !self.player_protected(p)
                     && !self.player_hexproof_against(p, you, src)
             }
+            (TargetKind::OpponentOrPlaneswalker, Target::Player(p)) => {
+                self.in_game(p)
+                    && self.player_rel(PlayerRel::Opponent, you, p)
+                    && !self.player_protected(p)
+                    && !self.player_hexproof_against(p, you, src)
+            }
             (TargetKind::Player(rel), Target::Player(p)) => {
                 self.in_game(p)
                     && self.player_rel(*rel, you, p)
@@ -885,7 +897,10 @@ impl Game {
                     && self.is_any_target_permanent(id)
                     && self.targetable_by(id, you, src)
             }
-            (TargetKind::PlayerOrPlaneswalker, Target::Object(id)) => {
+            (
+                TargetKind::PlayerOrPlaneswalker | TargetKind::OpponentOrPlaneswalker,
+                Target::Object(id),
+            ) => {
                 self.on_battlefield(id)
                     && self.chars(id).is_some_and(|c| c.is(CardType::Planeswalker))
                     && self.targetable_by(id, you, src)

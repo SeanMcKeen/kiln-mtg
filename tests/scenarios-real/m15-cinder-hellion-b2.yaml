@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cinder Hellion: when it enters, deals 2 damage to a player (CR 603.2)"
+cr: ["603.2", "120.3a"]
+verifies: ["Cinder Hellion"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Cinder Hellion"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cinder Hellion"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

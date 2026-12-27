@@ -675,6 +675,25 @@ impl CardDef {
             })
             .collect();
         abilities.extend(backups);
+        // CR 702.44a: sunburst, +1/+1 counters if it enters as a creature
+        // (ignoring type-changing effects, so by its printed types) and charge
+        // counters otherwise, one for each color of mana spent to cast it.
+        if abilities.contains(&Ability::Keyword(ir::Keyword::Sunburst)) {
+            abilities.push(Ability::Replacement(ir::ReplacementAbility {
+                event: ir::ReplaceEvent::WouldEnter(this_filter()),
+                instead: ir::Effect::EntersWithCounters {
+                    counter: if ch.type_line.has_type(CardType::Creature) {
+                        ir::CounterKind::PlusOne
+                    } else {
+                        ir::CounterKind::Charge
+                    },
+                    amount: Quantity::Expr(ir::QuantityExpr::ColorsSpentToCast(
+                        ir::ObjectRef::This,
+                    )),
+                },
+                condition: None,
+            }));
+        }
         // CR 305.6: lands with basic land types have the matching mana abilities.
         if ch.type_line.has_type(CardType::Land) {
             for (_, color) in ch.type_line.basic_land_types() {
@@ -1676,6 +1695,7 @@ pub fn tap_for(t: ManaType) -> Ability {
         },
         timing: ir::Timing::Any,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: None,
@@ -2645,6 +2665,7 @@ fn equip(cost: Vec<CostPart>) -> Ability {
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: None,
@@ -2692,6 +2713,7 @@ fn reconfigure(cost: Vec<CostPart>) -> [Ability; 3] {
         effect: ir::Effect::Unattach,
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: Some(ir::Condition::ThisAttached),
         zone: None,
@@ -3144,6 +3166,7 @@ fn unearth(cost: Vec<CostPart>) -> Ability {
         ]),
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
@@ -3195,6 +3218,7 @@ fn encore(mut cost: Vec<CostPart>) -> Ability {
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
@@ -3227,6 +3251,7 @@ fn embalm(mut cost: Vec<CostPart>, eternalize: bool) -> Ability {
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
@@ -3267,6 +3292,7 @@ fn transfigure(mut cost: Vec<CostPart>) -> Ability {
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: None,
@@ -3287,6 +3313,7 @@ fn turn_face_up(cost: Vec<CostPart>, megamorph: bool) -> Ability {
         effect: ir::Effect::TurnFaceUp { megamorph },
         timing: ir::Timing::SpecialAction,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: Some(ir::Condition::FaceDown),
         zone: None,
@@ -3322,6 +3349,7 @@ fn scavenge(mut cost: Vec<CostPart>, power: i32) -> Ability {
         },
         timing: ir::Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Graveyard),
@@ -3654,6 +3682,7 @@ fn reinforce(n: u32, mut cost: Vec<CostPart>) -> Ability {
         },
         timing: ir::Timing::Any,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Hand),
@@ -3915,6 +3944,7 @@ fn suspend(time: u32, cost: Vec<CostPart>, any_time: bool) -> Ability {
             ir::Timing::SpecialActionSorcery
         },
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Hand),
@@ -3941,6 +3971,7 @@ fn ninjutsu(mut cost: Vec<CostPart>) -> Ability {
         effect: ir::Effect::Ninjutsu,
         timing: ir::Timing::Any,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Hand),
@@ -3959,6 +3990,7 @@ fn plot(cost: Vec<CostPart>) -> Ability {
         effect: ir::Effect::PlotThis,
         timing: ir::Timing::SpecialActionSorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Hand),
@@ -3977,6 +4009,7 @@ fn foretell() -> Ability {
         effect: ir::Effect::ForetellThis,
         timing: ir::Timing::SpecialAction,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: Some(ir::Condition::YourTurn),
         zone: Some(ir::ZoneName::Hand),
@@ -4192,6 +4225,7 @@ fn typecycling(mut cost: Vec<CostPart>, filter: ir::ObjectFilter) -> Ability {
         ]),
         timing: ir::Timing::Any,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Hand),
@@ -4233,6 +4267,7 @@ fn cycling(mut cost: Vec<CostPart>) -> Ability {
         },
         timing: ir::Timing::Any,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: Some(ir::ZoneName::Hand),
@@ -4346,6 +4381,7 @@ pub fn token_def(spec: &ir::TokenSpec) -> Result<CardDef, Unsupported> {
             effect,
             timing: ir::Timing::Any,
             once_per_turn: false,
+            max_per_turn: 0,
             power_up: false,
             condition: None,
             zone: None,
@@ -4843,8 +4879,11 @@ impl CardPool {
                     || j.contains("\"second_each_turn\"")
                     || j.contains("\"surge\"")
             });
-        self.tracks_mana_spent |= serde_json::to_string(&def.abilities)
-            .is_ok_and(|j| j.contains("\"mana_spent_to_cast\"") || j.contains("\"mana_spent_of\""));
+        self.tracks_mana_spent |= serde_json::to_string(&def.abilities).is_ok_and(|j| {
+            j.contains("\"mana_spent_to_cast\"")
+                || j.contains("\"mana_spent_of\"")
+                || j.contains("\"colors_spent_to_cast\"")
+        });
         self.tracks_cast |= serde_json::to_string(&def.abilities)
             .is_ok_and(|j| j.contains("\"was_cast\"") || j.contains("\"evoked\""));
         self.tracks_entered_x |= def.abilities.iter().any(|a| match a {

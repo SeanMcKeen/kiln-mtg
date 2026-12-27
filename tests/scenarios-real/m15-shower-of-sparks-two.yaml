@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shower of Sparks: damage to target creature and to target player or planeswalker (CR 601.2c)"
+cr: ["601.2c", "120.3a"]
+verifies: ["Shower of Sparks"]
+players:
+  - battlefield: [Mountain]
+    hand: ["Shower of Sparks"]
+  - { battlefield: [Llanowar Elves] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shower of Sparks"
+  - choose: "Target Llanowar Elves (P2)"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Llanowar Elves] }
+  life: { P2: 19 }

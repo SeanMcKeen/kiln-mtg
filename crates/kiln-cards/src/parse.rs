@@ -346,6 +346,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     Condition::All(vec![Condition::ClassLevelAtLeast(n - 1), below])
                 }),
                 once_per_turn: false,
+                max_per_turn: 0,
                 power_up: false,
                 zone: None,
                 cost_reduction: None,
@@ -2447,9 +2448,16 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         other = false;
         ctx.different_from = u8::try_from(ctx.targets.len() - 1).ok();
     }
-    if c.lit("player or planeswalker") {
+    let player_or_pw = if c.lit("player or planeswalker") {
+        Some(TargetKind::PlayerOrPlaneswalker)
+    } else if c.lit("opponent or planeswalker") {
+        Some(TargetKind::OpponentOrPlaneswalker)
+    } else {
+        None
+    };
+    if let Some(what) = player_or_pw {
         return Some(ctx.add(TargetSpec {
-            what: TargetKind::PlayerOrPlaneswalker,
+            what,
             up_to,
             when: None,
             different_from: None,
@@ -7765,6 +7773,23 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
+        // "~ deals damage to target creature equal to the number of lands
+        // you control" (Rumbling Rockslide; CR 120.3).
+        let mut late = *c;
+        if late.lit("damage to ") {
+            let mark = ctx.targets.len();
+            if let Some(t) = target(&mut late, ctx)
+                && late.lit(" equal to ")
+                && let Some(q) = equal_qty(&mut late, ctx)
+            {
+                *c = late;
+                return Some(Effect::DealDamage {
+                    to: Recipient::Target(t),
+                    amount: q,
+                });
+            }
+            ctx.targets.truncate(mark);
+        }
         let amount = if c.lit("damage equal to ") {
             let q = equal_qty(c, ctx)?;
             if !c.lit(" to ") {
@@ -7913,10 +7938,31 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             });
         }
         let t = target(c, ctx)?;
-        return Some(Effect::DealDamage {
+        let first = Effect::DealDamage {
             to: Recipient::Target(t),
             amount: amount.clone(),
-        });
+        };
+        // "~ deals 2 damage to target creature and 2 damage to target
+        // player or planeswalker" (Injury): two targets (CR 601.2c).
+        let mut more = *c;
+        if more.lit(" and ")
+            && let Some(m) = more.number()
+            && more.lit(" damage to ")
+        {
+            let mark = ctx.targets.len();
+            if let Some(t2) = target(&mut more, ctx) {
+                *c = more;
+                return Some(Effect::Seq(vec![
+                    first,
+                    Effect::DealDamage {
+                        to: Recipient::Target(t2),
+                        amount: Quantity::Fixed(m),
+                    },
+                ]));
+            }
+            ctx.targets.truncate(mark);
+        }
+        return Some(first);
     }
     if let Some(e) = player_hand_or_life(c, ctx) {
         return Some(e);
@@ -10315,9 +10361,10 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 35] = [
+    static PLAIN: [(&str, Keyword); 36] = [
         ("exalted", Keyword::Exalted),
         ("ingest", Keyword::Ingest),
+        ("sunburst", Keyword::Sunburst),
         ("aftermath", Keyword::Aftermath),
         ("fuse", Keyword::Fuse),
         ("myriad", Keyword::Myriad),
@@ -10761,6 +10808,7 @@ fn craft(line: &str) -> Option<Ability> {
         ))),
         timing: Timing::Sorcery,
         once_per_turn: false,
+        max_per_turn: 0,
         power_up: false,
         condition: None,
         zone: None,
@@ -10867,6 +10915,7 @@ fn station(line: &str) -> Option<Ability> {
             },
             timing: Timing::Sorcery,
             once_per_turn: false,
+            max_per_turn: 0,
             power_up: false,
             condition: None,
             zone: None,
@@ -10899,6 +10948,7 @@ fn crew(line: &str) -> Option<Ability> {
             },
             timing: Timing::Any,
             once_per_turn: false,
+            max_per_turn: 0,
             power_up: false,
             condition: None,
             zone: None,
@@ -11038,6 +11088,17 @@ fn activated(line: &str) -> Option<Ability> {
         text = stripped.to_owned();
         condition = Some(Condition::YourUpkeep);
     }
+    // "Activate no more than twice each turn" (CR 602.5b; Pit Imp).
+    let mut max = 0u8;
+    for (suffix, n) in [
+        (". activate no more than twice each turn", 2),
+        (". activate no more than three times each turn", 3),
+    ] {
+        if let Some(stripped) = text.strip_suffix(suffix) {
+            text = stripped.to_owned();
+            max = n;
+        }
+    }
     for (suffix, t, o) in [
         (". activate only as a sorcery", Timing::Sorcery, false),
         (". activate only once each turn", Timing::Any, true),
@@ -11096,6 +11157,7 @@ fn activated(line: &str) -> Option<Ability> {
         effect,
         timing,
         once_per_turn: once,
+        max_per_turn: max,
         power_up: false,
         condition,
         zone,
@@ -13201,6 +13263,21 @@ fn static_line(line: &str) -> Option<Ability> {
         };
         c.lit(" ");
         let counter = counter_kind(&mut c)?;
+        // "~ enters with a +1/+1 counter on it for each color of mana spent
+        // to cast it" (converge, Crystalline Crawler; CR 601.2h).
+        if amount == Quantity::Fixed(1)
+            && c.lit(" counter on it for each color of mana spent to cast it")
+            && c.done()
+        {
+            return Some(Ability::Replacement(ReplacementAbility {
+                event: ReplaceEvent::WouldEnter(this),
+                instead: Effect::EntersWithCounters {
+                    counter,
+                    amount: Quantity::Expr(QuantityExpr::ColorsSpentToCast(ObjectRef::This)),
+                },
+                condition: None,
+            }));
+        }
         if (c.lit(" counters on it") || c.lit(" counter on it")) && c.done() {
             return Some(Ability::Replacement(ReplacementAbility {
                 event: ReplaceEvent::WouldEnter(this),

@@ -253,6 +253,9 @@ pub enum Keyword {
     Aftermath,
     /// Ingest (CR 702.115a).
     Ingest,
+    /// Sunburst (CR 702.44a): enters with a counter for each color of mana
+    /// spent to cast it.
+    Sunburst,
     /// Unearth [cost] (CR 702.84a): from the graveyard, as a sorcery.
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.
@@ -498,6 +501,10 @@ pub struct ActivatedAbility {
     /// "Activate only once each turn" (CR 602.5b).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub once_per_turn: bool,
+    /// "Activate no more than twice each turn" (CR 602.5b): at most this
+    /// many activations each turn; 0 means no such limit.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub max_per_turn: u8,
     /// "Power-up" (CR 702.193a): activate only once; if the permanent
     /// entered this turn, the cost is reduced by its mana cost.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -532,6 +539,18 @@ pub enum Timing {
     /// A special action only when its player could cast a sorcery (suspend,
     /// CR 702.62a, 116.2f).
     SpecialActionSorcery,
+}
+
+impl ActivatedAbility {
+    /// How many times each turn it can be activated, if that is limited
+    /// (CR 602.5b).
+    pub fn per_turn_limit(&self) -> Option<usize> {
+        if self.once_per_turn {
+            Some(1)
+        } else {
+            (self.max_per_turn > 0).then_some(usize::from(self.max_per_turn))
+        }
+    }
 }
 
 fn is_default<T: Default + PartialEq>(t: &T) -> bool {
@@ -3241,6 +3260,9 @@ pub enum TargetKind {
     PlayerDealtCombatDamageByThis,
     /// "target player or planeswalker" (Lava Spike, Sunscorched Desert).
     PlayerOrPlaneswalker,
+    /// "target opponent or planeswalker" (Stensia Banquet): an opponent, or
+    /// any planeswalker.
+    OpponentOrPlaneswalker,
 }
 
 /// Object characteristics a filter can test. All present fields must match.
@@ -3621,6 +3643,9 @@ pub enum QuantityExpr {
         what: ObjectRef,
         mana: String,
     },
+    /// The number of colors of mana spent to cast it (sunburst, converge;
+    /// CR 702.44a, 601.2h).
+    ColorsSpentToCast(ObjectRef),
 }
 
 /// A part of a turn, for "cast this spell only during …" (CR 601.3, 500.1).

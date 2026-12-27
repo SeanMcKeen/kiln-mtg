@@ -211,6 +211,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Fuse
                 | kiln_cards::ir::Keyword::Aftermath
                 | kiln_cards::ir::Keyword::Ingest
+                | kiln_cards::ir::Keyword::Sunburst
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
                 | kiln_cards::ir::Keyword::Encore(_)
@@ -1264,7 +1265,8 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::ToughnessOf(o)
             | QuantityExpr::ManaValueOf(o)
             | QuantityExpr::CountersOn { what: o, .. }
-            | QuantityExpr::ManaSpentToCast(o) => object(o),
+            | QuantityExpr::ManaSpentToCast(o)
+            | QuantityExpr::ColorsSpentToCast(o) => object(o),
             QuantityExpr::CardsInLibrary(p)
             | QuantityExpr::CardsInHand(p)
             | QuantityExpr::CardTypesInGraveyard(p)
