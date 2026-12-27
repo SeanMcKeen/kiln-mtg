@@ -203,6 +203,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Cascade
                 | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
+                | kiln_cards::ir::Keyword::Rampage(_)
                 | kiln_cards::ir::Keyword::Unearth(_)
                 | kiln_cards::ir::Keyword::Afterlife(_)
                 | kiln_cards::ir::Keyword::Encore(_)
@@ -1279,6 +1280,7 @@ fn quantity(q: &Quantity) -> Check {
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::OpponentsAttackedThisCombat
+            | QuantityExpr::BlockingThis
             | QuantityExpr::SacrificedThisTurn(_)
             | QuantityExpr::X
             | QuantityExpr::Count(_)

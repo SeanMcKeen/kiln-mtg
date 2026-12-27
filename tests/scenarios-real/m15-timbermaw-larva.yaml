@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Timbermaw Larva: attacks (CR 603.2)"
+cr: ["603.2", "608.2h"]
+verifies: [Timbermaw Larva]
+players:
+  - battlefield: [Timbermaw Larva, Forest, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Timbermaw Larva attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

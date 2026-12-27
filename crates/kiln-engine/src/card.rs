@@ -733,6 +733,7 @@ impl CardDef {
             .iter()
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
+                Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Flanking) => Some(flanking()),
                 _ => None,
             })
@@ -2806,6 +2807,29 @@ fn bushido(n: u32) -> Ability {
             toughness: Quantity::Fixed(i64::from(n)),
         },
     })
+}
+
+/// CR 702.23a: "Whenever this creature becomes blocked, it gets +N/+N until
+/// end of turn for each creature blocking it beyond the first." Counted as
+/// it resolves (CR 702.23b).
+fn rampage(n: u32) -> Ability {
+    let bonus = || {
+        Quantity::Expr(ir::QuantityExpr::Times(
+            Box::new(Quantity::Expr(ir::QuantityExpr::Plus(
+                Box::new(Quantity::Expr(ir::QuantityExpr::BlockingThis)),
+                -1,
+            ))),
+            i64::from(n),
+        ))
+    };
+    triggered(
+        ir::Trigger::BecomesBlocked(this_filter()),
+        ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            power: bonus(),
+            toughness: bonus(),
+        },
+    )
 }
 
 /// CR 702.25a: "Whenever this creature becomes blocked by a creature

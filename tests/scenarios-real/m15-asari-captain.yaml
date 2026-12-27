@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Asari Captain: attacks (CR 506.5)"
+cr: ["506.5", "608.2h"]
+verifies: [Asari Captain]
+players:
+  - battlefield: [Asari Captain, Grotag Bug-Catcher]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Asari Captain attacks P2
+  - choose: "Grotag Bug-Catcher doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

@@ -5499,6 +5499,19 @@ impl Game {
                         .count();
                     i64::try_from(n).unwrap_or(i64::MAX)
                 }
+                // Rampage (CR 702.23a): creatures blocking it now: the
+                // triggering creature ("whenever a Beast becomes blocked, it
+                // gets …"), else the source.
+                QuantityExpr::BlockingThis => {
+                    let it = ctx.triggering_object.unwrap_or(ctx.source);
+                    let n = self
+                        .combat
+                        .iter()
+                        .flat_map(|c| c.blocks.iter())
+                        .filter(|(b, a)| *a == it && self.on_battlefield(*b))
+                        .count();
+                    i64::try_from(n).unwrap_or(0)
+                }
                 QuantityExpr::OpponentsAttackedThisCombat => {
                     let mut seen: SmallVec<[PlayerId; 4]> = SmallVec::new();
                     for a in self.combat.iter().flat_map(|c| c.attackers.iter()) {

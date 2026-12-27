@@ -233,6 +233,8 @@ pub enum Keyword {
     },
     /// Bushido N (CR 702.45a).
     Bushido(u32),
+    /// Rampage N (CR 702.23a).
+    Rampage(u32),
     /// Unearth [cost] (CR 702.84a): from the graveyard, as a sorcery.
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.
@@ -3494,6 +3496,9 @@ pub enum QuantityExpr {
     /// Opponents its controller attacked with a creature this combat (melee,
     /// CR 702.121a; a planeswalker's controller counts, CR 506.2).
     OpponentsAttackedThisCombat,
+    /// The number of creatures blocking the triggering creature, else the
+    /// source (rampage, CR 702.23a).
+    BlockingThis,
     /// Permanents of any of these card types the controller has sacrificed
     /// this turn, apart from those sacrificed to pay for this spell ("each
     /// other artifact or creature you've sacrificed this turn", Dargo).

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rampaging Brontodon: attacks (CR 603.2)"
+cr: ["603.2", "608.2h"]
+verifies: [Rampaging Brontodon]
+players:
+  - battlefield: [Rampaging Brontodon, Forest, Forest]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Rampaging Brontodon attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 11 }

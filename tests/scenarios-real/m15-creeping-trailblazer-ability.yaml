@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Creeping Trailblazer: +1/+1 for each Elemental you control (CR 602.2)"
+cr: ["602.2", "608.2h"]
+verifies: [Creeping Trailblazer]
+players:
+  - battlefield: [Creeping Trailblazer, Mountain, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Creeping Trailblazer ability 2"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Creeping Trailblazer: [3, 3] }

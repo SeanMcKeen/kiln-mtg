@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Berserk Murlodont: when Rumbling Baloth becomes blocked by two creatures, it gets its bonus per blocker (CR 509.3c, 608.2h)"
+cr: ["509.3c", "608.2h"]
+verifies: [Berserk Murlodont]
+players:
+  - battlefield: [Memnite, Ornithopter]
+  - battlefield: ["Rumbling Baloth", "Berserk Murlodont"]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Rumbling Baloth attacks P1" }
+  - { player: P2, choose: "Berserk Murlodont doesn't attack" }
+  - pass_all
+  - choose: "Memnite blocks Rumbling Baloth (P2)"
+  - choose: "Ornithopter blocks Rumbling Baloth (P2)"
+  - pass_all
+expect:
+  pt: { "Rumbling Baloth": [6, 6] }

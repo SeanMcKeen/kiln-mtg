@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Confront the Unknown: investigate, then +1/+1 for each Clue you control (the new one counts) (CR 701.16a)"
+cr: ["701.16a", "608.2h"]
+verifies: [Confront the Unknown]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Confront the Unknown]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Confront the Unknown"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

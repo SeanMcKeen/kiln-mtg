@@ -1387,6 +1387,7 @@ fn keyword(k: &Keyword) -> String {
             format!("{kind}cycling {}", costs(cost))
         }
         Keyword::Bushido(n) => format!("bushido {n}"),
+        Keyword::Rampage(n) => format!("rampage {n}"),
         Keyword::Unearth(c) => format!("unearth {}", costs(c)),
         Keyword::Encore(c) => format!("encore {}", costs(c)),
         Keyword::Embalm(c) => format!("embalm {}", costs(c)),
@@ -1678,6 +1679,24 @@ fn pt_text(power: &Quantity, toughness: &Quantity) -> Option<String> {
         }
         _ => return None,
     })
+}
+
+/// A pump of N/M per thing counted: (N, M, what "for each" counts).
+fn pump_per(power: &Quantity, toughness: &Quantity) -> Option<(i64, i64, String)> {
+    fn per(q: &Quantity) -> Option<(Option<&Quantity>, i64)> {
+        match q {
+            Quantity::Expr(QuantityExpr::Times(c, n)) => Some((Some(&**c), *n)),
+            Quantity::Fixed(0) => Some((None, 0)),
+            _ => None,
+        }
+    }
+    let ((a, p), (b, t)) = (per(power)?, per(toughness)?);
+    let counted = match (a, b) {
+        (Some(a), Some(b)) if a == b => a,
+        (Some(a), None) | (None, Some(a)) => a,
+        _ => return None,
+    };
+    Some((p, t, for_each_text_q(counted)?))
 }
 
 /// The objects a pump or keyword grant affects.
@@ -5854,6 +5873,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             (Quantity::Expr(QuantityExpr::X), Quantity::Expr(QuantityExpr::X)) => {
                 format!("{} get +x/+x until end of turn", subject(what, t))
             }
+            // "+2/+2 until end of turn for each creature blocking it".
+            (p, tough) if pump_per(p, tough).is_some() => {
+                let (p, tough, each) = pump_per(p, tough).unwrap_or_default();
+                format!(
+                    "{} get {p:+}/{tough:+} until end of turn for each {each}",
+                    subject(what, t)
+                )
+            }
             (p, tough) if pt_text(p, tough).is_some() => format!(
                 "{} get {} until end of turn",
                 subject(what, t),
@@ -6508,6 +6535,10 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
     Some(match e {
         QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
+        QuantityExpr::BlockingThis => "creature blocking it".into(),
+        QuantityExpr::Plus(q, -1) if **q == Quantity::Expr(QuantityExpr::BlockingThis) => {
+            "creature blocking it beyond the first".into()
+        }
         QuantityExpr::ColorsAmong(f) => format!("color among {}", filter_phrase(f, true)),
         QuantityExpr::PartySize(PlayerRef::You) => "creature in your party".into(),
         QuantityExpr::NumberRemembered(k) if k == "sacrificed" => {

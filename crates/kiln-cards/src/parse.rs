@@ -9457,6 +9457,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 .map(|(p, t)| (Quantity::Fixed(i64::from(p)), Quantity::Fixed(i64::from(t))))
         }
     {
+        // "… until end of turn for each artifact you control": the count is
+        // taken once, as it resolves (CR 608.2h).
+        let mut each = probe;
+        if let (Quantity::Fixed(p), Quantity::Fixed(t)) = (&power, &toughness)
+            && each.lit(" until end of turn for each ")
+            && let Some(q) = for_each_qty(&mut each)
+        {
+            let per = |n: i64| {
+                if n == 0 {
+                    Quantity::Fixed(0)
+                } else {
+                    Quantity::Expr(QuantityExpr::Times(Box::new(Quantity::Expr(q.clone())), n))
+                }
+            };
+            *c = each;
+            return Some(Effect::Pump {
+                what,
+                power: per(*p),
+                toughness: per(*t),
+            });
+        }
         let pump = Effect::Pump {
             what: what.clone(),
             power,
@@ -10514,6 +10535,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .number()
             .and_then(|n| u32::try_from(n).ok())
             .map(Keyword::Bushido);
+    }
+    if c.lit("rampage ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Rampage);
     }
     if c.lit("casualty ") {
         return c
@@ -13741,6 +13768,17 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    // "creature blocking it [beyond the first]" (Rabid Elephant, Jungle
+    // Wurm; the rampage count, CR 702.23a).
+    if c.lit("creature blocking it beyond the first") {
+        return Some(QuantityExpr::Plus(
+            Box::new(Quantity::Expr(QuantityExpr::BlockingThis)),
+            -1,
+        ));
+    }
+    if c.lit("creature blocking it") {
+        return Some(QuantityExpr::BlockingThis);
     }
     // "creature sacrificed this way" (Plunge into Darkness).
     if c.lit("creature sacrificed this way") {

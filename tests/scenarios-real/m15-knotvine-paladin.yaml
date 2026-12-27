@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Knotvine Paladin: attacks (CR 603.2)"
+cr: ["603.2", "608.2h"]
+verifies: [Knotvine Paladin]
+players:
+  - battlefield: [Knotvine Paladin, Grizzly Bears, Memnite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Knotvine Paladin attacks P2
+  - choose: "Grizzly Bears doesn't attack"
+  - choose: "Memnite doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

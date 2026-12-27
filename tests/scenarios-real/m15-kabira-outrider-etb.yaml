@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kabira Outrider: target creature gets +1/+1 for each creature in your party (CR 700.8)"
+cr: ["700.8", "608.2h"]
+verifies: [Kabira Outrider]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Kabira Outrider]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kabira Outrider"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Kabira Outrider (P1)"
+  - pass_all
+expect:
+  pt: { Kabira Outrider: [4, 4] }

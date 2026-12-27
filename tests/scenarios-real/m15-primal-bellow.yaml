@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Primal Bellow: target creature gets +1/+1 for each Forest you control (CR 608.2h)"
+cr: ["608.2h", "613.4c"]
+verifies: [Primal Bellow]
+players:
+  - battlefield: [Forest, Forest, Forest, Grizzly Bears]
+    hand: [Primal Bellow]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primal Bellow"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

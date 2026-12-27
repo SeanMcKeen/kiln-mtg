@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "General Marhault Elsdragon: when Grizzly Bears becomes blocked by two creatures, it gets its bonus per blocker (CR 509.3c, 608.2h)"
+cr: ["509.3c", "608.2h"]
+verifies: [General Marhault Elsdragon]
+players:
+  - battlefield: [Memnite, Ornithopter]
+  - battlefield: ["Grizzly Bears", "General Marhault Elsdragon"]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: "General Marhault Elsdragon doesn't attack" }
+  - pass_all
+  - choose: "Memnite blocks Grizzly Bears (P2)"
+  - choose: "Ornithopter blocks Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { "Grizzly Bears": [8, 8] }
