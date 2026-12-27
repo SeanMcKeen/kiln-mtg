@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Spineseeker Centipede: only three card types in your graveyard, no bonus (CR 207.2c)"
+cr: ["207.2c", "611.3a"]
+verifies: ["Spineseeker Centipede"]
+players:
+  - battlefield: ["Spineseeker Centipede"]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Spineseeker Centipede": [2, 1] }

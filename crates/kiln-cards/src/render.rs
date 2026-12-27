@@ -1176,6 +1176,22 @@ fn ability(a: &Ability) -> String {
                     _ => String::new(),
                 }
             }
+            // Delirium (CR 207.2c), kept as a suffix.
+            Some(Condition::All(v))
+                if matches!(
+                    v.as_slice(),
+                    [Condition::AtLeast(
+                        Quantity::Expr(QuantityExpr::CardTypesInGraveyard(PlayerRef::You)),
+                        Quantity::Fixed(_)
+                    )]
+                ) =>
+            {
+                format!(
+                    "{} as long as {}",
+                    static_effect(&s.effect),
+                    activation_phrase(&v[0])
+                )
+            }
             Some(Condition::AtLeast(
                 Quantity::Expr(QuantityExpr::LifeOf(PlayerRef::You)),
                 Quantity::Fixed(n),
@@ -1437,6 +1453,7 @@ fn keyword(k: &Keyword) -> String {
             format!("{kind}cycling {}", costs(cost))
         }
         Keyword::Bushido(n) => format!("bushido {n}"),
+        Keyword::Graft(n) => format!("graft {n}"),
         Keyword::Rampage(n) => format!("rampage {n}"),
         Keyword::Backup(n) => format!("backup {n}"),
         Keyword::ForMirrodin => "for mirrodin!".into(),
@@ -6837,6 +6854,10 @@ fn activation_phrase(c: &Condition) -> String {
                 .collect();
             format!("you control {}", parts.join(" or "))
         }
+        Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::CardTypesInGraveyard(PlayerRef::You)),
+            Quantity::Fixed(n),
+        ) => format!("there are {n} or more card types among cards in your graveyard"),
         Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(n))
             if f.zone == Some(crate::ir::ZoneName::Graveyard)
                 && f.types.is_empty()

@@ -233,6 +233,8 @@ pub enum Keyword {
     },
     /// Bushido N (CR 702.45a).
     Bushido(u32),
+    /// Graft N (CR 702.58a).
+    Graft(u32),
     /// Rampage N (CR 702.23a).
     Rampage(u32),
     /// Backup N (CR 702.165a).

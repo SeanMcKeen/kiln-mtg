@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Deathcap Cultivator: delirium deathtouch kills its blocker (CR 702.2b)"
+cr: ["207.2c", "702.2b"]
+verifies: [Deathcap Cultivator]
+players:
+  - battlefield: [Deathcap Cultivator]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Deathcap Cultivator attacks P2"
+  - pass_all
+  - { player: P2, choose: "Craw Wurm blocks Deathcap Cultivator (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: [Deathcap Cultivator, Grizzly Bears, Lightning Bolt, Forest, Sol Ring] }

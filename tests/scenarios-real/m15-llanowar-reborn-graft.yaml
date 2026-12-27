@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Llanowar Reborn: a land with graft 1 moves its counter onto a creature (CR 702.58a)"
+cr: ["702.58a", "614.1c"]
+verifies: [Llanowar Reborn]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Llanowar Reborn, Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Llanowar Reborn"
+  - check: { counters: { Llanowar Reborn: { "+1/+1": 1 } } }
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  tapped: { Llanowar Reborn: true }

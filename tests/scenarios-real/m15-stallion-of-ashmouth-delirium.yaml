@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Stallion of Ashmouth: the pump can be activated with delirium (CR 602.5b)"
+cr: ["602.5b", "207.2c"]
+verifies: [Stallion of Ashmouth]
+players:
+  - battlefield: [Stallion of Ashmouth, Swamp, Test Wastes]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stallion of Ashmouth ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Stallion of Ashmouth: [4, 4] }

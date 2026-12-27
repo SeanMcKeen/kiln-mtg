@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Scourge Wolf: delirium double strike deals damage twice (CR 702.4b)"
+cr: ["207.2c", "702.4b"]
+verifies: [Scourge Wolf]
+players:
+  - battlefield: [Scourge Wolf]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Scourge Wolf attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

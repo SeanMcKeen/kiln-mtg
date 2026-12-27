@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Stallion of Ashmouth: without delirium the pump can't be activated (CR 602.5b)"
+cr: ["602.5b", "207.2c"]
+verifies: [Stallion of Ashmouth]
+players:
+  - battlefield: [Stallion of Ashmouth, Swamp, Test Wastes]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Activate Stallion of Ashmouth ability 1"] } }

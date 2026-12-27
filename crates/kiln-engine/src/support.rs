@@ -203,6 +203,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Cascade
                 | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
+                | kiln_cards::ir::Keyword::Graft(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
                 | kiln_cards::ir::Keyword::Backup(_)
                 | kiln_cards::ir::Keyword::ForMirrodin

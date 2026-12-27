@@ -10651,6 +10651,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .and_then(|n| u32::try_from(n).ok())
             .map(Keyword::Bushido);
     }
+    if c.lit("graft ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Graft);
+    }
     if c.lit("rampage ") {
         return c
             .number()
@@ -13055,6 +13061,16 @@ fn static_line(line: &str) -> Option<Ability> {
             s.condition = Some(Condition::All(vec![graveyard_at_least(n)]));
             return Some(Ability::Static(s));
         }
+        // Delirium: "~ gets +1/+1 as long as there are four or more card
+        // types among cards in your graveyard" (CR 207.2c).
+        if c.lit(" or more card types among cards in your graveyard")
+            && c.done()
+            && let Some(Ability::Static(mut s)) = static_line(&l[..pos])
+            && s.condition.is_none()
+        {
+            s.condition = Some(Condition::All(vec![delirium(n)]));
+            return Some(Ability::Static(s));
+        }
         return None;
     }
     // "as long as you have 30 or more life, ~ gets +5/+5" (CR 604.1).
@@ -14012,7 +14028,25 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     None
 }
 
+/// "There are N or more card types among cards in your graveyard" (delirium).
+fn delirium(n: i64) -> Condition {
+    Condition::AtLeast(
+        Quantity::Expr(QuantityExpr::CardTypesInGraveyard(PlayerRef::You)),
+        Quantity::Fixed(n),
+    )
+}
+
 pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
+    // Delirium: "if there are four or more card types among cards in your
+    // graveyard" (CR 207.2c).
+    if let Some(n) = text
+        .strip_prefix("there are ")
+        .and_then(|r| r.strip_suffix(" or more card types among cards in your graveyard"))
+    {
+        let mut c = Cur::new(n);
+        let n = c.number()?;
+        return c.done().then(|| delirium(n));
+    }
     // "if enchanted creature is white and untapped" (Nature's Chosen).
     if let Some(rest) = text.strip_prefix("enchanted creature is ") {
         let mut f = ObjectFilter::default();

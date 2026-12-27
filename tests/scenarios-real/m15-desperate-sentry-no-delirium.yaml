@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Desperate Sentry: only three card types in your graveyard, no bonus (CR 207.2c)"
+cr: ["207.2c", "611.3a"]
+verifies: ["Desperate Sentry"]
+players:
+  - battlefield: ["Desperate Sentry"]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Desperate Sentry": [1, 2] }

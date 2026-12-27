@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hand That Feeds: attacking with delirium, it gets +2/+0 (CR 603.4)"
+cr: ["603.4", "207.2c"]
+verifies: [Hand That Feeds]
+players:
+  - battlefield: [Hand That Feeds]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Hand That Feeds attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

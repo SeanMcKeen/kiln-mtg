@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aquastrand Spider: the graft move is optional (CR 702.58a)"
+cr: ["702.58a", "603.5"]
+verifies: [Aquastrand Spider]
+players:
+  - battlefield: [{ card: Aquastrand Spider, counters: { "+1/+1": 2 } }, Forest, Forest]
+    hand: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "No"
+expect:
+  pt: { Grizzly Bears: [2, 2], Aquastrand Spider: [2, 2] }

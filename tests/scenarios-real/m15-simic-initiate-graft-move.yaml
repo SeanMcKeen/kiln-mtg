@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Simic Initiate: graft moves its counter onto an entering creature; at 0/0 it dies (CR 702.58a)"
+cr: ["702.58a", "704.5f"]
+verifies: [Simic Initiate]
+players:
+  - battlefield: [{ card: Simic Initiate, counters: { "+1/+1": 1 } }, Forest, Forest]
+    hand: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: [Simic Initiate] }

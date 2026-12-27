@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Foul Watcher: only three card types in your graveyard, no bonus (CR 207.2c)"
+cr: ["207.2c", "611.3a"]
+verifies: ["Foul Watcher"]
+players:
+  - battlefield: ["Foul Watcher"]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Foul Watcher": [1, 2] }

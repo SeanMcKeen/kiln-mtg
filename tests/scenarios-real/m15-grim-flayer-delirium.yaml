@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Grim Flayer: delirium, +2/+2 with four or more card types in your graveyard (CR 207.2c)"
+cr: ["207.2c", "611.3a"]
+verifies: ["Grim Flayer"]
+players:
+  - battlefield: ["Grim Flayer"]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Grim Flayer": [4, 4] }

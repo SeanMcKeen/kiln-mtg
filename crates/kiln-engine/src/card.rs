@@ -769,6 +769,16 @@ impl CardDef {
         for n in fadings {
             abilities.extend(fading(n));
         }
+        let grafts: Vec<u32> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Graft(n)) => Some(*n),
+                _ => None,
+            })
+            .collect();
+        for n in grafts {
+            abilities.extend(graft(n));
+        }
         // CR 702.45a: bushido N; CR 702.25a: flanking.
         let extra: Vec<Ability> = abilities
             .iter()
@@ -2880,6 +2890,56 @@ fn vanishing(n: Option<u32>) -> Vec<Ability> {
 
 /// CR 702.45a: "Whenever this creature blocks or becomes blocked, it gets
 /// +N/+N until end of turn."
+/// CR 702.58a: "This permanent enters with N +1/+1 counters on it" and
+/// "Whenever another creature enters, if this permanent has a +1/+1 counter
+/// on it, you may move a +1/+1 counter from this permanent onto that
+/// creature" (the condition is checked again on resolution, CR 603.4).
+fn graft(n: u32) -> [Ability; 2] {
+    let plus = |what: ir::ObjectRef| (ir::ObjectSet::One(what), ir::CounterKind::PlusOne);
+    let (this, counter) = plus(ir::ObjectRef::This);
+    let (that, _) = plus(ir::ObjectRef::Triggering);
+    [
+        Ability::Replacement(ir::ReplacementAbility {
+            event: ir::ReplaceEvent::WouldEnter(this_filter()),
+            instead: ir::Effect::EntersWithCounters {
+                counter,
+                amount: Quantity::Fixed(i64::from(n)),
+            },
+            condition: None,
+        }),
+        Ability::Triggered(ir::TriggeredAbility {
+            trigger: ir::Trigger::Enters(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                other: true,
+                ..ir::ObjectFilter::default()
+            }),
+            condition: Some(ir::Condition::AtLeast(
+                Quantity::Expr(ir::QuantityExpr::CountersOn {
+                    what: ir::ObjectRef::This,
+                    counter,
+                }),
+                Quantity::Fixed(1),
+            )),
+            resolves_anyway: false,
+            once_each_turn: false,
+            one_or_more: false,
+            targets: Vec::new(),
+            effect: ir::Effect::May(Box::new(ir::Effect::Seq(vec![
+                ir::Effect::RemoveCounters {
+                    what: this,
+                    counter,
+                    amount: Quantity::Fixed(1),
+                },
+                ir::Effect::PutCounters {
+                    what: that,
+                    counter,
+                    amount: Quantity::Fixed(1),
+                },
+            ]))),
+        }),
+    ]
+}
+
 fn bushido(n: u32) -> Ability {
     let this = || ir::ObjectFilter {
         this: true,

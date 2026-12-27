@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Moldgraf Scavenger: only three card types in your graveyard, no bonus (CR 207.2c)"
+cr: ["207.2c", "611.3a"]
+verifies: ["Moldgraf Scavenger"]
+players:
+  - battlefield: ["Moldgraf Scavenger"]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Moldgraf Scavenger": [0, 4] }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Kessig Dire Swine: delirium trample assigns the excess to the player (CR 702.19b)"
+cr: ["207.2c", "702.19b"]
+verifies: [Kessig Dire Swine]
+players:
+  - battlefield: [Kessig Dire Swine]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Kessig Dire Swine attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Kessig Dire Swine (P1)" }
+  - pass_all
+  - choose: "1 damage to P2"
+  - choose: "1 damage to P2"
+  - choose: "1 damage to P2"
+  - choose: "1 damage to P2"
+  - pass_all
+expect:
+  life: { P2: 16 }

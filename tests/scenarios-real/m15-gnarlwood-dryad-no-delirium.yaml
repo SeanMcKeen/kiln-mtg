@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Gnarlwood Dryad: only three card types in your graveyard, no bonus (CR 207.2c)"
+cr: ["207.2c", "611.3a"]
+verifies: ["Gnarlwood Dryad"]
+players:
+  - battlefield: ["Gnarlwood Dryad"]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Gnarlwood Dryad": [1, 1] }

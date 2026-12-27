@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Demolisher Spawn: delirium attack trigger gives other attackers +4/+4 (CR 603.4)"
+cr: ["603.4", "207.2c"]
+verifies: [Demolisher Spawn]
+players:
+  - battlefield: [Demolisher Spawn, Grizzly Bears]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Demolisher Spawn attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 6], Demolisher Spawn: [7, 7] }

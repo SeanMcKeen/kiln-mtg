@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Inexorable Blob: delirium attack trigger makes a tapped and attacking 3/3 Ooze (CR 603.4)"
+cr: ["603.4", "508.4"]
+verifies: [Inexorable Blob]
+players:
+  - battlefield: [Inexorable Blob]
+    graveyard: [Grizzly Bears, Lightning Bolt, Forest, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Inexorable Blob attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
