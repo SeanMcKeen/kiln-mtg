@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Distress: you choose a nonland card from their hand; they discard it (CR 701.9b)"
+cr: ["701.9b", "608.2c"]
+verifies: ["Distress"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: ["Distress"]
+  - { battlefield: [], hand: [Lightning Bolt, Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Distress"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island], P1.graveyard: ["Distress"] }

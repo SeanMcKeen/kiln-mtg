@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lunatic Pandora: {2}, {T}: surveil 1 (CR 602.2)"
+cr: ["602.2", "701.25a"]
+verifies: ["Lunatic Pandora"]
+players:
+  - battlefield: ["Lunatic Pandora", Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lunatic Pandora ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P1.graveyard: [Memnite] }
+  library_top: { P1: [Ornithopter] }

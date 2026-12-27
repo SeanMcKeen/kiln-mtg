@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Elixir of Vitality: sacrifice it: gain 4 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Elixir of Vitality"]
+players:
+  - battlefield: ["Elixir of Vitality"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Elixir of Vitality ability 2"
+  - pass_all
+expect:
+  life: { P1: 24 }
+  zones: { P1.graveyard: ["Elixir of Vitality"] }

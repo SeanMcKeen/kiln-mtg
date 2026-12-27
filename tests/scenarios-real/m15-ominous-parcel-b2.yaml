@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ominous Parcel: sacrifice it: deals 4 damage to a creature (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: ["Ominous Parcel"]
+players:
+  - battlefield: ["Ominous Parcel", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ominous Parcel ability 2"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: ["Ominous Parcel"] }

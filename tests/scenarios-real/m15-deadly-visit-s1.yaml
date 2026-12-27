@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Deadly Visit: destroy target creature; surveil 2 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Deadly Visit"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Deadly Visit"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deadly Visit"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Deadly Visit", Memnite] }
+  library_top: { P1: [Ornithopter] }

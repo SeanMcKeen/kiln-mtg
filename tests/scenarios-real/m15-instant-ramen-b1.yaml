@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Instant Ramen: flash: cast it on an opponent's turn (CR 702.8a)"
+cr: ["702.8a", "307.1"]
+verifies: ["Instant Ramen"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Instant Ramen"]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass: 1
+  - choose: "Cast Instant Ramen"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, "Instant Ramen"] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Dazzling Lights: target creature gets -3/+0; surveil 2 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Dazzling Lights"]
+players:
+  - battlefield: [Island]
+    hand: ["Dazzling Lights"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dazzling Lights"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Stop"
+expect:
+  pt: { Craw Wurm: [3, 4] }
+  zones: { P1.graveyard: ["Dazzling Lights", Memnite] }
+  library_top: { P1: [Ornithopter] }

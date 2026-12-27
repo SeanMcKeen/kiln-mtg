@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Banishing Betrayal: bounce target nonland permanent; surveil 1 (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Banishing Betrayal"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Banishing Betrayal"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Banishing Betrayal"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P2.hand: [Hill Giant], P1.graveyard: ["Banishing Betrayal", Memnite] }
+  library_top: { P1: [Ornithopter] }

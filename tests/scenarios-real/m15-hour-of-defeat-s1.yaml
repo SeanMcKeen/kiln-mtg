@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hour of Defeat: destroy target creature; surveil 1 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Hour of Defeat"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Hour of Defeat"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hour of Defeat"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Hour of Defeat", Memnite] }
+  library_top: { P1: [Ornithopter] }

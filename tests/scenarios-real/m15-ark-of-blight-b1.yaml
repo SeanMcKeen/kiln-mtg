@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ark of Blight: sacrifice it: destroy target land (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: ["Ark of Blight"]
+players:
+  - battlefield: ["Ark of Blight", Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ark of Blight ability 1"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], P1.graveyard: ["Ark of Blight"] }

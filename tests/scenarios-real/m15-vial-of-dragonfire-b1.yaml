@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vial of Dragonfire: sacrifice it: deals 2 damage to a creature (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: ["Vial of Dragonfire"]
+players:
+  - battlefield: ["Vial of Dragonfire", Test Wastes, Test Wastes]
+  - { battlefield: [Grizzly Bears] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vial of Dragonfire ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: ["Vial of Dragonfire"] }

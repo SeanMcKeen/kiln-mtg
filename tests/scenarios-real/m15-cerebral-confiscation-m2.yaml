@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cerebral Confiscation: mode 2, you choose a nonland card from their hand; they discard it (CR 700.2a)"
+cr: ["700.2a", "701.9b"]
+verifies: ["Cerebral Confiscation"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Cerebral Confiscation"]
+  - { battlefield: [], hand: [Lightning Bolt, Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cerebral Confiscation"
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island], P1.graveyard: ["Cerebral Confiscation"] }

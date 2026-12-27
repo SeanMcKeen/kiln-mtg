@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Renegade Map: sacrifice it: search for a basic land to hand (CR 602.2)"
+cr: ["602.2", "701.23a"]
+verifies: ["Renegade Map"]
+players:
+  - battlefield: ["Renegade Map"]
+    library: [Plains, Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Renegade Map ability 2"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  zones: { P1.hand: [Plains], P1.graveyard: ["Renegade Map"] }

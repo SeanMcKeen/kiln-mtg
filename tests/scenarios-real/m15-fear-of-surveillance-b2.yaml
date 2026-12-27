@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fear of Surveillance: when it attacks, surveil 1 (CR 508.1m)"
+cr: ["508.1m", "701.25a"]
+verifies: ["Fear of Surveillance"]
+players:
+  - battlefield: ["Fear of Surveillance"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Fear of Surveillance attacks P2"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P1.graveyard: [Memnite] }
+  library_top: { P1: [Ornithopter] }

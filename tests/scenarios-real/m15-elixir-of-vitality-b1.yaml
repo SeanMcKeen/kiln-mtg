@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elixir of Vitality: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "110.5"]
+verifies: ["Elixir of Vitality"]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Elixir of Vitality"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elixir of Vitality"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { "Elixir of Vitality": true }

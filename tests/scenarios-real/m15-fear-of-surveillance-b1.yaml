@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Fear of Surveillance: vigilance: attacking doesn't tap it (CR 702.20b)"
+cr: ["702.20b", "508.1f"]
+verifies: ["Fear of Surveillance"]
+players:
+  - battlefield: ["Fear of Surveillance"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Fear of Surveillance attacks P2"
+  - check: { tapped: { "Fear of Surveillance": false } }

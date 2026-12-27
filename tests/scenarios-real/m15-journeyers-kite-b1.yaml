@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Journeyer's Kite: {3}, {T}: search for a basic land to hand (CR 602.2)"
+cr: ["602.2", "701.23a"]
+verifies: ["Journeyer's Kite"]
+players:
+  - battlefield: ["Journeyer's Kite", Test Wastes, Test Wastes, Test Wastes]
+    library: [Plains, Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Journeyer's Kite ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  zones: { P1.hand: [Plains] }

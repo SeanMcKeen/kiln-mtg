@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cerebral Confiscation: mode 1, discard 2 (CR 700.2a)"
+cr: ["700.2a", "701.9a"]
+verifies: ["Cerebral Confiscation"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Cerebral Confiscation"]
+  - { battlefield: [], hand: [Memnite, Ornithopter] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cerebral Confiscation"
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter], P1.graveyard: ["Cerebral Confiscation"] }

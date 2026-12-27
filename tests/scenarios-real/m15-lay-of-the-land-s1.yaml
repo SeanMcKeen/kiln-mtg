@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lay of the Land: search for a basic land to hand (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: ["Lay of the Land"]
+players:
+  - battlefield: [Forest]
+    hand: ["Lay of the Land"]
+    library: [Plains, Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lay of the Land"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  zones: { P1.hand: [Plains], P1.graveyard: ["Lay of the Land"] }

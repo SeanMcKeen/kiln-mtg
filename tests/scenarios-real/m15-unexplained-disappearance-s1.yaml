@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Unexplained Disappearance: bounce target creature; surveil 1 (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Unexplained Disappearance"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Unexplained Disappearance"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unexplained Disappearance"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P2.hand: [Hill Giant], P1.graveyard: ["Unexplained Disappearance", Memnite] }
+  library_top: { P1: [Ornithopter] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lunatic Pandora: sacrifice it: destroy target nonland permanent (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: ["Lunatic Pandora"]
+players:
+  - battlefield: ["Lunatic Pandora", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lunatic Pandora ability 2"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Lunatic Pandora"] }

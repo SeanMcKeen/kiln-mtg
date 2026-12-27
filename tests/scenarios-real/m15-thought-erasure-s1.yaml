@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Thought Erasure: you choose a nonland card from their hand; they discard it; surveil 1 (CR 701.9b)"
+cr: ["701.9b", "608.2c"]
+verifies: ["Thought Erasure"]
+players:
+  - battlefield: [Island, Swamp]
+    hand: ["Thought Erasure"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [], hand: [Lightning Bolt, Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thought Erasure"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.hand: [Island], P1.graveyard: ["Thought Erasure", Memnite] }
+  library_top: { P1: [Ornithopter] }

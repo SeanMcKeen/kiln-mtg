@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spare Supplies: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "110.5"]
+verifies: ["Spare Supplies"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Spare Supplies"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spare Supplies"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { "Spare Supplies": true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flamecast Wheel: sacrifice it: deals 3 damage to a creature (CR 602.2)"
+cr: ["602.2", "120.3a"]
+verifies: ["Flamecast Wheel"]
+players:
+  - battlefield: ["Flamecast Wheel", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flamecast Wheel ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Flamecast Wheel"] }

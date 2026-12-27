@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pendulum of Patterns: sacrifice it: draw 1 (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["Pendulum of Patterns"]
+players:
+  - battlefield: ["Pendulum of Patterns", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pendulum of Patterns ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Pendulum of Patterns"] }

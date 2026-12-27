@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elven Lyre: sacrifice it: target creature gets +2/+2 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Elven Lyre"]
+players:
+  - battlefield: ["Elven Lyre", Test Wastes, Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Elven Lyre ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.graveyard: ["Elven Lyre"] }

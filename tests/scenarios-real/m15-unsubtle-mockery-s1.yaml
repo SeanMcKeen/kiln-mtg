@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Unsubtle Mockery: deals 4 damage to a creature; surveil 1 (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: ["Unsubtle Mockery"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Unsubtle Mockery"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unsubtle Mockery"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: ["Unsubtle Mockery", Memnite] }
+  library_top: { P1: [Ornithopter] }

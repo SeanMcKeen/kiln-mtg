@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Instant Ramen: sacrifice it: gain 3 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Instant Ramen"]
+players:
+  - battlefield: ["Instant Ramen", Test Wastes, Test Wastes]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Instant Ramen ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.graveyard: ["Instant Ramen"] }

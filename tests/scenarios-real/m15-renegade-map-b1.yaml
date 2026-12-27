@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Renegade Map: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "110.5"]
+verifies: ["Renegade Map"]
+players:
+  - battlefield: [Test Wastes]
+    hand: ["Renegade Map"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Renegade Map"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { "Renegade Map": true }

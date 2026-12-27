@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Muse's Encouragement: create a 3/3 Elemental; surveil 2 (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Muse's Encouragement"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Muse's Encouragement"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Muse's Encouragement"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Stop"
+expect:
+  pt: { "Elemental Token": [3, 3] }
+  zones: { P1.graveyard: ["Muse's Encouragement", Memnite] }
+  library_top: { P1: [Ornithopter] }

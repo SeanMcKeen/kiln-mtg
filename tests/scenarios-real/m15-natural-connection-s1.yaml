@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Natural Connection: search for a basic land onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "305.4"]
+verifies: ["Natural Connection"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Natural Connection"]
+    library: [Plains, Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Natural Connection"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  tapped: { Plains: true }
+  zones: { P1.graveyard: ["Natural Connection"] }

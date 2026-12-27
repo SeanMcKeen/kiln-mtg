@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Environmental Sciences: search for a basic land to hand; gain 2 life (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: ["Environmental Sciences"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Environmental Sciences"]
+    library: [Plains, Memnite]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Environmental Sciences"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  life: { P1: 22 }
+  zones: { P1.hand: [Plains], P1.graveyard: ["Environmental Sciences"] }

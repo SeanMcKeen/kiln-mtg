@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Deathsprout: destroy target creature; search for a basic land onto the battlefield tapped (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Deathsprout"]
+players:
+  - battlefield: [Swamp, Swamp, Forest, Test Wastes]
+    hand: ["Deathsprout"]
+    library: [Plains, Memnite]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deathsprout"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Forest, Test Wastes"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  tapped: { Plains: true }
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Deathsprout"] }

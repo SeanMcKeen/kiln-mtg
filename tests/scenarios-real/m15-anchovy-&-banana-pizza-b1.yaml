@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Anchovy & Banana Pizza: when it enters, destroy target creature (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: ["Anchovy & Banana Pizza"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: ["Anchovy & Banana Pizza"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Anchovy & Banana Pizza"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
