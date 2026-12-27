@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lost in a Labyrinth: target creature gets -3/+0; scry 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Lost in a Labyrinth"]
+players:
+  - battlefield: [Island]
+    hand: ["Lost in a Labyrinth"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lost in a Labyrinth"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  pt: { Craw Wurm: [3, 4] }
+  zones: { P1.graveyard: ["Lost in a Labyrinth"] }
+  library_top: { P1: [Ornithopter] }

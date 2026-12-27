@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Steamclaw: sacrifice it: exile target card from a graveyard (CR 602.2)"
+cr: ["602.2", "406.2"]
+verifies: ["Steamclaw"]
+players:
+  - battlefield: ["Steamclaw", Test Wastes]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Steamclaw ability 2"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P1.graveyard: ["Steamclaw"] }

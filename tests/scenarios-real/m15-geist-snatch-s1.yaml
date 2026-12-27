@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Geist Snatch: counter target creature spell; create a 1/1 Spirit (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Geist Snatch"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Forest, Forest]
+    hand: ["Geist Snatch", Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - choose: "Cast Geist Snatch"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Spirit Token": [1, 1] }
+  zones: { P1.graveyard: ["Geist Snatch", Grizzly Bears] }

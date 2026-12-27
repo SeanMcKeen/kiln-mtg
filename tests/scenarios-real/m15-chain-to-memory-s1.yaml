@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Chain to Memory: target creature gets -4/+0; scry 2 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Chain to Memory"]
+players:
+  - battlefield: [Island]
+    hand: ["Chain to Memory"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chain to Memory"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  pt: { Craw Wurm: [2, 4] }
+  zones: { P1.graveyard: ["Chain to Memory"] }
+  library_top: { P1: [Ornithopter] }

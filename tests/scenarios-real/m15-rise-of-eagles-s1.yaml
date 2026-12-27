@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rise of Eagles: create 2 2/2 Bird tokens; scry 1 (CR 111.1)"
+cr: ["111.1", "608.2c"]
+verifies: ["Rise of Eagles"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Rise of Eagles"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rise of Eagles"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  pt: { "Bird Token#2": [2, 2] }
+  zones: { P1.graveyard: ["Rise of Eagles"] }
+  library_top: { P1: [Ornithopter] }

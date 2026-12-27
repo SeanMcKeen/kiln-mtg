@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lightning Javelin: deals 3 damage to a player; scry 1 (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Lightning Javelin"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Lightning Javelin"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Javelin"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: ["Lightning Javelin"] }
+  library_top: { P1: [Ornithopter] }

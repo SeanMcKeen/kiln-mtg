@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "On the Job: creatures you control get +2/+1; investigate (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["On the Job"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["On the Job"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast On the Job"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Grizzly Bears, Clue], P1.graveyard: ["On the Job"] }

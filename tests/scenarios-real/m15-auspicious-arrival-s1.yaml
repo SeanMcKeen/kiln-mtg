@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Auspicious Arrival: target creature gets +2/+2; investigate (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Auspicious Arrival"]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: ["Auspicious Arrival"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Auspicious Arrival"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.battlefield: [Plains, Test Wastes, Grizzly Bears, Clue], P1.graveyard: ["Auspicious Arrival"] }

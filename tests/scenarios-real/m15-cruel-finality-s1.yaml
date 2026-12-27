@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Cruel Finality: target creature gets -2/-2; scry 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Cruel Finality"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Cruel Finality"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cruel Finality"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  pt: { Craw Wurm: [4, 2] }
+  zones: { P1.graveyard: ["Cruel Finality"] }
+  library_top: { P1: [Ornithopter] }

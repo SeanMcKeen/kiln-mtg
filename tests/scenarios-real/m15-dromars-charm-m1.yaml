@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dromar's Charm: mode 1, gain 5 life (CR 700.2a)"
+cr: ["700.2a", "119.3"]
+verifies: ["Dromar's Charm"]
+players:
+  - battlefield: [Plains, Island, Swamp]
+    hand: ["Dromar's Charm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dromar's Charm"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  life: { P1: 25 }
+  zones: { P1.graveyard: ["Dromar's Charm"] }

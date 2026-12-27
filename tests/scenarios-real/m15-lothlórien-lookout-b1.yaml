@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lothlórien Lookout: when it attacks, scry 1 (CR 508.1m)"
+cr: ["508.1m", "701.22a"]
+verifies: ["Lothlórien Lookout"]
+players:
+  - battlefield: ["Lothlórien Lookout"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Lothlórien Lookout attacks P2"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  library_top: { P1: [Ornithopter] }

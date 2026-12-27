@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Battlewise Valor: target creature gets +2/+2; scry 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Battlewise Valor"]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: ["Battlewise Valor"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battlewise Valor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.graveyard: ["Battlewise Valor"] }
+  library_top: { P1: [Ornithopter] }

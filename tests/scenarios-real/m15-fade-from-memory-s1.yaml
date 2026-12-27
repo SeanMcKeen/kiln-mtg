@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fade from Memory: exile target card from a graveyard (CR 406.2)"
+cr: ["406.2", "115.1"]
+verifies: ["Fade from Memory"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Fade from Memory"]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fade from Memory"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P1.graveyard: ["Fade from Memory"] }

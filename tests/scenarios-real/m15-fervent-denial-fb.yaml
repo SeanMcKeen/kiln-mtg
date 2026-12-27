@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Fervent Denial: flashback from the graveyard, then exiled; counter target spell (CR 702.34a)"
+cr: ["702.34a", "701.6a"]
+verifies: ["Fervent Denial"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: ["Fervent Denial"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Fervent Denial"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Lightning Bolt], exile: ["Fervent Denial"] }

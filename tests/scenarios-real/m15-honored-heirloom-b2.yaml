@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Honored Heirloom: {2}, {T}: exile target card from a graveyard (CR 602.2)"
+cr: ["602.2", "406.2"]
+verifies: ["Honored Heirloom"]
+players:
+  - battlefield: ["Honored Heirloom", Test Wastes, Test Wastes]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Honored Heirloom ability 2"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }

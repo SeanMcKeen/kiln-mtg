@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Preemptive Strike: counter target creature spell (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Preemptive Strike"]
+players:
+  - battlefield: [Island, Test Wastes, Forest, Forest]
+    hand: ["Preemptive Strike", Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - choose: "Cast Preemptive Strike"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Preemptive Strike", Grizzly Bears] }

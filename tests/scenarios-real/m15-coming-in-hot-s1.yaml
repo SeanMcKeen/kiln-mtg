@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Coming In Hot: target creature gets +1/+0; scry 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Coming In Hot"]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: ["Coming In Hot"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Coming In Hot"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  pt: { Grizzly Bears: [3, 2] }
+  zones: { P1.graveyard: ["Coming In Hot"] }
+  library_top: { P1: [Ornithopter] }

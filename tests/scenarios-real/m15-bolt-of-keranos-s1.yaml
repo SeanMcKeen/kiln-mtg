@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bolt of Keranos: deals 3 damage to a player; scry 1 (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Bolt of Keranos"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: ["Bolt of Keranos"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bolt of Keranos"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: ["Bolt of Keranos"] }
+  library_top: { P1: [Ornithopter] }

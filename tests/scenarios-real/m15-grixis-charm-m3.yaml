@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grixis Charm: mode 3, creatures you control get +2/+0 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Grixis Charm"]
+players:
+  - battlefield: [Island, Swamp, Mountain, Grizzly Bears]
+    hand: ["Grixis Charm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grixis Charm"
+  - choose: "Mode 3"
+  - choose: "Pay with Island, Swamp, Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  zones: { P1.graveyard: ["Grixis Charm"] }

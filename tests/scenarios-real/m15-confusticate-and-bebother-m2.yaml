@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Confusticate and Bebother: mode 2, draw 2, then discard 1 (CR 700.2a)"
+cr: ["700.2a", "121.1"]
+verifies: ["Confusticate and Bebother"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Confusticate and Bebother"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Confusticate and Bebother"
+  - choose: "Mode 2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  zones: { P1.hand: [Ornithopter], P1.graveyard: ["Confusticate and Bebother", Memnite] }

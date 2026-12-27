@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mana Tithe: counter target spell (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Mana Tithe"]
+players:
+  - battlefield: [Plains, Mountain]
+    hand: ["Mana Tithe", Lightning Bolt]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Mana Tithe"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Mana Tithe", Lightning Bolt] }

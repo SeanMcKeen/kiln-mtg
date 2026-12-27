@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Runeboggle: counter target spell; draw 1 (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Runeboggle"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Mountain]
+    hand: ["Runeboggle", Lightning Bolt]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Runeboggle"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Runeboggle", Lightning Bolt], P1.hand: [Memnite] }

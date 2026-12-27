@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Beckon Apparition: exile target card from a graveyard; create a 1/1 Spirit (CR 406.2)"
+cr: ["406.2", "115.1"]
+verifies: ["Beckon Apparition"]
+players:
+  - battlefield: [Plains]
+    hand: ["Beckon Apparition"]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Beckon Apparition"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { "Spirit Token": [1, 1] }
+  zones: { exile: [Hill Giant], P1.graveyard: ["Beckon Apparition"] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rubble Reading: destroy target land; scry 2 (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: ["Rubble Reading"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Rubble Reading"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [Island] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rubble Reading"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Island], P1.graveyard: ["Rubble Reading"] }
+  library_top: { P1: [Ornithopter] }

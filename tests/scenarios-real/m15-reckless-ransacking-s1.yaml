@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Reckless Ransacking: target creature gets +3/+2; create a Treasure (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Reckless Ransacking"]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: ["Reckless Ransacking"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reckless Ransacking"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 4] }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Grizzly Bears, Treasure], P1.graveyard: ["Reckless Ransacking"] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Desert Sandstorm: deals 1 damage to each creature (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: ["Desert Sandstorm"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Desert Sandstorm"]
+  - { battlefield: [Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Desert Sandstorm"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: ["Desert Sandstorm"] }

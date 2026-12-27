@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dutiful Return: return a creature card to hand (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Dutiful Return"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Dutiful Return"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dutiful Return"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Dutiful Return"] }

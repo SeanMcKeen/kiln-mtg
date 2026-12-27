@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Survive the Night: target creature gets +1/+0; investigate (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Survive the Night"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Survive the Night"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Survive the Night"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears, Clue], P1.graveyard: ["Survive the Night"] }

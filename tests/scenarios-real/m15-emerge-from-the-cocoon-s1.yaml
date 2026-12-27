@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Emerge from the Cocoon: return a creature card to the battlefield; gain 3 life (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Emerge from the Cocoon"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Emerge from the Cocoon"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emerge from the Cocoon"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  life: { P1: 23 }
+  zones: { P1.graveyard: ["Emerge from the Cocoon"] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Leonin Sun Standard: {1}{W}: creatures you control get +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Leonin Sun Standard"]
+players:
+  - battlefield: ["Leonin Sun Standard", Plains, Test Wastes, Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Leonin Sun Standard ability 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Iroh's Demonstration: mode 1, deals 1 damage to each creature (CR 700.2a)"
+cr: ["700.2a", "120.3a"]
+verifies: ["Iroh's Demonstration"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: ["Iroh's Demonstration"]
+  - { battlefield: [Memnite] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Iroh's Demonstration"
+  - choose: "Mode 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: ["Iroh's Demonstration"] }

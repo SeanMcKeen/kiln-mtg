@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Urborg Uprising: return a creature card to hand; draw 1 (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["Urborg Uprising"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Urborg Uprising"]
+    library: [Memnite, Ornithopter]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Urborg Uprising"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite], P1.graveyard: ["Urborg Uprising"] }

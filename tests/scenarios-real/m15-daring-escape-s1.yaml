@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Daring Escape: target creature gets +1/+0; scry 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Daring Escape"]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: ["Daring Escape"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Daring Escape"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  pt: { Grizzly Bears: [3, 2] }
+  zones: { P1.graveyard: ["Daring Escape"] }
+  library_top: { P1: [Ornithopter] }

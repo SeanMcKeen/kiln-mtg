@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Jace's Scrutiny: target creature gets -4/+0; investigate (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Jace's Scrutiny"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Jace's Scrutiny"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jace's Scrutiny"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [2, 4] }
+  zones: { P1.battlefield: [Island, Test Wastes, Clue], P1.graveyard: ["Jace's Scrutiny"] }

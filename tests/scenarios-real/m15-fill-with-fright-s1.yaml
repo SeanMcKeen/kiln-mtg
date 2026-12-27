@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Fill with Fright: discard 2; scry 2 (CR 701.9a)"
+cr: ["701.9a", "608.2c"]
+verifies: ["Fill with Fright"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Fill with Fright"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [], hand: [Memnite, Ornithopter] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fill with Fright"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter], P1.graveyard: ["Fill with Fright"] }
+  library_top: { P1: [Ornithopter] }

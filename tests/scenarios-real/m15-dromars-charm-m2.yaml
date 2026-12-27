@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Dromar's Charm: mode 2, counter target spell (CR 700.2a)"
+cr: ["700.2a", "701.6a"]
+verifies: ["Dromar's Charm"]
+players:
+  - battlefield: [Plains, Island, Swamp, Mountain]
+    hand: ["Dromar's Charm", Lightning Bolt]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Dromar's Charm"
+  - choose: "Mode 2"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Dromar's Charm", Lightning Bolt] }

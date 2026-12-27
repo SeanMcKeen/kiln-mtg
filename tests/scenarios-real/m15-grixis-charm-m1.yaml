@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grixis Charm: mode 1, bounce target permanent (CR 700.2a)"
+cr: ["700.2a", "400.7"]
+verifies: ["Grixis Charm"]
+players:
+  - battlefield: [Island, Swamp, Mountain]
+    hand: ["Grixis Charm"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grixis Charm"
+  - choose: "Mode 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Swamp, Mountain"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.graveyard: ["Grixis Charm"] }

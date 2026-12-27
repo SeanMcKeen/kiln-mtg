@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Stand Firm: target creature gets +1/+1; scry 2 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Stand Firm"]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Stand Firm"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stand Firm"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: ["Stand Firm"] }
+  library_top: { P1: [Ornithopter] }

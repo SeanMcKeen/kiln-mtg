@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sigiled Skink: when it attacks, scry 1 (CR 508.1m)"
+cr: ["508.1m", "701.22a"]
+verifies: ["Sigiled Skink"]
+players:
+  - battlefield: ["Sigiled Skink"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sigiled Skink attacks P2"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  library_top: { P1: [Ornithopter] }

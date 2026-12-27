@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mishra's Onslaught: mode 2, creatures you control get +2/+0 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Mishra's Onslaught"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Mishra's Onslaught"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mishra's Onslaught"
+  - choose: "Mode 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  zones: { P1.graveyard: ["Mishra's Onslaught"] }

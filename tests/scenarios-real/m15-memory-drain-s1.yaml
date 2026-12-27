@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Memory Drain: counter target spell; scry 2 (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Memory Drain"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Mountain]
+    hand: ["Memory Drain", Lightning Bolt]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Memory Drain"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Memory Drain", Lightning Bolt] }
+  library_top: { P1: [Ornithopter] }

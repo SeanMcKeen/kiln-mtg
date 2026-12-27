@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Lost in the Mist: counter target spell; bounce target permanent (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Lost in the Mist"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Mountain]
+    hand: ["Lost in the Mist", Lightning Bolt]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Lost in the Mist"
+  - choose: "Target Lightning Bolt"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Lost in the Mist", Lightning Bolt], P2.hand: [Hill Giant] }

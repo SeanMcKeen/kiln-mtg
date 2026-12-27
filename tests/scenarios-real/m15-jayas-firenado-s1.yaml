@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Jaya's Firenado: deals 5 damage to a creature; scry 1 (CR 120.3a)"
+cr: ["120.3a", "704.5g"]
+verifies: ["Jaya's Firenado"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Jaya's Firenado"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jaya's Firenado"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  zones: { P2.graveyard: [Craw Wurm], P1.graveyard: ["Jaya's Firenado"] }
+  library_top: { P1: [Ornithopter] }

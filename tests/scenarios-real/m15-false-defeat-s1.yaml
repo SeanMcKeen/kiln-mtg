@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "False Defeat: return a creature card to the battlefield (CR 400.7)"
+cr: ["400.7", "115.1"]
+verifies: ["False Defeat"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["False Defeat"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast False Defeat"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P1.graveyard: ["False Defeat"] }

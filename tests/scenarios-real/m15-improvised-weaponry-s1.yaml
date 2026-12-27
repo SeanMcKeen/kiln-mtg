@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Improvised Weaponry: deals 2 damage to a player; create a Treasure (CR 120.3a)"
+cr: ["120.3a", "119.3"]
+verifies: ["Improvised Weaponry"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Improvised Weaponry"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Improvised Weaponry"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Treasure], P1.graveyard: ["Improvised Weaponry"] }

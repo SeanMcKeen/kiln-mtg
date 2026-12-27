@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shelob's Ambush: target creature gets +1/+2; create a Food (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Shelob's Ambush"]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: ["Shelob's Ambush"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shelob's Ambush"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }
+  zones: { P1.battlefield: [Swamp, Grizzly Bears, Food], P1.graveyard: ["Shelob's Ambush"] }

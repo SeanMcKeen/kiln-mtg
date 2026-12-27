@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crystal Ball: {1}, {T}: scry 2 (CR 602.2)"
+cr: ["602.2", "701.22a"]
+verifies: ["Crystal Ball"]
+players:
+  - battlefield: ["Crystal Ball", Test Wastes]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Crystal Ball ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  library_top: { P1: [Ornithopter] }

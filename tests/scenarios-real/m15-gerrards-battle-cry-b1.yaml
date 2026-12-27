@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gerrard's Battle Cry: {2}{W}: creatures you control get +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Gerrard's Battle Cry"]
+players:
+  - battlefield: ["Gerrard's Battle Cry", Plains, Test Wastes, Test Wastes, Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gerrard's Battle Cry ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "The Chase Is On: target creature gets +3/+0; investigate (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["The Chase Is On"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["The Chase Is On"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast The Chase Is On"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears, Clue], P1.graveyard: ["The Chase Is On"] }

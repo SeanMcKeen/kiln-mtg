@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Coffin Purge: flashback from the graveyard, then exiled; exile target card from a graveyard (CR 702.34a)"
+cr: ["702.34a", "406.2"]
+verifies: ["Coffin Purge"]
+players:
+  - battlefield: [Swamp]
+    graveyard: ["Coffin Purge"]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Coffin Purge"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant, "Coffin Purge"] }

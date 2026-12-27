@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Suffocating Fumes: cycling, discard it to draw a card (CR 702.29a)"
+cr: ["702.29a", "602.2"]
+verifies: ["Suffocating Fumes"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Suffocating Fumes"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Suffocating Fumes ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Suffocating Fumes"] }

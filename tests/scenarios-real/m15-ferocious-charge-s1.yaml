@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Ferocious Charge: target creature gets +4/+4; scry 2 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Ferocious Charge"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Ferocious Charge"]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ferocious Charge"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  pt: { Grizzly Bears: [6, 6] }
+  zones: { P1.graveyard: ["Ferocious Charge"] }
+  library_top: { P1: [Ornithopter] }

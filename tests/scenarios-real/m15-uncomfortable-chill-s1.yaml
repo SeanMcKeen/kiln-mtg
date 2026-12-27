@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Uncomfortable Chill: creatures your opponents control get -2/+0; draw 1 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Uncomfortable Chill"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Uncomfortable Chill"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Uncomfortable Chill"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [4, 4] }
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Uncomfortable Chill"] }

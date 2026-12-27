@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fortify: mode 2, creatures you control get +0/+2 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Fortify"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Fortify"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fortify"
+  - choose: "Mode 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 4] }
+  zones: { P1.graveyard: ["Fortify"] }

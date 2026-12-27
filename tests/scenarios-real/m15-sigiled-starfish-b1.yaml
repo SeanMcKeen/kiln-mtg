@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sigiled Starfish: {T}: scry 1 (CR 602.2)"
+cr: ["602.2", "701.22a"]
+verifies: ["Sigiled Starfish"]
+players:
+  - battlefield: ["Sigiled Starfish"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sigiled Starfish ability 1"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  library_top: { P1: [Ornithopter] }

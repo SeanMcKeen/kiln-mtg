@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mindstatic: counter target spell (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Mindstatic"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Mountain]
+    hand: ["Mindstatic", Lightning Bolt]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Mindstatic"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Mindstatic", Lightning Bolt] }

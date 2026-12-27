@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hampering Snare: creatures your opponents control get -2/+0 (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Hampering Snare"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Hampering Snare"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hampering Snare"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Craw Wurm: [4, 4] }
+  zones: { P1.graveyard: ["Hampering Snare"] }

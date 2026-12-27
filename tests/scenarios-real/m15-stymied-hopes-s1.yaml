@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Stymied Hopes: counter target spell; scry 1 (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: ["Stymied Hopes"]
+players:
+  - battlefield: [Island, Test Wastes, Mountain]
+    hand: ["Stymied Hopes", Lightning Bolt]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Cast Stymied Hopes"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: ["Stymied Hopes", Lightning Bolt] }
+  library_top: { P1: [Ornithopter] }
