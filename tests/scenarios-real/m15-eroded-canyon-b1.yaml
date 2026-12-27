@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Eroded Canyon: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Eroded Canyon"]
+players:
+  - battlefield: []
+    hand: ["Eroded Canyon"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Eroded Canyon"
+expect:
+  tapped: { "Eroded Canyon": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fisk Tower: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Fisk Tower"]
+players:
+  - battlefield: []
+    hand: ["Fisk Tower"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Fisk Tower"
+expect:
+  tapped: { "Fisk Tower": true }

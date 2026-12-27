@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Boiling Rock Prison: tap for {B} or {R} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Boiling Rock Prison"]
+players:
+  - battlefield: ["Boiling Rock Prison"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Boiling Rock Prison for mana"
+  - check: { decision: { player: P1, options_include: ["Add {B}", "Add {R}"] } }
+  - choose: "Add {R}"
+  - check: { pool: { P1: "{R}" } }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Airship Engine Room: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Airship Engine Room"]
+players:
+  - battlefield: []
+    hand: ["Airship Engine Room"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Airship Engine Room"
+expect:
+  tapped: { "Airship Engine Room": true }

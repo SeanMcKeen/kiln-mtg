@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Waterfront District: sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["Waterfront District"]
+players:
+  - battlefield: ["Waterfront District", Island, Swamp, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Waterfront District ability 3"
+  - choose: "Pay with Island, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Waterfront District"] }

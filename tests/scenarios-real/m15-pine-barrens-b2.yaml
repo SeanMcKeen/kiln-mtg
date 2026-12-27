@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Pine Barrens: tap for {C} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Pine Barrens"]
+players:
+  - battlefield: ["Pine Barrens"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Pine Barrens for {C}"
+  - check: { pool: { P1: "{C}" } }

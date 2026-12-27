@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Caldera Lake: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Caldera Lake"]
+players:
+  - battlefield: []
+    hand: ["Caldera Lake"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Caldera Lake"
+expect:
+  tapped: { "Caldera Lake": true }

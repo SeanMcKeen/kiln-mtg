@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "The Autonomous Furnace: tap for {R} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["The Autonomous Furnace"]
+players:
+  - battlefield: ["The Autonomous Furnace"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap The Autonomous Furnace for {R}"
+  - check: { pool: { P1: "{R}" } }

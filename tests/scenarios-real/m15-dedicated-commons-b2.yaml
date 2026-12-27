@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dedicated Commons: tap for {R} or {W} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Dedicated Commons"]
+players:
+  - battlefield: ["Dedicated Commons"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Dedicated Commons for mana"
+  - check: { decision: { player: P1, options_include: ["Add {R}", "Add {W}"] } }
+  - choose: "Add {W}"
+  - check: { pool: { P1: "{W}" } }

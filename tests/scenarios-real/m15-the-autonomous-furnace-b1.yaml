@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "The Autonomous Furnace: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["The Autonomous Furnace"]
+players:
+  - battlefield: []
+    hand: ["The Autonomous Furnace"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play The Autonomous Furnace"
+expect:
+  tapped: { "The Autonomous Furnace": true }

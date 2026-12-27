@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "The Fair Basilica: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["The Fair Basilica"]
+players:
+  - battlefield: []
+    hand: ["The Fair Basilica"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play The Fair Basilica"
+expect:
+  tapped: { "The Fair Basilica": true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Illegitimate Business: when it enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: ["Illegitimate Business"]
+players:
+  - battlefield: []
+    hand: ["Illegitimate Business"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Illegitimate Business"
+  - pass_all
+expect:
+  life: { P1: 21 }

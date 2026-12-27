@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "New Benalia: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["New Benalia"]
+players:
+  - battlefield: []
+    hand: ["New Benalia"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play New Benalia"
+expect:
+  tapped: { "New Benalia": true }

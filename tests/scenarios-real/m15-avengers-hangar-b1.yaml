@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Avengers Hangar: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Avengers Hangar"]
+players:
+  - battlefield: []
+    hand: ["Avengers Hangar"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Avengers Hangar"
+expect:
+  tapped: { "Avengers Hangar": true }

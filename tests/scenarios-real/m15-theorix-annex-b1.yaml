@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Theorix Annex: it enters tapped (the condition isn't met) (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Theorix Annex"]
+players:
+  - battlefield: []
+    hand: ["Theorix Annex"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Theorix Annex"
+expect:
+  tapped: { "Theorix Annex": true }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Boiling Rock Prison: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Boiling Rock Prison"]
+players:
+  - battlefield: []
+    hand: ["Boiling Rock Prison"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Boiling Rock Prison"
+expect:
+  tapped: { "Boiling Rock Prison": true }

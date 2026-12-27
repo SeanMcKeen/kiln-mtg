@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Creosote Heath: when it enters, it deals 1 damage to target opponent (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: ["Creosote Heath"]
+players:
+  - battlefield: []
+    hand: ["Creosote Heath"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Creosote Heath"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

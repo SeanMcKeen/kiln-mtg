@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Formidable Commons: it enters tapped (the condition isn't met) (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Formidable Commons"]
+players:
+  - battlefield: []
+    hand: ["Formidable Commons"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Formidable Commons"
+expect:
+  tapped: { "Formidable Commons": true }

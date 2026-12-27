@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "The Dross Pits: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["The Dross Pits"]
+players:
+  - battlefield: []
+    hand: ["The Dross Pits"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play The Dross Pits"
+expect:
+  tapped: { "The Dross Pits": true }

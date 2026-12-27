@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Los Diablos Missile Base: when it enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: ["Los Diablos Missile Base"]
+players:
+  - battlefield: []
+    hand: ["Los Diablos Missile Base"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Los Diablos Missile Base"
+  - pass_all
+expect:
+  life: { P1: 21 }

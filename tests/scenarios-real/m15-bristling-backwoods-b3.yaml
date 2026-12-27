@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Bristling Backwoods: tap for {R} or {G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Bristling Backwoods"]
+players:
+  - battlefield: ["Bristling Backwoods"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Bristling Backwoods for mana"
+  - check: { decision: { player: P1, options_include: ["Add {R}", "Add {G}"] } }
+  - choose: "Add {G}"
+  - check: { pool: { P1: "{G}" } }

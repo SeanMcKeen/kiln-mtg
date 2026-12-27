@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Hunter Maze: sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["The Hunter Maze"]
+players:
+  - battlefield: ["The Hunter Maze", Forest, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Hunter Maze ability 3"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["The Hunter Maze"] }

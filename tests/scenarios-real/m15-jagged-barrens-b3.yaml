@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Jagged Barrens: tap for {B} or {R} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Jagged Barrens"]
+players:
+  - battlefield: ["Jagged Barrens"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Jagged Barrens for mana"
+  - check: { decision: { player: P1, options_include: ["Add {B}", "Add {R}"] } }
+  - choose: "Add {R}"
+  - check: { pool: { P1: "{R}" } }

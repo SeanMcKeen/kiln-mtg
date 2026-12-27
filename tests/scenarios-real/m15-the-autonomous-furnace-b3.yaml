@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Autonomous Furnace: sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: ["The Autonomous Furnace"]
+players:
+  - battlefield: ["The Autonomous Furnace", Mountain, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Autonomous Furnace ability 3"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["The Autonomous Furnace"] }

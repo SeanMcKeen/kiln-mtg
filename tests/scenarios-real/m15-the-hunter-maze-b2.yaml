@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "The Hunter Maze: tap for {G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["The Hunter Maze"]
+players:
+  - battlefield: ["The Hunter Maze"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap The Hunter Maze for {G}"
+  - check: { pool: { P1: "{G}" } }

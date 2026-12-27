@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Fisk Tower: tap for {W} or {B} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Fisk Tower"]
+players:
+  - battlefield: ["Fisk Tower"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Fisk Tower for mana"
+  - check: { decision: { player: P1, options_include: ["Add {W}", "Add {B}"] } }
+  - choose: "Add {B}"
+  - check: { pool: { P1: "{B}" } }

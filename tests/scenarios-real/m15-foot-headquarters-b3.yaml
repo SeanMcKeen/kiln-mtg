@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Foot Headquarters: tap for {W} or {B} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Foot Headquarters"]
+players:
+  - battlefield: ["Foot Headquarters"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Foot Headquarters for mana"
+  - check: { decision: { player: P1, options_include: ["Add {W}", "Add {B}"] } }
+  - choose: "Add {B}"
+  - check: { pool: { P1: "{B}" } }

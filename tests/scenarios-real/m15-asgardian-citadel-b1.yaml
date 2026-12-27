@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Asgardian Citadel: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Asgardian Citadel"]
+players:
+  - battlefield: []
+    hand: ["Asgardian Citadel"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Asgardian Citadel"
+expect:
+  tapped: { "Asgardian Citadel": true }

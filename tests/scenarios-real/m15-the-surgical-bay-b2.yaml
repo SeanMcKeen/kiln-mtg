@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "The Surgical Bay: tap for {U} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["The Surgical Bay"]
+players:
+  - battlefield: ["The Surgical Bay"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap The Surgical Bay for {U}"
+  - check: { pool: { P1: "{U}" } }

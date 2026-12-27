@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Salt Flats: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Salt Flats"]
+players:
+  - battlefield: []
+    hand: ["Salt Flats"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Salt Flats"
+expect:
+  tapped: { "Salt Flats": true }

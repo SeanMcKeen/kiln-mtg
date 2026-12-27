@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gohn, Town of Ruin: tap for {B} or {G} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Gohn, Town of Ruin"]
+players:
+  - battlefield: ["Gohn, Town of Ruin"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gohn, Town of Ruin for mana"
+  - check: { decision: { player: P1, options_include: ["Add {B}", "Add {G}"] } }
+  - choose: "Add {G}"
+  - check: { pool: { P1: "{G}" } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Caldera Lake: tap for {U} or {R}, dealing 1 damage to you (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Caldera Lake"]
+players:
+  - battlefield: ["Caldera Lake"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Caldera Lake for mana"
+  - check: { decision: { player: P1, options_include: ["Add {U}", "Add {R}"] } }
+  - choose: "Add {R}"
+  - check: { pool: { P1: "{R}" } }
+expect:
+  life: { P1: 19 }

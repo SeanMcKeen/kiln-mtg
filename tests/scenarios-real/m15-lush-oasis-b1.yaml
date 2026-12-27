@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lush Oasis: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Lush Oasis"]
+players:
+  - battlefield: []
+    hand: ["Lush Oasis"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Lush Oasis"
+expect:
+  tapped: { "Lush Oasis": true }

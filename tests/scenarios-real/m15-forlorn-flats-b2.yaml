@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Forlorn Flats: when it enters, it deals 1 damage to target opponent (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: ["Forlorn Flats"]
+players:
+  - battlefield: []
+    hand: ["Forlorn Flats"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forlorn Flats"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

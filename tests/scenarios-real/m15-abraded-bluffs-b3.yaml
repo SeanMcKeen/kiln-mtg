@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Abraded Bluffs: tap for {R} or {W} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Abraded Bluffs"]
+players:
+  - battlefield: ["Abraded Bluffs"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Abraded Bluffs for mana"
+  - check: { decision: { player: P1, options_include: ["Add {R}", "Add {W}"] } }
+  - choose: "Add {W}"
+  - check: { pool: { P1: "{W}" } }

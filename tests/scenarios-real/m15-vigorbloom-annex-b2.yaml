@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vigorbloom Annex: tap for {G} or {W} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Vigorbloom Annex"]
+players:
+  - battlefield: ["Vigorbloom Annex"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Vigorbloom Annex for mana"
+  - check: { decision: { player: P1, options_include: ["Add {G}", "Add {W}"] } }
+  - choose: "Add {W}"
+  - check: { pool: { P1: "{W}" } }

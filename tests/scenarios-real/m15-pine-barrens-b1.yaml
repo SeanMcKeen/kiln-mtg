@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pine Barrens: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Pine Barrens"]
+players:
+  - battlefield: []
+    hand: ["Pine Barrens"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Pine Barrens"
+expect:
+  tapped: { "Pine Barrens": true }

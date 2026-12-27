@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "North Pole Gates: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["North Pole Gates"]
+players:
+  - battlefield: []
+    hand: ["North Pole Gates"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play North Pole Gates"
+expect:
+  tapped: { "North Pole Gates": true }

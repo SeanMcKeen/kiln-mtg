@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gongaga, Reactor Town: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Gongaga, Reactor Town"]
+players:
+  - battlefield: []
+    hand: ["Gongaga, Reactor Town"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Gongaga, Reactor Town"
+expect:
+  tapped: { "Gongaga, Reactor Town": true }

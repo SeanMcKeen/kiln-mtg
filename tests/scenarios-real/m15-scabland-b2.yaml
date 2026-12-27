@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Scabland: tap for {C} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Scabland"]
+players:
+  - battlefield: ["Scabland"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Scabland for {C}"
+  - check: { pool: { P1: "{C}" } }

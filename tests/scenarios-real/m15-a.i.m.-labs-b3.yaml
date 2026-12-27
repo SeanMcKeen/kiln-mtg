@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "A.I.M. Labs: tap for {U} or {B} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["A.I.M. Labs"]
+players:
+  - battlefield: ["A.I.M. Labs"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap A.I.M. Labs for mana"
+  - check: { decision: { player: P1, options_include: ["Add {U}", "Add {B}"] } }
+  - choose: "Add {B}"
+  - check: { pool: { P1: "{B}" } }

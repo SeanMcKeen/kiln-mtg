@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Skyshroud Forest: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Skyshroud Forest"]
+players:
+  - battlefield: []
+    hand: ["Skyshroud Forest"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Skyshroud Forest"
+expect:
+  tapped: { "Skyshroud Forest": true }

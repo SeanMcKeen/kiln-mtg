@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "The Fair Basilica: tap for {W} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["The Fair Basilica"]
+players:
+  - battlefield: ["The Fair Basilica"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap The Fair Basilica for {W}"
+  - check: { pool: { P1: "{W}" } }

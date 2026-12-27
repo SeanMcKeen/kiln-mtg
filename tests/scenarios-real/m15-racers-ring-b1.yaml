@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Racers' Ring: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Racers' Ring"]
+players:
+  - battlefield: []
+    hand: ["Racers' Ring"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Racers' Ring"
+expect:
+  tapped: { "Racers' Ring": true }

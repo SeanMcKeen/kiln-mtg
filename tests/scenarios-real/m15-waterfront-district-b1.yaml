@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Waterfront District: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Waterfront District"]
+players:
+  - battlefield: []
+    hand: ["Waterfront District"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Waterfront District"
+expect:
+  tapped: { "Waterfront District": true }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Zhalfirin Void: tap for {C} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["Zhalfirin Void"]
+players:
+  - battlefield: ["Zhalfirin Void"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Zhalfirin Void for {C}"
+  - check: { pool: { P1: "{C}" } }

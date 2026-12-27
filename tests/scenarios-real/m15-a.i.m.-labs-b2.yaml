@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "A.I.M. Labs: when it enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: ["A.I.M. Labs"]
+players:
+  - battlefield: []
+    hand: ["A.I.M. Labs"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play A.I.M. Labs"
+  - pass_all
+expect:
+  life: { P1: 21 }

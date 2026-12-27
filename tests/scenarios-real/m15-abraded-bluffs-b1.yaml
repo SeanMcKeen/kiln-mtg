@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Abraded Bluffs: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Abraded Bluffs"]
+players:
+  - battlefield: []
+    hand: ["Abraded Bluffs"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Abraded Bluffs"
+expect:
+  tapped: { "Abraded Bluffs": true }

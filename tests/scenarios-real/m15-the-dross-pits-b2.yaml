@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "The Dross Pits: tap for {B} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: ["The Dross Pits"]
+players:
+  - battlefield: ["The Dross Pits"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap The Dross Pits for {B}"
+  - check: { pool: { P1: "{B}" } }

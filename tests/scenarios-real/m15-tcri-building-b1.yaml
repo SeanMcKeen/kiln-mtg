@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "TCRI Building: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["TCRI Building"]
+players:
+  - battlefield: []
+    hand: ["TCRI Building"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play TCRI Building"
+expect:
+  tapped: { "TCRI Building": true }

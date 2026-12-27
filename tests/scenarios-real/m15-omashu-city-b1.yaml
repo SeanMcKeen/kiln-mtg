@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Omashu City: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Omashu City"]
+players:
+  - battlefield: []
+    hand: ["Omashu City"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Omashu City"
+expect:
+  tapped: { "Omashu City": true }

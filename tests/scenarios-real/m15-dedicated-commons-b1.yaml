@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dedicated Commons: it enters tapped (the condition isn't met) (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["Dedicated Commons"]
+players:
+  - battlefield: []
+    hand: ["Dedicated Commons"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Dedicated Commons"
+expect:
+  tapped: { "Dedicated Commons": true }

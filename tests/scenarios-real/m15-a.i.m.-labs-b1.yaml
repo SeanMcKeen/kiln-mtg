@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "A.I.M. Labs: it enters tapped (CR 614.1c)"
+cr: ["614.1c", "305.1"]
+verifies: ["A.I.M. Labs"]
+players:
+  - battlefield: []
+    hand: ["A.I.M. Labs"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play A.I.M. Labs"
+expect:
+  tapped: { "A.I.M. Labs": true }

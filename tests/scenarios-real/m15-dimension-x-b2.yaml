@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dimension X: when it enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: ["Dimension X"]
+players:
+  - battlefield: []
+    hand: ["Dimension X"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Dimension X"
+  - pass_all
+expect:
+  life: { P1: 21 }
