@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mirran Bardiche: For Mirrodin! creates a 2/2 red Rebel and attaches this Equipment to it (CR 702.163a, 301.5)"
+cr: ["702.163a", "301.5"]
+verifies: [Mirran Bardiche]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Mirran Bardiche]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mirran Bardiche"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rebel Token: [4, 3] }
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Mirran Bardiche, Rebel Token] }

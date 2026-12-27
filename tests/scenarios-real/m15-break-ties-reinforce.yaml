@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Break Ties: reinforce 1, discard it from hand to put 1 +1/+1 counters on target creature (CR 702.77a)"
+cr: ["702.77a", "602.2"]
+verifies: [Break Ties]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Break Ties]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Break Ties ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: [Break Ties], P1.hand: [] }

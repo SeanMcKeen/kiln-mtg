@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spitting Dilophosaurus: opponents' creatures with -1/-1 counters can't block (CR 509.1b)"
+cr: ["509.1b", "122.1"]
+verifies: ["Spitting Dilophosaurus"]
+players:
+  - battlefield: [Grizzly Bears, "Spitting Dilophosaurus"]
+  - battlefield: [{ card: "Hill Giant", counters: { "-1/-1": 1 } }]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - choose: "Spitting Dilophosaurus doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

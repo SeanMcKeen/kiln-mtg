@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lockjaw Snapper: when it dies, another -1/-1 counter on each creature with one (CR 603.10a)"
+cr: ["603.10a", "122.1"]
+verifies: ["Lockjaw Snapper"]
+players:
+  - battlefield: ["Lockjaw Snapper", Mountain]
+    hand: ["Lightning Bolt"]
+  - battlefield: [{ card: "Hill Giant", counters: { "-1/-1": 1 } }, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Lockjaw Snapper (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Hill Giant: [1, 1], Memnite: [1, 1] }

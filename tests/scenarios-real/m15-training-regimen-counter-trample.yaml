@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Training Regimen: creatures you control with +1/+1 counters have trample (CR 702.19b)"
+cr: ["702.19b", "122.1"]
+verifies: ["Training Regimen"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, "Training Regimen"]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - pass_all
+  - { player: P2, choose: Ornithopter blocks Grizzly Bears (P1) }
+  - pass_all
+  - check: { decision: { player: P1, kind: assign_damage } }

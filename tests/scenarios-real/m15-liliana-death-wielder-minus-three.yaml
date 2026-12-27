@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Liliana, Death Wielder: -3: destroy target creature with a -1/-1 counter (CR 606.3)"
+cr: ["606.3", "122.1"]
+verifies: ["Liliana, Death Wielder"]
+players:
+  - battlefield: [{ card: "Liliana, Death Wielder", counters: { "loyalty": 5 } }]
+  - battlefield: [{ card: "Hill Giant", counters: { "-1/-1": 1 } }, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Liliana, Death Wielder ability 2"
+  - check: { decision: { player: P1, options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

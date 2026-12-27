@@ -237,6 +237,14 @@ pub enum Keyword {
     Rampage(u32),
     /// Backup N (CR 702.165a).
     Backup(u32),
+    /// For Mirrodin! (CR 702.163a).
+    ForMirrodin,
+    /// "Reinforce N—[cost]" (CR 702.77a): [cost], discard this card: put N
+    /// +1/+1 counters on target creature, from the hand.
+    Reinforce {
+        n: u32,
+        cost: Vec<CostPart>,
+    },
     /// Myriad (CR 702.116a).
     Myriad,
     /// Fuse (CR 702.102a), on both halves of a split card.

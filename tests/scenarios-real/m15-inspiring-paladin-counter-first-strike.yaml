@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Inspiring Paladin: during your turn, creatures you control with +1/+1 counters have first strike (CR 702.7b)"
+cr: ["702.7b", "122.1"]
+verifies: ["Inspiring Paladin"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, "Inspiring Paladin"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - choose: "Inspiring Paladin doesn't attack"
+  - pass_all
+  - { player: P2, choose: Hill Giant blocks Grizzly Bears (P1) }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [] }

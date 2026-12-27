@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tempered Veteran: {W}, {T}: a +1/+1 counter on target creature with one (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: ["Tempered Veteran"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, "Tempered Veteran", Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: ["Activate Tempered Veteran ability 1"] } }
+  - choose: "Activate Tempered Veteran ability 1"
+  - check: { decision: { player: P1, options_exclude: ["Target Tempered Veteran (P1)"] } }
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

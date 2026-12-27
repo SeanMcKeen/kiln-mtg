@@ -205,6 +205,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
                 | kiln_cards::ir::Keyword::Backup(_)
+                | kiln_cards::ir::Keyword::ForMirrodin
+                | kiln_cards::ir::Keyword::Reinforce { .. }
                 | kiln_cards::ir::Keyword::Myriad
                 | kiln_cards::ir::Keyword::Fuse
                 | kiln_cards::ir::Keyword::Aftermath

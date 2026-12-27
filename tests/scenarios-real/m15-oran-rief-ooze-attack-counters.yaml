@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Oran-Rief Ooze: when it attacks, each attacking creature with a +1/+1 counter gets another (CR 508.1m)"
+cr: ["508.1m", "122.1"]
+verifies: ["Oran-Rief Ooze"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, "Oran-Rief Ooze"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - choose: Oran-Rief Ooze attacks P2
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 4], Oran-Rief Ooze: [2, 2] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

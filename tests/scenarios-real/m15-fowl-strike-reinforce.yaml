@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fowl Strike: reinforce 2, discard it from hand to put 2 +1/+1 counters on target creature (CR 702.77a)"
+cr: ["702.77a", "602.2"]
+verifies: [Fowl Strike]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Fowl Strike]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fowl Strike ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.graveyard: [Fowl Strike], P1.hand: [] }

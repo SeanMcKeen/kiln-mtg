@@ -2300,6 +2300,18 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if c.lit(" with a mana ability") {
         f.with_mana_ability = true;
     }
+    // "each creature you control with a +1/+1 counter on it", "creatures
+    // with -1/-1 counters on them" (CR 122.1).
+    for (s, k) in [
+        (" with a +1/+1 counter on it", CounterKind::PlusOne),
+        (" with +1/+1 counters on them", CounterKind::PlusOne),
+        (" with a -1/-1 counter on it", CounterKind::MinusOne),
+        (" with -1/-1 counters on them", CounterKind::MinusOne),
+    ] {
+        if f.with_counter.is_none() && c.lit(s) {
+            f.with_counter = Some(k);
+        }
+    }
     // "with toughness 2 or less" (CR 208.1).
     let mut probe = *c;
     if probe.lit(" with toughness ")
@@ -10345,6 +10357,25 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k.clone());
         }
     }
+    // CR 702.163a.
+    if c.lit("for mirrodin!") {
+        return Some(Keyword::ForMirrodin);
+    }
+    // "reinforce 1—{1}{w}" (CR 702.77a).
+    {
+        let mut probe = *c;
+        if probe.lit("reinforce ")
+            && let Some(n) = probe.number().and_then(|n| u32::try_from(n).ok())
+            && probe.lit("—")
+            && let Some(m) = probe.mana()
+        {
+            *c = probe;
+            return Some(Keyword::Reinforce {
+                n,
+                cost: vec![CostPart::Mana(m)],
+            });
+        }
+    }
     // CR 702.14: "swampwalk" and the other basic landwalks.
     for (w, t) in [
         ("plainswalk", "Plains"),
@@ -13305,13 +13336,20 @@ fn static_line(line: &str) -> Option<Ability> {
         f.controller = PlayerRel::You;
         return fixed(StaticEffect::CostReduction { spells: f, amount });
     }
-    let mut c = Cur::new(l.strip_prefix("all ").unwrap_or(l));
+    // "each creature you control with … has trample" reads as "creatures
+    // you control with … have trample".
+    let each = l.starts_with("each ");
+    let mut c = Cur::new(
+        l.strip_prefix("all ")
+            .or_else(|| each.then(|| &l[5..]))
+            .unwrap_or(l),
+    );
     let (affected, plural) = if c.lit("~") {
         (this, true)
     } else {
         filter(&mut c)?
     };
-    if !plural && !affected.attached {
+    if !plural && !affected.attached && !each {
         return None;
     }
     if c.lit(" get ") || c.lit(" gets ") {

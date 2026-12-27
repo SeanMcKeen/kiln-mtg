@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vulshok Splitter: For Mirrodin! creates a 2/2 red Rebel and attaches this Equipment to it (CR 702.163a, 301.5)"
+cr: ["702.163a", "301.5"]
+verifies: [Vulshok Splitter]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Vulshok Splitter]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vulshok Splitter"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rebel Token: [4, 2] }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Vulshok Splitter, Rebel Token] }

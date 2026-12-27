@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hunting Triad: reinforce 3, discard it from hand to put 3 +1/+1 counters on target creature (CR 702.77a)"
+cr: ["702.77a", "602.2"]
+verifies: [Hunting Triad]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Hunting Triad]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hunting Triad ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }
+  zones: { P1.graveyard: [Hunting Triad], P1.hand: [] }

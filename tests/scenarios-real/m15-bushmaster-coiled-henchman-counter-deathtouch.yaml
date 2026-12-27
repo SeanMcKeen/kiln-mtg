@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bushmaster, Coiled Henchman: each other creature you control with a +1/+1 counter has deathtouch (CR 702.2b)"
+cr: ["702.2b", "122.1"]
+verifies: ["Bushmaster, Coiled Henchman"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, "Bushmaster, Coiled Henchman"]
+  - battlefield: [Craw Wurm]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: Grizzly Bears attacks P2
+  - choose: "Bushmaster, Coiled Henchman doesn't attack"
+  - pass_all
+  - { player: P2, choose: Craw Wurm blocks Grizzly Bears (P1) }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm] }

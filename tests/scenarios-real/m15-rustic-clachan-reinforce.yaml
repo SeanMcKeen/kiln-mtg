@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rustic Clachan: reinforce 1, discard it from hand to put 1 +1/+1 counters on target creature (CR 702.77a)"
+cr: ["702.77a", "602.2"]
+verifies: [Rustic Clachan]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Rustic Clachan]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rustic Clachan ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: [Rustic Clachan], P1.hand: [] }

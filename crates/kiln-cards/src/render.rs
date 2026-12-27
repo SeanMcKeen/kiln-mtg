@@ -133,6 +133,15 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         // CR 301.6: a Fortification's "fortified land" is what it's attached to.
         ("fortified land", "enchanted land"),
+        // One meaning, singular or plural (CR 122.1).
+        (
+            " with +1/+1 counters on them",
+            " with a +1/+1 counter on it",
+        ),
+        (
+            " with -1/-1 counters on them",
+            " with a -1/-1 counter on it",
+        ),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
         (", they lose ", ", that player loses "),
@@ -1389,6 +1398,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Bushido(n) => format!("bushido {n}"),
         Keyword::Rampage(n) => format!("rampage {n}"),
         Keyword::Backup(n) => format!("backup {n}"),
+        Keyword::ForMirrodin => "for mirrodin!".into(),
+        Keyword::Reinforce { n, cost } => format!("reinforce {n}—{}", costs(cost)),
         Keyword::Myriad => "myriad".into(),
         Keyword::Fuse => "fuse".into(),
         Keyword::Aftermath => "aftermath".into(),
@@ -2088,6 +2099,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     if f.with_mana_ability {
         words.push("with a mana ability".into());
+    }
+    if let Some(k) = &f.with_counter {
+        words.push(format!("with a {} counter on it", counter_word(k)));
     }
     words.join(" ")
 }

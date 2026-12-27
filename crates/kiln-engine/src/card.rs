@@ -758,6 +758,10 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
                 Ability::Keyword(ir::Keyword::Ingest) => Some(ingest()),
+                Ability::Keyword(ir::Keyword::ForMirrodin) => Some(for_mirrodin()),
+                Ability::Keyword(ir::Keyword::Reinforce { n, cost }) => {
+                    Some(reinforce(*n, cost.clone()))
+                }
                 Ability::Keyword(ir::Keyword::Flanking) => Some(flanking()),
                 _ => None,
             })
@@ -3595,6 +3599,67 @@ fn training() -> Ability {
             otherwise: None,
         },
     )
+}
+
+/// CR 702.163a: "When this Equipment enters, create a 2/2 red Rebel
+/// creature token, then attach this Equipment to it."
+fn for_mirrodin() -> Ability {
+    let rebel = "rebel".to_owned();
+    triggered(
+        ir::Trigger::Enters(this_filter()),
+        ir::Effect::Seq(vec![
+            ir::Effect::CreateToken {
+                token: token_creature(2, 2, "R", &["Rebel"], &[], Vec::new()),
+                count: Quantity::Fixed(1),
+                controller: ir::PlayerRef::You,
+                attacking: false,
+                tapped: false,
+                remember: Some(rebel.clone()),
+            },
+            ir::Effect::Attach {
+                what: None,
+                to: ir::ObjectRef::Remembered(rebel),
+                bound: false,
+            },
+        ]),
+    )
+}
+
+/// CR 702.77a: "[Cost], Discard this card: Put N +1/+1 counters on target
+/// creature", from the hand.
+fn reinforce(n: u32, mut cost: Vec<CostPart>) -> Ability {
+    cost.push(CostPart::Discard(ir::DiscardSpec::Chosen {
+        count: Quantity::Fixed(1),
+        filter: this_filter(),
+    }));
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: vec![ir::TargetSpec {
+            what: ir::TargetKind::Object(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                ..ir::ObjectFilter::default()
+            }),
+            up_to: None,
+            when: None,
+            different_from: None,
+            same_zone: false,
+            distinct_mana_values: false,
+            count_x: false,
+            at_least: None,
+        }],
+        effect: ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::Target(0)),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(i64::from(n)),
+        },
+        timing: ir::Timing::Any,
+        once_per_turn: false,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+        x_min: None,
+    })
 }
 
 /// CR 702.165a: "When this creature enters, put N +1/+1 counters on target

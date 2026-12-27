@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "High Sentinels of Arashin: +1/+1 for each other creature you control with a +1/+1 counter (CR 613.4c)"
+cr: ["613.4c", "122.1"]
+verifies: ["High Sentinels of Arashin"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, { card: "Hill Giant", counters: { "+1/+1": 1 } }, Memnite, "High Sentinels of Arashin"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { High Sentinels of Arashin: [5, 6] } }

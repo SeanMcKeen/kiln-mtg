@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kemba's Banner: For Mirrodin! creates a 2/2 red Rebel and attaches this Equipment to it (CR 702.163a, 301.5)"
+cr: ["702.163a", "301.5"]
+verifies: [Kemba's Banner]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Kemba's Banner]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kemba's Banner"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rebel Token: [3, 3] }
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Kemba's Banner, Rebel Token] }

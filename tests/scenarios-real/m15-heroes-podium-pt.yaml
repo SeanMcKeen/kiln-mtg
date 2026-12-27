@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Heroes' Podium: each legendary creature you control gets +1/+1 for each other legendary creature you control (CR 613.4c)"
+cr: ["613.4c", "205.4d"]
+verifies: ["Heroes' Podium"]
+players:
+  - battlefield: ["Heroes' Podium", "Bushmaster, Coiled Henchman", "Exava, Rakdos Blood Witch", Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { "Bushmaster, Coiled Henchman": [3, 2], "Exava, Rakdos Blood Witch": [4, 4], Grizzly Bears: [2, 2] } }

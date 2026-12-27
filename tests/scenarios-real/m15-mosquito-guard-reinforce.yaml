@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mosquito Guard: reinforce 1, discard it from hand to put 1 +1/+1 counters on target creature (CR 702.77a)"
+cr: ["702.77a", "602.2"]
+verifies: [Mosquito Guard]
+players:
+  - battlefield: [Plains, Test Wastes, Grizzly Bears]
+    hand: [Mosquito Guard]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mosquito Guard ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: [Mosquito Guard], P1.hand: [] }

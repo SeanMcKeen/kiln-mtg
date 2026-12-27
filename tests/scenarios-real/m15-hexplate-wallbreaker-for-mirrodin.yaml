@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hexplate Wallbreaker: For Mirrodin! creates a 2/2 red Rebel and attaches this Equipment to it (CR 702.163a, 301.5)"
+cr: ["702.163a", "301.5"]
+verifies: [Hexplate Wallbreaker]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Hexplate Wallbreaker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hexplate Wallbreaker"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rebel Token: [4, 4] }
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Hexplate Wallbreaker, Rebel Token] }

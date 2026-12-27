@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Armorcraft Judge: when it enters, draw a card for each creature you control with a +1/+1 counter (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Armorcraft Judge"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, { card: "Hill Giant", counters: { "+1/+1": 1 } }, Memnite, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Armorcraft Judge"]
+    library: ["Ornithopter", "Sol Ring", "Plains"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Armorcraft Judge"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Ornithopter, Sol Ring] }

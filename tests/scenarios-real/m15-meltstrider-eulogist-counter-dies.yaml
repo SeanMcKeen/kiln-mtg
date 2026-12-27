@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Meltstrider Eulogist: when a creature with a +1/+1 counter dies, draw a card (CR 603.10a)"
+cr: ["603.10a", "122.1"]
+verifies: ["Meltstrider Eulogist"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, "Meltstrider Eulogist", Mountain]
+    hand: ["Lightning Bolt"]
+    library: ["Memnite"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

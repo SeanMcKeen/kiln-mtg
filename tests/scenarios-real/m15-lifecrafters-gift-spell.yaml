@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lifecrafter's Gift: a counter on target creature, then one on each creature you control with a counter (CR 608.2c)"
+cr: ["608.2c", "122.1"]
+verifies: ["Lifecrafter's Gift"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, Memnite, Ornithopter, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Lifecrafter's Gift"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lifecrafter's Gift"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Memnite: [3, 3], Ornithopter: [0, 2] }

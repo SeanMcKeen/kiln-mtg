@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Foundry Hornet: when it enters, if you control a creature with a +1/+1 counter, opponents' creatures get -1/-1 (CR 603.4)"
+cr: ["603.4", "122.1"]
+verifies: ["Foundry Hornet"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Foundry Hornet"]
+  - battlefield: [Memnite, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Foundry Hornet"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Hill Giant: [2, 2] }

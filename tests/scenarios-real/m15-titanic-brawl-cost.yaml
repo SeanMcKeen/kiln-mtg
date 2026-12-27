@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Titanic Brawl: costs {1} less targeting a creature you control with a +1/+1 counter; fight (CR 601.2f)"
+cr: ["601.2f", "701.14a"]
+verifies: ["Titanic Brawl"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, Forest]
+    hand: ["Titanic Brawl"]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Titanic Brawl"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: [Titanic Brawl] }

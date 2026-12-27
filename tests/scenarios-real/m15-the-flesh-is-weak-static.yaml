@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "The Flesh Is Weak: creatures with +1/+1 counters are artifacts; nonartifact creatures get -1/-1 (CR 613.1d)"
+cr: ["613.1d", "122.1"]
+verifies: ["The Flesh Is Weak"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, Hill Giant, "The Flesh Is Weak"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { types: { Grizzly Bears: [Artifact, Creature] }, pt: { Grizzly Bears: [3, 3], Hill Giant: [2, 2] } }

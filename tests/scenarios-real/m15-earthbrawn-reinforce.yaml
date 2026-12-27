@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Earthbrawn: reinforce 1, discard it from hand to put 1 +1/+1 counters on target creature (CR 702.77a)"
+cr: ["702.77a", "602.2"]
+verifies: [Earthbrawn]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Earthbrawn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Earthbrawn ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.graveyard: [Earthbrawn], P1.hand: [] }

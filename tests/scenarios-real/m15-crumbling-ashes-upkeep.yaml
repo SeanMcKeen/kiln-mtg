@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Crumbling Ashes: at your upkeep, destroy target creature with a -1/-1 counter (CR 503.1a)"
+cr: ["503.1a", "122.1"]
+verifies: ["Crumbling Ashes"]
+players:
+  - battlefield: ["Crumbling Ashes"]
+  - battlefield: [{ card: "Hill Giant", counters: { "-1/-1": 1 } }, Memnite]
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Target Memnite (P2)"] } }
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

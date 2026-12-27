@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sylvok Battle-Chair: For Mirrodin! creates a 2/2 red Rebel and attaches this Equipment to it (CR 702.163a, 301.5)"
+cr: ["702.163a", "301.5"]
+verifies: [Sylvok Battle-Chair]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sylvok Battle-Chair]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sylvok Battle-Chair"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rebel Token: [6, 6] }
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Sylvok Battle-Chair, Rebel Token] }

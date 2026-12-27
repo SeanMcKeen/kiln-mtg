@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mutant's Prey: a creature you control with a +1/+1 counter fights a creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "122.1"]
+verifies: ["Mutant's Prey"]
+players:
+  - battlefield: [{ card: "Grizzly Bears", counters: { "+1/+1": 1 } }, Forest]
+    hand: ["Mutant's Prey"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mutant's Prey"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, "Mutant's Prey"], P2.graveyard: [Hill Giant] }

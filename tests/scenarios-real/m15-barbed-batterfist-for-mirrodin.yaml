@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Barbed Batterfist: For Mirrodin! creates a 2/2 red Rebel and attaches this Equipment to it (CR 702.163a, 301.5)"
+cr: ["702.163a", "301.5"]
+verifies: [Barbed Batterfist]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Barbed Batterfist]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Barbed Batterfist"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rebel Token: [3, 1] }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Barbed Batterfist, Rebel Token] }
