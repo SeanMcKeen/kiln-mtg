@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sultai Soothsayer: look at the top four, one to hand, the rest into the graveyard (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Sultai Soothsayer]
+players:
+  - battlefield: [Swamp, Forest, Island, Test Wastes, Test Wastes]
+    hand: [Sultai Soothsayer]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sultai Soothsayer"
+  - choose: "Pay with Swamp, Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Take Sol Ring"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.library: [Grizzly Bears, Island, Plains] }

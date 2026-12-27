@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ancestral Memories: look at the top 7, 2 to hand and the rest into the graveyard (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Ancestral Memories]
+players:
+  - battlefield: [Island, Island, Island, Test Wastes, Test Wastes]
+    hand: [Ancestral Memories]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ancestral Memories"
+  - choose: "Pay with Island, Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Sol Ring"
+  - choose: "Take Plains"
+expect:
+  zones: { P1.hand: [Sol Ring, Plains], P1.library: [] }

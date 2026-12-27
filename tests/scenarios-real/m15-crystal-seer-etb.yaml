@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Crystal Seer: look at the top 4, then put them back in any order (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Crystal Seer]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Crystal Seer]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crystal Seer"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Put on top Sol Ring"
+  - choose: "Put on top Test Wastes"
+  - choose: "Put on top Ornithopter"
+expect:
+  zones: { P1.library: [Sol Ring, Test Wastes, Ornithopter, Memnite, Grizzly Bears, Island, Plains] }

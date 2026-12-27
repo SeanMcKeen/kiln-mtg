@@ -746,6 +746,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
+                Ability::Keyword(ir::Keyword::Ingest) => Some(ingest()),
                 Ability::Keyword(ir::Keyword::Flanking) => Some(flanking()),
                 _ => None,
             })
@@ -3583,6 +3584,32 @@ fn training() -> Ability {
             otherwise: None,
         },
     )
+}
+
+/// CR 702.115a: "Whenever this creature deals combat damage to a player,
+/// that player exiles the top card of their library."
+fn ingest() -> Ability {
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: false,
+            what: this_filter(),
+            to: ir::PlayerRel::Any,
+        },
+        condition: None,
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: Vec::new(),
+        effect: ir::Effect::Exile {
+            what: ir::ObjectSet::TopOfLibrary {
+                owner: ir::PlayerRef::Triggering,
+                count: Quantity::Fixed(1),
+            },
+            face_down: false,
+            remember: None,
+        },
+    })
 }
 
 /// CR 702.112a: "When this creature deals combat damage to a player, if it

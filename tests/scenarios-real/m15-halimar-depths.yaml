@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Halimar Depths: enters tapped; look at the top three, then put them back in any order (CR 401.4)"
+cr: ["401.4", "305.1"]
+verifies: [Halimar Depths]
+players:
+  - hand: [Halimar Depths]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Play Halimar Depths"
+  - pass_all
+  - choose: "Put on top Test Wastes"
+  - choose: "Put on top Ornithopter"
+expect:
+  zones: { P1.library: [Test Wastes, Ornithopter, Memnite, Sol Ring, Grizzly Bears, Island, Plains] }

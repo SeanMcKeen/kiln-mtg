@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Index: look at the top 5, then put them back in any order (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Index]
+players:
+  - battlefield: [Island]
+    hand: [Index]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Index"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Put on top Grizzly Bears"
+  - choose: "Put on top Sol Ring"
+  - choose: "Put on top Test Wastes"
+  - choose: "Put on top Ornithopter"
+expect:
+  zones: { P1.library: [Grizzly Bears, Sol Ring, Test Wastes, Ornithopter, Memnite, Island, Plains] }

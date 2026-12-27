@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Benthic Infiltrator: attacks (CR 702.115a)"
+cr: ["702.115a", "510.2"]
+verifies: [Benthic Infiltrator]
+players:
+  - battlefield: [Benthic Infiltrator]
+  - library: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: Benthic Infiltrator attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { exile: [Memnite] }

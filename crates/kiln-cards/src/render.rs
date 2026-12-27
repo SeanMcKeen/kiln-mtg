@@ -1391,6 +1391,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Myriad => "myriad".into(),
         Keyword::Fuse => "fuse".into(),
         Keyword::Aftermath => "aftermath".into(),
+        Keyword::Ingest => "ingest".into(),
         Keyword::Unearth(c) => format!("unearth {}", costs(c)),
         Keyword::Encore(c) => format!("encore {}", costs(c)),
         Keyword::Embalm(c) => format!("embalm {}", costs(c)),
@@ -4352,6 +4353,35 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             take: None,
             rest: crate::ir::RestOrder::TopAnyOrder,
         } => format!("look at the top card of {}'s library", target_phrase(t, *i)),
+        // "look at the top three cards of your library, then put them back
+        // in any order" (Halimar Depths).
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take: None,
+            rest: crate::ir::RestOrder::TopAnyOrder,
+        } => format!(
+            "look at the top {} cards of your library, then put them back in any order",
+            qty(count)
+        ),
+        // "put two of them into your hand and the rest into your graveyard"
+        // (Strategic Planning).
+        Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take:
+                Some(crate::ir::TakeSpec {
+                    up_to,
+                    to: Destination::Hand,
+                    exactly: true,
+                    remember: None,
+                    filter,
+                }),
+            rest: crate::ir::RestOrder::Graveyard,
+        } if *filter == ObjectFilter::default() => format!(
+            "look at the top {} cards of your library. put {up_to} of them into your hand and the rest into your graveyard",
+            qty(count)
+        ),
         // "look at the top three cards of your library. put one of them on
         // top of your library and the rest on the bottom of your library in
         // any order"; with "you may …, where x is …. if you do," (Cream of

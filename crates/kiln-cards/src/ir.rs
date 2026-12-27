@@ -241,6 +241,8 @@ pub enum Keyword {
     Fuse,
     /// Aftermath (CR 702.127a), on a split card's second half.
     Aftermath,
+    /// Ingest (CR 702.115a).
+    Ingest,
     /// Unearth [cost] (CR 702.84a): from the graveyard, as a sorcery.
     Unearth(Vec<CostPart>),
     /// Afterlife N (CR 702.135a): dying makes N 1/1 white and black Spirits with flying.

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ransack the Lab: look at the top 3, 1 to hand and the rest into the graveyard (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Ransack the Lab]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Ransack the Lab]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ransack the Lab"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Take Test Wastes"
+expect:
+  zones: { P1.hand: [Test Wastes], P1.library: [Sol Ring, Grizzly Bears, Island, Plains] }

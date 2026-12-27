@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glimpse the Future: look at the top 3, 1 to hand and the rest into the graveyard (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Glimpse the Future]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Glimpse the Future]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glimpse the Future"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Sol Ring, Grizzly Bears, Island, Plains] }

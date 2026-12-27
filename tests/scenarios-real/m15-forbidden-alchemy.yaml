@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Forbidden Alchemy: look at the top 4, 1 to hand and the rest into the graveyard (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Forbidden Alchemy]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Forbidden Alchemy]
+    library: [Memnite, Ornithopter, Test Wastes, Sol Ring, Grizzly Bears, Island, Plains]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Forbidden Alchemy"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Sol Ring"
+expect:
+  zones: { P1.hand: [Sol Ring], P1.library: [Grizzly Bears, Island, Plains] }

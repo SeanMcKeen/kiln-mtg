@@ -7055,10 +7055,39 @@ fn look_put_rest(text: &str) -> Option<Effect> {
             });
         }
     }
+    // "look at the top three cards of your library, then put them back in
+    // any order" (Halimar Depths; CR 401.4).
+    if (c.lit(" cards of your library, then put them back in any order")
+        || c.lit(" cards of your library. put them back in any order"))
+        && c.done()
+    {
+        return Some(Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take: None,
+            rest: RestOrder::TopAnyOrder,
+        });
+    }
     if !c.lit(" cards of your library. put ") {
         return None;
     }
     let m = u32::try_from(c.number()?).ok()?;
+    // "put two of them into your hand and the rest into your graveyard"
+    // (Strategic Planning).
+    if c.lit(" of them into your hand and the rest into your graveyard") && c.done() {
+        return Some(Effect::LookAtTop {
+            who: PlayerRef::You,
+            count,
+            take: Some(TakeSpec {
+                filter: ObjectFilter::default(),
+                up_to: m,
+                to: Destination::Hand,
+                remember: None,
+                exactly: true,
+            }),
+            rest: RestOrder::Graveyard,
+        });
+    }
     // "put one of them on top of your library and the rest on the bottom of
     // your library in any order" (Cream of the Crop).
     if (c.lit(" of them on top of your library and the rest on the bottom of your library in ")
@@ -10270,8 +10299,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 34] = [
+    static PLAIN: [(&str, Keyword); 35] = [
         ("exalted", Keyword::Exalted),
+        ("ingest", Keyword::Ingest),
         ("aftermath", Keyword::Aftermath),
         ("fuse", Keyword::Fuse),
         ("myriad", Keyword::Myriad),
