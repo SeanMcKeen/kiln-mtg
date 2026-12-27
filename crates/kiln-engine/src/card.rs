@@ -146,6 +146,10 @@ impl Keywords {
     pub const CANT_ATTACK: Keywords = Keywords(1 << 27);
     /// CR 509.1a: "can block only creatures with flying".
     pub const CAN_BLOCK_ONLY_FLYING: Keywords = Keywords(1 << 28);
+    /// CR 509.1a: "can block an additional creature each combat".
+    pub const CAN_BLOCK_ADDITIONAL: Keywords = Keywords(1 << 36);
+    /// CR 509.1a: "can block any number of creatures".
+    pub const CAN_BLOCK_ANY_NUMBER: Keywords = Keywords(1 << 37);
     /// CR 702.90
     pub const INFECT: Keywords = Keywords(1 << 34);
     /// CR 702.80
@@ -159,7 +163,7 @@ impl Keywords {
         Keywords(1 << 33),
     ];
 
-    const NAMES: [(&'static str, Keywords); 31] = [
+    const NAMES: [(&'static str, Keywords); 33] = [
         ("infect", Self::INFECT),
         ("wither", Self::WITHER),
         ("deathtouch", Self::DEATHTOUCH),
@@ -188,6 +192,14 @@ impl Keywords {
         (
             "can block only creatures with flying",
             Self::CAN_BLOCK_ONLY_FLYING,
+        ),
+        (
+            "can block an additional creature each combat",
+            Self::CAN_BLOCK_ADDITIONAL,
+        ),
+        (
+            "can block any number of creatures",
+            Self::CAN_BLOCK_ANY_NUMBER,
         ),
         ("plainswalk", Self::LANDWALK[0]),
         ("islandwalk", Self::LANDWALK[1]),
@@ -252,6 +264,8 @@ impl Keywords {
             K::CantBlock => Self::CANT_BLOCK,
             K::CantAttack => Self::CANT_ATTACK,
             K::CanBlockOnlyFlying => Self::CAN_BLOCK_ONLY_FLYING,
+            K::CanBlockAdditional => Self::CAN_BLOCK_ADDITIONAL,
+            K::CanBlockAnyNumber => Self::CAN_BLOCK_ANY_NUMBER,
             K::Landwalk(t) => {
                 let i = LANDWALK_TYPES
                     .iter()
@@ -299,6 +313,8 @@ impl Keywords {
             (Self::CANT_BLOCK, K::CantBlock),
             (Self::CANT_ATTACK, K::CantAttack),
             (Self::CAN_BLOCK_ONLY_FLYING, K::CanBlockOnlyFlying),
+            (Self::CAN_BLOCK_ADDITIONAL, K::CanBlockAdditional),
+            (Self::CAN_BLOCK_ANY_NUMBER, K::CanBlockAnyNumber),
         ];
         if let Some(i) = Self::LANDWALK.iter().position(|b| *b == self) {
             return Some(K::Landwalk(LANDWALK_TYPES[i].into()));

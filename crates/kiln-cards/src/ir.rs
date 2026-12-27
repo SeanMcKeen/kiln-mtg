@@ -394,6 +394,11 @@ pub enum Keyword {
     CantAttack,
     /// "This creature can block only creatures with flying" (CR 509.1a).
     CanBlockOnlyFlying,
+    /// "This creature can block an additional creature each combat" (CR
+    /// 509.1a: it may block two attackers).
+    CanBlockAdditional,
+    /// "This creature can block any number of creatures" (CR 509.1a).
+    CanBlockAnyNumber,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

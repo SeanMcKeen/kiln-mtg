@@ -9486,6 +9486,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         for (phrase, keyword) in [
             (" can't block this turn", Keyword::CantBlock),
             (" can't be blocked this turn", Keyword::CantBeBlocked),
+            (
+                " can block an additional creature this turn",
+                Keyword::CanBlockAdditional,
+            ),
+            (
+                " can block any number of creatures this turn",
+                Keyword::CanBlockAnyNumber,
+            ),
         ] {
             let mut p2 = probe;
             // "~ can't be blocked this turn except by creatures with haste"
@@ -12400,6 +12408,13 @@ fn static_line(line: &str) -> Option<Ability> {
         "~ can block only creatures with flying" => {
             return Some(Ability::Keyword(Keyword::CanBlockOnlyFlying));
         }
+        // CR 509.1a: a creature that may block more than one attacker.
+        "~ can block an additional creature each combat" => {
+            return Some(Ability::Keyword(Keyword::CanBlockAdditional));
+        }
+        "~ can block any number of creatures" => {
+            return Some(Ability::Keyword(Keyword::CanBlockAnyNumber));
+        }
         "~ attacks each combat if able" => {
             return fixed(StaticEffect::Rule(RuleMod::AttacksEachCombat));
         }
@@ -13259,6 +13274,14 @@ fn static_line(line: &str) -> Option<Ability> {
         (
             " can't block and can't be blocked",
             vec![Keyword::CantBlock, Keyword::CantBeBlocked],
+        ),
+        (
+            " can block an additional creature each combat",
+            vec![Keyword::CanBlockAdditional],
+        ),
+        (
+            " can block any number of creatures",
+            vec![Keyword::CanBlockAnyNumber],
         ),
     ] {
         // "... can't be blocked and has shroud" (Whispersilk Cloak).

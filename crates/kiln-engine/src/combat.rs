@@ -632,18 +632,34 @@ impl Game {
             }
             let attackers = self.attackers_of(d);
             while let Some(&c) = t.candidates.get(t.next) {
-                let rest = &t.candidates[t.next + 1..];
+                // A creature that can block more than one attacker (CR
+                // 509.1a) is asked again after each block until it stops or
+                // runs out of capacity; "no block" then means "no more".
+                let mine = t.chosen.iter().filter(|(b, _)| *b == c).count();
+                let spare = self.block_capacity(c, attackers.len()).saturating_sub(mine);
+                // Later candidates, one slot per attacker each may block.
+                let rest: Vec<ObjectId> = t.candidates[t.next + 1..]
+                    .iter()
+                    .flat_map(|&r| std::iter::repeat_n(r, self.block_capacity(r, attackers.len())))
+                    .collect();
                 let mut options: Vec<Option<ObjectId>> = Vec::new();
-                if self.menace_feasible(&attackers, &t.chosen, rest) {
+                if self.menace_feasible(&attackers, &t.chosen, &rest) {
                     options.push(None);
                 }
+                // After this block, `c` keeps `spare - 1` slots for others.
+                let mut rest_after = rest.clone();
+                rest_after.extend(std::iter::repeat_n(c, spare.saturating_sub(1)));
                 for &a in &attackers {
-                    if !self.can_block(c, a) || !self.may_add_blocker(a, &t.chosen) {
+                    if spare == 0
+                        || t.chosen.contains(&(c, a))
+                        || !self.can_block(c, a)
+                        || !self.may_add_blocker(a, &t.chosen)
+                    {
                         continue;
                     }
                     let mut trial = t.chosen.clone();
                     trial.push((c, a));
-                    if self.menace_feasible(&attackers, &trial, rest) {
+                    if self.menace_feasible(&attackers, &trial, &rest_after) {
                         options.push(Some(a));
                     }
                 }
@@ -691,11 +707,55 @@ impl Game {
     }
 
     pub(crate) fn block_answer(&mut self, mut t: BlockTask, choice: Option<ObjectId>) {
-        if let Some(a) = choice {
-            t.chosen.push((t.candidates[t.next], a));
+        let c = t.candidates[t.next];
+        match choice {
+            Some(a) => {
+                t.chosen.push((c, a));
+                // CR 509.1a: one that can block another attacker is asked
+                // again (`block_step` moves on once nothing is left).
+                let n = t.chosen.iter().filter(|(b, _)| *b == c).count();
+                if n >= self.block_capacity(c, usize::MAX) {
+                    t.next += 1;
+                }
+            }
+            None => t.next += 1,
         }
-        t.next += 1;
         self.tasks.push(Task::DeclareBlockers(t));
+    }
+
+    /// How many attackers `b` may block (CR 509.1a), at most `cap`.
+    fn block_capacity(&self, b: ObjectId, cap: usize) -> usize {
+        let k = self.keywords(b);
+        let n = if k.has(Keywords::CAN_BLOCK_ANY_NUMBER) {
+            usize::MAX
+        } else if k.has(Keywords::CAN_BLOCK_ADDITIONAL) {
+            2
+        } else {
+            1
+        };
+        n.min(cap.max(1))
+    }
+
+    /// Blockers among `t`'s participants blocking two or more attackers
+    /// still on the battlefield, with those attackers (CR 510.1d).
+    fn multi_blockers(&self, t: &DamageTask) -> Vec<(ObjectId, Vec<ObjectId>)> {
+        let mut out: Vec<(ObjectId, Vec<ObjectId>)> = Vec::new();
+        for (b, a) in self
+            .combat
+            .as_ref()
+            .map(|c| c.blocks.clone())
+            .unwrap_or_default()
+        {
+            if !t.participants.contains(&b) || !self.on_battlefield(a) {
+                continue;
+            }
+            match out.iter_mut().find(|(x, _)| *x == b) {
+                Some((_, v)) => v.push(a),
+                None => out.push((b, vec![a])),
+            }
+        }
+        out.retain(|(_, v)| v.len() > 1);
+        out
     }
 
     // ---- combat damage (CR 510) -------------------------------------------
@@ -912,7 +972,37 @@ impl Game {
             );
             return;
         }
-        // CR 510.1d: each blocker assigns its damage to the attacker it blocks.
+        // CR 510.1d: a blocker blocking several attackers divides its damage
+        // among them as its controller chooses, point by point.
+        let multi = self.multi_blockers(&t);
+        while let Some((b, blocked)) = multi.get(t.idx - attacking.len()) {
+            let power = u32::try_from(self.power(*b).max(0)).unwrap_or(0);
+            let remaining = t.remaining.unwrap_or(power);
+            if remaining == 0 || !self.on_battlefield(*b) {
+                t.idx += 1;
+                t.remaining = None;
+                continue;
+            }
+            t.remaining = Some(remaining);
+            let controller = self.obj(*b).map_or(self.turn.active, |o| o.controller);
+            let recipients = blocked
+                .iter()
+                .map(|a| DamageRecipient::Creature(*a))
+                .collect();
+            let source = *b;
+            self.tasks.push(Task::CombatDamage(t));
+            self.decide(
+                controller,
+                DecisionKind::AssignDamage {
+                    source,
+                    remaining,
+                    recipients,
+                },
+                "510.1d",
+            );
+            return;
+        }
+        // CR 510.1d: each other blocker assigns its damage to the attacker it blocks.
         let blocks = self
             .combat
             .as_ref()
@@ -921,6 +1011,7 @@ impl Game {
         for (b, a) in blocks {
             if !t.participants.contains(&b)
                 || !self.obj(a).is_some_and(|o| o.zone == ZoneId::Battlefield)
+                || multi.iter().any(|(x, _)| *x == b)
             {
                 continue;
             }
@@ -991,7 +1082,14 @@ impl Game {
                     .is_some_and(|c| c.attacker(*id).is_some())
             })
             .collect();
-        let a = attacking[t.idx];
+        // Past the attackers come blockers dividing their damage (CR 510.1d).
+        let a = match attacking.get(t.idx) {
+            Some(a) => *a,
+            None => match self.multi_blockers(&t).get(t.idx - attacking.len()) {
+                Some((b, _)) => *b,
+                None => return,
+            },
+        };
         Self::add_assignment(&mut t, a, r, 1);
         let left = t.remaining.unwrap_or(1) - 1;
         if left == 0 {

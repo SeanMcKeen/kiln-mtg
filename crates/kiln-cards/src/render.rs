@@ -1362,6 +1362,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::CantBlock => "~ can't block".into(),
         Keyword::CantAttack => "~ can't attack".into(),
         Keyword::CanBlockOnlyFlying => "~ can block only creatures with flying".into(),
+        Keyword::CanBlockAdditional => "~ can block an additional creature each combat".into(),
+        Keyword::CanBlockAnyNumber => "~ can block any number of creatures".into(),
         Keyword::Fear => "fear".into(),
         Keyword::Exalted => "exalted".into(),
         Keyword::BattleCry => "battle cry".into(),
@@ -4593,6 +4595,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         ),
         Effect::GainKeyword {
             what,
+            keyword: Keyword::CanBlockAdditional,
+        } => format!(
+            "{} can block an additional creature this turn",
+            subject(what, t)
+        ),
+        Effect::GainKeyword {
+            what,
+            keyword: Keyword::CanBlockAnyNumber,
+        } => format!(
+            "{} can block any number of creatures this turn",
+            subject(what, t)
+        ),
+        Effect::GainKeyword {
+            what,
             keyword: k @ (Keyword::CantBlock | Keyword::CantBeBlocked),
         } => format!(
             "{} {} this turn",
@@ -6833,7 +6849,12 @@ fn static_effect(s: &StaticEffect) -> String {
         ),
         StaticEffect::Grant {
             affected,
-            keyword: k @ (Keyword::CantBeBlocked | Keyword::CantBlock | Keyword::CantAttack),
+            keyword:
+                k @ (Keyword::CantBeBlocked
+                | Keyword::CantBlock
+                | Keyword::CantAttack
+                | Keyword::CanBlockAdditional
+                | Keyword::CanBlockAnyNumber),
         } => format!(
             "{} {}",
             filter_phrase(affected, true),

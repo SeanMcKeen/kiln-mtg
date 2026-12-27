@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Two-Headed Giant of Foriys: blocks two attackers and divides its damage (CR 509.1a, 510.1d)"
+cr: ["509.1a", "510.1d"]
+verifies: [Two-Headed Giant of Foriys]
+players:
+  - battlefield: [Two-Headed Giant of Foriys]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - { player: P2, choose: Memnite attacks P1 }
+  - pass_all
+  - choose: Two-Headed Giant of Foriys blocks Grizzly Bears (P2)
+  - choose: Two-Headed Giant of Foriys blocks Memnite (P2)
+  - pass_all
+  - choose: "1 damage to Grizzly Bears (P2)"
+  - choose: "1 damage to Grizzly Bears (P2)"
+  - choose: "1 damage to Memnite (P2)"
+  - choose: "1 damage to Memnite (P2)"
+expect:
+  zones: { P2.battlefield: [] }
+  life: { P1: 20 }
