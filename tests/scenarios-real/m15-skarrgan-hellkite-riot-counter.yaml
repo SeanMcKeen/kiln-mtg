@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Skarrgan Hellkite: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Skarrgan Hellkite]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Mountain, Mountain]
+    hand: [Skarrgan Hellkite]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skarrgan Hellkite"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Mountain, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Skarrgan Hellkite: { +1/+1: 1 } }
+  pt: { Skarrgan Hellkite: [5, 5] }

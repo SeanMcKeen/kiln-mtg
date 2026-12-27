@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spawn of Rix Maadi: unleash, it enters with a +1/+1 counter (CR 702.98a, 614.1c)"
+cr: ["702.98a", "614.1c"]
+verifies: [Spawn of Rix Maadi]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Swamp, Mountain]
+    hand: [Spawn of Rix Maadi]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spawn of Rix Maadi"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Swamp, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Spawn of Rix Maadi: { +1/+1: 1 } }
+  pt: { Spawn of Rix Maadi: [6, 4] }

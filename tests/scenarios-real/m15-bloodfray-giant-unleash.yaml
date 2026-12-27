@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bloodfray Giant: unleash, it enters with a +1/+1 counter (CR 702.98a, 614.1c)"
+cr: ["702.98a", "614.1c"]
+verifies: [Bloodfray Giant]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain, Mountain]
+    hand: [Bloodfray Giant]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bloodfray Giant"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Bloodfray Giant: { +1/+1: 1 } }
+  pt: { Bloodfray Giant: [5, 4] }

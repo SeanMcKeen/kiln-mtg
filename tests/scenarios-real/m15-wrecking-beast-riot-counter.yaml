@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wrecking Beast: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Wrecking Beast]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Forest, Forest]
+    hand: [Wrecking Beast]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wrecking Beast"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Forest, Forest"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Wrecking Beast: { +1/+1: 1 } }
+  pt: { Wrecking Beast: [7, 7] }

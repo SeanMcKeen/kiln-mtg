@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rampaging Rendhorn: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Rampaging Rendhorn]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Forest]
+    hand: [Rampaging Rendhorn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rampaging Rendhorn"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Forest"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Rampaging Rendhorn: { +1/+1: 1 } }
+  pt: { Rampaging Rendhorn: [5, 5] }

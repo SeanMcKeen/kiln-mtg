@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Clamor Shaman: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Clamor Shaman]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain]
+    hand: [Clamor Shaman]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clamor Shaman"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Clamor Shaman: { +1/+1: 1 } }
+  pt: { Clamor Shaman: [2, 2] }

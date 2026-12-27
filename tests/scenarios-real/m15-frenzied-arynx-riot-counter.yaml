@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Frenzied Arynx: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Frenzied Arynx]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain, Forest]
+    hand: [Frenzied Arynx]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frenzied Arynx"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain, Forest"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Frenzied Arynx: { +1/+1: 1 } }
+  pt: { Frenzied Arynx: [4, 4] }

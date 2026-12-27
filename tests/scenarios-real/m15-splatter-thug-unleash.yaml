@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Splatter Thug: unleash, it enters with a +1/+1 counter (CR 702.98a, 614.1c)"
+cr: ["702.98a", "614.1c"]
+verifies: [Splatter Thug]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain]
+    hand: [Splatter Thug]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Splatter Thug"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Splatter Thug: { +1/+1: 1 } }
+  pt: { Splatter Thug: [3, 3] }

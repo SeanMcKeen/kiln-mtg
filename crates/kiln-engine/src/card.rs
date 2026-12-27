@@ -778,6 +778,45 @@ impl CardDef {
         for n in annihilators {
             abilities.push(annihilator_trigger(n));
         }
+        // CR 702.136a riot, CR 702.98a unleash: an "as this enters" choice
+        // (CR 614.12), the counter it may bring, and haste / "can't block".
+        if abilities.contains(&Ability::Keyword(ir::Keyword::Riot)) {
+            abilities.extend(enters_with_counter_choice(
+                "riot",
+                ["+1/+1 counter", "haste"],
+                {
+                    Ability::Static(ir::StaticAbility {
+                        effect: ir::StaticEffect::Grant {
+                            affected: this_filter(),
+                            keyword: ir::Keyword::Haste,
+                        },
+                        condition: Some(ir::Condition::ChoiceIn {
+                            store: "riot".into(),
+                            indices: vec![1],
+                        }),
+                    })
+                },
+            ));
+        }
+        if abilities.contains(&Ability::Keyword(ir::Keyword::Unleash)) {
+            abilities.extend(enters_with_counter_choice(
+                "unleash",
+                ["+1/+1 counter", "no counter"],
+                Ability::Static(ir::StaticAbility {
+                    effect: ir::StaticEffect::Grant {
+                        affected: this_filter(),
+                        keyword: ir::Keyword::CantBlock,
+                    },
+                    condition: Some(ir::Condition::AtLeast(
+                        Quantity::Expr(ir::QuantityExpr::CountersOn {
+                            what: ir::ObjectRef::This,
+                            counter: ir::CounterKind::PlusOne,
+                        }),
+                        Quantity::Fixed(1),
+                    )),
+                }),
+            ));
+        }
         // CR 702.43a: modular's replacement and its dies trigger.
         let modulars: Vec<u32> = abilities
             .iter()
@@ -3206,6 +3245,30 @@ fn partner_with(name: &str) -> Ability {
             ir::Effect::Shuffle(player),
         ]),
     })
+}
+
+/// "You may have this permanent enter with an additional +1/+1 counter on
+/// it" (riot, unleash): chosen as it enters (CR 614.12) under `store`;
+/// option 0 brings the counter (CR 614.1c), and `rider` follows.
+fn enters_with_counter_choice(store: &str, options: [&str; 2], rider: Ability) -> [Ability; 3] {
+    [
+        Ability::AsEnters {
+            choose: ir::ChoiceSpec::Named(options.iter().map(|s| (*s).to_owned()).collect()),
+            store: store.into(),
+        },
+        Ability::Replacement(ir::ReplacementAbility {
+            event: ir::ReplaceEvent::WouldEnter(this_filter()),
+            instead: ir::Effect::EntersWithCounters {
+                counter: ir::CounterKind::PlusOne,
+                amount: Quantity::Fixed(1),
+            },
+            condition: Some(ir::Condition::ChoiceIn {
+                store: store.into(),
+                indices: vec![0],
+            }),
+        }),
+        rider,
+    ]
 }
 
 /// CR 702.54a: "If an opponent was dealt damage this turn, this permanent

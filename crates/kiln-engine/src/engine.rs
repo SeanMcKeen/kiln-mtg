@@ -1713,6 +1713,13 @@ impl Game {
                                     Some(ir::Condition::OpponentDealtDamageThisTurn) => {
                                         self.opponent_damaged(o.controller)
                                     }
+                                    // Riot, unleash: the "as this enters" choice
+                                    // (CR 614.12), made before it moves.
+                                    Some(ir::Condition::ChoiceIn { store, indices }) => {
+                                        self.object_vars.iter().any(|v| {
+                                            v.0 == id && v.1 == *store && indices.contains(&v.2)
+                                        })
+                                    }
                                     Some(_) => false,
                                 } =>
                             {
@@ -4889,6 +4896,13 @@ impl Game {
                                     Some(ir::Condition::Kicked) => kicked_spell,
                                     Some(ir::Condition::OpponentDealtDamageThisTurn) => {
                                         self.opponent_damaged(item.controller)
+                                    }
+                                    Some(ir::Condition::ChoiceIn { store, indices }) => {
+                                        self.object_vars.iter().any(|v| {
+                                            v.0 == item.object
+                                                && v.1 == *store
+                                                && indices.contains(&v.2)
+                                        })
                                     }
                                     Some(_) => false,
                                 } =>

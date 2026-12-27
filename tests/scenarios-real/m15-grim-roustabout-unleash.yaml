@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grim Roustabout: unleash, it enters with a +1/+1 counter (CR 702.98a, 614.1c)"
+cr: ["702.98a", "614.1c"]
+verifies: [Grim Roustabout]
+players:
+  - battlefield: [Test Wastes, Swamp]
+    hand: [Grim Roustabout]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grim Roustabout"
+  - choose: "Pay with Test Wastes, Swamp"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Grim Roustabout: { +1/+1: 1 } }
+  pt: { Grim Roustabout: [2, 2] }

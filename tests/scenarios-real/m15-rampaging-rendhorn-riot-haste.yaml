@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Rampaging Rendhorn: riot, no counter so it gains haste and attacks at once (CR 702.136a)"
+cr: ["702.136a", "614.12"]
+verifies: [Rampaging Rendhorn]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Forest]
+    hand: [Rampaging Rendhorn]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rampaging Rendhorn"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Forest"
+  - pass_all
+  - choose: "Choose haste"
+  - pass_all
+  - pass_all
+  - choose: Rampaging Rendhorn attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1367,6 +1367,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Fear => "fear".into(),
         Keyword::Exalted => "exalted".into(),
         Keyword::BattleCry => "battle cry".into(),
+        Keyword::Riot => "riot".into(),
+        Keyword::Unleash => "unleash".into(),
         Keyword::Extort => "extort".into(),
         Keyword::Changeling => "changeling".into(),
         Keyword::Undying => "undying".into(),

@@ -183,6 +183,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Prowess
                 | kiln_cards::ir::Keyword::Exalted
                 | kiln_cards::ir::Keyword::BattleCry
+                | kiln_cards::ir::Keyword::Riot
+                | kiln_cards::ir::Keyword::Unleash
                 | kiln_cards::ir::Keyword::Bloodthirst(_)
                 | kiln_cards::ir::Keyword::Annihilator(_)
                 | kiln_cards::ir::Keyword::Extort
@@ -1100,6 +1102,8 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
                     None | Some(
                         kiln_cards::ir::Condition::Kicked
                             | kiln_cards::ir::Condition::OpponentDealtDamageThisTurn
+                            // Riot, unleash: the "as this enters" choice.
+                            | kiln_cards::ir::Condition::ChoiceIn { .. }
                     )
                 ) =>
         {

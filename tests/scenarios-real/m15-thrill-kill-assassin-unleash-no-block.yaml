@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thrill-Kill Assassin: unleash, it can't block while it has a +1/+1 counter (CR 702.98a)"
+cr: ["702.98a", "509.1a"]
+verifies: [Thrill-Kill Assassin]
+players:
+  - battlefield: [{ card: Thrill-Kill Assassin, counters: { +1/+1: 1 } }]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: Grizzly Bears attacks P1 }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

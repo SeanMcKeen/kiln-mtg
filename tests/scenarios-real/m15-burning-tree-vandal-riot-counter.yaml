@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Burning-Tree Vandal: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Burning-Tree Vandal]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain]
+    hand: [Burning-Tree Vandal]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Burning-Tree Vandal"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Burning-Tree Vandal: { +1/+1: 1 } }
+  pt: { Burning-Tree Vandal: [3, 2] }

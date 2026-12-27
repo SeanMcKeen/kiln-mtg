@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Zhur-Taa Goblin: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Zhur-Taa Goblin]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Zhur-Taa Goblin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Zhur-Taa Goblin"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Zhur-Taa Goblin: { +1/+1: 1 } }
+  pt: { Zhur-Taa Goblin: [3, 3] }

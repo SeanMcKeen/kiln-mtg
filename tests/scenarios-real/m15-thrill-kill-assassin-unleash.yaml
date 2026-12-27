@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thrill-Kill Assassin: unleash, it enters with a +1/+1 counter (CR 702.98a, 614.1c)"
+cr: ["702.98a", "614.1c"]
+verifies: [Thrill-Kill Assassin]
+players:
+  - battlefield: [Test Wastes, Swamp]
+    hand: [Thrill-Kill Assassin]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thrill-Kill Assassin"
+  - choose: "Pay with Test Wastes, Swamp"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Thrill-Kill Assassin: { +1/+1: 1 } }
+  pt: { Thrill-Kill Assassin: [2, 3] }

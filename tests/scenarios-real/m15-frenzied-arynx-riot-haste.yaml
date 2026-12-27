@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Frenzied Arynx: riot, no counter so it gains haste and attacks at once (CR 702.136a)"
+cr: ["702.136a", "614.12"]
+verifies: [Frenzied Arynx]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Mountain, Forest]
+    hand: [Frenzied Arynx]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frenzied Arynx"
+  - choose: "Pay with Test Wastes, Test Wastes, Mountain, Forest"
+  - pass_all
+  - choose: "Choose haste"
+  - pass_all
+  - pass_all
+  - choose: Frenzied Arynx attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Ghor-Clan Wrecker: riot, no counter so it gains haste and attacks at once (CR 702.136a)"
+cr: ["702.136a", "614.12"]
+verifies: [Ghor-Clan Wrecker]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Mountain]
+    hand: [Ghor-Clan Wrecker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghor-Clan Wrecker"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Mountain"
+  - pass_all
+  - choose: "Choose haste"
+  - pass_all
+  - pass_all
+  - choose: Ghor-Clan Wrecker attacks P2
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

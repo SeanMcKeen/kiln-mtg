@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gruul Beastmaster: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Gruul Beastmaster]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Forest]
+    hand: [Gruul Beastmaster]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gruul Beastmaster"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Forest"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Gruul Beastmaster: { +1/+1: 1 } }
+  pt: { Gruul Beastmaster: [3, 3] }

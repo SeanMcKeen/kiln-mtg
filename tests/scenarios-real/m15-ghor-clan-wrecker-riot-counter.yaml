@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ghor-Clan Wrecker: riot, it enters with an additional +1/+1 counter (CR 702.136a, 614.1c)"
+cr: ["702.136a", "614.1c"]
+verifies: [Ghor-Clan Wrecker]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Mountain]
+    hand: [Ghor-Clan Wrecker]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghor-Clan Wrecker"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Mountain"
+  - pass_all
+  - choose: "Choose +1/+1 counter"
+expect:
+  counters: { Ghor-Clan Wrecker: { +1/+1: 1 } }
+  pt: { Ghor-Clan Wrecker: [3, 3] }
