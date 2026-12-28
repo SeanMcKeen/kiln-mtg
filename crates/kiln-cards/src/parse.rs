@@ -3095,6 +3095,17 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
         {
             return Some(PlayerRef::OwnerOf(ObjectRef::Target(t)));
         }
+        // "destroy target creature an opponent controls. that player loses
+        // 3 life" (Dalek Drone): the opponent who controlled it.
+        if let Some(t) = ctx.last()
+            && !ctx.about_other
+            && matches!(
+                ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                Some(TargetKind::Object(f)) if f.controller == PlayerRel::Opponent
+            )
+        {
+            return Some(PlayerRef::ControllerOf(ObjectRef::Target(t)));
+        }
         return Some(PlayerRef::Triggering);
     }
     if c.lit("defending player") {
@@ -5473,7 +5484,17 @@ fn reflexive(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         .strip_prefix("he ")
         .or_else(|| body.strip_prefix("she "))
         .map_or_else(|| body.clone(), |r| format!("~ {r}"));
-    let effect = effect_text(&body, &mut rctx)?;
+    let mut effect = effect_text(&body, &mut rctx)?;
+    // "the sacrificed creature" in the reflexive ability is the object its
+    // event moved (CR 603.12): the engine hands it over as `became`.
+    let json = serde_json::to_string(&effect).unwrap_or_default();
+    let fixed = json.replace(
+        r#"{"remembered":"sacrificed"}"#,
+        r#"{"remembered":"became"}"#,
+    );
+    if fixed != json {
+        effect = serde_json::from_str(&fixed).unwrap_or(effect);
+    }
     let trigger = Effect::Reflexive(Box::new(Ability::Triggered(TriggeredAbility {
         trigger: Trigger::AnyOf(Vec::new()),
         condition,
@@ -15594,6 +15615,37 @@ mod tests {
                 "{name}: {json}"
             );
         }
+    }
+
+    #[test]
+    fn that_player_after_opponents_target_is_its_controller() {
+        // CR 115.1: "target creature an opponent controls ... that player"
+        // is that creature's controller, not a triggering player.
+        let p = one(
+            "When this creature enters, destroy target creature an opponent controls. That player loses 3 life.",
+            "Dalek Drone",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#"{"lose_life":{"who":{"controller_of":{"target":0}},"amount":3}}"#),
+            "{json}"
+        );
+    }
+
+    #[test]
+    fn reflexive_sacrificed_creature_is_handed_over() {
+        // CR 603.12: the reflexive ability reads what its event sacrificed.
+        let p = one(
+            "Sacrifice a creature. When you do, all creatures get -X/-X until end of turn, where X is the sacrificed creature's toughness.",
+            "Tip the Scales",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#"{"toughness_of":{"remembered":"became"}}"#),
+            "{json}"
+        );
     }
 
     #[test]

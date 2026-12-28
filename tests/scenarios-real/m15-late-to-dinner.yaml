@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Late to Dinner: return target creature card from your graveyard to the battlefield; create a Food (CR 400.7)"
+cr: ["400.7", "111.10b"]
+verifies: [Late to Dinner]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Late to Dinner]
+    graveyard: [Serra Angel]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Late to Dinner"
+  - choose: "Target Serra Angel"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Serra Angel, Food] }

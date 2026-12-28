@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tip the Scales: sacrifice a creature; all creatures get -X/-X, X its toughness (CR 603.12)"
+cr: ["603.12", "608.2h"]
+verifies: [Tip the Scales]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Tip the Scales]
+  - battlefield: [Memnite, Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tip the Scales"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: [Grizzly Bears, Tip the Scales] }
+  pt: { Serra Angel: [2, 2] }

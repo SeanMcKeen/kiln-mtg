@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Evolution Charm: choose one: search for a basic land card, put it into your hand (CR 700.2, 701.23a)"
+cr: ["700.2", "701.23a"]
+verifies: [Evolution Charm]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Evolution Charm]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Evolution Charm"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Risky Research: surveil 2, then draw two cards; you lose 2 life (CR 701.25a)"
+cr: ["701.25a", "121.1"]
+verifies: [Risky Research]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Risky Research]
+    library: [Memnite, Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Risky Research"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Stop"
+expect:
+  zones: { P1.hand: [Island, Swamp], P1.graveyard: [Memnite, Risky Research] }
+  life: { P1: 18 }

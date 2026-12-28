@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Arcbound Shikari: when it enters, put a +1/+1 counter on each other artifact creature you control; modular 2 (CR 702.43a)"
+cr: ["702.43a", "603.2"]
+verifies: [Arcbound Shikari]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes, Memnite]
+    hand: [Arcbound Shikari]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcbound Shikari"
+  - choose: "Pay with Mountain, Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Arcbound Shikari: { "+1/+1": 2 } }

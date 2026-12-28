@@ -235,6 +235,12 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         ("equal to that spell's ", "equal to its "),
         (" damage to them", " damage to that player"),
+        // "target creature an opponent controls. that player loses 3 life"
+        // (Dalek Drone): that opponent is the target's controller.
+        (
+            "an opponent controls. that player ",
+            "an opponent controls. its controller ",
+        ),
         // "protection from white and from black".
         (" and protection from ", " and from "),
         ("only to cast a ", "only to cast "),
@@ -1919,7 +1925,9 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             Some(format!("the sacrificed creature's {stat}"))
         }
         ObjectRef::This => Some(format!("~'s {stat}")),
+        // A reflexive trigger's sacrificed object (CR 603.12, Tip the Scales).
         ObjectRef::Target(_) | ObjectRef::Triggering => Some(format!("its {stat}")),
+        ObjectRef::Remembered(n) if n == "became" => Some(format!("its {stat}")),
         _ => None,
     };
     match e {

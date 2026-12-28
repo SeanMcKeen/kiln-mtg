@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Geralf's Messenger: enters tapped; when it enters, target opponent loses 2 life (CR 603.2)"
+cr: ["603.2", "614.1c"]
+verifies: ["Geralf's Messenger"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Geralf's Messenger"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Geralf's Messenger"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { "Geralf's Messenger": true }

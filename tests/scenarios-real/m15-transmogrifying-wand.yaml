@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Transmogrifying Wand: enters with three charge counters; {1}, {T}, remove one: destroy target creature, its controller makes a 2/4 Ox (CR 701.8a)"
+cr: ["701.8a", "614.1c"]
+verifies: [Transmogrifying Wand]
+players:
+  - battlefield: [{ card: Transmogrifying Wand, counters: { charge: 3 } }, Test Wastes]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Transmogrifying Wand ability 2"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  pt: { Ox Token: [2, 4] }
+  counters: { Transmogrifying Wand: { charge: 2 } }

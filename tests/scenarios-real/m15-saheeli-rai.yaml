@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Saheeli Rai: +1: scry 1; it deals 1 damage to each opponent (CR 606.4)"
+cr: ["606.4", "701.22a"]
+verifies: [Saheeli Rai]
+players:
+  - battlefield: [{ card: Saheeli Rai, counters: { loyalty: 3 } }]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Saheeli Rai ability 1"
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  life: { P2: 19 }
+  library_top: { P1: [Swamp] }
+  counters: { Saheeli Rai: { loyalty: 4 } }

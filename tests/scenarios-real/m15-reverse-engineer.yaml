@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Reverse Engineer: improvise; draw three cards (CR 702.126a)"
+cr: ["702.126a", "121.1"]
+verifies: [Reverse Engineer]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Reverse Engineer]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reverse Engineer"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp] }

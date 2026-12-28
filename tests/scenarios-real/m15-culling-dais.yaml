@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Culling Dais: {T}, sacrifice a creature: put a charge counter on it (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Culling Dais]
+players:
+  - battlefield: [Culling Dais, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Culling Dais ability 1"
+  - pass_all
+expect:
+  counters: { Culling Dais: { charge: 1 } }
+  zones: { P1.graveyard: [Memnite] }

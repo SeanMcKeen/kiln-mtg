@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vivisurgeon's Insight: draw three cards; proliferate (CR 701.34a)"
+cr: ["701.34a", "121.1"]
+verifies: ["Vivisurgeon's Insight"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, { card: Grizzly Bears, counters: { "+1/+1": 1 } }]
+    hand: ["Vivisurgeon's Insight"]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vivisurgeon's Insight"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Grizzly Bears (P1)"
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp] }
+  counters: { Grizzly Bears: { "+1/+1": 2 } }

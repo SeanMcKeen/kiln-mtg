@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Titan Forge: {T}, remove three charge counters: create a 9/9 Golem (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Titan Forge]
+players:
+  - battlefield: [{ card: Titan Forge, counters: { charge: 3 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Titan Forge ability 2"
+  - pass_all
+expect:
+  pt: { Golem Token: [9, 9] }

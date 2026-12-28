@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Oji, the Exquisite Blade: when Oji enters, you gain 2 life and scry 2 (CR 603.2, 701.22a)"
+cr: ["603.2", "701.22a"]
+verifies: ["Oji, the Exquisite Blade"]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes]
+    hand: ["Oji, the Exquisite Blade"]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oji, the Exquisite Blade"
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  life: { P1: 22 }
+  library_top: { P1: [Island, Memnite] }

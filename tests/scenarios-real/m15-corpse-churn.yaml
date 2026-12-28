@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Corpse Churn: mill three cards, then you may return a creature card from your graveyard to your hand (CR 701.17a)"
+cr: ["701.17a", "400.7"]
+verifies: [Corpse Churn]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Corpse Churn]
+    library: [Grizzly Bears, Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Corpse Churn"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.library: [Forest] }

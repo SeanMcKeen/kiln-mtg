@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vision of Love: you may sacrifice an artifact or discard a card; if you do, draw two cards (CR 608.2d)"
+cr: ["608.2d", "121.1"]
+verifies: [Vision of Love]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite]
+    hand: [Vision of Love]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vision of Love"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Island, Swamp], P1.graveyard: [Memnite, Vision of Love] }

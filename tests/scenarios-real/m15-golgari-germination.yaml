@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Golgari Germination: whenever a nontoken creature you control dies, create a 1/1 Saproling (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Golgari Germination]
+players:
+  - battlefield: [Golgari Germination, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Saproling Token: [1, 1] }

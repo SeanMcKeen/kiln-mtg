@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tendo Ice Bridge: enters with a charge counter; {T}, remove it: add one mana of any color (CR 614.1c)"
+cr: ["614.1c", "106.4"]
+verifies: [Tendo Ice Bridge]
+players:
+  - hand: [Tendo Ice Bridge]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Tendo Ice Bridge"
+expect:
+  counters: { Tendo Ice Bridge: { charge: 1 } }

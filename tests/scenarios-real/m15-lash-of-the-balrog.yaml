@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lash of the Balrog: as an additional cost, sacrifice a creature or pay {4}; destroy target creature (CR 601.2b)"
+cr: ["601.2b", "701.8a"]
+verifies: [Lash of the Balrog]
+players:
+  - battlefield: [Swamp, Memnite]
+    hand: [Lash of the Balrog]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lash of the Balrog"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P1.graveyard: [Memnite, Lash of the Balrog] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dalek Drone: when it enters, destroy target creature an opponent controls; that player loses 3 life (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Dalek Drone]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dalek Drone]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dalek Drone"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  life: { P2: 17 }

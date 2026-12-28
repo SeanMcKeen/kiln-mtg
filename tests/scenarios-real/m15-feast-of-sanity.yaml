@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Feast of Sanity: whenever you discard a card, it deals 1 damage to any target and you gain 1 life (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Feast of Sanity]
+players:
+  - battlefield: [Feast of Sanity, Mountain, Test Wastes]
+    hand: [Romantic Rendezvous, Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Romantic Rendezvous"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Wylie Duke, Atiin Hero: whenever it becomes tapped, you gain 1 life and draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Wylie Duke, Atiin Hero"]
+players:
+  - battlefield: ["Wylie Duke, Atiin Hero", Island]
+    hand: [Twiddle]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Twiddle"
+  - choose: "Target Wylie Duke, Atiin Hero (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Tap"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }
+  life: { P1: 21 }

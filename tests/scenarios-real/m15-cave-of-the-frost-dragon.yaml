@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Cave of the Frost Dragon: enters tapped if you control two or more other lands (CR 614.1c)"
+cr: ["614.1c", "305.7"]
+verifies: [Cave of the Frost Dragon]
+players:
+  - battlefield: [Plains, Island]
+    hand: [Cave of the Frost Dragon]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Cave of the Frost Dragon"
+expect:
+  tapped: { Cave of the Frost Dragon: true }

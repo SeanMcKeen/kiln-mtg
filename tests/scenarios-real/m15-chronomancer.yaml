@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Chronomancer: {1}, {T}, sacrifice another artifact: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Chronomancer]
+players:
+  - battlefield: [Chronomancer, Memnite, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chronomancer ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }

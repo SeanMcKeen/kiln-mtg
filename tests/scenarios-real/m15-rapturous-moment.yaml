@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rapturous Moment: draw three cards, then discard two; add {U}{U}{R}{R}{R} (CR 106.4)"
+cr: ["106.4", "701.9a"]
+verifies: [Rapturous Moment]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rapturous Moment]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rapturous Moment"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Island"
+  - choose: "Discard Swamp"
+expect:
+  zones: { P1.hand: [Memnite] }
+  pool: { P1: "{U}{U}{R}{R}{R}" }

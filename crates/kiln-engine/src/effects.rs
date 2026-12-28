@@ -3500,6 +3500,15 @@ impl Game {
             Effect::Reflexive(ability) => {
                 // CR 603.12: it triggers now; it's put on the stack the next
                 // time a player would receive priority.
+                // What the triggering event sacrificed ("the sacrificed
+                // creature's toughness", Tip the Scales) is handed over as
+                // `became`.
+                let became = t
+                    .ctx
+                    .remembered
+                    .iter()
+                    .find(|(k, _)| k == "sacrificed")
+                    .and_then(|(_, ids)| ids.first().copied());
                 if let Some(def) = self.pool.granted(ability) {
                     self.pending_triggers.push(crate::triggers::PendingTrigger {
                         source: t.ctx.source,
@@ -3507,7 +3516,7 @@ impl Game {
                         ability: 0,
                         controller: t.ctx.controller,
                         info: crate::triggers::TriggerInfo {
-                            became: None,
+                            became,
                             object: None,
                             player: None,
                             lki: None,

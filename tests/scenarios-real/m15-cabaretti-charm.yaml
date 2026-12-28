@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cabaretti Charm: choose one: damage equal to the creatures you control to target creature or planeswalker (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Cabaretti Charm]
+players:
+  - battlefield: [Mountain, Forest, Plains, Memnite, Ornithopter, Grizzly Bears]
+    hand: [Cabaretti Charm]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cabaretti Charm"
+  - choose: "Mode 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Forest, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

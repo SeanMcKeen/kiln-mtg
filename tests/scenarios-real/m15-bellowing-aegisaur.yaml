@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bellowing Aegisaur: enrage: put a +1/+1 counter on each other creature you control (CR 120.3)"
+cr: ["120.3", "122.1"]
+verifies: [Bellowing Aegisaur]
+players:
+  - battlefield: [Bellowing Aegisaur, Memnite, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Bellowing Aegisaur (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Bellowing Aegisaur: {} }

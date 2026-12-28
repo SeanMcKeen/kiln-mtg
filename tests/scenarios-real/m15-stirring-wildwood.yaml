@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stirring Wildwood: {1}{G}{W}: it becomes a 3/4 Elemental with reach until end of turn (CR 613.1d)"
+cr: ["613.1d", "613.4b"]
+verifies: [Stirring Wildwood]
+players:
+  - battlefield: [Stirring Wildwood, Forest, Plains, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stirring Wildwood ability 3"
+  - choose: "Pay with Forest, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Stirring Wildwood: [3, 4] }

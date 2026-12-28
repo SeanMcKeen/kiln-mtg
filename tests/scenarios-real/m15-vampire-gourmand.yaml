@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vampire Gourmand: whenever it attacks, you may sacrifice another creature; if you do, draw a card (CR 508.1m)"
+cr: ["508.1m", "701.21a"]
+verifies: [Vampire Gourmand]
+players:
+  - battlefield: [Vampire Gourmand, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Vampire Gourmand attacks P2"
+  - choose: "Memnite doesn't attack"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }

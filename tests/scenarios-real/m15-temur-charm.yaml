@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Temur Charm: choose one: target creature you control gets +1/+1 and fights target creature you don't control (CR 700.2, 701.14a)"
+cr: ["700.2", "701.14a"]
+verifies: [Temur Charm]
+players:
+  - battlefield: [Forest, Island, Mountain, Grizzly Bears]
+    hand: [Temur Charm]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Temur Charm"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Forest, Island, Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Temur Charm], P2.battlefield: [Serra Angel] }

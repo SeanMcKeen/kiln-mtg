@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Magus of the Moat: creatures without flying can't attack (CR 508.1c)"
+cr: ["508.1c", "702.9a"]
+verifies: [Magus of the Moat]
+players:
+  - battlefield: [Grizzly Bears, Serra Angel]
+  - battlefield: [Magus of the Moat]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_exclude: [Grizzly Bears attacks P2] } }
+  - choose: "Serra Angel attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Titan Forge: {3}, {T}: put a charge counter on it (CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: [Titan Forge]
+players:
+  - battlefield: [Titan Forge, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Titan Forge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Titan Forge: { charge: 1 } }

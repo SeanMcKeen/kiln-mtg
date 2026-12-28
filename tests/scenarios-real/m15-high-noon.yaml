@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "High Noon: each player can't cast more than one spell each turn (CR 101.2)"
+cr: ["101.2", "601.2"]
+verifies: [High Noon]
+players:
+  - battlefield: [High Noon]
+    hand: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Ornithopter] } }
+expect:
+  zones: { P1.hand: [Ornithopter] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Twiddle: you may tap or untap target artifact, creature, or land (CR 701.26a)"
+cr: ["701.26a", "701.26b"]
+verifies: [Twiddle]
+players:
+  - battlefield: [Island]
+    hand: [Twiddle]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Twiddle"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Tap"
+expect:
+  tapped: { Serra Angel: true }

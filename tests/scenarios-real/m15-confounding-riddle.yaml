@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Confounding Riddle: choose one: look at the top four, put one into your hand and the rest into your graveyard (CR 700.2)"
+cr: ["700.2", "401.4"]
+verifies: [Confounding Riddle]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Confounding Riddle]
+    library: [Memnite, Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Confounding Riddle"
+  - choose: "Mode 1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Swamp"
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Memnite, Island, Forest, Confounding Riddle], P1.library: [Plains] }

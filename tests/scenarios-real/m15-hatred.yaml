@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hatred: as an additional cost, pay X life; target creature gets +X/+0 (CR 601.2b, 119.4)"
+cr: ["601.2b", "119.4"]
+verifies: [Hatred]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Hatred]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hatred"
+  - choose: "Choose 3"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 1] }
+  life: { P1: 17 }

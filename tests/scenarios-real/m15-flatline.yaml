@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flatline: creatures your opponents control have base power and toughness 0/1 until end of turn (CR 613.4b)"
+cr: ["613.4b", "611.2c"]
+verifies: [Flatline]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Flatline]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flatline"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Serra Angel: [0, 1], Grizzly Bears: [2, 2] }
