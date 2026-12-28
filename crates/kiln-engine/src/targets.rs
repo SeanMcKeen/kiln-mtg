@@ -59,6 +59,10 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // "a creature dealt damage by ~ this turn" (CR 120.1).
+        if f.dealt_damage_by_this && !this.is_some_and(|s| self.damaged_by.contains(&(s, id))) {
+            return false;
+        }
         // "When ~ dies, return another target artifact card from your
         // graveyard" (Myr Retriever): the card it became isn't "another"
         // (CR 400.7e).

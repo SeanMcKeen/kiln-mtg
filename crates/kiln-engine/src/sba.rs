@@ -494,6 +494,25 @@ impl Game {
         leaving.extend(legend_out.iter().copied());
         leaving.extend(auras.iter().copied());
         self.begin_leaving(&leaving);
+        // CR 704.3: they die at once, so a replacement from a permanent dying
+        // with them still applies (Incendiary Oracle and the creature it
+        // damaged; CR 614.1a). Their destinations are found before any moves.
+        let exiled_together: Vec<ObjectId> = if self.pool.has_zone_replacements() && dying.len() > 1
+        {
+            dying
+                .iter()
+                .filter_map(|&(id, _)| {
+                    let owner = self.obj(id)?.owner;
+                    (!self.exile_if_dies.contains(&id)
+                        && self.zone_replacement(id, ZoneId::Battlefield, ZoneId::Graveyard(owner))
+                            == ZoneId::Exile)
+                        .then_some(id)
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        self.exile_if_dies.extend(exiled_together.iter().copied());
         for (id, destroyed) in dying {
             let Some(owner) = self.obj(id).map(|o| o.owner) else {
                 continue;
@@ -502,6 +521,9 @@ impl Game {
                 self.log(Event::Destroyed { object: id });
             }
             self.move_object(id, ZoneId::Graveyard(owner), true);
+        }
+        if !exiled_together.is_empty() {
+            self.exile_if_dies.retain(|x| !exiled_together.contains(x));
         }
         for id in legend_out.into_iter().chain(auras) {
             if let Some(owner) = self.obj(id).map(|o| o.owner) {

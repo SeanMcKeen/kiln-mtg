@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Incendiary Oracle: {1}{R}: +1/+0; the blocker it kills is exiled, while it dies normally (CR 614.1a, 120.1)"
+cr: ["614.1a", "120.1"]
+verifies: [Incendiary Oracle]
+players:
+  - battlefield: [Incendiary Oracle, Mountain, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Incendiary Oracle ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - check: { pt: { Incendiary Oracle: [3, 2] } }
+  - pass_all
+  - pass_all
+  - choose: "Incendiary Oracle attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Incendiary Oracle (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P1.graveyard: [Incendiary Oracle] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kumano, Master Yamabushi: {1}{R}: 1 damage to any target; a creature it dealt damage to this turn that would die is exiled instead (CR 614.1a, 120.1)"
+cr: ["614.1a", "120.1"]
+verifies: ["Kumano, Master Yamabushi"]
+players:
+  - battlefield: ["Kumano, Master Yamabushi", Mountain, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kumano, Master Yamabushi ability 1"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Memnite], P2.graveyard: [] }

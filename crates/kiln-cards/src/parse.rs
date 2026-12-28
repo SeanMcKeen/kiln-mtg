@@ -12539,6 +12539,23 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "If a creature dealt damage by ~ this turn would die, exile it
+    // instead" (Kumano's Pupils; CR 614.1a, 700.4).
+    if l == "if a creature dealt damage by ~ this turn would die, exile it instead" {
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldGoToGraveyard(ObjectFilter {
+                types: vec!["creature".into()],
+                dealt_damage_by_this: true,
+                ..ObjectFilter::default()
+            }),
+            instead: Effect::Exile {
+                what: ObjectSet::One(ObjectRef::Triggering),
+                face_down: false,
+                remember: None,
+            },
+            condition: None,
+        }));
+    }
     // "If this card would be put into a graveyard from anywhere, exile it
     // instead" (a replacement that works in every zone, CR 113.6b, 614.1a).
     if l == "if ~ would be put into a graveyard from anywhere, exile it instead" {

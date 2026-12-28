@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kumano's Pupils: a creature it didn't damage dies normally (CR 614.1a)"
+cr: ["614.1a", "700.4"]
+verifies: [Kumano's Pupils]
+players:
+  - battlefield: [Kumano's Pupils, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

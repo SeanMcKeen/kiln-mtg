@@ -1340,6 +1340,15 @@ fn ability(a: &Ability) -> String {
             ) if f.this && r.condition.is_none() => {
                 "if ~ would be put into a graveyard from anywhere, exile it instead".into()
             }
+            (
+                ReplaceEvent::WouldGoToGraveyard(f),
+                Effect::Exile {
+                    what: ObjectSet::One(ObjectRef::Triggering),
+                    ..
+                },
+            ) if f.dealt_damage_by_this && r.condition.is_none() => {
+                "if a creature dealt damage by ~ this turn would die, exile it instead".into()
+            }
             _ => "<replacement>".into(),
         },
         Ability::Escape(e) => format!("<escape {}>", e.function),
