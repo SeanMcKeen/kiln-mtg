@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thistledown Players: whenever it attacks, untap target nonland permanent (CR 508.1m, 701.26b)"
+cr: ["508.1m", "701.26b"]
+verifies: [Thistledown Players]
+players:
+  - battlefield: [Thistledown Players, { card: Memnite, tapped: true }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Thistledown Players attacks P2"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  tapped: { Memnite: false }

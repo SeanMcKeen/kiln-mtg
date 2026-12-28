@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Imperial Subduer: whenever a Samurai or Warrior you control attacks alone, tap target creature you don't control (CR 506.5)"
+cr: ["506.5", "701.26a"]
+verifies: [Imperial Subduer]
+players:
+  - battlefield: [Imperial Subduer]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Imperial Subduer attacks P2"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mobilization: {2}{W}: create a 1/1 Soldier (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Mobilization]
+players:
+  - battlefield: [Mobilization, Plains, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mobilization ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1] }

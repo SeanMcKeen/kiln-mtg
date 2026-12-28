@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Call the Mountain Chocobo: search for a Mountain card, put it into your hand; create a 2/2 Bird (CR 701.23a)"
+cr: ["701.23a", "111.1"]
+verifies: [Call the Mountain Chocobo]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Call the Mountain Chocobo]
+    library: [Island, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call the Mountain Chocobo"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Mountain"
+expect:
+  zones: { P1.hand: [Mountain] }
+  pt: { Bird Token: [2, 2] }

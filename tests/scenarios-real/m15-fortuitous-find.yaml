@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fortuitous Find: choose one or both: return target creature card from your graveyard to your hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [Fortuitous Find]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Fortuitous Find]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fortuitous Find"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

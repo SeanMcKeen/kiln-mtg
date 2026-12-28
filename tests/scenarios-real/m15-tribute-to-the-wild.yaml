@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tribute to the Wild: each opponent sacrifices an artifact or enchantment of their choice (CR 701.21a)"
+cr: ["701.21a"]
+verifies: [Tribute to the Wild]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Tribute to the Wild]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tribute to the Wild"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

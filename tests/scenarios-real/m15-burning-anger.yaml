@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Burning Anger: enchanted creature has \"{T}: damage equal to its power to any target\" (CR 613.1f)"
+cr: ["613.1f", "602.2"]
+verifies: [Burning Anger]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Burning Anger]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Burning Anger"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

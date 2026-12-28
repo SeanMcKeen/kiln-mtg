@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mardu Strike Leader: whenever it attacks, create a 2/1 Warrior (CR 508.1m)"
+cr: ["508.1m", "111.1"]
+verifies: [Mardu Strike Leader]
+players:
+  - battlefield: [Mardu Strike Leader]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Mardu Strike Leader attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Warrior Token: [2, 1] }
+  life: { P2: 17 }

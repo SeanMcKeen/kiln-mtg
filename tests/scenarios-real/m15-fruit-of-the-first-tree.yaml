@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Fruit of the First Tree: when enchanted creature dies, you gain X life and draw X cards, X its toughness (CR 603.10a)"
+cr: ["603.10a", "608.2h"]
+verifies: [Fruit of the First Tree]
+players:
+  - battlefield: [Forest, Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Fruit of the First Tree, Lightning Bolt]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fruit of the First Tree"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.hand: [Memnite, Island] }

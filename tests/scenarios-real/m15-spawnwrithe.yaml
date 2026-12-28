@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spawnwrithe: whenever it deals combat damage to a player, create a token that's a copy of it (CR 707.2)"
+cr: ["707.2", "510.3a"]
+verifies: [Spawnwrithe]
+players:
+  - battlefield: [Spawnwrithe]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Spawnwrithe attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Spawnwrithe, Spawnwrithe] }

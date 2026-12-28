@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Promise of Power: choose one: you draw five cards and you lose 5 life (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Promise of Power]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Promise of Power]
+    library: [Memnite, Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Promise of Power"
+  - choose: "Mode 1"
+  - choose: "Pay with Swamp, Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp, Forest, Plains] }
+  life: { P1: 15 }

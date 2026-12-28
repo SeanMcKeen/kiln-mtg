@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Omen of the Dead: when it enters, return target creature card from your graveyard to your hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Omen of the Dead]
+players:
+  - battlefield: [Swamp]
+    hand: [Omen of the Dead]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Omen of the Dead"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

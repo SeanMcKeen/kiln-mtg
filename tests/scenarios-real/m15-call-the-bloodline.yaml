@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Call the Bloodline: {1}, discard a card: create a 1/1 Vampire Knight with lifelink (CR 602.2)"
+cr: ["602.2", "701.9a"]
+verifies: [Call the Bloodline]
+players:
+  - battlefield: [Call the Bloodline, Test Wastes]
+    hand: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Call the Bloodline ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Vampire Knight Token: [1, 1] }
+  zones: { P1.graveyard: [Island] }

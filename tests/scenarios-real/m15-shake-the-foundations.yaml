@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shake the Foundations: 1 damage to each creature without flying; draw a card (CR 120.3)"
+cr: ["120.3", "121.1"]
+verifies: [Shake the Foundations]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Shake the Foundations]
+    library: [Island]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shake the Foundations"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Ornithopter], P1.hand: [Island] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Havoc Jester: whenever you sacrifice a permanent, 1 damage to any target (CR 701.21a)"
+cr: ["701.21a", "120.3"]
+verifies: [Havoc Jester]
+players:
+  - battlefield: [Havoc Jester, Dross Skullbomb, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dross Skullbomb ability 1"
+  - choose: "Pay with Test Wastes"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Island] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Poison the Waters: choose one: all creatures get -1/-1 (CR 700.2)"
+cr: ["700.2", "704.5f"]
+verifies: [Poison the Waters]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Poison the Waters]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Poison the Waters"
+  - choose: "Mode 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [1, 1] }

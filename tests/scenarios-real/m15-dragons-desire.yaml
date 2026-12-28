@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dragon's Desire: add {R} for each artifact your opponents control (CR 106.4)"
+cr: ["106.4", "608.2h"]
+verifies: ["Dragon's Desire"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: ["Dragon's Desire"]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dragon's Desire"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}" }

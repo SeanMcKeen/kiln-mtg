@@ -5500,12 +5500,14 @@ impl Game {
                 .iter()
                 .find(|(s, _)| *s == ctx.source)
                 .map(|(_, p)| *p),
-            // CR 506.2: the source attacker's defending player.
-            PlayerRef::Defending => self
-                .combat
-                .as_ref()
-                .and_then(|c| c.attacker(ctx.source))
-                .map(|a| a.defending),
+            // CR 506.2: the source attacker's defending player; for a trigger
+            // on another attacker ("whenever a creature you control attacks,
+            // defending player loses 1 life"), that attacker's.
+            PlayerRef::Defending => self.combat.as_ref().and_then(|c| {
+                c.attacker(ctx.source)
+                    .or_else(|| ctx.triggering_object.and_then(|t| c.attacker(t)))
+                    .map(|a| a.defending)
+            }),
         };
         p.filter(|p| self.in_game(*p))
     }

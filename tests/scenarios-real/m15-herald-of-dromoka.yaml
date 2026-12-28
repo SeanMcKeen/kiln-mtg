@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Herald of Dromoka: vigilance (CR 702.20b)"
+cr: ["702.20b", "613.1f"]
+verifies: [Herald of Dromoka]
+players:
+  - battlefield: [Herald of Dromoka]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Herald of Dromoka attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Herald of Dromoka: false }
+  life: { P2: 18 }

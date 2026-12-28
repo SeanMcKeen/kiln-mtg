@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Barge In: target attacking creature gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "702.19b"]
+verifies: [Barge In]
+players:
+  - battlefield: [Grizzly Bears, Mountain]
+    hand: [Barge In]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Barge In"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

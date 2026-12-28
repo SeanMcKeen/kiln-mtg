@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dogged Pursuit: at the beginning of your end step, each opponent loses 1 life and you gain 1 life (CR 513.1)"
+cr: ["513.1", "119.3"]
+verifies: [Dogged Pursuit]
+players:
+  - battlefield: [Dogged Pursuit]
+  - battlefield: []
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

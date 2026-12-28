@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rage into the Valley: you draw a card and lose 1 life; amass Goblins 2 (CR 701.47a)"
+cr: ["701.47a", "121.1"]
+verifies: [Rage into the Valley]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Rage into the Valley]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rage into the Valley"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 19 }
+  pt: { Goblin Army Token: [2, 2] }

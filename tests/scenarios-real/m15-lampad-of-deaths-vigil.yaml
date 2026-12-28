@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lampad of Death's Vigil: {1}, sacrifice a creature: each opponent loses 1 life and you gain 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Lampad of Death's Vigil"]
+players:
+  - battlefield: ["Lampad of Death's Vigil", Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lampad of Death's Vigil ability 1"
+  - choose: "Pay with Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
+  zones: { P1.graveyard: [Memnite] }

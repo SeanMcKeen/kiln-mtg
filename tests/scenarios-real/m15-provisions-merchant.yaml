@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Provisions Merchant: when it enters, create a Food (CR 603.2, 111.10b)"
+cr: ["603.2", "111.10b"]
+verifies: [Provisions Merchant]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Provisions Merchant]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Provisions Merchant"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Provisions Merchant, Food] }

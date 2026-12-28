@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Expanded Anatomy: put two +1/+1 counters on target creature (CR 122.1)"
+cr: ["122.1", "205.3k"]
+verifies: [Expanded Anatomy]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Expanded Anatomy]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Expanded Anatomy"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }

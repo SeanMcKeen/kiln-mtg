@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tainted Aether: whenever a creature enters, its controller sacrifices a creature or land of their choice (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Tainted Aether]
+players:
+  - battlefield: [Tainted Aether]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite] }

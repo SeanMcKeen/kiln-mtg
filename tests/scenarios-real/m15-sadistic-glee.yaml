@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sadistic Glee: whenever a creature dies, put a +1/+1 counter on enchanted creature (CR 603.6c)"
+cr: ["603.6c", "303.4"]
+verifies: [Sadistic Glee]
+players:
+  - battlefield: [Swamp, Mountain, Memnite]
+    hand: [Sadistic Glee, Lightning Bolt]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sadistic Glee"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

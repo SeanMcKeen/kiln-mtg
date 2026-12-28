@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Omni-Cheese Pizza: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "111.10b"]
+verifies: [Omni-Cheese Pizza]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Omni-Cheese Pizza]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Omni-Cheese Pizza"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

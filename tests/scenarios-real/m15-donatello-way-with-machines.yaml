@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Donatello, Way with Machines: whenever an artifact you control enters, put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Donatello, Way with Machines"]
+players:
+  - battlefield: ["Donatello, Way with Machines"]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Donatello, Way with Machines": { "+1/+1": 1 } }

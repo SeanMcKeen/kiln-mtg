@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wrangle: gain control of target creature with power 4 or less; untap it; it gains haste (CR 613.1b)"
+cr: ["613.1b", "701.26b"]
+verifies: [Wrangle]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Wrangle]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wrangle"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Grizzly Bears], P2.battlefield: [] }

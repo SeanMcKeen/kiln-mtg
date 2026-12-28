@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Retribution of the Meek: destroy all creatures with power 4 or greater (CR 701.8a)"
+cr: ["701.8a", "701.19c"]
+verifies: [Retribution of the Meek]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Retribution of the Meek]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Retribution of the Meek"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

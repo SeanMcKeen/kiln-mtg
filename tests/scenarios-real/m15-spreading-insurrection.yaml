@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spreading Insurrection: gain control of target creature you don't control; untap it; it gains haste (CR 613.1b, 702.40a)"
+cr: ["613.1b", "702.40a"]
+verifies: [Spreading Insurrection]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spreading Insurrection]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spreading Insurrection"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears] }

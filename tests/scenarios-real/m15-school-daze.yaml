@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "School Daze: choose one: draw three cards (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [School Daze]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [School Daze]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast School Daze"
+  - choose: "Mode 1"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp] }

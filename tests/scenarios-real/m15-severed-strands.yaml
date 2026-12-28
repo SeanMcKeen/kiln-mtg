@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Severed Strands: as an additional cost, sacrifice a creature; gain life equal to its toughness; destroy target creature an opponent controls (CR 601.2b)"
+cr: ["601.2b", "608.2h"]
+verifies: [Severed Strands]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Severed Strands]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Severed Strands"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 21 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite, Severed Strands] }

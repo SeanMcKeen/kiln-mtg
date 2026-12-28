@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Goblin-town: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Goblin-town]
+players:
+  - hand: [Goblin-town]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Goblin-town"
+expect:
+  tapped: { Goblin-town: true }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Turn to Mist: exile target creature; return it at the beginning of the next end step (CR 610.3)"
+cr: ["610.3", "406.3"]
+verifies: [Turn to Mist]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Turn to Mist]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Turn to Mist"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Memnite] }

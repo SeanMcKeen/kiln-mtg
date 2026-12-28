@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tempered in Solitude: whenever a creature you control attacks alone, exile the top card of your library; you may play it this turn (CR 506.5)"
+cr: ["506.5", "406.3"]
+verifies: [Tempered in Solitude]
+players:
+  - battlefield: [Tempered in Solitude, Grizzly Bears]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Island] }

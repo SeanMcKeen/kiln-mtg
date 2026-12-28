@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Battlegrace Angel: exalted; whenever a creature you control attacks alone, it gains lifelink (CR 702.83a)"
+cr: ["702.83a", "702.15b"]
+verifies: [Battlegrace Angel]
+players:
+  - battlefield: [Battlegrace Angel]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Battlegrace Angel attacks P2"
+  - choose: "Put Battlegrace Angel ability 3 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25, P2: 15 }

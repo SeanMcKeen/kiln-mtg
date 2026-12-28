@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ingenious Smith: when it enters, look at the top four; you may put an artifact card into your hand (CR 701.20a)"
+cr: ["701.20a", "603.2"]
+verifies: [Ingenious Smith]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Ingenious Smith]
+    library: [Island, Memnite, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ingenious Smith"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite] }

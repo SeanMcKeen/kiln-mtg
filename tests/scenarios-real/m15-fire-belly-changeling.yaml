@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fire-Belly Changeling: {R}: it gets +1/+0 (CR 602.2)"
+cr: ["602.2", "702.73a"]
+verifies: [Fire-Belly Changeling]
+players:
+  - battlefield: [Fire-Belly Changeling, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fire-Belly Changeling ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Fire-Belly Changeling: [2, 1] }

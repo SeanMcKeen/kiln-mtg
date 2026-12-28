@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Alquist Proft, Master Sleuth: when it enters, investigate (CR 701.16a)"
+cr: ["701.16a", "603.2"]
+verifies: ["Alquist Proft, Master Sleuth"]
+players:
+  - battlefield: [Plains, Island, Test Wastes]
+    hand: ["Alquist Proft, Master Sleuth"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Alquist Proft, Master Sleuth"
+  - choose: "Pay with Plains, Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Island, Test Wastes, "Alquist Proft, Master Sleuth", Clue] }

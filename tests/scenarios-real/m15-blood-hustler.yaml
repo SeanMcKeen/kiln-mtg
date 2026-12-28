@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blood Hustler: whenever you commit a crime, put a +1/+1 counter on it (CR 700.13)"
+cr: ["700.13", "122.1"]
+verifies: [Blood Hustler]
+players:
+  - battlefield: [Blood Hustler, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Blood Hustler: { "+1/+1": 1 } }
+  life: { P2: 17 }

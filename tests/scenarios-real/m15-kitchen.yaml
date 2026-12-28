@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Kitchen: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Kitchen]
+players:
+  - hand: [Kitchen]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Kitchen"
+expect:
+  tapped: { Kitchen: true }
