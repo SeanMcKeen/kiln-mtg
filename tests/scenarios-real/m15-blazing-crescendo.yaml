@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blazing Crescendo: target creature gets +3/+1; exile the top card of your library, you may play it until the end of your next turn (CR 611.2c)"
+cr: ["611.2c", "406.3"]
+verifies: [Blazing Crescendo]
+players:
+  - battlefield: [Memnite, Mountain, Test Wastes]
+    hand: [Blazing Crescendo]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blazing Crescendo"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 2] }
+  zones: { exile: [Island] }

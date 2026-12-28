@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Prizefight: target creature you control fights target creature you do not control; create a Treasure (CR 701.14a)"
+cr: ["701.14a", "111.10a"]
+verifies: [Prizefight]
+players:
+  - battlefield: [Craw Wurm, Forest, Test Wastes]
+    hand: [Prizefight]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Prizefight"
+  - choose: "Target Craw Wurm (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Craw Wurm, Forest, Test Wastes, Treasure] }

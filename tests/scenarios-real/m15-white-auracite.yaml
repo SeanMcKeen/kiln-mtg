@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "White Auracite: when it enters, exile target nonland permanent an opponent controls until it leaves (CR 610.3)"
+cr: ["610.3", "106.4"]
+verifies: [White Auracite]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: [White Auracite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast White Auracite"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

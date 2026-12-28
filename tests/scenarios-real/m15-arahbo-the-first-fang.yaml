@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Arahbo, the First Fang: other Cats you control get +1/+1; whenever it or another nontoken Cat enters, create a 1/1 Cat (CR 613.4c)"
+cr: ["613.4c", "603.2"]
+verifies: ["Arahbo, the First Fang"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Arahbo, the First Fang"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arahbo, the First Fang"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Cat Token: [2, 2] }

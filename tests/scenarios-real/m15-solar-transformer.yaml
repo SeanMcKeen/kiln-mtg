@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Solar Transformer: enters tapped; when it enters, you get three energy (CR 107.14)"
+cr: ["107.14", "614.1c"]
+verifies: [Solar Transformer]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Solar Transformer]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Solar Transformer"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  energy: { P1: 3 }
+  tapped: { Solar Transformer: true }

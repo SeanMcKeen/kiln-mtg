@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Skarrg, the Rage Pits: {R}{G}, {T}: target creature gets +1/+1 and gains trample (CR 702.19b)"
+cr: ["702.19b", "602.2"]
+verifies: ["Skarrg, the Rage Pits"]
+players:
+  - battlefield: ["Skarrg, the Rage Pits", Memnite, Mountain, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skarrg, the Rage Pits ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

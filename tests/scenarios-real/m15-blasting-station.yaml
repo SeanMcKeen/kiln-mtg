@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Blasting Station: {T}, sacrifice a creature: 1 damage to any target; whenever a creature enters, you may untap it (CR 602.2)"
+cr: ["602.2", "603.2"]
+verifies: [Blasting Station]
+players:
+  - battlefield: [Blasting Station, Memnite]
+    hand: [Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasting Station ability 1"
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 19 }
+  tapped: { Blasting Station: false }

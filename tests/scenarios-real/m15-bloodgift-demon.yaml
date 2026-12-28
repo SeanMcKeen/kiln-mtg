@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bloodgift Demon: at the beginning of your upkeep, target player draws a card and loses 1 life (CR 503.1a)"
+cr: ["503.1a", "121.1"]
+verifies: [Bloodgift Demon]
+players:
+  - battlefield: [Bloodgift Demon]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - choose: "Target P1"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  life: { P1: 19 }

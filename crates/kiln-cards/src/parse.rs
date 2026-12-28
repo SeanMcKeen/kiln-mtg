@@ -12431,6 +12431,21 @@ fn triggered(line: &str) -> Option<Ability> {
                     effect = serde_json::from_str(&fixed).unwrap_or(effect);
                 }
             }
+            // "whenever a creature an opponent controls dies, exile it"
+            // (Patron of the Vein): the card it became in the graveyard
+            // (CR 400.7e).
+            if let Trigger::Dies(f) = &trigger {
+                let json = serde_json::to_string(&effect).unwrap_or_default();
+                let it = if f.this {
+                    r#"{"exile":{"what":{"one":"this"}"#
+                } else {
+                    r#"{"exile":{"what":{"one":"triggering"}"#
+                };
+                let fixed = json.replace(it, r#"{"exile":{"what":{"one":{"remembered":"became"}}"#);
+                if fixed != json {
+                    effect = serde_json::from_str(&fixed).unwrap_or(effect);
+                }
+            }
             return Some(Ability::Triggered(TriggeredAbility {
                 trigger,
                 condition,

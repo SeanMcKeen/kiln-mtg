@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Obyra, Dreaming Duelist: whenever another Faerie you control enters, each opponent loses 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: ["Obyra, Dreaming Duelist"]
+players:
+  - battlefield: ["Obyra, Dreaming Duelist", Swamp, Swamp]
+    hand: [Bitterbloom Bearer]
+  - battlefield: []
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bitterbloom Bearer"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 19, P3: 19 }

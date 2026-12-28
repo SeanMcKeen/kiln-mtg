@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Jace Beleren: -1: target player draws a card (CR 606.4)"
+cr: ["606.4", "121.1"]
+verifies: [Jace Beleren]
+players:
+  - battlefield: [{ card: Jace Beleren, counters: { loyalty: 3 } }]
+    library: [Island]
+  - library: [Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jace Beleren ability 2"
+  - choose: "Target P1"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P2.hand: [] }
+  counters: { Jace Beleren: { loyalty: 2 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Marrow-Gnawer: {T}, sacrifice a Rat: create X 1/1 Rats, X the Rats you control (CR 608.2h)"
+cr: ["608.2h", "701.21a"]
+verifies: [Marrow-Gnawer]
+players:
+  - battlefield: [Marrow-Gnawer, Bog Rats, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Marrow-Gnawer ability 2"
+  - choose: "Sacrifice Bog Rats (P1)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Marrow-Gnawer, Grizzly Bears, Rat Token] }

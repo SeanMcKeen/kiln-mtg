@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Patron of the Vein: when it enters, destroy target creature an opponent controls (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Patron of the Vein]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Patron of the Vein]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Patron of the Vein"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Patron of the Vein: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [], exile: [Grizzly Bears] }

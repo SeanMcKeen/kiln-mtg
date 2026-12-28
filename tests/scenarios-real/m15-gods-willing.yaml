@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Gods Willing: target creature you control gains protection from the color of your choice; scry 1 (CR 702.16a)"
+cr: ["702.16a", "701.22a"]
+verifies: [Gods Willing]
+players:
+  - battlefield: [Memnite, Plains, Mountain]
+    hand: [Gods Willing, Lightning Bolt]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gods Willing"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Choose Red"
+  - choose: "Stop"
+  - choose: "Cast Lightning Bolt"
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: ["Target Memnite (P1)"] } }
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  library_top: { P1: [Island] }
+  life: { P2: 17 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Auroral Procession: return target card from your graveyard to your hand (CR 115.1)"
+cr: ["115.1", "400.7"]
+verifies: [Auroral Procession]
+players:
+  - battlefield: [Forest, Island]
+    hand: [Auroral Procession]
+    graveyard: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Auroral Procession"
+  - choose: "Target Memnite"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

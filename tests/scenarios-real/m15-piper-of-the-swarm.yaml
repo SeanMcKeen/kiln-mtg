@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Piper of the Swarm: {1}{B}, {T}: create a 1/1 black Rat (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: [Piper of the Swarm]
+players:
+  - battlefield: [Piper of the Swarm, Swamp, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Piper of the Swarm ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Piper of the Swarm, Swamp, Test Wastes, Rat Token] }

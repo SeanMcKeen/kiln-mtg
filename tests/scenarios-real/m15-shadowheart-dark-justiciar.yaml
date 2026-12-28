@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shadowheart, Dark Justiciar: {1}{B}, {T}, sacrifice another creature: draw X cards, X its power (CR 608.2h)"
+cr: ["608.2h", "701.21a"]
+verifies: ["Shadowheart, Dark Justiciar"]
+players:
+  - battlefield: ["Shadowheart, Dark Justiciar", Grizzly Bears, Swamp, Test Wastes]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadowheart, Dark Justiciar ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Shelter: target creature you control gains protection from the color of your choice; draw a card (CR 702.16a)"
+cr: ["702.16a", "121.1"]
+verifies: [Shelter]
+players:
+  - battlefield: [Memnite, Plains, Mountain, Test Wastes]
+    hand: [Shelter, Lightning Bolt]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shelter"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Choose Red"
+  - check: { decision: { player: P1, kind: priority, options_include: [Cast Lightning Bolt] } }
+  - choose: "Cast Lightning Bolt"
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: ["Target Memnite (P1)"] } }
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P2: 17 }

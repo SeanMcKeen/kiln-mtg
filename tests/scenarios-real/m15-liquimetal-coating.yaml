@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Liquimetal Coating: {T}: target permanent becomes an artifact in addition to its other types until end of turn (CR 205.1b)"
+cr: ["205.1b", "613.1d"]
+verifies: [Liquimetal Coating]
+players:
+  - battlefield: [Liquimetal Coating]
+  - battlefield: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Liquimetal Coating ability 1"
+  - choose: "Target Forest (P2)"
+  - pass_all
+expect:
+  types: { Forest: [Basic, Artifact, Land] }

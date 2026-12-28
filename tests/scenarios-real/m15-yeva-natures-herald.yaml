@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Yeva, Nature's Herald: you may cast green creature spells as though they had flash (CR 601.3e)"
+cr: ["601.3e", "702.8a"]
+verifies: ["Yeva, Nature's Herald"]
+players:
+  - battlefield: ["Yeva, Nature's Herald", Forest, Forest, Island]
+    hand: [Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - pass: 1
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Memnite] } }
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Yeva, Nature's Herald", Forest, Forest, Island, Grizzly Bears] }

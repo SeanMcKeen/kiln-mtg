@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Test of Endurance: at the beginning of your upkeep, if you have 50 or more life, you win the game (CR 104.2b)"
+cr: ["104.2b", "603.4"]
+verifies: [Test of Endurance]
+players:
+  - life: 50
+    battlefield: [Test of Endurance]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  result: win P1
