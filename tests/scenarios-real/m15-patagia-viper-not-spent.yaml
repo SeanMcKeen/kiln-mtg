@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Patagia Viper: {U} wasn't spent to cast it, so it's sacrificed (CR 601.2h, 400.7d)"
+cr: ["601.2h", "400.7d", "603.2"]
+verifies: [Patagia Viper]
+players:
+  - hand: [Patagia Viper]
+    battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Patagia Viper"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Patagia Viper ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Patagia Viper] }

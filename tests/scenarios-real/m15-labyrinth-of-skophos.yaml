@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Labyrinth of Skophos: {4}, {T}: remove target attacking or blocking creature from combat (CR 506.4)"
+cr: ["506.4", "509.1h"]
+verifies: [Labyrinth of Skophos]
+players:
+  - battlefield: [Labyrinth of Skophos, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }
+  - choose: "Activate Labyrinth of Skophos ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Labyrinth of Skophos, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes] }
+  step: postcombat_main

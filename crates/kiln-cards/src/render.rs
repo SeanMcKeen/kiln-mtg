@@ -4268,6 +4268,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "untap it and remove it from combat" (Gustcloak Runner).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Untap(a), Effect::RemoveFromCombat(b)] if a == b) =>
+        {
+            let Effect::Untap(a) = &v[0] else { unreachable!() };
+            format!("untap {} and remove it from combat", objects(a, t))
+        }
         // "~ becomes the creature type of your choice until end of turn".
         Effect::Seq(v)
             if matches!(v.as_slice(), [Effect::Choose { what: ChoiceSpec::CreatureType, store }, Effect::BecomeChosenCreatureType { store: s2, .. }] if store == "become_type" && s2 == store) =>
@@ -4282,6 +4289,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("{who} becomes the creature type of your choice until end of turn")
         }
+        Effect::RemoveFromCombat(what) => format!("remove {} from combat", objects(what, t)),
         Effect::BecomeChosenCreatureType { what, store }
             if store == "chosen_type"
                 && *what
@@ -5134,6 +5142,22 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             then,
             otherwise: None,
         } if **c == Condition::Escaped => format!("{} unless it escaped", effect(then, t)),
+        // "sacrifice it unless {G} was spent to cast it" (Plaxmanta).
+        Effect::If {
+            condition: Condition::Not(c),
+            then,
+            otherwise: None,
+        } if matches!(&**c, Condition::AtLeast(Quantity::Expr(QuantityExpr::ManaSpentOf { what: ObjectRef::This, .. }), Quantity::Fixed(1))) =>
+        {
+            let Condition::AtLeast(Quantity::Expr(QuantityExpr::ManaSpentOf { mana, .. }), _) = &**c else {
+                unreachable!()
+            };
+            format!(
+                "{} unless {} was spent to cast it",
+                effect(then, t),
+                mana.to_lowercase()
+            )
+        }
         Effect::Unless {
             payer,
             cost,

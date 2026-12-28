@@ -2021,6 +2021,9 @@ pub enum Effect {
         what: ObjectSet,
         store: String,
     },
+    /// "Remove [objects] from combat" (CR 506.4): a blocked attacker stays
+    /// blocked (CR 509.1h).
+    RemoveFromCombat(ObjectSet),
     /// "[player] gets {E}{E}…" (energy counters, CR 107.14, 122.1).
     GainEnergy {
         who: PlayerRef,

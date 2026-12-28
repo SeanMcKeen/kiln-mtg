@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Gustcloak Runner: when Gustcloak Runner becomes blocked, you may untap it and remove it from combat; it survives the block (CR 506.4)"
+cr: ["506.4", "509.1h"]
+verifies: [Gustcloak Runner]
+players:
+  - battlefield: [Gustcloak Runner]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gustcloak Runner attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Gustcloak Runner (P1)" }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gustcloak Runner] }
+  tapped: { Gustcloak Runner: false }
+  step: postcombat_main

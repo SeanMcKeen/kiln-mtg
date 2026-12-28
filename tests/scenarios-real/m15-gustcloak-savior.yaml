@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Gustcloak Savior: when Grizzly Bears becomes blocked, you may untap it and remove it from combat; it survives the block (CR 506.4)"
+cr: ["506.4", "509.1h"]
+verifies: [Gustcloak Savior]
+players:
+  - battlefield: [Gustcloak Savior, Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gustcloak Savior doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gustcloak Savior, Grizzly Bears] }
+  tapped: { Grizzly Bears: false }
+  step: postcombat_main

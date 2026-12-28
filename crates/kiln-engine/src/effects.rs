@@ -3193,6 +3193,16 @@ impl Game {
                 }
             }
             Effect::Become { .. } => self.apply_become(&t.ctx, e),
+            // CR 506.4: removed from combat; it stays tapped or untapped.
+            Effect::RemoveFromCombat(what) => {
+                let ids = self.set_now(&t.ctx, what);
+                if let Some(c) = &mut self.combat {
+                    for id in ids {
+                        c.remove(id);
+                    }
+                    self.bump_state_statics();
+                }
+            }
             // CR 205.1b: the chosen creature type replaces its creature types
             // until end of turn (layer 4, CR 611.2c).
             Effect::BecomeChosenCreatureType { what, store } => {

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Azorius Herald: when it enters, sacrifice it unless {U} was spent to cast it; it was, so it stays (CR 601.2h, 400.7d)"
+cr: ["601.2h", "400.7d", "603.2"]
+verifies: [Azorius Herald]
+players:
+  - hand: [Azorius Herald]
+    battlefield: [Plains, Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Azorius Herald"
+  - choose: "Pay with Plains, Island, Test Wastes"
+  - pass_all
+  - choose: "Put Azorius Herald ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Island, Test Wastes, Azorius Herald] }

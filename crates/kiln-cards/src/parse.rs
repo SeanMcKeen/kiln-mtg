@@ -4150,27 +4150,30 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     // "remove a -1/-1 counter from ~" (Moonshadow; as many as there are,
     // CR 609.3).
-    if let Some(rest) = text.strip_prefix("remove ") {
-        let mut c = Cur::new(rest);
-        let n = if c.lit("a ") {
-            1
-        } else {
-            let n = c.number()?;
-            c.lit(" ").then_some(n)?
-        };
-        let counter = counter_kind(&mut c)?;
-        let tail = if n == 1 {
-            " counter from ~"
-        } else {
-            " counters from ~"
-        };
-        if c.s == tail {
-            return Some(Effect::RemoveCounters {
+    // (A closure: "remove it from combat" isn't this and must fall through.)
+    if let Some(rest) = text.strip_prefix("remove ")
+        && let Some(e) = (|| {
+            let mut c = Cur::new(rest);
+            let n = if c.lit("a ") {
+                1
+            } else {
+                let n = c.number()?;
+                c.lit(" ").then_some(n)?
+            };
+            let counter = counter_kind(&mut c)?;
+            let tail = if n == 1 {
+                " counter from ~"
+            } else {
+                " counters from ~"
+            };
+            (c.s == tail).then_some(Effect::RemoveCounters {
                 what: ObjectSet::One(ObjectRef::This),
                 counter,
                 amount: Quantity::Fixed(n),
-            });
-        }
+            })
+        })()
+    {
+        return Some(e);
     }
     // "look at the top x cards of your library, where x is ~'s power. put …"
     // (Famished Worldsire).
@@ -7919,6 +7922,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             c.s = &c.s[c.s.len() - t.s.len()..];
             return Some(Effect::May(Box::new(e)));
         }
+        // "you may untap it and remove it from combat": both parts are
+        // optional together.
+        let mark = ctx.targets.len();
+        let mut probe = *c;
+        let whole = clause(&mut probe, ctx).is_some() && probe.done();
+        ctx.targets.truncate(mark);
+        if !whole
+            && c.s.contains(" and ")
+            && let Some(e @ Effect::Seq(_)) = clause_with_and(c.s, ctx)
+        {
+            c.s = &c.s[c.s.len()..];
+            return Some(Effect::May(Box::new(e)));
+        }
+        ctx.targets.truncate(mark);
         return clause(c, ctx).map(|e| Effect::May(Box::new(e)));
     }
     // "[you may] gain 2 life" (the subject is the "you" before "may").
@@ -9012,6 +9029,26 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 effect: Box::new(e),
             });
         }
+        // "sacrifice it unless {G} was spent to cast it" (Plaxmanta; CR
+        // 601.2h, 400.7d): checked as it resolves.
+        if let Some(rest) = c.s.strip_prefix(" unless {")
+            && let Some((sym, tail)) = rest.split_once('}')
+            && matches!(sym, "w" | "u" | "b" | "r" | "g" | "c")
+            && let Some(tail) = tail.strip_prefix(" was spent to cast it")
+        {
+            c.s = tail;
+            return Some(Effect::If {
+                condition: Condition::Not(Box::new(Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::ManaSpentOf {
+                        what: ObjectRef::This,
+                        mana: format!("{{{}}}", sym.to_uppercase()),
+                    }),
+                    Quantity::Fixed(1),
+                ))),
+                then: Box::new(e),
+                otherwise: None,
+            });
+        }
         // "sacrifice it unless it escaped" (Ox of Agonas; CR 702.138d).
         let mut probe = *c;
         if probe.lit(" unless it escaped") {
@@ -9198,6 +9235,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("untap ") {
         return objects(c, ctx).map(Effect::Untap);
     }
+    // "remove it from combat" (Gustcloak Runner; CR 506.4).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("remove ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" from combat")
+    {
+        *c = probe;
+        return Some(Effect::RemoveFromCombat(what));
+    }
+    ctx.targets.truncate(mark);
     // "return a land you control to its owner's hand" (not targeted).
     let mut probe = *c;
     // "return another permanent you control to its owner's hand".
@@ -16450,6 +16498,39 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn remove_from_combat_and_unless_mana_spent() {
+        // CR 506.4.
+        let p = one(
+            "Whenever Bob becomes blocked, you may untap it and remove it from combat.",
+            "Bob",
+            false,
+        );
+        let Some(Ability::Triggered(t)) = p.abilities.first() else {
+            panic!("{:?}", p.abilities)
+        };
+        assert!(
+            matches!(&t.effect, Effect::May(e) if matches!(&**e, Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Untap(_), Effect::RemoveFromCombat(_)])))
+        );
+        // CR 601.2h, 400.7d.
+        let p = one(
+            "When Bob enters, sacrifice it unless {G} was spent to cast it.",
+            "Bob",
+            false,
+        );
+        let Some(Ability::Triggered(t)) = p.abilities.first() else {
+            panic!("{:?}", p.abilities)
+        };
+        assert!(matches!(
+            &t.effect,
+            Effect::If {
+                condition: Condition::Not(_),
+                ..
+            }
+        ));
     }
 
     #[test]

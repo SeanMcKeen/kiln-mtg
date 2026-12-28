@@ -695,7 +695,7 @@ fn effect(e: &Effect) -> Check {
             }
             choices.iter().try_for_each(|c| effect(&c.per_vote))
         }
-        Effect::BecomeChosenCreatureType { what, .. } => set(what),
+        Effect::BecomeChosenCreatureType { what, .. } | Effect::RemoveFromCombat(what) => set(what),
         Effect::Become {
             what,
             base_pt,

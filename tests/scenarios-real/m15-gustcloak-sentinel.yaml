@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Gustcloak Sentinel: when Gustcloak Sentinel becomes blocked, you may untap it and remove it from combat; it survives the block (CR 506.4)"
+cr: ["506.4", "509.1h"]
+verifies: [Gustcloak Sentinel]
+players:
+  - battlefield: [Gustcloak Sentinel]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gustcloak Sentinel attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Gustcloak Sentinel (P1)" }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gustcloak Sentinel] }
+  tapped: { Gustcloak Sentinel: false }
+  step: postcombat_main

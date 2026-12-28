@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Reconnaissance: {0}: remove target attacking creature you control from combat and untap it; it deals no damage (CR 506.4)"
+cr: ["506.4", "509.1h"]
+verifies: [Reconnaissance]
+players:
+  - battlefield: [Reconnaissance, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Activate Reconnaissance ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  tapped: { Grizzly Bears: false }
+  step: postcombat_main
