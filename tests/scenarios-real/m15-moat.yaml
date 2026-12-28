@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Moat: creatures without flying can't attack; only Serra Angel is offered (CR 508.1c)"
+cr: ["508.1c"]
+verifies: [Moat]
+players:
+  - battlefield: [Moat, Grizzly Bears, Serra Angel]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Grizzly Bears attacks P2"], options_include: ["Serra Angel attacks P2"] }

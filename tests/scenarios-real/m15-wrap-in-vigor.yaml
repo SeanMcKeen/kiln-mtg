@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wrap in Vigor: regenerate each creature you control; Doom Blade then taps the Bears instead (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: [Wrap in Vigor]
+players:
+  - hand: [Wrap in Vigor, Doom Blade]
+    battlefield: [Grizzly Bears, Forest, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wrap in Vigor"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Forest, Swamp, Test Wastes, Test Wastes] }
+  tapped: { Grizzly Bears: true }

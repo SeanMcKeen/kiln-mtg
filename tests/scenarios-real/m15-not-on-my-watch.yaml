@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Not on My Watch: exile target attacking creature (CR 406.1)"
+cr: ["406.1", "506.4"]
+verifies: [Not on My Watch]
+players:
+  - hand: [Not on My Watch]
+    battlefield: [Plains, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Not on My Watch"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

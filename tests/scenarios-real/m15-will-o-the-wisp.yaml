@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Will-o'-the-Wisp: regenerate it, then Murder taps it instead of destroying it (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: ["Will-o'-the-Wisp"]
+players:
+  - hand: [Murder]
+    battlefield: [Will-o'-the-Wisp, Swamp, Swamp, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Will-o'-the-Wisp ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Cast Murder"
+  - choose: "Target Will-o'-the-Wisp (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Will-o'-the-Wisp, Swamp, Swamp, Swamp, Test Wastes] }
+  tapped: { "Will-o'-the-Wisp": true }

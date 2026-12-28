@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Light of Day: black creatures can't attack; Typhoid Rats isn't offered (CR 508.1c)"
+cr: ["508.1c"]
+verifies: [Light of Day]
+players:
+  - battlefield: [Light of Day, Typhoid Rats, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Typhoid Rats attacks P2"], options_include: ["Grizzly Bears attacks P2"] }

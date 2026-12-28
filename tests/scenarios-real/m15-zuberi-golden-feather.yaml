@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Zuberi, Golden Feather: other Griffins get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Zuberi, Golden Feather"]
+players:
+  - battlefield: ["Zuberi, Golden Feather", Abbey Griffin]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Zuberi, Golden Feather": [3, 3], Abbey Griffin: [3, 3] }

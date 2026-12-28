@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hex: destroy six target creatures (CR 701.8a, 115.1)"
+cr: ["701.8a", "115.1"]
+verifies: [Hex]
+players:
+  - hand: [Hex]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears, Hill Giant, Raging Goblin, Savannah Lions, Typhoid Rats, Storm Crow]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hex"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Raging Goblin (P2)"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Target Typhoid Rats (P2)"
+  - choose: "Target Storm Crow (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [Grizzly Bears, Hill Giant, Raging Goblin, Savannah Lions, Typhoid Rats, Storm Crow] }

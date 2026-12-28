@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Absolute Grace: all creatures have protection from black, so Doom Blade has no target (CR 702.16b)"
+cr: ["702.16b", "601.2c"]
+verifies: [Absolute Grace]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Absolute Grace, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Cast Doom Blade"] }

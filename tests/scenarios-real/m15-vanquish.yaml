@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vanquish: destroy target blocking creature (CR 509.1g)"
+cr: ["701.8a", "509.1g"]
+verifies: [Vanquish]
+players:
+  - hand: [Vanquish]
+    battlefield: [Hill Giant, Plains, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Hill Giant (P1)" }
+  - choose: "Cast Vanquish"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

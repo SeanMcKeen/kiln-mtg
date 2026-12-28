@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Stinkdrinker Daredevil: Giant spells cost {2} less; Hill Giant for {1}{R} (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Stinkdrinker Daredevil]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Stinkdrinker Daredevil, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hill Giant"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Stinkdrinker Daredevil, Mountain, Test Wastes, Hill Giant] }

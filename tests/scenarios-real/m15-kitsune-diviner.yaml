@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kitsune Diviner: {T}: tap target Spirit (CR 701.26a)"
+cr: ["701.26a"]
+verifies: [Kitsune Diviner]
+players:
+  - battlefield: [Kitsune Diviner]
+  - battlefield: ["Will-o'-the-Wisp"]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kitsune Diviner ability 1"
+  - choose: "Target Will-o'-the-Wisp (P2)"
+  - pass_all
+expect:
+  tapped: { "Will-o'-the-Wisp": true, Kitsune Diviner: true }

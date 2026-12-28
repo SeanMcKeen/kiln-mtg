@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Halt Order: counter target artifact spell, then draw a card; P2 casts Ornithopter and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Halt Order]
+players:
+  - hand: [Halt Order]
+    battlefield: [Island, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - hand: [Ornithopter]
+    battlefield: []
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Ornithopter" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Halt Order"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P1.graveyard: [Halt Order], P1.hand: [Hill Giant] }
