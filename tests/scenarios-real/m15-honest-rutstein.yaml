@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Honest Rutstein: when it enters, return target creature card from your graveyard to your hand; creature spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f", "603.2"]
+verifies: [Honest Rutstein]
+players:
+  - battlefield: [Swamp, Forest, Test Wastes, Forest]
+    hand: [Honest Rutstein]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Honest Rutstein"
+  - choose: "Pay with Swamp, Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Forest, Test Wastes, Forest, Honest Rutstein, Grizzly Bears] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Origin of Metalbending: mode 2: a +1/+1 counter on target creature you control; it gains indestructible until end of turn (CR 700.2)"
+cr: ["700.2", "702.12b"]
+verifies: [Origin of Metalbending]
+players:
+  - battlefield: [Memnite, Forest, Mountain, Test Wastes]
+    hand: [Origin of Metalbending, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Origin of Metalbending"
+  - choose: "Mode 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P1.graveyard: [Origin of Metalbending, Lightning Bolt] }

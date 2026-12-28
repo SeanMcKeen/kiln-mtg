@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Collector's Vault: {2}, {T}: draw a card, then discard a card; create a Treasure (CR 701.9a, 111.10a)"
+cr: ["701.9a", "111.10a"]
+verifies: ["Collector's Vault"]
+players:
+  - battlefield: ["Collector's Vault", Test Wastes, Test Wastes]
+    hand: [Ornithopter]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Collector's Vault ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Ornithopter"
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Ornithopter], P1.battlefield: ["Collector's Vault", Test Wastes, Test Wastes, Treasure] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Court of Grace: at the beginning of your upkeep, create a 1/1 Spirit with flying, or a 4/4 Angel if you are the monarch (CR 724.1)"
+cr: ["724.1", "503.1a"]
+verifies: [Court of Grace]
+players:
+  - battlefield: [Court of Grace]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Court of Grace, Spirit Token] }

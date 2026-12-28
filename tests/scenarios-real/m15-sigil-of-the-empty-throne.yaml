@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sigil of the Empty Throne: whenever you cast an enchantment spell, create a 4/4 white Angel with flying (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Sigil of the Empty Throne]
+players:
+  - battlefield: [Sigil of the Empty Throne, Plains, Plains, Test Wastes]
+    hand: [Glorious Anthem]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glorious Anthem"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Sigil of the Empty Throne, Plains, Plains, Test Wastes, Angel Token, Glorious Anthem] }
+  pt: { Angel Token: [5, 5] }

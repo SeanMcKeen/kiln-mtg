@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Loran's Escape: target artifact or creature gains hexproof and indestructible until end of turn; scry 1 (CR 702.11b, 702.12b)"
+cr: ["702.11b", "702.12b", "701.22a"]
+verifies: ["Loran's Escape"]
+players:
+  - battlefield: [Memnite, Plains, Mountain]
+    hand: ["Loran's Escape", Lightning Bolt]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Loran's Escape"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Stop"
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Memnite, Plains, Mountain] }
+  library_top: { P1: [Island] }

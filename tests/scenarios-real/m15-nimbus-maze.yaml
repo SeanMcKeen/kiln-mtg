@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nimbus Maze: {T}: add {W} only if you control an Island (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Nimbus Maze]
+players:
+  - battlefield: [Nimbus Maze, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check:
+      decision:
+        player: P1
+        kind: priority
+        options_include: ["Tap Nimbus Maze for {W}", "Tap Nimbus Maze for {C}"]
+        options_exclude: ["Tap Nimbus Maze for {U}"]
+  - choose: "Tap Nimbus Maze for {W}"
+expect:
+  pool: { P1: "{W}" }

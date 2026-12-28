@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dictate of Kruphix: at the beginning of each player's draw step, that player draws an additional card (CR 504.1)"
+cr: ["504.1", "603.2"]
+verifies: [Dictate of Kruphix]
+players:
+  - battlefield: [Dictate of Kruphix]
+    library: [Memnite, Ornithopter, Island]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

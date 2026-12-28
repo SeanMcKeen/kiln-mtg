@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Whirlwind of Thought: whenever you cast a noncreature spell, draw a card (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: [Whirlwind of Thought]
+players:
+  - battlefield: [Whirlwind of Thought, Mountain]
+    hand: [Lightning Bolt]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P2: 17 }

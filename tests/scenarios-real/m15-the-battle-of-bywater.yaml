@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Battle of Bywater: destroy all creatures with power 3 or greater, then a Food for each creature you control (CR 111.10b)"
+cr: ["111.10b", "701.8a"]
+verifies: [The Battle of Bywater]
+players:
+  - battlefield: [Memnite, Serra Angel, Plains, Plains, Test Wastes]
+    hand: [The Battle of Bywater]
+  - battlefield: [Grizzly Bears, Craw Wurm]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast The Battle of Bywater"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Memnite, Plains, Plains, Test Wastes, Food], P2.battlefield: [Grizzly Bears], P1.graveyard: [Serra Angel, The Battle of Bywater] }

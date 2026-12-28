@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Juri, Master of the Revue: whenever you sacrifice a permanent, put a +1/+1 counter on Juri (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: ["Juri, Master of the Revue"]
+players:
+  - battlefield: ["Juri, Master of the Revue", Viscera Seer, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  counters: { "Juri, Master of the Revue": { "+1/+1": 1 } }

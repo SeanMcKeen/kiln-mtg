@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Sunhome, Fortress of the Legion: {2}{R}{W}, {T}: target creature gains double strike until end of turn (CR 702.4b)"
+cr: ["702.4b"]
+verifies: ["Sunhome, Fortress of the Legion"]
+players:
+  - battlefield: ["Sunhome, Fortress of the Legion", Memnite, Mountain, Plains, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sunhome, Fortress of the Legion ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Memnite attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

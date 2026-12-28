@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tomb of the Spirit Dragon: {2}, {T}: you gain 1 life for each colorless creature you control (CR 105.2c)"
+cr: ["105.2c", "119.3"]
+verifies: [Tomb of the Spirit Dragon]
+players:
+  - battlefield: [Tomb of the Spirit Dragon, Memnite, Ornithopter, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tomb of the Spirit Dragon ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }

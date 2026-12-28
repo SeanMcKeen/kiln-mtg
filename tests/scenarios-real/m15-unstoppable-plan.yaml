@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Unstoppable Plan: at the beginning of your end step, untap all nonland permanents you control (CR 513.1)"
+cr: ["513.1", "701.26b"]
+verifies: [Unstoppable Plan]
+players:
+  - battlefield: [Unstoppable Plan, { card: Memnite, tapped: true }, { card: Forest, tapped: true }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Memnite: false, Forest: true }

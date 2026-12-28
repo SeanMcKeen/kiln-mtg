@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fate Unraveler: whenever an opponent draws a card, 1 damage to that player (CR 603.2, 504.1)"
+cr: ["603.2", "504.1"]
+verifies: [Fate Unraveler]
+players:
+  - battlefield: [Fate Unraveler]
+  - library: [Memnite, Ornithopter]
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

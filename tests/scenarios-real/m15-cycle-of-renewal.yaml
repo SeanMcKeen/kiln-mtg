@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cycle of Renewal: sacrifice a land, then search for up to two basic land cards and put them onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "701.21a"]
+verifies: [Cycle of Renewal]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Cycle of Renewal]
+    library: [Island, Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cycle of Renewal"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Sacrifice Forest (P1)"
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+expect:
+  tapped: { Island: true, Swamp: true }

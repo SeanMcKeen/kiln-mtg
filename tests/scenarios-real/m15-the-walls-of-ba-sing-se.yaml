@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "The Walls of Ba Sing Se: other permanents you control have indestructible (CR 702.12b)"
+cr: ["702.12b", "704.5g"]
+verifies: [The Walls of Ba Sing Se]
+players:
+  - battlefield: [The Walls of Ba Sing Se, Memnite, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [The Walls of Ba Sing Se, Memnite, Mountain] }

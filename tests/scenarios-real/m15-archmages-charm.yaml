@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Archmage's Charm: mode 2: target player draws two cards (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: ["Archmage's Charm"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: ["Archmage's Charm"]
+    library: [Memnite, Ornithopter, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Archmage's Charm"
+  - choose: "Mode 2"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

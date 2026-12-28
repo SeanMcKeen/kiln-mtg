@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bitterbloom Bearer: at the beginning of your upkeep, lose 1 life and create a 1/1 Faerie with flying (CR 503.1a)"
+cr: ["503.1a", "111.1"]
+verifies: [Bitterbloom Bearer]
+players:
+  - battlefield: [Bitterbloom Bearer]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Bitterbloom Bearer, Faerie Token] }
