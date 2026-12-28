@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Flatman: {2}{G}: switch its power and toughness (CR 613.4d)"
+cr: ["613.4d", "602.2"]
+verifies: [Flatman]
+players:
+  - battlefield: [Flatman, Forest, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flatman ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Flatman: [10, 1] }

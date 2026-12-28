@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Molten Rebuke: choose one or both: 5 damage to target creature or planeswalker (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Molten Rebuke]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Molten Rebuke]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Molten Rebuke"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

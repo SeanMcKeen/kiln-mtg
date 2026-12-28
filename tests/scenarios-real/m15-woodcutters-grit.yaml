@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Woodcutter's Grit: target creature you control gets +3/+3 and gains hexproof (CR 611.2c)"
+cr: ["611.2c", "702.11b"]
+verifies: ["Woodcutter's Grit"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: ["Woodcutter's Grit"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Woodcutter's Grit"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 4] }

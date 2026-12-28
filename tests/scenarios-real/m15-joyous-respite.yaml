@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Joyous Respite: you gain 1 life for each land you control (CR 608.2h)"
+cr: ["608.2h", "119.3"]
+verifies: [Joyous Respite]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Joyous Respite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Joyous Respite"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }

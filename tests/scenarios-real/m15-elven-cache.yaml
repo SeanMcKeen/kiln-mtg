@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Elven Cache: return target card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7"]
+verifies: [Elven Cache]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Elven Cache]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elven Cache"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

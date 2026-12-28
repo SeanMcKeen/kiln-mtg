@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Abuna's Chant: choose one: you gain 5 life (CR 700.2, 702.42a)"
+cr: ["700.2", "702.42a"]
+verifies: ["Abuna's Chant"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Abuna's Chant"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Abuna's Chant"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 25 }

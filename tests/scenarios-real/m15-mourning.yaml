@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mourning: enchanted creature gets -2/-0 (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: [Mourning]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Mourning]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mourning"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Serra Angel: [2, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Implement of Malice: {B}, sacrifice it: target player discards a card; when it is put into a graveyard, draw a card (CR 602.2, 701.9a)"
+cr: ["602.2", "701.9a"]
+verifies: [Implement of Malice]
+players:
+  - battlefield: [Implement of Malice, Swamp]
+    library: [Swamp]
+  - hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Implement of Malice ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], P1.hand: [Swamp] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Artillerize: as an additional cost, sacrifice an artifact or creature; 5 damage to any target (CR 601.2f, 120.3)"
+cr: ["601.2f", "120.3"]
+verifies: [Artillerize]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Artillerize]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Artillerize"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.graveyard: [Memnite, Artillerize] }

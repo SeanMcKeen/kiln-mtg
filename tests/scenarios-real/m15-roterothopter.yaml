@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Roterothopter: {2}: it gets +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Roterothopter]
+players:
+  - battlefield: [Roterothopter, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Roterothopter ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Roterothopter: [1, 2] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Arbalest Engineers: when it enters, choose one: 1 damage to any target (CR 700.2, 603.2)"
+cr: ["700.2", "603.2"]
+verifies: [Arbalest Engineers]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes]
+    hand: [Arbalest Engineers]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arbalest Engineers"
+  - choose: "Pay with Mountain, Forest, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

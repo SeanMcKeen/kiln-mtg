@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Thunder Totem: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Thunder Totem]
+players:
+  - battlefield: ["Thunder Totem"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Thunder Totem for {W}"
+expect:
+  pool: { P1: "{W}" }

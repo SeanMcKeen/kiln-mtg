@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tamiyo's Immobilizer: enters with four oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: ["Tamiyo's Immobilizer"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Tamiyo's Immobilizer"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tamiyo's Immobilizer"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { "Tamiyo's Immobilizer": { oil: 4 } }

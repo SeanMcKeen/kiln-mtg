@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ephara's Radiance: enchanted creature has \"{1}{W}, {T}: you gain 3 life\" (CR 613.1f)"
+cr: ["613.1f", "602.2"]
+verifies: ["Ephara's Radiance"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Grizzly Bears]
+    hand: ["Ephara's Radiance"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ephara's Radiance"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23 }

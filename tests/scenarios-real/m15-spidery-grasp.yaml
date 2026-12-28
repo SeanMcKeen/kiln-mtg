@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spidery Grasp: untap target creature; it gets +2/+4 and gains reach (CR 701.26b, 611.2c)"
+cr: ["701.26b", "611.2c"]
+verifies: [Spidery Grasp]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, { card: Memnite, tapped: true }]
+    hand: [Spidery Grasp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spidery Grasp"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 5] }
+  tapped: { Memnite: false }

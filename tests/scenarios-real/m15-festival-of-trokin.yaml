@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Festival of Trokin: you gain 2 life for each creature you control (CR 608.2h)"
+cr: ["608.2h", "119.3"]
+verifies: [Festival of Trokin]
+players:
+  - battlefield: [Plains, Memnite, Ornithopter]
+    hand: [Festival of Trokin]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Festival of Trokin"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 24 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spire Barrage: damage to any target equal to the Mountains you control (CR 608.2h, 205.3i)"
+cr: ["608.2h", "205.3i"]
+verifies: [Spire Barrage]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spire Barrage]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spire Barrage"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

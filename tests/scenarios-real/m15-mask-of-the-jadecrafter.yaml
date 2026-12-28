@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mask of the Jadecrafter: {X}, {T}, sacrifice it: create an X/X Golem (CR 107.3a, 602.2)"
+cr: ["107.3a", "602.2"]
+verifies: [Mask of the Jadecrafter]
+players:
+  - battlefield: [Mask of the Jadecrafter, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mask of the Jadecrafter ability 1"
+  - choose: "Choose 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Golem Token: [2, 2] }

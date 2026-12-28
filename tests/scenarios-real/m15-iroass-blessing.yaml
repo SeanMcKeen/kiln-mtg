@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Iroas's Blessing: when it enters, 4 damage to target creature or planeswalker an opponent controls; enchanted creature gets +1/+1 (CR 603.2, 613.4c)"
+cr: ["603.2", "613.4c"]
+verifies: ["Iroas's Blessing"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Iroas's Blessing"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Iroas's Blessing"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  pt: { Grizzly Bears: [3, 3] }

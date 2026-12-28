@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mammoth Bellow: create a 5/5 Elephant (CR 111.1)"
+cr: ["111.1"]
+verifies: [Mammoth Bellow]
+players:
+  - battlefield: [Forest, Island, Mountain, Test Wastes, Test Wastes]
+    hand: [Mammoth Bellow]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mammoth Bellow"
+  - choose: "Pay with Forest, Island, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Elephant Token: [5, 5] }

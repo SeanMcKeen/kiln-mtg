@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tidy Conclusion: destroy target creature; you gain 1 life for each artifact you control (CR 701.8a, 608.2h)"
+cr: ["701.8a", "608.2h"]
+verifies: [Tidy Conclusion]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Tidy Conclusion]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tidy Conclusion"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  life: { P1: 21 }

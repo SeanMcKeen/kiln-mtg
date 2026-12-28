@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Winterflame: choose one or both: 2 damage to target creature (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Winterflame]
+players:
+  - battlefield: [Island, Mountain, Test Wastes]
+    hand: [Winterflame]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Winterflame"
+  - choose: "Mode 2"
+  - choose: "No more modes"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cao Cao, Lord of Wei: {T}: target opponent discards two cards (CR 602.2, 701.9a)"
+cr: ["602.2", "701.9a"]
+verifies: ["Cao Cao, Lord of Wei"]
+players:
+  - battlefield: ["Cao Cao, Lord of Wei"]
+  - hand: [Island, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cao Cao, Lord of Wei ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Swamp] }
