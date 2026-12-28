@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Zeriam, Golden Wind: whenever a Griffin you control deals combat damage to a player, create a 2/2 Griffin (CR 510.3a)"
+cr: ["510.3a", "111.1"]
+verifies: ["Zeriam, Golden Wind"]
+players:
+  - battlefield: ["Zeriam, Golden Wind"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Zeriam, Golden Wind attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  pt: { Griffin Token: [2, 2] }

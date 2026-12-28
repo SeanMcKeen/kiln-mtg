@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Commune with Spirits: look at the top four; you may put an enchantment or land card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Commune with Spirits]
+players:
+  - battlefield: [Forest]
+    hand: [Commune with Spirits]
+    library: [Island, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Commune with Spirits"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Take Island"
+expect:
+  zones: { P1.hand: [Island], P1.library: [Memnite] }

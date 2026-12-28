@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Killian's Confidence: target creature gets +1/+1; draw a card (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: ["Killian's Confidence"]
+players:
+  - battlefield: [Plains, Swamp, Memnite]
+    hand: ["Killian's Confidence"]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Killian's Confidence"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }
+  zones: { P1.hand: [Island] }

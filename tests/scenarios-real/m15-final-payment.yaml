@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Final Payment: as an additional cost, pay 5 life or sacrifice a creature or enchantment; destroy target creature (CR 601.2f)"
+cr: ["601.2f", "701.8a"]
+verifies: [Final Payment]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Final Payment]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Final Payment"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  life: { P1: 15 }

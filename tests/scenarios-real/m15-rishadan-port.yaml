@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rishadan Port: {1}, {T}: tap target land (CR 602.2)"
+cr: ["602.2", "701.26a"]
+verifies: [Rishadan Port]
+players:
+  - battlefield: [Rishadan Port, Test Wastes]
+  - battlefield: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rishadan Port ability 2"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Forest: true }

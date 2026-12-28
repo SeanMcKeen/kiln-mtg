@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kaya's Onslaught: target creature gets +1/+1 and gains double strike (CR 611.2c)"
+cr: ["611.2c", "702.4b"]
+verifies: ["Kaya's Onslaught"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: ["Kaya's Onslaught"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kaya's Onslaught"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Warbriar Blessing: when it enters, enchanted creature fights up to one target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "603.2"]
+verifies: [Warbriar Blessing]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Warbriar Blessing]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Warbriar Blessing"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

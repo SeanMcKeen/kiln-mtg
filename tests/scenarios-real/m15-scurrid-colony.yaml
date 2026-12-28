@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Scurrid Colony: gets +2/+2 as long as you control eight or more lands (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Scurrid Colony]
+players:
+  - battlefield: [Scurrid Colony, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Scurrid Colony: [4, 4] }

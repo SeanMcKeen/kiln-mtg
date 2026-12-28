@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gargoyle Castle: {5}, {T}, sacrifice it: create a 3/4 Gargoyle with flying (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Gargoyle Castle]
+players:
+  - battlefield: [Gargoyle Castle, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gargoyle Castle ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Gargoyle Token: [3, 4] }

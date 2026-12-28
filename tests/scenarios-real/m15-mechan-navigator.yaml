@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mechan Navigator: whenever it becomes tapped, draw a card, then discard a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Mechan Navigator]
+players:
+  - battlefield: [Mechan Navigator]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Mechan Navigator attacks P2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island] }

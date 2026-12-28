@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vibrant Outburst: 3 damage to any target; tap up to one target creature (CR 115.1)"
+cr: ["115.1", "120.3"]
+verifies: [Vibrant Outburst]
+players:
+  - battlefield: [Island, Mountain]
+    hand: [Vibrant Outburst]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vibrant Outburst"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  tapped: { Serra Angel: true }

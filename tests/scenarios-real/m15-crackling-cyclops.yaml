@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Crackling Cyclops: whenever you cast a noncreature spell, it gets +3/+0 (CR 601.2i)"
+cr: ["601.2i", "611.2c"]
+verifies: [Crackling Cyclops]
+players:
+  - battlefield: [Crackling Cyclops, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Crackling Cyclops: [3, 4] }

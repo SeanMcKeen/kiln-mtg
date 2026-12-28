@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Murder Investigation: when enchanted creature dies, create X 1/1 Soldiers, X its power (CR 603.10a)"
+cr: ["603.10a", "608.2h"]
+verifies: [Murder Investigation]
+players:
+  - battlefield: [Plains, Test Wastes, Mountain, Grizzly Bears]
+    hand: [Murder Investigation, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Murder Investigation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Mountain, Soldier Token, Soldier Token] }

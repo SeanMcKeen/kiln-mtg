@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Honor the God-Pharaoh: as an additional cost, discard a card; draw two; amass Zombies 1 (CR 601.2f, 701.47a)"
+cr: ["601.2f", "701.47a"]
+verifies: [Honor the God-Pharaoh]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Honor the God-Pharaoh, Swamp]
+    library: [Island, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Honor the God-Pharaoh"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Forest] }
+  pt: { Zombie Army Token: [1, 1] }

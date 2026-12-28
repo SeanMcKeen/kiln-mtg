@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Reclusive Taxidermist: gets +3/+2 with four or more creature cards in your graveyard (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Reclusive Taxidermist]
+players:
+  - battlefield: [Reclusive Taxidermist]
+    graveyard: [Memnite, Grizzly Bears, Ornithopter, Serra Angel]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Reclusive Taxidermist: [4, 4] }

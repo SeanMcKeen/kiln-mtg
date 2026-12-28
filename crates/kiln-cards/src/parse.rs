@@ -6317,6 +6317,17 @@ fn token_it_sentence(sentence: &str, effects: &[Effect]) -> Option<String> {
     {
         return Some(format!("that token gains haste{rest}"));
     }
+    // "Create a 0/0 … Fractal creature token. Put three +1/+1 counters on
+    // it" (Additive Evolution): "it" is the token just created, not this
+    // object (CR 111.1, 608.2c).
+    if effects.last().is_some_and(creates_token)
+        && let Some(counters) = sentence
+            .strip_prefix("put ")
+            .and_then(|r| r.strip_suffix(" on it"))
+        && counters.contains(" counter")
+    {
+        return Some(format!("put {counters} on that token"));
+    }
     for verb in ["exile", "sacrifice"] {
         if let Some(rest) = sentence
             .strip_prefix(verb)

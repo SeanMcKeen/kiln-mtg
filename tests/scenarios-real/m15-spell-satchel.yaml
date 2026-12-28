@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spell Satchel: magecraft: whenever you cast an instant or sorcery spell, put a book counter on it (CR 207.2c)"
+cr: ["207.2c", "122.1"]
+verifies: [Spell Satchel]
+players:
+  - battlefield: [Spell Satchel, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  counters: { Spell Satchel: { book: 1 } }

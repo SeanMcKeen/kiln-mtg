@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Slice and Dice: 4 damage to each creature (CR 120.3)"
+cr: ["120.3", "702.29a"]
+verifies: [Slice and Dice]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Slice and Dice]
+  - battlefield: [Grizzly Bears, Shivan Dragon]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Slice and Dice"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Shivan Dragon] }

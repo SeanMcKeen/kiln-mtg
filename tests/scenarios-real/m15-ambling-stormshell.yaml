@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ambling Stormshell: whenever it attacks, put three stun counters on it and draw three cards (CR 122.1d)"
+cr: ["122.1d", "508.1m"]
+verifies: [Ambling Stormshell]
+players:
+  - battlefield: [Ambling Stormshell]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ambling Stormshell attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Ambling Stormshell: { stun: 3 } }
+  zones: { P1.hand: [Island, Swamp, Forest] }
+  life: { P2: 15 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Obsessive Skinner: when it enters, put a +1/+1 counter on target creature (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Obsessive Skinner]
+players:
+  - battlefield: [Forest, Test Wastes, Memnite]
+    hand: [Obsessive Skinner]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Obsessive Skinner"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

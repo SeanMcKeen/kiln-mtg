@@ -114,6 +114,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         // The token just created (Inalla, Kiki-style copies).
         ("that token gain haste", "the token gains haste"),
         ("that token gains haste", "the token gains haste"),
+        // "Create a 0/0 Fractal creature token. Put three +1/+1 counters
+        // on it" (Additive Evolution).
+        ("counters on that token", "counters on it"),
+        ("counter on that token", "counter on it"),
         (
             "exile that token at the beginning of the next end step",
             "exile it at the beginning of the next end step",

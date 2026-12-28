@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Feeling of Dread: tap up to two target creatures (CR 115.1, 701.26a)"
+cr: ["115.1", "701.26a"]
+verifies: [Feeling of Dread]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Feeling of Dread]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feeling of Dread"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Grizzly Bears: true }

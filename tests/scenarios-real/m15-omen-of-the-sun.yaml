@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Omen of the Sun: when it enters, create two 1/1 Human Soldiers and you gain 2 life (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Omen of the Sun]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Omen of the Sun]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Omen of the Sun"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Omen of the Sun, Human Soldier Token, Human Soldier Token] }

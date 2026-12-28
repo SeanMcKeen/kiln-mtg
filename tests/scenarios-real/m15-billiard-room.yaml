@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Billiard Room: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Billiard Room]
+players:
+  - hand: ["Billiard Room"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Billiard Room"
+expect:
+  tapped: { "Billiard Room": true }

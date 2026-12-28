@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Altar of Bone: as an additional cost, sacrifice a creature; search for a creature card, put it into your hand (CR 601.2f, 701.23a)"
+cr: ["601.2f", "701.23a"]
+verifies: [Altar of Bone]
+players:
+  - battlefield: [Forest, Plains, Memnite]
+    hand: [Altar of Bone]
+    library: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Altar of Bone"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+  - choose: "Find Grizzly Bears"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

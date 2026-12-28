@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Frog Tongue: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Frog Tongue]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Frog Tongue]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frog Tongue"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

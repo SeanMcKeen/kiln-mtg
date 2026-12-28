@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Snapping Sailback: enrage: whenever it is dealt damage, put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: [Snapping Sailback]
+players:
+  - battlefield: [Snapping Sailback, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Snapping Sailback (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Snapping Sailback: { "+1/+1": 1 } }

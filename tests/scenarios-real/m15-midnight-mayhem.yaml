@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Midnight Mayhem: create three 1/1 Gremlins (CR 111.1)"
+cr: ["111.1", "611.2c"]
+verifies: [Midnight Mayhem]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes, Test Wastes]
+    hand: [Midnight Mayhem]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Midnight Mayhem"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Gremlin Token, Gremlin Token, Gremlin Token] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thorin's Last Stand: choose one: creatures you control get +2/+1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: ["Thorin's Last Stand"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Memnite]
+    hand: ["Thorin's Last Stand"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thorin's Last Stand"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 2] }

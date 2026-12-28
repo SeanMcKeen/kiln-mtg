@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ground Assault: damage to target creature equal to the lands you control (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Ground Assault]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Ground Assault]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ground Assault"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

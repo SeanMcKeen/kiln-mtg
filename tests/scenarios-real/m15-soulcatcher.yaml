@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soulcatcher: whenever a creature with flying dies, put a +1/+1 counter on it (CR 603.6c)"
+cr: ["603.6c", "122.1"]
+verifies: [Soulcatcher]
+players:
+  - battlefield: [Soulcatcher, Mountain, Ornithopter]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Soulcatcher: { "+1/+1": 1 } }

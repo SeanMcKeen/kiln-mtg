@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Drove of Elves: power and toughness equal to the green permanents you control (CR 604.3)"
+cr: ["604.3", "105.2"]
+verifies: [Drove of Elves]
+players:
+  - battlefield: [Drove of Elves, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Drove of Elves: [2, 2] }
