@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Eternal Taskmaster: enters tapped (CR 614.1c)"
+cr: ["614.1c", "603.2"]
+verifies: [Eternal Taskmaster]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Eternal Taskmaster]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eternal Taskmaster"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Eternal Taskmaster: true }

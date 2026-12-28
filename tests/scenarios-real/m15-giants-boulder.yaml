@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Giant's Boulder: when it enters, scry 2 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: ["Giant's Boulder"]
+players:
+  - battlefield: [Test Wastes]
+    hand: ["Giant's Boulder"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Giant's Boulder"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+  - choose: "Stop"
+expect:
+  library_top: { P1: [Swamp] }

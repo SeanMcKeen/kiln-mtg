@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elemental Masterpiece: create two 4/4 Elementals (CR 111.1)"
+cr: ["111.1"]
+verifies: [Elemental Masterpiece]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Elemental Masterpiece]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elemental Masterpiece"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Elemental Token, Elemental Token] }

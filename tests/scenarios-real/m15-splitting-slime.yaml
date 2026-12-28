@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Splitting Slime: {4}{G}{G}: monstrosity 3 (CR 701.37a)"
+cr: ["701.37a", "602.2"]
+verifies: [Splitting Slime]
+players:
+  - battlefield: [Splitting Slime, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Splitting Slime ability 1"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Splitting Slime: { "+1/+1": 3 } }

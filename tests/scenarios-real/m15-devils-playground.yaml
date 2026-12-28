@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Devils' Playground: create four 1/1 Devils (CR 111.1)"
+cr: ["111.1"]
+verifies: ["Devils' Playground"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Devils' Playground"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Devils' Playground"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Devil Token, Devil Token, Devil Token, Devil Token] }

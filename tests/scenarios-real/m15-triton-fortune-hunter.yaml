@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Triton Fortune Hunter: heroic: whenever you cast a spell that targets it, draw a card (CR 601.2i)"
+cr: ["601.2i", "121.1"]
+verifies: [Triton Fortune Hunter]
+players:
+  - battlefield: [Triton Fortune Hunter, Plains, Test Wastes]
+    hand: [Beaming Defiance]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Beaming Defiance"
+  - choose: "Target Triton Fortune Hunter (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  pt: { Triton Fortune Hunter: [4, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scream Puff: whenever it deals combat damage to a player, create a Food (CR 510.3a, 111.10b)"
+cr: ["510.3a", "111.10b"]
+verifies: [Scream Puff]
+players:
+  - battlefield: [Scream Puff]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Scream Puff attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Scream Puff, Food] }
+  life: { P2: 16 }

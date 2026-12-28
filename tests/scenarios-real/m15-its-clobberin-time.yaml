@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "It's Clobberin' Time!: choose one: target creature you control deals damage equal to its power to target creature an opponent controls (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: ["It's Clobberin' Time!"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["It's Clobberin' Time!"]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast It's Clobberin' Time!"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

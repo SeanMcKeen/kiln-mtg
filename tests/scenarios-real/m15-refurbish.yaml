@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Refurbish: return target artifact card from your graveyard to the battlefield (CR 400.7)"
+cr: ["400.7"]
+verifies: [Refurbish]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Refurbish]
+    graveyard: [Liquimetal Coating]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Refurbish"
+  - choose: "Target Liquimetal Coating"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Liquimetal Coating] }

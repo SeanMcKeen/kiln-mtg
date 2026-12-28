@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Mirkwood: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Mirkwood]
+players:
+  - hand: ["Mirkwood"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mirkwood"
+expect:
+  tapped: { "Mirkwood": true }

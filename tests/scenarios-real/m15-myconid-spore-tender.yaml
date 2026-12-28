@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Myconid Spore Tender: when it enters, destroy up to one target artifact or enchantment (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Myconid Spore Tender]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Myconid Spore Tender]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Myconid Spore Tender"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Liquimetal Coating (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Liquimetal Coating] }

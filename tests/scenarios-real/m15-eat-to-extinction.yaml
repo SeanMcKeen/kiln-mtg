@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eat to Extinction: exile target creature or planeswalker; surveil 1 (CR 701.25a)"
+cr: ["701.25a", "406.1"]
+verifies: [Eat to Extinction]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Eat to Extinction]
+    library: [Island]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eat to Extinction"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { exile: [Serra Angel], P1.graveyard: [Eat to Extinction, Island] }

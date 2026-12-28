@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Carrion: as an additional cost, sacrifice a creature; create X 0/1 Insects, X its power (CR 601.2f, 608.2h)"
+cr: ["601.2f", "608.2h"]
+verifies: [Carrion]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Grizzly Bears]
+    hand: [Carrion]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Carrion"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Test Wastes, Insect Token, Insect Token] }

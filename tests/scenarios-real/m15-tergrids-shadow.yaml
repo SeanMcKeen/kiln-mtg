@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tergrid's Shadow: each player sacrifices two creatures (CR 701.21a)"
+cr: ["701.21a", "702.143a"]
+verifies: ["Tergrid's Shadow"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Tergrid's Shadow"]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tergrid's Shadow"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }

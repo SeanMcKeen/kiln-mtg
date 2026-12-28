@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dance with Devils: create two 1/1 Devils (CR 111.1)"
+cr: ["111.1", "603.6c"]
+verifies: [Dance with Devils]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dance with Devils]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dance with Devils"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Devil Token, Devil Token] }

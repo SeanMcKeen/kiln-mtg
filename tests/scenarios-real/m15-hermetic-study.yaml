@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hermetic Study: enchanted creature has \"{T}: 1 damage to any target\" (CR 613.1f)"
+cr: ["613.1f", "602.2"]
+verifies: [Hermetic Study]
+players:
+  - battlefield: [Island, Test Wastes, Grizzly Bears]
+    hand: [Hermetic Study]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hermetic Study"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

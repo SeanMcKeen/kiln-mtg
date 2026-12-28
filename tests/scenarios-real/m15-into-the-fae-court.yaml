@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Into the Fae Court: draw three cards; create a 1/1 Faerie with flying (CR 121.1)"
+cr: ["121.1", "111.1"]
+verifies: [Into the Fae Court]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Into the Fae Court]
+    library: [Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Into the Fae Court"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp, Forest, Plains] }
+  pt: { Faerie Token: [1, 1] }

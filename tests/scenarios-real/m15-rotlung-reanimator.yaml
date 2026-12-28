@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rotlung Reanimator: whenever it or another Cleric dies, create a 2/2 Zombie (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Rotlung Reanimator]
+players:
+  - battlefield: [Rotlung Reanimator, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Rotlung Reanimator (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Zombie Token] }

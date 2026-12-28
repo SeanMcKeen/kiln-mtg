@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scroll of the Masters: whenever you cast a noncreature spell, put a lore counter on it (CR 601.2i)"
+cr: ["601.2i", "122.1"]
+verifies: [Scroll of the Masters]
+players:
+  - battlefield: [Scroll of the Masters, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  counters: { Scroll of the Masters: { lore: 1 } }

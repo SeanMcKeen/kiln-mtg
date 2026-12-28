@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Call to Glory: untap all creatures you control (CR 701.26b)"
+cr: ["701.26b", "611.2c"]
+verifies: [Call to Glory]
+players:
+  - battlefield: [Plains, Test Wastes, { card: Memnite, tapped: true }]
+    hand: [Call to Glory]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call to Glory"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Memnite: false }

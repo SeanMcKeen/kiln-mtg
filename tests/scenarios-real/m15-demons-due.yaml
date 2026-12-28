@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Demon's Due: scry 2, then draw two cards; you lose 2 life (CR 701.22a)"
+cr: ["701.22a", "121.1"]
+verifies: ["Demon's Due"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Demon's Due"]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Demon's Due"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Island"
+  - choose: "Stop"
+expect:
+  zones: { P1.hand: [Swamp, Forest] }
+  life: { P1: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dimir Cutpurse: whenever it deals combat damage to a player, that player discards a card and you draw a card (CR 510.3a)"
+cr: ["510.3a", "701.9a"]
+verifies: [Dimir Cutpurse]
+players:
+  - battlefield: [Dimir Cutpurse]
+    library: [Swamp]
+  - hand: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Dimir Cutpurse attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], P1.hand: [Swamp] }

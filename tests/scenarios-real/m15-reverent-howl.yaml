@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Reverent Howl: choose one: target player draws two cards and loses 2 life (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Reverent Howl]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Reverent Howl]
+    library: [Island, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reverent Howl"
+  - choose: "Mode 1"
+  - choose: "Target P1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Forest] }
+  life: { P1: 18 }

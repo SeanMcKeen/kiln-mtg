@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Copper Tablet: at the beginning of each player's upkeep, 1 damage to that player (CR 503.1a)"
+cr: ["503.1a", "120.3"]
+verifies: [Copper Tablet]
+players:
+  - battlefield: [Copper Tablet]
+    library: [Island]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }

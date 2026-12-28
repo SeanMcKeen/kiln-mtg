@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Cenn's Tactician: {W}, {T}: put a +1/+1 counter on target Soldier (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: ["Cenn's Tactician"]
+players:
+  - battlefield: ["Cenn's Tactician", Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cenn's Tactician ability 1"
+  - choose: "Target Cenn's Tactician (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { "Cenn's Tactician": { "+1/+1": 1 } }

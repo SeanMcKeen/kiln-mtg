@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Paragon of Fierce Defiance: other red creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Paragon of Fierce Defiance]
+players:
+  - battlefield: [Paragon of Fierce Defiance, Gibbering Fiend]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Gibbering Fiend: [3, 2] }

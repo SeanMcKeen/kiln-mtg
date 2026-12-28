@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Raven's Crime: target player discards a card (CR 701.9a)"
+cr: ["701.9a", "702.81a"]
+verifies: ["Raven's Crime"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Raven's Crime"]
+  - hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raven's Crime"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

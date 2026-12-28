@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Retreat to Valakut: landfall: choose one: target creature gets +2/+0 (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Retreat to Valakut]
+players:
+  - battlefield: [Retreat to Valakut, Memnite]
+    hand: [Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mountain"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Seam Rip: when it enters, exile target nonland permanent an opponent controls with mana value 2 or less until it leaves (CR 610.3)"
+cr: ["610.3", "603.2"]
+verifies: [Seam Rip]
+players:
+  - battlefield: [Plains]
+    hand: [Seam Rip]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seam Rip"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Memnite] }
