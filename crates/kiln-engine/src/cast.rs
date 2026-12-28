@@ -1153,6 +1153,24 @@ impl Game {
                 }
                 continue;
             }
+            // CR 702.146a: cast with disturb, the spell is its back face (an
+            // Aura, often); its cost is judged as that, like bestow above.
+            if c == CastCost::Disturb
+                && let Some(b) = def.back
+            {
+                let mut g = self.clone();
+                if let Some(o) = g.objects.get_mut(ctx.source) {
+                    o.def = b;
+                }
+                g.bump_layers();
+                let bd = g.def(b);
+                if let Some(shape) = g.spell_shape(bd, None, c, ctx.source, p)
+                    && g.payable_with_some_option(bd, ctx, p, &shape)
+                {
+                    out.push(c);
+                }
+                continue;
+            }
             if let Some(shape) = self.spell_shape(def, None, c, ctx.source, p)
                 && self.payable_with_some_option(def, ctx, p, &shape)
                 // An X with a legal target must be payable (CR 107.3a, 601.2c).

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Darksteel Colossus: its owner's library is shuffled after it goes there (CR 701.24a, 614.1a)"
+cr: ["701.24a", "614.1a"]
+verifies: [Darksteel Colossus]
+players:
+  - battlefield: [Darksteel Colossus, Viscera Seer]
+    library: [Island, Swamp, Forest, Mountain, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Darksteel Colossus (P1)"
+expect:
+  library_top: { P1: [Island, Forest, Darksteel Colossus, Plains, Mountain, Swamp] }

@@ -1179,6 +1179,15 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
         {
             Ok(())
         }
+        // "Reveal ~ and shuffle it into its owner's library instead"
+        // (Darksteel Colossus): applied by the mover (CR 614.1a, 701.24a).
+        (R::WouldGoToGraveyard(f), instead)
+            if f.this
+                && *instead == kiln_cards::ir::shuffle_into_library_instead()
+                && r.condition.is_none() =>
+        {
+            Ok(())
+        }
         (R::WouldGoToGraveyard(_), _) => {
             Err("graveyard replacements other than \"exile it instead\"".into())
         }

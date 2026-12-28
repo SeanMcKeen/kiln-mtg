@@ -1350,6 +1350,13 @@ fn ability(a: &Ability) -> String {
             ) if f.this && r.condition.is_none() => {
                 "if ~ would be put into a graveyard from anywhere, exile it instead".into()
             }
+            (ReplaceEvent::WouldGoToGraveyard(f), e)
+                if f.this
+                    && r.condition.is_none()
+                    && *e == crate::ir::shuffle_into_library_instead() =>
+            {
+                "if ~ would be put into a graveyard from anywhere, reveal ~ and shuffle it into its owner's library instead".into()
+            }
             (
                 ReplaceEvent::WouldGoToGraveyard(f),
                 Effect::Exile {
@@ -5306,6 +5313,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "~ deals {} damage divided as you choose among {}",
             qty(amount),
             target_phrase(t, *slot)
+        ),
+        Effect::DealDamageFrom {
+            from: ObjectRef::Target(a),
+            to: Recipient::Target(b),
+            amount: Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::Target(c))),
+        } if a == c && a == b => format!(
+            "{} deals damage to itself equal to its power",
+            target_phrase(t, *a)
         ),
         Effect::DealDamageFrom {
             from: ObjectRef::Target(a),

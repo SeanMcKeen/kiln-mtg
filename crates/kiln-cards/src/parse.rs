@@ -9829,6 +9829,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "target creature deals damage to itself equal to its power"
+    // (Repentance; CR 120.3).
+    let mut probe = *c;
+    if let Some(t) = target(&mut probe, ctx)
+        && probe.lit(" deals damage to itself equal to its power")
+    {
+        *c = probe;
+        return Some(Effect::DealDamageFrom {
+            from: ObjectRef::Target(t),
+            to: Recipient::Target(t),
+            amount: Quantity::Expr(QuantityExpr::PowerOf(ObjectRef::Target(t))),
+        });
+    }
+    ctx.targets.truncate(mark);
     if let Some(e) = fight(c, ctx) {
         return Some(e);
     }
@@ -13155,6 +13169,17 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "If ~ would be put into a graveyard from anywhere, reveal ~ and
+    // shuffle it into its owner's library instead" (Darksteel Colossus;
+    // CR 614.1a, 701.24a).
+    if l == "if ~ would be put into a graveyard from anywhere, reveal ~ and shuffle it into its owner's library instead"
+    {
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldGoToGraveyard(this),
+            instead: crate::ir::shuffle_into_library_instead(),
+            condition: None,
+        }));
+    }
     // "~ can't be blocked by creatures with power 2 or less" (CR 509.1b).
     if let Some(rest) = l.strip_prefix("~ can't be blocked by creatures with power ")
         && let Some(n) = rest
@@ -15734,6 +15759,34 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn self_damage_and_shuffle_instead_of_graveyard() {
+        // "target creature deals damage to itself equal to its power".
+        let p = one(
+            "Target creature deals damage to itself equal to its power.",
+            "Repentance",
+            true,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Spell(s) if matches!(&s.effect, Effect::DealDamageFrom {
+                from: ObjectRef::Target(0),
+                to: Recipient::Target(0),
+                ..
+            })
+        ));
+        // CR 614.1a: a self replacement of the graveyard move.
+        let p = one(
+            "If Darksteel Colossus would be put into a graveyard from anywhere, reveal Darksteel Colossus and shuffle it into its owner's library instead.",
+            "Darksteel Colossus",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Replacement(r) if r.instead == crate::ir::shuffle_into_library_instead()
+        ));
     }
 
     #[test]

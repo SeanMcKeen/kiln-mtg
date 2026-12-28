@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kiku's Shadow: target creature deals damage to itself equal to its power (CR 120.3e, 704.5g)"
+cr: ["120.3e", "704.5g"]
+verifies: ["Kiku's Shadow"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: ["Kiku's Shadow"]
+  - battlefield: [Hill Giant, Wall of Wood]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kiku's Shadow"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

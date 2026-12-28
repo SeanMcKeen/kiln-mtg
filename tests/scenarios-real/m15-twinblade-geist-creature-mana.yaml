@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Twinblade Geist: creature-only mana can't pay its disturb cost, since the spell is the Aura back face (CR 702.146a, 601.2g)"
+cr: ["702.146a", "601.2g"]
+verifies: [Twinblade Geist]
+players:
+  - battlefield: [Ancient Ziggurat, Ancient Ziggurat, Ancient Ziggurat, Grizzly Bears]
+    graveyard: [Twinblade Geist]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Twinblade Geist"] } }

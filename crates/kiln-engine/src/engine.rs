@@ -1858,6 +1858,29 @@ impl Game {
         top: bool,
         entering: impl FnOnce(&mut Self, ObjectId),
     ) -> Option<ObjectId> {
+        let new = self.move_object_inner(id, to, top, entering)?;
+        // CR 614.1a, 701.24a: bound for a graveyard but put into a library
+        // instead (Darksteel Colossus): revealed, then that library is
+        // shuffled. Only that replacement makes this move.
+        if matches!(to, ZoneId::Graveyard(_))
+            && let Some(ZoneId::Library(p)) = self.obj(new).map(|o| o.zone)
+        {
+            self.log(Event::Revealed {
+                player: p,
+                objects: vec![new],
+            });
+            self.shuffle_library(p);
+        }
+        Some(new)
+    }
+
+    fn move_object_inner(
+        &mut self,
+        id: ObjectId,
+        to: ZoneId,
+        top: bool,
+        entering: impl FnOnce(&mut Self, ObjectId),
+    ) -> Option<ObjectId> {
         let old = *self.objects.get(id)?;
         let old_visibility = self.temporal_visibility(id);
         // CR 111.8: a token that has left the battlefield stays where it is.

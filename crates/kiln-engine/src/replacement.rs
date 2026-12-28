@@ -418,6 +418,19 @@ impl Game {
         {
             return ZoneId::Exile;
         }
+        // "If ~ would be put into a graveyard from anywhere, reveal ~ and
+        // shuffle it into its owner's library instead" (Darksteel Colossus;
+        // CR 614.1a, 701.24a): the mover shuffles that library after.
+        if to_graveyard
+            && let Some(o) = self.obj(id)
+            && self.def(o.def).abilities.iter().any(|a| {
+                matches!(a, Ability::Replacement(r)
+                    if matches!(&r.event, ReplaceEvent::WouldGoToGraveyard(f) if f.this)
+                        && r.instead == ir::shuffle_into_library_instead())
+            })
+        {
+            return ZoneId::Library(o.owner);
+        }
         for &source in &self.battlefield {
             let Some(o) = self.obj(source) else { continue };
             for (_, a) in self.abilities_of(source) {

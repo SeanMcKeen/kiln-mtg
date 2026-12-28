@@ -5105,9 +5105,12 @@ impl CardPool {
             .any(|a| matches!(a, Ability::Static(s) if crate::layers::is_rule_static(&s.effect)));
         self.has_zone_replacements |= def.abilities.iter().any(|a| {
             matches!(a, Ability::Replacement(r)
-                if crate::support::is_exile_instead(&r.instead)
+                if (crate::support::is_exile_instead(&r.instead)
                     && matches!(&r.event, ir::ReplaceEvent::WouldGoToGraveyard(_))
                         | matches!(&r.event, ir::ReplaceEvent::WouldEnter(f) if !f.this))
+                    // Darksteel Colossus (CR 614.1a).
+                    || (r.instead == ir::shuffle_into_library_instead()
+                        && matches!(&r.event, ir::ReplaceEvent::WouldGoToGraveyard(f) if f.this)))
         });
         self.tracks_spells |= self.has_triggers
             || serde_json::to_string(&def.abilities).is_ok_and(|j| {

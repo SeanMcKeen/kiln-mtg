@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kiku, Night's Flower: {2}{B}{B}, {T}: target creature deals damage to itself equal to its power (CR 120.3e, 602.2)"
+cr: ["120.3e", "602.2"]
+verifies: ["Kiku, Night's Flower"]
+players:
+  - battlefield: ["Kiku, Night's Flower", Swamp, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kiku, Night's Flower ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Blightsteel Colossus: sacrificed, it is revealed and shuffled into its owner's library instead (CR 614.1a, 701.24a)"
+cr: ["614.1a", "701.24a"]
+verifies: [Blightsteel Colossus]
+players:
+  - battlefield: [Blightsteel Colossus, Viscera Seer]
+    library: [Island, Swamp, Forest, Mountain, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Blightsteel Colossus (P1)"
+expect:
+  zones: { P1.library: [Blightsteel Colossus, Island, Swamp, Forest, Mountain, Plains], P1.graveyard: [], P1.battlefield: [Viscera Seer] }

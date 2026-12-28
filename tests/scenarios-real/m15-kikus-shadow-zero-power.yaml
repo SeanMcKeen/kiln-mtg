@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kiku's Shadow: a 0-power creature deals no damage to itself (CR 120.3e, 120.8)"
+cr: ["120.3e", "120.8"]
+verifies: ["Kiku's Shadow"]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: ["Kiku's Shadow"]
+  - battlefield: [Wall of Wood]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kiku's Shadow"
+  - choose: "Target Wall of Wood (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Wall of Wood] }

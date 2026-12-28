@@ -4133,6 +4133,23 @@ impl CardIr {
 /// "[permanent] connives" (CR 701.50a): its controller draws a card, then
 /// discards a card; if a nonland card was discarded this way, a +1/+1
 /// counter on the conniving permanent.
+/// "Reveal ~ and shuffle it into its owner's library instead" (Darksteel
+/// Colossus; CR 614.1a, 701.24a), the `instead` of a self graveyard
+/// replacement. The engine applies it as the card moves.
+#[must_use]
+pub fn shuffle_into_library_instead() -> Effect {
+    let it = || ObjectSet::One(ObjectRef::Triggering);
+    Effect::Seq(vec![
+        Effect::Reveal(it()),
+        Effect::Move {
+            what: it(),
+            to: Destination::TopOfLibrary,
+            under_owners: false,
+        },
+        Effect::Shuffle(PlayerRef::OwnerOf(ObjectRef::Triggering)),
+    ])
+}
+
 pub fn connive(what: ObjectRef) -> Effect {
     let who = match what {
         ObjectRef::This => PlayerRef::You,
