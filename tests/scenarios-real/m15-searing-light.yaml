@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Searing Light: destroy target attacking or blocking creature with power 2 or less (CR 701.8a)"
+cr: ["506.4", "608.2b"]
+verifies: [Searing Light]
+players:
+  - hand: ["Searing Light"]
+    battlefield: [Plains]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Searing Light"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

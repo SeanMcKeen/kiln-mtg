@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Urza's Chalice: whenever a player casts an artifact spell, you may pay {1}; if you do, you gain 1 life (CR 603.2)"
+cr: ["603.2", "608.2c"]
+verifies: ["Urza's Chalice"]
+players:
+  - hand: [Ornithopter]
+    battlefield: ["Urza's Chalice", Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21 }

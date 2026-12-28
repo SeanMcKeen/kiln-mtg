@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hold at Bay: prevent the next 7 damage to any target this turn; the Bears survive Shock (CR 615.1)"
+cr: ["615.7"]
+verifies: [Hold at Bay]
+players:
+  - hand: ["Hold at Bay", Shock]
+    battlefield: [Grizzly Bears, Mountain, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hold at Bay"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Plains, Test Wastes], P1.graveyard: ["Hold at Bay", Shock] }

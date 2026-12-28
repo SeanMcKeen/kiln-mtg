@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stadium Tidalmage: when it enters, you may draw a card; if you do, discard a card (CR 603.2)"
+cr: ["603.2", "608.2c"]
+verifies: [Stadium Tidalmage]
+players:
+  - hand: [Stadium Tidalmage]
+    battlefield: [Island, Mountain, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stadium Tidalmage"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Hill Giant], P1.hand: [] }

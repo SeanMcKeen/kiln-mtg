@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dirtcowl Wurm: whenever an opponent plays a land, a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: [Dirtcowl Wurm]
+players:
+  - battlefield: [Dirtcowl Wurm]
+  - hand: [Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Play Forest" }
+  - pass_all
+expect:
+  counters: { Dirtcowl Wurm: { "+1/+1": 1 } }

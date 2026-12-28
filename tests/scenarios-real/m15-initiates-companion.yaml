@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Initiate's Companion: whenever it deals combat damage to a player, untap target creature or land (CR 510.3)"
+cr: ["510.3", "701.26b"]
+verifies: ["Initiate's Companion"]
+players:
+  - battlefield: ["Initiate's Companion", { card: Forest, tapped: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Initiate's Companion attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false }
+  life: { P2: 17 }

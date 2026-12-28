@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dogpile: damage to any target equal to the number of attacking creatures you control (CR 120.3)"
+cr: ["120.3", "506.3"]
+verifies: [Dogpile]
+players:
+  - hand: [Dogpile]
+    battlefield: [Grizzly Bears, Savannah Lions, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Cast Dogpile"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

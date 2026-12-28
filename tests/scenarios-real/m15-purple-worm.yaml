@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Purple Worm: costs {2} less if a creature died this turn (CR 601.2f, 700.4)"
+cr: ["601.2f", "700.4"]
+verifies: [Purple Worm]
+players:
+  - hand: [Doom Blade, Purple Worm]
+    battlefield: [Swamp, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Cast Purple Worm"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Purple Worm] }

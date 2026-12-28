@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lightless Evangel: whenever you sacrifice another creature, a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: [Lightless Evangel]
+players:
+  - battlefield: [Lightless Evangel, Spore Frog]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spore Frog ability 1"
+  - pass_all
+expect:
+  counters: { Lightless Evangel: { "+1/+1": 1 } }

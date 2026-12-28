@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cunning Evasion: whenever a creature you control becomes blocked, you may return it to its owner's hand (CR 509.1h)"
+cr: ["509.1h", "603.2"]
+verifies: [Cunning Evasion]
+players:
+  - battlefield: [Cunning Evasion, Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

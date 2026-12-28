@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twigwalker: {1}{G}, sacrifice it: two target creatures each get +2/+2 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Twigwalker]
+players:
+  - battlefield: [Twigwalker, Grizzly Bears, Hill Giant, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Twigwalker ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Hill Giant: [5, 5] }
+  zones: { P1.graveyard: [Twigwalker] }

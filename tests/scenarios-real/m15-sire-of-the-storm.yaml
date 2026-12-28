@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sire of the Storm: whenever you cast a Spirit or Arcane spell, you may draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Sire of the Storm]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Sire of the Storm, Grizzly Bears, Mountain]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Hill Giant] }

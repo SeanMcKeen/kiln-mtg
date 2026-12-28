@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Indestructible Aura: prevent all damage that would be dealt to target creature this turn; the Bears survive Shock (CR 615.1)"
+cr: ["615.1"]
+verifies: [Indestructible Aura]
+players:
+  - hand: ["Indestructible Aura", Shock]
+    battlefield: [Grizzly Bears, Mountain, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Indestructible Aura"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Plains], P1.graveyard: ["Indestructible Aura", Shock] }

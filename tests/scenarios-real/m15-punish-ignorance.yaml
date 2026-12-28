@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Punish Ignorance: counter target spell; its controller loses 3 life and you gain 3 life (CR 701.6a)"
+cr: ["701.6a", "119.3"]
+verifies: [Punish Ignorance]
+players:
+  - hand: [Punish Ignorance]
+    battlefield: [Plains, Island, Island, Swamp]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Grizzly Bears" }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Punish Ignorance"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Island, Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 23, P2: 17 }

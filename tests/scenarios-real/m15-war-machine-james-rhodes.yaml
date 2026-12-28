@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "War Machine, James Rhodes: whenever it attacks, tap up to one target creature (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: ["War Machine, James Rhodes"]
+players:
+  - battlefield: ["War Machine, James Rhodes"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "War Machine, James Rhodes attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

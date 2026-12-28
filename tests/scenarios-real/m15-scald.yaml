@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scald: whenever a player taps an Island for mana, 1 damage to that player (CR 605.4a)"
+cr: ["605.4a", "603.2"]
+verifies: [Scald]
+players:
+  - battlefield: [Scald]
+  - hand: [Storm Crow]
+    battlefield: [Island, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Storm Crow" }
+  - { player: P2, choose: "Pay with Island, Forest" }
+  - pass_all
+expect:
+  life: { P2: 19 }

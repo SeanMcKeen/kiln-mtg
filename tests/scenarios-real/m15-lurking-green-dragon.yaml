@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Lurking Green Dragon: can't attack unless defending player controls a creature with flying (CR 508.1c)"
+cr: ["508.1c"]
+verifies: [Lurking Green Dragon]
+players:
+  - battlefield: [Lurking Green Dragon, Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Lurking Green Dragon attacks P2"] }

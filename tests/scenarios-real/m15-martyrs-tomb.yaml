@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Martyrs' Tomb: pay 2 life, prevent the next 1 damage to target creature; the Bears survive Shock (CR 615.7)"
+cr: ["615.7", "119.4"]
+verifies: ["Martyrs' Tomb"]
+players:
+  - hand: [Shock]
+    battlefield: ["Martyrs' Tomb", Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Martyrs' Tomb ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Martyrs' Tomb", Grizzly Bears, Mountain] }
+  life: { P1: 18 }

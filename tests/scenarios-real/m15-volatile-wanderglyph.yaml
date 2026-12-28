@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Volatile Wanderglyph: whenever it becomes tapped, you may discard a card; if you do, draw a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Volatile Wanderglyph]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Volatile Wanderglyph]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Volatile Wanderglyph attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Hill Giant] }

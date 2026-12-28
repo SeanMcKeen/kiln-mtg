@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Soul Net: whenever a creature dies, you may pay {1}; if you do, you gain 1 life (CR 603.6c)"
+cr: ["603.6c", "608.2c"]
+verifies: [Soul Net]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Soul Net, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21 }
