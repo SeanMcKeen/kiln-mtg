@@ -3699,6 +3699,10 @@ pub enum QuantityExpr {
     /// this turn, apart from those sacrificed to pay for this spell ("each
     /// other artifact or creature you've sacrificed this turn", Dargo).
     SacrificedThisTurn(Vec<String>),
+    /// Creatures matching the filter that died this turn, as they last
+    /// existed on the battlefield (morbid; CR 700.4). `controller` in the
+    /// filter is who controlled each as it died.
+    CreaturesDiedThisTurn(ObjectFilter),
     /// Spells [players] cast this turn, of a color if given (Veil of Summer).
     SpellsCastThisTurn {
         by: PlayerRel,

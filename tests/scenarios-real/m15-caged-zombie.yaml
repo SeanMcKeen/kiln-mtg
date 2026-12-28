@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Caged Zombie: activate only if a creature died this turn (CR 602.5b, 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Caged Zombie]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Swamp, Test Wastes, Caged Zombie]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Activate Caged Zombie ability 1"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Activate Caged Zombie ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

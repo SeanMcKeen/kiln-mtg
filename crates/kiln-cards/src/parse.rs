@@ -572,6 +572,29 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             out.lines.push((line, true));
             continue;
         }
+        // Morbid: "This spell costs {3} less to cast if a creature died this
+        // turn" (Purple Worm; CR 601.2f, 700.4).
+        if reduction.is_none()
+            && let Some(rest) = line.trim_end_matches('.').strip_prefix("~ costs {")
+            && let Some((n, cond)) = rest.split_once("} less to cast if ")
+            && let Ok(n) = n.parse::<i64>()
+            && n >= 1
+            && let Some(Condition::AtLeast(value, Quantity::Fixed(at_least))) =
+                activation_condition(cond)
+            && matches!(
+                value,
+                Quantity::Expr(QuantityExpr::CreaturesDiedThisTurn(_))
+            )
+        {
+            reduction = Some(Quantity::Expr(QuantityExpr::IfAtLeast {
+                value: Box::new(value),
+                at_least,
+                then: Box::new(Quantity::Fixed(n)),
+                otherwise: Box::new(Quantity::Fixed(0)),
+            }));
+            out.lines.push((line, true));
+            continue;
+        }
         // "This spell costs {2} less to cast if it targets a black permanent"
         // (Bouncer's Beatdown; CR 601.2f): its first target slot.
         if reduction.is_none()
@@ -3781,6 +3804,33 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     }
     if let Some(e) = look_then_sacrifice(text, ctx) {
         return Some(e);
+    }
+    // "Counter target spell[ unless its controller pays {X}]. If that spell
+    // is countered this way, exile it instead of putting it into its owner's
+    // graveyard" (Assert Authority, Syncopate; CR 701.6a, 614.1a).
+    if let Some(head) = text.strip_suffix(
+        ". if that spell is countered this way, exile it instead of putting it into its owner's graveyard",
+    ) && head.starts_with("counter ")
+    {
+        let mark = ctx.targets.len();
+        match effect_text(head, ctx) {
+            Some(Effect::Counter(what)) => return Some(Effect::CounterAndExile(what)),
+            Some(Effect::Unless {
+                payer,
+                cost,
+                effect,
+            }) if matches!(*effect, Effect::Counter(_)) => {
+                let Effect::Counter(what) = *effect else {
+                    return None;
+                };
+                return Some(Effect::Unless {
+                    payer,
+                    cost,
+                    effect: Box::new(Effect::CounterAndExile(what)),
+                });
+            }
+            _ => ctx.targets.truncate(mark),
+        }
     }
     // "return target instant or sorcery card from your graveyard or exiled
     // card with flashback you own to your hand" (Sorceress's Schemes): one
@@ -8281,6 +8331,11 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 blockers,
                 attacker: ObjectRef::This,
             });
+        }
+        // "target creature attacks this turn if able" (Into the Fray; CR 508.1d).
+        if probe.lit(" attacks this turn if able") || probe.lit(" attack this turn if able") {
+            *c = probe;
+            return Some(Effect::AttackThisTurnIfAble(blockers));
         }
         // "target creature blocks ~ this turn if able" (CR 509.1c).
         if probe.lit(" blocks ~ this turn if able") {
@@ -15303,6 +15358,13 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
     }
+    // "for each creature that died this turn" (CR 700.4).
+    if c.lit("creature that died this turn") {
+        return Some(QuantityExpr::CreaturesDiedThisTurn(ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        }));
+    }
     // Multikicker (CR 702.33c-d).
     if c.lit("time it was kicked")
         || c.lit("time ~ was kicked")
@@ -15411,6 +15473,50 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
             }
         }
         return Some(Condition::AttachedToMatches(f));
+    }
+    // Morbid: "if a creature died this turn" (CR 700.4); "if five or more
+    // creatures died this turn".
+    if let Some(head) = text.strip_suffix(" died this turn") {
+        let died = |f: ObjectFilter, n: i64| {
+            Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::CreaturesDiedThisTurn(f)),
+                Quantity::Fixed(n),
+            )
+        };
+        let creature = || ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        };
+        match head {
+            "a creature" => return Some(died(creature(), 1)),
+            "a creature you control" => {
+                return Some(died(
+                    ObjectFilter {
+                        controller: PlayerRel::You,
+                        ..creature()
+                    },
+                    1,
+                ));
+            }
+            "a creature an opponent controlled" => {
+                return Some(died(
+                    ObjectFilter {
+                        controller: PlayerRel::Opponent,
+                        ..creature()
+                    },
+                    1,
+                ));
+            }
+            _ => {}
+        }
+        let mut c = Cur::new(head);
+        if let Some(n) = c.number()
+            && n >= 2
+            && c.lit(" or more creatures")
+            && c.done()
+        {
+            return Some(died(creature(), n));
+        }
     }
     // "if ~ is untapped" (Howling Mine; CR 603.4).
     match text {
@@ -16228,6 +16334,37 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn morbid_counter_exile_and_attacks_if_able() {
+        // Morbid (CR 700.4).
+        let p = one(
+            "When Hollowhenge Scavenger enters, if a creature died this turn, you gain 5 life.",
+            "Hollowhenge Scavenger",
+            true,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        let p = one(
+            "Grizzly Ghoul enters with a +1/+1 counter on it for each creature that died this turn.",
+            "Grizzly Ghoul",
+            true,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        // CR 701.6a, 614.1a.
+        let p = one(
+            "Counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.",
+            "Dissipate",
+            true,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        // CR 508.1d.
+        let p = one(
+            "Target creature attacks this turn if able.\nDraw a card.",
+            "Boiling Blood",
+            true,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
     }
 
     #[test]

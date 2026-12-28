@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hollowhenge Scavenger: a creature died this turn, you gain 5 life (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Hollowhenge Scavenger]
+players:
+  - hand: [Lightning Bolt, "Hollowhenge Scavenger"]
+    battlefield: ["Mountain", "Forest", "Forest", "Test Wastes", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Hollowhenge Scavenger"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wakedancer: no creature died this turn, no Zombie (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Wakedancer]
+players:
+  - hand: [Lightning Bolt, "Wakedancer"]
+    battlefield: ["Mountain", "Swamp", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wakedancer"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Swamp, Test Wastes, Test Wastes, Wakedancer] }

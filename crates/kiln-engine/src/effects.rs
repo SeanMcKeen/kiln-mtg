@@ -5735,6 +5735,17 @@ impl Game {
                         .count();
                     i64::try_from(n).unwrap_or(i64::MAX)
                 }
+                // Morbid (CR 700.4): creatures as they died this turn.
+                QuantityExpr::CreaturesDiedThisTurn(f) => {
+                    let n = self
+                        .died_this_turn
+                        .iter()
+                        .filter(|(p, def)| {
+                            crate::triggers::def_matches(self, *def, *p, f, ctx.controller)
+                        })
+                        .count();
+                    i64::try_from(n).unwrap_or(i64::MAX)
+                }
                 // Rampage (CR 702.23a): creatures blocking it now: the
                 // triggering creature ("whenever a Beast becomes blocked, it
                 // gets …"), else the source.

@@ -367,6 +367,7 @@ impl GameBuilder {
             delayed: Vec::new(),
             cast_this_turn: Vec::new(),
             sacrificed_this_turn: Vec::new(),
+            died_this_turn: Vec::new(),
             cast_last_turn: Vec::new(),
             last_active: None,
             day_night: None,

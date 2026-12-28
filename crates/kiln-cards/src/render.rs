@@ -1338,10 +1338,9 @@ fn ability(a: &Ability) -> String {
                     qty(amount),
                     counter_word(counter),
                     plural_word("counter", amount),
-                    if r.condition == Some(Condition::YouAttackedThisTurn) {
-                        " if you attacked this turn"
-                    } else {
-                        ""
+                    match &r.condition {
+                        Some(Condition::Kicked | Condition::Escaped) | None => String::new(),
+                        Some(c) => format!(" if {}", activation_phrase(c)),
                     }
                 )
             }
@@ -5087,7 +5086,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             target_phrase(t, *i)
         ),
         Effect::BecomePrepared(what) => format!("{} becomes prepared", subject(what, t)),
-        Effect::Counter(o) | Effect::CounterAndExile(o) => format!("counter {}", objects(o, t)),
+        Effect::Counter(o) => format!("counter {}", objects(o, t)),
+        Effect::CounterAndExile(o) => format!("counter {}. if that spell is countered this way, exile it instead of putting it into its owner's graveyard", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
             "counter {}; exile it with {counters} time counters, and it gains suspend",
             objects(what, t)
@@ -5104,6 +5104,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             effect: inner,
         } => {
             let who = player(payer, t);
+            // "counter target spell unless its controller pays {1}. if that
+            // spell is countered this way, exile it instead …" (Syncopate).
+            if let Effect::CounterAndExile(o) = &**inner {
+                return format!(
+                    "counter {} unless {who} {} {}. if that spell is countered this way, exile it instead of putting it into its owner's graveyard",
+                    objects(o, t),
+                    verb(&who, "pay"),
+                    costs(cost)
+                );
+            }
             // "unless you return a land you control to its owner's hand":
             // a non-mana cost is its own verb (CR 118.12).
             if matches!(cost.as_slice(), [CostPart::ReturnToHand { .. }]) {
@@ -5662,6 +5672,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let plural = who.starts_with("those ") || who.starts_with("they");
             format!(
                 "{who} {} this combat if able",
+                if plural { "attack" } else { "attacks" }
+            )
+        }
+        Effect::AttackThisTurnIfAble(what) => {
+            let who = objects(what, t);
+            let plural = matches!(what, ObjectSet::All(_))
+                || who.starts_with("those ")
+                || who.starts_with("they");
+            format!(
+                "{who} {} this turn if able",
                 if plural { "attack" } else { "attacks" }
             )
         }
@@ -7004,6 +7024,15 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
             format!("{} card in your graveyard", filter_phrase(&bare, false))
         }
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
+        QuantityExpr::CreaturesDiedThisTurn(f)
+            if *f
+                == (ObjectFilter {
+                    types: vec!["creature".into()],
+                    ..ObjectFilter::default()
+                }) =>
+        {
+            "creature that died this turn".into()
+        }
         QuantityExpr::BlockingThis => "creature blocking it".into(),
         QuantityExpr::TimesKicked => "time it was kicked".into(),
         QuantityExpr::Plus(q, -1) if **q == Quantity::Expr(QuantityExpr::BlockingThis) => {
@@ -7028,6 +7057,9 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
 /// The condition of "if [condition], [effect] (instead)", when it reads back
 /// as the same condition.
 fn if_phrase(c: &Condition) -> Option<String> {
+    if let Some(s) = died_phrase(c) {
+        return Some(s);
+    }
     Some(match c {
         Condition::Kicked => "~ was kicked".into(),
         Condition::Awakened => "~'s awaken cost was paid".into(),
@@ -7077,7 +7109,44 @@ fn if_phrase(c: &Condition) -> Option<String> {
     })
 }
 
+/// Morbid's "a creature died this turn" (CR 700.4).
+fn died_phrase(c: &Condition) -> Option<String> {
+    let Condition::AtLeast(
+        Quantity::Expr(QuantityExpr::CreaturesDiedThisTurn(f)),
+        Quantity::Fixed(n),
+    ) = c
+    else {
+        return None;
+    };
+    let mut g = f.clone();
+    let whose = match g.controller {
+        PlayerRel::You => " you control",
+        PlayerRel::Opponent => " an opponent controlled",
+        _ => "",
+    };
+    g.controller = PlayerRel::Any;
+    if g.types != ["creature"]
+        || g != (ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        })
+    {
+        return None;
+    }
+    Some(if *n == 1 {
+        format!("a creature{whose} died this turn")
+    } else {
+        format!(
+            "{} or more creatures{whose} died this turn",
+            number_word(u32::try_from(*n).unwrap_or(0))
+        )
+    })
+}
+
 fn activation_phrase(c: &Condition) -> String {
+    if let Some(s) = died_phrase(c) {
+        return s;
+    }
     match c {
         Condition::YouAttackedThisTurn => "you attacked this turn".into(),
         // "enchanted creature is white and untapped" (Nature's Chosen).

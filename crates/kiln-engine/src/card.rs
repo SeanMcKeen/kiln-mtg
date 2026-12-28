@@ -2159,6 +2159,10 @@ pub struct CardPool {
     has_rule_statics: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_spells: bool,
+    /// Whether some definition counts the creatures that died this turn
+    /// (morbid); only then do games record deaths.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    tracks_deaths: bool,
     /// Whether some definition asks how much mana was spent to cast a spell
     /// (Vexing Bauble); only then do games record it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -5163,6 +5167,8 @@ impl CardPool {
                     || (r.instead == ir::shuffle_into_library_instead()
                         && matches!(&r.event, ir::ReplaceEvent::WouldGoToGraveyard(f) if f.this)))
         });
+        self.tracks_deaths |= serde_json::to_string(&def.abilities)
+            .is_ok_and(|j| j.contains("\"creatures_died_this_turn\""));
         self.tracks_spells |= self.has_triggers
             || serde_json::to_string(&def.abilities).is_ok_and(|j| {
                 j.contains("\"spells_cast_this_turn\"")
@@ -5486,6 +5492,12 @@ impl CardPool {
     /// triggers, storm, and conditions and amounts that count spells.
     pub fn tracks_spells(&self) -> bool {
         self.tracks_spells
+    }
+
+    /// Whether games must keep the creatures that died each turn (morbid;
+    /// CR 700.4).
+    pub fn tracks_deaths(&self) -> bool {
+        self.tracks_deaths
     }
 
     /// Whether some definition has an "exile it instead" zone replacement.

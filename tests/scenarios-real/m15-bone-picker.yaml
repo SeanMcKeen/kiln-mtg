@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bone Picker: costs {3} less after a creature died this turn (CR 601.2f, 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Bone Picker]
+players:
+  - hand: [Lightning Bolt, Bone Picker]
+    battlefield: [Mountain, Swamp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Bone Picker"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Bone Picker"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Swamp, Bone Picker] }

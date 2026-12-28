@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Life Goes On: a creature died this turn, 8 life instead of 4 (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Life Goes On]
+players:
+  - hand: [Lightning Bolt, "Life Goes On"]
+    battlefield: ["Mountain", "Forest"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Life Goes On"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  life: { P1: 28 }

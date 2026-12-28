@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dissipate: counters target spell and exiles it (CR 701.6a, 614.1a)"
+cr: ["701.6a", "614.1a"]
+verifies: [Dissipate]
+players:
+  - hand: ["Dissipate"]
+    battlefield: [Island, Island, Test Wastes]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Dissipate"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.graveyard: [], P2.battlefield: [Forest, Forest] }

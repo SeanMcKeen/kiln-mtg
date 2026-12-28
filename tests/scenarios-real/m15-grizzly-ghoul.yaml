@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Grizzly Ghoul: enters with a +1/+1 counter for each creature that died this turn (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Grizzly Ghoul]
+players:
+  - hand: [Lightning Bolt, "Grizzly Ghoul"]
+    battlefield: ["Mountain", "Swamp", "Forest", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Grizzly Ghoul"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Ghoul: { "+1/+1": 1 } }

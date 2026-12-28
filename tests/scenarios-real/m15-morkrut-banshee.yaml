@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Morkrut Banshee: a creature died this turn, target creature gets -4/-4 (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Morkrut Banshee]
+players:
+  - hand: [Lightning Bolt, "Morkrut Banshee"]
+    battlefield: ["Mountain", "Swamp", "Swamp", "Test Wastes", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Morkrut Banshee"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Hill Giant] }

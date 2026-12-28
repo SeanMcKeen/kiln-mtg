@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sautekh Immortal: enters with a +1/+1 counter for each creature that died this turn (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Sautekh Immortal]
+players:
+  - hand: [Lightning Bolt, "Sautekh Immortal"]
+    battlefield: ["Mountain", "Swamp", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Sautekh Immortal"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Sautekh Immortal: { "+1/+1": 1 } }
