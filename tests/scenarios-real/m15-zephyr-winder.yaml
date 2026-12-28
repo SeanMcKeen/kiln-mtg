@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Zephyr Winder: whenever it deals combat damage to a player, untap up to one target creature (CR 510.3)"
+cr: ["510.3", "701.26b"]
+verifies: [Zephyr Winder]
+players:
+  - battlefield: [Zephyr Winder, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Zephyr Winder attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }
+  life: { P2: 18 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Keldon Berserker: whenever it attacks, if you control no untapped lands, it gets +3/+0 (CR 603.4)"
+cr: ["603.4"]
+verifies: [Keldon Berserker]
+players:
+  - battlefield: [Keldon Berserker]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Keldon Berserker attacks P2"
+  - pass_all
+expect:
+  pt: { Keldon Berserker: [5, 3] }

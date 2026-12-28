@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mighty Emergence: whenever a creature you control with power 5 or greater enters, you may put two +1/+1 counters on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Mighty Emergence]
+players:
+  - hand: [Brontotherium]
+    battlefield: [Mighty Emergence, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Brontotherium"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Brontotherium: { "+1/+1": 2 } }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Illumination: counter target artifact or enchantment spell; its controller gains life equal to its mana value (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Illumination]
+players:
+  - hand: [Illumination]
+    battlefield: [Plains, Plains]
+  - hand: ["Urza's Chalice"]
+    battlefield: [Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Urza's Chalice" }
+  - { player: P2, choose: "Pay with Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Illumination"
+  - choose: "Target Urza's Chalice"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: ["Urza's Chalice"] }
+  life: { P2: 21 }

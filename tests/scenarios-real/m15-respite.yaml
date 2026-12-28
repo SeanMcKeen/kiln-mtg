@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Respite: prevent all combat damage this turn; gain 1 life for each attacking creature (CR 615.1)"
+cr: ["615.1"]
+verifies: [Respite]
+players:
+  - hand: [Respite]
+    battlefield: [Forest, Test Wastes]
+  - battlefield: [Grizzly Bears, Savannah Lions]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: "Savannah Lions attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Respite"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  step: postcombat_main

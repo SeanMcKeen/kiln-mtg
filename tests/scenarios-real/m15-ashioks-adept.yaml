@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ashiok's Adept: heroic, casting a spell that targets it makes each opponent discard a card (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Ashiok's Adept"]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: ["Ashiok's Adept", Mountain]
+  - hand: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Ashiok's Adept (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P2.hand: [] }

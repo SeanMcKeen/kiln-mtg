@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Nagao, Bound by Honor: whenever it attacks, Samurai you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Nagao, Bound by Honor"]
+players:
+  - battlefield: ["Nagao, Bound by Honor"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Nagao, Bound by Honor attacks P2"
+  - pass_all
+expect:
+  pt: { "Nagao, Bound by Honor": [4, 4] }

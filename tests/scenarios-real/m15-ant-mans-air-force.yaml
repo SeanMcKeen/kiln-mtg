@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ant-Man's Air Force: whenever it attacks, up to one target creature gets -1/-0 (CR 611.2c)"
+cr: ["603.2"]
+verifies: ["Ant-Man's Air Force"]
+players:
+  - battlefield: ["Ant-Man's Air Force"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ant-Man's Air Force attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  pt: { Hill Giant: [2, 3] }

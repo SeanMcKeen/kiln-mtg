@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Task Force: whenever it becomes the target of a spell or ability, it gets +0/+3 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Task Force]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Task Force, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Task Force (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Task Force: [1, 6] }

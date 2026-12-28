@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Marwyn, the Preserver: {2}: return target land card from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: ["Marwyn, the Preserver"]
+players:
+  - battlefield: ["Marwyn, the Preserver", Test Wastes, Test Wastes]
+    graveyard: [Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Marwyn, the Preserver ability 2"
+  - choose: "Target Forest"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest], P1.graveyard: [] }

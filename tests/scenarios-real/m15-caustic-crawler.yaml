@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Caustic Crawler: landfall, you may have target creature get -1/-1; Raging Goblin dies (CR 207.2c)"
+cr: ["207.2c", "603.2"]
+verifies: [Caustic Crawler]
+players:
+  - hand: [Swamp]
+    battlefield: [Caustic Crawler]
+  - battlefield: [Raging Goblin]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Swamp"
+  - choose: "Target Raging Goblin (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Raging Goblin] }

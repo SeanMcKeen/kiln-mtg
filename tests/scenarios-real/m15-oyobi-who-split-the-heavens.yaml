@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Oyobi, Who Split the Heavens: whenever you cast a Spirit or Arcane spell, create a 3/3 flying Spirit (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Oyobi, Who Split the Heavens"]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: ["Oyobi, Who Split the Heavens", Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Oyobi, Who Split the Heavens", Grizzly Bears, Mountain, Spirit Token] }
+  pt: { Spirit Token: [3, 3] }

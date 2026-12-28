@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Monk of the Open Hand: whenever you cast your second spell each turn, a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Monk of the Open Hand]
+players:
+  - hand: [Raging Goblin, Llanowar Elves]
+    battlefield: ["Monk of the Open Hand", Mountain, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { Monk of the Open Hand: { "+1/+1": 1 } }

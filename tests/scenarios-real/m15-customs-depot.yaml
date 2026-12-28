@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Customs Depot: whenever you cast a creature spell, you may pay {1}; if you do, draw, then discard (CR 603.2)"
+cr: ["603.2"]
+verifies: [Customs Depot]
+players:
+  - hand: [Raging Goblin]
+    battlefield: [Customs Depot, Mountain, Test Wastes]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  zones: { P1.graveyard: [Hill Giant], P1.hand: [] }

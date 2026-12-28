@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Divine Retribution: damage to target attacking creature equal to the number of attacking creatures (CR 120.3)"
+cr: ["120.3", "506.3"]
+verifies: [Divine Retribution]
+players:
+  - hand: [Divine Retribution]
+    battlefield: [Plains, Test Wastes]
+  - battlefield: [Grizzly Bears, Savannah Lions]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: "Savannah Lions attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Divine Retribution"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

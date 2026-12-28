@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Treetop Ambusher: whenever it attacks, target creature you control gets +1/+1 (CR 611.2c)"
+cr: ["603.2"]
+verifies: [Treetop Ambusher]
+players:
+  - battlefield: [Treetop Ambusher]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Treetop Ambusher attacks P2"
+  - choose: "Target Treetop Ambusher (P1)"
+  - pass_all
+expect:
+  pt: { Treetop Ambusher: [3, 2] }

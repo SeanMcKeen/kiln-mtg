@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Haazda Snare Squad: whenever it attacks, you may pay {W}; if you do, tap target creature an opponent controls (CR 603.2)"
+cr: ["603.2"]
+verifies: [Haazda Snare Squad]
+players:
+  - battlefield: [Haazda Snare Squad, Plains]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Haazda Snare Squad attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains"
+expect:
+  tapped: { Hill Giant: true }

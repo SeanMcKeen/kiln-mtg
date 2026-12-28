@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thorncaster Sliver: Slivers have \"whenever this attacks, 1 damage to any target\" (CR 603.2)"
+cr: ["603.2"]
+verifies: [Thorncaster Sliver]
+players:
+  - battlefield: [Thorncaster Sliver]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Thorncaster Sliver attacks P2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

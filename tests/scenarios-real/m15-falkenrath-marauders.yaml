@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Falkenrath Marauders: whenever it deals combat damage to a player, two +1/+1 counters on it (CR 510.3)"
+cr: ["510.3", "603.2"]
+verifies: [Falkenrath Marauders]
+players:
+  - battlefield: [Falkenrath Marauders]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Falkenrath Marauders attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Falkenrath Marauders: { "+1/+1": 2 } }
+  life: { P2: 18 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pyromancer's Assault: whenever you cast your second spell each turn, 2 damage to any target (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Pyromancer's Assault"]
+players:
+  - hand: [Raging Goblin, Llanowar Elves]
+    battlefield: ["Pyromancer's Assault", Mountain, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

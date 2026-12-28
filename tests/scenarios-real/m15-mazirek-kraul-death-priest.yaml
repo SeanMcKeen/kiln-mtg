@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mazirek, Kraul Death Priest: whenever a player sacrifices another permanent, a +1/+1 counter on each creature you control (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Mazirek, Kraul Death Priest"]
+players:
+  - battlefield: ["Mazirek, Kraul Death Priest", Spore Frog, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spore Frog ability 1"
+  - pass_all
+expect:
+  counters: { "Mazirek, Kraul Death Priest": { "+1/+1": 1 }, Grizzly Bears: { "+1/+1": 1 } }

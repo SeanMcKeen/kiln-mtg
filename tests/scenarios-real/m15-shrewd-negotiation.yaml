@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shrewd Negotiation: exchange control of target artifact you control and target creature you don't control (CR 701.12a)"
+cr: ["701.12a"]
+verifies: [Shrewd Negotiation]
+players:
+  - hand: [Shrewd Negotiation]
+    battlefield: [Ornithopter, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shrewd Negotiation"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears], P2.battlefield: [Ornithopter] }

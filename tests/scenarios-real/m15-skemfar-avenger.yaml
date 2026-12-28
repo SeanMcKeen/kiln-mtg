@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skemfar Avenger: whenever another nontoken Elf you control dies, draw a card and lose 1 life (CR 603.6c)"
+cr: ["603.6c"]
+verifies: [Skemfar Avenger]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Skemfar Avenger, Llanowar Elves, Swamp, Test Wastes]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Llanowar Elves (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant] }
+  life: { P1: 19 }

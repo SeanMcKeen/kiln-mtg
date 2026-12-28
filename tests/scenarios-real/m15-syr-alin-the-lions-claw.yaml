@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Syr Alin, the Lion's Claw: whenever it attacks, other creatures you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Syr Alin, the Lion's Claw"]
+players:
+  - battlefield: ["Syr Alin, the Lion's Claw", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Syr Alin, the Lion's Claw attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

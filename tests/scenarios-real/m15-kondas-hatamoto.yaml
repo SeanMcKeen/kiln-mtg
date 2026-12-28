@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Konda's Hatamoto: with a legendary Samurai it gets +1/+2 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Konda's Hatamoto"]
+players:
+  - battlefield: ["Konda's Hatamoto", "Nagao, Bound by Honor"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Konda's Hatamoto": [2, 4] }

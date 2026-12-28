@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Estwald Shieldbasher: whenever it attacks, you may pay {1}; if you do, it gains indestructible (CR 702.12b)"
+cr: ["702.12b", "603.2"]
+verifies: [Estwald Shieldbasher]
+players:
+  - battlefield: [Estwald Shieldbasher, Test Wastes]
+  - battlefield: [Serra Angel]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Estwald Shieldbasher attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - { player: P2, choose: "Serra Angel blocks Estwald Shieldbasher (P1)" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Estwald Shieldbasher, Test Wastes], P2.graveyard: [Serra Angel] }

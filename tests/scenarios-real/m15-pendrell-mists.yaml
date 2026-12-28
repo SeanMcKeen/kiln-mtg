@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pendrell Mists: all creatures have an upkeep \"sacrifice unless you pay {1}\"; P1 has no mana to pay, so it is sacrificed (CR 117.12)"
+cr: ["117.12", "503.1a"]
+verifies: [Pendrell Mists]
+players:
+  - battlefield: [Pendrell Mists, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.battlefield: [Pendrell Mists] }

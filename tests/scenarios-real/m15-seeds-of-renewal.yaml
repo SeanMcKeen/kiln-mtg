@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seeds of Renewal: undaunted, then return up to two target cards from your graveyard to your hand (CR 702.125a)"
+cr: ["702.125a", "400.7"]
+verifies: [Seeds of Renewal]
+players:
+  - hand: [Seeds of Renewal]
+    battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seeds of Renewal"
+  - choose: "Target Hill Giant"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant, Grizzly Bears], exile: [Seeds of Renewal] }

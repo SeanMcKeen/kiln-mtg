@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cautious Survivor: at the beginning of your second main phase, if it is tapped, you gain 2 life (CR 603.4)"
+cr: ["603.4", "505.1"]
+verifies: [Cautious Survivor]
+players:
+  - battlefield: [Cautious Survivor]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Cautious Survivor attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 16 }
