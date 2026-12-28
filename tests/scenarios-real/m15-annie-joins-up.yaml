@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Annie Joins Up: when it enters, 5 damage to target creature or planeswalker an opponent controls (CR 603.2, 120.3)"
+cr: ["603.2", "120.3"]
+verifies: [Annie Joins Up]
+players:
+  - battlefield: [Mountain, Forest, Plains, Test Wastes]
+    hand: [Annie Joins Up]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Annie Joins Up"
+  - choose: "Pay with Mountain, Forest, Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

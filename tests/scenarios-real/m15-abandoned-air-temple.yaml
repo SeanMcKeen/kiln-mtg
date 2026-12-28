@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Abandoned Air Temple: {3}{W}, {T}: put a +1/+1 counter on each creature you control (CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: [Abandoned Air Temple]
+players:
+  - battlefield: [Abandoned Air Temple, Plains, Test Wastes, Test Wastes, Test Wastes, Memnite, Grizzly Bears]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Abandoned Air Temple ability 3"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Grizzly Bears: { "+1/+1": 1 }, Ornithopter: {} }

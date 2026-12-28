@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Retreat to Coralhelm: landfall: choose one: scry 1 (CR 700.2, 701.22a)"
+cr: ["700.2", "701.22a"]
+verifies: [Retreat to Coralhelm]
+players:
+  - battlefield: [Retreat to Coralhelm]
+    hand: [Forest]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - choose: "Mode 2"
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  library_top: { P1: [Swamp] }

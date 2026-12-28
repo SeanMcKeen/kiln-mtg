@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kogla, the Titan Ape: when it enters, it fights up to one target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "603.2"]
+verifies: ["Kogla, the Titan Ape"]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Kogla, the Titan Ape"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kogla, the Titan Ape"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

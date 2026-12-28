@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Exalted Sunborn: if one or more tokens would be created under your control, twice that many are created instead (CR 614.1a)"
+cr: ["614.1a", "111.1"]
+verifies: [Exalted Sunborn]
+players:
+  - battlefield: [Exalted Sunborn, Retrofitter Foundry, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Retrofitter Foundry ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Exalted Sunborn, Retrofitter Foundry, Test Wastes, Test Wastes, Servo Token, Servo Token] }

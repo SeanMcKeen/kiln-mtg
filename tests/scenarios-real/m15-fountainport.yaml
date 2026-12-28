@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fountainport: {3}, {T}, pay 1 life: create a 1/1 blue Fish (CR 111.1, 119.4)"
+cr: ["111.1", "119.4"]
+verifies: [Fountainport]
+players:
+  - battlefield: [Fountainport, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fountainport ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Fish Token: [1, 1] }
+  life: { P1: 19 }

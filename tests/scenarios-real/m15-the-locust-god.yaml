@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "The Locust God: whenever you draw a card, create a 1/1 flying, hasty Insect (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [The Locust God]
+players:
+  - battlefield: [The Locust God, Memnite, Island]
+    hand: [Leap]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leap"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Insect Token: [1, 1] }
+  zones: { P1.hand: [Swamp] }

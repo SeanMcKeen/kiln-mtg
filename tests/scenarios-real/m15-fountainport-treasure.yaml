@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fountainport: {4}, {T}: create a Treasure (CR 111.10a)"
+cr: ["111.10a", "602.2"]
+verifies: [Fountainport]
+players:
+  - battlefield: [Fountainport, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fountainport ability 4"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Fountainport, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Treasure] }

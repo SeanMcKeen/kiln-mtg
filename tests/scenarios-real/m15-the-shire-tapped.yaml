@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "The Shire: enters tapped unless you control a legendary creature (CR 614.1c)"
+cr: ["614.1c", "305.7"]
+verifies: [The Shire]
+players:
+  - hand: [The Shire]
+    battlefield: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play The Shire"
+expect:
+  tapped: { The Shire: true }

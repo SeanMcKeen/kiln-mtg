@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Mines of Moria: enters untapped if you control a legendary creature (CR 614.1c)"
+cr: ["614.1c", "305.7"]
+verifies: [Mines of Moria]
+players:
+  - hand: [Mines of Moria]
+    battlefield: ["Azami, Lady of Scrolls"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mines of Moria"
+expect:
+  tapped: { Mines of Moria: false }

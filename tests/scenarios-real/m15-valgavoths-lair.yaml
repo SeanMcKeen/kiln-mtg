@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Valgavoth's Lair: hexproof; enters tapped; as it enters, choose a color (CR 614.12, 106.4)"
+cr: ["614.12", "106.4"]
+verifies: ["Valgavoth's Lair"]
+players:
+  - hand: ["Valgavoth's Lair"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Valgavoth's Lair"
+  - choose: "Choose Blue"
+  - check: { tapped: { "Valgavoth's Lair": true } }
+expect:
+  zones: { P1.battlefield: ["Valgavoth's Lair"] }

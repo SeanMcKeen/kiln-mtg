@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rivendell: enters tapped unless you control a legendary creature (CR 614.1c)"
+cr: ["614.1c", "305.7"]
+verifies: [Rivendell]
+players:
+  - hand: [Rivendell]
+    battlefield: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Rivendell"
+expect:
+  tapped: { Rivendell: true }

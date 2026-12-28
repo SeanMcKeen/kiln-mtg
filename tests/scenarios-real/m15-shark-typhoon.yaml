@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shark Typhoon: whenever you cast a noncreature spell, create an X/X flying Shark, X its mana value (CR 603.2)"
+cr: ["603.2", "202.3"]
+verifies: [Shark Typhoon]
+players:
+  - battlefield: [Shark Typhoon, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Shark Token: [1, 1] }
+  life: { P2: 17 }

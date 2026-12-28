@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Retreat to Coralhelm: landfall: choose one: you may tap or untap target creature (CR 700.2)"
+cr: ["700.2", "701.26b"]
+verifies: [Retreat to Coralhelm]
+players:
+  - battlefield: [Retreat to Coralhelm, { card: Memnite, tapped: true }]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Untap"
+expect:
+  tapped: { Memnite: false }

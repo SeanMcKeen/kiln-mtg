@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Extravagant Replication: at the beginning of your upkeep, create a token copy of another target nonland permanent you control (CR 707.2)"
+cr: ["707.2", "503.1a"]
+verifies: [Extravagant Replication]
+players:
+  - battlefield: [Extravagant Replication, Liquimetal Coating]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - choose: "Target Liquimetal Coating (P1)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Extravagant Replication, Liquimetal Coating, Liquimetal Coating] }

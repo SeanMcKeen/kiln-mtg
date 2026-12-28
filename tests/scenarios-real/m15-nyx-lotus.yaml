@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Nyx Lotus: {T}: choose a color; add mana of that color equal to your devotion to it (CR 700.5, 106.4)"
+cr: ["700.5", "106.4"]
+verifies: [Nyx Lotus]
+players:
+  - battlefield: [Nyx Lotus, { card: Liliana Vess, counters: { loyalty: 5 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Nyx Lotus for {B}{B}"
+expect:
+  pool: { P1: "{B}{B}" }

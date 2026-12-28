@@ -633,6 +633,23 @@ impl Game {
         {
             return false;
         }
+        // CR 205.4e: a legendary instant or sorcery only while its caster
+        // controls a legendary creature or a legendary planeswalker.
+        if let Some(d) = self.obj_def(card)
+            && d.is_legendary()
+            && (d.is(kiln_types::CardType::Instant) || d.is(kiln_types::CardType::Sorcery))
+            && !self.battlefield.iter().any(|&id| {
+                self.chars(id).is_some_and(|c| {
+                    let tl = c.type_line();
+                    c.controller() == p
+                        && tl.has_supertype(kiln_types::Supertype::Legendary)
+                        && (tl.card_types.contains(&kiln_types::CardType::Creature)
+                            || tl.card_types.contains(&kiln_types::CardType::Planeswalker))
+                })
+            })
+        {
+            return false;
+        }
         let zone = self.obj(card).map(|o| o.zone);
         self.active_rule_statics()
             .iter()

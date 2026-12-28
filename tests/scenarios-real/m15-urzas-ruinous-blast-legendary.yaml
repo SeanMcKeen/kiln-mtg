@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Urza's Ruinous Blast: you may cast it only if you control a legendary creature or planeswalker (CR 205.4e)"
+cr: ["205.4e", "601.3"]
+verifies: ["Urza's Ruinous Blast"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: ["Urza's Ruinous Blast"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Urza's Ruinous Blast"] } }
+expect:
+  zones: { P1.hand: ["Urza's Ruinous Blast"] }

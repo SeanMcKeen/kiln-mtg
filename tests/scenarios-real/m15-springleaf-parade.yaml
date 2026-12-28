@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Springleaf Parade: when it enters, create X 1/1 Shapeshifters with changeling (CR 107.3m, 702.73a)"
+cr: ["107.3m", "702.73a"]
+verifies: [Springleaf Parade]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Springleaf Parade]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Springleaf Parade"
+  - choose: "Choose 2"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Springleaf Parade, Shapeshifter Token, Shapeshifter Token] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Slayers' Stronghold: {R}{W}, {T}: target creature gets +2/+0 and gains vigilance and haste (CR 702.20b, 702.10b)"
+cr: ["702.20b", "702.10b"]
+verifies: ["Slayers' Stronghold"]
+players:
+  - battlefield: ["Slayers' Stronghold", Mountain, Plains, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Slayers' Stronghold ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }

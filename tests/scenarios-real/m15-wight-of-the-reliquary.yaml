@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Wight of the Reliquary: gets +1/+1 for each creature card in your graveyard (CR 613.4c)"
+cr: ["613.4c", "604.1"]
+verifies: [Wight of the Reliquary]
+players:
+  - battlefield: [Wight of the Reliquary]
+    graveyard: [Memnite, Grizzly Bears, Island]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Wight of the Reliquary: [4, 4] }
