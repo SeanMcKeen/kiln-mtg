@@ -391,6 +391,8 @@ impl Game {
                 }
                 (OptionalKind::Kicker, 0) => "Don't kick".into(),
                 (OptionalKind::Kicker, _) => "Kick".into(),
+                (OptionalKind::Squad, 0) => "Don't pay squad".into(),
+                (OptionalKind::Squad, _) => "Pay squad".into(),
                 (OptionalKind::Buyback, 0) => "Don't pay buyback".into(),
                 (OptionalKind::Buyback, _) => "Pay buyback".into(),
                 (OptionalKind::ExploreToGraveyard(c), 0) => format!("Keep {} on top", name(*c)),

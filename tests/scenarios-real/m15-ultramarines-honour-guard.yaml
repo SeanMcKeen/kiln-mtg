@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ultramarines Honour Guard: squad paid twice: two token copies of it enter (CR 702.157a); each gives the others +1/+1 (CR 613.4c)"
+cr: ["702.157a", "707.9"]
+verifies: [Ultramarines Honour Guard]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ultramarines Honour Guard]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ultramarines Honour Guard"
+  - choose: "Pay squad"
+  - choose: "Pay squad"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Ultramarines Honour Guard, Ultramarines Honour Guard, Ultramarines Honour Guard] }
+  pt: { Ultramarines Honour Guard: [4, 4] }

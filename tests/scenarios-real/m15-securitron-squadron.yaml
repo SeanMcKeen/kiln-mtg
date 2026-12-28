@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Securitron Squadron: vigilance; squad paid once: a token copy of it enter (CR 702.157a), and each Squadron puts a +1/+1 counter on the token (CR 603.2)"
+cr: ["702.157a", "707.9"]
+verifies: [Securitron Squadron]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Securitron Squadron]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Securitron Squadron"
+  - choose: "Pay squad"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Securitron Squadron, Securitron Squadron] }

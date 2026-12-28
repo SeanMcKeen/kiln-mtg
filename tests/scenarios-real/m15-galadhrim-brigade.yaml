@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Galadhrim Brigade: squad paid once: a token copy of it enter (CR 702.157a); the two Elves pump each other (CR 613.4c)"
+cr: ["702.157a", "707.9"]
+verifies: [Galadhrim Brigade]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Galadhrim Brigade]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Galadhrim Brigade"
+  - choose: "Pay squad"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Galadhrim Brigade, Galadhrim Brigade] }
+  pt: { Galadhrim Brigade: [3, 3] }

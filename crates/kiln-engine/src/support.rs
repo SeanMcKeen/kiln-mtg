@@ -122,7 +122,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             // CR 702.30a: an "unless you pay" cost at upkeep; CR 702.175a: an
             // optional additional cost.
             Ability::Keyword(
-                kiln_cards::ir::Keyword::Echo(c) | kiln_cards::ir::Keyword::Offspring(c),
+                kiln_cards::ir::Keyword::Echo(c)
+                | kiln_cards::ir::Keyword::Offspring(c)
+                | kiln_cards::ir::Keyword::Squad(c),
             ) => cast_cost(c)?,
             // CR 702.120a: added to the cost for each extra mode (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => cast_cost(c)?,
@@ -1301,6 +1303,7 @@ fn quantity(q: &Quantity) -> Check {
                 quantity(otherwise)
             }
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
+            | QuantityExpr::SquadPaid
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::OpponentsAttackedThisCombat
             | QuantityExpr::BlockingThis

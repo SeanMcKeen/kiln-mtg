@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Wasteland Raider: squad paid once: a token copy of it enter (CR 702.157a); each makes each player sacrifice a creature (CR 701.21a)"
+cr: ["702.157a", "701.21a"]
+verifies: [Wasteland Raider]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: [Wasteland Raider]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wasteland Raider"
+  - choose: "Pay squad"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Wasteland Raider ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Wasteland Raider (P1)"
+  - { player: P2, choose: "Sacrifice Memnite (P2)" }
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }

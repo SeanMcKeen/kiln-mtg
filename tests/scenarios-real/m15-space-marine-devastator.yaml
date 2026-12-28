@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Space Marine Devastator: squad paid once: a token copy of it enter (CR 702.157a); each destroys up to one artifact or enchantment (CR 701.8a)"
+cr: ["702.157a", "701.8a"]
+verifies: [Space Marine Devastator]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Space Marine Devastator]
+  - battlefield: [Sol Ring, Glorious Anthem]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Space Marine Devastator"
+  - choose: "Pay squad"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Space Marine Devastator ability 2 on the stack"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Target Glorious Anthem (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring, Glorious Anthem] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Powder Ganger: squad paid once: a token copy of it enter (CR 702.157a); each destroys up to one artifact as it enters (CR 603.2, 701.8a)"
+cr: ["702.157a", "701.8a"]
+verifies: [Powder Ganger]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: [Powder Ganger]
+  - battlefield: [Sol Ring, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Powder Ganger"
+  - choose: "Pay squad"
+  - choose: "Pay with Mountain, Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Powder Ganger ability 2 on the stack"
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Target Ornithopter (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring, Ornithopter] }

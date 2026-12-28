@@ -416,6 +416,9 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// (object, times): how often a spell's squad cost was paid, kept by the
+    /// permanent it becomes (CR 702.157a).
+    pub(crate) squad_paid: Vec<(ObjectId, u32)>,
     /// Spells, then the permanents they became, cast when a sorcery couldn't
     /// have been (CR 307.1), for cards that ask
     /// ([`Condition::CastWhenSorceryCouldnt`](kiln_cards::ir::Condition)).
@@ -747,6 +750,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            squad_paid: Vec::new(),
             instant_cast: Vec::new(),
             haste_spells: Vec::new(),
             bought_back: Vec::new(),
@@ -1378,6 +1382,9 @@ impl Game {
         if !self.haste_spells.is_empty() {
             self.haste_spells.hash(&mut h);
         }
+        if !self.squad_paid.is_empty() {
+            self.squad_paid.hash(&mut h);
+        }
         if !self.kicked.is_empty() {
             self.kicked.hash(&mut h);
         }
@@ -2006,6 +2013,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.squad_paid.is_empty() {
+            self.squad_paid.retain(|x| x.0 != id);
         }
         if !self.designations.is_empty() {
             self.designations.retain(|x| x.0 != id);
@@ -4361,6 +4371,14 @@ impl Game {
             .any(|x| x.card == id && x.player == p && x.any_mana)
     }
 
+    /// How many times `id`'s squad cost was paid (CR 702.157a).
+    pub(crate) fn squad_count(&self, id: ObjectId) -> u32 {
+        self.squad_paid
+            .iter()
+            .find(|x| x.0 == id)
+            .map_or(0, |x| x.1)
+    }
+
     /// Records that `source` dealt damage to creature `id` this turn (CR 120.1).
     fn note_damaged_by(&mut self, source: ObjectId, id: ObjectId) {
         if self.pool.tracks_damaged_by()
@@ -4973,6 +4991,11 @@ impl Game {
                     let (controller, x) = (item.controller, item.x);
                     // CR 702.33d: "if it was kicked" for the permanent too.
                     let kicked = self.kicked.contains(&item.object);
+                    let squad = self
+                        .squad_paid
+                        .iter()
+                        .find(|x| x.0 == item.object)
+                        .map(|x| x.1);
                     let instant_cast = self.instant_cast.contains(&item.object);
                     // Haste riders, the longest first (permanent beats end of turn).
                     let hasty = self
@@ -5000,6 +5023,9 @@ impl Game {
                             }
                             if kicked && !g.kicked.contains(&new) {
                                 g.kicked.push(new);
+                            }
+                            if let Some(n) = squad {
+                                g.squad_paid.push((new, n));
                             }
                             if escaped && !g.copies.contains(&item.object) {
                                 g.escaped.push(new);

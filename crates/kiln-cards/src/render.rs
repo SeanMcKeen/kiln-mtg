@@ -1535,6 +1535,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Plot(c) => format!("plot {}", costs(c)),
         Keyword::Ninjutsu(c) => format!("ninjutsu {}", costs(c)),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
+        Keyword::Squad(c) => format!("squad {}", costs(c)),
         Keyword::Escalate(c) => format!("escalate {}", costs(c)),
         Keyword::Entwine(c) => format!("entwine {}", costs(c)),
         Keyword::Sneak(c) => format!("sneak {}", costs(c)),

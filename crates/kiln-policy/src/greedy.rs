@@ -1212,7 +1212,10 @@ impl Policy for GreedyPolicy {
             DecisionKind::Optional { kind, .. } => match kind {
                 OptionalKind::May => Self::may(view),
                 // Buyback keeps the spell: pay when the mana allows.
-                OptionalKind::Kicker | OptionalKind::Bargain | OptionalKind::Buyback => 1,
+                OptionalKind::Kicker
+                | OptionalKind::Bargain
+                | OptionalKind::Buyback
+                | OptionalKind::Squad => 1,
                 // A gift helps an opponent: promise only when the spell needs it.
                 OptionalKind::Gift => 0,
                 OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),

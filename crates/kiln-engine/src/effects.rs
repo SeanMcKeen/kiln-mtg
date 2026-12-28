@@ -5874,6 +5874,7 @@ impl Game {
                 QuantityExpr::OpponentsDealtCombatDamageThisTurn => {
                     i64::from((self.combat_damaged & !(1u8 << ctx.controller.0)).count_ones())
                 }
+                QuantityExpr::SquadPaid => i64::from(self.squad_count(ctx.source)),
             },
         }
     }

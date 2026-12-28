@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Sicarian Infiltrator: flash; squad paid once: a token copy of it enter (CR 702.157a), and each draws a card as it enters (CR 702.8a, 603.2)"
+cr: ["702.157a", "702.8a"]
+verifies: [Sicarian Infiltrator]
+players:
+  - battlefield: [Island, Island, Island, Test Wastes, Test Wastes]
+    hand: [Sicarian Infiltrator]
+    library: [Memnite, Ornithopter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: "Pass" }
+  - choose: "Cast Sicarian Infiltrator"
+  - choose: "Pay squad"
+  - choose: "Pay with Island, Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Sicarian Infiltrator ability 3 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.battlefield: [Island, Island, Island, Test Wastes, Test Wastes, Sicarian Infiltrator, Sicarian Infiltrator] }

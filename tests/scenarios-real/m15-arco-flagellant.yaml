@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Arco-Flagellant: pay 3 life: it gains indestructible, so it survives Lightning Bolt (CR 702.12b, 119.4)"
+cr: ["702.12b", "119.4"]
+verifies: [Arco-Flagellant]
+players:
+  - battlefield: [Arco-Flagellant, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Arco-Flagellant ability 3"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Arco-Flagellant (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P1: 17 }
+  zones: { P1.battlefield: [Arco-Flagellant, Mountain] }

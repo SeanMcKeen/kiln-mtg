@@ -40,8 +40,10 @@ pub(crate) enum CastStage {
     Done,
     /// CR 702.33a: whether to pay kicker (after the cost is chosen).
     Kicker,
-    /// CR 702.27a: whether to pay buyback (after kicker).
+    /// CR 702.27a: whether to pay buyback (after kicker and squad).
     Buyback,
+    /// CR 702.157a: whether to pay squad once more (after kicker).
+    Squad,
     /// CR 702.47a: which cards to splice onto it (before kicker).
     Splice,
     /// CR 702.166a: whether to bargain (after kicker).
@@ -282,6 +284,14 @@ pub(crate) fn casualty_cost(n: u32) -> Vec<CostPart> {
         },
         count: kiln_cards::ir::Quantity::Fixed(1),
     })]
+}
+
+/// A spell's squad cost (CR 702.157a), if it has one.
+fn squad_cost(def: &CardDef) -> Option<&[CostPart]> {
+    def.abilities.iter().find_map(|a| match a {
+        Ability::Keyword(kiln_cards::ir::Keyword::Squad(c)) => Some(c.as_slice()),
+        _ => None,
+    })
 }
 
 /// A spell's buyback cost (CR 702.27a), if it has one.
@@ -2206,7 +2216,7 @@ impl Game {
                             .all(|x| self.slot_ok(x, t.caster, Some(t.spell), def))
                     });
                 if !kickable {
-                    return self.advance(t, CastStage::Buyback);
+                    return self.advance(t, CastStage::Squad);
                 }
                 let casualty = def
                     .abilities
@@ -2220,6 +2230,30 @@ impl Game {
                         kind: crate::decision::OptionalKind::Kicker,
                     },
                     if casualty { "702.153a" } else { "702.33a" },
+                );
+            }
+            // CR 702.157a, 601.2b: squad is paid any number of times; each
+            // payment is offered only if the total cost with it can be paid.
+            CastStage::Squad => {
+                let payable = squad_cost(def).is_some_and(|b| {
+                    self.spell_shape(def, None, item.cost, item.object, item.controller)
+                        .map(|mut s| {
+                            add_parts(&mut s, b);
+                            s
+                        })
+                        .is_some_and(|s| self.shape_payable(t.caster, &ctx, &s, 0, &[], except))
+                });
+                if !payable {
+                    return self.advance(t, CastStage::Buyback);
+                }
+                self.tasks.push(Task::Cast(t));
+                self.decide(
+                    t.caster,
+                    DecisionKind::Optional {
+                        source: t.spell,
+                        kind: crate::decision::OptionalKind::Squad,
+                    },
+                    "702.157a",
                 );
             }
             // CR 702.27a, 601.2b: offered only if the total cost with it
@@ -3059,6 +3093,15 @@ impl Game {
         {
             add_parts(&mut shape, &k);
         }
+        // CR 702.157a: each squad payment is part of the total cost.
+        if ability.is_none()
+            && let Some(n) = self.squad_paid.iter().find(|x| x.0 == object).map(|x| x.1)
+            && let Some(sq) = squad_cost(def)
+        {
+            for _ in 0..n {
+                add_parts(&mut shape, sq);
+            }
+        }
         // CR 702.27a: a paid buyback is part of the total cost.
         if ability.is_none()
             && self.bought_back.contains(&object)
@@ -3500,7 +3543,21 @@ impl Game {
                 if option == 1 && !self.kicked.contains(&t.spell) {
                     self.kicked.push(t.spell);
                 }
-                self.advance(t, CastStage::Buyback);
+                self.advance(t, CastStage::Squad);
+            }
+            DecisionKind::Optional {
+                kind: crate::decision::OptionalKind::Squad,
+                ..
+            } => {
+                if option == 1 {
+                    match self.squad_paid.iter_mut().find(|x| x.0 == t.spell) {
+                        Some(x) => x.1 += 1,
+                        None => self.squad_paid.push((t.spell, 1)),
+                    }
+                    self.advance(t, CastStage::Squad);
+                } else {
+                    self.advance(t, CastStage::Buyback);
+                }
             }
             DecisionKind::Optional {
                 kind: crate::decision::OptionalKind::Buyback,

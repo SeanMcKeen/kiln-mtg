@@ -919,6 +919,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Echo(cost)) => Some(echo(cost.clone())),
                 Ability::Keyword(ir::Keyword::Soulshift(n)) => Some(soulshift(*n)),
                 Ability::Keyword(ir::Keyword::Offspring(_)) => Some(offspring()),
+                Ability::Keyword(ir::Keyword::Squad(_)) => Some(squad()),
                 Ability::Keyword(ir::Keyword::Foretell(_)) => Some(foretell()),
                 Ability::Keyword(ir::Keyword::Plot(c)) => Some(plot(c.clone())),
                 Ability::Keyword(ir::Keyword::Ninjutsu(cost)) => Some(ninjutsu(cost.clone())),
@@ -4214,6 +4215,27 @@ fn offspring() -> Ability {
                 base_pt: Some([1, 1]),
                 ..ir::CopyExcept::default()
             },
+            remember: None,
+        },
+    })
+}
+
+/// CR 702.157a: "When this creature enters, if its squad cost was paid,
+/// create a token that's a copy of it for each time its squad cost was paid."
+fn squad() -> Ability {
+    let paid = ir::Quantity::Expr(ir::QuantityExpr::SquadPaid);
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Enters(this_filter()),
+        condition: Some(ir::Condition::AtLeast(paid.clone(), ir::Quantity::Fixed(1))),
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: Vec::new(),
+        effect: ir::Effect::CreateTokenCopy {
+            count: Some(paid),
+            controller: None,
+            of: ir::ObjectSet::One(ir::ObjectRef::This),
+            except: ir::CopyExcept::default(),
             remember: None,
         },
     })

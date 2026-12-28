@@ -363,6 +363,9 @@ pub enum Keyword {
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
     /// permanent makes a 1/1 token copy of itself as it enters.
     Offspring(Vec<CostPart>),
+    /// Squad [cost] (CR 702.157a): an additional cost paid any number of
+    /// times; the permanent makes a token copy of itself for each payment.
+    Squad(Vec<CostPart>),
     /// Escalate [cost] (CR 702.120a): paid for each mode chosen beyond the
     /// first.
     Escalate(Vec<CostPart>),
@@ -3557,6 +3560,8 @@ pub enum QuantityExpr {
     CardsInLibrary(PlayerRef),
     /// Opponents dealt combat damage this turn (Tymna).
     OpponentsDealtCombatDamageThisTurn,
+    /// How many times the source's squad cost was paid (CR 702.157a).
+    SquadPaid,
     /// The most cards a player discarded this way (Windfall).
     MostDiscardedThisWay,
     /// A remembered value ("for each permanent destroyed this way": the
