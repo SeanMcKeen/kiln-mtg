@@ -1807,6 +1807,10 @@ fn qty(q: &Quantity) -> String {
         Quantity::Expr(QuantityExpr::X) => "x".into(),
         // "loses that much life": the trigger event's amount.
         Quantity::Expr(QuantityExpr::TriggeringAmount) => "that much".into(),
+        // "mills twice x cards" (Drown in Dreams).
+        Quantity::Expr(QuantityExpr::Times(q, 2)) if **q == Quantity::Expr(QuantityExpr::X) => {
+            "twice x".into()
+        }
         Quantity::Expr(e) => format!("<{e:?}>"),
     }
 }

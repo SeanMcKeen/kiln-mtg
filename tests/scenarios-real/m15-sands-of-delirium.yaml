@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sands of Delirium: {X}, {T}: target player mills X cards (CR 107.3a, 701.17a)"
+cr: ["107.3a", "701.17a", "602.2b"]
+verifies: [Sands of Delirium]
+players:
+  - battlefield: [Sands of Delirium, Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Memnite, Ornithopter, Island, Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sands of Delirium ability 1"
+  - choose: "Choose 2"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

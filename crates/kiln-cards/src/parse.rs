@@ -152,6 +152,38 @@ fn modal_spell(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usize)
         }
         return Some((LineIr::Spell(targets, effect), used));
     }
+    // "choose one. if you control a commander as you cast ~, you may choose
+    // both instead." (Jeska's Will; CR 700.2): a higher maximum if the
+    // condition holds as it's cast.
+    if let Some(cond) = lines[i]
+        .trim_end()
+        .strip_prefix("choose one. if ")
+        .and_then(|r| r.strip_suffix(", you may choose both instead."))
+    {
+        let cond = cond.strip_suffix(" as you cast ~").unwrap_or(cond);
+        // "you control an artifact and an enchantment" (Soul Transfer):
+        // both are "you control".
+        let cond = match cond.split_once(" and ") {
+            Some((a, b))
+                if a.starts_with("you control ")
+                    && !b.starts_with("you control ")
+                    && !b.starts_with("an opponent controls ") =>
+            {
+                format!("{a} and you control {b}")
+            }
+            _ => cond.to_owned(),
+        };
+        let condition = if cond == "you control a commander" {
+            Condition::ControlCommander
+        } else {
+            free_cast_condition(&cond)?
+        };
+        let (targets, mut effect, used) = modal_modes(lines, i, 1, Some(1), lint, Ctx::default())?;
+        if let Effect::Modal { max_if, .. } = &mut effect {
+            *max_if = Some(Box::new(crate::ir::MaxIf { condition, max: 2 }));
+        }
+        return Some((LineIr::Spell(targets, effect), used));
+    }
     let (min, max) = modal_header(&lines[i])?;
     let (targets, effect, used) = modal_modes(lines, i, min, max, lint, Ctx::default())?;
     Some((LineIr::Spell(targets, effect), used))
@@ -10027,6 +10059,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 count: Quantity::Expr(QuantityExpr::TriggeringAmount),
                 remember: None,
             })
+        } else if probe.lit(" mills twice x cards") {
+            // "target player mills twice x cards" (Drown in Dreams; CR 107.3a).
+            Some(Effect::Mill {
+                who: who.clone(),
+                count: Quantity::Expr(QuantityExpr::Times(
+                    Box::new(Quantity::Expr(QuantityExpr::X)),
+                    2,
+                )),
+                remember: None,
+            })
+        } else if probe.lit(" mills x cards") {
+            Some(Effect::Mill {
+                who: who.clone(),
+                count: Quantity::Expr(QuantityExpr::X),
+                remember: None,
+            })
         } else if probe.lit(" mills ") {
             let n = probe.number()?;
             (probe.lit(" cards") || probe.lit(" card")).then(|| Effect::Mill {
@@ -14435,6 +14483,11 @@ fn cast_window(text: &str) -> Option<Condition> {
 /// "an opponent controls an Island and you control a Mountain": each part
 /// "an opponent controls a [filter]" or "you control a [filter]".
 fn free_cast_condition(text: &str) -> Option<Condition> {
+    // "If you control a commander, you may cast ~ without paying its mana
+    // cost" (Flawless Maneuver; CR 903.3).
+    if text == "you control a commander" {
+        return Some(Condition::ControlCommander);
+    }
     let mut parts = Vec::new();
     for part in text.split(" and ") {
         let (rest, rel) = match part.strip_prefix("an opponent controls ") {

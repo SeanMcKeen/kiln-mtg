@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Coral Colony: defender; {1}{U}, {T}: target player mills X cards, where X is the number of creatures you control with defender (CR 702.3b, 701.17a)"
+cr: ["107.3a", "701.17a", "602.2b"]
+verifies: [Coral Colony]
+players:
+  - battlefield: [Coral Colony, Doorkeeper, Island, Test Wastes]
+  - battlefield: []
+    library: [Memnite, Ornithopter, Island, Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Coral Colony ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }

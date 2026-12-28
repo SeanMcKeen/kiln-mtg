@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Klauth's Will: Breathe Flame: X damage to each creature without flying (CR 700.2, 107.3a)"
+cr: ["700.2", "107.3a"]
+verifies: ["Klauth's Will"]
+players:
+  - battlefield: [Mountain, Mountain, Forest, Test Wastes, Test Wastes]
+    hand: ["Klauth's Will"]
+  - battlefield: [Grizzly Bears, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Klauth's Will"
+  - choose: "Mode 1"
+  - choose: "Choose 2"
+  - choose: "Pay with Mountain, Mountain, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Ornithopter] }

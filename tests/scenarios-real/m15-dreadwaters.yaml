@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dreadwaters: target player mills X cards, where X is the number of lands you control (CR 701.17a)"
+cr: ["701.17a", "107.3"]
+verifies: [Dreadwaters]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dreadwaters]
+  - battlefield: []
+    library: [Memnite, Ornithopter, Island, Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dreadwaters"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter, Island, Swamp], P2.library: [Forest] }

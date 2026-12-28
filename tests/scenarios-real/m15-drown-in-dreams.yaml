@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Drown in Dreams: with a commander, both modes: target player draws X cards and mills twice X cards (CR 700.2, 107.3a)"
+cr: ["700.2", "107.3a", "701.17a"]
+verifies: [Drown in Dreams]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Drown in Dreams]
+    commanders: [{ card: "Thrasios, Triton Hero", zone: battlefield }]
+  - battlefield: []
+    library: [Memnite, Ornithopter, Island, Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Drown in Dreams"
+  - choose: "Mode 1"
+  - choose: "Mode 2"
+  - choose: "Choose 1"
+  - choose: "Target P2"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Memnite], P2.graveyard: [Ornithopter, Island], P2.library: [Swamp, Forest] }

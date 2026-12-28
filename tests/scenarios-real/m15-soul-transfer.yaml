@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Soul Transfer: choose one, or both if you control an artifact and an enchantment as you cast it (CR 700.2)"
+cr: ["700.2", "601.2b"]
+verifies: [Soul Transfer]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Memnite, Glorious Anthem]
+    hand: [Soul Transfer]
+    graveyard: [Ornithopter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul Transfer"
+  - choose: "Mode 1"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P1.hand: [Ornithopter] }

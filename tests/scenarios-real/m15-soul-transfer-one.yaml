@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soul Transfer: without an artifact and an enchantment, only one mode (CR 700.2)"
+cr: ["700.2", "601.2b"]
+verifies: [Soul Transfer]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Soul Transfer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul Transfer"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

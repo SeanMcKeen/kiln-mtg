@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Flawless Maneuver: free while you control a commander; creatures you control gain indestructible until end of turn (CR 903.3d, 702.12b)"
+cr: ["903.3d", "118.9", "702.12b"]
+verifies: [Flawless Maneuver]
+players:
+  - battlefield: [Memnite, Mountain]
+    hand: [Flawless Maneuver, Lightning Bolt]
+    commanders: [{ card: "Thrasios, Triton Hero", zone: battlefield }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flawless Maneuver"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Memnite, Mountain, "Thrasios, Triton Hero"], P1.graveyard: [Flawless Maneuver, Lightning Bolt] }
