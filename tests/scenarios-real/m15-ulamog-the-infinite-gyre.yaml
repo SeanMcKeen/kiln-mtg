@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ulamog, the Infinite Gyre: when it is put into a graveyard from anywhere, its owner shuffles their graveyard into their library (CR 113.6k, 701.24a)"
+cr: ["113.6k", "701.24a"]
+verifies: ["Ulamog, the Infinite Gyre"]
+players:
+  - battlefield: ["Ulamog, the Infinite Gyre", Viscera Seer]
+    graveyard: [Island]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Ulamog, the Infinite Gyre (P1)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [], P1.library: ["Ulamog, the Infinite Gyre", Island, Swamp], P1.battlefield: [Viscera Seer] }

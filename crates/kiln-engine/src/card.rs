@@ -5152,7 +5152,8 @@ impl CardPool {
             |a| matches!(a, Ability::Triggered(t) if matches!(t.trigger, ir::Trigger::State(_))),
         );
         self.has_graveyard_triggers |= def.abilities.iter().any(|a| {
-            matches!(a, Ability::Triggered(t) if t.condition == Some(ir::Condition::ThisInGraveyard))
+            matches!(a, Ability::Triggered(t) if t.condition == Some(ir::Condition::ThisInGraveyard)
+                || matches!(&t.trigger, ir::Trigger::PutIntoGraveyardFromAnywhere(f) if f.this))
         });
         self.tracks_echo |= def
             .abilities

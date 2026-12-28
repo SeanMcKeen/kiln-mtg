@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Reminisce: target player shuffles their graveyard into their library (CR 701.24a)"
+cr: ["701.24a", "115.1"]
+verifies: [Reminisce]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Reminisce"]
+    library: [Forest]
+  - graveyard: [Grizzly Bears, Island]
+    library: [Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reminisce"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Grizzly Bears, Island, Swamp] }

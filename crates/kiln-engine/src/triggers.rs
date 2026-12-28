@@ -469,7 +469,11 @@ impl Game {
                 for &source in &self.player(owner).graveyard {
                     let Some(o) = self.obj(source) else { continue };
                     for (ability, t) in self.triggered(o.def) {
-                        if t.condition != Some(kiln_cards::ir::Condition::ThisInGraveyard) {
+                        // "When ~ is put into a graveyard from anywhere"
+                        // functions there too (CR 113.6k).
+                        if t.condition != Some(kiln_cards::ir::Condition::ThisInGraveyard)
+                            && !matches!(&t.trigger, Trigger::PutIntoGraveyardFromAnywhere(f) if f.this)
+                        {
                             continue;
                         }
                         if let Some(info) = self.trigger_hit(&t.trigger, source, owner, e)
@@ -918,6 +922,18 @@ impl Game {
                 };
                 // Torpor Orb (CR 613.11): creatures entering don't trigger.
                 (ok && self.entering_triggers(*id)).then(|| seen(Some(*id), Some(o.controller)))
+            }
+            (
+                Trigger::PutIntoGraveyardFromAnywhere(f),
+                Event::ZoneChange {
+                    to: ZoneId::Graveyard(gy),
+                    new,
+                    ..
+                },
+            ) if f.this => {
+                // "When ~ is put into a graveyard from anywhere": seen from
+                // the graveyard it went to (CR 113.6k).
+                (*new == source).then(|| seen(Some(*new), Some(*gy)))
             }
             (
                 Trigger::PutIntoGraveyardFromAnywhere(f),

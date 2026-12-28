@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Primal Command: choose two: target player gains 7 life; target player shuffles their graveyard into their library (CR 700.2, 701.24a)"
+cr: ["700.2", "701.24a"]
+verifies: [Primal Command]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Primal Command]
+  - graveyard: [Grizzly Bears, Island]
+    library: [Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primal Command"
+  - choose: "Mode 1"
+  - choose: "Mode 3"
+  - choose: "Target P1"
+  - choose: "Target P2"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Grizzly Bears, Island, Swamp] }
+  life: { P1: 27 }

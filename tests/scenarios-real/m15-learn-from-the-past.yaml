@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Learn from the Past: target player shuffles their graveyard into their library (CR 701.24a); draw a card"
+cr: ["701.24a", "115.1"]
+verifies: [Learn from the Past]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Learn from the Past"]
+    library: [Forest]
+  - graveyard: [Grizzly Bears, Island]
+    library: [Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Learn from the Past"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Grizzly Bears, Island, Swamp], P1.hand: [Forest] }

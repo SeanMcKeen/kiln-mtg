@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cranial Archive: exile it: target player shuffles their graveyard into their library (CR 701.24a, 602.2)"
+cr: ["701.24a", "602.2"]
+verifies: [Cranial Archive]
+players:
+  - battlefield: [Cranial Archive, Test Wastes, Test Wastes]
+    library: [Forest]
+  - graveyard: [Grizzly Bears, Island]
+    library: [Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cranial Archive ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Grizzly Bears, Island, Swamp], exile: [Cranial Archive], P1.hand: [Forest] }

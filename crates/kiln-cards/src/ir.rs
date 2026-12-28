@@ -4150,6 +4150,37 @@ pub fn shuffle_into_library_instead() -> Effect {
     ])
 }
 
+/// "[who] shuffles their graveyard into their library" (CR 701.24a): the
+/// whole graveyard goes into that library, which is then shuffled.
+#[must_use]
+pub fn shuffle_graveyard_into_library(who: PlayerRef) -> Effect {
+    Effect::Seq(vec![
+        Effect::Move {
+            what: ObjectSet::Zone {
+                owner: who.clone(),
+                zone: ZoneName::Graveyard,
+            },
+            to: Destination::TopOfLibrary,
+            under_owners: false,
+        },
+        Effect::Shuffle(who),
+    ])
+}
+
+/// "Shuffle it into its owner's library" (Worldspine Wurm's trigger, from
+/// the graveyard; CR 701.24a). A new object by then isn't moved (CR 400.7).
+#[must_use]
+pub fn shuffle_this_into_library() -> Effect {
+    Effect::Seq(vec![
+        Effect::Move {
+            what: ObjectSet::One(ObjectRef::This),
+            to: Destination::TopOfLibrary,
+            under_owners: false,
+        },
+        Effect::Shuffle(PlayerRef::OwnerOf(ObjectRef::This)),
+    ])
+}
+
 pub fn connive(what: ObjectRef) -> Effect {
     let who = match what {
         ObjectRef::This => PlayerRef::You,

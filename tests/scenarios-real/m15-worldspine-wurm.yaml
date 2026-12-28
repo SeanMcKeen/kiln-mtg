@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Worldspine Wurm: dies: three 5/5 Wurms, and it is shuffled into its owner's library (CR 113.6k, 701.24a, 603.3b)"
+cr: ["113.6k", "701.24a", "603.3b"]
+verifies: [Worldspine Wurm]
+players:
+  - battlefield: [Worldspine Wurm, Viscera Seer]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Worldspine Wurm (P1)"
+  - choose: "Put Worldspine Wurm ability 3 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [], P1.library: [Worldspine Wurm, Swamp], P1.battlefield: [Viscera Seer, Wurm Token, Wurm Token, Wurm Token] }

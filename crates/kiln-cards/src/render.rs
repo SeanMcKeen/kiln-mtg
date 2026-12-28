@@ -3464,6 +3464,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         count: Quantity::Fixed(1),
     };
     match e {
+        // Worldspine Wurm (CR 701.24a).
+        e if *e == crate::ir::shuffle_this_into_library() => {
+            "shuffle it into its owner's library".into()
+        }
+        // Feldon's Cane (CR 701.24a).
+        Effect::Seq(v)
+            if matches!(v.last(), Some(Effect::Shuffle(who))
+                if *e == crate::ir::shuffle_graveyard_into_library(who.clone())) =>
+        {
+            let Some(Effect::Shuffle(who)) = v.last() else {
+                return String::new();
+            };
+            if *who == PlayerRef::You {
+                "shuffle your graveyard into your library".into()
+            } else if *who == PlayerRef::OwnerOf(ObjectRef::This) {
+                "its owner shuffles their graveyard into their library".into()
+            } else {
+                format!(
+                    "{} shuffles their graveyard into their library",
+                    player(who, t)
+                )
+            }
+        }
         // Dark Confidant.
         Effect::Seq(v)
             if matches!(v.first(), Some(Effect::Reveal(w)) if *w == top)
@@ -6650,6 +6673,9 @@ fn trigger_raw(tr: &Trigger) -> String {
             format!("whenever a {} becomes blocked", filter_phrase(f, false))
         }
         Trigger::AttacksAlone(f) => format!("whenever a {} attacks alone", filter_phrase(f, false)),
+        Trigger::PutIntoGraveyardFromAnywhere(f) if f.this => {
+            "when ~ is put into a graveyard from anywhere".into()
+        }
         Trigger::PutIntoGraveyardFromAnywhere(f) => {
             let mut g = f.clone();
             let whose = std::mem::take(&mut g.owner);

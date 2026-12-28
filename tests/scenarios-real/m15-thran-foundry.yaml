@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thran Foundry: exile it: target player shuffles their graveyard into their library (CR 701.24a, 602.2)"
+cr: ["701.24a", "602.2"]
+verifies: [Thran Foundry]
+players:
+  - battlefield: [Thran Foundry, Test Wastes]
+    library: [Forest]
+  - graveyard: [Grizzly Bears, Island]
+    library: [Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thran Foundry ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Grizzly Bears, Island, Swamp], exile: [Thran Foundry] }

@@ -8110,6 +8110,35 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "target player shuffles their graveyard into their library" (Feldon's
+    // Cane), "shuffle your graveyard into your library" (CR 701.24a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if ctx.trigger
+        && !ctx.about_other
+        && ctx.targets.is_empty()
+        && probe.lit("shuffle it into its owner's library")
+    {
+        *c = probe;
+        return Some(crate::ir::shuffle_this_into_library());
+    }
+    let who = if probe.lit("shuffle your graveyard into your library") {
+        Some(PlayerRef::You)
+    } else if probe.lit("its owner shuffles their graveyard into their library") {
+        // Emrakul, the Aeons Torn: the card's owner, wherever it went.
+        Some(PlayerRef::OwnerOf(ObjectRef::This))
+    } else if let Some(p @ PlayerRef::Target(_)) = player(&mut probe, ctx)
+        && probe.lit(" shuffles their graveyard into their library")
+    {
+        Some(p)
+    } else {
+        None
+    };
+    if let Some(who) = who {
+        *c = probe;
+        return Some(crate::ir::shuffle_graveyard_into_library(who));
+    }
+    ctx.targets.truncate(mark);
     // "put target creature on top of its owner's library" (CR 401.4).
     let mark = ctx.targets.len();
     let mut probe = *c;
@@ -12132,6 +12161,11 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ becomes tapped") {
         // CR 701.26a.
         Trigger::BecomesTapped(this)
+    } else if c.s == "~ is put into a graveyard from anywhere" {
+        // Emrakul, the Aeons Torn: it triggers from the graveyard it went
+        // to, whatever zone it left (CR 113.6k).
+        c.lit("~ is put into a graveyard from anywhere");
+        Trigger::PutIntoGraveyardFromAnywhere(this)
     } else if let Some(attacker) = {
         // "whenever ~ blocks a creature with flying" (High-Rise Sawjack):
         // once for each such creature it blocks (CR 509.3a).
@@ -15832,6 +15866,40 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn graveyard_shuffles_and_from_anywhere_triggers() {
+        // CR 701.24a: the whole graveyard, then a shuffle.
+        let p = one(
+            "Target player shuffles their graveyard into their library.",
+            "Reminisce",
+            true,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Spell(s) if s.effect == crate::ir::shuffle_graveyard_into_library(PlayerRef::Target(0))
+        ));
+        // CR 113.6k: the Eldrazi titans' trigger works from the graveyard.
+        let p = one(
+            "When Kozilek is put into a graveyard from anywhere, its owner shuffles their graveyard into their library.",
+            "Kozilek",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if matches!(&t.trigger, Trigger::PutIntoGraveyardFromAnywhere(f) if f.this)
+                && t.effect == crate::ir::shuffle_graveyard_into_library(PlayerRef::OwnerOf(ObjectRef::This))
+        ));
+        let p = one(
+            "When Dread is put into a graveyard from anywhere, shuffle it into its owner's library.",
+            "Dread",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if t.effect == crate::ir::shuffle_this_into_library()
+        ));
     }
 
     #[test]

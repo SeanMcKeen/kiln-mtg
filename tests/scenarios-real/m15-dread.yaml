@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dread: when it is put into a graveyard from anywhere, shuffle it into its owner's library (CR 113.6k, 701.24a)"
+cr: ["113.6k", "701.24a"]
+verifies: [Dread]
+players:
+  - battlefield: [Dread, Viscera Seer]
+    graveyard: [Island]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Dread (P1)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], P1.library: [Dread, Swamp] }
