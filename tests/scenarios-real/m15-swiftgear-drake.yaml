@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Swiftgear Drake: when it enters, put target card from a graveyard on the bottom of its owner's library (CR 401.4, 603.2)"
+cr: ["401.4", "603.2"]
+verifies: [Swiftgear Drake]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Swiftgear Drake"]
+  - graveyard: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swiftgear Drake"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [] }
+  library_top: { P2: [Island, Grizzly Bears] }

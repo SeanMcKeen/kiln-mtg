@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Lost in Space: the target's owner puts it on their choice of the top or bottom of their library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Lost in Space]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Lost in Space"]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lost in Space"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  - choose: "Put into graveyard Test Wastes"
+expect:
+  zones: { P2.battlefield: [], P1.graveyard: [Test Wastes, Lost in Space] }
+  library_top: { P2: [Island, Grizzly Bears] }

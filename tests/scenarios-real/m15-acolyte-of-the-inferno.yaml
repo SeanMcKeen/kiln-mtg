@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Acolyte of the Inferno: whenever it becomes blocked by a creature, it deals 2 damage to that creature (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Acolyte of the Inferno]
+players:
+  - battlefield: [Acolyte of the Inferno]
+    library: [Island, Island]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Acolyte of the Inferno attacks P2"
+  - pass_all
+  - choose: "Grizzly Bears blocks Acolyte of the Inferno (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Condemn: put target attacking creature on the bottom of its owner's library; its controller gains life equal to its toughness (CR 401.4, 608.2h)"
+cr: ["401.4", "608.2h", "506.4"]
+verifies: [Condemn]
+players:
+  - battlefield: [Plains]
+    hand: [Condemn]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - choose: "Pass"
+  - choose: "Cast Condemn"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Island, Hill Giant] }
+  life: { P2: 23 }

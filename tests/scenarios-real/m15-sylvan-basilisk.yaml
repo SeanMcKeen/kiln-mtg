@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sylvan Basilisk: whenever it becomes blocked by a creature, destroy that creature (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Sylvan Basilisk]
+players:
+  - battlefield: [Sylvan Basilisk]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sylvan Basilisk attacks P2"
+  - pass_all
+  - choose: "Hill Giant blocks Sylvan Basilisk (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

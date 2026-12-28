@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Elven Warhounds: whenever it becomes blocked by a creature, put that creature on top of its owner's library (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Elven Warhounds]
+players:
+  - battlefield: [Elven Warhounds]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Elven Warhounds attacks P2"
+  - pass_all
+  - choose: "Hill Giant blocks Elven Warhounds (P1)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Hill Giant, Island] }

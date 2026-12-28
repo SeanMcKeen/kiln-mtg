@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bant Charm: put target permanent on the bottom of its owner's library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Bant Charm]
+players:
+  - battlefield: [Forest, Plains, Island]
+    hand: ["Bant Charm"]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bant Charm"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Island, Grizzly Bears] }

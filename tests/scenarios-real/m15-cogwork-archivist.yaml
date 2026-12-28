@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cogwork Archivist: put target card from a graveyard on the bottom of its owner's library (CR 401.4, 602.2)"
+cr: ["401.4", "602.2"]
+verifies: [Cogwork Archivist]
+players:
+  - battlefield: ["Cogwork Archivist", Test Wastes, Test Wastes]
+  - graveyard: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cogwork Archivist ability 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [] }
+  library_top: { P2: [Island, Grizzly Bears] }

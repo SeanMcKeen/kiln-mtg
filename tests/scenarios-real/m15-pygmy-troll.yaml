@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pygmy Troll: whenever it becomes blocked by a creature, it gets +1/+1 until end of turn (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Pygmy Troll]
+players:
+  - battlefield: [Pygmy Troll]
+    library: [Island, Island]
+  - battlefield: [Wall of Wood]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Pygmy Troll attacks P2"
+  - pass_all
+  - choose: "Wall of Wood blocks Pygmy Troll (P1)"
+  - pass_all
+expect:
+  pt: { Pygmy Troll: [2, 2] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grasping Giant: whenever it becomes blocked by a creature, exile that creature until this creature leaves the battlefield (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Grasping Giant]
+players:
+  - battlefield: [Grasping Giant]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grasping Giant attacks P2"
+  - pass_all
+  - choose: "Hill Giant blocks Grasping Giant (P1)"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P2.battlefield: [] }

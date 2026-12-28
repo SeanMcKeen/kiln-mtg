@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Brutalizer Exarch: when it enters, put target noncreature permanent on the bottom of its owner's library (CR 401.4, 700.2)"
+cr: ["401.4", "700.2"]
+verifies: [Brutalizer Exarch]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Brutalizer Exarch]
+  - battlefield: [Forest, Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Brutalizer Exarch"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - choose: "Target Forest (P2)"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears] }
+  library_top: { P2: [Island, Forest] }

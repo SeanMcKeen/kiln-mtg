@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mystic Repeal: put target permanent on the bottom of its owner's library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Mystic Repeal]
+players:
+  - battlefield: [Forest]
+    hand: ["Mystic Repeal"]
+  - battlefield: [Food Chain]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mystic Repeal"
+  - choose: "Target Food Chain (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Island, Food Chain] }

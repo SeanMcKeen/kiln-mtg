@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Forced Landing: put target permanent on the bottom of its owner's library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Forced Landing]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Forced Landing"]
+  - battlefield: [Serra Angel]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Forced Landing"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Island, Serra Angel] }

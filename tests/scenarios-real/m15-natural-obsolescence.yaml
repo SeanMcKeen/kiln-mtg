@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Natural Obsolescence: put target permanent on the bottom of its owner's library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Natural Obsolescence]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Natural Obsolescence"]
+  - battlefield: [Memnite]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Natural Obsolescence"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Island, Memnite] }

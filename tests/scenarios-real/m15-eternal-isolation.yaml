@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eternal Isolation: put target permanent on the bottom of its owner's library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Eternal Isolation]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Eternal Isolation"]
+  - battlefield: [Serra Angel]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eternal Isolation"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Island, Serra Angel] }

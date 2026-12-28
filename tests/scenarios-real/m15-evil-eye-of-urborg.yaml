@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Evil Eye of Urborg: whenever it becomes blocked by a creature, destroy that creature (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Evil Eye of Urborg]
+players:
+  - battlefield: [Evil Eye of Urborg]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Evil Eye of Urborg attacks P2"
+  - pass_all
+  - choose: "Hill Giant blocks Evil Eye of Urborg (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

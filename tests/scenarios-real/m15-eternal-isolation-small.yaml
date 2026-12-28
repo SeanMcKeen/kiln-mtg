@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Eternal Isolation: a creature with power 3 isn't a legal target (CR 115.1, 601.2c)"
+cr: ["115.1", "601.2c"]
+verifies: [Eternal Isolation]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Eternal Isolation]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Cast Eternal Isolation"] } }

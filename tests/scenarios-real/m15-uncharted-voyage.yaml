@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Uncharted Voyage: the target's owner puts it on their choice of the top or bottom of their library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Uncharted Voyage]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Uncharted Voyage"]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Uncharted Voyage"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "No"
+  - choose: "Put into graveyard Test Wastes"
+expect:
+  zones: { P2.battlefield: [], P1.graveyard: [Test Wastes, Uncharted Voyage] }
+  library_top: { P2: [Grizzly Bears, Island] }

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Spirit Loop: whenever enchanted creature deals damage, you gain that much life (CR 120.3a, 603.2)"
+cr: ["120.3a", "603.2", "303.4"]
+verifies: [Spirit Loop]
+players:
+  - battlefield: [Plains, Test Wastes, Hill Giant]
+    hand: [Spirit Loop]
+    library: [Island, Island, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spirit Loop"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

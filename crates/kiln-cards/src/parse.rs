@@ -8024,7 +8024,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mut probe = *c;
     if probe.lit("put ")
         && let Some(what) = objects(&mut probe, ctx)
-        && let Some(to) = if probe.lit(" on the bottom of your library") {
+        && let Some(to) = if probe.lit(" on the bottom of your library")
+            || probe.lit(" on the bottom of its owner's library")
+        {
+            // A card goes to its owner's library (CR 400.3).
             Some(Destination::BottomOfLibrary)
         } else if probe.lit(" on top of your library")
             || probe.lit(" on top of its owner's library")
@@ -8047,10 +8050,21 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // owner chooses the bottom, or else it goes on top.
     let mark = ctx.targets.len();
     let mut probe = *c;
-    if probe.lit("the owner of ")
-        && let Some(what @ ObjectSet::One(ObjectRef::Target(t))) = objects(&mut probe, ctx)
+    let slot = if probe.lit("the owner of ")
+        && let Some(ObjectSet::One(ObjectRef::Target(t))) = objects(&mut probe, ctx)
         && probe.lit(" puts it on their choice of the top or bottom of their library")
     {
+        Some(t)
+    } else {
+        // "target creature's owner puts it on …" (Misleading Motes).
+        ctx.targets.truncate(mark);
+        probe = *c;
+        target(&mut probe, ctx).filter(|_| {
+            probe.lit("'s owner puts it on their choice of the top or bottom of their library")
+        })
+    };
+    if let Some(t) = slot {
+        let what = ObjectSet::One(ObjectRef::Target(t));
         *c = probe;
         let to = |to| Effect::Move {
             what: what.clone(),
@@ -12033,6 +12047,13 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::Dies(this)
     } else if c.lit("~ attacks or blocks") {
         Trigger::AnyOf(vec![Trigger::Attacks(this.clone()), Trigger::Blocks(this)])
+    } else if c.s == "~ becomes blocked by a creature" {
+        // Once for each creature blocking it (CR 509.3d; Pygmy Troll).
+        c.lit("~ becomes blocked by a creature");
+        Trigger::BecomesBlockedBy(ObjectFilter {
+            types: vec!["creature".into()],
+            ..ObjectFilter::default()
+        })
     } else if c.lit("~ blocks or becomes blocked by a creature") {
         // Once per creature it blocks or is blocked by, which is the
         // triggering object (CR 509.3a, 509.3d).
@@ -12053,6 +12074,18 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ deals damage") && c.done() {
         // "whenever ~ deals damage, you gain that much life" (CR 120.3).
         Trigger::DealsDamage(this)
+    } else if matches!(
+        c.s,
+        "enchanted creature deals damage" | "equipped creature deals damage"
+    ) {
+        let whole = c.s;
+        c.lit(whole);
+        // Armadillo Cloak, Spirit Link (CR 303.4, 120.3).
+        Trigger::DealsDamage(ObjectFilter {
+            types: vec!["creature".into()],
+            attached: true,
+            ..ObjectFilter::default()
+        })
     } else if let Some(k) = counters_put_on_this(&mut c) {
         // Basking Broodscale (CR 122.6).
         Trigger::CountersPutOnThis(k)
@@ -15759,6 +15792,44 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn blocked_by_attached_damage_and_owner_library_bottom() {
+        // CR 509.3d: once for each creature blocking it.
+        let p = one(
+            "Whenever Pygmy Troll becomes blocked by a creature, Pygmy Troll gets +1/+1 until end of turn.",
+            "Pygmy Troll",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if matches!(&t.trigger, Trigger::BecomesBlockedBy(f) if f.types == ["creature"])
+        ));
+        // An Aura's "enchanted creature deals damage" (Spirit Link).
+        let p = one(
+            "Whenever enchanted creature deals damage, you gain that much life.",
+            "Spirit Link",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if matches!(&t.trigger, Trigger::DealsDamage(f) if f.attached)
+        ));
+        // CR 400.3: any graveyard's card goes to its owner's library; and
+        // "target creature's owner puts it …" reads as "the owner of …".
+        for (text, name) in [
+            (
+                "{T}: Put target card from a graveyard on the bottom of its owner's library.",
+                "Junktroller",
+            ),
+            (
+                "Target creature's owner puts it on their choice of the top or bottom of their library.",
+                "Misleading Motes",
+            ),
+        ] {
+            one(text, name, name == "Misleading Motes");
+        }
     }
 
     #[test]

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Unlucky Drop: the target's owner puts it on their choice of the top or bottom of their library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Unlucky Drop]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Unlucky Drop"]
+  - battlefield: [Memnite]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unlucky Drop"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "No"
+expect:
+  zones: { P2.battlefield: [] }
+  library_top: { P2: [Memnite, Island] }

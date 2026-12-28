@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rabid Wolverines: whenever it becomes blocked by a creature, it gets +1/+1 until end of turn (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Rabid Wolverines]
+players:
+  - battlefield: [Rabid Wolverines]
+    library: [Island, Island]
+  - battlefield: [Wall of Wood]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rabid Wolverines attacks P2"
+  - pass_all
+  - choose: "Wall of Wood blocks Rabid Wolverines (P1)"
+  - pass_all
+expect:
+  pt: { Rabid Wolverines: [5, 5] }

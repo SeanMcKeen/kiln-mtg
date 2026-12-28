@@ -34,6 +34,19 @@ pub fn canonical(text: &str) -> Vec<String> {
             &lower[j + " cards from their graveyard to the battlefield".len()..]
         );
     }
+    // "target creature's owner puts it on their choice of the top or
+    // bottom" (Misleading Motes) is "the owner of target creature puts it …".
+    const CHOICE: &str = "'s owner puts it on their choice of the top or bottom";
+    if let Some(j) = lower.find(CHOICE)
+        && let Some(i) = lower[..j].rfind("target ")
+    {
+        lower = format!(
+            "{}the owner of {} puts it on their choice of the top or bottom{}",
+            &lower[..i],
+            &lower[i..j],
+            &lower[j + CHOICE.len()..]
+        );
+    }
     // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
     // long as it's untapped".
     if let Some(rest) = lower.strip_prefix("as long as ~ is untapped, ") {
@@ -5541,7 +5554,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             what,
             to: Destination::BottomOfLibrary,
             under_owners: false,
-        } => format!("put {} on the bottom of your library", objects(what, t)),
+        } => {
+            // A target that may be anyone's goes to its owner's library.
+            let theirs = matches!(what, ObjectSet::One(ObjectRef::Target(i))
+                if matches!(t.get(usize::from(*i)).map(|s| &s.what),
+                    Some(crate::ir::TargetKind::Object(f)) if f.owner != PlayerRel::You));
+            format!(
+                "put {} on the bottom of {} library",
+                objects(what, t),
+                if theirs { "its owner's" } else { "your" }
+            )
+        }
         Effect::Move {
             what: what @ ObjectSet::One(ObjectRef::Target(i)),
             to: Destination::Battlefield,
@@ -6505,6 +6528,18 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::BecomesMonstrous => "when ~ becomes monstrous".into(),
         Trigger::Exploits => "when ~ exploits a creature".into(),
         Trigger::DealsDamage(f) if f.this => "whenever ~ deals damage".into(),
+        // Equipment reads "equipped creature"; the same IR (CR 301.5).
+        Trigger::DealsDamage(f)
+            if f.attached
+                && *f
+                    == (ObjectFilter {
+                        types: vec!["creature".into()],
+                        attached: true,
+                        ..ObjectFilter::default()
+                    }) =>
+        {
+            "whenever enchanted creature deals damage".into()
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Enters(a), Trigger::LeavesBattlefield(b)] if a.this && b.this) => {
             "when ~ enters or leaves the battlefield".into()
         }
@@ -6589,6 +6624,9 @@ fn trigger_raw(tr: &Trigger) -> String {
             format!("whenever {s} {} life", verb(s, "lose"))
         }
         Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
+        Trigger::BecomesBlockedBy(b) if b.types == ["creature"] && b.zone.is_none() => {
+            "whenever ~ becomes blocked by a creature".into()
+        }
         Trigger::RingTemptsYou => "whenever the ring tempts you".into(),
         Trigger::AttackerBlockedBy { attacker, blocker } if blocker.this => format!(
             "whenever ~ blocks {} {}",

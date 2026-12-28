@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Vanish from Sight: the target's owner puts it on their choice of the top or bottom of their library (CR 401.4)"
+cr: ["401.4", "608.2c"]
+verifies: [Vanish from Sight]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Vanish from Sight"]
+  - battlefield: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vanish from Sight"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P2, options: ["No", "Yes"] } }
+  - choose: "Yes"
+  - choose: "Put into graveyard Test Wastes"
+expect:
+  zones: { P2.battlefield: [], P1.graveyard: [Test Wastes, Vanish from Sight] }
+  library_top: { P2: [Island, Grizzly Bears] }

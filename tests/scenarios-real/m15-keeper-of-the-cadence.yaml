@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Keeper of the Cadence: put target artifact, instant, or sorcery card from a graveyard on the bottom of its owner's library (CR 401.4, 602.2)"
+cr: ["401.4", "602.2"]
+verifies: [Keeper of the Cadence]
+players:
+  - battlefield: [Keeper of the Cadence, Test Wastes, Test Wastes, Test Wastes]
+  - graveyard: [Memnite, Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Keeper of the Cadence ability 1"
+  - check: { decision: { player: P1, options: ["Target Memnite"] } }
+  - choose: "Target Memnite"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  library_top: { P2: [Island, Memnite] }

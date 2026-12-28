@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Somberwald Vigilante: whenever it becomes blocked by a creature, it deals 1 damage to that creature (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Somberwald Vigilante]
+players:
+  - battlefield: [Somberwald Vigilante]
+    library: [Island, Island]
+  - battlefield: [Memnite]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Somberwald Vigilante attacks P2"
+  - pass_all
+  - choose: "Memnite blocks Somberwald Vigilante (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Tolarian Entrancer: whenever it becomes blocked by a creature, gain control of that creature at end of combat (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Tolarian Entrancer]
+players:
+  - battlefield: [Tolarian Entrancer]
+    library: [Island, Island]
+  - battlefield: [Wall of Wood]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Tolarian Entrancer attacks P2"
+  - pass_all
+  - choose: "Wall of Wood blocks Tolarian Entrancer (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Tolarian Entrancer, Wall of Wood], P2.battlefield: [] }

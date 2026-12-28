@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cave Tiger: whenever it becomes blocked by a creature, it gets +1/+1 until end of turn (CR 509.3d, 603.2)"
+cr: ["509.3d", "603.2"]
+verifies: [Cave Tiger]
+players:
+  - battlefield: [Cave Tiger]
+    library: [Island, Island]
+  - battlefield: [Wall of Wood]
+    library: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Cave Tiger attacks P2"
+  - pass_all
+  - choose: "Wall of Wood blocks Cave Tiger (P1)"
+  - pass_all
+expect:
+  pt: { Cave Tiger: [3, 3] }

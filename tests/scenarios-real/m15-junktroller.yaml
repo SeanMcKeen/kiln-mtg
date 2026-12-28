@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Junktroller: put target card from a graveyard on the bottom of its owner's library (CR 401.4, 602.2)"
+cr: ["401.4", "602.2"]
+verifies: [Junktroller]
+players:
+  - battlefield: ["Junktroller"]
+  - graveyard: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Junktroller ability 2"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [] }
+  library_top: { P2: [Island, Grizzly Bears] }

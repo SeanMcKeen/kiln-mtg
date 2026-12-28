@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Nantuko Tracer: when it enters, put target card from a graveyard on the bottom of its owner's library (CR 401.4, 603.2)"
+cr: ["401.4", "603.2"]
+verifies: [Nantuko Tracer]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: ["Nantuko Tracer"]
+  - graveyard: [Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nantuko Tracer"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [] }
+  library_top: { P2: [Island, Grizzly Bears] }
