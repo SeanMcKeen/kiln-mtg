@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Clutch of Currents: return target creature to its owner's hand; cast for its awaken cost, it also puts 3 +1/+1 counters on a land, which becomes a 0/0 Elemental creature with haste (CR 702.113a)"
+cr: ["702.113a", "702.113b"]
+verifies: ["Clutch of Currents"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Clutch of Currents"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clutch of Currents"
+  - choose: "Pay the awaken cost"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }
+  subtypes: { Island: [Island, Elemental] }
+  types: { Island: [Land, Creature] }
+  counters: { Island: { "+1/+1": 3 } }
+  pt: { Island: [3, 3] }

@@ -416,6 +416,8 @@ pub struct Game {
     pub(crate) unasked_entering: u32,
     /// Spells on the stack whose kicker was paid (CR 702.33).
     pub(crate) kicked: Vec<ObjectId>,
+    /// Spells cast for their awaken cost (CR 702.113a).
+    pub(crate) awakened: Vec<ObjectId>,
     /// (object, times): how often a spell's squad cost was paid, kept by the
     /// permanent it becomes (CR 702.157a).
     pub(crate) squad_paid: Vec<(ObjectId, u32)>,
@@ -750,6 +752,7 @@ impl Game {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            awakened: Vec::new(),
             squad_paid: Vec::new(),
             instant_cast: Vec::new(),
             haste_spells: Vec::new(),
@@ -1385,6 +1388,9 @@ impl Game {
         if !self.squad_paid.is_empty() {
             self.squad_paid.hash(&mut h);
         }
+        if !self.awakened.is_empty() {
+            self.awakened.hash(&mut h);
+        }
         if !self.kicked.is_empty() {
             self.kicked.hash(&mut h);
         }
@@ -2013,6 +2019,9 @@ impl Game {
         }
         if !self.kicked.is_empty() {
             self.kicked.retain(|x| *x != id);
+        }
+        if !self.awakened.is_empty() {
+            self.awakened.retain(|x| *x != id);
         }
         if !self.squad_paid.is_empty() {
             self.squad_paid.retain(|x| x.0 != id);

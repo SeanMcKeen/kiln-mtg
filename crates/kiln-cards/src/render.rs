@@ -6783,6 +6783,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
 fn if_phrase(c: &Condition) -> Option<String> {
     Some(match c {
         Condition::Kicked => "~ was kicked".into(),
+        Condition::Awakened => "~'s awaken cost was paid".into(),
         Condition::Bargained => "~ was bargained".into(),
         Condition::GiftPromised => "the gift was promised".into(),
         Condition::CastFromGraveyard => "~ was cast from a graveyard".into(),

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Coastal Discovery: draw two cards; cast for its awaken cost, it also puts 4 +1/+1 counters on a land, which becomes a 0/0 Elemental creature with haste (CR 702.113a)"
+cr: ["702.113a", "702.113b"]
+verifies: ["Coastal Discovery"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Coastal Discovery"]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Coastal Discovery"
+  - choose: "Pay the awaken cost"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  counters: { Island: { "+1/+1": 4 } }
+  pt: { Island: [4, 4] }

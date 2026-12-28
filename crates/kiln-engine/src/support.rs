@@ -1399,6 +1399,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::UnusedThisTurn
         | Condition::YouAttackedThisTurn
         | Condition::Kicked
+        | Condition::Awakened
         | Condition::CastWhenSorceryCouldnt
         | Condition::WasCast
         | Condition::TriggeringPlayerMostLife

@@ -301,6 +301,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut reduction: Option<Quantity> = None;
     let mut alt_costs: Vec<CostPart> = Vec::new();
     let mut overload: Option<(Vec<CostPart>, usize)> = None;
+    let mut awaken: Option<(u32, Vec<CostPart>, usize)> = None;
     let mut cleave: Option<(Vec<CostPart>, usize)> = None;
     // CR 702.148a: a cleave card's bracketed words are part of its normal
     // text; the cleaved text (without them) is parsed for its cleave cost.
@@ -391,6 +392,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 effect: None,
                 evoke: false,
                 bestow: false,
+                awaken: false,
             });
             out.lines.push((line, true));
             continue;
@@ -418,6 +420,18 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             && let Some(cost) = cost_list(rest.trim_end_matches('.'))
         {
             cleave = Some((cost, out.lines.len()));
+            out.lines.push((line, true));
+            continue;
+        }
+        // "Awaken 3—{5}{B}" (CR 702.113a): the rider is added once the
+        // spell's text is known.
+        if is_spell
+            && let Some(rest) = line.strip_prefix("awaken ")
+            && let Some((n, cost_text)) = rest.trim_end_matches('.').split_once('—')
+            && let Ok(n) = n.trim().parse::<u32>()
+            && let Some(cost) = cost_list(cost_text.trim())
+        {
+            awaken = Some((n, cost, out.lines.len()));
             out.lines.push((line, true));
             continue;
         }
@@ -758,6 +772,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     effect: None,
                     evoke: false,
                     bestow: false,
+                    awaken: false,
                 });
             }
             s.alternative_costs.append(&mut cond_alt);
@@ -768,6 +783,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     effect: None,
                     evoke: false,
                     bestow: false,
+                    awaken: false,
                 });
             }
             if let Some(cost) = bestow {
@@ -777,6 +793,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     effect: None,
                     evoke: false,
                     bestow: true,
+                    awaken: false,
                 });
             }
             if let Some((cost, line)) = cleave {
@@ -800,6 +817,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                             effect: Some(x.effect),
                             evoke: false,
                             bestow: false,
+                            awaken: false,
                         });
                     }
                     _ => {
@@ -817,7 +835,37 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                         effect: Some(effect),
                         evoke: false,
                         bestow: false,
+                        awaken: false,
                     }),
+                    None => {
+                        if let Some(l) = out.lines.get_mut(line) {
+                            l.1 = false;
+                        }
+                    }
+                }
+            }
+            if let Some((n, cost, line)) = awaken {
+                match awaken_rider(n, &s.targets) {
+                    Some((rider, spec)) => {
+                        s.targets.push(spec);
+                        let body = std::mem::replace(&mut s.effect, Effect::Seq(Vec::new()));
+                        s.effect = Effect::Seq(vec![
+                            body,
+                            Effect::If {
+                                condition: Condition::Awakened,
+                                then: Box::new(rider),
+                                otherwise: None,
+                            },
+                        ]);
+                        s.alternative_costs.push(crate::ir::AltCost {
+                            cost,
+                            condition: None,
+                            effect: None,
+                            evoke: false,
+                            bestow: false,
+                            awaken: true,
+                        });
+                    }
                     None => {
                         if let Some(l) = out.lines.get_mut(line) {
                             l.1 = false;
@@ -835,6 +883,47 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         restore_token_names(&mut out.abilities, text, name);
     }
     out
+}
+
+/// Awaken N's spell ability (CR 702.113a): "put N +1/+1 counters on target
+/// land you control. That land becomes a 0/0 Elemental creature with haste.
+/// It's still a land." Returns the rider and its target slot, which is
+/// chosen only if the awaken cost is paid (CR 702.113b).
+fn awaken_rider(n: u32, targets: &[TargetSpec]) -> Option<(Effect, TargetSpec)> {
+    let mut ctx = Ctx {
+        targets: targets.to_vec(),
+        spell: true,
+        ..Ctx::default()
+    };
+    let put = effect_text(
+        &format!("put {n} +1/+1 counters on target land you control"),
+        &mut ctx,
+    )?;
+    let Effect::PutCounters { what, .. } = &put else {
+        return None;
+    };
+    let what = what.clone();
+    if ctx.targets.len() != targets.len() + 1 {
+        return None;
+    }
+    let mut spec = ctx.targets.pop()?;
+    spec.when = Some(Condition::Awakened);
+    let becomes = Effect::Become {
+        what: what.clone(),
+        base_pt: Some([0, 0]),
+        add_subtypes: vec!["Elemental".into()],
+        add_types: vec!["creature".into()],
+        remove_types: Vec::new(),
+        permanent: true,
+        colors: None,
+        x_pt: false,
+        all_creature_types: false,
+    };
+    let haste = Effect::GainKeywordForever {
+        what,
+        keyword: Keyword::Haste,
+    };
+    Some((Effect::Seq(vec![put, becomes, haste]), spec))
 }
 
 /// The word-by-word title case the token parser gives a name it read from
@@ -10894,6 +10983,7 @@ fn evoke(line: &str) -> Option<Vec<Ability>> {
                 effect: None,
                 evoke: true,
                 bestow: false,
+                awaken: false,
             }],
             additional_costs: Vec::new(),
             additional_cost_options: Vec::new(),

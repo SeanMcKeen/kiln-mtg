@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rising Miasma: all creatures get -2/-2; the land it animates afterwards isn't one of them (CR 611.2c); cast for its awaken cost, it also puts 3 +1/+1 counters on a land, which becomes a 0/0 Elemental creature with haste (CR 702.113a)"
+cr: ["702.113a", "702.113b"]
+verifies: ["Rising Miasma"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Rising Miasma"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rising Miasma"
+  - choose: "Pay the awaken cost"
+  - choose: "Target Swamp (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  counters: { Swamp: { "+1/+1": 3 } }
+  pt: { Swamp: [3, 3] }

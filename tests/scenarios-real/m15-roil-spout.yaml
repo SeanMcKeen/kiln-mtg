@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Roil Spout: put target creature on top of its owner's library; cast for its awaken cost, it also puts 4 +1/+1 counters on a land, which becomes a 0/0 Elemental creature with haste (CR 702.113a)"
+cr: ["702.113a", "702.113b"]
+verifies: ["Roil Spout"]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Roil Spout"]
+  - battlefield: [Grizzly Bears]
+    library: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roil Spout"
+  - choose: "Pay the awaken cost"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.library: [Grizzly Bears, Memnite] }
+  counters: { Plains: { "+1/+1": 4 } }
+  pt: { Plains: [4, 4] }

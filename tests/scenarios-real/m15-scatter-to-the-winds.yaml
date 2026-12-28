@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Scatter to the Winds: counter target spell, at instant speed; cast for its awaken cost, it also puts 3 +1/+1 counters on a land, which becomes a 0/0 Elemental creature with haste (CR 702.113a)"
+cr: ["702.113a", "702.113b"]
+verifies: ["Scatter to the Winds"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Scatter to the Winds"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target P1" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: "Pass" }
+  - choose: "Cast Scatter to the Winds"
+  - choose: "Pay the awaken cost"
+  - choose: "Target Lightning Bolt"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 20 }
+  zones: { P2.graveyard: [Lightning Bolt] }
+  counters: { Island: { "+1/+1": 3 } }
+  pt: { Island: [3, 3] }

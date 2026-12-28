@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Clutch of Currents: cast for its mana cost, there is no land target and no Elemental (CR 702.113b)"
+cr: ["702.113a", "702.113b"]
+verifies: [Clutch of Currents]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Clutch of Currents]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clutch of Currents"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears] }
+  counters: { Island: { "+1/+1": 0 } }

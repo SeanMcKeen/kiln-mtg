@@ -54,11 +54,13 @@ pub(crate) enum CastStage {
 
 /// Whether target slot `spec` is required with the gift promised or not
 /// (CR 702.174m), and with the spell kicked or not (CR 702.33d, 601.2c).
-fn slot_applies(spec: &TargetSpec, promised: bool, kicked: bool) -> bool {
+fn slot_applies(spec: &TargetSpec, promised: bool, kicked: bool, awakened: bool) -> bool {
     match &spec.when {
         None => true,
         Some(kiln_cards::ir::Condition::GiftPromised) => promised,
         Some(kiln_cards::ir::Condition::Kicked) => kicked,
+        // CR 702.113b: awaken's target only if its cost is paid.
+        Some(kiln_cards::ir::Condition::Awakened) => awakened,
         Some(kiln_cards::ir::Condition::Not(c))
             if matches!(**c, kiln_cards::ir::Condition::GiftPromised) =>
         {
@@ -284,6 +286,17 @@ pub(crate) fn casualty_cost(n: u32) -> Vec<CostPart> {
         },
         count: kiln_cards::ir::Quantity::Fixed(1),
     })]
+}
+
+/// Whether `cost` is the spell's awaken cost (CR 702.113a).
+fn awaken_cost(def: &CardDef, cost: CastCost) -> bool {
+    match cost {
+        CastCost::Alternative(i) => def
+            .spell()
+            .and_then(|s| s.alternative_costs.get(usize::from(i)))
+            .is_some_and(|a| a.awaken),
+        _ => false,
+    }
 }
 
 /// A spell's squad cost (CR 702.157a), if it has one.
@@ -1074,6 +1087,18 @@ impl Game {
             }
             let overload = matches!(c, CastCost::Alternative(i)
                 if crate::effects::alt_effect(def, i).is_some());
+            // CR 702.113b, 601.2c: cast for its awaken cost, the spell needs
+            // its land target too.
+            if awaken_cost(def, c)
+                && !def.spell().is_some_and(|s| {
+                    s.targets
+                        .iter()
+                        .filter(|t| t.when == Some(kiln_cards::ir::Condition::Awakened))
+                        .all(|t| self.slot_ok(t, p, Some(ctx.source), def))
+                })
+            {
+                continue;
+            }
             if !targets_ok && !overload {
                 continue;
             }
@@ -1471,7 +1496,7 @@ impl Game {
                 && spell
                     .targets
                     .iter()
-                    .filter(|t| slot_applies(t, promised, false))
+                    .filter(|t| slot_applies(t, promised, false, false))
                     .all(|t| self.slot_ok(t, p, this, def))
         })
     }
@@ -2496,7 +2521,11 @@ impl Game {
                 // CR 702.174m: a slot that depends on the gift.
                 let promised = self.gifts.iter().any(|(s, _)| *s == t.spell);
                 let kicked = self.kicked.contains(&t.spell);
-                if !required || !slot_applies(spec, promised, kicked) {
+                let awakened = awaken_cost(def, item.cost);
+                if awakened && !self.awakened.contains(&t.spell) {
+                    self.awakened.push(t.spell);
+                }
+                if !required || !slot_applies(spec, promised, kicked, awakened) {
                     self.tasks.push(Task::Cast(next_slot));
                     return;
                 }

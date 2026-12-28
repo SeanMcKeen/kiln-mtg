@@ -505,6 +505,10 @@ pub struct AltCost {
     /// enchant creature, targeting the creature it will enchant.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub bestow: bool,
+    /// Awaken (CR 702.113a): cast this way, the spell's
+    /// [`Condition::Awakened`] rider and target apply.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub awaken: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -3819,6 +3823,8 @@ pub enum Condition {
     TriggeringFirstTappedThisTurn,
     /// "If this spell was kicked" (CR 702.33d).
     Kicked,
+    /// "If this spell's awaken cost was paid" (CR 702.113a).
+    Awakened,
     /// "Activate only if ~ entered this turn" (Mirrex).
     ThisEnteredThisTurn,
     /// "If an opponent was dealt damage this turn" (bloodthirst, CR 702.54a).

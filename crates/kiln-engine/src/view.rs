@@ -612,8 +612,19 @@ impl Game {
                 None => "No more modes".into(),
                 Some(m) => format!("Mode {}", m + 1),
             },
-            DecisionKind::ChooseCost { options, .. } => match options[i] {
+            DecisionKind::ChooseCost { spell, options } => match options[i] {
                 CastCost::Normal => "Pay the mana cost".into(),
+                // CR 702.113a: awaken is named.
+                CastCost::Alternative(a)
+                    if self.obj(*spell).is_some_and(|o| {
+                        self.def(o.def)
+                            .spell()
+                            .and_then(|s| s.alternative_costs.get(usize::from(a)))
+                            .is_some_and(|c| c.awaken)
+                    }) =>
+                {
+                    "Pay the awaken cost".into()
+                }
                 CastCost::Alternative(a) => format!("Pay alternative cost {}", a + 1),
                 CastCost::WithoutPaying => "Cast without paying its mana cost".into(),
                 CastCost::Dash => "Pay the dash cost".into(),

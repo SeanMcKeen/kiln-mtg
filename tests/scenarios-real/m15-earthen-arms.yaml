@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Earthen Arms: put two +1/+1 counters on target permanent; cast for its awaken cost, it also puts 4 +1/+1 counters on a land, which becomes a 0/0 Elemental creature with haste (CR 702.113a)"
+cr: ["702.113a", "702.113b"]
+verifies: ["Earthen Arms"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Earthen Arms"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Earthen Arms"
+  - choose: "Pay the awaken cost"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Grizzly Bears] }
+  counters: { Grizzly Bears: { "+1/+1": 2 }, Forest: { "+1/+1": 4 } }
+  pt: { Forest: [4, 4] }

@@ -381,6 +381,7 @@ impl GameBuilder {
             object_vars: Vec::new(),
             unasked_entering: 0,
             kicked: Vec::new(),
+            awakened: Vec::new(),
             squad_paid: Vec::new(),
             instant_cast: Vec::new(),
             haste_spells: Vec::new(),
