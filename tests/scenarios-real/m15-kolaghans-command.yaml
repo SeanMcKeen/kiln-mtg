@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Kolaghan's Command: choose two: target player discards a card and 2 damage to any target (CR 700.2)"
+cr: ["700.2", "701.9a"]
+verifies: ["Kolaghan's Command"]
+players:
+  - battlefield: [Swamp, Mountain, Test Wastes]
+    hand: ["Kolaghan's Command"]
+  - battlefield: []
+    hand: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kolaghan's Command"
+  - choose: "Mode 2"
+  - choose: "Mode 4"
+  - choose: "Target P2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  life: { P2: 18 }

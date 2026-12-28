@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Crucible of Fire: Dragon creatures you control get +3/+3 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Crucible of Fire]
+players:
+  - battlefield: [Crucible of Fire, "Atsushi, the Blazing Sky", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Atsushi, the Blazing Sky": [7, 7], Grizzly Bears: [2, 2] }

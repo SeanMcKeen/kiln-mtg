@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Open the Graves: whenever a nontoken creature you control dies, create a 2/2 black Zombie (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Open the Graves]
+players:
+  - battlefield: [Open the Graves, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Open the Graves, Mountain, Zombie Token] }

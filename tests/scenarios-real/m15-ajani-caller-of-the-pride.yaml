@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ajani, Caller of the Pride: +1: put a +1/+1 counter on up to one target creature (CR 606.4)"
+cr: ["606.4", "122.1"]
+verifies: ["Ajani, Caller of the Pride"]
+players:
+  - battlefield: [{ card: "Ajani, Caller of the Pride", counters: { loyalty: 4 } }, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ajani, Caller of the Pride ability 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, "Ajani, Caller of the Pride": { loyalty: 5 } }

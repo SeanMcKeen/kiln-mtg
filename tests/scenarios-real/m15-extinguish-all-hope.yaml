@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Extinguish All Hope: destroy all nonenchantment creatures (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Extinguish All Hope]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Extinguish All Hope]
+  - battlefield: [Memnite, "Thassa, Deep-Dwelling"]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Extinguish All Hope"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Extinguish All Hope], P2.graveyard: [Memnite] }

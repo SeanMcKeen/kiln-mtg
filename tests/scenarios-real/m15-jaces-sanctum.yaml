@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jace's Sanctum: instant and sorcery spells you cast cost {1} less; whenever you cast one, scry 1 (CR 601.2f)"
+cr: ["601.2f", "701.22a"]
+verifies: ["Jace's Sanctum", Vision Skeins]
+players:
+  - battlefield: ["Jace's Sanctum", Island]
+    hand: [Vision Skeins]
+    library: [Memnite, Island, Swamp, Forest, Plains]
+  - library: [Grizzly Bears, Mountain]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vision Skeins"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Stop"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island], P2.hand: [Grizzly Bears, Mountain] }

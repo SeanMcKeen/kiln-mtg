@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Polluted Bonds: whenever a land an opponent controls enters, that player loses 2 life and you gain 2 life (CR 603.2)"
+cr: ["603.2", "305.1"]
+verifies: [Polluted Bonds]
+players:
+  - battlefield: [Polluted Bonds]
+  - hand: [Forest]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

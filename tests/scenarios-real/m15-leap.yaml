@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Leap: target creature gains flying until end of turn; draw a card (CR 702.9b)"
+cr: ["702.9b", "121.1"]
+verifies: [Leap]
+players:
+  - battlefield: [Memnite, Island]
+    hand: [Leap]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leap"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

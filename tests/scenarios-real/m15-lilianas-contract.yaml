@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Liliana's Contract: when it enters, you draw four cards and you lose 4 life (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Liliana's Contract"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Liliana's Contract"]
+    library: [Island, Swamp, Forest, Plains, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Liliana's Contract"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp, Forest, Plains] }
+  life: { P1: 16 }

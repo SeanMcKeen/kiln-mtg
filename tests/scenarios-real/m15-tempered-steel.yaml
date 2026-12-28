@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Tempered Steel: artifact creatures you control get +2/+2 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Tempered Steel]
+players:
+  - battlefield: [Tempered Steel, Memnite, Grizzly Bears]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Memnite: [3, 3], Grizzly Bears: [2, 2], Ornithopter: [0, 2] }

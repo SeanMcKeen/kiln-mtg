@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Count on Luck: at the beginning of your upkeep, exile the top card of your library; you may play it this turn (CR 503.1a)"
+cr: ["503.1a", "406.3"]
+verifies: [Count on Luck]
+players:
+  - battlefield: [Count on Luck]
+    library: [Island, Memnite]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Island] }

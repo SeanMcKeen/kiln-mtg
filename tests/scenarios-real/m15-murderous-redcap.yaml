@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Murderous Redcap: when it enters, it deals damage equal to its power to any target (CR 603.2, 608.2h)"
+cr: ["603.2", "608.2h"]
+verifies: [Murderous Redcap]
+players:
+  - battlefield: [Swamp, Mountain, Test Wastes, Test Wastes]
+    hand: [Murderous Redcap]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Murderous Redcap"
+  - choose: "Pay {B/R} with {B}"
+  - choose: "Pay with Swamp, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

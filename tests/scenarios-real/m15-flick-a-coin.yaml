@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flick a Coin: 1 damage to any target; create a Treasure; draw a card (CR 120.3, 111.10a)"
+cr: ["120.3", "111.10a"]
+verifies: [Flick a Coin]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Flick a Coin]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flick a Coin"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Island], P1.battlefield: [Mountain, Test Wastes, Test Wastes, Treasure] }

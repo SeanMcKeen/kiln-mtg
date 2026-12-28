@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mirage Mesa: enters tapped; as it enters, choose a color (CR 614.12, 106.4)"
+cr: ["614.12", "106.4", "305.7"]
+verifies: [Mirage Mesa]
+players:
+  - hand: [Mirage Mesa]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mirage Mesa"
+  - choose: "Choose Green"
+  - check: { tapped: { Mirage Mesa: true } }
+expect:
+  zones: { P1.battlefield: [Mirage Mesa] }

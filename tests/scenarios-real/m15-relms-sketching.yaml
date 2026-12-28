@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Relm's Sketching: create a token that's a copy of target artifact, creature, or land (CR 707.2)"
+cr: ["707.2", "111.1"]
+verifies: ["Relm's Sketching"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: ["Relm's Sketching"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Relm's Sketching"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Grizzly Bears] }

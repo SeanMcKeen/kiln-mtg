@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mass Calcify: destroy all nonwhite creatures (CR 701.8a, 105.2)"
+cr: ["701.8a", "105.2"]
+verifies: [Mass Calcify]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Serra Angel, Grizzly Bears]
+    hand: [Mass Calcify]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mass Calcify"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Mass Calcify], P2.graveyard: [Memnite] }

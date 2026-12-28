@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lux Cannon: {T}: put a charge counter on it (CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: [Lux Cannon]
+players:
+  - battlefield: [Lux Cannon]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lux Cannon ability 1"
+  - pass_all
+expect:
+  counters: { Lux Cannon: { charge: 1 } }

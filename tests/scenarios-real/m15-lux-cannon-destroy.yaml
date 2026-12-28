@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lux Cannon: {T}, remove three charge counters: destroy target permanent (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: [Lux Cannon]
+players:
+  - battlefield: [{ card: Lux Cannon, counters: { charge: 3 } }]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lux Cannon ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  counters: { Lux Cannon: {} }
