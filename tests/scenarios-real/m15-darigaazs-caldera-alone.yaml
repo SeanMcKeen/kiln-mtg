@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Darigaaz's Caldera: it can't return itself (it's a Lair), so with only another Lair it is sacrificed (CR 118.12, 205.3)"
+cr: ["118.12", "205.3"]
+verifies: ["Darigaaz's Caldera"]
+players:
+  - battlefield: ["Dromar's Cavern"]
+    hand: ["Darigaaz's Caldera"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Darigaaz's Caldera"
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Darigaaz's Caldera"] }

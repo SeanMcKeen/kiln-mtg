@@ -4889,6 +4889,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             effect: inner,
         } => {
             let who = player(payer, t);
+            // "unless you return a land you control to its owner's hand":
+            // a non-mana cost is its own verb (CR 118.12).
+            if matches!(cost.as_slice(), [CostPart::ReturnToHand { .. }]) {
+                return format!("{} unless {who} {}", effect(inner, t), costs(cost));
+            }
             format!(
                 "{} unless {who} {} {}",
                 effect(inner, t),

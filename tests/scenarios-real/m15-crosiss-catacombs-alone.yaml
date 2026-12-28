@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Crosis's Catacombs: it can't return itself (it's a Lair), so with only another Lair it is sacrificed (CR 118.12, 205.3)"
+cr: ["118.12", "205.3"]
+verifies: ["Crosis's Catacombs"]
+players:
+  - battlefield: ["Dromar's Cavern"]
+    hand: ["Crosis's Catacombs"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Crosis's Catacombs"
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Crosis's Catacombs"] }

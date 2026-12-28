@@ -435,9 +435,9 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         // cost" (an alternative cost, CR 118.9).
         if let Some(rest) = line.strip_prefix("you may ")
             && let Some(cost_text) = rest.strip_suffix(" rather than pay ~'s mana cost.")
-            && let Some(cost) = alt_cost_text(cost_text)
+            && let Some(mut cost) = alt_cost_text(cost_text)
         {
-            alt_costs.push(cost);
+            alt_costs.append(&mut cost);
             out.lines.push((line, true));
             continue;
         }
@@ -2046,6 +2046,15 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             let (t, used) = sub;
             f.not_subtypes.push(t);
             c.s = &c.s["non-".len() + used..];
+        } else if let Some(t) = BASIC_LAND_TYPES
+            .iter()
+            .map(|(w, _, t)| (*w, *t))
+            .chain([("lair", "Lair")])
+            .find(|(w, _)| c.word(&format!("non-{w}")))
+        {
+            // "non-Lair land" (Darigaaz's Caldera), "non-Equipment artifact"
+            // (CR 205.3).
+            f.not_subtypes.push(t.1.into());
         } else if let Some(i) = COLORS.iter().position(|(w, _)| c.word(&format!("non{w}"))) {
             // "nonblack" (Terror; CR 105.2); "nonwhite, nonblack": neither.
             let mut letters = f.not_color.take().unwrap_or_default();
@@ -8331,6 +8340,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 effect: Box::new(e),
             });
         }
+        // "… unless you return a non-Lair land you control to its owner's
+        // hand" (Darigaaz's Caldera; CR 118.12).
+        let mut probe = *c;
+        if probe.lit(" unless you return ") {
+            let end = probe.s.find('.').unwrap_or(probe.s.len());
+            if let Some(cost) = cost_list(&format!("return {}", &probe.s[..end]))
+                .filter(|v| matches!(v.as_slice(), [CostPart::ReturnToHand { .. }]))
+            {
+                c.s = &probe.s[end..];
+                return Some(Effect::Unless {
+                    payer: PlayerRef::You,
+                    cost,
+                    effect: Box::new(e),
+                });
+            }
+        }
         return Some(e);
     }
     if c.lit("discard your hand") {
@@ -10825,7 +10850,7 @@ fn evoke(line: &str) -> Option<Vec<Ability>> {
         .or_else(|| l.strip_prefix("evoke").filter(|r| r.starts_with('—')))?;
     let cost = if let Some(r) = rest.strip_prefix('—') {
         // "Evoke—Exile a red card from your hand" (Fury).
-        cost_list(r).or_else(|| alt_cost_text(r).map(|p| vec![p]))?
+        cost_list(r).or_else(|| alt_cost_text(r))?
     } else {
         let mut c = Cur::new(rest);
         let m = c.mana()?;
@@ -13985,7 +14010,20 @@ fn overload_effect(e: &Effect, targets: &[TargetSpec]) -> Option<Effect> {
 
 /// "exile a red card from your hand", "sacrifice a Mountain": an
 /// alternative cost (CR 118.9).
-fn alt_cost_text(text: &str) -> Option<CostPart> {
+fn alt_cost_text(text: &str) -> Option<Vec<CostPart>> {
+    // "pay {1} and return a basic land you control to its owner's hand"
+    // (Mistvein Borderpost): both parts are the alternative cost.
+    if let Some(rest) = text.strip_prefix("pay ")
+        && let Some((mana, other)) = rest.split_once(" and ")
+    {
+        let mut parts = cost_list(mana)?;
+        let mut more = alt_cost_text(other)?;
+        if !matches!(parts.as_slice(), [CostPart::Mana(_)]) {
+            return None;
+        }
+        parts.append(&mut more);
+        return Some(parts);
+    }
     let mut c = Cur::new(text);
     if c.lit("exile a ") {
         let (f, false) = filter(&mut c)? else {
@@ -13993,15 +14031,15 @@ fn alt_cost_text(text: &str) -> Option<CostPart> {
         };
         // The Shoals: X is the exiled card's mana value (CR 107.3).
         if c.lit(" with mana value x from your hand") && c.done() {
-            return Some(CostPart::ExileFromHandForX(f));
+            return Some(vec![CostPart::ExileFromHandForX(f)]);
         }
         return (c.lit(" card from your hand") || c.lit(" from your hand"))
             .then_some(())
             .filter(|()| c.done())
-            .map(|()| CostPart::ExileFromHand(f));
+            .map(|()| vec![CostPart::ExileFromHand(f)]);
     }
-    let mut parts = cost_list(text)?;
-    (parts.len() == 1).then(|| parts.remove(0))
+    let parts = cost_list(text)?;
+    (parts.len() == 1).then_some(parts)
 }
 
 /// The window of "cast this spell only [window]" (CR 601.3).

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fieldmist Borderpost: {T}: add one mana of either of its colors (CR 605.1a, 106.1)"
+cr: ["605.1a", "106.1"]
+verifies: ["Fieldmist Borderpost"]
+players:
+  - battlefield: ["Fieldmist Borderpost"]
+    hand: [Opt]
+    library: [Memnite, Ornithopter, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Fieldmist Borderpost"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.hand: [Memnite] }

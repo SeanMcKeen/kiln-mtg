@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Treva's Ruins: {T}: add one mana of any of its three colors (CR 605.1a)"
+cr: ["605.1a", "106.1"]
+verifies: ["Treva's Ruins"]
+players:
+  - battlefield: ["Treva's Ruins"]
+    hand: [Opt]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Treva's Ruins"
+  - pass_all
+  - choose: Stop
+expect:
+  zones: { P1.hand: [Memnite] }

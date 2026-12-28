@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dromar's Cavern: {T}: add one mana of any of its three colors (CR 605.1a)"
+cr: ["605.1a", "106.1"]
+verifies: ["Dromar's Cavern"]
+players:
+  - battlefield: ["Dromar's Cavern"]
+    hand: [Dark Ritual]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dark Ritual"
+  - choose: "Pay with Dromar's Cavern"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dark Ritual] }

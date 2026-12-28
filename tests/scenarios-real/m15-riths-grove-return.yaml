@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rith's Grove: when it enters, sacrifice it unless you return a non-Lair land you control to its owner's hand; paying keeps it (CR 118.12)"
+cr: ["118.12", "603.3"]
+verifies: ["Rith's Grove"]
+players:
+  - battlefield: [Island]
+    hand: ["Rith's Grove"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Rith's Grove"
+  - pass_all
+  - choose: Pay
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: ["Rith's Grove"] }
