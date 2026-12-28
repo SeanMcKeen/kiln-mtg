@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Frenetic Ogre: a cost of discarding a card at random; it gets +3/+0 (CR 701.9b)"
+cr: ["701.9b", "602.2b", "118.3"]
+verifies: [Frenetic Ogre]
+players:
+  - hand: [Swamp]
+    battlefield: ["Frenetic Ogre", Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Frenetic Ogre ability 1"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Frenetic Ogre: [5, 3] }
+  zones: { P1.hand: [] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Canyon Drake: a cost of discarding a card at random; it gets +2/+0 (CR 701.9b)"
+cr: ["701.9b", "602.2b", "118.3"]
+verifies: [Canyon Drake]
+players:
+  - hand: [Swamp]
+    battlefield: ["Canyon Drake", Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Canyon Drake ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Canyon Drake: [3, 2] }
+  zones: { P1.hand: [] }

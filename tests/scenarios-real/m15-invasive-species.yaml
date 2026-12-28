@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Invasive Species: when it enters, return another permanent you control to its owner's hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Invasive Species]
+players:
+  - hand: ["Invasive Species"]
+    battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Invasive Species"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Return to hand Invasive Species (P1)"] } }
+  - choose: "Return to hand Grizzly Bears (P1)"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

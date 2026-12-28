@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pardic Lancer: a cost of discarding a card at random; it gets +1/+0 and first strike (CR 701.9b)"
+cr: ["701.9b", "602.2b", "118.3"]
+verifies: [Pardic Lancer]
+players:
+  - hand: [Swamp]
+    battlefield: ["Pardic Lancer"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pardic Lancer ability 1"
+  - pass_all
+expect:
+  pt: { Pardic Lancer: [4, 2] }
+  zones: { P1.hand: [] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sonic Burst: as an additional cost, discard a card at random (not itself, on the stack); 4 damage to any target (CR 601.2b, 701.9b)"
+cr: ["601.2b", "701.9b"]
+verifies: [Sonic Burst]
+players:
+  - hand: [Sonic Burst, Swamp]
+    battlefield: [Mountain, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sonic Burst"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 16 }
+  zones: { P1.hand: [], P1.graveyard: [Sonic Burst, Swamp] }

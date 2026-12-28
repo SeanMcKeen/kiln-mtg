@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Amok: a cost of discarding a card at random; a +1/+1 counter on target creature (CR 701.9b)"
+cr: ["701.9b", "602.2b", "118.3"]
+verifies: [Amok]
+players:
+  - hand: [Swamp]
+    battlefield: ["Amok", Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Amok ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
+  zones: { P1.hand: [] }

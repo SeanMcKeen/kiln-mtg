@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Balduvian Horde: when it enters, sacrifice it unless you discard a card at random (CR 118.12, 701.9b)"
+cr: ["118.12", "701.9b"]
+verifies: [Balduvian Horde]
+players:
+  - hand: [Balduvian Horde, Swamp]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Balduvian Horde"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Pay"
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Balduvian Horde], P1.graveyard: [Swamp], P1.hand: [] }

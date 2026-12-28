@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ambrosia Whiteheart: when it enters, you may return another permanent you control to its owner's hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Ambrosia Whiteheart]
+players:
+  - hand: ["Ambrosia Whiteheart"]
+    battlefield: [Plains, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ambrosia Whiteheart"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - check: { decision: { player: P1, options_exclude: ["Return to hand Ambrosia Whiteheart (P1)"] } }
+  - choose: "Return to hand Grizzly Bears (P1)"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

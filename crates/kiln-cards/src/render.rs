@@ -1795,6 +1795,13 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Discard(DiscardSpec::Chosen { count, .. }) => {
                 format!("discard {} {}", qty(count), plural_word("card", count))
             }
+            CostPart::Discard(DiscardSpec::Random(count)) => {
+                format!(
+                    "discard {} {} at random",
+                    qty(count),
+                    plural_word("card", count)
+                )
+            }
             other => format!("<{other:?}>"),
         })
         .collect::<Vec<_>>()
@@ -5142,7 +5149,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             }
             // "unless you return a land you control to its owner's hand":
             // a non-mana cost is its own verb (CR 118.12).
-            if matches!(cost.as_slice(), [CostPart::ReturnToHand { .. }]) {
+            if matches!(cost.as_slice(), [CostPart::ReturnToHand { .. } | CostPart::Discard(_)]) {
                 return format!("{} unless {who} {}", effect(inner, t), costs(cost));
             }
             format!(

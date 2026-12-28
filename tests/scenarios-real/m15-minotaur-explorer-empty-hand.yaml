@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Minotaur Explorer: with no card to discard, it's sacrificed (CR 118.12)"
+cr: ["118.12"]
+verifies: [Minotaur Explorer]
+players:
+  - hand: [Minotaur Explorer]
+    battlefield: [Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Minotaur Explorer"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Minotaur Explorer] }

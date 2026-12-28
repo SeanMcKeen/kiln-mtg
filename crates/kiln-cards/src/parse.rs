@@ -3519,10 +3519,15 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             if !(c.lit(" cards") || c.lit(" card")) {
                 return None;
             }
-            CostPart::Discard(DiscardSpec::Chosen {
-                count: q,
-                filter: ObjectFilter::default(),
-            })
+            // "discard a card at random" (Ogre Shaman; CR 701.9b).
+            if c.lit(" at random") {
+                CostPart::Discard(DiscardSpec::Random(q))
+            } else {
+                CostPart::Discard(DiscardSpec::Chosen {
+                    count: q,
+                    filter: ObjectFilter::default(),
+                })
+            }
         } else {
             return None;
         };
@@ -9016,6 +9021,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 then: Box::new(e),
                 otherwise: None,
             });
+        }
+        // "… unless you discard a card [at random]" (Molten-Tail Masticore;
+        // CR 118.12).
+        let mut probe = *c;
+        if probe.lit(" unless you discard ") {
+            let end = probe.s.find('.').unwrap_or(probe.s.len());
+            if let Some(cost) = cost_list(&format!("discard {}", &probe.s[..end]))
+                .filter(|v| matches!(v.as_slice(), [CostPart::Discard(_)]))
+            {
+                c.s = &probe.s[end..];
+                return Some(Effect::Unless {
+                    payer: PlayerRef::You,
+                    cost,
+                    effect: Box::new(e),
+                });
+            }
         }
         // "… unless you return a non-Lair land you control to its owner's
         // hand" (Darigaaz's Caldera; CR 118.12).
@@ -16419,6 +16440,26 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn random_discard_costs_and_unless_discard() {
+        // CR 701.9b.
+        let p = one(
+            "{2}, Discard a card at random: Ogre Shaman deals 2 damage to any target.",
+            "Ogre Shaman",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains("random"), "{json}");
+        // CR 118.12.
+        let p = one(
+            "At the beginning of your upkeep, sacrifice Masticore unless you discard a card.",
+            "Masticore",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
     }
 
     #[test]
