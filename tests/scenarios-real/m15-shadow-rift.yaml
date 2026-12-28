@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Shadow Rift: target creature gains shadow until end of turn; draw a card (CR 702.28b)"
+cr: ["702.28b", "121.1"]
+verifies: [Shadow Rift]
+players:
+  - battlefield: [Memnite, Island]
+    hand: [Shadow Rift]
+    library: [Swamp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shadow Rift"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Memnite attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }
+  life: { P2: 19 }

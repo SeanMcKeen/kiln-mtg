@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Nirkana Revenant: whenever you tap a Swamp for mana, add an additional {B} (CR 605.4a, 106.12a)"
+cr: ["605.4a", "106.12a"]
+verifies: [Nirkana Revenant]
+players:
+  - battlefield: [Nirkana Revenant, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Swamp for {B}"
+expect:
+  pool: { P1: "{B}{B}" }

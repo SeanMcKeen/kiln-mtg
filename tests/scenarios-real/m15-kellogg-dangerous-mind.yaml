@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kellogg, Dangerous Mind: whenever it attacks, create a Treasure (CR 508.1m)"
+cr: ["508.1m", "111.10a"]
+verifies: ["Kellogg, Dangerous Mind"]
+players:
+  - battlefield: ["Kellogg, Dangerous Mind"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Kellogg, Dangerous Mind attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Kellogg, Dangerous Mind", Treasure] }
+  life: { P2: 17 }

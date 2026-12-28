@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Forced Fruition: whenever an opponent casts a spell, that player draws seven cards (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Forced Fruition]
+players:
+  - battlefield: [Forced Fruition]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+    library: [Island, Island, Island, Island, Island, Island, Island, Island]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.library: [Island] }
+  life: { P1: 17 }

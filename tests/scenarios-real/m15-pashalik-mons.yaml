@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pashalik Mons: whenever it or another Goblin you control dies, 1 damage to any target (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Pashalik Mons]
+players:
+  - battlefield: [Pashalik Mons, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Pashalik Mons (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

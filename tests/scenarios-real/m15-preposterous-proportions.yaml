@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Preposterous Proportions: creatures you control get +10/+10 and gain vigilance until end of turn (CR 611.2c)"
+cr: ["611.2c", "702.20b"]
+verifies: [Preposterous Proportions]
+players:
+  - battlefield: [Memnite, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Preposterous Proportions]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Preposterous Proportions"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [11, 11], Grizzly Bears: [2, 2] }

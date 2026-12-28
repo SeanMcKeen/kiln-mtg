@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sazh's Chocobo: landfall: put a +1/+1 counter on it (CR 207.2c)"
+cr: ["207.2c", "122.1"]
+verifies: ["Sazh's Chocobo"]
+players:
+  - battlefield: ["Sazh's Chocobo"]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  counters: { "Sazh's Chocobo": { "+1/+1": 1 } }

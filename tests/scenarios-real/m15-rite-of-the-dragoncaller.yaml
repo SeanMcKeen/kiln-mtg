@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rite of the Dragoncaller: whenever you cast an instant or sorcery spell, create a 5/5 red Dragon with flying (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Rite of the Dragoncaller]
+players:
+  - battlefield: [Rite of the Dragoncaller, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Rite of the Dragoncaller, Mountain, Dragon Token] }
+  life: { P2: 17 }

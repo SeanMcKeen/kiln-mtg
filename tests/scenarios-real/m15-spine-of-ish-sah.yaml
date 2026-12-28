@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spine of Ish Sah: when it enters, destroy target permanent (CR 603.2, 701.8a)"
+cr: ["603.2", "701.8a"]
+verifies: [Spine of Ish Sah]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spine of Ish Sah]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spine of Ish Sah"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

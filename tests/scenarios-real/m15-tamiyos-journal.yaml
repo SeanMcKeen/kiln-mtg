@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tamiyo's Journal: at the beginning of your upkeep, investigate (CR 701.16a)"
+cr: ["701.16a", "503.1a"]
+verifies: ["Tamiyo's Journal"]
+players:
+  - battlefield: ["Tamiyo's Journal"]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Tamiyo's Journal", Clue] }

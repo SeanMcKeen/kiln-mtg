@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Basilisk Gate: {2}, {T}: target creature gets +X/+X, X the Gates you control (CR 608.2h)"
+cr: ["608.2h", "602.5d"]
+verifies: [Basilisk Gate]
+players:
+  - battlefield: [Basilisk Gate, Sea Gate, Memnite, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Basilisk Gate ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }

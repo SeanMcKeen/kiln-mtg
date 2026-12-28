@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sea Gate: enters tapped; as it enters, choose a color other than blue (CR 614.12, 106.4)"
+cr: ["614.12", "106.4", "305.7"]
+verifies: [Sea Gate]
+players:
+  - hand: [Sea Gate]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Sea Gate"
+  - check: { decision: { player: P1, options: [Choose White, Choose Black, Choose Red, Choose Green] } }
+  - choose: "Choose Red"
+  - check: { tapped: { Sea Gate: true } }
+expect:
+  zones: { P1.battlefield: [Sea Gate] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mistveil Plains: {W}, {T}: put target card from your graveyard on the bottom of your library; only with two or more white permanents (CR 602.5b)"
+cr: ["602.5b", "401.4"]
+verifies: [Mistveil Plains]
+players:
+  - battlefield: [Mistveil Plains, Plains, Glorious Anthem, Serra Angel]
+    graveyard: [Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mistveil Plains ability 2"
+  - choose: "Target Memnite"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.library: [Island, Memnite], P1.graveyard: [] }

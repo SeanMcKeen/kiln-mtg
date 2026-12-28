@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cornered by Black Mages: target opponent sacrifices a creature; create a 0/1 black Wizard (CR 701.21a)"
+cr: ["701.21a", "111.1"]
+verifies: [Cornered by Black Mages]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Cornered by Black Mages]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cornered by Black Mages"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Test Wastes, Wizard Token] }

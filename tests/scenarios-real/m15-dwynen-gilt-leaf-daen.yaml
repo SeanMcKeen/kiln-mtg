@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Dwynen, Gilt-Leaf Daen: other Elf creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Dwynen, Gilt-Leaf Daen"]
+players:
+  - battlefield: ["Dwynen, Gilt-Leaf Daen", Llanowar Elves, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Llanowar Elves: [2, 2], Grizzly Bears: [2, 2] }

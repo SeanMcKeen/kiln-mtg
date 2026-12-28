@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scene of the Crime: {2}, sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Scene of the Crime]
+players:
+  - battlefield: [Scene of the Crime, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scene of the Crime ability 4"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Scene of the Crime] }

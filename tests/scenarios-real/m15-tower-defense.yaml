@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tower Defense: creatures you control get +0/+5 and gain reach until end of turn (CR 611.2c)"
+cr: ["611.2c", "702.17b"]
+verifies: [Tower Defense]
+players:
+  - battlefield: [Memnite, Forest, Test Wastes]
+    hand: [Tower Defense]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tower Defense"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [1, 6] }

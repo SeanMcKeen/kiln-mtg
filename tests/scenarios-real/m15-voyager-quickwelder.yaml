@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Voyager Quickwelder: artifact spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Voyager Quickwelder]
+players:
+  - battlefield: [Voyager Quickwelder]
+    hand: [Soul-Guide Lantern]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul-Guide Lantern"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Voyager Quickwelder, Soul-Guide Lantern] }

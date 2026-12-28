@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Your Temple Is Under Attack: Strike a Deal: you and target opponent each draw two cards (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Your Temple Is Under Attack]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Your Temple Is Under Attack]
+    library: [Memnite, Ornithopter, Island]
+  - library: [Swamp, Forest, Mountain]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Your Temple Is Under Attack"
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P2.hand: [Swamp, Forest] }

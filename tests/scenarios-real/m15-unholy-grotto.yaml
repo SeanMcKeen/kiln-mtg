@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unholy Grotto: {B}, {T}: put target Zombie card from your graveyard on top of your library (CR 602.2)"
+cr: ["602.2", "401.4"]
+verifies: [Unholy Grotto]
+players:
+  - battlefield: [Unholy Grotto, Swamp]
+    graveyard: [Walking Corpse, Grizzly Bears]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Unholy Grotto ability 2"
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: [Target Grizzly Bears] } }
+  - choose: "Target Walking Corpse"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  library_top: { P1: [Walking Corpse, Island] }

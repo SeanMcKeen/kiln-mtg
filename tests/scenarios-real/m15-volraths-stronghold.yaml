@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Volrath's Stronghold: {1}{B}, {T}: put target creature card from your graveyard on top of your library (CR 602.2)"
+cr: ["602.2", "401.4"]
+verifies: ["Volrath's Stronghold"]
+players:
+  - battlefield: ["Volrath's Stronghold", Swamp, Test Wastes]
+    graveyard: [Grizzly Bears]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Volrath's Stronghold ability 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  library_top: { P1: [Grizzly Bears, Island] }

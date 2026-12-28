@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Uncharted Haven: enters tapped; as it enters, choose a color; {T}: add one mana of it (CR 614.12, 106.4)"
+cr: ["614.12", "106.4", "305.7"]
+verifies: [Uncharted Haven]
+players:
+  - hand: [Uncharted Haven]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Uncharted Haven"
+  - check: { decision: { player: P1, options: [Choose White, Choose Blue, Choose Black, Choose Red, Choose Green] } }
+  - choose: "Choose Red"
+  - check: { tapped: { Uncharted Haven: true } }
+expect:
+  zones: { P1.battlefield: [Uncharted Haven] }
