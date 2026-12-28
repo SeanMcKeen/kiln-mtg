@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hire a Crew: create a 2/1 Villain with menace, then creatures you control get +1/+0 (CR 111.1, 611.2c)"
+cr: ["111.1", "611.2c"]
+verifies: [Hire a Crew]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Memnite]
+    hand: [Hire a Crew]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hire a Crew"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Villain Token: [3, 1], Memnite: [2, 1] }

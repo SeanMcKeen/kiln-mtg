@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Torture: {1}{B}: put a -1/-1 counter on enchanted creature (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Torture]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Torture]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Torture"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Activate Torture ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Serra Angel: { "-1/-1": 1 } }

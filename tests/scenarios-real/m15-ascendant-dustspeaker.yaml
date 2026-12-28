@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ascendant Dustspeaker: when it enters, put a +1/+1 counter on another target creature you control (CR 603.2)"
+cr: ["603.2", "122.1a"]
+verifies: [Ascendant Dustspeaker]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Ascendant Dustspeaker]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ascendant Dustspeaker"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

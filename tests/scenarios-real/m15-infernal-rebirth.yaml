@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Infernal Rebirth: return one or two target creature cards from your graveyard to your hand (CR 115.1, 400.7)"
+cr: ["115.1", "400.7"]
+verifies: [Infernal Rebirth]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Infernal Rebirth]
+    graveyard: [Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Infernal Rebirth"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Memnite"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite] }

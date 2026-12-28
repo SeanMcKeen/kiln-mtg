@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Your Fate Ends Here: destroy target creature or planeswalker with mana value 3 or greater; surveil 1 (CR 701.8a, 701.25a)"
+cr: ["701.8a", "701.25a"]
+verifies: [Your Fate Ends Here]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Your Fate Ends Here]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Your Fate Ends Here"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

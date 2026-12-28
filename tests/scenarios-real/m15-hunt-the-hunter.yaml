@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hunt the Hunter: target green creature you control gets +2/+2; it fights target green creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "611.2c"]
+verifies: [Hunt the Hunter]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Hunt the Hunter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hunt the Hunter"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Forest, Grizzly Bears] }

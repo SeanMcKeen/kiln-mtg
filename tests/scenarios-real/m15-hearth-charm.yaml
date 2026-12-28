@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hearth Charm: choose one: destroy target artifact creature (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Hearth Charm]
+players:
+  - battlefield: [Mountain]
+    hand: [Hearth Charm]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hearth Charm"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

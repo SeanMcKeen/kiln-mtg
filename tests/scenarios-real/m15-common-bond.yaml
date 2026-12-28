@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Common Bond: put a +1/+1 counter on target creature; put a +1/+1 counter on target creature (CR 122.1a)"
+cr: ["122.1a", "115.1"]
+verifies: [Common Bond]
+players:
+  - battlefield: [Forest, Plains, Test Wastes, Memnite, Ornithopter]
+    hand: [Common Bond]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Common Bond"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Forest, Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Ornithopter: { "+1/+1": 1 } }

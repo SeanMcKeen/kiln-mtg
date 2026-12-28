@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bargain: target opponent draws a card; you gain 7 life (CR 121.1, 119.3)"
+cr: ["121.1", "119.3"]
+verifies: [Bargain]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Bargain]
+  - library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bargain"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Island] }
+  life: { P1: 27 }

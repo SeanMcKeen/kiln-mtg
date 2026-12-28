@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kessig Malcontents: when it enters, damage to target player or planeswalker equal to the Humans you control (CR 608.2h)"
+cr: ["608.2h", "603.2"]
+verifies: [Kessig Malcontents]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Kessig Malcontents]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kessig Malcontents"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

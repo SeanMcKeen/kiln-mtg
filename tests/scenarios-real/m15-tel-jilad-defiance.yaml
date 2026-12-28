@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tel-Jilad Defiance: target creature gains protection from artifacts; draw a card (CR 702.16a)"
+cr: ["702.16a", "121.1"]
+verifies: [Tel-Jilad Defiance]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Tel-Jilad Defiance]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tel-Jilad Defiance"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

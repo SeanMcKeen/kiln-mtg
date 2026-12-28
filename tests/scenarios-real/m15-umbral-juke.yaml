@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Umbral Juke: choose one: target player sacrifices a creature or planeswalker (CR 700.2, 701.21a)"
+cr: ["700.2", "701.21a"]
+verifies: [Umbral Juke]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Umbral Juke]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Umbral Juke"
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

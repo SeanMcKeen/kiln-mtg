@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gruesome Scourger: when it enters, damage to target opponent or planeswalker equal to the creatures you control (CR 608.2h)"
+cr: ["608.2h", "603.2"]
+verifies: [Gruesome Scourger]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Gruesome Scourger]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gruesome Scourger"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "About Face: switch target creature's power and toughness (CR 613.4d)"
+cr: ["613.4d"]
+verifies: [About Face]
+players:
+  - battlefield: [Mountain, Gaelicat]
+    hand: [About Face]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast About Face"
+  - choose: "Target Gaelicat (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Gaelicat: [3, 1] }

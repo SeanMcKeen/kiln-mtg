@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Vampire Bats: {B}: it gets +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Vampire Bats]
+players:
+  - battlefield: [Vampire Bats, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vampire Bats ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Vampire Bats: [1, 1] }

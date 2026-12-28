@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unwilling Recruit: gain control of target creature until end of turn; untap it; it gets +X/+0 and gains haste (CR 107.3a, 613.1b)"
+cr: ["107.3a", "613.1b"]
+verifies: [Unwilling Recruit]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Test Wastes]
+    hand: [Unwilling Recruit]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unwilling Recruit"
+  - choose: "Choose 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Test Wastes, Grizzly Bears] }

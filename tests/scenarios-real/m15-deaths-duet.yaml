@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Death's Duet: return two target creature cards from your graveyard to your hand (CR 400.7)"
+cr: ["400.7"]
+verifies: ["Death's Duet"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Death's Duet"]
+    graveyard: [Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Death's Duet"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Memnite"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite] }

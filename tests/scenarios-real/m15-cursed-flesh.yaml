@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cursed Flesh: enchanted creature gets -1/-1 and has fear (CR 613.4c)"
+cr: ["613.4c", "702.36a"]
+verifies: [Cursed Flesh]
+players:
+  - battlefield: [Swamp]
+    hand: [Cursed Flesh]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cursed Flesh"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1] }

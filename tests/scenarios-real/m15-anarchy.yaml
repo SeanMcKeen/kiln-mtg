@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Anarchy: destroy all white permanents (CR 701.8a, 105.2)"
+cr: ["701.8a", "105.2"]
+verifies: [Anarchy]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: [Anarchy]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Anarchy"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

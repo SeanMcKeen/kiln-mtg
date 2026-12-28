@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crash: destroy target artifact (CR 701.8a, 118.9)"
+cr: ["701.8a", "118.9"]
+verifies: [Crash]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Crash]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crash"
+  - choose: "Pay the mana cost"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

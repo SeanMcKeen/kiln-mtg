@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Armored Whirl Turtle: a 0/5 Turtle with no abilities (CR 208.1)"
+cr: ["208.1"]
+verifies: [Armored Whirl Turtle]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Armored Whirl Turtle]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Armored Whirl Turtle"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Armored Whirl Turtle: [0, 5] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Novice Dissector: {1}, sacrifice another creature: put a +1/+1 counter on target creature (CR 602.2, 602.5d)"
+cr: ["602.2", "602.5d"]
+verifies: [Novice Dissector]
+players:
+  - battlefield: [Novice Dissector, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Novice Dissector ability 1"
+  - choose: "Target Novice Dissector (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  counters: { Novice Dissector: { "+1/+1": 1 } }
+  zones: { P1.graveyard: [Memnite] }

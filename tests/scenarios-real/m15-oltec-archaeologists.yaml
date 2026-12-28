@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Oltec Archaeologists: when it enters, choose one: return target artifact card from your graveyard to your hand (CR 700.2, 603.2)"
+cr: ["700.2", "603.2"]
+verifies: [Oltec Archaeologists]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Oltec Archaeologists]
+    graveyard: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oltec Archaeologists"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Memnite"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Llanowar Augur: sacrifice it: target creature gets +3/+3 and gains trample; activate only during your upkeep (CR 602.2, 602.5b)"
+cr: ["602.2", "602.5b"]
+verifies: [Llanowar Augur]
+players:
+  - battlefield: [Llanowar Augur, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: upkeep }
+script:
+  - choose: "Activate Llanowar Augur ability 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 4] }

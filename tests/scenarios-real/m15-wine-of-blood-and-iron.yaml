@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wine of Blood and Iron: {4}: target creature gets +X/+0, X its power (CR 602.2, 608.2h)"
+cr: ["602.2", "608.2h"]
+verifies: [Wine of Blood and Iron]
+players:
+  - battlefield: [Wine of Blood and Iron, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wine of Blood and Iron ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

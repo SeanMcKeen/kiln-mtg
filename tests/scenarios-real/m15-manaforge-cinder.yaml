@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Manaforge Cinder: {1}: add {B} or {R} (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Manaforge Cinder]
+players:
+  - battlefield: [Manaforge Cinder, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Manaforge Cinder for mana"
+  - choose: "Pay with Test Wastes"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

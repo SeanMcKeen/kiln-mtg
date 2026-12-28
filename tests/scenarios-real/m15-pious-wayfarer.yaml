@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pious Wayfarer: constellation: target creature gets +1/+1 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Pious Wayfarer]
+players:
+  - battlefield: [Pious Wayfarer, Swamp, Test Wastes]
+    hand: [Shadows of the Past]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shadows of the Past"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Pious Wayfarer (P1)"
+  - pass_all
+expect:
+  pt: { Pious Wayfarer: [2, 3] }

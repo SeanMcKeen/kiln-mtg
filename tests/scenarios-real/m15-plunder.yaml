@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Plunder: destroy target artifact or land (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Plunder]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Plunder]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Plunder"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

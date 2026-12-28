@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tranquil Grove: {1}{G}{G}: destroy all other enchantments (CR 602.2, 701.8a)"
+cr: ["602.2", "701.8a"]
+verifies: [Tranquil Grove]
+players:
+  - battlefield: [Tranquil Grove, Forest, Forest, Test Wastes]
+  - battlefield: [Shadows of the Past]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tranquil Grove ability 1"
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past], P1.battlefield: [Tranquil Grove, Forest, Forest, Test Wastes] }

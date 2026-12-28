@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fever Charm: choose one: target creature gets +2/+0 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Fever Charm]
+players:
+  - battlefield: [Mountain, Memnite]
+    hand: [Fever Charm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fever Charm"
+  - choose: "Mode 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }

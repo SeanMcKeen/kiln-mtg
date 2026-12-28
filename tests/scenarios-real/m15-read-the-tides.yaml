@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Read the Tides: choose one: draw three cards (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Read the Tides]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Read the Tides]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Read the Tides"
+  - choose: "Mode 1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp, Forest] }

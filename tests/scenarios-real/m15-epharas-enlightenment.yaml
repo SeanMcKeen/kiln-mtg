@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ephara's Enlightenment: when it enters, put a +1/+1 counter on enchanted creature (CR 603.2)"
+cr: ["603.2", "122.1a"]
+verifies: ["Ephara's Enlightenment"]
+players:
+  - battlefield: [Plains, Island, Test Wastes, Grizzly Bears]
+    hand: ["Ephara's Enlightenment"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ephara's Enlightenment"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

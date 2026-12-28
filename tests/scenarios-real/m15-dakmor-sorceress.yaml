@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Dakmor Sorceress: power equal to the Swamps you control (CR 604.3, 208.2)"
+cr: ["604.3", "208.2"]
+verifies: [Dakmor Sorceress]
+players:
+  - battlefield: [Dakmor Sorceress, Swamp, Swamp, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Dakmor Sorceress: [2, 4] }

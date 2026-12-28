@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Iona's Judgment: exile target creature or enchantment (CR 406.1)"
+cr: ["406.1"]
+verifies: ["Iona's Judgment"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Iona's Judgment"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Iona's Judgment"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

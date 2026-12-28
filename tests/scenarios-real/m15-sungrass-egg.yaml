@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sungrass Egg: {2}, {T}, sacrifice it: add {W}{G}; draw a card (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Sungrass Egg]
+players:
+  - battlefield: [Sungrass Egg, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sungrass Egg for {W}{G}"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  pool: { P1: "{W}{G}" }
+  zones: { P1.hand: [Island] }

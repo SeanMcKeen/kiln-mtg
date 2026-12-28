@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Font of Vigor: {2}{W}, sacrifice it: you gain 7 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Font of Vigor]
+players:
+  - battlefield: [Font of Vigor, Plains, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Font of Vigor ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 27 }

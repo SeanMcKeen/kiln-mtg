@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thassa's Bounty: draw three cards; target player mills three cards (CR 701.17a)"
+cr: ["701.17a", "121.1"]
+verifies: ["Thassa's Bounty"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Thassa's Bounty"]
+    library: [Island, Swamp, Forest]
+  - library: [Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thassa's Bounty"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp, Forest], P2.graveyard: [Plains] }
