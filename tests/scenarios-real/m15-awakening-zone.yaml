@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Awakening Zone: at the beginning of your upkeep, you may create an Eldrazi Spawn (CR 503.1a, 603.5)"
+cr: ["503.1a", "603.5"]
+verifies: [Awakening Zone]
+players:
+  - battlefield: [Awakening Zone]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Awakening Zone, Eldrazi Spawn Token] }

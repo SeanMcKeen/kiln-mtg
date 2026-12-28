@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "From Beyond: at the beginning of your upkeep, create an Eldrazi Scion (CR 503.1a, 111.1)"
+cr: ["503.1a", "111.1"]
+verifies: [From Beyond]
+players:
+  - battlefield: [From Beyond]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [From Beyond, Eldrazi Scion Token] }

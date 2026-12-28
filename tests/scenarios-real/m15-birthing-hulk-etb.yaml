@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Birthing Hulk: it enters with two Eldrazi Scions (CR 603.6a, 111.1)"
+cr: ["603.6a", "111.1"]
+verifies: [Birthing Hulk]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Birthing Hulk]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Birthing Hulk"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Birthing Hulk, Eldrazi Scion Token, Eldrazi Scion Token] }

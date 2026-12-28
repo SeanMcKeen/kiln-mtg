@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spawning Breath: 1 damage to any target and an Eldrazi Spawn (CR 120.3, 111.1)"
+cr: ["120.3", "111.1"]
+verifies: [Spawning Breath]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Spawning Breath]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spawning Breath"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Eldrazi Spawn Token] }

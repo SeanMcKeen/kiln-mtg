@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Blisterpod: devoid: it's colorless, so Tide Drifter gives it +0/+1 (CR 702.114a)"
+cr: ["702.114a", "105.2c"]
+verifies: ["Blisterpod"]
+players:
+  - battlefield: [Tide Drifter, "Blisterpod"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Blisterpod": [1, 2] }

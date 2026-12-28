@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Brood Butcher: {B}{G}, sacrifice a creature: target creature gets -2/-2 until end of turn (CR 602.2, 613.4c)"
+cr: ["602.2", "613.4c"]
+verifies: [Brood Butcher]
+players:
+  - battlefield: [Brood Butcher, Swamp, Forest, Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brood Butcher ability 3"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Forest"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P2.graveyard: [Grizzly Bears] }

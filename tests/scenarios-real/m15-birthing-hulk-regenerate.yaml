@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Birthing Hulk: {1}{C}: regenerate it; Murder taps it instead (CR 701.19a)"
+cr: ["701.19a", "602.2"]
+verifies: [Birthing Hulk]
+players:
+  - battlefield: [Birthing Hulk, Test Wastes, Test Wastes, Swamp, Swamp, Swamp]
+    hand: [Murder]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Birthing Hulk ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Murder"
+  - choose: "Target Birthing Hulk (P1)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - check: { tapped: { Birthing Hulk: true } }
+expect:
+  zones: { P1.graveyard: [Murder] }

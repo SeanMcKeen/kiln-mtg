@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Emrakul's Hatcher: when it enters, create 3 0/1 Eldrazi Spawn tokens (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Emrakul's Hatcher"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Emrakul's Hatcher"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emrakul's Hatcher"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Eldrazi Spawn Token#3": [0, 1] }

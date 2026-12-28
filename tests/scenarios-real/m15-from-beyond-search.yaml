@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "From Beyond: {1}{G}, sacrifice it: search for an Eldrazi card (CR 701.23a, 205.3)"
+cr: ["701.23a", "205.3"]
+verifies: [From Beyond]
+players:
+  - battlefield: [From Beyond, Forest, Test Wastes]
+    library: [Memnite, Nest Invader]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate From Beyond ability 3"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Find Nest Invader"], options_exclude: ["Find Memnite"] } }
+  - choose: "Find Nest Invader"
+expect:
+  zones: { P1.hand: [Nest Invader], P1.graveyard: [From Beyond] }

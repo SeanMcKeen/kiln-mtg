@@ -1126,6 +1126,10 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             "destroy that creature. the creature can't be regenerated",
             "destroy that creature. it can't be regenerated",
         ),
+        // "create a 1/1 colorless eldrazi scion creature token. it has
+        // \"sacrifice ~: add {c}.\"" is the token with that ability.
+        (" creature token. it has \"", " creature token with \""),
+        (" creature tokens. they have \"", " creature tokens with \""),
     ] {
         if l.contains(from) {
             l = l.replace(from, to);

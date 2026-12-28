@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Eyeless Watcher: when it enters, create 2 1/1 Eldrazi Scion tokens (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Eyeless Watcher"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Eyeless Watcher"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eyeless Watcher"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Eldrazi Scion Token#2": [1, 1] }

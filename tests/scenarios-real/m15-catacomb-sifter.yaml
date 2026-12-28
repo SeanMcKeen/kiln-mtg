@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Catacomb Sifter: it enters with a Scion; sacrificing the Scion (another creature dying) scries 1 (CR 701.22a)"
+cr: ["701.22a", "603.6c"]
+verifies: [Catacomb Sifter]
+players:
+  - battlefield: [Swamp, Forest, Test Wastes]
+    hand: [Catacomb Sifter]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Catacomb Sifter"
+  - choose: "Pay with Swamp, Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Activate Eldrazi Scion Token for {C}"
+  - pass_all
+  - check: { decision: { player: P1, options: ["Stop", "Put on bottom Memnite"] } }
+  - choose: "Put on bottom Memnite"
+expect:
+  zones: { P1.battlefield: [Swamp, Forest, Test Wastes, Catacomb Sifter], P1.library: [Ornithopter, Memnite] }

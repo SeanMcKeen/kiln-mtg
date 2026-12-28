@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Corpsehatch: destroy target nonblack creature (not a black one) and create two Eldrazi Spawn (CR 701.8a, 111.1)"
+cr: ["701.8a", "111.1"]
+verifies: [Corpsehatch]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Corpsehatch]
+  - battlefield: [Grizzly Bears, Vampire Nighthawk]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Corpsehatch"
+  - check: { decision: { player: P1, options_exclude: ["Target Vampire Nighthawk (P2)"] } }
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Eldrazi Spawn Token, Eldrazi Spawn Token] }
+  pt: { "Eldrazi Spawn Token": [0, 1] }

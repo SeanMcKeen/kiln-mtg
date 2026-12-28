@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Call the Scions: a Scion is sacrificed for {C}, which casts Sol Ring (CR 605.1a, 111.7)"
+cr: ["111.1", "605.1a"]
+verifies: [Call the Scions]
+players:
+  - battlefield: [Forest, Forest, Test Wastes]
+    hand: [Call the Scions, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call the Scions"
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+  - choose: "Activate Eldrazi Scion Token for {C}"
+  - choose: "Cast Sol Ring"
+  - choose: "Pay with 1 from pool"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Eldrazi Scion Token, Sol Ring] }

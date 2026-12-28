@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Incubator Drone: devoid: it's colorless, so Tide Drifter gives it +0/+1 (CR 702.114a)"
+cr: ["702.114a", "105.2c"]
+verifies: ["Incubator Drone"]
+players:
+  - battlefield: [Tide Drifter, "Incubator Drone"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Incubator Drone": [2, 4] }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Eyeless Watcher: devoid: it's colorless, so Tide Drifter gives it +0/+1 (CR 702.114a)"
+cr: ["702.114a", "105.2c"]
+verifies: ["Eyeless Watcher"]
+players:
+  - battlefield: [Tide Drifter, "Eyeless Watcher"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Eyeless Watcher": [1, 2] }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Skyspawner: devoid: it's colorless, so Tide Drifter gives it +0/+1 (CR 702.114a)"
+cr: ["702.114a", "105.2c"]
+verifies: ["Eldrazi Skyspawner"]
+players:
+  - battlefield: [Tide Drifter, "Eldrazi Skyspawner"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Eldrazi Skyspawner": [2, 2] }

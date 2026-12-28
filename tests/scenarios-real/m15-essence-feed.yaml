@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Essence Feed: target player loses 3 life, you gain 3 and create three Eldrazi Spawn (CR 119.3, 111.1)"
+cr: ["119.3", "111.1"]
+verifies: [Essence Feed]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Essence Feed]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Essence Feed"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }
+  zones: { P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Eldrazi Spawn Token, Eldrazi Spawn Token, Eldrazi Spawn Token] }

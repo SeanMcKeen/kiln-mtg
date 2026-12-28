@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spawning Bed: {T}: add {C} (CR 605.1a)"
+cr: ["605.1a", "106.1"]
+verifies: [Spawning Bed]
+players:
+  - battlefield: [Spawning Bed]
+    hand: [Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sol Ring"
+  - choose: "Pay with Spawning Bed"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Spawning Bed, Sol Ring] }
