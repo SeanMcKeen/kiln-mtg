@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Civic Gardener: whenever it attacks, untap target creature or land (CR 701.26b)"
+cr: ["701.26b", "603.2"]
+verifies: [Civic Gardener]
+players:
+  - battlefield: [Civic Gardener, { card: Forest, tapped: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Civic Gardener attacks P2"
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false }

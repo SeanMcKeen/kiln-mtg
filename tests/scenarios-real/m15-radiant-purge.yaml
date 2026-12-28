@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Radiant Purge: exile target multicolored creature (CR 105.2b)"
+cr: ["406.1", "105.2b"]
+verifies: [Radiant Purge]
+players:
+  - hand: [Radiant Purge]
+    battlefield: [Plains, Test Wastes]
+  - battlefield: [Watchwolf]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Radiant Purge"
+  - choose: "Target Watchwolf (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Watchwolf] }

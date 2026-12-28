@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Renounce the Guilds: each player sacrifices a multicolored permanent (CR 701.21a)"
+cr: ["701.21a", "105.2b"]
+verifies: [Renounce the Guilds]
+players:
+  - hand: [Renounce the Guilds]
+    battlefield: [Plains, Test Wastes]
+  - battlefield: [Watchwolf, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Renounce the Guilds"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Watchwolf], P2.battlefield: [Grizzly Bears] }

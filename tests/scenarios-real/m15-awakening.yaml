@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Awakening: at the beginning of each upkeep, untap all creatures and lands; P1 untaps in P2 upkeep (CR 503.1a)"
+cr: ["503.1a", "603.2"]
+verifies: [Awakening]
+players:
+  - battlefield: [Awakening, { card: Grizzly Bears, tapped: true }, { card: Forest, tapped: true }]
+  - {}
+turn: { number: 2, active: P2, step: untap }
+script:
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false, Forest: false }

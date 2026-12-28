@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Zhou Yu, Chief Commander: can't attack unless defending player controls an Island (CR 508.1c)"
+cr: ["508.1c"]
+verifies: ["Zhou Yu, Chief Commander"]
+players:
+  - battlefield: ["Zhou Yu, Chief Commander", Grizzly Bears]
+  - battlefield: [Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Zhou Yu, Chief Commander attacks P2"] }

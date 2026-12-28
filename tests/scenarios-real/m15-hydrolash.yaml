@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hydrolash: attacking creatures get -2/-0 until end of turn; draw a card (CR 611.2c)"
+cr: ["611.2c", "509.1g"]
+verifies: [Hydrolash]
+players:
+  - hand: ["Hydrolash"]
+    battlefield: [Island, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Hydrolash"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }
+  zones: { P1.hand: [Hill Giant] }

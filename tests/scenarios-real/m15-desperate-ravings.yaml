@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Desperate Ravings: draw two cards, then discard a card at random (CR 701.9b)"
+cr: ["121.1", "701.9b"]
+verifies: [Desperate Ravings]
+players:
+  - hand: [Desperate Ravings]
+    battlefield: [Mountain, Test Wastes]
+    library: [Grizzly Bears, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Desperate Ravings"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Desperate Ravings, Grizzly Bears] }

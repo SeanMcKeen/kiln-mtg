@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Aether Gale: return six target nonland permanents to their owners' hands (CR 115.1)"
+cr: ["115.1", "400.7"]
+verifies: [Aether Gale]
+players:
+  - hand: [Aether Gale]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears, Hill Giant, Raging Goblin, Savannah Lions, Typhoid Rats, Storm Crow]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aether Gale"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Raging Goblin (P2)"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Target Typhoid Rats (P2)"
+  - choose: "Target Storm Crow (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.hand: [Grizzly Bears, Hill Giant, Raging Goblin, Savannah Lions, Typhoid Rats, Storm Crow] }

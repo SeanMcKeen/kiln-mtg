@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bereavement: whenever a green creature dies, its controller discards a card (CR 603.6c)"
+cr: ["603.6c", "701.9a"]
+verifies: [Bereavement]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Bereavement, Swamp, Test Wastes]
+  - hand: [Hill Giant]
+    battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Hill Giant], P2.hand: [] }

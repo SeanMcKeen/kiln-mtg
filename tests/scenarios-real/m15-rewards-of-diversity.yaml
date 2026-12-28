@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rewards of Diversity: whenever an opponent casts a multicolored spell, you gain 4 life (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: [Rewards of Diversity]
+players:
+  - battlefield: [Rewards of Diversity]
+  - hand: [Watchwolf]
+    battlefield: [Forest, Plains]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Watchwolf" }
+  - { player: P2, choose: "Pay with Forest, Plains" }
+  - { player: P2, choose: Pass }
+  - pass_all
+expect:
+  life: { P1: 24 }

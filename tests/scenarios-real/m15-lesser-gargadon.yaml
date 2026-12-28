@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lesser Gargadon: whenever it attacks, sacrifice a land (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: [Lesser Gargadon]
+players:
+  - battlefield: [Lesser Gargadon, Mountain]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Lesser Gargadon attacks P2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Mountain], P1.battlefield: [Lesser Gargadon] }

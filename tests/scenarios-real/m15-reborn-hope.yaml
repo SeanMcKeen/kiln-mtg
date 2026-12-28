@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Reborn Hope: return target multicolored card from your graveyard to your hand (CR 105.2b)"
+cr: ["105.2b", "400.7"]
+verifies: [Reborn Hope]
+players:
+  - hand: [Reborn Hope]
+    battlefield: [Forest, Plains]
+    graveyard: [Watchwolf, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reborn Hope"
+  - choose: "Target Watchwolf"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Watchwolf], P1.graveyard: [Grizzly Bears, Reborn Hope] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Maze Sentinel: multicolored creatures you control have vigilance (CR 702.20b)"
+cr: ["702.20b"]
+verifies: [Maze Sentinel]
+players:
+  - battlefield: [Maze Sentinel, Watchwolf]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Maze Sentinel doesn't attack"
+  - choose: "Watchwolf attacks P2"
+expect:
+  tapped: { Watchwolf: false }
