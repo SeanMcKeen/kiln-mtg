@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Impede Momentum: tap target creature and put three stun counters on it (CR 122.1d)"
+cr: ["122.1d", "701.26a"]
+verifies: [Impede Momentum]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Impede Momentum]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Impede Momentum"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }
+  counters: { Serra Angel: { stun: 3 } }

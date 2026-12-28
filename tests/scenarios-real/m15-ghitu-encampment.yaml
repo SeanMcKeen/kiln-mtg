@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ghitu Encampment: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Ghitu Encampment]
+players:
+  - hand: [Ghitu Encampment]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Ghitu Encampment"
+expect:
+  tapped: { Ghitu Encampment: true }

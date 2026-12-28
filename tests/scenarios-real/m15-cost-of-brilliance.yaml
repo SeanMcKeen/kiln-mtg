@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Cost of Brilliance: target player draws two cards and loses 2 life; put a +1/+1 counter on up to one target creature (CR 121.1)"
+cr: ["121.1", "122.1"]
+verifies: [Cost of Brilliance]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Memnite]
+    hand: [Cost of Brilliance]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cost of Brilliance"
+  - choose: "Target P1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }
+  life: { P1: 18 }
+  counters: { Memnite: { "+1/+1": 1 } }

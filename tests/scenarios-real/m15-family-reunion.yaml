@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Family Reunion: choose one: creatures you control get +1/+1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Family Reunion]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Family Reunion]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Family Reunion"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

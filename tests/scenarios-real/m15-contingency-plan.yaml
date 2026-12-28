@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Contingency Plan: surveil 5 (CR 701.25a)"
+cr: ["701.25a"]
+verifies: [Contingency Plan]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Contingency Plan]
+    library: [Island, Swamp, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Contingency Plan"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Island"
+  - choose: "Put into graveyard Swamp"
+  - choose: "Stop"
+expect:
+  library_top: { P1: [Memnite] }
+  zones: { P1.graveyard: [Island, Swamp, Contingency Plan] }

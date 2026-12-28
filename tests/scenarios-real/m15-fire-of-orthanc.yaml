@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fire of Orthanc: destroy target artifact or land; creatures without flying can't block (CR 701.8a)"
+cr: ["701.8a", "509.1a"]
+verifies: [Fire of Orthanc]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Fire of Orthanc]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fire of Orthanc"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter] }

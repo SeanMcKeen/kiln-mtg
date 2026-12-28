@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rosnakht, Heir of Rohgahh: battle cry (CR 702.91a)"
+cr: ["702.91a", "508.1m"]
+verifies: ["Rosnakht, Heir of Rohgahh"]
+players:
+  - battlefield: ["Rosnakht, Heir of Rohgahh", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rosnakht, Heir of Rohgahh attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

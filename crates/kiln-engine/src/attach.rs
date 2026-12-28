@@ -270,7 +270,7 @@ impl Game {
             if tapped && let Some(n) = g.objects.get_mut(new) {
                 n.tapped = true;
             }
-            g.add_entering_counters(new, counters.as_ref());
+            g.add_entering_counters(new, &counters);
         });
         if let Some(new) = entered {
             self.set_controller(new, controller);

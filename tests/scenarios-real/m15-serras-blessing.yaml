@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Serra's Blessing: creatures you control have vigilance (CR 702.20b)"
+cr: ["702.20b", "613.1f"]
+verifies: ["Serra's Blessing"]
+players:
+  - battlefield: ["Serra's Blessing", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }
+  life: { P2: 18 }

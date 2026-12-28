@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wanderer's Strike: exile target creature, then proliferate (CR 701.34a)"
+cr: ["701.34a", "406.3"]
+verifies: ["Wanderer's Strike"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, { card: Memnite, counters: { "+1/+1": 1 } }]
+    hand: ["Wanderer's Strike"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wanderer's Strike"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  zones: { exile: [Serra Angel] }
+  counters: { Memnite: { "+1/+1": 2 } }

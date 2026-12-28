@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Springjack Pasture: {4}, {T}: create a 0/1 Goat (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Springjack Pasture]
+players:
+  - battlefield: [Springjack Pasture, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Springjack Pasture ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Goat Token: [0, 1] }

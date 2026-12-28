@@ -7018,7 +7018,7 @@ impl Game {
                         n.tapped |= tapped;
                     }
                     g.bump_layers();
-                    g.add_entering_counters(new, counters.as_ref());
+                    g.add_entering_counters(new, &counters);
                     if let Some((kind, n)) = extra {
                         g.add_counters(new, kind, n);
                     }

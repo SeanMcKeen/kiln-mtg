@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "G'raha Tia: whenever one or more other creatures and/or artifacts you control die, draw a card (CR 603.10a)"
+cr: ["603.10a", "121.1"]
+verifies: ["G'raha Tia"]
+players:
+  - battlefield: ["G'raha Tia", Mountain, Memnite]
+    hand: [Lightning Bolt]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

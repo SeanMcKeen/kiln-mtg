@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Friendly Neighborhood: when it enters, create three 1/1 Human Citizens (CR 303.4, 603.2)"
+cr: ["303.4", "603.2"]
+verifies: [Friendly Neighborhood]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Friendly Neighborhood]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Friendly Neighborhood"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Friendly Neighborhood, Human Citizen Token, Human Citizen Token, Human Citizen Token] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Chase Inspiration: target creature you control gets +0/+3 and gains hexproof (CR 611.2c)"
+cr: ["611.2c", "702.11b"]
+verifies: [Chase Inspiration]
+players:
+  - battlefield: [Island, Memnite]
+    hand: [Chase Inspiration]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chase Inspiration"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Memnite: [1, 4] }

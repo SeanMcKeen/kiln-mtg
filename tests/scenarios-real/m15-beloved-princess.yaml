@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Beloved Princess: lifelink (CR 702.15b)"
+cr: ["702.15b", "509.1b"]
+verifies: [Beloved Princess]
+players:
+  - battlefield: [Beloved Princess]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Beloved Princess attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

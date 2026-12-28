@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Molimo, Maro-Sorcerer: power and toughness equal to the lands you control (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: ["Molimo, Maro-Sorcerer"]
+players:
+  - battlefield: ["Molimo, Maro-Sorcerer", Forest, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Molimo, Maro-Sorcerer": [2, 2] }

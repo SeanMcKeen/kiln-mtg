@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Alchemist's Greeting: 4 damage to target creature (CR 120.3)"
+cr: ["120.3", "702.35a"]
+verifies: ["Alchemist's Greeting"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Alchemist's Greeting"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Alchemist's Greeting"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

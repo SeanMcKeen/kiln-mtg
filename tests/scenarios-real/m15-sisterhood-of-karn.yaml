@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sisterhood of Karn: enters with a +1/+1 counter (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Sisterhood of Karn]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Sisterhood of Karn]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sisterhood of Karn"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Sisterhood of Karn: { "+1/+1": 1 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Proud Pack-Rhino: when it enters, choose one: put a shield counter on target permanent (CR 122.1c)"
+cr: ["122.1c", "700.2"]
+verifies: [Proud Pack-Rhino]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [Proud Pack-Rhino]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Proud Pack-Rhino"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { shield: 1 } }

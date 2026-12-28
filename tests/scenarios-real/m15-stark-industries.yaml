@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stark Industries: enters tapped; when it enters, you gain 1 life (CR 614.1d, 603.2)"
+cr: ["614.1d", "603.2"]
+verifies: [Stark Industries]
+players:
+  - hand: [Stark Industries]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Stark Industries"
+  - pass_all
+expect:
+  tapped: { Stark Industries: true }
+  life: { P1: 21 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Season of Renewal: choose one or both: return target creature card from your graveyard to your hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [Season of Renewal]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Season of Renewal]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Season of Renewal"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

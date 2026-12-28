@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Marshal of the Lost: whenever you attack, target creature gets +X/+X, X the attacking creatures (CR 508.1m)"
+cr: ["508.1m", "608.2h"]
+verifies: [Marshal of the Lost]
+players:
+  - battlefield: [Marshal of the Lost]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Marshal of the Lost attacks P2"
+  - choose: "Target Marshal of the Lost (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

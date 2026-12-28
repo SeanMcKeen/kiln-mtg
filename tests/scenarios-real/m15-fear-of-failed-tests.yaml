@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fear of Failed Tests: whenever it deals combat damage to a player, draw that many cards (CR 510.3a)"
+cr: ["510.3a", "121.1"]
+verifies: [Fear of Failed Tests]
+players:
+  - battlefield: [Fear of Failed Tests]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Fear of Failed Tests attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }
+  life: { P2: 18 }

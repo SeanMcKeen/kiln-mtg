@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rebuild: return all artifacts to their owners' hands (CR 400.7)"
+cr: ["400.7", "702.29a"]
+verifies: [Rebuild]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Memnite]
+    hand: [Rebuild]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rebuild"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P2.hand: [Ornithopter] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rashel, Fist of Torm: double strike (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: ["Rashel, Fist of Torm"]
+players:
+  - battlefield: ["Rashel, Fist of Torm"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rashel, Fist of Torm attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

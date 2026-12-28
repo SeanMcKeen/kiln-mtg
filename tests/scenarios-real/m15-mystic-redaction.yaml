@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mystic Redaction: at the beginning of your upkeep, scry 1 (CR 503.1a, 701.22a)"
+cr: ["503.1a", "701.22a"]
+verifies: [Mystic Redaction]
+players:
+  - battlefield: [Mystic Redaction]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  library_top: { P1: [Swamp] }

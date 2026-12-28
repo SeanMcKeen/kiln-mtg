@@ -606,6 +606,10 @@ pub struct Game {
     pub(crate) graveyard_casts: Vec<(ObjectId, bool)>,
 }
 
+/// The self "enters with counters" replacements (CR 614.1c) that apply to
+/// an object entering: each with its definition and ability index.
+pub(crate) type EnteringCounters = Vec<(DefId, usize, ir::CounterKind, ir::Quantity)>;
+
 impl Game {
     /// Sets up a game (CR 103) and runs it to the first decision.
     pub fn new(pool: Arc<CardPool>, setup: &GameSetup) -> Result<Game, SetupError> {
@@ -1694,7 +1698,7 @@ impl Game {
     pub(crate) fn move_object(&mut self, id: ObjectId, to: ZoneId, top: bool) -> Option<ObjectId> {
         let counters = self.entering_counters(id, to);
         self.move_object_with(id, to, top, |g, new| {
-            g.add_entering_counters(new, counters.as_ref());
+            g.add_entering_counters(new, &counters);
         })
     }
 
@@ -1721,20 +1725,17 @@ impl Game {
     }
 
     /// CR 614.1c: "this enters with N counters" whatever puts it onto the
-    /// battlefield (a resolving spell adds them itself, with its X).
-    pub(crate) fn entering_counters(
-        &self,
-        id: ObjectId,
-        to: ZoneId,
-    ) -> Option<(DefId, usize, ir::CounterKind, ir::Quantity)> {
+    /// battlefield (a resolving spell adds them itself, with its X). Every
+    /// such replacement applies (CR 616.1): modular and riot both count.
+    pub(crate) fn entering_counters(&self, id: ObjectId, to: ZoneId) -> EnteringCounters {
         if to == ZoneId::Battlefield && self.pool.has_replacements() {
-            self.obj(id).and_then(|o| {
+            self.obj(id).map_or_else(Vec::new, |o| {
                 let def = o.def;
                 self.def(def)
                     .abilities
                     .iter()
                     .enumerate()
-                    .find_map(|(i, a)| match a {
+                    .filter_map(|(i, a)| match a {
                         ir::Ability::Replacement(r) => match (&r.event, &r.instead) {
                             (
                                 ir::ReplaceEvent::WouldEnter(f),
@@ -1765,9 +1766,10 @@ impl Game {
                         },
                         _ => None,
                     })
+                    .collect()
             })
         } else {
-            None
+            Vec::new()
         }
     }
 
@@ -1831,12 +1833,8 @@ impl Game {
     }
 
     /// Adds the counters [`Game::entering_counters`] found, as `new` enters.
-    pub(crate) fn add_entering_counters(
-        &mut self,
-        new: ObjectId,
-        counters: Option<&(DefId, usize, ir::CounterKind, ir::Quantity)>,
-    ) {
-        if let Some((def, i, kind, amount)) = counters {
+    pub(crate) fn add_entering_counters(&mut self, new: ObjectId, counters: &EnteringCounters) {
+        for (def, i, kind, amount) in counters {
             let ctx = EffectCtx::new(
                 AbilityRef {
                     def: *def,
@@ -4969,43 +4967,48 @@ impl Game {
                     // CR 614.1c: "enters with N counters" (X is the spell's X).
                     // "if it was kicked" (CR 702.33d): only for a kicked spell.
                     let kicked_spell = self.kicked.contains(&item.object);
-                    let with_counters = def.abilities.iter().find_map(|a| match a {
-                        ir::Ability::Replacement(r) => match (&r.event, &r.instead) {
-                            (
-                                ir::ReplaceEvent::WouldEnter(f),
-                                ir::Effect::EntersWithCounters { counter, amount },
-                            ) if f.this
-                                && match &r.condition {
-                                    None => true,
-                                    Some(ir::Condition::Kicked) => kicked_spell,
-                                    // CR 702.138c: "escapes with" a spell cast with escape.
-                                    Some(ir::Condition::Escaped) => matches!(
-                                        item.cost,
-                                        crate::decision::CastCost::Escape
-                                            | crate::decision::CastCost::OwnEscape
-                                    ),
-                                    Some(ir::Condition::OpponentDealtDamageThisTurn) => {
-                                        self.opponent_damaged(item.controller)
-                                    }
-                                    Some(ir::Condition::YouAttackedThisTurn) => {
-                                        self.attacked_this_turn.contains(&item.controller)
-                                    }
-                                    Some(ir::Condition::ChoiceIn { store, indices }) => {
-                                        self.object_vars.iter().any(|v| {
-                                            v.0 == item.object
-                                                && v.1 == *store
-                                                && indices.contains(&v.2)
-                                        })
-                                    }
-                                    Some(_) => false,
-                                } =>
-                            {
-                                Some((*counter, amount.clone()))
-                            }
+                    // CR 616.1: each applies (modular and riot, Arcbound Slasher).
+                    let with_counters: Vec<_> = def
+                        .abilities
+                        .iter()
+                        .filter_map(|a| match a {
+                            ir::Ability::Replacement(r) => match (&r.event, &r.instead) {
+                                (
+                                    ir::ReplaceEvent::WouldEnter(f),
+                                    ir::Effect::EntersWithCounters { counter, amount },
+                                ) if f.this
+                                    && match &r.condition {
+                                        None => true,
+                                        Some(ir::Condition::Kicked) => kicked_spell,
+                                        // CR 702.138c: "escapes with" a spell cast with escape.
+                                        Some(ir::Condition::Escaped) => matches!(
+                                            item.cost,
+                                            crate::decision::CastCost::Escape
+                                                | crate::decision::CastCost::OwnEscape
+                                        ),
+                                        Some(ir::Condition::OpponentDealtDamageThisTurn) => {
+                                            self.opponent_damaged(item.controller)
+                                        }
+                                        Some(ir::Condition::YouAttackedThisTurn) => {
+                                            self.attacked_this_turn.contains(&item.controller)
+                                        }
+                                        Some(ir::Condition::ChoiceIn { store, indices }) => {
+                                            self.object_vars.iter().any(|v| {
+                                                v.0 == item.object
+                                                    && v.1 == *store
+                                                    && indices.contains(&v.2)
+                                            })
+                                        }
+                                        Some(_) => false,
+                                    } =>
+                                {
+                                    Some((*counter, amount.clone()))
+                                }
+                                _ => None,
+                            },
                             _ => None,
-                        },
-                        _ => None,
-                    });
+                        })
+                        .collect();
                     let (controller, x) = (item.controller, item.x);
                     // CR 702.33d: "if it was kicked" for the permanent too.
                     let kicked = self.kicked.contains(&item.object);
@@ -5075,7 +5078,7 @@ impl Game {
                                 }
                             }
                             g.bump_layers();
-                            if let Some((kind, amount)) = &with_counters {
+                            for (kind, amount) in &with_counters {
                                 let mut ctx = EffectCtx::new(
                                     AbilityRef {
                                         def: def_id,

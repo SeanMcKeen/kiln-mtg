@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Repeal: return target nonland permanent with mana value X to its owner's hand; draw a card (CR 107.3a)"
+cr: ["107.3a", "400.7"]
+verifies: [Repeal]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Repeal]
+    library: [Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Repeal"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.hand: [Island] }

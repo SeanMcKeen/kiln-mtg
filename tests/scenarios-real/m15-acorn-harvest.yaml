@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Acorn Harvest: create two 1/1 Squirrels (CR 111.1)"
+cr: ["111.1", "702.34a"]
+verifies: [Acorn Harvest]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Acorn Harvest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Acorn Harvest"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Squirrel Token, Squirrel Token] }

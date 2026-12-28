@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Deranged Hermit: when it enters, create four 1/1 Squirrels; Squirrels get +1/+1 (CR 603.2, 613.4c)"
+cr: ["603.2", "613.4c"]
+verifies: [Deranged Hermit]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Deranged Hermit]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deranged Hermit"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Squirrel Token: [2, 2] }

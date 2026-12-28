@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "High Priest of Penance: whenever it is dealt damage, you may destroy target nonland permanent (CR 120.3)"
+cr: ["120.3", "701.8a"]
+verifies: [High Priest of Penance]
+players:
+  - battlefield: [High Priest of Penance, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target High Priest of Penance (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

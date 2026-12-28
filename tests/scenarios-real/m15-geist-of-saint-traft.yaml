@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Geist of Saint Traft: whenever it attacks, create a 4/4 Angel tapped and attacking (CR 508.1m, 508.4)"
+cr: ["508.1m", "508.4"]
+verifies: [Geist of Saint Traft]
+players:
+  - battlefield: [Geist of Saint Traft]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Geist of Saint Traft attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

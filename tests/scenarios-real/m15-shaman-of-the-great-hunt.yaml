@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shaman of the Great Hunt: whenever a creature you control deals combat damage to a player, put a +1/+1 counter on it (CR 510.3a)"
+cr: ["510.3a", "122.1"]
+verifies: [Shaman of the Great Hunt]
+players:
+  - battlefield: [Shaman of the Great Hunt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Shaman of the Great Hunt attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Shaman of the Great Hunt: { "+1/+1": 1 } }
+  life: { P2: 16 }

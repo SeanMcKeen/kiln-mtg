@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dispeller's Capsule: {2}{W}, {T}, sacrifice it: destroy target artifact or enchantment (CR 602.2, 701.8a)"
+cr: ["602.2", "701.8a"]
+verifies: ["Dispeller's Capsule"]
+players:
+  - battlefield: ["Dispeller's Capsule", Plains, Test Wastes, Test Wastes]
+  - battlefield: [Bedlam]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dispeller's Capsule ability 1"
+  - choose: "Target Bedlam (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Bedlam] }

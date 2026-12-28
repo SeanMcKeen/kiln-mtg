@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Alistair, the Brigadier: whenever you cast a historic spell, create a 1/1 Soldier (CR 700.6)"
+cr: ["700.6", "601.2i"]
+verifies: ["Alistair, the Brigadier"]
+players:
+  - battlefield: ["Alistair, the Brigadier"]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1] }

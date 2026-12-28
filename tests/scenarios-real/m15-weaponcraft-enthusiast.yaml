@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Weaponcraft Enthusiast: fabricate 2 (CR 702.123a)"
+cr: ["702.123a", "603.2"]
+verifies: [Weaponcraft Enthusiast]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Weaponcraft Enthusiast]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Weaponcraft Enthusiast"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Weaponcraft Enthusiast: { "+1/+1": 2 } }

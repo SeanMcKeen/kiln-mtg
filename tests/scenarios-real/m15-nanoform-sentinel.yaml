@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nanoform Sentinel: whenever it becomes tapped, untap another target permanent (CR 603.2, 701.26b)"
+cr: ["603.2", "701.26b"]
+verifies: [Nanoform Sentinel]
+players:
+  - battlefield: [Nanoform Sentinel, { card: Forest, tapped: true }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Nanoform Sentinel attacks P2"
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false, Nanoform Sentinel: true }

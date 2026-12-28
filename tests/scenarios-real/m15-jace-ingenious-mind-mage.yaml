@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jace, Ingenious Mind-Mage: +1: draw a card (CR 606.4)"
+cr: ["606.4", "121.1"]
+verifies: ["Jace, Ingenious Mind-Mage"]
+players:
+  - battlefield: [{ card: "Jace, Ingenious Mind-Mage", counters: { loyalty: 5 } }]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jace, Ingenious Mind-Mage ability 1"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  counters: { "Jace, Ingenious Mind-Mage": { loyalty: 6 } }

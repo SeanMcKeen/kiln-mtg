@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Guidelight Synergist: gets +1/+0 for each artifact you control (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Guidelight Synergist]
+players:
+  - battlefield: [Guidelight Synergist, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Guidelight Synergist: [2, 4] }

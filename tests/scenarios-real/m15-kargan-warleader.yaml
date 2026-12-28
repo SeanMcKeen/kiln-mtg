@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Kargan Warleader: other Warriors you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Kargan Warleader]
+players:
+  - battlefield: [Kargan Warleader, Volley Veteran]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Volley Veteran: [5, 3], Kargan Warleader: [3, 3] }

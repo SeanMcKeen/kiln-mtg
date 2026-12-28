@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Weirding Wood: when it enters, investigate (CR 701.16a, 303.4)"
+cr: ["701.16a", "303.4"]
+verifies: [Weirding Wood]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Weirding Wood]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Weirding Wood"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Weirding Wood, Clue] }

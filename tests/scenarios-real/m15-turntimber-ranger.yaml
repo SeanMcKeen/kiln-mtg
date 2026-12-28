@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Turntimber Ranger: rally: you may create a 2/2 Wolf; if you do, put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Turntimber Ranger]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Turntimber Ranger]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Turntimber Ranger"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Wolf Token: [2, 2] }
+  counters: { Turntimber Ranger: { "+1/+1": 1 } }

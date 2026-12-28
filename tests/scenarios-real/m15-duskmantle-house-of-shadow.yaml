@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Duskmantle, House of Shadow: {U}{B}, {T}: target player mills a card (CR 701.17a)"
+cr: ["701.17a", "602.2"]
+verifies: ["Duskmantle, House of Shadow"]
+players:
+  - battlefield: ["Duskmantle, House of Shadow", Island, Swamp]
+  - battlefield: []
+    library: [Forest, Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Duskmantle, House of Shadow ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }
