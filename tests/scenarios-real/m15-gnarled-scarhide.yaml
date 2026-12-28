@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gnarled Scarhide: bestowed, enchanted creature gets a bonus and can't block (CR 702.103b, 613.4c)"
+cr: ["702.103b", "613.4c"]
+verifies: [Gnarled Scarhide]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Gnarled Scarhide]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gnarled Scarhide"
+  - choose: "Pay alternative cost 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }

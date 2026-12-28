@@ -7364,6 +7364,27 @@ fn static_effect(s: &StaticEffect) -> String {
                 filter_phrase(affected, true),
                 keyword(k)
             ),
+            // "enchanted creature gets +2/+1 and can't block" (Gnarled
+            // Scarhide), "… and can't be blocked" (Aether Tunnel).
+            [
+                StaticEffect::Pump {
+                    affected,
+                    power,
+                    toughness,
+                },
+                StaticEffect::Grant {
+                    affected: b,
+                    keyword: k @ (Keyword::CantBlock | Keyword::CantBeBlocked),
+                },
+            ] if affected == b => format!(
+                "{} get {power:+}/{toughness:+} and {}",
+                filter_phrase(affected, true),
+                if *k == Keyword::CantBlock {
+                    "can't block"
+                } else {
+                    "can't be blocked"
+                }
+            ),
             [
                 StaticEffect::Pump {
                     affected,
@@ -7817,6 +7838,24 @@ fn static_effect(s: &StaticEffect) -> String {
             "~'s power and toughness are each equal to the number of {}",
             filter_phrase(f, true)
         ),
+        StaticEffect::SetBasePt {
+            affected,
+            power: crate::ir::BasePt::Count(f),
+            toughness: crate::ir::BasePt::Printed,
+        } if affected.this
+            && f.zone == Some(ZoneName::Graveyard)
+            && f.owner == PlayerRel::You =>
+        {
+            let bare = ObjectFilter {
+                zone: None,
+                owner: PlayerRel::Any,
+                ..f.clone()
+            };
+            format!(
+                "~'s power is equal to the number of {} cards in your graveyard",
+                filter_phrase(&bare, false).replace(" or ", " and ")
+            )
+        }
         StaticEffect::SetBasePt {
             affected,
             power: crate::ir::BasePt::Count(f),

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Childhood Horror: with threshold it can't block (CR 207.2c, 509.1a)"
+cr: ["207.2c", "509.1a"]
+verifies: [Childhood Horror]
+players:
+  - battlefield: [Childhood Horror, Memnite]
+    graveyard: [Island, Island, Island, Island, Island, Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - pass_all
+  - check: { decision: { player: P1, kind: declare_blocker, options_exclude: ["Childhood Horror blocks Hill Giant (P2)"], options_include: ["Memnite blocks Hill Giant (P2)"] } }

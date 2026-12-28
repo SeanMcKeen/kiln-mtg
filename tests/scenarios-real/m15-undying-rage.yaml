@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Undying Rage: enchanted creature gets a bonus and can't block (CR 613.4c, 613.1f)"
+cr: ["613.4c", "613.1f"]
+verifies: [Undying Rage]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Undying Rage]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Undying Rage"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

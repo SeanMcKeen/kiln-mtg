@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Nightwhorl Hermit: threshold: +N/+N and can't be blocked with seven cards in your graveyard (CR 207.2c, 613.4c)"
+cr: ["207.2c", "613.4c"]
+verifies: [Nightwhorl Hermit]
+players:
+  - battlefield: [Nightwhorl Hermit]
+    graveyard: [Island, Island, Island, Island, Island, Island, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Nightwhorl Hermit: [2, 4] }

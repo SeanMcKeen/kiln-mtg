@@ -13706,13 +13706,29 @@ fn static_line(line: &str) -> Option<Ability> {
     }
     // "~'s power is equal to the number of creatures you control" (CR 604.3).
     if let Some(rest) = l.strip_prefix("~'s power is equal to the number of ") {
-        let mut c = Cur::new(rest);
-        let (f, true) = filter(&mut c)? else {
-            return None;
+        // "… instant and sorcery cards in your graveyard" (Haughty Djinn).
+        let f = if let Some(head) = rest.strip_suffix(" cards in your graveyard") {
+            let head = head.replace(" and ", " or ");
+            let mut p = Cur::new(&head);
+            let (mut f, false) = filter(&mut p)? else {
+                return None;
+            };
+            if !p.done() || f.zone.is_some() || f.controller != PlayerRel::Any {
+                return None;
+            }
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::You;
+            f
+        } else {
+            let mut c = Cur::new(rest);
+            let (f, true) = filter(&mut c)? else {
+                return None;
+            };
+            if !c.done() {
+                return None;
+            }
+            f
         };
-        if !c.done() {
-            return None;
-        }
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::SetBasePt {
                 affected: ObjectFilter {
@@ -14376,6 +14392,26 @@ fn static_line(line: &str) -> Option<Ability> {
                 ]),
                 condition: None,
             }));
+        }
+        // "enchanted creature gets +2/+1 and can't block" (Gnarled
+        // Scarhide), "… and can't be blocked" (Aether Tunnel).
+        for (phrase, keyword) in [
+            (" and can't be blocked", Keyword::CantBeBlocked),
+            (" and can't block", Keyword::CantBlock),
+        ] {
+            let mut probe = c;
+            if probe.lit(phrase) && probe.done() {
+                return Some(Ability::Static(StaticAbility {
+                    effect: StaticEffect::Multi(vec![
+                        pump,
+                        StaticEffect::Grant {
+                            affected: affected.clone(),
+                            keyword,
+                        },
+                    ]),
+                    condition: None,
+                }));
+            }
         }
         if c.lit(" and have ") || c.lit(" and has ") {
             let mut all = vec![pump];
@@ -15695,6 +15731,33 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn pump_and_cant_block_and_power_from_graveyard() {
+        // "gets +2/+2 and can't block": the pump and a granted restriction.
+        let p = one(
+            "Enchanted creature gets +2/+2 and can't block.",
+            "Maniacal Rage",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Static(StaticAbility { effect: StaticEffect::Multi(v), .. })
+                if matches!(v.as_slice(), [StaticEffect::Pump { .. }, StaticEffect::Grant { keyword: Keyword::CantBlock, .. }])
+        ));
+        // CR 604.3: "instant and sorcery cards in your graveyard" counts
+        // either type there.
+        let p = one(
+            "Enigma Drake's power is equal to the number of instant and sorcery cards in your graveyard.",
+            "Enigma Drake",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(
+            json.contains(r#""zone":"graveyard""#) && json.contains("sorcery"),
+            "{json}"
+        );
     }
 
     #[test]

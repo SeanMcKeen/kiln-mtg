@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flitterstep Eidolon: bestowed, enchanted creature gets a bonus and can't be blocked (CR 702.103b, 613.4c)"
+cr: ["702.103b", "613.4c"]
+verifies: [Flitterstep Eidolon]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Flitterstep Eidolon]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flitterstep Eidolon"
+  - choose: "Pay alternative cost 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

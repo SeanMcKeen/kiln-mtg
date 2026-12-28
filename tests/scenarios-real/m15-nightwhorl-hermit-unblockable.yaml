@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nightwhorl Hermit: with threshold it can't be blocked (CR 207.2c, 509.1a)"
+cr: ["207.2c", "509.1a"]
+verifies: [Nightwhorl Hermit]
+players:
+  - battlefield: [Nightwhorl Hermit, Memnite]
+    graveyard: [Island, Island, Island, Island, Island, Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Nightwhorl Hermit attacks P2"
+  - choose: "Memnite attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options_exclude: ["Hill Giant blocks Nightwhorl Hermit (P1)"], options_include: ["Hill Giant blocks Memnite (P1)"] } }

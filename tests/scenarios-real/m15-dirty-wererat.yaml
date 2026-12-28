@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Dirty Wererat: threshold: +N/+N and can't block with seven cards in your graveyard (CR 207.2c, 613.4c)"
+cr: ["207.2c", "613.4c"]
+verifies: [Dirty Wererat]
+players:
+  - battlefield: [Dirty Wererat]
+    graveyard: [Island, Island, Island, Island, Island, Island, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Dirty Wererat: [4, 5] }
