@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Wretched Gryff: emerge, sacrificing Hill Giant to reduce the cost; when you cast it, draw a card (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [Wretched Gryff]
+players:
+  - hand: ["Wretched Gryff"]
+    battlefield: ["Island", "Test Wastes", "Hill Giant", "Grizzly Bears", "Test Wastes", "Test Wastes"]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wretched Gryff"
+  - check: { decision: { player: P1, kind: choose_cost, options_include: ["Pay the emerge cost, sacrificing Hill Giant", "Pay the emerge cost, sacrificing Grizzly Bears"] } }
+  - choose: "Pay the emerge cost, sacrificing Hill Giant"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Hill Giant], P1.hand: [Memnite], P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears, Wretched Gryff] }

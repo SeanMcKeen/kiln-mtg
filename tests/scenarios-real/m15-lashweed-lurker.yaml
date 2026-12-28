@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lashweed Lurker: emerge, sacrificing Hill Giant to reduce the cost; when you cast it, you may put target nonland permanent on top of its library (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [Lashweed Lurker]
+players:
+  - hand: ["Lashweed Lurker"]
+    battlefield: ["Forest", "Island", "Test Wastes", "Hill Giant"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lashweed Lurker"
+  - choose: "Pay with Forest, Island, Test Wastes"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [], P2.hand: [], exile: [], P1.graveyard: [Hill Giant] }

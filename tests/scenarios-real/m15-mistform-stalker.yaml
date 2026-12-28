@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mistform Stalker: the chosen creature type replaces the earlier one: Merfolk, then Goblin (CR 205.1b)"
+cr: ["205.1b", "613.1d", "608.2d"]
+verifies: [Mistform Stalker]
+players:
+  - battlefield: [Mistform Stalker, Goblin King, Lord of Atlantis, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mistform Stalker ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Choose Merfolk"
+  - check: { pt: { Mistform Stalker: [2, 2] } }
+  - choose: "Activate Mistform Stalker ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Choose Goblin"
+expect:
+  pt: { Mistform Stalker: [2, 2] }
+  subtypes: { Mistform Stalker: [Goblin] }

@@ -3193,6 +3193,33 @@ impl Game {
                 }
             }
             Effect::Become { .. } => self.apply_become(&t.ctx, e),
+            // CR 205.1b: the chosen creature type replaces its creature types
+            // until end of turn (layer 4, CR 611.2c).
+            Effect::BecomeChosenCreatureType { what, store } => {
+                let chosen = t
+                    .ctx
+                    .vars
+                    .iter()
+                    .rev()
+                    .find(|(k, _)| k == store)
+                    .and_then(|(_, i)| usize::try_from(*i).ok())
+                    .and_then(|i| self.pool.creature_types().get(i).cloned());
+                if let Some(st) = chosen {
+                    let affected: SmallVec<[ObjectId; 4]> = self
+                        .set_now(&t.ctx, what)
+                        .into_iter()
+                        .filter(|id| self.on_battlefield_now(*id))
+                        .collect();
+                    if !affected.is_empty() {
+                        let duration = self.dur(&t.ctx, crate::layers::Duration::EndOfTurn);
+                        self.add_effect(
+                            affected,
+                            crate::layers::LayerEffect::SetCreatureType(st),
+                            duration,
+                        );
+                    }
+                }
+            }
             Effect::ReturnWithTotalManaValue {
                 filter,
                 count,
@@ -7285,7 +7312,7 @@ impl Game {
         self.sacrificed_this_turn.push((by, mask, paid_for));
     }
 
-    fn sacrifice_all(&mut self, ctx: &mut EffectCtx, ids: &[ObjectId]) {
+    pub(crate) fn sacrifice_all(&mut self, ctx: &mut EffectCtx, ids: &[ObjectId]) {
         // A spell's effects can find what its cost sacrificed (CR 400.7j):
         // remembered as "sacrificed", with last known information
         // (Eldritch Evolution).

@@ -5433,6 +5433,47 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             });
             continue;
         }
+        // "~ becomes the creature type of your choice until end of turn"
+        // (Mistform Wall; CR 205.1b, 608.2d).
+        if let Some(who) =
+            sentence.strip_suffix(" becomes the creature type of your choice until end of turn")
+            && let Some(what) = match who {
+                "~" => Some(ObjectSet::One(ObjectRef::This)),
+                "enchanted creature" => Some(ObjectSet::One(ObjectRef::AttachedTo)),
+                _ => None,
+            }
+        {
+            effects.push(Effect::Choose {
+                what: ChoiceSpec::CreatureType,
+                store: "become_type".into(),
+            });
+            effects.push(Effect::BecomeChosenCreatureType {
+                what,
+                store: "become_type".into(),
+            });
+            continue;
+        }
+        // "Choose a creature type. Each creature you control becomes that
+        // type until end of turn" (Mistform Wakecaster).
+        if sentence == "each creature you control becomes that type until end of turn"
+            && matches!(
+                effects.last(),
+                Some(Effect::Choose {
+                    what: ChoiceSpec::CreatureType,
+                    ..
+                })
+            )
+        {
+            effects.push(Effect::BecomeChosenCreatureType {
+                what: ObjectSet::All(ObjectFilter {
+                    types: vec!["creature".into()],
+                    controller: PlayerRel::You,
+                    ..ObjectFilter::default()
+                }),
+                store: "chosen_type".into(),
+            });
+            continue;
+        }
         // "If that creature would die this turn, exile it instead" (CR 614.1a).
         if (sentence == "if that creature would die this turn, exile it instead"
             || sentence == "if that creature or planeswalker would die this turn, exile it instead"
@@ -11351,7 +11392,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 38] = [
+    const COSTED: [(&str, CostKw); 39] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -11384,6 +11425,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("blitz ", Keyword::Blitz),
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),
+        ("emerge ", Keyword::Emerge),
         ("equip worthy ", Keyword::EquipWorthy),
         ("equip ", Keyword::Equip),
         ("reconfigure ", Keyword::Reconfigure),
@@ -15447,6 +15489,13 @@ fn delirium(n: i64) -> Condition {
 }
 
 pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
+    // "if ~ entered this turn or if you control a basic land" (Gathering
+    // Place): either condition (CR 602.5b).
+    if let Some((a, b)) = text.split_once(" or if ")
+        && let (Some(a), Some(b)) = (activation_condition(a), activation_condition(b))
+    {
+        return Some(Condition::AnyOf(vec![a, b]));
+    }
     // Delirium: "if there are four or more card types among cards in your
     // graveyard" (CR 207.2c).
     if let Some(n) = text
@@ -16334,6 +16383,27 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn emerge_or_if_and_creature_type_of_your_choice() {
+        // CR 702.119a.
+        let p = one("Emerge {5}{U}", "Wretched Gryff", true);
+        assert!(p.complete(), "{:?}", p.lines);
+        // CR 602.5b.
+        let p = one(
+            "{T}: Add {G} or {W}. Activate only if Gathering Place entered this turn or if you control a basic land.",
+            "Gathering Place",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        // CR 205.1b.
+        let p = one(
+            "{1}: Mistform Stalker becomes the creature type of your choice until end of turn.",
+            "Mistform Stalker",
+            true,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
     }
 
     #[test]

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abundant Maw: emerge, sacrificing Hill Giant to reduce the cost; when you cast it, target opponent loses 3 life and you gain 3 (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [Abundant Maw]
+players:
+  - hand: ["Abundant Maw"]
+    battlefield: ["Swamp", "Test Wastes", "Test Wastes", "Hill Giant"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Abundant Maw"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }
+  zones: { P1.graveyard: [Hill Giant] }

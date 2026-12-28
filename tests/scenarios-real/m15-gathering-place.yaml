@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gathering Place: {T}: add one of two colors, only with a basic land or if it entered this turn; with a basic Swamp it pays {W} (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Gathering Place]
+players:
+  - hand: [Savannah Lions]
+    battlefield: [Gathering Place, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Savannah Lions"
+  - choose: "Pay with Gathering Place"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gathering Place, Swamp, Savannah Lions] }

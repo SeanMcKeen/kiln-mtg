@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mistform Seaswift: {1}: it becomes the creature type of your choice until end of turn; a Goblin King pumps it (CR 205.1b)"
+cr: ["205.1b", "613.1d", "608.2d"]
+verifies: [Mistform Seaswift]
+players:
+  - battlefield: [Mistform Seaswift, Goblin King, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mistform Seaswift ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Choose Goblin"
+expect:
+  pt: { Mistform Seaswift: [4, 2] }
+  subtypes: { Mistform Seaswift: [Goblin] }

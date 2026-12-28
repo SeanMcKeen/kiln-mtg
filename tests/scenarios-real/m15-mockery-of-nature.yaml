@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Mockery of Nature: emerge, sacrificing Hill Giant to reduce the cost; when you cast it, you may destroy target artifact or enchantment (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [Mockery of Nature]
+players:
+  - hand: ["Mockery of Nature"]
+    battlefield: ["Forest", "Test Wastes", "Test Wastes", "Test Wastes", "Hill Giant"]
+  - battlefield: [Glorious Anthem]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mockery of Nature"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - choose: "Target Glorious Anthem (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Glorious Anthem], P1.graveyard: [Hill Giant] }

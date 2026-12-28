@@ -1516,6 +1516,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::JumpStart => "jump-start".into(),
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
+        Keyword::Emerge(c) => format!("emerge {}", costs(c)),
         Keyword::CantBeBlocked => "~ can't be blocked".into(),
         Keyword::CantBlock => "~ can't block".into(),
         Keyword::CantAttack => "~ can't attack".into(),
@@ -4256,6 +4257,31 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 (Some((a, b)), Some(then)) => format!("{a}. it {then}. put the rest{b}"),
                 _ => String::new(),
             }
+        }
+        // "~ becomes the creature type of your choice until end of turn".
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Choose { what: ChoiceSpec::CreatureType, store }, Effect::BecomeChosenCreatureType { store: s2, .. }] if store == "become_type" && s2 == store) =>
+        {
+            let Some(Effect::BecomeChosenCreatureType { what, .. }) = v.get(1) else {
+                unreachable!()
+            };
+            let who = match what {
+                ObjectSet::One(ObjectRef::This) => "~".to_owned(),
+                ObjectSet::One(ObjectRef::AttachedTo) => "enchanted creature".to_owned(),
+                _ => format!("<{what:?}>"),
+            };
+            format!("{who} becomes the creature type of your choice until end of turn")
+        }
+        Effect::BecomeChosenCreatureType { what, store }
+            if store == "chosen_type"
+                && *what
+                    == ObjectSet::All(ObjectFilter {
+                        types: vec!["creature".into()],
+                        controller: PlayerRel::You,
+                        ..ObjectFilter::default()
+                    }) =>
+        {
+            "each creature you control becomes that type until end of turn".into()
         }
         Effect::Seq(v) => {
             let mut seen: Vec<u8> = Vec::new();
@@ -7149,6 +7175,11 @@ fn activation_phrase(c: &Condition) -> String {
     }
     match c {
         Condition::YouAttackedThisTurn => "you attacked this turn".into(),
+        Condition::AnyOf(v) if v.len() == 2 => format!(
+            "{} or if {}",
+            activation_phrase(&v[0]),
+            activation_phrase(&v[1])
+        ),
         // "enchanted creature is white and untapped" (Nature's Chosen).
         Condition::AttachedToMatches(f)
             if *f

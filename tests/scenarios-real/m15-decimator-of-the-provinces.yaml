@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Decimator of the Provinces: emerge, sacrificing Hill Giant to reduce the cost; when you cast it, creatures you control get +2/+2 (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [Decimator of the Provinces]
+players:
+  - hand: ["Decimator of the Provinces"]
+    battlefield: ["Forest", "Forest", "Forest", "Test Wastes", "Test Wastes", "Hill Giant", "Grizzly Bears"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Decimator of the Provinces"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.graveyard: [Hill Giant] }

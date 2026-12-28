@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "It of the Horrid Swarm: emerge, sacrificing Grizzly Bears to reduce the cost; when you cast it, two 1/1 Insects (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [It of the Horrid Swarm]
+players:
+  - hand: ["It of the Horrid Swarm"]
+    battlefield: ["Forest", "Test Wastes", "Test Wastes", "Test Wastes", "Test Wastes", "Grizzly Bears"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast It of the Horrid Swarm"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, It of the Horrid Swarm, Insect Token, Insect Token] }

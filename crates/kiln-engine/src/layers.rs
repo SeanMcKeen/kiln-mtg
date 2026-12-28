@@ -39,6 +39,9 @@ pub(crate) enum LayerEffect {
     Control { to: PlayerId, from: PlayerId },
     /// Layer 4: it's this subtype in addition (amass, CR 701.47a).
     AddSubtype(String),
+    /// Layer 4: "becomes the creature type of your choice": its creature types are
+    /// replaced (CR 205.1b).
+    SetCreatureType(String),
     /// Layer 4: it's this card type in addition (CR 613.1d).
     AddType(CardType),
     /// Layer 4: it loses this card type (CR 613.1d).
@@ -396,9 +399,10 @@ fn layer_of(p: Part<'_>) -> Option<u8> {
             LayerEffect::Copy(_) => Some(1),
             LayerEffect::Control { .. } => Some(2),
             LayerEffect::TextBox(_) => Some(3),
-            LayerEffect::AddSubtype(_) | LayerEffect::AddType(_) | LayerEffect::RemoveType(_) => {
-                Some(4)
-            }
+            LayerEffect::AddSubtype(_)
+            | LayerEffect::SetCreatureType(_)
+            | LayerEffect::AddType(_)
+            | LayerEffect::RemoveType(_) => Some(4),
             LayerEffect::SetColors(_) => Some(5),
             LayerEffect::GrantKeyword(_)
             | LayerEffect::LoseKeyword(_)
@@ -1915,6 +1919,12 @@ impl Game {
                             .subtypes
                             .push(Subtype(st.clone()));
                     }
+                }
+                LayerEffect::SetCreatureType(st) => {
+                    let types = self.pool.creature_types();
+                    let tl = Arc::make_mut(&mut c.type_line);
+                    tl.subtypes.retain(|x| types.binary_search(&x.0).is_err());
+                    tl.subtypes.push(Subtype(st.clone()));
                 }
                 LayerEffect::AddType(ct) => {
                     if !c.type_line.card_types.contains(ct) {

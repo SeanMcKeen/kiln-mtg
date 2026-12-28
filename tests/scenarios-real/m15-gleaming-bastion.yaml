@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gleaming Bastion: {T}: add one of two colors, only with a basic land or if it entered this turn; with a basic Swamp it pays {W} (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Gleaming Bastion]
+players:
+  - hand: [Savannah Lions]
+    battlefield: [Gleaming Bastion, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Savannah Lions"
+  - choose: "Pay with Gleaming Bastion"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gleaming Bastion, Swamp, Savannah Lions] }

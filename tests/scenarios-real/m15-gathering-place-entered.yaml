@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gathering Place: with no basic land, its colored ability works the turn it entered (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Gathering Place]
+players:
+  - hand: [Gathering Place, Savannah Lions]
+    battlefield: []
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Gathering Place"
+  - choose: "Cast Savannah Lions"
+  - choose: "Pay with Gathering Place"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gathering Place, Savannah Lions] }

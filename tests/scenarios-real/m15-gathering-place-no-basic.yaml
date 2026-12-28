@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Gathering Place: with no basic land and not entered this turn, it only adds {C} (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Gathering Place]
+players:
+  - hand: [Savannah Lions]
+    battlefield: [Gathering Place]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Savannah Lions"] } }

@@ -162,6 +162,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             // CR 702.185a: an alternative cost from the hand.
             Ability::Keyword(kiln_cards::ir::Keyword::Warp(c)) => cast_cost(c)?,
             Ability::Keyword(kiln_cards::ir::Keyword::Blitz(c)) => cast_cost(c)?,
+            // CR 702.119a: an alternative cost, sacrificing a creature (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Emerge(c)) => cast_cost(c)?,
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Flashback(c) | kiln_cards::ir::Keyword::Harmonize(c),
             ) => cast_cost(c)?,
@@ -688,6 +690,7 @@ fn effect(e: &Effect) -> Check {
             }
             choices.iter().try_for_each(|c| effect(&c.per_vote))
         }
+        Effect::BecomeChosenCreatureType { what, .. } => set(what),
         Effect::Become {
             what,
             base_pt,

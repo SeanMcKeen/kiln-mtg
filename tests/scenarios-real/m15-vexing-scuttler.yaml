@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vexing Scuttler: emerge, sacrificing Hill Giant to reduce the cost; when you cast it, you may return target instant or sorcery card to hand (CR 702.119a)"
+cr: ["702.119a", "702.119c", "601.2f"]
+verifies: [Vexing Scuttler]
+players:
+  - hand: ["Vexing Scuttler"]
+    battlefield: ["Island", "Test Wastes", "Test Wastes", "Hill Giant"]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vexing Scuttler"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - choose: "Target Lightning Bolt"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt], P1.graveyard: [Hill Giant] }

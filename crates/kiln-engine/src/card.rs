@@ -1321,6 +1321,14 @@ impl CardDef {
             .contains(&Ability::Keyword(ir::Keyword::Retrace))
     }
 
+    /// The emerge cost (CR 702.119a).
+    pub fn emerge_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Emerge(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     pub fn harmonize_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Harmonize(c)) => Some(c.as_slice()),

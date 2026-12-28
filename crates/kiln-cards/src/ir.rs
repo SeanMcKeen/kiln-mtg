@@ -217,6 +217,10 @@ pub enum Keyword {
     /// cost, tapping up to one untapped creature you control to reduce it by
     /// that creature's power in generic mana; then exiled as it leaves the stack.
     Harmonize(Vec<CostPart>),
+    /// "Emerge [cost]" (CR 702.119a): cast it for this cost and by
+    /// sacrificing a creature, the cost reduced by that creature's mana
+    /// value.
+    Emerge(Vec<CostPart>),
     /// "[This] can't be blocked": not a keyword ability, but an evasion
     /// restriction tracked like one (CR 509.1b).
     CantBeBlocked,
@@ -2000,6 +2004,13 @@ pub enum Effect {
         /// type in the game, as changeling (CR 702.73a).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         all_creature_types: bool,
+    },
+    /// "[objects] become[s] the creature type of your choice until end of
+    /// turn" (Mistform Wall): the creature type chosen under `store`
+    /// replaces their creature types (layer 4, CR 205.1b, 613.1d).
+    BecomeChosenCreatureType {
+        what: ObjectSet,
+        store: String,
     },
     /// "[player] gets {E}{E}…" (energy counters, CR 107.14, 122.1).
     GainEnergy {

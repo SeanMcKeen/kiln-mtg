@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hidden Lair: {T}: add one of two colors, only with a basic land or if it entered this turn; with a basic Mountain it pays {B} (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Hidden Lair]
+players:
+  - hand: [Dark Ritual]
+    battlefield: [Hidden Lair, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dark Ritual"
+  - choose: "Pay with Hidden Lair"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dark Ritual] }

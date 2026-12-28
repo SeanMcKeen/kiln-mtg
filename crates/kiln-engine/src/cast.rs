@@ -575,6 +575,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
             None => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
         },
         CastCost::Harmonize { .. } => add(def.harmonize_cost()?, &mut symbols),
+        CastCost::Emerge { .. } => add(def.emerge_cost()?, &mut symbols),
         // CR 702.138a: the mana cost plus the escape grant's extra cost
         // (added by the game, which knows the grant).
         CastCost::Escape => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
@@ -1020,6 +1021,18 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.119a, 702.119c: emerge, choosing the creature to
+            // sacrifice as the cost is chosen.
+            if def.emerge_cost().is_some() {
+                for &c in &self.battlefield {
+                    if self.obj(c).is_some_and(|o| o.controller == p)
+                        && !self.cant_sacrifice.contains(&c)
+                        && self.chars(c).is_some_and(|ch| ch.is(CardType::Creature))
+                    {
+                        candidates.push(CastCost::Emerge { sacrifice: c });
+                    }
+                }
             }
             // CR 702.162a: cast converted, if it has a back face to show.
             if def.mtmte_cost().is_some() && def.back.is_some() {
@@ -2886,6 +2899,13 @@ impl Game {
                 if let CastCost::Harmonize { tap: Some(c) } = item.cost {
                     self.tap(c);
                 }
+                // CR 702.119c: emerge's creature is sacrificed as the total
+                // cost is paid.
+                if let CastCost::Emerge { sacrifice } = item.cost {
+                    let mut paying = ctx.clone();
+                    paying.paying = true;
+                    self.sacrifice_all(&mut paying, &[sacrifice]);
+                }
                 self.advance(t, CastStage::Done);
                 let Some(shape) =
                     self.spell_shape(def, item.ability, item.cost, item.object, item.controller)
@@ -3371,6 +3391,11 @@ impl Game {
         if let CastCost::Harmonize { tap: Some(c) } = cost {
             shape.tap = Some(c);
             shape.discount = u32::try_from(self.power(c).max(0)).unwrap_or(0);
+        }
+        // CR 702.119a: emerge's reduction is the sacrificed creature's mana
+        // value (generic mana only).
+        if let CastCost::Emerge { sacrifice } = cost {
+            shape.discount = shape.discount.saturating_add(self.mana_value_of(sacrifice));
         }
         let any_color = (ability.is_none()
             && (self.any_color_spells.contains(&object)

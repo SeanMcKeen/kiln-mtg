@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mistform Wakecaster: choose a creature type; each creature you control becomes that type, losing its others (CR 205.1b)"
+cr: ["205.1b", "613.1d", "608.2d"]
+verifies: [Mistform Wakecaster]
+players:
+  - battlefield: [Mistform Wakecaster, Llanowar Elves, Elvish Champion, Goblin King, Island, Island, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mistform Wakecaster ability 3"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Goblin"
+expect:
+  pt: { Llanowar Elves: [2, 2], Elvish Champion: [3, 3], Goblin King: [2, 2] }

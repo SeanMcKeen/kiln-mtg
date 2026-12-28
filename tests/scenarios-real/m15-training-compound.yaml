@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Training Compound: {T}: add one of two colors, only with a basic land or if it entered this turn; with a basic Island it pays {G} (CR 602.5b)"
+cr: ["602.5b", "605.1a"]
+verifies: [Training Compound]
+players:
+  - hand: [Llanowar Elves]
+    battlefield: [Training Compound, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Training Compound"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Training Compound, Island, Llanowar Elves] }

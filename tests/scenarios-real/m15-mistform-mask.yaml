@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mistform Mask: {1}: enchanted creature becomes the creature type of your choice until end of turn (CR 205.1b)"
+cr: ["205.1b", "613.1d", "608.2d"]
+verifies: [Mistform Mask]
+players:
+  - hand: [Mistform Mask]
+    battlefield: [Grizzly Bears, Goblin King, Island, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mistform Mask"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Activate Mistform Mask ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Choose Goblin"
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  subtypes: { Grizzly Bears: [Goblin] }
