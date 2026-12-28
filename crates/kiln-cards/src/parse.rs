@@ -1219,6 +1219,12 @@ pub fn normalize_line(line: &str, name: &str) -> String {
         // \"sacrifice ~: add {c}.\"" is the token with that ability.
         (" creature token. it has \"", " creature token with \""),
         (" creature tokens. they have \"", " creature tokens with \""),
+        // "for each other creature on the battlefield named ~" (Relentless
+        // Rats): every player's, as "other creatures named ~".
+        (
+            "for each other creature on the battlefield named ~",
+            "for each other creature named ~",
+        ),
     ] {
         if l.contains(from) {
             l = l.replace(from, to);
@@ -12605,7 +12611,13 @@ fn static_line(line: &str) -> Option<Ability> {
         }));
     }
     // "Companion—[condition]" functions outside the game (CR 702.139a).
-    if l == "~ can be your commander" || l.starts_with("companion — ") {
+    // "A deck can have any number of cards named ~" / "up to seven cards
+    // named ~" (CR 100.2a): a deck-construction rule (the deck checker reads
+    // it), with no effect in the game.
+    if l == "~ can be your commander"
+        || l.starts_with("companion — ")
+        || (l.starts_with("a deck can have ") && l.ends_with(" cards named ~"))
+    {
         return Some(Ability::Keyword(Keyword::Deckbuilding(l.into())));
     }
     // "activated abilities of lands you control cost {1} less to activate"

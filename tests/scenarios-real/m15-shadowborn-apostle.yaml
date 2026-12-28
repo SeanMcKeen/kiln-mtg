@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shadowborn Apostle: {B}, sacrifice six creatures named Shadowborn Apostle: put a Demon from your library onto the battlefield; \"a deck can have any number of cards named ~\" is a deck-construction rule with no effect in the game (CR 100.2a)"
+cr: ["701.23a", "100.2a"]
+verifies: [Shadowborn Apostle]
+players:
+  - battlefield: [Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Swamp]
+    library: [Doom Whisperer, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadowborn Apostle ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Find Doom Whisperer"
+expect:
+  zones: { P1.battlefield: [Swamp, Doom Whisperer], P1.graveyard: [Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle, Shadowborn Apostle], P1.library: [Memnite] }

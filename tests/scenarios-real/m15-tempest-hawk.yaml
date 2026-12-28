@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tempest Hawk: flying; combat damage to a player, you may search for a card named Tempest Hawk (CR 510.2, 701.23a); \"a deck can have any number of cards named ~\" is a deck-construction rule with no effect in the game (CR 100.2a)"
+cr: ["701.23a", "100.2a"]
+verifies: [Tempest Hawk]
+players:
+  - battlefield: [Tempest Hawk]
+    library: [Tempest Hawk, Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Tempest Hawk attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Tempest Hawk"
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Tempest Hawk], P1.library: [Memnite] }

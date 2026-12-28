@@ -2031,11 +2031,18 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         return "~".into();
     }
     if f.same_name {
+        // "other creatures named ~ you control" (Seven Dwarves).
+        let yours = f.controller == PlayerRel::You;
         let g = ObjectFilter {
             same_name: false,
+            controller: if yours { PlayerRel::Any } else { f.controller },
             ..f.clone()
         };
-        return format!("{} named ~", filter_phrase(&g, plural));
+        return format!(
+            "{} named ~{}",
+            filter_phrase(&g, plural),
+            if yours { " you control" } else { "" }
+        );
     }
     if f.ring_bearer {
         return "your ring-bearer".into();

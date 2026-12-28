@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Persistent Petitioners: {1}, {T}: target player mills a card; \"a deck can have any number of cards named ~\" is a deck-construction rule with no effect in the game (CR 100.2a)"
+cr: ["701.17a", "100.2a"]
+verifies: [Persistent Petitioners]
+players:
+  - battlefield: [Persistent Petitioners, Test Wastes]
+  - battlefield: []
+    library: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Persistent Petitioners ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.library: [Ornithopter] }

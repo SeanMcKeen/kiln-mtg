@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Nazgûl: deathtouch; when it enters, the Ring tempts you; whenever the Ring tempts you, put a +1/+1 counter on each Wraith you control, once for each Nazgûl (CR 701.54a); \"a deck can have any number of cards named ~\" is a deck-construction rule with no effect in the game (CR 100.2a)"
+cr: ["701.54a", "100.2a"]
+verifies: ["Nazgûl"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Nazgûl]
+    hand: [Nazgûl]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nazgûl"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Choose Nazgûl (P1)"
+  - choose: "Put Nazgûl ability 3 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Nazgûl: { "+1/+1": 2 }, "Nazgûl#2": { "+1/+1": 2 } }

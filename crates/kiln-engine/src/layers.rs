@@ -1243,6 +1243,14 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // CR 201.2: "named [this card]" (Relentless Rats).
+        if f.same_name
+            && !this
+                .and_then(|s| self.obj(s))
+                .is_some_and(|o| self.def(o.def).name == self.def(c.name.unwrap_or(c.def)).name)
+        {
+            return false;
+        }
         // "your Ring-bearer" (CR 701.54e).
         if f.ring_bearer && !(c.controller == you && self.ring_bearer_raw(you) == Some(id)) {
             return false;

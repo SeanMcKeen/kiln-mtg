@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Rat Colony: +1/+0 for each other Rat you control; \"a deck can have any number of cards named ~\" is a deck-construction rule with no effect in the game (CR 100.2a)"
+cr: ["613.4c", "100.2a"]
+verifies: [Rat Colony]
+players:
+  - battlefield: [Rat Colony, Bog Rats, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Rat Colony: [3, 1] }

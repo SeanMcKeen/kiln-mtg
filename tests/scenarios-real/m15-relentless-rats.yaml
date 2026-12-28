@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Relentless Rats: +1/+1 for each other creature on the battlefield named Relentless Rats, an opponent's too (CR 613.4c); \"a deck can have any number of cards named ~\" is a deck-construction rule with no effect in the game (CR 100.2a)"
+cr: ["613.4c", "100.2a"]
+verifies: [Relentless Rats]
+players:
+  - battlefield: [Relentless Rats, Relentless Rats, Memnite]
+  - battlefield: [Relentless Rats]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Relentless Rats: [4, 4] }
