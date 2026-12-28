@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Horn of Gondor: when it enters, a 1/1 Human Soldier; {3}, {T}: X Human Soldiers, X the Humans you control (CR 111.1)"
+cr: ["111.1", "603.2"]
+verifies: [Horn of Gondor]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Horn of Gondor]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Horn of Gondor"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Activate Horn of Gondor ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Horn of Gondor, Human Soldier Token, Human Soldier Token] }

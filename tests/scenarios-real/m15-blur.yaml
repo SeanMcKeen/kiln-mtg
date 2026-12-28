@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blur: exile target creature you control, then return it; draw a card (CR 610.3)"
+cr: ["610.3", "121.1"]
+verifies: [Blur]
+players:
+  - battlefield: [{ card: Memnite, counters: { "+1/+1": 1 } }, Island, Test Wastes, Test Wastes]
+    hand: [Blur]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blur"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp], P1.battlefield: [Island, Test Wastes, Test Wastes, Memnite] }
+  counters: { Memnite: {} }

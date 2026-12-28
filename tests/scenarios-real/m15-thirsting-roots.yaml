@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thirsting Roots: mode 1: search your library for a basic land card, put it into your hand (CR 700.2, 701.23a)"
+cr: ["700.2", "701.23a"]
+verifies: [Thirsting Roots]
+players:
+  - battlefield: [Forest]
+    hand: [Thirsting Roots]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thirsting Roots"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

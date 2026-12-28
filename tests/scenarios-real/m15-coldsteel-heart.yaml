@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Coldsteel Heart: enters tapped; as it enters, choose a color; {T}: add one mana of that color (CR 614.12)"
+cr: ["614.12", "106.4"]
+verifies: [Coldsteel Heart]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Coldsteel Heart]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Coldsteel Heart"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Blue"
+  - check: { tapped: { Coldsteel Heart: true } }
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Coldsteel Heart] }

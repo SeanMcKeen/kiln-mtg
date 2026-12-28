@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Manglehorn: when it enters, you may destroy target artifact; artifacts your opponents control enter tapped (CR 603.2, 614.1c)"
+cr: ["603.2", "614.1c"]
+verifies: [Manglehorn]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Manglehorn]
+  - battlefield: [Sol Ring]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Manglehorn"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sol Ring (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Sol Ring] }

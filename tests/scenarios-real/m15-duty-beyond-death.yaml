@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Duty Beyond Death: sacrifice a creature as an additional cost; creatures you control gain indestructible and get a +1/+1 counter (CR 601.2b)"
+cr: ["601.2b", "702.12b"]
+verifies: [Duty Beyond Death]
+players:
+  - battlefield: [Memnite, Grizzly Bears, Plains, Test Wastes]
+    hand: [Duty Beyond Death]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Duty Beyond Death"
+  - choose: "Pay with Plains, Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
+  zones: { P1.graveyard: [Memnite, Duty Beyond Death] }

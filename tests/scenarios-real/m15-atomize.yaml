@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Atomize: destroy target nonland permanent, then proliferate (CR 701.8a, 701.34a)"
+cr: ["701.8a", "701.34a"]
+verifies: [Atomize]
+players:
+  - battlefield: [{ card: Memnite, counters: { "+1/+1": 1 } }, Swamp, Forest, Test Wastes, Test Wastes]
+    hand: [Atomize]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Atomize"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  counters: { Memnite: { "+1/+1": 2 } }

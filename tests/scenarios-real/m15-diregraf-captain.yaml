@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Diregraf Captain: whenever another Zombie you control dies, target opponent loses 1 life (CR 603.6c)"
+cr: ["603.6c", "700.4"]
+verifies: [Diregraf Captain]
+players:
+  - battlefield: [Diregraf Captain, Walking Corpse, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Walking Corpse (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Walking Corpse, Lightning Bolt] }

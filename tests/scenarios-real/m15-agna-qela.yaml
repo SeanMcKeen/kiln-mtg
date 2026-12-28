@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Agna Qel'a: enters tapped unless you control a basic land; {2}{U}, {T}: draw a card, then discard a card (CR 614.1c, 701.9a)"
+cr: ["614.1c", "701.9a"]
+verifies: ["Agna Qel'a"]
+players:
+  - battlefield: [Island]
+    hand: ["Agna Qel'a"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Agna Qel'a"
+expect:
+  tapped: { "Agna Qel'a": false }

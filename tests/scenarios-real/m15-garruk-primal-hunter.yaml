@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Garruk, Primal Hunter: +1: create a 3/3 green Beast (CR 606.4)"
+cr: ["606.4", "111.1"]
+verifies: ["Garruk, Primal Hunter"]
+players:
+  - battlefield: [{ card: "Garruk, Primal Hunter", counters: { loyalty: 3 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Garruk, Primal Hunter ability 1"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Garruk, Primal Hunter", Beast Token] }
+  counters: { "Garruk, Primal Hunter": { loyalty: 4 } }

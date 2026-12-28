@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Garruk, Primal Hunter: -3: draw cards equal to the greatest power among creatures you control (CR 606.4)"
+cr: ["606.4", "121.1"]
+verifies: ["Garruk, Primal Hunter"]
+players:
+  - battlefield: [{ card: "Garruk, Primal Hunter", counters: { loyalty: 4 } }, Grizzly Bears]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Garruk, Primal Hunter ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }

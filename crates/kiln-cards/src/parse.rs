@@ -301,6 +301,7 @@ fn modal_trigger(lines: &[String], i: usize, lint: bool) -> Option<(LineIr, usiz
     let ctx = Ctx {
         trigger: true,
         about_other: trigger_about_other(&trigger),
+        about_either: trigger_about_either(&trigger),
         ..Ctx::default()
     };
     let (targets, effect, used) = modal_modes(lines, i, min, max, lint, ctx)?;
@@ -1871,6 +1872,10 @@ struct Ctx {
     /// A trigger about another object ("whenever a permanent you control
     /// enters tapped, untap it"): "it" is the triggering object.
     about_other: bool,
+    /// "Whenever ~ or another creature you control enters": "that
+    /// creature's toughness" is the entering creature's (Verdant Sun's
+    /// Avatar), though "it" is still ~ (Kappa Cannoneer).
+    about_either: bool,
     /// Parsing a triggered ability's effect: "that spell" is the triggering object.
     trigger: bool,
     /// Parsing an activated ability's effect ("its power" is the source's).
@@ -10341,6 +10346,8 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
             .or_else(|| ctx.trigger.then_some(ObjectRef::Triggering))
     {
         stat(&mut p, o)?
+    } else if ctx.about_either && ctx.last().is_none() && p.lit("that creature's ") {
+        stat(&mut p, ObjectRef::Triggering)?
     } else if p.lit("its ") || p.lit("that creature's ") {
         // The last target, the triggering object, what the cost sacrificed,
         // or the ability's source ("you lose life equal to that creature's
@@ -12263,6 +12270,11 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
 }
 
 /// Whether a trigger's subject is an object other than this one.
+/// "~ or another [object]": a trigger about this or another object.
+fn trigger_about_either(t: &Trigger) -> bool {
+    matches!(t, Trigger::AnyOf(v) if v.iter().any(trigger_about_other))
+}
+
 fn trigger_about_other(t: &Trigger) -> bool {
     match t {
         Trigger::Enters(f)
@@ -12308,6 +12320,7 @@ fn triggered(line: &str) -> Option<Ability> {
             let mut ctx = Ctx {
                 trigger: true,
                 about_other: trigger_about_other(&trigger),
+                about_either: trigger_about_either(&trigger),
                 ..Ctx::default()
             };
             let mut rest = &body[split + 2..];

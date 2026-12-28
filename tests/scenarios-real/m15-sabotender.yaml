@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sabotender: landfall: 1 damage to each opponent (CR 207.2c)"
+cr: ["207.2c", "603.2"]
+verifies: [Sabotender]
+players:
+  - battlefield: [Sabotender]
+    hand: [Mountain]
+  - battlefield: []
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mountain"
+  - pass_all
+expect:
+  life: { P1: 20, P2: 19, P3: 19 }

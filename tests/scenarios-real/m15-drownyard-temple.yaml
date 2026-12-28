@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Drownyard Temple: {3}: return it from your graveyard to the battlefield tapped (CR 602.2, 113.6)"
+cr: ["602.2", "113.6"]
+verifies: [Drownyard Temple]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Drownyard Temple]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Drownyard Temple ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Drownyard Temple: true }

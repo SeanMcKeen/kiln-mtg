@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Manglehorn: artifacts your opponents control enter tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: [Manglehorn]
+players:
+  - battlefield: [Manglehorn]
+  - battlefield: [Test Wastes]
+    hand: [Memnite]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+expect:
+  tapped: { Memnite: true }

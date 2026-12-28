@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Font of Mythos: at the beginning of each player's draw step, that player draws two additional cards (CR 504.1)"
+cr: ["504.1", "603.2"]
+verifies: [Font of Mythos]
+players:
+  - battlefield: [Font of Mythos]
+    library: [Memnite, Ornithopter, Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Island] }

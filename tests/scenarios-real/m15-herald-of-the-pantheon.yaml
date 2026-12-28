@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Herald of the Pantheon: enchantment spells you cast cost {1} less; whenever you cast one, gain 1 life (CR 601.2f, 603.2)"
+cr: ["601.2f", "603.2"]
+verifies: [Herald of the Pantheon]
+players:
+  - battlefield: [Herald of the Pantheon, Plains, Plains]
+    hand: [Glorious Anthem]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glorious Anthem"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }
+  zones: { P1.battlefield: [Herald of the Pantheon, Plains, Plains, Glorious Anthem] }

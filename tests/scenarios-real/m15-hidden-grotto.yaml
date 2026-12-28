@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hidden Grotto: when it enters, surveil 1; {1}, {T}: add one mana of any color (CR 701.25a)"
+cr: ["701.25a", "106.4"]
+verifies: [Hidden Grotto]
+players:
+  - battlefield: []
+    hand: [Hidden Grotto]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Hidden Grotto"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P1.graveyard: [Memnite] }

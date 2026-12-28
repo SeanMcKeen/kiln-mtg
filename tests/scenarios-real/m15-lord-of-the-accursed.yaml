@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Lord of the Accursed and Diregraf Captain: other Zombies you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Lord of the Accursed, Diregraf Captain]
+players:
+  - battlefield: [Lord of the Accursed, Diregraf Captain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Lord of the Accursed: [3, 4], Diregraf Captain: [3, 3] }

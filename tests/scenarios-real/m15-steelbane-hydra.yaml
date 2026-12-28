@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Steelbane Hydra: enters with X +1/+1 counters; {2}{G}, remove a +1/+1 counter: destroy target artifact or enchantment (CR 107.3m)"
+cr: ["107.3m", "602.2"]
+verifies: [Steelbane Hydra]
+players:
+  - battlefield: [{ card: Steelbane Hydra, counters: { "+1/+1": 2 } }, Forest, Test Wastes, Test Wastes]
+  - battlefield: [Sol Ring]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Steelbane Hydra ability 2"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring] }
+  counters: { Steelbane Hydra: { "+1/+1": 1 } }
