@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Hall: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Hall]
+players:
+  - hand: ["Hall"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Hall"
+expect:
+  tapped: { "Hall": true }

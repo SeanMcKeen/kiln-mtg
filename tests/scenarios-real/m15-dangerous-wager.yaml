@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dangerous Wager: discard your hand, then draw two cards (CR 701.9a)"
+cr: ["701.9a", "121.1"]
+verifies: [Dangerous Wager]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Dangerous Wager, Island]
+    library: [Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dangerous Wager"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp, Forest] }

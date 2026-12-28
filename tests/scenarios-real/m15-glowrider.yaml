@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Glowrider: noncreature spells cost {1} more to cast (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Glowrider]
+players:
+  - battlefield: [Glowrider, Island, Test Wastes]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island, Test Wastes"
+expect:
+  tapped: { Island: true, Test Wastes: true }

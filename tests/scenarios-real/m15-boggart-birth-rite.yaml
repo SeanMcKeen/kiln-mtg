@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boggart Birth Rite: return target Goblin card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7", "308.1"]
+verifies: [Boggart Birth Rite]
+players:
+  - battlefield: [Swamp]
+    hand: [Boggart Birth Rite]
+    graveyard: [Misty Mountains Raider]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Boggart Birth Rite"
+  - choose: "Target Misty Mountains Raider"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Misty Mountains Raider] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fetid Gargantua: {2}{B}: adapt 2 (CR 701.46a)"
+cr: ["701.46a", "602.2"]
+verifies: [Fetid Gargantua]
+players:
+  - battlefield: [Fetid Gargantua, Swamp, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fetid Gargantua ability 1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Fetid Gargantua: { "+1/+1": 2 } }

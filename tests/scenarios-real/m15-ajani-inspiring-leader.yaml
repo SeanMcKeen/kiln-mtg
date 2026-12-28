@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ajani, Inspiring Leader: +2: you gain 2 life; put two +1/+1 counters on up to one target creature (CR 606.4)"
+cr: ["606.4", "115.1"]
+verifies: ["Ajani, Inspiring Leader"]
+players:
+  - battlefield: [{ card: "Ajani, Inspiring Leader", counters: { loyalty: 5 } }, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ajani, Inspiring Leader ability 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  counters: { Memnite: { "+1/+1": 2 }, "Ajani, Inspiring Leader": { loyalty: 7 } }

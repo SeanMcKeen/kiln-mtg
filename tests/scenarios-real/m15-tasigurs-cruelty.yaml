@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tasigur's Cruelty: each opponent discards two cards (CR 701.9a)"
+cr: ["701.9a", "702.66a"]
+verifies: ["Tasigur's Cruelty"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Tasigur's Cruelty"]
+  - hand: [Memnite, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tasigur's Cruelty"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [] }

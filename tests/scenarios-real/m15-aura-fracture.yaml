@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Aura Fracture: sacrifice a land: destroy target enchantment (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: [Aura Fracture]
+players:
+  - battlefield: [Aura Fracture, Forest]
+  - battlefield: [Shadows of the Past]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Aura Fracture ability 1"
+  - choose: "Target Shadows of the Past (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past], P1.graveyard: [Forest] }

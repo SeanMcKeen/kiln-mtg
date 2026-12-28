@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Skophos Reaver: during your turn, it gets +2/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Skophos Reaver]
+players:
+  - battlefield: [Skophos Reaver]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Skophos Reaver: [4, 3] }

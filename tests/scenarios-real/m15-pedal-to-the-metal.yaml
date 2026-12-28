@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pedal to the Metal: target creature gets +X/+0 and gains first strike (CR 107.3a)"
+cr: ["107.3a", "611.2c"]
+verifies: [Pedal to the Metal]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Memnite]
+    hand: [Pedal to the Metal]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pedal to the Metal"
+  - choose: "Choose 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }

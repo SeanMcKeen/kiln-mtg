@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Reach of Branches: create a 2/5 Treefolk Shaman (CR 111.1)"
+cr: ["111.1", "308.1"]
+verifies: [Reach of Branches]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Reach of Branches]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reach of Branches"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Treefolk Shaman Token: [2, 5] }

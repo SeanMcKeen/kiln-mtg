@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Feast of Succession: all creatures get -4/-4; you become the monarch (CR 611.2c, 725.1)"
+cr: ["611.2c", "725.1"]
+verifies: [Feast of Succession]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Feast of Succession]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feast of Succession"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

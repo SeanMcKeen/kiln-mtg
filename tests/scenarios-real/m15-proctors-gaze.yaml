@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Proctor's Gaze: return up to one target nonland permanent to its owner's hand; search for a basic land card (CR 701.23a)"
+cr: ["701.23a", "400.7"]
+verifies: ["Proctor's Gaze"]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes]
+    hand: ["Proctor's Gaze"]
+    library: [Swamp]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Proctor's Gaze"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Swamp"
+expect:
+  zones: { P2.hand: [Serra Angel] }
+  tapped: { Swamp: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elvish Farmer: at the beginning of your upkeep, put a spore counter on it (CR 503.1a)"
+cr: ["503.1a", "122.1"]
+verifies: [Elvish Farmer]
+players:
+  - battlefield: [Elvish Farmer]
+    library: [Island]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Elvish Farmer: { spore: 1 } }

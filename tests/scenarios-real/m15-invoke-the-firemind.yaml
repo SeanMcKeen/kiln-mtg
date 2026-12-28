@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Invoke the Firemind: choose one: X damage to any target (CR 700.2, 107.3a)"
+cr: ["700.2", "107.3a"]
+verifies: [Invoke the Firemind]
+players:
+  - battlefield: [Island, Island, Mountain, Test Wastes, Test Wastes]
+    hand: [Invoke the Firemind]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Invoke the Firemind"
+  - choose: "Mode 2"
+  - choose: "Choose 2"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Island, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

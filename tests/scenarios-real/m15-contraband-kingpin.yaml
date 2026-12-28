@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Contraband Kingpin: whenever an artifact you control enters, scry 1 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: [Contraband Kingpin]
+players:
+  - battlefield: [Contraband Kingpin]
+    hand: [Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  library_top: { P1: [Swamp] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Honored Crop-Captain: whenever it attacks, other attacking creatures get +1/+0 (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Honored Crop-Captain]
+players:
+  - battlefield: [Honored Crop-Captain, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Honored Crop-Captain attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

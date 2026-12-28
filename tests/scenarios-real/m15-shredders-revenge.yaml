@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shredder's Revenge: choose one: target player draws two cards and loses 2 life (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: ["Shredder's Revenge"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Shredder's Revenge"]
+    library: [Island, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shredder's Revenge"
+  - choose: "Mode 2"
+  - choose: "Target P1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Forest] }
+  life: { P1: 18 }

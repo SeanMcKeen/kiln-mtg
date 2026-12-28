@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Daily Bugle Newspaper: {2}, {T}: draw a card, then discard a card; create a Treasure (CR 602.2)"
+cr: ["602.2", "111.10a"]
+verifies: [Daily Bugle Newspaper]
+players:
+  - battlefield: [Daily Bugle Newspaper, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Daily Bugle Newspaper ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Daily Bugle Newspaper, Test Wastes, Test Wastes, Treasure], P1.graveyard: [Island] }

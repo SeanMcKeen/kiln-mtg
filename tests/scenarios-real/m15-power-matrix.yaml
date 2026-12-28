@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Power Matrix: {T}: target creature gets +1/+1 and gains flying, first strike, and trample (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Power Matrix]
+players:
+  - battlefield: [Power Matrix, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Power Matrix ability 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Harsh Annotation: destroy target creature; its controller creates a 1/1 Inkling (CR 701.8a, 111.2)"
+cr: ["701.8a", "111.2"]
+verifies: [Harsh Annotation]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Harsh Annotation]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Harsh Annotation"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Inkling Token] }

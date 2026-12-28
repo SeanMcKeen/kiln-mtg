@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dormant Sliver: all Slivers have \"When this permanent enters, draw a card\" (CR 603.2)"
+cr: ["603.2", "613.1f"]
+verifies: [Dormant Sliver]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes]
+    hand: [Dormant Sliver]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dormant Sliver"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

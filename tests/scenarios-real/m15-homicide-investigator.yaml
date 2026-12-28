@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Homicide Investigator: whenever one or more nontoken creatures you control die, investigate (CR 603.10a, 701.16a)"
+cr: ["603.10a", "701.16a"]
+verifies: [Homicide Investigator]
+players:
+  - battlefield: [Homicide Investigator, Mountain, Memnite]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Homicide Investigator, Mountain, Clue] }

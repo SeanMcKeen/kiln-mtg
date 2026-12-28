@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Miming Slime: create an X/X Ooze, X the greatest power among creatures you control (CR 608.2h)"
+cr: ["608.2h", "111.1"]
+verifies: [Miming Slime]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Miming Slime]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Miming Slime"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ooze Token: [2, 2] }

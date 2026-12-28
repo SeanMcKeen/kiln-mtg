@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Barrage of Expendables: {R}, sacrifice a creature: 1 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Barrage of Expendables]
+players:
+  - battlefield: [Barrage of Expendables, Mountain, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Barrage of Expendables ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.graveyard: [Memnite] }

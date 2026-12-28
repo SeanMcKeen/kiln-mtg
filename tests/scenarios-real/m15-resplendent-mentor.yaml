@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Resplendent Mentor: white creatures you control have \"{T}: You gain 1 life\" (CR 613.1f)"
+cr: ["613.1f", "602.2"]
+verifies: [Resplendent Mentor]
+players:
+  - battlefield: [Resplendent Mentor]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Resplendent Mentor ability 2"
+  - pass_all
+expect:
+  life: { P1: 21 }

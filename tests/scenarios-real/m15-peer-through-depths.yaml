@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Peer Through Depths: look at the top five; you may put an instant or sorcery card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Peer Through Depths]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Peer Through Depths]
+    library: [Opt, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Peer Through Depths"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Take Opt"
+expect:
+  zones: { P1.hand: [Opt], P1.library: [Swamp] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Primaris Chaplain: battle cry (CR 702.91a)"
+cr: ["702.91a", "508.1m"]
+verifies: [Primaris Chaplain]
+players:
+  - battlefield: [Primaris Chaplain, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Primaris Chaplain attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Put Primaris Chaplain ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

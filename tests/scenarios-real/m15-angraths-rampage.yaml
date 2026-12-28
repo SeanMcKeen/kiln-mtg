@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Angrath's Rampage: choose one: target player sacrifices a creature of their choice (CR 700.2, 701.21a)"
+cr: ["700.2", "701.21a"]
+verifies: ["Angrath's Rampage"]
+players:
+  - battlefield: [Swamp, Mountain]
+    hand: ["Angrath's Rampage"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Angrath's Rampage"
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

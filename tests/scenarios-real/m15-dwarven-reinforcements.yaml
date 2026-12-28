@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dwarven Reinforcements: create two 2/1 Dwarf Berserkers (CR 111.1)"
+cr: ["111.1", "702.143a"]
+verifies: [Dwarven Reinforcements]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dwarven Reinforcements]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dwarven Reinforcements"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Dwarf Berserker Token, Dwarf Berserker Token] }

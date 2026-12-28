@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Snow Villiers: power equal to the number of creatures you control (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: [Snow Villiers]
+players:
+  - battlefield: [Snow Villiers, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Snow Villiers: [2, 3] }

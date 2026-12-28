@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spore Flower: at the beginning of your upkeep, put a spore counter on it (CR 503.1a)"
+cr: ["503.1a", "122.1"]
+verifies: [Spore Flower]
+players:
+  - battlefield: [Spore Flower]
+    library: [Island]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Spore Flower: { spore: 1 } }

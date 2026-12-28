@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Keep Out: choose one: 4 damage to target tapped creature (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Keep Out]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Keep Out]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Keep Out"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

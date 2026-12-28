@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sun-Crowned Hunters: enrage: 3 damage to target opponent or planeswalker (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: [Sun-Crowned Hunters]
+players:
+  - battlefield: [Sun-Crowned Hunters, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Sun-Crowned Hunters (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 17 }
