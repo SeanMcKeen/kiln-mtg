@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Null Rod: activated abilities of artifacts can't be activated, mana abilities included (CR 602.5, 605.1a)"
+cr: ["602.5", "605.1a"]
+verifies: [Null Rod]
+players:
+  - battlefield: [Null Rod, Sol Ring, Bonesplitter, Grizzly Bears, Llanowar Elves, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Tap Sol Ring for {C}{C}", "Activate Bonesplitter ability 3"], options_include: ["Tap Llanowar Elves for {G}", "Tap Forest for {G}"] } }

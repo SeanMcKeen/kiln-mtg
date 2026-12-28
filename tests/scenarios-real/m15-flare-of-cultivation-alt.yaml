@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flare of Cultivation: sacrifice a nontoken green creature instead of paying its mana cost (CR 118.9, 701.23a)"
+cr: ["118.9", "701.23a"]
+verifies: [Flare of Cultivation]
+players:
+  - battlefield: [Grizzly Bears]
+    hand: [Flare of Cultivation]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flare of Cultivation"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Island], P1.hand: [Swamp], P1.graveyard: [Grizzly Bears, Flare of Cultivation] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Troop of Ponies: {2}, {T}, sacrifice it: two basic lands, one onto the battlefield tapped and the other into your hand (CR 701.23a, 602.2)"
+cr: ["701.23a", "602.2"]
+verifies: [Troop of Ponies]
+players:
+  - battlefield: [Troop of Ponies, Test Wastes, Test Wastes]
+    library: [Island, Swamp, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Troop of Ponies ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Island], P1.hand: [Swamp], P1.graveyard: [Troop of Ponies] }
+  tapped: { Island: true }

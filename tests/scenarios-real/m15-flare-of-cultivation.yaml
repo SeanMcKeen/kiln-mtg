@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Flare of Cultivation: two basic lands, one onto the battlefield tapped and the other into your hand (CR 701.23a, 701.20a)"
+cr: ["701.23a", "701.20a"]
+verifies: [Flare of Cultivation]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Flare of Cultivation]
+    library: [Island, Swamp, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flare of Cultivation"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Island], P1.hand: [Swamp] }
+  tapped: { Island: true }

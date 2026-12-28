@@ -47,6 +47,8 @@ pub fn canonical(text: &str) -> Vec<String> {
             &lower[j + CHOICE.len()..]
         );
     }
+    // "reveal those cards" (Cultivate) is "reveal them" (Troop of Ponies).
+    lower = lower.replace(", reveal those cards,", ", reveal them,");
     // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
     // long as it's untapped".
     if let Some(rest) = lower.strip_prefix("as long as ~ is untapped, ") {
@@ -5983,6 +5985,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             count,
             up_to,
             different_names,
+            rest_to,
             ..
         } => {
             let mut what = match filter.any_of.as_slice() {
@@ -6043,11 +6046,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 Some(other) => what.push_str(&format!(" <{other:?}>")),
             }
-            let dest = match to {
-                Destination::Battlefield => "put it onto the battlefield",
-                Destination::BattlefieldTapped => "put it onto the battlefield tapped",
-                Destination::ExileFaceDown => "exile it face down",
-                Destination::Exile => "exile it",
+            let dest = match (to, rest_to) {
+                // Cultivate (CR 701.23a).
+                (Destination::BattlefieldTapped, Some(Destination::Hand)) => {
+                    "put one onto the battlefield tapped and the other into your hand"
+                }
+                (Destination::Battlefield, _) => "put it onto the battlefield",
+                (Destination::BattlefieldTapped, _) => "put it onto the battlefield tapped",
+                (Destination::ExileFaceDown, _) => "exile it face down",
+                (Destination::Exile, _) => "exile it",
                 _ => "put it into your hand",
             };
             let many = !matches!(count, Quantity::Fixed(1));
@@ -7753,6 +7760,19 @@ fn static_effect(s: &StaticEffect) -> String {
             except_mana,
         } if sources.attached => format!(
             "\u{1}its activated abilities can't be activated{}",
+            if *except_mana {
+                " unless they're mana abilities"
+            } else {
+                ""
+            }
+        ),
+        StaticEffect::CantActivate {
+            who: PlayerRel::Any,
+            sources,
+            except_mana,
+        } if !sources.this => format!(
+            "activated abilities of {} can't be activated{}",
+            filter_phrase(sources, true),
             if *except_mana {
                 " unless they're mana abilities"
             } else {

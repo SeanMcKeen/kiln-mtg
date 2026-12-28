@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Linvala, Keeper of Silence: activated abilities of creatures your opponents control can't be activated (CR 602.5)"
+cr: ["602.5", "605.1a"]
+verifies: ["Linvala, Keeper of Silence"]
+players:
+  - battlefield: ["Linvala, Keeper of Silence", Llanowar Elves]
+  - battlefield: [Llanowar Elves, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_include: ["Tap Llanowar Elves for {G}"] } }
+  - choose: "Pass"
+  - check: { decision: { player: P2, kind: priority, options_exclude: ["Tap Llanowar Elves for {G}"], options_include: ["Tap Forest for {G}"] } }

@@ -1744,6 +1744,37 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
             }),
         ]));
     }
+    // "Activated abilities of artifacts can't be activated" (Null Rod,
+    // Collector Ouphe; CR 602.5), "… unless they're mana abilities"
+    // (Pithing Needle-style locks, CR 605).
+    if let Some(group) = line
+        .trim_end_matches('.')
+        .strip_prefix("activated abilities of ")
+        && let Some((group, except_mana)) = group
+            .strip_suffix(" can't be activated unless they're mana abilities")
+            .map(|g| (g, true))
+            .or_else(|| {
+                group
+                    .strip_suffix(" can't be activated")
+                    .map(|g| (g, false))
+            })
+    {
+        let mut c = Cur::new(group);
+        let (sources, true) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || sources.zone.is_some() || sources.this {
+            return None;
+        }
+        return Some(LineIr::Abilities(vec![Ability::Static(StaticAbility {
+            effect: StaticEffect::CantActivate {
+                who: PlayerRel::Any,
+                sources,
+                except_mana,
+            },
+            condition: None,
+        })]));
+    }
     // "~ enters tapped with two depletion counters on it" (CR 614.1c).
     if let Some(rest) = line.strip_prefix("~ enters tapped with ")
         && let (Some(tapped), Some(counters)) = (
@@ -10896,8 +10927,17 @@ fn search(c: &mut Cur) -> Option<Effect> {
     let different_names = n > 1 && c.lit(" with different names");
     let reveal = c.lit(", reveal it")
         || (n == 1 && c.lit(", reveal that card"))
-        || (n > 1 && c.lit(", reveal them"));
-    let to = if c.lit(", put it into your hand")
+        || (n > 1 && (c.lit(", reveal them") || c.lit(", reveal those cards")));
+    // "put one onto the battlefield tapped and the other into your hand"
+    // (Cultivate): the first card found goes onto the battlefield, the
+    // other to hand; the searcher picks which is which (CR 701.23a).
+    let split_hand = n == 2
+        && reveal
+        && (c.lit(", put one onto the battlefield tapped and the other into your hand")
+            || c.lit(", and put one onto the battlefield tapped and the other into your hand"));
+    let to = if split_hand {
+        Destination::BattlefieldTapped
+    } else if c.lit(", put it into your hand")
         || c.lit(", put that card into your hand")
         || (n > 1 && c.lit(", put them into your hand"))
     {
@@ -10941,7 +10981,7 @@ fn search(c: &mut Cur) -> Option<Effect> {
         reveal,
         max_mana_value,
         graveyard: false,
-        rest_to: None,
+        rest_to: split_hand.then_some(Destination::Hand),
         // "for as long as that card remains exiled, you may play it".
         remember: exiled.then(|| "searched".into()),
         up_to,
@@ -15792,6 +15832,35 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn activation_locks_and_split_land_search() {
+        // CR 602.5: Damping Matrix excepts mana abilities (CR 605).
+        let p = one(
+            "Activated abilities of artifacts and creatures can't be activated unless they're mana abilities.",
+            "Damping Matrix",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Static(StaticAbility {
+                effect: StaticEffect::CantActivate {
+                    who: PlayerRel::Any,
+                    except_mana: true,
+                    ..
+                },
+                ..
+            })
+        ));
+        // CR 701.23a: one onto the battlefield tapped, the other to hand.
+        let p = one(
+            "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+            "Flare of Cultivation",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""rest_to":"hand""#), "{json}");
     }
 
     #[test]

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Peregrination: two basic lands, one onto the battlefield tapped and the other into your hand; shuffle, then scry 1 (CR 701.23a, 701.22a)"
+cr: ["701.23a", "701.22a"]
+verifies: [Peregrination]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Peregrination]
+    library: [Island, Swamp, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Peregrination"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+  - choose: "Stop"
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Island], P1.hand: [Swamp], P1.library: [Grizzly Bears] }
+  tapped: { Island: true }
