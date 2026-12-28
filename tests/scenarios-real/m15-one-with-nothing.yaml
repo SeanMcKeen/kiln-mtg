@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "One with Nothing: discard your hand (CR 701.9a)"
+cr: ["701.9a"]
+verifies: [One with Nothing]
+players:
+  - battlefield: [Swamp]
+    hand: [One with Nothing, Island, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast One with Nothing"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shriekhorn: enters with three charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Shriekhorn]
+players:
+  - battlefield: [Test Wastes]
+    hand: [Shriekhorn]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shriekhorn"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  counters: { Shriekhorn: { charge: 3 } }

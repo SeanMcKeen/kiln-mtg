@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Board the Weatherlight: look at the top five; you may put a historic card into your hand (CR 700.6)"
+cr: ["700.6", "701.20a"]
+verifies: [Board the Weatherlight]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Board the Weatherlight]
+    library: [Liquimetal Coating, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Board the Weatherlight"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Take Liquimetal Coating"
+expect:
+  zones: { P1.hand: [Liquimetal Coating], P1.library: [Island] }

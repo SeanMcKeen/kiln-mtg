@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Urban Utopia: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Urban Utopia]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Urban Utopia]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Urban Utopia"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Orb of Dreams: permanents enter tapped (CR 614.1c)"
+cr: ["614.1c", "614.12"]
+verifies: [Orb of Dreams]
+players:
+  - battlefield: [Orb of Dreams]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+expect:
+  tapped: { Forest: true }

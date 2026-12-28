@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Overbeing of Myth: power and toughness equal to the cards in your hand (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: [Overbeing of Myth]
+players:
+  - battlefield: [Overbeing of Myth]
+    hand: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Overbeing of Myth: [2, 2] }

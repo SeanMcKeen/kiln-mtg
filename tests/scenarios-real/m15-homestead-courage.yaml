@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Homestead Courage: put a +1/+1 counter on target creature you control; it gains vigilance (CR 122.1a)"
+cr: ["122.1a", "702.34a"]
+verifies: [Homestead Courage]
+players:
+  - battlefield: [Plains, Memnite]
+    hand: [Homestead Courage]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Homestead Courage"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

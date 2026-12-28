@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Heroes Remembered: you gain 20 life (CR 119.3)"
+cr: ["119.3", "702.62a"]
+verifies: [Heroes Remembered]
+players:
+  - battlefield: [Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Heroes Remembered]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Heroes Remembered"
+  - choose: "Pay with Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 40 }

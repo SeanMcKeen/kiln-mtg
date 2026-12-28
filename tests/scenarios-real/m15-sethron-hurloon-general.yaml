@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sethron, Hurloon General: whenever it or another nontoken Minotaur you control enters, create a 2/3 Minotaur (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Sethron, Hurloon General"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Sethron, Hurloon General"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sethron, Hurloon General"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Minotaur Token: [2, 3] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blighted Gorge: {4}{R}, {T}, sacrifice it: 2 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Blighted Gorge]
+players:
+  - battlefield: [Blighted Gorge, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blighted Gorge ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

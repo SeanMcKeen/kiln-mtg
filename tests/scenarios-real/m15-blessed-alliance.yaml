@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blessed Alliance: escalate; choose one or more: target player gains 4 life (CR 702.120a)"
+cr: ["702.120a", "700.2"]
+verifies: [Blessed Alliance]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Blessed Alliance]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blessed Alliance"
+  - choose: "Mode 1"
+  - choose: "Target P1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }

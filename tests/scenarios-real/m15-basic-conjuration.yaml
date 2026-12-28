@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Basic Conjuration: look at the top six; you may put a creature card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Basic Conjuration]
+players:
+  - battlefield: [Forest, Forest, Test Wastes]
+    hand: [Basic Conjuration]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Basic Conjuration"
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Island] }

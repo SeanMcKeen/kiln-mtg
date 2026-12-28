@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin Fireleaper: {1}{R}: it gets +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Goblin Fireleaper]
+players:
+  - battlefield: [Goblin Fireleaper, Mountain, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Fireleaper ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Goblin Fireleaper: [2, 1] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Razorkin Hordecaller: whenever you attack, create a 1/1 Gremlin (CR 508.1m)"
+cr: ["508.1m", "111.1"]
+verifies: [Razorkin Hordecaller]
+players:
+  - battlefield: [Razorkin Hordecaller]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Razorkin Hordecaller attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Gremlin Token: [1, 1] }
+  life: { P2: 16 }

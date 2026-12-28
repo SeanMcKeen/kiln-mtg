@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Furnace Skullbomb: {1}, sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Furnace Skullbomb]
+players:
+  - battlefield: [Furnace Skullbomb, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Furnace Skullbomb ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

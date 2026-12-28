@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Okoye, Dora Milaje Leader: when it enters, create two 1/1 Soldiers (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Okoye, Dora Milaje Leader"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Okoye, Dora Milaje Leader"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Okoye, Dora Milaje Leader"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, "Okoye, Dora Milaje Leader", Soldier Token, Soldier Token] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inquisitive Puppet: when it enters, scry 1 (CR 701.22a)"
+cr: ["701.22a", "603.2"]
+verifies: [Inquisitive Puppet]
+players:
+  - battlefield: [Test Wastes]
+    hand: [Inquisitive Puppet]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inquisitive Puppet"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  library_top: { P1: [Swamp] }

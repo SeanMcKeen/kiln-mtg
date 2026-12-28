@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aerie Ouphes: sacrifice it: damage equal to its power to target creature with flying; persist (CR 702.79a)"
+cr: ["702.79a", "602.2"]
+verifies: [Aerie Ouphes]
+players:
+  - battlefield: [Aerie Ouphes]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Aerie Ouphes ability 1"
+  - choose: "Target Ornithopter (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter] }
+  counters: { Aerie Ouphes: { "-1/-1": 1 } }

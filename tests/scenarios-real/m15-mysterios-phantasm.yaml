@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mysterio's Phantasm: whenever it attacks, mill a card (CR 701.17a)"
+cr: ["701.17a", "508.1m"]
+verifies: ["Mysterio's Phantasm"]
+players:
+  - battlefield: ["Mysterio's Phantasm"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Mysterio's Phantasm attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island] }

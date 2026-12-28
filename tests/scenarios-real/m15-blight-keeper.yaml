@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blight Keeper: {7}{B}, {T}, sacrifice it: target opponent loses 4 life and you gain 4 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Blight Keeper]
+players:
+  - battlefield: [Blight Keeper, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blight Keeper ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24, P2: 16 }

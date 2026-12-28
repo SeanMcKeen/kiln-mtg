@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ainok Guide: when it enters, choose one: put a +1/+1 counter on it (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Ainok Guide]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Ainok Guide]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ainok Guide"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - pass_all
+expect:
+  counters: { Ainok Guide: { "+1/+1": 1 } }

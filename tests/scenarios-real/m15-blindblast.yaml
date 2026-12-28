@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blindblast: 1 damage to target creature; it can't block; draw a card (CR 120.3)"
+cr: ["120.3", "121.1"]
+verifies: [Blindblast]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Blindblast]
+    library: [Island]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blindblast"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.hand: [Island] }

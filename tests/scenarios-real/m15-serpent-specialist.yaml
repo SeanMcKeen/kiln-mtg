@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Serpent Specialist: power-up {3}{G}: put two +1/+1 counters on it (CR 602.2)"
+cr: ["602.2", "122.1a"]
+verifies: [Serpent Specialist]
+players:
+  - battlefield: [Serpent Specialist, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Serpent Specialist ability 2"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Serpent Specialist: { "+1/+1": 2 } }

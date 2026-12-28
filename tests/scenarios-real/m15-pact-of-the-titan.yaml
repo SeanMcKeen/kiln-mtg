@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pact of the Titan: create a 4/4 Giant (CR 111.1)"
+cr: ["111.1", "603.7"]
+verifies: [Pact of the Titan]
+players:
+  - hand: [Pact of the Titan]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pact of the Titan"
+  - pass_all
+expect:
+  pt: { Giant Token: [4, 4] }

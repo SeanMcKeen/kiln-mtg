@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Battlewand Oak: whenever a Forest you control enters, it gets +2/+2 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Battlewand Oak]
+players:
+  - battlefield: [Battlewand Oak]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  pt: { Battlewand Oak: [3, 5] }

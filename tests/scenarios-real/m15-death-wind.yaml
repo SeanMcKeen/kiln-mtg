@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Death Wind: target creature gets -X/-X (CR 107.3a)"
+cr: ["107.3a", "611.2c"]
+verifies: [Death Wind]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Death Wind]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Death Wind"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
