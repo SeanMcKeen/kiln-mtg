@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ob Nixilis, the Hate-Twisted: -2: destroy target creature, its controller draws two; opponents drawing take 1 damage each (CR 606.4)"
+cr: ["606.4", "603.2"]
+verifies: ["Ob Nixilis, the Hate-Twisted"]
+players:
+  - battlefield: [{ card: "Ob Nixilis, the Hate-Twisted", counters: { loyalty: 5 } }]
+  - battlefield: [Grizzly Bears]
+    library: [Island, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ob Nixilis, the Hate-Twisted ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Put Ob Nixilis, the Hate-Twisted ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.hand: [Island, Swamp] }
+  life: { P2: 18 }
+  counters: { "Ob Nixilis, the Hate-Twisted": { loyalty: 3 } }

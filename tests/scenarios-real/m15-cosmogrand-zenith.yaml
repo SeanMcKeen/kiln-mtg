@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cosmogrand Zenith: whenever you cast your second spell each turn, choose one: create two 1/1 Human Soldiers (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Cosmogrand Zenith]
+players:
+  - battlefield: [Cosmogrand Zenith]
+    hand: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - choose: "Cast Ornithopter"
+  - choose: "Mode 1"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Cosmogrand Zenith, Memnite, Human Soldier Token, Human Soldier Token, Ornithopter] }

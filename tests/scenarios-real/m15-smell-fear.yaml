@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Smell Fear: proliferate; target creature you control fights up to one target creature you don't control (CR 701.34a, 701.14a)"
+cr: ["701.34a", "701.14a"]
+verifies: [Smell Fear]
+players:
+  - battlefield: [Forest, Test Wastes, { card: Craw Wurm, counters: { "+1/+1": 1 } }]
+    hand: [Smell Fear]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Smell Fear"
+  - choose: "Target Craw Wurm (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Choose Craw Wurm (P1)"
+expect:
+  counters: { Craw Wurm: { "+1/+1": 2 } }
+  zones: { P2.graveyard: [Grizzly Bears] }

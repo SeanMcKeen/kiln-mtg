@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wild Wasteland: at the beginning of your upkeep, exile the top two cards; you may play them this turn (CR 503.1a)"
+cr: ["503.1a", "406.3"]
+verifies: [Wild Wasteland]
+players:
+  - battlefield: [Wild Wasteland]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Island, Swamp] }

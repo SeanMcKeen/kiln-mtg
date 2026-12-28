@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Amazing Acrobatics: choose one or both: tap one or two target creatures (CR 700.2, 701.26a)"
+cr: ["700.2", "701.26a"]
+verifies: [Amazing Acrobatics]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Amazing Acrobatics]
+  - battlefield: [Grizzly Bears, Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Amazing Acrobatics"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true, Serra Angel: true }

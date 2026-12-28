@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Metallurgic Summonings: whenever you cast an instant or sorcery spell, create an X/X Construct, X its mana value (CR 603.2, 202.3)"
+cr: ["603.2", "202.3"]
+verifies: [Metallurgic Summonings]
+players:
+  - battlefield: [Metallurgic Summonings, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Construct Token: [1, 1] }

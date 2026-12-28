@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Erebos, Bleak-Hearted: isn't a creature while your devotion is less than five (CR 700.5, 613.1d)"
+cr: ["700.5", "613.1d"]
+verifies: ["Erebos, Bleak-Hearted"]
+players:
+  - battlefield: ["Erebos, Bleak-Hearted"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { "Erebos, Bleak-Hearted": [Legendary, Enchantment] }

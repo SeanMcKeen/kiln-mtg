@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Overseer of the Damned: when it enters, you may destroy target creature; a nontoken opponent creature dying makes a tapped 2/2 Zombie (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Overseer of the Damned]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Overseer of the Damned]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Overseer of the Damned"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  tapped: { Zombie Token: true }

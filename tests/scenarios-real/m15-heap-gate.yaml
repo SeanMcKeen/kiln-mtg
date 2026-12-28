@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Heap Gate: {1}, {T}, tap an untapped Gate you control: create a Treasure (CR 111.10a)"
+cr: ["111.10a", "602.2"]
+verifies: [Heap Gate]
+players:
+  - battlefield: [Heap Gate, Citadel Gate, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Heap Gate ability 3"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Heap Gate, Citadel Gate, Test Wastes, Treasure] }
+  tapped: { Citadel Gate: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Baron Bertram Graywater: whenever one or more tokens you control enter, create a 1/1 Vampire Rogue with lifelink; once each turn (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Baron Bertram Graywater]
+players:
+  - battlefield: [Baron Bertram Graywater, Retrofitter Foundry, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Retrofitter Foundry ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Baron Bertram Graywater, Retrofitter Foundry, Test Wastes, Test Wastes, Servo Token, Vampire Rogue Token] }

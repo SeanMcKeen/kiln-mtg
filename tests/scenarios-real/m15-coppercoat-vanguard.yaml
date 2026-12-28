@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Coppercoat Vanguard: each other Human you control gets +1/+0 and has ward {1} (CR 613.4c, 702.21a)"
+cr: ["613.4c", "702.21a"]
+verifies: [Coppercoat Vanguard]
+players:
+  - battlefield: [Coppercoat Vanguard, "Azami, Lady of Scrolls", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Azami, Lady of Scrolls": [1, 2], Grizzly Bears: [2, 2], Coppercoat Vanguard: [2, 2] }

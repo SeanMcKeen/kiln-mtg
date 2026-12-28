@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pack Rat: power and toughness equal the Rats you control; {2}{B}, discard a card: create a token copy (CR 604.3, 707.2)"
+cr: ["604.3", "707.2"]
+verifies: [Pack Rat]
+players:
+  - battlefield: [Pack Rat, Bog Rats, Swamp, Test Wastes, Test Wastes]
+    hand: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pack Rat ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Pack Rat, Bog Rats, Swamp, Test Wastes, Test Wastes, Pack Rat], P1.graveyard: [Island] }

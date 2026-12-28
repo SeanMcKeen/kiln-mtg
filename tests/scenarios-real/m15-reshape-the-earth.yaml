@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Reshape the Earth: search your library for up to ten land cards, put them onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "305.1"]
+verifies: [Reshape the Earth]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Reshape the Earth]
+    library: [Forest, Island, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reshape the Earth"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Forest"
+  - choose: "Find Island"
+expect:
+  zones: { P1.library: [Memnite] }
+  tapped: { Island: true }

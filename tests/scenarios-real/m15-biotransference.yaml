@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Biotransference: creatures you control are artifacts in addition to their other types (CR 613.1d)"
+cr: ["613.1d", "205.1b"]
+verifies: [Biotransference]
+players:
+  - battlefield: [Biotransference, Grizzly Bears]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { Grizzly Bears: [Artifact, Creature], Serra Angel: [Creature] }

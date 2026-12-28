@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Nylea, God of the Hunt: isn't a creature while your devotion is less than five (CR 700.5, 613.1d)"
+cr: ["700.5", "613.1d"]
+verifies: ["Nylea, God of the Hunt"]
+players:
+  - battlefield: ["Nylea, God of the Hunt"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { "Nylea, God of the Hunt": [Legendary, Enchantment] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Veinwitch Coven: whenever you gain life, you may pay {B}; if you do, return target creature card from your graveyard to your hand (CR 603.2)"
+cr: ["603.2", "115.1"]
+verifies: [Veinwitch Coven]
+players:
+  - battlefield: [Veinwitch Coven, Mountain, Plains, Swamp]
+    hand: [Lightning Helix]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

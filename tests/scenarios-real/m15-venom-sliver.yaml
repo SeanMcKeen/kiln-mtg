@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Venom Sliver: Sliver creatures you control have deathtouch (CR 702.2b)"
+cr: ["702.2b", "701.14a"]
+verifies: [Venom Sliver]
+players:
+  - battlefield: [Venom Sliver, Forest, Test Wastes]
+    hand: [Prizefight]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Prizefight"
+  - choose: "Target Venom Sliver (P1)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P1.graveyard: [Venom Sliver, Prizefight] }

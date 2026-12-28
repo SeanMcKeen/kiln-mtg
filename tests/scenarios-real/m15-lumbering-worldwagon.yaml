@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lumbering Worldwagon: power equals the lands you control; when it enters, you may search for a basic land, put it onto the battlefield tapped (CR 604.3)"
+cr: ["604.3", "701.23a"]
+verifies: [Lumbering Worldwagon]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Lumbering Worldwagon]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lumbering Worldwagon"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Island"
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Lumbering Worldwagon, Island] }
+  tapped: { Island: true }

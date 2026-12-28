@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Heliod, God of the Sun: isn't a creature while your devotion is less than five (CR 700.5, 613.1d)"
+cr: ["700.5", "613.1d"]
+verifies: ["Heliod, God of the Sun"]
+players:
+  - battlefield: ["Heliod, God of the Sun"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { "Heliod, God of the Sun": [Legendary, Enchantment] }

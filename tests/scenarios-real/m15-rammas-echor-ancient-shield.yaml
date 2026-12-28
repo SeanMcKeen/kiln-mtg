@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rammas Echor, Ancient Shield: whenever you cast your second spell each turn, draw a card, then create a 0/3 Wall (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Rammas Echor, Ancient Shield"]
+players:
+  - battlefield: ["Rammas Echor, Ancient Shield"]
+    hand: [Memnite, Ornithopter]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  pt: { Wall Token: [0, 3] }

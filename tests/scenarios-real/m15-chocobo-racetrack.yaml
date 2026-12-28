@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Chocobo Racetrack: landfall: create a 2/2 green Bird (CR 207.2c, 111.1)"
+cr: ["207.2c", "111.1"]
+verifies: [Chocobo Racetrack]
+players:
+  - battlefield: [Chocobo Racetrack]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  pt: { Bird Token: [2, 2] }

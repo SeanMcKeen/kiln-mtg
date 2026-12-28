@@ -1,6 +1,6 @@
 scenario: kiln-scenario/1
-name: "Robe of Stars: equipped creature gets +0/+3; equip {1} (CR 702.6a)"
-cr: ["702.6a", "301.5c"]
+name: "Robe of Stars: equipped creature gets +0/+3; equip {1} (CR 702.6a, 301.5a)"
+cr: ["702.6a", "301.5a"]
 verifies: [Robe of Stars]
 players:
   - battlefield: [Robe of Stars, Memnite, Test Wastes]
