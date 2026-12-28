@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Gimli of the Glittering Caves: whenever another legendary creature you control enters, put a +1/+1 counter on Gimli (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Gimli of the Glittering Caves"]
+players:
+  - battlefield: ["Gimli of the Glittering Caves", Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ganax, Astral Hunter", Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ganax, Astral Hunter"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Gimli of the Glittering Caves ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - choose: "Cast Memnite"
+  - pass_all
+expect:
+  counters: { "Gimli of the Glittering Caves": { "+1/+1": 1 } }

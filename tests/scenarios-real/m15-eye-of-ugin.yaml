@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Eye of Ugin: {7}, {T}: search your library for a colorless creature card, put it into your hand (CR 701.23a, 105.2c)"
+cr: ["701.23a", "105.2c"]
+verifies: [Eye of Ugin]
+players:
+  - battlefield: [Eye of Ugin, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Eye of Ugin ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Grizzly Bears] } }
+  - choose: "Find Memnite"
+expect:
+  zones: { P1.hand: [Memnite] }

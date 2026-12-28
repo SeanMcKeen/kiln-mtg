@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Archenemy's Charm: choose one: exile target creature or planeswalker (CR 700.2, 406.3)"
+cr: ["700.2", "406.3"]
+verifies: ["Archenemy's Charm"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Archenemy's Charm"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Archenemy's Charm"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Arch of Orazca: its draw ability can't be activated without the city's blessing (CR 702.131a)"
+cr: ["702.131a", "602.5b"]
+verifies: [Arch of Orazca]
+players:
+  - battlefield: [Arch of Orazca, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Arch of Orazca ability 3] } }
+expect:
+  zones: { P1.hand: [] }

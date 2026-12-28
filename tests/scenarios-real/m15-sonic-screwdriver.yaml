@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sonic Screwdriver: {2}, {T}: scry 1 (CR 701.22a)"
+cr: ["701.22a", "602.2"]
+verifies: [Sonic Screwdriver]
+players:
+  - battlefield: [Sonic Screwdriver, Test Wastes, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sonic Screwdriver ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  library_top: { P1: [Swamp] }

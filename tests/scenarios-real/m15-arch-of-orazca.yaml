@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arch of Orazca: ascend; {5}, {T}: draw a card, only with the city's blessing (CR 702.131a)"
+cr: ["702.131a", "602.5b"]
+verifies: [Arch of Orazca]
+players:
+  - battlefield: [Arch of Orazca, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Arch of Orazca ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Erebos, God of the Dead: isn't a creature while your devotion is less than five (CR 700.5, 613.1d)"
+cr: ["700.5", "613.1d"]
+verifies: ["Erebos, God of the Dead"]
+players:
+  - battlefield: ["Erebos, God of the Dead"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { "Erebos, God of the Dead": [Legendary, Enchantment] }

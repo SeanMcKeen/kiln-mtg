@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sonic Screwdriver: {1}, {T}: untap another target artifact (CR 701.26b)"
+cr: ["701.26b", "602.2"]
+verifies: [Sonic Screwdriver]
+players:
+  - battlefield: [Sonic Screwdriver, { card: Liquimetal Coating, tapped: true }, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sonic Screwdriver ability 2"
+  - choose: "Target Liquimetal Coating (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Liquimetal Coating: false, Sonic Screwdriver: true }

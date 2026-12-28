@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Encroaching Dragonstorm: when it enters, search for up to two basic land cards, put them onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Encroaching Dragonstorm]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Encroaching Dragonstorm]
+    library: [Island, Swamp, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Encroaching Dragonstorm"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Encroaching Dragonstorm, Island, Swamp], P1.library: [Memnite] }
+  tapped: { Island: true, Swamp: true }

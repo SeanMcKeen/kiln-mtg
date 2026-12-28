@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spiteful Banditry: when it enters, it deals X damage to each creature; opponents creatures dying make a Treasure (CR 603.2, 107.3m)"
+cr: ["603.2", "107.3m"]
+verifies: [Spiteful Banditry]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Grizzly Bears]
+    hand: [Spiteful Banditry]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spiteful Banditry"
+  - choose: "Choose 1"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Ornithopter], P1.battlefield: [Mountain, Mountain, Test Wastes, Grizzly Bears, Spiteful Banditry, Treasure] }

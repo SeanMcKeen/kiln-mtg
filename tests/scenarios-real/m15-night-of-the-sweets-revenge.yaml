@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Night of the Sweets' Revenge: when it enters, create a Food; Foods you control can tap for {G} (CR 111.10b, 613.1f)"
+cr: ["111.10b", "613.1f"]
+verifies: ["Night of the Sweets' Revenge"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Night of the Sweets' Revenge"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Night of the Sweets' Revenge"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Tap Food for {G}"
+expect:
+  pool: { P1: "{G}" }

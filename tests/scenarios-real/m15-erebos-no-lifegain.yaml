@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Erebos, God of the Dead: your opponents can't gain life (CR 119.7)"
+cr: ["119.7"]
+verifies: ["Erebos, God of the Dead"]
+players:
+  - battlefield: ["Erebos, God of the Dead"]
+  - battlefield: [Mountain, Plains]
+    hand: [Lightning Helix]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+expect:
+  life: { P1: 17, P2: 20 }

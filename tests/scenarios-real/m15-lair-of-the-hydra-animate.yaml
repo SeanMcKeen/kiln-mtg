@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lair of the Hydra: {X}{G}: it becomes an X/X Hydra creature until end of turn (CR 107.3, 613.4b)"
+cr: ["107.3", "613.4b"]
+verifies: [Lair of the Hydra]
+players:
+  - battlefield: [Lair of the Hydra, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lair of the Hydra ability 3"
+  - choose: "Choose 3"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Lair of the Hydra: [3, 3] }

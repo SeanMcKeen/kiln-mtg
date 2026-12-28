@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fear of Missing Out: when it enters, discard a card, then draw a card (CR 701.9a, 121.1)"
+cr: ["701.9a", "121.1"]
+verifies: [Fear of Missing Out]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Fear of Missing Out, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fear of Missing Out"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }

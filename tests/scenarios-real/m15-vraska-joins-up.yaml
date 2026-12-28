@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vraska Joins Up: when it enters, put a deathtouch counter on each creature you control (CR 122.1b)"
+cr: ["122.1b", "603.2"]
+verifies: [Vraska Joins Up]
+players:
+  - battlefield: [Swamp, Forest, Memnite, Grizzly Bears]
+    hand: [Vraska Joins Up]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vraska Joins Up"
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { deathtouch: 1 }, Grizzly Bears: { deathtouch: 1 }, Ornithopter: {} }

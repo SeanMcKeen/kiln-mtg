@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Thassa, God of the Sea: isn't a creature while your devotion is less than five (CR 700.5, 613.1d)"
+cr: ["700.5", "613.1d"]
+verifies: ["Thassa, God of the Sea"]
+players:
+  - battlefield: ["Thassa, God of the Sea"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { "Thassa, God of the Sea": [Legendary, Enchantment] }

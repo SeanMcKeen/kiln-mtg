@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lair of the Hydra: enters tapped if you control two or more other lands (CR 614.1c)"
+cr: ["614.1c", "305.7"]
+verifies: [Lair of the Hydra]
+players:
+  - battlefield: [Forest, Island]
+    hand: [Lair of the Hydra]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Lair of the Hydra"
+expect:
+  tapped: { Lair of the Hydra: true }

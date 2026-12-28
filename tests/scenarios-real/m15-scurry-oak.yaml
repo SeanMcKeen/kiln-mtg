@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Scurry Oak: evolve; whenever one or more +1/+1 counters are put on it, you may create a 1/1 Squirrel (CR 702.100a)"
+cr: ["702.100a", "603.2"]
+verifies: [Scurry Oak]
+players:
+  - battlefield: [Scurry Oak, Forest, Test Wastes]
+    hand: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Scurry Oak: { "+1/+1": 1 } }
+  pt: { Squirrel Token: [1, 1] }

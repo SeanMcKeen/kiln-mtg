@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Primevals' Glorious Rebirth: return all legendary permanent cards from your graveyard to the battlefield (CR 205.4e)"
+cr: ["205.4e", "400.7"]
+verifies: ["Primevals' Glorious Rebirth"]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Azami, Lady of Scrolls"]
+    hand: ["Primevals' Glorious Rebirth"]
+    graveyard: ["Ganax, Astral Hunter", Liliana Vess, Grizzly Bears, "Urza's Ruinous Blast"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primevals' Glorious Rebirth"
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, "Urza's Ruinous Blast", "Primevals' Glorious Rebirth"], P1.battlefield: [Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Azami, Lady of Scrolls", "Ganax, Astral Hunter", Liliana Vess] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Dawn of Hope: {3}{W}: create a 1/1 Soldier with lifelink; whenever you gain life, you may pay {2} to draw (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Dawn of Hope]
+players:
+  - battlefield: [Dawn of Hope, Plains, Mountain, Test Wastes, Test Wastes]
+    hand: [Lightning Helix]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 23 }

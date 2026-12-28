@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Circle of Power: you draw two cards and lose 2 life; create a 0/1 Wizard; Wizards you control get +1/+0 (CR 121.1, 613.4c)"
+cr: ["121.1", "613.4c"]
+verifies: [Circle of Power]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Circle of Power]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Circle of Power"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }
+  life: { P1: 18 }
+  pt: { Wizard Token: [1, 1] }

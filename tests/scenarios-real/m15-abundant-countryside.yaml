@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Abundant Countryside: {6}, {T}: create a 1/1 Shapeshifter with changeling (CR 702.73a)"
+cr: ["702.73a", "111.1"]
+verifies: [Abundant Countryside]
+players:
+  - battlefield: [Abundant Countryside, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Abundant Countryside ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Shapeshifter Token: [1, 1] }

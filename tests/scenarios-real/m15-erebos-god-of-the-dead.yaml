@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Erebos, God of the Dead: your opponents can't gain life; {1}{B}, pay 2 life: draw a card (CR 119.7)"
+cr: ["119.7", "119.4"]
+verifies: ["Erebos, God of the Dead"]
+players:
+  - battlefield: ["Erebos, God of the Dead", Swamp, Test Wastes]
+    library: [Island]
+  - battlefield: [Mountain, Plains]
+    hand: [Lightning Helix]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Erebos, God of the Dead ability 4"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 18 }

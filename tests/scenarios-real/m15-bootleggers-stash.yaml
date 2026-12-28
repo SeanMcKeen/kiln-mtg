@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Bootleggers' Stash: lands you control can tap to create a Treasure (CR 613.1f)"
+cr: ["613.1f", "111.10a"]
+verifies: ["Bootleggers' Stash"]
+players:
+  - battlefield: ["Bootleggers' Stash", Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Forest ability 2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Bootleggers' Stash", Forest, Treasure] }

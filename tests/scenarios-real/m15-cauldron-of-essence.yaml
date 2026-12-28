@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cauldron of Essence: whenever a creature you control dies, each opponent loses 1 life and you gain 1 life (CR 603.6c)"
+cr: ["603.6c", "119.3"]
+verifies: [Cauldron of Essence]
+players:
+  - battlefield: [Cauldron of Essence, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
