@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tendrils of Despair: as an additional cost, sacrifice a creature; discard 2 (CR 601.2b)"
+cr: ["601.2b", "701.9a"]
+verifies: ["Tendrils of Despair"]
+players:
+  - battlefield: [Swamp, Memnite, Ornithopter]
+    hand: ["Tendrils of Despair"]
+  - { battlefield: [], hand: [Memnite, Ornithopter] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tendrils of Despair"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter], P1.graveyard: ["Tendrils of Despair", Memnite] }
+  

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flourishing Strike: mode 2, target creature gets +3/+3 (CR 700.2a)"
+cr: ["700.2a", "611.2c"]
+verifies: ["Flourishing Strike"]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: ["Flourishing Strike"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flourishing Strike"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }
+  zones: { P1.graveyard: ["Flourishing Strike"] }

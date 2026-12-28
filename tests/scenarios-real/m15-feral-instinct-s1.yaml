@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Feral Instinct: target creature gets +1/+1, then a card at the next upkeep (CR 611.2c)"
+cr: ["611.2c", "603.7a"]
+verifies: ["Feral Instinct"]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: ["Feral Instinct"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feral Instinct"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Feral Instinct"] }

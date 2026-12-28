@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Brush with Death: buyback paid, it returns to its owner's hand; target opponent loses 2 life; gain 2 life (CR 702.27a)"
+cr: ["702.27a", "119.3"]
+verifies: ["Brush with Death"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Brush with Death"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Brush with Death"
+  - choose: "Pay buyback"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18, P1: 22 }
+  zones: { P1.hand: ["Brush with Death"] }

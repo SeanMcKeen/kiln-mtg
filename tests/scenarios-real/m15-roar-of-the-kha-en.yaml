@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Roar of the Kha: entwined, both modes; creatures you control get +1/+1; untap all creatures you control (CR 702.42a)"
+cr: ["702.42a", "611.2c"]
+verifies: ["Roar of the Kha"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Grizzly Bears, { card: Grizzly Bears, tapped: true }]
+    hand: ["Roar of the Kha"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roar of the Kha"
+  - choose: "Mode 1"
+  - choose: "Mode 2"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  tapped: { Grizzly Bears: false }
+  zones: { P1.graveyard: ["Roar of the Kha"] }

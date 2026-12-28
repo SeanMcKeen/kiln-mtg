@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Capsize: buyback paid, it returns to its owner's hand; bounce target permanent (CR 702.27a)"
+cr: ["702.27a", "400.7"]
+verifies: ["Capsize"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Capsize"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Capsize"
+  - choose: "Pay buyback"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.hand: ["Capsize"] }

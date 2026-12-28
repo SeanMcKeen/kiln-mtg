@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "One Dozen Eyes: entwined, both modes; create a 5/5 Beast; create 5 1/1 Insect tokens (CR 702.42a)"
+cr: ["702.42a", "111.1"]
+verifies: ["One Dozen Eyes"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["One Dozen Eyes"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast One Dozen Eyes"
+  - choose: "Mode 1"
+  - choose: "Mode 2"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Beast Token": [5, 5], "Insect Token#5": [1, 1] }
+  zones: { P1.graveyard: ["One Dozen Eyes"] }

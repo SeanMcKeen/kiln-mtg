@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Fevered Strength: target creature gets +2/+0, then a card at the next upkeep (CR 611.2c)"
+cr: ["611.2c", "603.7a"]
+verifies: ["Fevered Strength"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Fevered Strength"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fevered Strength"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 2] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Fevered Strength"] }

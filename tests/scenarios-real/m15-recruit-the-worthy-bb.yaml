@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Recruit the Worthy: buyback paid, it returns to its owner's hand; create a 1/1 Soldier (CR 702.27a)"
+cr: ["702.27a", "111.1"]
+verifies: ["Recruit the Worthy"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Recruit the Worthy"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Recruit the Worthy"
+  - choose: "Pay buyback"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Soldier Token": [1, 1] }
+  zones: { P1.hand: ["Recruit the Worthy"] }

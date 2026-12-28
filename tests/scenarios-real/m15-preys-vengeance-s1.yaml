@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Prey's Vengeance: target creature gets +2/+2; rebound: exiled, then offered again at the next upkeep (CR 702.88a)"
+cr: ["702.88a", "611.2c"]
+verifies: ["Prey's Vengeance"]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: ["Prey's Vengeance"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Prey's Vengeance"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 4] } }
+  - check: { zones: { exile: ["Prey's Vengeance"] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, options_include: ["Yes"] } }
+expect:
+  zones: { exile: ["Prey's Vengeance"] }

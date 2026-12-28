@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Wicked Reward: as an additional cost, sacrifice a creature; target creature gets +4/+2 (CR 601.2b)"
+cr: ["601.2b", "611.2c"]
+verifies: ["Wicked Reward"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears, Memnite, Ornithopter]
+    hand: ["Wicked Reward"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wicked Reward"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 4] }
+  zones: { P1.graveyard: ["Wicked Reward", Memnite] }
+  

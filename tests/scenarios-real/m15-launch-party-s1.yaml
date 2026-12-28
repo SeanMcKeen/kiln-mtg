@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Launch Party: as an additional cost, sacrifice a creature; destroy target creature, and its controller loses 2 life (CR 601.2b)"
+cr: ["601.2b", "701.8a"]
+verifies: ["Launch Party"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: ["Launch Party"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Launch Party"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: ["Launch Party", Memnite] }
+  

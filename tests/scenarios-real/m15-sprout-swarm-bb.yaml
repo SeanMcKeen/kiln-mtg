@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sprout Swarm: buyback paid, it returns to its owner's hand; create a 1/1 Saproling (CR 702.27a)"
+cr: ["702.27a", "111.1"]
+verifies: ["Sprout Swarm"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Sprout Swarm"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sprout Swarm"
+  - choose: "Pay buyback"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Saproling Token": [1, 1] }
+  zones: { P1.hand: ["Sprout Swarm"] }

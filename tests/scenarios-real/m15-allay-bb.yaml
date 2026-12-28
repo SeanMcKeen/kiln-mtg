@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Allay: buyback paid, it returns to its owner's hand; destroy target enchantment (CR 702.27a)"
+cr: ["702.27a", "701.8a"]
+verifies: ["Allay"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Allay"]
+  - { battlefield: [Crumbling Ashes] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Allay"
+  - choose: "Pay buyback"
+  - choose: "Target Crumbling Ashes (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Crumbling Ashes], P1.hand: ["Allay"] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Escape from Orthanc: target creature gets +1/+3, then untap it (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Escape from Orthanc"]
+players:
+  - battlefield: [Plains, { card: Grizzly Bears, tapped: true }]
+    hand: ["Escape from Orthanc"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Escape from Orthanc"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 5] }
+  tapped: { Grizzly Bears: false }
+  zones: { P1.graveyard: ["Escape from Orthanc"] }

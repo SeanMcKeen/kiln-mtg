@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Ojutai's Summons: create a 2/2 Djinn Monk; rebound: exiled, then offered again at the next upkeep (CR 702.88a)"
+cr: ["702.88a", "111.1"]
+verifies: ["Ojutai's Summons"]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ojutai's Summons"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ojutai's Summons"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { pt: { "Djinn Monk Token": [2, 2] } }
+  - check: { zones: { exile: ["Ojutai's Summons"] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, options_include: ["Yes"] } }
+expect:
+  zones: { exile: ["Ojutai's Summons"] }

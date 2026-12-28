@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Disturbed Burial: buyback paid, it returns to its owner's hand; return a creature card to hand (CR 702.27a)"
+cr: ["702.27a", "400.7"]
+verifies: ["Disturbed Burial"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Disturbed Burial"]
+    graveyard: [Grizzly Bears]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disturbed Burial"
+  - choose: "Pay buyback"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, "Disturbed Burial"] }

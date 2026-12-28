@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Refuse to Yield: target creature gets +2/+7, then untap it (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Refuse to Yield"]
+players:
+  - battlefield: [Plains, Test Wastes, { card: Grizzly Bears, tapped: true }]
+    hand: ["Refuse to Yield"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Refuse to Yield"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 9] }
+  tapped: { Grizzly Bears: false }
+  zones: { P1.graveyard: ["Refuse to Yield"] }

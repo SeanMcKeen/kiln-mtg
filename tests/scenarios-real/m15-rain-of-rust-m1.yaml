@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rain of Rust: mode 1, destroy target artifact (CR 700.2a)"
+cr: ["700.2a", "701.8a"]
+verifies: ["Rain of Rust"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Rain of Rust"]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rain of Rust"
+  - choose: "Mode 1"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring], P1.graveyard: ["Rain of Rust"] }

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Headstone: exile target card from a graveyard, then a card at the next upkeep (CR 406.2)"
+cr: ["406.2", "603.7a"]
+verifies: ["Headstone"]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: ["Headstone"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [], graveyard: [Hill Giant] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Headstone"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - check: { zones: { exile: [Hill Giant] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Headstone"] }

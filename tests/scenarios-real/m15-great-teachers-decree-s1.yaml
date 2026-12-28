@@ -1,0 +1,34 @@
+scenario: kiln-scenario/1
+name: "Great Teacher's Decree: creatures you control get +2/+1; rebound: exiled, then offered again at the next upkeep (CR 702.88a)"
+cr: ["702.88a", "611.2c"]
+verifies: ["Great Teacher's Decree"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Great Teacher's Decree"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Great Teacher's Decree"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 3] } }
+  - check: { zones: { exile: ["Great Teacher's Decree"] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, options_include: ["Yes"] } }
+expect:
+  zones: { exile: ["Great Teacher's Decree"] }

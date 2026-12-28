@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soldier On: +1/+1 counters on target creature, then untap it (CR 122.1)"
+cr: ["122.1", "115.1"]
+verifies: ["Soldier On"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, { card: Grizzly Bears, tapped: true }]
+    hand: ["Soldier On"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soldier On"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  tapped: { Grizzly Bears: false }
+  zones: { P1.graveyard: ["Soldier On"] }

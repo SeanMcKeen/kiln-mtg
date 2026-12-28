@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Mystic Melting: destroy target artifact or enchantment, then a card at the next upkeep (CR 701.8a)"
+cr: ["701.8a", "603.7a"]
+verifies: ["Mystic Melting"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Mystic Melting"]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [Sol Ring] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mystic Melting"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { zones: { P2.graveyard: [Sol Ring] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Mystic Melting"] }

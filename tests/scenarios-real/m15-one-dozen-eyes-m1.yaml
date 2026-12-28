@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "One Dozen Eyes: mode 1, create a 5/5 Beast (CR 700.2a)"
+cr: ["700.2a", "111.1"]
+verifies: ["One Dozen Eyes"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["One Dozen Eyes"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast One Dozen Eyes"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Beast Token": [5, 5] }
+  zones: { P1.graveyard: ["One Dozen Eyes"] }

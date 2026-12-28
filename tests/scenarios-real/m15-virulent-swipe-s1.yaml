@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Virulent Swipe: target creature gets +2/+0; rebound: exiled, then offered again at the next upkeep (CR 702.88a)"
+cr: ["702.88a", "611.2c"]
+verifies: ["Virulent Swipe"]
+players:
+  - battlefield: [Swamp, Grizzly Bears]
+    hand: ["Virulent Swipe"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Virulent Swipe"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 2] } }
+  - check: { zones: { exile: ["Virulent Swipe"] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, options_include: ["Yes"] } }
+expect:
+  zones: { exile: ["Virulent Swipe"] }

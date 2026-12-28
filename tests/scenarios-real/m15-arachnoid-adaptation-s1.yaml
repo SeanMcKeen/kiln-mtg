@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Arachnoid Adaptation: target creature gets +2/+2, then untap it (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Arachnoid Adaptation"]
+players:
+  - battlefield: [Forest, { card: Grizzly Bears, tapped: true }]
+    hand: ["Arachnoid Adaptation"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arachnoid Adaptation"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  tapped: { Grizzly Bears: false }
+  zones: { P1.graveyard: ["Arachnoid Adaptation"] }

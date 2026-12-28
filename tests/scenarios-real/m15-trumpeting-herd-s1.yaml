@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Trumpeting Herd: create a 3/3 Elephant; rebound: exiled, then offered again at the next upkeep (CR 702.88a)"
+cr: ["702.88a", "111.1"]
+verifies: ["Trumpeting Herd"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: ["Trumpeting Herd"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trumpeting Herd"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { pt: { "Elephant Token": [3, 3] } }
+  - check: { zones: { exile: ["Trumpeting Herd"] } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, decision: { player: P1, options_include: ["Yes"] } }
+expect:
+  zones: { exile: ["Trumpeting Herd"] }

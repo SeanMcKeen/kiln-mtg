@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leaping Ambush: target creature gets +1/+3, then untap it (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: ["Leaping Ambush"]
+players:
+  - battlefield: [Forest, { card: Grizzly Bears, tapped: true }]
+    hand: ["Leaping Ambush"]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leaping Ambush"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 5] }
+  tapped: { Grizzly Bears: false }
+  zones: { P1.graveyard: ["Leaping Ambush"] }
