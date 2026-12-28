@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Enigma Eidolon: a multicolored spell may return it from the graveyard (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Enigma Eidolon]
+players:
+  - hand: [Lightning Helix]
+    battlefield: ["Mountain", "Plains"]
+    graveyard: ["Enigma Eidolon"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Enigma Eidolon], P1.graveyard: [Lightning Helix] }

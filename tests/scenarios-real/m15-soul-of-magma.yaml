@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soul of Magma: a Spirit spell deals 1 damage to target creature (CR 205.3m)"
+cr: ["205.3m", "601.2i", "603.2"]
+verifies: [Soul of Magma]
+players:
+  - hand: [Kami of Ancient Law]
+    battlefield: [Plains, Test Wastes, "Soul of Magma"]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kami of Ancient Law"
+  - choose: "Pay with Plains, Test Wastes"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

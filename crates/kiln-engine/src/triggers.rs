@@ -259,6 +259,7 @@ pub(crate) fn card_matches(
                 .any(|c| d.colors.contains(c))
         })
         && (!f.colorless || d.colors == kiln_types::Colors::COLORLESS)
+        && (!f.multicolored || d.colors.len() >= 2)
         && g.player_rel(f.controller, you, controller)
         && f.token.is_none_or(|tok| tok == d.token)
         && (f.mana_cost_in.is_empty()

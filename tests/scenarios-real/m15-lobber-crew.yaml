@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lobber Crew: a multicolored spell untaps it (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Lobber Crew]
+players:
+  - hand: [Lightning Helix]
+    battlefield: ["Mountain", "Plains", "Island", "Lobber Crew"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lobber Crew ability 2"
+  - pass_all
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  tapped: { Lobber Crew: false }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thief of Hope: a non-Spirit, non-Arcane spell does nothing (CR 205.3m)"
+cr: ["205.3m", "601.2i", "603.2"]
+verifies: [Thief of Hope]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Thief of Hope]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P1: 20, P2: 17 }

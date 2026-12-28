@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gloryscale Viashino: a multicolored spell gives it +3/+3 (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Gloryscale Viashino]
+players:
+  - hand: [Lightning Helix]
+    battlefield: ["Mountain", "Plains", "Gloryscale Viashino"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Gloryscale Viashino: [6, 6] }

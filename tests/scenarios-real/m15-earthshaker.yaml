@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Earthshaker: a Spirit spell deals 2 damage to each creature without flying (CR 205.3m)"
+cr: ["205.3m", "601.2i", "603.2"]
+verifies: [Earthshaker]
+players:
+  - hand: [Kami of Ancient Law]
+    battlefield: [Plains, Test Wastes, "Earthshaker"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kami of Ancient Law"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Plains, Test Wastes, Earthshaker, Kami of Ancient Law] }

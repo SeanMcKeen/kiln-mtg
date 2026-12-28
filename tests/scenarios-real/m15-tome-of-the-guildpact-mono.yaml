@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tome of the Guildpact: a monocolored spell draws nothing (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Tome of the Guildpact]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Tome of the Guildpact]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.hand: [], P1.library: [Memnite] }

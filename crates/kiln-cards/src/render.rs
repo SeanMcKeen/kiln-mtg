@@ -2190,6 +2190,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.colorless {
         words.push("colorless".into());
     }
+    if f.multicolored {
+        words.push("multicolored".into());
+    }
     let s = |t: &str| {
         if plural {
             format!("{t}s")
@@ -7830,6 +7833,12 @@ fn static_effect(s: &StaticEffect) -> String {
         }
         StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtLeast(n)) => {
             format!("~ can't be blocked by creatures with power {n} or greater")
+        }
+        StaticEffect::Rule(RuleMod::CantBlockPowerAtLeast(n)) => {
+            format!("~ can't block creatures with power {n} or greater")
+        }
+        StaticEffect::Rule(RuleMod::CantBlockPowerAtMost(n)) => {
+            format!("~ can't block creatures with power {n} or less")
         }
         // Merged onto the line before it by `render_abilities` (Arrest).
         StaticEffect::CantActivate {

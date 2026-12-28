@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tome of the Guildpact: casting a multicolored spell draws a card (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Tome of the Guildpact]
+players:
+  - hand: [Lightning Helix]
+    battlefield: ["Mountain", "Plains", "Tome of the Guildpact"]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }
+  zones: { P1.hand: [Memnite] }

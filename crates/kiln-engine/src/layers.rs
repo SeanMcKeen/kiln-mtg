@@ -510,6 +510,8 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::CantBeBlockedByGreaterPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByPowerAtLeast(_)
+                    | kiln_cards::ir::RuleMod::CantBlockPowerAtLeast(_)
+                    | kiln_cards::ir::RuleMod::CantBlockPowerAtMost(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedByLesserPower
                     | kiln_cards::ir::RuleMod::CantBeBlockedExceptByNOrMore(_)
                     | kiln_cards::ir::RuleMod::CantBeBlockedExceptBy(_)
@@ -1381,6 +1383,7 @@ impl Game {
                     .any(|col| c.colors.contains(col))
             })
             && (!f.colorless || c.colors == kiln_types::Colors::COLORLESS)
+            && (!f.multicolored || c.colors.len() >= 2)
             // Token status isn't copiable (CR 707.2): the object's own.
             && f.token.is_none_or(|tok| self.obj(id).is_some_and(|o| self.def(o.def).token == tok))
             && f.min_mana_value.is_none_or(|m| def.mana_value() >= m)

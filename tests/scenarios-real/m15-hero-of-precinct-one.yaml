@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hero of Precinct One: a multicolored spell makes a 1/1 Human (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Hero of Precinct One]
+players:
+  - hand: [Lightning Helix]
+    battlefield: ["Mountain", "Plains", "Hero of Precinct One"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Plains, Hero of Precinct One, Human Token] }

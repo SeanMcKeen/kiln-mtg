@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dreamcatcher: a Spirit spell lets you sacrifice it to draw (CR 205.3m)"
+cr: ["205.3m", "601.2i", "603.2"]
+verifies: [Dreamcatcher]
+players:
+  - hand: [Kami of Ancient Law]
+    battlefield: [Plains, Test Wastes, "Dreamcatcher"]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kami of Ancient Law"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Dreamcatcher] }

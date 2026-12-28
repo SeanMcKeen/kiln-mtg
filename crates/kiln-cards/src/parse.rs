@@ -2318,6 +2318,9 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         } else if c.word("colorless") {
             // CR 105.2c.
             f.colorless = true;
+        } else if c.word("multicolored") {
+            // CR 105.2b.
+            f.multicolored = true;
         } else if c.word("historic") {
             // CR 700.6: legendary, an artifact, or a Saga.
             f.historic = true;
@@ -12463,6 +12466,13 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             c.lit(" ");
             let mut spell = if c.lit("spell") {
                 ObjectFilter::default()
+            } else if c.lit("spirit or arcane spell") {
+                // Spirit is a creature type, Arcane a spell type (CR 205.3m,
+                // 205.3k): either one.
+                ObjectFilter {
+                    subtypes: vec!["Spirit".into(), "Arcane".into()],
+                    ..ObjectFilter::default()
+                }
             } else {
                 let (f, _) = filter(&mut c)?;
                 if !c.lit(" spell") {
@@ -13496,6 +13506,22 @@ fn static_line(line: &str) -> Option<Ability> {
             effect: StaticEffect::Rule(RuleMod::CantBeBlockedByPowerAtMost(n)),
             condition: None,
         }));
+    }
+    // "~ can't block creatures with power 2 or greater / or less" (CR 509.1b).
+    if let Some(rest) = l.strip_prefix("~ can't block creatures with power ") {
+        let rule = if let Some(n) = rest.strip_suffix(" or greater") {
+            n.parse::<i32>().ok().map(RuleMod::CantBlockPowerAtLeast)
+        } else {
+            rest.strip_suffix(" or less")
+                .and_then(|n| n.parse::<i32>().ok())
+                .map(RuleMod::CantBlockPowerAtMost)
+        };
+        if let Some(rule) = rule {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(rule),
+                condition: None,
+            }));
+        }
     }
     // "~ can't be blocked by creatures with power 2 or greater" (CR 509.1b).
     if let Some(n) = l
@@ -16181,6 +16207,39 @@ mod tests {
         assert!(p.abilities.iter().any(|a| matches!(a, Ability::Static(s)
             if matches!(&s.effect, StaticEffect::LandType { replace: false, land_type, .. }
                 if land_type == "Swamp"))));
+    }
+
+    #[test]
+    fn multicolored_and_spirit_or_arcane_spells() {
+        // CR 105.2b.
+        let p = one(
+            "Whenever you cast a multicolored spell, draw a card.",
+            "Tome of the Guildpact",
+            false,
+        );
+        assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
+            if matches!(&t.trigger, Trigger::Cast { spell, .. } if spell.multicolored)));
+        // CR 205.3k, 205.3m: either subtype.
+        let p = one(
+            "Whenever you cast a Spirit or Arcane spell, this creature gets +1/+1 until end of turn.",
+            "Kami of the Hunt",
+            true,
+        );
+        assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
+            if matches!(&t.trigger, Trigger::Cast { spell, .. }
+                if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn cant_block_creatures_with_power() {
+        // CR 509.1b.
+        let p = one(
+            "This creature can't block creatures with power 2 or greater.",
+            "Ironclaw Orcs",
+            true,
+        );
+        assert!(matches!(p.abilities.first(), Some(Ability::Static(s))
+            if s.effect == StaticEffect::Rule(RuleMod::CantBlockPowerAtLeast(2))));
     }
 
     #[test]

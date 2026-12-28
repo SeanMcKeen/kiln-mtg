@@ -1241,6 +1241,11 @@ pub enum RuleMod {
     CantBeBlockedByPowerAtMost(i32),
     /// "~ can't be blocked by creatures with power N or greater" (CR 509.1b).
     CantBeBlockedByPowerAtLeast(i32),
+    /// "~ can't block creatures with power N or greater" (Goblin Mutant;
+    /// CR 509.1b): a restriction on this creature as a blocker.
+    CantBlockPowerAtLeast(i32),
+    /// "~ can't block creatures with power N or less" (CR 509.1b).
+    CantBlockPowerAtMost(i32),
     /// "creatures with power less than ~'s power can't block it" (CR 509.1b).
     CantBeBlockedByLesserPower,
     /// "~ can't be blocked except by N or more creatures" (CR 509.1b).
@@ -3431,6 +3436,9 @@ pub struct ObjectFilter {
     /// "colorless" (CR 105.2c): no colors.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub colorless: bool,
+    /// "multicolored" (CR 105.2b): two or more colors.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub multicolored: bool,
     #[serde(default, skip_serializing_if = "is_default")]
     pub controller: PlayerRel,
     #[serde(default, skip_serializing_if = "Option::is_none")]

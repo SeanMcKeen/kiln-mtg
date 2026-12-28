@@ -211,6 +211,10 @@ impl Game {
         if f.colorless && c.colors() != kiln_types::Colors::COLORLESS {
             return false;
         }
+        // CR 105.2b.
+        if f.multicolored && c.colors().len() < 2 {
+            return false;
+        }
         if !self.player_rel(f.controller, you, c.controller()) {
             return false;
         }

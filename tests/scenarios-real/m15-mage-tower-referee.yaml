@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mage Tower Referee: a multicolored spell puts a +1/+1 counter on it (CR 105.2b)"
+cr: ["105.2b", "601.2i", "603.2"]
+verifies: [Mage Tower Referee]
+players:
+  - hand: [Lightning Helix]
+    battlefield: ["Mountain", "Plains", "Mage Tower Referee"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Mage Tower Referee: { "+1/+1": 1 } }
