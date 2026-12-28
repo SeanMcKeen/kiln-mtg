@@ -1495,6 +1495,8 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Conspire => "conspire".into(),
         Keyword::Undaunted => "undaunted".into(),
         Keyword::Dethrone => "dethrone".into(),
+        Keyword::Increment => "increment".into(),
+        Keyword::Provoke => "provoke".into(),
         Keyword::SplitSecond => "split second".into(),
         Keyword::Bargain => "bargain".into(),
         Keyword::Gift => "gift".into(),
@@ -3513,6 +3515,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             blockers,
             attacker: ObjectRef::This,
         } => format!("{} blocks ~ this turn if able", objects(blockers, t)),
+        Effect::BlocksThisCombatIfAble {
+            blockers,
+            attacker: ObjectRef::This,
+        } => format!("{} blocks ~ this combat if able", objects(blockers, t)),
         // Tolarian Winds (CR 701.9a).
         e if *e == crate::parse::winds() => crate::parse::WINDS.into(),
         // Worldspine Wurm (CR 701.24a).

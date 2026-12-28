@@ -5255,6 +5255,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 who: PlayerRef::You,
                 cost,
             }
+        } else if let Some(rest) = action.strip_prefix("have ")
+            && let Some(text) = inflect_first_verb(rest)
+            && let Some(a) = clause_full(&mut Cur::new(&text), ctx)
+        {
+            // "you may have target creature … block ~ this combat if able.
+            // if you do, untap that creature" (provoke, CR 702.39a).
+            a
         } else if let Some(a) = clause_full(&mut Cur::new(action), ctx) {
             a
         } else {
@@ -8401,6 +8408,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             *c = probe;
             return Some(Effect::AttackThisTurnIfAble(blockers));
         }
+        // "… block ~ this combat if able" (provoke; CR 702.39a).
+        if probe.lit(" blocks ~ this combat if able") {
+            *c = probe;
+            return Some(Effect::BlocksThisCombatIfAble {
+                blockers,
+                attacker: ObjectRef::This,
+            });
+        }
         // "target creature blocks ~ this turn if able" (CR 509.1c).
         if probe.lit(" blocks ~ this turn if able") {
             *c = probe;
@@ -10980,10 +10995,12 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
 /// "it deal 2 damage" → "it deals 2 damage": the first base-form verb after
 /// a subject, as "you may have [subject] [verb]" reads.
 fn inflect_first_verb(text: &str) -> Option<String> {
-    let first = [" deal ", " get ", " gain ", " lose ", " fight ", " return "]
-        .iter()
-        .filter_map(|v| text.find(v).map(|i| (i, *v)))
-        .min()?;
+    let first = [
+        " deal ", " get ", " gain ", " lose ", " fight ", " return ", " block ",
+    ]
+    .iter()
+    .filter_map(|v| text.find(v).map(|i| (i, *v)))
+    .min()?;
     let (i, v) = first;
     let verb = &v[1..v.len() - 1];
     Some(format!("{} {verb}s {}", &text[..i], &text[i + v.len()..]))
@@ -11362,7 +11379,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 39] = [
+    static PLAIN: [(&str, Keyword); 41] = [
         ("exalted", Keyword::Exalted),
         ("ingest", Keyword::Ingest),
         ("sunburst", Keyword::Sunburst),
@@ -11395,6 +11412,8 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("conspire", Keyword::Conspire),
         ("undaunted", Keyword::Undaunted),
         ("dethrone", Keyword::Dethrone),
+        ("increment", Keyword::Increment),
+        ("provoke", Keyword::Provoke),
         ("bargain", Keyword::Bargain),
         ("convoke", Keyword::Convoke),
         ("devoid", Keyword::Devoid),
@@ -16498,6 +16517,27 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn provoke_and_increment_keywords() {
+        // CR 702.39a, 702.191a.
+        let p = one("Provoke", "Goblin Grappler", false);
+        assert!(p.abilities.contains(&Ability::Keyword(Keyword::Provoke)));
+        let p = one("Increment", "Cuboid Colony", false);
+        assert!(p.abilities.contains(&Ability::Keyword(Keyword::Increment)));
+        // Provoke's meaning, as the engine expands it.
+        let p = one(
+            "Whenever Bob attacks, you may have target creature defending player controls block Bob this combat if able. If you do, untap that creature.",
+            "Bob",
+            false,
+        );
+        let Some(Ability::Triggered(t)) = p.abilities.first() else {
+            panic!("{:?}", p.abilities)
+        };
+        assert!(matches!(&t.effect, Effect::IfDoes { action, then, .. }
+            if matches!(&**action, Effect::BlocksThisCombatIfAble { .. })
+                && matches!(&**then, Effect::Untap(_))));
     }
 
     #[test]

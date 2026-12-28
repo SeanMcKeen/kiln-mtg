@@ -326,6 +326,9 @@ pub struct Game {
     /// "Target creature blocks ~ this turn if able" (CR 509.1c): (blocker,
     /// attacker), until cleanup.
     pub(crate) must_block_pairs: Vec<(ObjectId, ObjectId)>,
+    /// The pairs of `must_block_pairs` that last only this combat (provoke,
+    /// CR 702.39a); removed as combat ends.
+    pub(crate) must_block_combat: Vec<(ObjectId, ObjectId)>,
     /// Spells that enter with an additional counter from a boon (CR 614.1c).
     pub(crate) boon_counters: Vec<(ObjectId, ir::CounterKind)>,
     /// How each spell's divided damage is split among its targets (CR 601.2d).
@@ -726,6 +729,7 @@ impl Game {
             unblockable_by: Vec::new(),
             cant_block_pairs: Vec::new(),
             must_block_pairs: Vec::new(),
+            must_block_combat: Vec::new(),
             divisions: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
@@ -1202,6 +1206,9 @@ impl Game {
         }
         if !self.cant_block_pairs.is_empty() {
             self.cant_block_pairs.hash(&mut h);
+        }
+        if !self.must_block_combat.is_empty() {
+            self.must_block_combat.hash(&mut h);
         }
         if !self.must_block_pairs.is_empty() {
             self.must_block_pairs.hash(&mut h);
@@ -4060,6 +4067,8 @@ impl Game {
                 // CR 511.3: creatures stop attacking and blocking as combat ends.
                 self.combat = None;
                 self.must_attack_combat.clear();
+                let ended = std::mem::take(&mut self.must_block_combat);
+                self.must_block_pairs.retain(|p| !ended.contains(p));
                 if self.pool.tracks_combats() {
                     self.combats_ended = self.combats_ended.saturating_add(1);
                 }

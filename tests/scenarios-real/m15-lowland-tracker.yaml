@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Lowland Tracker: provoke, the tapped Grizzly Bears untaps and must block it (CR 702.39a, 509.1c)"
+cr: ["702.39a", "509.1c", "608.2c"]
+verifies: [Lowland Tracker]
+players:
+  - battlefield: ["Lowland Tracker"]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Lowland Tracker attacks P2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Lowland Tracker (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Lowland Tracker], P2.graveyard: [Grizzly Bears] }
+  life: { P2: 20 }

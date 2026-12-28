@@ -800,6 +800,8 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
                 Ability::Keyword(ir::Keyword::Frenzy(n)) => Some(frenzy(*n)),
                 Ability::Keyword(ir::Keyword::Dethrone) => Some(dethrone()),
+                Ability::Keyword(ir::Keyword::Increment) => Some(increment()),
+                Ability::Keyword(ir::Keyword::Provoke) => provoke(),
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
                 Ability::Keyword(ir::Keyword::Ingest) => Some(ingest()),
@@ -3109,8 +3111,6 @@ fn dredge(n: u32) -> Ability {
     })
 }
 
-/// CR 702.68a: "Whenever this creature attacks and isn't blocked, it gets
-/// +N/+0 until end of turn."
 /// CR 702.105a: an intervening-if trigger on the attacked player's life
 /// (checked again as it resolves, CR 603.4).
 fn dethrone() -> Ability {
@@ -3128,6 +3128,65 @@ fn dethrone() -> Ability {
     a
 }
 
+/// CR 702.191a: an intervening-if cast trigger (CR 603.4) comparing the
+/// mana spent to cast the spell (CR 601.2h) with this creature's power and
+/// toughness.
+fn increment() -> Ability {
+    let spent = || Quantity::Expr(ir::QuantityExpr::ManaSpentToCast(ir::ObjectRef::Triggering));
+    let above = |q: ir::QuantityExpr| {
+        ir::Condition::AtLeast(
+            spent(),
+            Quantity::Expr(ir::QuantityExpr::Plus(Box::new(Quantity::Expr(q)), 1)),
+        )
+    };
+    let mut a = triggered(
+        ir::Trigger::Cast {
+            by: ir::PlayerRel::You,
+            spell: ir::ObjectFilter::default(),
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        },
+        ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(1),
+        },
+    );
+    if let Ability::Triggered(t) = &mut a {
+        t.condition = Some(ir::Condition::All(vec![
+            ir::Condition::AtLeast(
+                Quantity::Expr(ir::QuantityExpr::Count(ir::ObjectFilter {
+                    this: true,
+                    types: vec!["creature".into()],
+                    ..ir::ObjectFilter::default()
+                })),
+                Quantity::Fixed(1),
+            ),
+            ir::Condition::AnyOf(vec![
+                above(ir::QuantityExpr::PowerOf(ir::ObjectRef::This)),
+                above(ir::QuantityExpr::ToughnessOf(ir::ObjectRef::This)),
+            ]),
+        ]));
+    }
+    a
+}
+
+/// CR 702.39a, parsed from the rule's own wording so the target and the
+/// optional "if you do" use the parser's shapes.
+fn provoke() -> Option<Ability> {
+    let p = kiln_cards::parse::parse_face(
+        "whenever ~ attacks, you may have target creature defending player controls block ~ this combat if able. if you do, untap that creature.",
+        "~",
+        false,
+    );
+    p.complete()
+        .then(|| p.abilities.into_iter().next())
+        .flatten()
+}
+
+/// CR 702.68a: "Whenever this creature attacks and isn't blocked, it gets
+/// +N/+0 until end of turn."
 fn frenzy(n: u32) -> Ability {
     triggered(
         ir::Trigger::AttacksUnblocked(this_filter()),
@@ -5217,6 +5276,7 @@ impl CardPool {
             });
         self.tracks_mana_spent |= serde_json::to_string(&def.abilities).is_ok_and(|j| {
             j.contains("\"mana_spent_to_cast\"")
+                || j.contains("\"increment\"")
                 || j.contains("\"mana_spent_of\"")
                 || j.contains("\"colors_spent_to_cast\"")
         });

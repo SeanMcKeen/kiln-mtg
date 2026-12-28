@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Crested Craghorn: provoke, the tapped Grizzly Bears untaps and must block it (CR 702.39a, 509.1c)"
+cr: ["702.39a", "509.1c", "608.2c"]
+verifies: [Crested Craghorn]
+players:
+  - battlefield: ["Crested Craghorn"]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Crested Craghorn attacks P2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Crested Craghorn (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Crested Craghorn], P2.graveyard: [Grizzly Bears] }
+  life: { P2: 20 }

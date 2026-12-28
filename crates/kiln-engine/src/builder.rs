@@ -341,6 +341,7 @@ impl GameBuilder {
             unblockable_by: Vec::new(),
             cant_block_pairs: Vec::new(),
             must_block_pairs: Vec::new(),
+            must_block_combat: Vec::new(),
             divisions: Vec::new(),
             counters,
             pending_triggers: Vec::new(),

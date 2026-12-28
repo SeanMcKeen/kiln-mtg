@@ -223,6 +223,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Frenzy(_)
                 | kiln_cards::ir::Keyword::Dethrone
+                | kiln_cards::ir::Keyword::Increment
+                | kiln_cards::ir::Keyword::Provoke
                 | kiln_cards::ir::Keyword::Graft(_)
                 | kiln_cards::ir::Keyword::Dredge(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
@@ -514,7 +516,8 @@ fn effect(e: &Effect) -> Check {
             player(who)
         }
         Effect::CantBlockThisTurn { blockers, attacker }
-        | Effect::BlocksThisTurnIfAble { blockers, attacker } => {
+        | Effect::BlocksThisTurnIfAble { blockers, attacker }
+        | Effect::BlocksThisCombatIfAble { blockers, attacker } => {
             set(blockers)?;
             set(&ObjectSet::One(attacker.clone()))
         }

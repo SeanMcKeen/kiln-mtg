@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Topiary Lecturer: increment, casting Llanowar Elves spends no more mana than its power or toughness 1/2, no counter (CR 702.191a)"
+cr: ["702.191a", "601.2h", "603.4"]
+verifies: [Topiary Lecturer]
+players:
+  - hand: [Llanowar Elves]
+    battlefield: [Topiary Lecturer, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { Topiary Lecturer: {} }
+  zones: { P1.battlefield: [Topiary Lecturer, Forest, Llanowar Elves] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ob Nixilis, the Fallen: landfall, you may have target player lose 3 life; if you do, three +1/+1 counters (CR 608.2c)"
+cr: ["207.2c", "608.2c"]
+verifies: ["Ob Nixilis, the Fallen"]
+players:
+  - hand: [Swamp]
+    battlefield: ["Ob Nixilis, the Fallen"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Swamp"
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 17 }
+  counters: { "Ob Nixilis, the Fallen": { "+1/+1": 3 } }

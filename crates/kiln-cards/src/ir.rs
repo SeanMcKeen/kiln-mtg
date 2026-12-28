@@ -424,6 +424,14 @@ pub enum Keyword {
     /// Dethrone (CR 702.105a): whenever this creature attacks the player
     /// with the most life or tied for most life, put a +1/+1 counter on it.
     Dethrone,
+    /// Increment (CR 702.191a): whenever you cast a spell, if this is a
+    /// creature and the mana spent to cast that spell is greater than its
+    /// power or its toughness, put a +1/+1 counter on it.
+    Increment,
+    /// Provoke (CR 702.39a): whenever this creature attacks, you may have
+    /// target creature defending player controls block it this combat if
+    /// able; if you do, untap that creature.
+    Provoke,
     /// Undying (CR 702.93a): "When this permanent is put into a graveyard from
     /// the battlefield, if it had no +1/+1 counters on it, return it to the
     /// battlefield under its owner's control with a +1/+1 counter on it."
@@ -2099,6 +2107,12 @@ pub enum Effect {
     /// "target creature blocks ~ this turn if able" (Crashing Boars; CR
     /// 509.1c): a blocking requirement for each of the blockers.
     BlocksThisTurnIfAble {
+        blockers: ObjectSet,
+        attacker: ObjectRef,
+    },
+    /// "target creature blocks ~ this combat if able" (provoke; CR 702.39a,
+    /// 509.1c): the requirement ends with the combat phase.
+    BlocksThisCombatIfAble {
         blockers: ObjectSet,
         attacker: ObjectRef,
     },

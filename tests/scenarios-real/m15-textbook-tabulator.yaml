@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Textbook Tabulator: increment, casting Llanowar Elves with 1 mana (more than its power or toughness 0/3) puts a +1/+1 counter on it (CR 702.191a)"
+cr: ["702.191a", "601.2h", "603.4"]
+verifies: [Textbook Tabulator]
+players:
+  - hand: [Llanowar Elves]
+    battlefield: [Textbook Tabulator, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Textbook Tabulator: { "+1/+1": 1 } }
+  zones: { P1.battlefield: [Textbook Tabulator, Forest, Llanowar Elves] }

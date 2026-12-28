@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Goblin Grappler: provoke, the tapped Hill Giant untaps and must block it (CR 702.39a, 509.1c)"
+cr: ["702.39a", "509.1c", "608.2c"]
+verifies: [Goblin Grappler]
+players:
+  - battlefield: ["Goblin Grappler"]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Goblin Grappler attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Goblin Grappler (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Goblin Grappler] }
+  life: { P2: 20 }

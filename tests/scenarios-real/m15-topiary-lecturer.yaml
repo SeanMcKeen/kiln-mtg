@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Topiary Lecturer: increment, casting Grizzly Bears with 2 mana (more than its power or toughness 1/2) puts a +1/+1 counter on it (CR 702.191a)"
+cr: ["702.191a", "601.2h", "603.4"]
+verifies: [Topiary Lecturer]
+players:
+  - hand: [Grizzly Bears]
+    battlefield: [Topiary Lecturer, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Topiary Lecturer: { "+1/+1": 1 } }
+  zones: { P1.battlefield: [Topiary Lecturer, Forest, Test Wastes, Grizzly Bears] }

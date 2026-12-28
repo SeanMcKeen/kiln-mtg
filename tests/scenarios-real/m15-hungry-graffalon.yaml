@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hungry Graffalon: increment, casting Hill Giant with 4 mana (more than its power or toughness 3/4) puts a +1/+1 counter on it (CR 702.191a)"
+cr: ["702.191a", "601.2h", "603.4"]
+verifies: [Hungry Graffalon]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Hungry Graffalon, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hill Giant"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Hungry Graffalon: { "+1/+1": 1 } }
+  zones: { P1.battlefield: [Hungry Graffalon, Mountain, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }
