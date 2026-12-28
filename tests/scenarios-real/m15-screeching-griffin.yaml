@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Screeching Griffin: target creature can't block it this turn (CR 509.1b)"
+cr: ["509.1b", "602.2"]
+verifies: [Screeching Griffin]
+players:
+  - battlefield: ["Screeching Griffin", Mountain]
+  - battlefield: [Ornithopter, Giant Spider]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Screeching Griffin ability 2"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Screeching Griffin attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Giant Spider blocks Screeching Griffin (P1)"], options_exclude: ["Ornithopter blocks Screeching Griffin (P1)"] } }
+expect:
+  life: { P2: 20 }

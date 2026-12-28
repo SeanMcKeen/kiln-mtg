@@ -339,6 +339,7 @@ impl GameBuilder {
             spell_boons: Vec::new(),
             boon_counters: Vec::new(),
             unblockable_by: Vec::new(),
+            cant_block_pairs: Vec::new(),
             divisions: Vec::new(),
             counters,
             pending_triggers: Vec::new(),

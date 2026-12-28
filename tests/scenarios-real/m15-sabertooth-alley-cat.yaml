@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sabertooth Alley Cat: {1}{R}: creatures without defender can't block it this turn (CR 509.1b)"
+cr: ["509.1b", "602.2"]
+verifies: [Sabertooth Alley Cat]
+players:
+  - battlefield: ["Sabertooth Alley Cat", Mountain, Test Wastes]
+  - battlefield: [Grizzly Bears, Wall of Wood]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sabertooth Alley Cat ability 2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Sabertooth Alley Cat attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Wall of Wood blocks Sabertooth Alley Cat (P1)"], options_exclude: ["ALL blocks Sabertooth Alley Cat (P1)"] } }
+expect:
+  life: { P2: 20 }

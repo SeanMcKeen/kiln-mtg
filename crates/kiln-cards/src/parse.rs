@@ -8244,6 +8244,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }),
         });
     }
+    // "target creature can't block ~ this turn" (Spin Engine; CR 509.1b).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(blockers) = objects(&mut probe, ctx)
+        && probe.lit(" can't block ~ this turn")
+    {
+        *c = probe;
+        return Some(Effect::CantBlockThisTurn {
+            blockers,
+            attacker: ObjectRef::This,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "whenever equipped creature is dealt damage, it deals that much damage
     // to any target" (Blazing Sunsteel): the triggering creature is the
     // source (CR 120.3).
@@ -15948,6 +15961,23 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn cant_block_this_creature_this_turn() {
+        // CR 509.1b: a blocking restriction for one attacker.
+        let p = one(
+            "{R}: Target creature can't block Spin Engine this turn.",
+            "Spin Engine",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Activated(a) if a.effect == Effect::CantBlockThisTurn {
+                blockers: ObjectSet::One(ObjectRef::Target(0)),
+                attacker: ObjectRef::This,
+            }
+        ));
     }
 
     #[test]

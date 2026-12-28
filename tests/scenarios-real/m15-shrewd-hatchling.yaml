@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Shrewd Hatchling: enters with four -1/-1 counters; whenever you cast a red spell, remove one (CR 614.1c, 603.2)"
+cr: ["614.1c", "603.2"]
+verifies: [Shrewd Hatchling]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shrewd Hatchling, Shock]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shrewd Hatchling"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  counters: { Shrewd Hatchling: { "-1/-1": 3 } }
+  life: { P2: 20 }

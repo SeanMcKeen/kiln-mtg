@@ -320,6 +320,9 @@ pub struct Game {
     /// "Can't be blocked by creatures that player controls this turn" (The
     /// Black Gate): (attacker, player), until cleanup.
     pub(crate) unblockable_by: Vec<(ObjectId, PlayerId)>,
+    /// "Target creature can't block ~ this turn" (Spin Engine; CR 509.1b):
+    /// (blocker, attacker), until cleanup.
+    pub(crate) cant_block_pairs: Vec<(ObjectId, ObjectId)>,
     /// Spells that enter with an additional counter from a boon (CR 614.1c).
     pub(crate) boon_counters: Vec<(ObjectId, ir::CounterKind)>,
     /// How each spell's divided damage is split among its targets (CR 601.2d).
@@ -714,6 +717,7 @@ impl Game {
             spell_boons: Vec::new(),
             boon_counters: Vec::new(),
             unblockable_by: Vec::new(),
+            cant_block_pairs: Vec::new(),
             divisions: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
@@ -1186,6 +1190,9 @@ impl Game {
         }
         if !self.unblockable_by.is_empty() {
             self.unblockable_by.hash(&mut h);
+        }
+        if !self.cant_block_pairs.is_empty() {
+            self.cant_block_pairs.hash(&mut h);
         }
         if !self.spell_boons.is_empty() || !self.boon_counters.is_empty() {
             self.spell_boons.hash(&mut h);

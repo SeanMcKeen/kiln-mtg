@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Shrewd Hatchling: target creature can't block it this turn (CR 509.1b)"
+cr: ["509.1b", "602.2"]
+verifies: [Shrewd Hatchling]
+players:
+  - battlefield: ["Shrewd Hatchling", Mountain]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shrewd Hatchling ability 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Shrewd Hatchling attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Hill Giant blocks Shrewd Hatchling (P1)"], options_exclude: ["Grizzly Bears blocks Shrewd Hatchling (P1)"] } }
+expect:
+  life: { P2: 20 }

@@ -2048,6 +2048,12 @@ pub enum Effect {
         what: ObjectSet,
         player: PlayerRef,
     },
+    /// "target creature can't block ~ this turn" (Spin Engine; CR 509.1b):
+    /// each of the blockers can't block the attacker this turn.
+    CantBlockThisTurn {
+        blockers: ObjectSet,
+        attacker: ObjectRef,
+    },
     NextSpellBoon {
         filter: ObjectFilter,
         flash: bool,

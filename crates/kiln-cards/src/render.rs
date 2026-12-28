@@ -3473,6 +3473,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         count: Quantity::Fixed(1),
     };
     match e {
+        // Spin Engine (CR 509.1b).
+        Effect::CantBlockThisTurn {
+            blockers,
+            attacker: ObjectRef::This,
+        } => format!("{} can't block ~ this turn", objects(blockers, t)),
         // Tolarian Winds (CR 701.9a).
         e if *e == crate::parse::winds() => crate::parse::WINDS.into(),
         // Worldspine Wurm (CR 701.24a).

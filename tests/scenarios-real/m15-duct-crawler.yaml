@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Duct Crawler: target creature can't block it this turn (CR 509.1b)"
+cr: ["509.1b", "602.2"]
+verifies: [Duct Crawler]
+players:
+  - battlefield: ["Duct Crawler", Mountain, Test Wastes]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Duct Crawler ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Duct Crawler attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Hill Giant blocks Duct Crawler (P1)"], options_exclude: ["Grizzly Bears blocks Duct Crawler (P1)"] } }
+expect:
+  life: { P2: 20 }

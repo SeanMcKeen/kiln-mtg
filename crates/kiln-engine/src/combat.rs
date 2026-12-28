@@ -562,6 +562,8 @@ impl Game {
                 )
             });
         !grounded
+            // Spin Engine (CR 509.1b).
+            && !self.cant_block_pairs.contains(&(blocker, attacker))
             // The Black Gate (CR 509.1b).
             && !(!self.unblockable_by.is_empty()
                 && self
