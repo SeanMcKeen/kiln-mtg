@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mother Bear: {3}{G}{G}, exile it from your graveyard: create two 2/2 Bears (CR 602.2, 111.1)"
+cr: ["602.2", "111.1"]
+verifies: [Mother Bear]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Mother Bear]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mother Bear ability 1"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Mother Bear], P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Bear Token, Bear Token] }

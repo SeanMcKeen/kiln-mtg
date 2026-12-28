@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spellgyre: choose one: surveil 2, then draw two cards (CR 700.2, 701.25a)"
+cr: ["700.2", "701.25a"]
+verifies: [Spellgyre]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Spellgyre]
+    library: [Memnite, Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spellgyre"
+  - choose: "Mode 2"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Stop"
+expect:
+  zones: { P1.hand: [Island, Swamp], P1.graveyard: [Memnite, Spellgyre] }

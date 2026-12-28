@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dwarven Ruins: {T}, sacrifice it: add {R}{R} (CR 106.4, 605.1a)"
+cr: ["106.4", "605.1a"]
+verifies: [Dwarven Ruins]
+players:
+  - battlefield: [Dwarven Ruins]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dwarven Ruins for {R}{R}"
+expect:
+  pool: { P1: "{R}{R}" }
+  zones: { P1.graveyard: [Dwarven Ruins] }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Drogskol Captain: other Spirit creatures you control get +1/+1 and have hexproof (CR 613.4c)"
+cr: ["613.4c", "702.11b"]
+verifies: [Drogskol Captain]
+players:
+  - battlefield: [Drogskol Captain, Kami of Ancient Law, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Kami of Ancient Law: [3, 3], Grizzly Bears: [2, 2], Drogskol Captain: [2, 2] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Commune with Beavers: look at the top three; you may put an artifact, creature, or land card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Commune with Beavers]
+players:
+  - battlefield: [Forest]
+    hand: [Commune with Beavers]
+    library: [Lightning Bolt, Memnite, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Commune with Beavers"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Take Memnite"
+  - choose: "Put on bottom Lightning Bolt"
+expect:
+  zones: { P1.hand: [Memnite] }
+  library_top: { P1: [Forest] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gretchen Titchwillow: {2}{G}{U}: draw a card; you may put a land card from your hand onto the battlefield (CR 305.4)"
+cr: ["305.4", "121.1"]
+verifies: [Gretchen Titchwillow]
+players:
+  - battlefield: [Gretchen Titchwillow, Forest, Island, Test Wastes, Test Wastes]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gretchen Titchwillow ability 1"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Gretchen Titchwillow, Forest, Island, Test Wastes, Test Wastes, Swamp] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Yahenni's Expertise: all creatures get -3/-3; you may cast a spell with mana value 3 or less free (CR 601.2b)"
+cr: ["611.2c", "601.2b"]
+verifies: ["Yahenni's Expertise"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: ["Yahenni's Expertise", Memnite]
+  - battlefield: [Grizzly Bears, Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yahenni's Expertise"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Memnite] }
+  pt: { Serra Angel: [1, 1] }

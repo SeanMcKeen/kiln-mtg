@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Groundchuck & Dirtbag: whenever you tap a land for mana, add {G} (CR 605.1b)"
+cr: ["605.1b", "106.4"]
+verifies: [Groundchuck & Dirtbag]
+players:
+  - battlefield: [Groundchuck & Dirtbag, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

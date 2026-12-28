@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Commence the Endgame: draw two cards, then amass Zombies X, X the cards in your hand (CR 701.47a)"
+cr: ["701.47a", "121.1"]
+verifies: [Commence the Endgame]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Commence the Endgame]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Commence the Endgame"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Zombie Army Token: { "+1/+1": 2 } }
+  zones: { P1.hand: [Memnite, Island] }

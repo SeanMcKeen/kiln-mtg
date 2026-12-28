@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mitotic Slime: when it dies, create two 2/2 Oozes (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Mitotic Slime]
+players:
+  - battlefield: [Mitotic Slime, Swamp, Swamp, Test Wastes]
+    hand: [Murder]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Murder"
+  - choose: "Target Mitotic Slime (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Test Wastes, Ooze Token, Ooze Token] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Moonstone Eulogist: whenever a creature an opponent controls dies, you create a Blood token (CR 603.6c, 111.10g)"
+cr: ["603.6c", "111.10g"]
+verifies: [Moonstone Eulogist]
+players:
+  - battlefield: [Moonstone Eulogist, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Moonstone Eulogist, Mountain, Blood] }

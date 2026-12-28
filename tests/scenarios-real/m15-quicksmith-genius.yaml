@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Quicksmith Genius: whenever an artifact you control enters, you may discard a card; if you do, draw a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Quicksmith Genius]
+players:
+  - battlefield: [Quicksmith Genius]
+    hand: [Memnite, Island]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Island] }

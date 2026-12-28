@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Profane Memento: whenever a creature card is put into an opponent's graveyard, you gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Profane Memento]
+players:
+  - battlefield: [Profane Memento, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

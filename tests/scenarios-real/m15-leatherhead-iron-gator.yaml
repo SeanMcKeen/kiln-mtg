@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Leatherhead, Iron Gator: whenever it attacks, put two +1/+1 counters on each creature you control (CR 508.1m)"
+cr: ["508.1m", "122.1"]
+verifies: ["Leatherhead, Iron Gator"]
+players:
+  - battlefield: ["Leatherhead, Iron Gator", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Leatherhead, Iron Gator attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  counters: { "Leatherhead, Iron Gator": { "+1/+1": 2 }, Grizzly Bears: { "+1/+1": 2 } }

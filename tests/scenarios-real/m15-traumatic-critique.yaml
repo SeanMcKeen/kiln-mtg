@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Traumatic Critique: X damage to any target; draw two, then discard a card (CR 107.3a, 701.9a)"
+cr: ["107.3a", "701.9a"]
+verifies: [Traumatic Critique]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Test Wastes]
+    hand: [Traumatic Critique]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Traumatic Critique"
+  - choose: "Choose 2"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Island"
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite] }

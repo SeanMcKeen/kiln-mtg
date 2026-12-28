@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Brigone, Soldier of Meletis: heroic: put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Brigone, Soldier of Meletis"]
+players:
+  - battlefield: ["Brigone, Soldier of Meletis", Plains]
+    hand: [Honor]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Honor"
+  - choose: "Target Brigone, Soldier of Meletis (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Brigone, Soldier of Meletis": { "+1/+1": 2 } }

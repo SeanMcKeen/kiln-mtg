@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Nissa's Renewal: search for up to three basic land cards, put them onto the battlefield tapped; you gain 7 life (CR 701.23a)"
+cr: ["701.23a", "119.3"]
+verifies: ["Nissa's Renewal"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Nissa's Renewal"]
+    library: [Island, Swamp, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nissa's Renewal"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+  - choose: "Find Plains"
+expect:
+  life: { P1: 27 }
+  tapped: { Island: true, Swamp: true, Plains: true }

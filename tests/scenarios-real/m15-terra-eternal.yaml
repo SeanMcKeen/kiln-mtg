@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Terra Eternal: all lands have indestructible (CR 702.12b)"
+cr: ["702.12b", "613.1f"]
+verifies: [Terra Eternal]
+players:
+  - battlefield: [Terra Eternal, Mountain, Mountain, Mountain, Mountain]
+    hand: [Ruination]
+  - battlefield: ["Vitu-Ghazi, the City-Tree", Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ruination"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.battlefield: ["Vitu-Ghazi, the City-Tree", Forest] }

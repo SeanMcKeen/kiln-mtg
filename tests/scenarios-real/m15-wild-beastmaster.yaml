@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wild Beastmaster: whenever it attacks, each other creature you control gets +X/+X, X its power (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Wild Beastmaster]
+players:
+  - battlefield: [Wild Beastmaster, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Wild Beastmaster attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

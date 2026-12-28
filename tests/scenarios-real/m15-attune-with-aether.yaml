@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Attune with Aether: search for a basic land card, put it into your hand; you get {E}{E} (CR 701.23a, 122.1)"
+cr: ["701.23a", "122.1"]
+verifies: [Attune with Aether]
+players:
+  - battlefield: [Forest]
+    hand: [Attune with Aether]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Attune with Aether"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

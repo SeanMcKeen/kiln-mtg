@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Deafening Clarion: choose one or both: 3 damage to each creature (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Deafening Clarion]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes]
+    hand: [Deafening Clarion]
+  - battlefield: [Grizzly Bears, Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deafening Clarion"
+  - choose: "Mode 1"
+  - choose: "No more modes"
+  - choose: "Pay with Mountain, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Serra Angel] }

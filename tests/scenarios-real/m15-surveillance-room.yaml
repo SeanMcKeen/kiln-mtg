@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Surveillance Room: when it enters, surveil 1 (CR 701.25a)"
+cr: ["701.25a", "603.2"]
+verifies: [Surveillance Room]
+players:
+  - hand: [Surveillance Room]
+    library: [Island, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Surveillance Room"
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

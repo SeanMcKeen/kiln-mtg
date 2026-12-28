@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Brion Stoutarm: {R}, {T}, sacrifice another creature: damage equal to its power to target player (CR 602.2, 702.15b)"
+cr: ["602.2", "702.15b"]
+verifies: [Brion Stoutarm]
+players:
+  - battlefield: [Brion Stoutarm, Grizzly Bears, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brion Stoutarm ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

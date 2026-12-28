@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Karrthus, Tyrant of Jund: when it enters, gain control of all Dragons, then untap them (CR 603.2, 613.1b)"
+cr: ["603.2", "613.1b"]
+verifies: ["Karrthus, Tyrant of Jund"]
+players:
+  - battlefield: [Swamp, Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Karrthus, Tyrant of Jund"]
+  - battlefield: [{ card: Shivan Dragon, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Karrthus, Tyrant of Jund"
+  - choose: "Pay with Swamp, Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [] }
+  tapped: { Shivan Dragon: false }

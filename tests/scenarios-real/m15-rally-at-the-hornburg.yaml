@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rally at the Hornburg: create two 1/1 Human Soldiers (CR 111.1)"
+cr: ["111.1", "702.10b"]
+verifies: [Rally at the Hornburg]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Rally at the Hornburg]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rally at the Hornburg"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Human Soldier Token, Human Soldier Token] }

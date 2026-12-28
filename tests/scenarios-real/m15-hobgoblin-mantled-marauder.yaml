@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hobgoblin, Mantled Marauder: whenever you discard a card, it gets +2/+0 (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: ["Hobgoblin, Mantled Marauder"]
+players:
+  - battlefield: ["Hobgoblin, Mantled Marauder", Mountain, Test Wastes]
+    hand: [Romantic Rendezvous, Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Romantic Rendezvous"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Hobgoblin, Mantled Marauder": [3, 2] }

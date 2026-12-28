@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rhys the Exiled: whenever it attacks, you gain 1 life for each Elf you control (CR 508.1m)"
+cr: ["508.1m", "119.3"]
+verifies: [Rhys the Exiled]
+players:
+  - battlefield: [Rhys the Exiled, Llanowar Elves]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rhys the Exiled attacks P2"
+  - choose: "Llanowar Elves doesn't attack"
+  - pass_all
+expect:
+  life: { P1: 22 }

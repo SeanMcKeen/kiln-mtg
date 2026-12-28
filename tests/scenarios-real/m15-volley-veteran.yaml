@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Volley Veteran: when it enters, it deals damage equal to the Goblins you control to target creature an opponent controls (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: [Volley Veteran]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Volley Veteran]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Volley Veteran"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

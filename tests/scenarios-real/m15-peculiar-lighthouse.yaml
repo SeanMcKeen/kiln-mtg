@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Peculiar Lighthouse: enters tapped unless a player has 13 or less life (CR 614.1d)"
+cr: ["614.1d"]
+verifies: [Peculiar Lighthouse]
+players:
+  - hand: [Peculiar Lighthouse]
+  - life: 12
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Peculiar Lighthouse"
+expect:
+  tapped: { Peculiar Lighthouse: false }

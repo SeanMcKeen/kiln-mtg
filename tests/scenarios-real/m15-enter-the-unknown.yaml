@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Enter the Unknown: target creature you control explores (CR 701.44a)"
+cr: ["701.44a"]
+verifies: [Enter the Unknown]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Enter the Unknown]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Enter the Unknown"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

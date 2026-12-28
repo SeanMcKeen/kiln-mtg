@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Terisiare's Devastation: lose X life, create X tapped Powerstones; all creatures get -1/-1 for each artifact you control (CR 107.3a)"
+cr: ["107.3a", "611.2c"]
+verifies: ["Terisiare's Devastation"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Terisiare's Devastation"]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Terisiare's Devastation"
+  - choose: "Choose 1"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P2.graveyard: [Memnite] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Miren, the Moaning Well: {3}, {T}, sacrifice a creature: gain life equal to its toughness (CR 602.2, 608.2h)"
+cr: ["602.2", "608.2h"]
+verifies: ["Miren, the Moaning Well"]
+players:
+  - battlefield: ["Miren, the Moaning Well", Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Miren, the Moaning Well ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.graveyard: [Grizzly Bears] }

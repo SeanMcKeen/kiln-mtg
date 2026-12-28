@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Guildpact Informant: whenever it deals combat damage to a player, proliferate (CR 510.3a, 701.34a)"
+cr: ["510.3a", "701.34a"]
+verifies: [Guildpact Informant]
+players:
+  - battlefield: [Guildpact Informant, { card: Grizzly Bears, counters: { "+1/+1": 1 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Guildpact Informant attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Choose Grizzly Bears (P1)"
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 2 } }

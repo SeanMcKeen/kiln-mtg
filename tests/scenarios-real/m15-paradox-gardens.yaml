@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Paradox Gardens: {2}{G}{U}, {T}: surveil 1 (CR 701.25a)"
+cr: ["701.25a", "602.2"]
+verifies: [Paradox Gardens]
+players:
+  - battlefield: [Paradox Gardens, Forest, Island, Test Wastes, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Paradox Gardens ability 3"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

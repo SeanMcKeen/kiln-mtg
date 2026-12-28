@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unbounded Potential: choose one: put a +1/+1 counter on each of up to two target creatures (CR 700.2, 115.1)"
+cr: ["700.2", "115.1"]
+verifies: [Unbounded Potential]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite, Grizzly Bears]
+    hand: [Unbounded Potential]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unbounded Potential"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Grizzly Bears: { "+1/+1": 1 } }

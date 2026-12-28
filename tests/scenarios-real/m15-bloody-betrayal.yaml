@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bloody Betrayal: gain control of target creature until end of turn, untap it, haste; create a Blood token (CR 613.1b)"
+cr: ["613.1b", "111.10g"]
+verifies: [Bloody Betrayal]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Bloody Betrayal]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bloody Betrayal"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Serra Angel, Blood] }
+  tapped: { Serra Angel: false }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Geist-Honored Monk: P/T equal the creatures you control; when it enters, create two 1/1 Spirits (CR 604.3)"
+cr: ["604.3", "603.2"]
+verifies: [Geist-Honored Monk]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Geist-Honored Monk]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Geist-Honored Monk"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Geist-Honored Monk: [3, 3] }

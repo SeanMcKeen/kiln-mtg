@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Emerge Unscathed: target creature you control gains protection from the color of your choice; rebound (CR 702.16a, 702.88a)"
+cr: ["702.16a", "702.88a"]
+verifies: [Emerge Unscathed]
+players:
+  - battlefield: [Plains, Mountain, Grizzly Bears]
+    hand: [Emerge Unscathed, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emerge Unscathed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Choose Red"
+  - choose: "Cast Lightning Bolt"
+  - check: { decision: { player: P1, options_exclude: [Target Grizzly Bears (P1)] } }
+expect:
+  zones: { exile: [Emerge Unscathed] }

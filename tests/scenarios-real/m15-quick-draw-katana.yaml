@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Quick-Draw Katana: during your turn, equipped creature gets +2/+0 and has first strike (CR 301.5a, 613.4c)"
+cr: ["301.5a", "613.4c"]
+verifies: [Quick-Draw Katana]
+players:
+  - battlefield: [Quick-Draw Katana, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Quick-Draw Katana ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

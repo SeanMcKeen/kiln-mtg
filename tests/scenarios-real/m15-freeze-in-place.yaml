@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Freeze in Place: tap target creature an opponent controls and put three stun counters on it; scry 2 (CR 122.1d)"
+cr: ["122.1d", "701.22a"]
+verifies: [Freeze in Place]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Freeze in Place]
+    library: [Memnite, Island]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Freeze in Place"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  tapped: { Serra Angel: true }
+  counters: { Serra Angel: { stun: 3 } }
+  library_top: { P1: [Island, Memnite] }

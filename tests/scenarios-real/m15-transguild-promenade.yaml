@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Transguild Promenade: when it enters, sacrifice it unless you pay {1} (CR 603.2, 118.12)"
+cr: ["603.2", "118.12"]
+verifies: [Transguild Promenade]
+players:
+  - hand: [Transguild Promenade]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Transguild Promenade"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Transguild Promenade] }

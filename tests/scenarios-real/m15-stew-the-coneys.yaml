@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stew the Coneys: target creature you control deals damage equal to its power to target creature you don't control; create a Food (CR 120.3)"
+cr: ["120.3", "111.10b"]
+verifies: [Stew the Coneys]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Stew the Coneys]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stew the Coneys"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears, Food] }

@@ -1095,6 +1095,32 @@ fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
             keep_until_end_of_turn,
         });
     }
+    // "draw two cards, then amass zombies x, where x is the number of cards
+    // in your hand" (Commence the Endgame): X is counted when the clause
+    // that uses it happens (CR 608.2h), after the clauses before it.
+    if let Effect::Seq(mut items) = effect {
+        let uses_x = |e: &Effect| {
+            serde_json::to_string(e)
+                .unwrap_or_default()
+                .contains(r#""x""#)
+        };
+        let first = items.iter().position(uses_x).unwrap_or(0);
+        let mut tail = items.split_off(first);
+        let inner = if tail.len() == 1 {
+            tail.remove(0)
+        } else {
+            Effect::Seq(tail)
+        };
+        let wrapped = Effect::WithX {
+            x,
+            effect: Box::new(inner),
+        };
+        if items.is_empty() {
+            return Some(wrapped);
+        }
+        items.push(wrapped);
+        return Some(Effect::Seq(items));
+    }
     Some(Effect::WithX {
         x,
         effect: Box::new(effect),
@@ -15615,6 +15641,22 @@ mod tests {
                 "{name}: {json}"
             );
         }
+    }
+
+    #[test]
+    fn where_x_is_counted_after_the_clauses_before_it() {
+        // CR 608.2h: "draw two cards, then amass Zombies X, where X is the
+        // number of cards in your hand" counts the hand after drawing.
+        let p = one(
+            "Draw two cards, then you gain X life, where X is the number of cards in your hand.",
+            "Commence the Endgame",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(
+            json.contains(r#"{"seq":[{"draw":{"who":"you","amount":2}},{"with_x":"#),
+            "{json}"
+        );
     }
 
     #[test]

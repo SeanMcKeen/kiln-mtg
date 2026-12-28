@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hero of Goma Fada: rally: creatures you control gain indestructible (CR 702.12b)"
+cr: ["702.12b", "603.2"]
+verifies: [Hero of Goma Fada]
+players:
+  - battlefield: [Plains, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Hero of Goma Fada, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hero of Goma Fada"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite, Hero of Goma Fada] }

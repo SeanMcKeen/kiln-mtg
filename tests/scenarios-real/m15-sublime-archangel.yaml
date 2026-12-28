@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sublime Archangel: exalted; other creatures you control have exalted (CR 702.83a)"
+cr: ["702.83a", "702.83b"]
+verifies: [Sublime Archangel]
+players:
+  - battlefield: [Sublime Archangel, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sublime Archangel doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Put Sublime Archangel ability 4 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

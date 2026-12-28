@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Courage in Crisis: put a +1/+1 counter on target creature, then proliferate (CR 701.34a)"
+cr: ["701.34a", "122.1"]
+verifies: [Courage in Crisis]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Courage in Crisis]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Courage in Crisis"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }
