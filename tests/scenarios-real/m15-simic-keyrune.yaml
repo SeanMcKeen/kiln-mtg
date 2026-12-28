@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Simic Keyrune: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Simic Keyrune]
+players:
+  - battlefield: ["Simic Keyrune"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Simic Keyrune for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

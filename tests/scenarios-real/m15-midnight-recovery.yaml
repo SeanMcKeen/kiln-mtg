@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Midnight Recovery: return target creature card from your graveyard to your hand (CR 400.7, 702.99a)"
+cr: ["400.7", "702.99a"]
+verifies: [Midnight Recovery]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Midnight Recovery]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Midnight Recovery"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

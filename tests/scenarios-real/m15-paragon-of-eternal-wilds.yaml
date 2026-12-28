@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Paragon of Eternal Wilds: other green creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Paragon of Eternal Wilds]
+players:
+  - battlefield: [Paragon of Eternal Wilds, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Grizzly Bears: [3, 3], Paragon of Eternal Wilds: [2, 2] }

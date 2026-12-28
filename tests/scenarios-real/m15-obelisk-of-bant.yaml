@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Obelisk of Bant: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Obelisk of Bant]
+players:
+  - battlefield: ["Obelisk of Bant"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Obelisk of Bant for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Windstorm: X damage to each creature with flying (CR 107.3a)"
+cr: ["107.3a", "120.3"]
+verifies: [Windstorm]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Windstorm]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Windstorm"
+  - choose: "Choose 4"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

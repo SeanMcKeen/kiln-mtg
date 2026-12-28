@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Luxurious Libation: target creature gets +X/+X; create a 1/1 Citizen (CR 107.3a, 111.1)"
+cr: ["107.3a", "111.1"]
+verifies: [Luxurious Libation]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Luxurious Libation]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Luxurious Libation"
+  - choose: "Choose 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3], Citizen Token: [1, 1] }

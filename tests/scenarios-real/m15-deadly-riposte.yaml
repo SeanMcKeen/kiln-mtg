@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Deadly Riposte: 3 damage to target tapped creature and you gain 2 life (CR 120.3)"
+cr: ["120.3", "119.3"]
+verifies: [Deadly Riposte]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Deadly Riposte]
+  - battlefield: [{ card: Grizzly Bears, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deadly Riposte"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

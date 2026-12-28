@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Trenches: {2}, sacrifice a land: create two 1/1 Goblin Soldiers (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Goblin Trenches]
+players:
+  - battlefield: [Goblin Trenches, Mountain, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Trenches ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Sacrifice Mountain (P1)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Goblin Trenches, Test Wastes, Test Wastes, Goblin Soldier Token, Goblin Soldier Token], P1.graveyard: [Mountain] }

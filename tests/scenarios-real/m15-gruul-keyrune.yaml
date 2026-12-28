@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gruul Keyrune: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Gruul Keyrune]
+players:
+  - battlefield: ["Gruul Keyrune"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Gruul Keyrune for mana"
+  - choose: "Add {R}"
+expect:
+  pool: { P1: "{R}" }

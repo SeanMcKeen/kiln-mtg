@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shared Discovery: as an additional cost, tap four untapped creatures you control; draw three cards (CR 601.2f)"
+cr: ["601.2f", "121.1"]
+verifies: [Shared Discovery]
+players:
+  - battlefield: [Island, Memnite, Ornithopter, Grizzly Bears, Serra Angel]
+    hand: [Shared Discovery]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shared Discovery"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp, Forest] }
+  tapped: { Memnite: true, Serra Angel: true }

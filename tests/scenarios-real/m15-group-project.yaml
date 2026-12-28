@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Group Project: create a 2/2 Spirit (CR 111.1)"
+cr: ["111.1"]
+verifies: [Group Project]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Group Project]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Group Project"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Spirit Token: [2, 2] }

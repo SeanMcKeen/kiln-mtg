@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Subtle Strike: choose one or both: put a +1/+1 counter on target creature (CR 700.2)"
+cr: ["700.2", "122.1a"]
+verifies: [Subtle Strike]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Subtle Strike]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Subtle Strike"
+  - choose: "Mode 2"
+  - choose: "No more modes"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

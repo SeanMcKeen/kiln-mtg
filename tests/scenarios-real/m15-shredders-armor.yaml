@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shredder's Armor: when it enters, attach it to target creature you control; equipped creature gets +2/+1 (CR 301.5)"
+cr: ["301.5", "613.4c"]
+verifies: ["Shredder's Armor"]
+players:
+  - battlefield: [Swamp, Test Wastes, Grizzly Bears]
+    hand: ["Shredder's Armor"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shredder's Armor"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }

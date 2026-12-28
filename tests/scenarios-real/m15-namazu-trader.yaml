@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Namazu Trader: when it enters, you lose 1 life and create a Treasure (CR 603.2, 111.10a)"
+cr: ["603.2", "111.10a"]
+verifies: [Namazu Trader]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Namazu Trader]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Namazu Trader"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Namazu Trader, Treasure] }

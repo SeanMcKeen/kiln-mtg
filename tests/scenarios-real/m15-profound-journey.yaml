@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Profound Journey: return target permanent card from your graveyard to the battlefield; rebound (CR 702.88a)"
+cr: ["702.88a", "400.7"]
+verifies: [Profound Journey]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Profound Journey]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Profound Journey"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { exile: [Profound Journey] }

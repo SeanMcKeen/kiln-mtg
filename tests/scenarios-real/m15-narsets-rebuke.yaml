@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Narset's Rebuke: 5 damage to target creature; add {U}{R}{W}; if it would die, exile it instead (CR 614.1a, 106.4)"
+cr: ["614.1a", "106.4"]
+verifies: ["Narset's Rebuke"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Narset's Rebuke"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Narset's Rebuke"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }
+  pool: { P1: "{W}{U}{R}" }

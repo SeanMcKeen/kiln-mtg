@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Yotian Tactician: other Soldiers you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Yotian Tactician]
+players:
+  - battlefield: [Yotian Tactician, "Cenn's Tactician"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Cenn's Tactician": [2, 2], Yotian Tactician: [3, 4] }

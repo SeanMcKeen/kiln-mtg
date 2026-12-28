@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Robotics Mastery: when it enters, create two 1/1 Robots; enchanted creature gets +2/+2 (CR 603.2, 613.4c)"
+cr: ["603.2", "613.4c"]
+verifies: [Robotics Mastery]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Robotics Mastery]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Robotics Mastery"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears, Robotics Mastery, Robot Token, Robot Token] }

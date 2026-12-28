@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Summon the School: create two 1/1 Merfolk Wizards (CR 111.1)"
+cr: ["111.1"]
+verifies: [Summon the School]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Summon the School]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Summon the School"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Merfolk Wizard Token, Merfolk Wizard Token] }

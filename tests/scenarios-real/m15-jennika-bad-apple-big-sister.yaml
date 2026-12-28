@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Jennika, Bad Apple Big Sister: when it enters, create a 2/2 Mutant (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Jennika, Bad Apple Big Sister"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Jennika, Bad Apple Big Sister"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jennika, Bad Apple Big Sister"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Mutant Token: [2, 2] }

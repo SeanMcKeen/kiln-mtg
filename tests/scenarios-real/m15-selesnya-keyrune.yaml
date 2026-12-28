@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Selesnya Keyrune: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Selesnya Keyrune]
+players:
+  - battlefield: ["Selesnya Keyrune"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Selesnya Keyrune for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

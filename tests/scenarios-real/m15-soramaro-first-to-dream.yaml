@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Soramaro, First to Dream: power and toughness equal to the cards in your hand (CR 604.3, 208.2)"
+cr: ["604.3", "208.2"]
+verifies: ["Soramaro, First to Dream"]
+players:
+  - battlefield: ["Soramaro, First to Dream"]
+    hand: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Soramaro, First to Dream": [2, 2] }

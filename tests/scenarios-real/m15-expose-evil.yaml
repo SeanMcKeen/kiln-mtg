@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Expose Evil: tap up to two target creatures; investigate (CR 701.26a, 701.16a)"
+cr: ["701.26a", "701.16a"]
+verifies: [Expose Evil]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Expose Evil]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Expose Evil"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Grizzly Bears: true }
+  zones: { P1.battlefield: [Plains, Test Wastes, Clue] }

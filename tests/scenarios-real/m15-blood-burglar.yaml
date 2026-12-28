@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blood Burglar: during your turn, it has lifelink (CR 702.15b)"
+cr: ["702.15b", "611.3a"]
+verifies: [Blood Burglar]
+players:
+  - battlefield: [Blood Burglar]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Blood Burglar attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

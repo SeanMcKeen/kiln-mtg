@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Zektar Shrine Expedition: landfall: you may put a quest counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Zektar Shrine Expedition]
+players:
+  - battlefield: [Zektar Shrine Expedition]
+    hand: [Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mountain"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Zektar Shrine Expedition: { quest: 1 } }

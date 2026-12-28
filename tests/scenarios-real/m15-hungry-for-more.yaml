@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hungry for More: create a 3/1 Vampire with trample, lifelink, and haste (CR 111.1)"
+cr: ["111.1", "603.7"]
+verifies: [Hungry for More]
+players:
+  - battlefield: [Swamp, Mountain]
+    hand: [Hungry for More]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hungry for More"
+  - choose: "Pay with Swamp, Mountain"
+  - pass_all
+expect:
+  pt: { Vampire Token: [3, 1] }

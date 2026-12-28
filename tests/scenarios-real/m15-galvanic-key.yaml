@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Galvanic Key: {3}, {T}: untap target artifact (CR 602.2, 701.26b)"
+cr: ["602.2", "701.26b"]
+verifies: [Galvanic Key]
+players:
+  - battlefield: [Galvanic Key, Test Wastes, Test Wastes, Test Wastes, { card: Memnite, tapped: true }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Galvanic Key ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Memnite: false }

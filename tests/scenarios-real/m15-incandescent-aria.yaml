@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Incandescent Aria: 3 damage to each nontoken creature (CR 120.3)"
+cr: ["120.3", "111.1"]
+verifies: [Incandescent Aria]
+players:
+  - battlefield: [Mountain, Forest, Plains]
+    hand: [Incandescent Aria]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Incandescent Aria"
+  - choose: "Pay with Mountain, Forest, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

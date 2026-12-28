@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Volcanic Awakening: destroy target land; storm (CR 701.8a, 702.40a)"
+cr: ["701.8a", "702.40a"]
+verifies: [Volcanic Awakening]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Volcanic Awakening]
+  - battlefield: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Volcanic Awakening"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

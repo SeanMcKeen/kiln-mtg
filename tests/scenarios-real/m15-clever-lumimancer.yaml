@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Clever Lumimancer: magecraft: it gets +2/+2 (CR 207.2c, 601.2i)"
+cr: ["207.2c", "601.2i"]
+verifies: [Clever Lumimancer]
+players:
+  - battlefield: [Clever Lumimancer, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Clever Lumimancer: [2, 3] }

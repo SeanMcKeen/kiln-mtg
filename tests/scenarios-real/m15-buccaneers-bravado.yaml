@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Buccaneer's Bravado: choose one: target creature gets +1/+1 and gains first strike (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: ["Buccaneer's Bravado"]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite]
+    hand: ["Buccaneer's Bravado"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Buccaneer's Bravado"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

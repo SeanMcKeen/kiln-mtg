@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Anchor to the Aether: put target creature on top of its owner's library; scry 1 (CR 401.4, 701.22a)"
+cr: ["401.4", "701.22a"]
+verifies: [Anchor to the Aether]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Anchor to the Aether]
+    library: [Swamp]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Anchor to the Aether"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Stop"
+expect:
+  library_top: { P2: [Serra Angel], P1: [Swamp] }
