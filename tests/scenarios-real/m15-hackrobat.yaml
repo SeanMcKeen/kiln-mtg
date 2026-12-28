@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Hackrobat: spectacle, cast for its spectacle cost after an opponent lost life this turn; a 2/3 for {B}{R} (CR 702.137a)"
+cr: ["702.137a", "119.3", "601.2b"]
+verifies: [Hackrobat]
+players:
+  - hand: [Lightning Bolt, "Hackrobat"]
+    battlefield: [Mountain, Swamp, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Hackrobat"
+  - choose: "Pay with Swamp, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Swamp, Mountain, Hackrobat] }

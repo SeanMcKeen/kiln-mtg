@@ -11442,7 +11442,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 39] = [
+    const COSTED: [(&str, CostKw); 40] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -11476,6 +11476,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("flashback ", Keyword::Flashback),
         ("harmonize ", Keyword::Harmonize),
         ("emerge ", Keyword::Emerge),
+        ("spectacle ", Keyword::Spectacle),
         ("equip worthy ", Keyword::EquipWorthy),
         ("equip ", Keyword::Equip),
         ("reconfigure ", Keyword::Reconfigure),
@@ -15578,6 +15579,13 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         }
         return Some(Condition::AttachedToMatches(f));
     }
+    // "if an opponent lost life this turn" (Bloodthirst-like; CR 119.3).
+    if text == "an opponent lost life this turn" {
+        return Some(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::OpponentsLostLifeThisTurn),
+            Quantity::Fixed(1),
+        ));
+    }
     // Morbid: "if a creature died this turn" (CR 700.4); "if five or more
     // creatures died this turn".
     if let Some(head) = text.strip_suffix(" died this turn") {
@@ -16440,6 +16448,20 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn spectacle_and_opponent_lost_life() {
+        // CR 702.137a.
+        let p = one("Spectacle {R}", "Skewer the Critics", true);
+        assert!(p.complete(), "{:?}", p.lines);
+        // CR 119.3.
+        let p = one(
+            "When Arrogant Outlaw enters, if an opponent lost life this turn, each opponent loses 2 life and you gain 2 life.",
+            "Arrogant Outlaw",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
     }
 
     #[test]

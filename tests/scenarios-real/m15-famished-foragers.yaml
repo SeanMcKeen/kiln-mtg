@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Famished Foragers: if an opponent lost life this turn, add {R}{R}{R} (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Famished Foragers]
+players:
+  - hand: [Lightning Bolt, "Famished Foragers"]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Famished Foragers"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}{R}" }

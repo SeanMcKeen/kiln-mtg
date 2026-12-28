@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Flamecache Gecko: if an opponent lost life this turn, add {B}{R} (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Flamecache Gecko]
+players:
+  - hand: [Lightning Bolt, "Flamecache Gecko"]
+    battlefield: [Mountain, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Flamecache Gecko"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pool: { P1: "{B}{R}" }

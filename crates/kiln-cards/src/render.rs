@@ -1517,6 +1517,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Flashback(c) => format!("flashback {}", costs(c)),
         Keyword::Harmonize(c) => format!("harmonize {}", costs(c)),
         Keyword::Emerge(c) => format!("emerge {}", costs(c)),
+        Keyword::Spectacle(c) => format!("spectacle {}", costs(c)),
         Keyword::CantBeBlocked => "~ can't be blocked".into(),
         Keyword::CantBlock => "~ can't block".into(),
         Keyword::CantAttack => "~ can't attack".into(),
@@ -7164,6 +7165,14 @@ fn if_phrase(c: &Condition) -> Option<String> {
 
 /// Morbid's "a creature died this turn" (CR 700.4).
 fn died_phrase(c: &Condition) -> Option<String> {
+    if *c
+        == Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::OpponentsLostLifeThisTurn),
+            Quantity::Fixed(1),
+        )
+    {
+        return Some("an opponent lost life this turn".into());
+    }
     let Condition::AtLeast(
         Quantity::Expr(QuantityExpr::CreaturesDiedThisTurn(f)),
         Quantity::Fixed(n),

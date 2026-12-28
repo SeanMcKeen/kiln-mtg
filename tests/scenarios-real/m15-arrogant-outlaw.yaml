@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Arrogant Outlaw: if an opponent lost life this turn, each opponent loses 2 life and you gain 2 (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Arrogant Outlaw]
+players:
+  - hand: [Lightning Bolt, "Arrogant Outlaw"]
+    battlefield: [Mountain, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Arrogant Outlaw"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 15 }

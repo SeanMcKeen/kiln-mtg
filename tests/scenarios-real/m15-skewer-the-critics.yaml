@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Skewer the Critics: spectacle, cast for its spectacle cost after an opponent lost life this turn; 3 damage to any target (CR 702.137a)"
+cr: ["702.137a", "119.3", "601.2b"]
+verifies: [Skewer the Critics]
+players:
+  - hand: [Lightning Bolt, "Skewer the Critics"]
+    battlefield: [Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Skewer the Critics"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Skewer the Critics"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 14 }

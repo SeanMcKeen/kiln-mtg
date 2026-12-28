@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Blade Juggler: spectacle, cast for its spectacle cost after an opponent lost life this turn; when it enters, 1 damage to you and draw a card (CR 702.137a)"
+cr: ["702.137a", "119.3", "601.2b"]
+verifies: [Blade Juggler]
+players:
+  - hand: [Lightning Bolt, "Blade Juggler"]
+    battlefield: [Mountain, Swamp, Test Wastes, Test Wastes]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Blade Juggler"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Blade Juggler"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.hand: [Memnite] }

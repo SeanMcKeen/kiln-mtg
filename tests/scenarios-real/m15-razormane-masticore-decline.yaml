@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Razormane Masticore: declining to discard, it's sacrificed (CR 118.12)"
+cr: ["118.12"]
+verifies: [Razormane Masticore]
+players:
+  - hand: [Swamp]
+    battlefield: [Razormane Masticore]
+  - {}
+turn: { number: 2, active: P1, step: untap }
+script:
+  - pass_all
+  - choose: "Don't pay"
+expect:
+  zones: { P1.graveyard: [Razormane Masticore], P1.hand: [Swamp] }

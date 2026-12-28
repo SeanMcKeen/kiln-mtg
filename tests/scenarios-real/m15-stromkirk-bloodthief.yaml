@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Stromkirk Bloodthief: at the beginning of your end step, if an opponent lost life this turn, a +1/+1 counter on target Vampire you control (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Stromkirk Bloodthief]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Stromkirk Bloodthief]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Target Stromkirk Bloodthief (P1)"
+  - pass_all
+expect:
+  counters: { Stromkirk Bloodthief: { "+1/+1": 1 } }

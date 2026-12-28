@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bloodtithe Collector: if an opponent lost life this turn, each opponent discards a card (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Bloodtithe Collector]
+players:
+  - hand: [Lightning Bolt, "Bloodtithe Collector"]
+    battlefield: [Mountain, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Bloodtithe Collector"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

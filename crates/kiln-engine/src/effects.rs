@@ -6060,6 +6060,16 @@ impl Game {
                     .unwrap_or(0)
                 }
                 QuantityExpr::Neg(q) => -self.quantity(ctx, q),
+                // CR 119.3: opponents (every other player, CR 102.3) who
+                // lost life this turn.
+                QuantityExpr::OpponentsLostLifeThisTurn => {
+                    let n = self
+                        .life_lost_turn
+                        .iter()
+                        .filter(|(q, n)| *q != ctx.controller && *n > 0)
+                        .count();
+                    i64::try_from(n).unwrap_or(i64::MAX)
+                }
                 QuantityExpr::OpponentsDealtCombatDamageThisTurn => {
                     i64::from((self.combat_damaged & !(1u8 << ctx.controller.0)).count_ones())
                 }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Drill Bit: spectacle, cast for its spectacle cost after an opponent lost life this turn; target player discards a nonland card you choose (CR 702.137a)"
+cr: ["702.137a", "119.3", "601.2b"]
+verifies: [Drill Bit]
+players:
+  - hand: [Lightning Bolt, "Drill Bit"]
+    battlefield: [Mountain, Swamp]
+  - hand: [Grizzly Bears, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Drill Bit"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Drill Bit"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.hand: [Forest] }

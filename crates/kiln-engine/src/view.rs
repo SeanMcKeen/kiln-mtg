@@ -657,6 +657,7 @@ impl Game {
                 CastCost::OwnEscape => "Pay its escape cost".into(),
                 CastCost::Flashback => "Pay the flashback cost".into(),
                 CastCost::Harmonize { tap: None } => "Pay the harmonize cost".into(),
+                CastCost::Spectacle => "Pay the spectacle cost".into(),
                 CastCost::Emerge { sacrifice } => {
                     format!("Pay the emerge cost, sacrificing {}", name(sacrifice))
                 }

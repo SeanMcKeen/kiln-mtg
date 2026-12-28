@@ -1321,6 +1321,14 @@ impl CardDef {
             .contains(&Ability::Keyword(ir::Keyword::Retrace))
     }
 
+    /// The spectacle cost (CR 702.137a).
+    pub fn spectacle_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Spectacle(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     /// The emerge cost (CR 702.119a).
     pub fn emerge_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
@@ -5224,10 +5232,13 @@ impl CardPool {
             .abilities
             .iter()
             .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Echo(_))));
-        self.tracks_life_lost |= def
-            .abilities
-            .iter()
-            .any(|a| serde_json::to_string(a).is_ok_and(|j| j.contains("\"life_lost_this_turn\"")));
+        self.tracks_life_lost |= def.abilities.iter().any(|a| {
+            matches!(a, Ability::Keyword(ir::Keyword::Spectacle(_)))
+                || serde_json::to_string(a).is_ok_and(|j| {
+                    j.contains("\"life_lost_this_turn\"")
+                        || j.contains("\"opponents_lost_life_this_turn\"")
+                })
+        });
         self.tracks_attacked |= def.abilities.iter().any(|a| {
             serde_json::to_string(a).is_ok_and(|j| j.contains("\"you_attacked_this_turn\""))
         });

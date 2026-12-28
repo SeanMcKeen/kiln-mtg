@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Voldaren Ambusher: if an opponent lost life this turn, X damage to up to one target creature, X the Vampires you control (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Voldaren Ambusher]
+players:
+  - hand: [Lightning Bolt, "Voldaren Ambusher"]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Voldaren Ambusher"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

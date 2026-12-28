@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Savage Gorger: at the beginning of your end step, if an opponent lost life this turn, a +1/+1 counter on it (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Savage Gorger]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Savage Gorger]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Savage Gorger: { "+1/+1": 1 } }

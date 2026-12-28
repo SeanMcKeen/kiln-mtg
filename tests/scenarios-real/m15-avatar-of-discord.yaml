@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Avatar of Discord: when it enters, sacrifice it unless you discard two cards (CR 118.12)"
+cr: ["118.12"]
+verifies: [Avatar of Discord]
+players:
+  - hand: [Avatar of Discord, Swamp, Island]
+    battlefield: [Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Avatar of Discord"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Pay"
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Avatar of Discord], P1.graveyard: [Swamp, Island], P1.hand: [] }

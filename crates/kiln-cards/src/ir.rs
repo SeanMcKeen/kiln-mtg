@@ -221,6 +221,9 @@ pub enum Keyword {
     /// sacrificing a creature, the cost reduced by that creature's mana
     /// value.
     Emerge(Vec<CostPart>),
+    /// "Spectacle [cost]" (CR 702.137a): cast it for this cost instead if an
+    /// opponent lost life this turn.
+    Spectacle(Vec<CostPart>),
     /// "[This] can't be blocked": not a keyword ability, but an evasion
     /// restriction tracked like one (CR 509.1b).
     CantBeBlocked,
@@ -3786,6 +3789,9 @@ pub enum QuantityExpr {
     /// "the amount of life you lost this turn": every loss, whatever life
     /// was gained (CR 119.3).
     LifeLostThisTurn(PlayerRef),
+    /// How many of your opponents lost life this turn ("if an opponent lost
+    /// life this turn"; CR 119.3).
+    OpponentsLostLifeThisTurn,
     /// `then` if this spell targets [filter] in slot `target`, else 0
     /// (Bouncer's Beatdown: "costs {2} less to cast if it targets a black
     /// permanent"; CR 601.2f). Before the target is chosen, it counts if

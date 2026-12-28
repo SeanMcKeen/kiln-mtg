@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Light Up the Stage: spectacle, cast for its spectacle cost after an opponent lost life this turn; exile the top two cards of your library (CR 702.137a)"
+cr: ["702.137a", "119.3", "601.2b"]
+verifies: [Light Up the Stage]
+players:
+  - hand: [Lightning Bolt, "Light Up the Stage"]
+    battlefield: [Mountain, Mountain]
+    library: [Memnite, Ornithopter, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Light Up the Stage"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Light Up the Stage"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter] }

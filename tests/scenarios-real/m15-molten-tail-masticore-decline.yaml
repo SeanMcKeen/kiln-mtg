@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Molten-Tail Masticore: declining to discard, it's sacrificed (CR 118.12)"
+cr: ["118.12"]
+verifies: [Molten-Tail Masticore]
+players:
+  - hand: [Swamp]
+    battlefield: [Molten-Tail Masticore]
+  - {}
+turn: { number: 2, active: P1, step: untap }
+script:
+  - pass_all
+  - choose: "Don't pay"
+expect:
+  zones: { P1.graveyard: [Molten-Tail Masticore], P1.hand: [Swamp] }

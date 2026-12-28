@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spikewheel Acrobat: spectacle, cast for its spectacle cost after an opponent lost life this turn; a 5/2 for {2}{R} (CR 702.137a)"
+cr: ["702.137a", "119.3", "601.2b"]
+verifies: [Spikewheel Acrobat]
+players:
+  - hand: [Lightning Bolt, "Spikewheel Acrobat"]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Spikewheel Acrobat"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Spikewheel Acrobat] }

@@ -164,6 +164,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Blitz(c)) => cast_cost(c)?,
             // CR 702.119a: an alternative cost, sacrificing a creature (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Emerge(c)) => cast_cost(c)?,
+            // CR 702.137a: an alternative cost from the hand (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Spectacle(c)) => cast_cost(c)?,
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Flashback(c) | kiln_cards::ir::Keyword::Harmonize(c),
             ) => cast_cost(c)?,
@@ -1356,6 +1358,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::BlockingThis
             | QuantityExpr::SacrificedThisTurn(_)
             | QuantityExpr::CreaturesDiedThisTurn(_)
+            | QuantityExpr::OpponentsLostLifeThisTurn
             | QuantityExpr::X
             | QuantityExpr::Count(_)
             | QuantityExpr::DistinctNames(_)

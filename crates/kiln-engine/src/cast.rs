@@ -576,6 +576,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         },
         CastCost::Harmonize { .. } => add(def.harmonize_cost()?, &mut symbols),
         CastCost::Emerge { .. } => add(def.emerge_cost()?, &mut symbols),
+        CastCost::Spectacle => add(def.spectacle_cost()?, &mut symbols),
         // CR 702.138a: the mana cost plus the escape grant's extra cost
         // (added by the game, which knows the grant).
         CastCost::Escape => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
@@ -1021,6 +1022,12 @@ impl Game {
             );
             if def.dash_cost().is_some() {
                 candidates.push(CastCost::Dash);
+            }
+            // CR 702.137a: spectacle, once an opponent lost life this turn.
+            if def.spectacle_cost().is_some()
+                && self.life_lost_turn.iter().any(|(q, n)| *q != p && *n > 0)
+            {
+                candidates.push(CastCost::Spectacle);
             }
             // CR 702.119a, 702.119c: emerge, choosing the creature to
             // sacrifice as the cost is chosen.

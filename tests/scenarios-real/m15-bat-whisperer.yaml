@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bat Whisperer: if an opponent lost life this turn, a 1/1 flying Bat (CR 119.3, 603.4)"
+cr: ["119.3", "603.4"]
+verifies: [Bat Whisperer]
+players:
+  - hand: [Lightning Bolt, "Bat Whisperer"]
+    battlefield: [Mountain, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Bat Whisperer"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Swamp, Test Wastes, Test Wastes, Test Wastes, Bat Whisperer, Bat Token] }

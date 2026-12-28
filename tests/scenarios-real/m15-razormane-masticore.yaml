@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Razormane Masticore: at the beginning of your upkeep, sacrifice it unless you discard a card (CR 118.12)"
+cr: ["118.12", "503.1a"]
+verifies: [Razormane Masticore]
+players:
+  - hand: [Swamp, Island]
+    battlefield: [Razormane Masticore]
+  - {}
+turn: { number: 2, active: P1, step: untap }
+script:
+  - pass_all
+  - choose: "Pay"
+  - choose: "Discard Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Razormane Masticore], P1.graveyard: [Island] }

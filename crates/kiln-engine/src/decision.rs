@@ -304,6 +304,9 @@ pub enum CastCost {
     /// The emerge cost, sacrificing this creature and reduced by its mana
     /// value (CR 702.119a, 702.119c).
     Emerge { sacrifice: ObjectId },
+    /// The spectacle cost, once an opponent lost life this turn (CR
+    /// 702.137a).
+    Spectacle,
     /// The sneak cost, returning an unblocked creature its caster controls
     /// to hand, during their declare blockers step (CR 702.190a).
     Sneak,
