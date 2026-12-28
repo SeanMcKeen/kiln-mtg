@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Skyshroud Sentinel: when it enters, search for up to three cards named Skyshroud Sentinel; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Skyshroud Sentinel"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Skyshroud Sentinel"]
+    library: ["Skyshroud Sentinel", "Skyshroud Sentinel", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skyshroud Sentinel"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Skyshroud Sentinel"
+  - choose: "Find Skyshroud Sentinel"
+expect:
+  zones: { P1.hand: ["Skyshroud Sentinel", "Skyshroud Sentinel"], P1.library: ["Memnite"] }

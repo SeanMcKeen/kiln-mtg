@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trustworthy Scout: {1}{W}, exile it from your graveyard: search for a card named Trustworthy Scout; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "602.2"]
+verifies: [Trustworthy Scout]
+players:
+  - battlefield: [Plains, Test Wastes]
+    library: [Trustworthy Scout, Memnite]
+    graveyard: [Trustworthy Scout]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Trustworthy Scout ability 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Find Trustworthy Scout"
+expect:
+  zones: { P1.hand: [Trustworthy Scout], P1.library: [Memnite], exile: [Trustworthy Scout] }

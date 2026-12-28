@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Demigod of Revenge: flying, haste; when you cast it, return all cards named Demigod of Revenge from your graveyard to the battlefield (CR 603.2, 201.2)"
+cr: ["603.2", "201.2"]
+verifies: [Demigod of Revenge]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Demigod of Revenge]
+    graveyard: [Demigod of Revenge, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Demigod of Revenge"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P1.battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Demigod of Revenge, Demigod of Revenge] }

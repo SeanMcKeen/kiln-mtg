@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Avarax: {1}{R}: it gets +1/+0 until end of turn (CR 611.2a)"
+cr: ["611.2a"]
+verifies: [Avarax]
+players:
+  - battlefield: [Avarax, Mountain, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Avarax ability 3"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Avarax: [4, 3] }

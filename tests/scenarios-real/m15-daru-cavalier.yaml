@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Daru Cavalier: first strike; when it enters, search for a card named Daru Cavalier; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Daru Cavalier"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Daru Cavalier"]
+    library: ["Daru Cavalier", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Daru Cavalier"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Daru Cavalier"
+expect:
+  zones: { P1.hand: ["Daru Cavalier"], P1.library: ["Memnite"] }

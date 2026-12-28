@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Growth-Chamber Guardian: {2}{G}: adapt 2; when counters are put on it, search for a card named Growth-Chamber Guardian; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.46a", "701.23a"]
+verifies: [Growth-Chamber Guardian]
+players:
+  - battlefield: [Growth-Chamber Guardian, Forest, Test Wastes, Test Wastes]
+    library: [Growth-Chamber Guardian, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Growth-Chamber Guardian ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Growth-Chamber Guardian"
+expect:
+  counters: { Growth-Chamber Guardian: { "+1/+1": 2 } }
+  zones: { P1.hand: [Growth-Chamber Guardian], P1.library: [Memnite] }

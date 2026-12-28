@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Elvish Clancaller: other Elves get +1/+1; {4}{G}{G}, {T}: put a card named Elvish Clancaller from your library onto the battlefield (CR 701.23a, 613.4c)"
+cr: ["701.23a", "201.2"]
+verifies: [Elvish Clancaller]
+players:
+  - battlefield: [Elvish Clancaller, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Elvish Clancaller, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Elvish Clancaller ability 2"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Elvish Clancaller"
+expect:
+  zones: { P1.library: [Memnite] }
+  pt: { Elvish Clancaller: [2, 2] }

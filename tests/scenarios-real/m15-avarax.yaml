@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Avarax: haste; when it enters, search for a card named Avarax; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Avarax"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Avarax"]
+    library: ["Avarax", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Avarax"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Avarax"
+expect:
+  zones: { P1.hand: ["Avarax"], P1.library: ["Memnite"] }

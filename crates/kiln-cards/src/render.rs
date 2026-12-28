@@ -2030,6 +2030,13 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.this {
         return "~".into();
     }
+    if f.same_name {
+        let g = ObjectFilter {
+            same_name: false,
+            ..f.clone()
+        };
+        return format!("{} named ~", filter_phrase(&g, plural));
+    }
     if f.ring_bearer {
         return "your ring-bearer".into();
     }

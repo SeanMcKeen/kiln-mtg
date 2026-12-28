@@ -2325,6 +2325,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     } else if (!f.types.is_empty() || !f.subtypes.is_empty()) && c.word(" token") {
         f.token = Some(true);
     }
+    // "cards named ~" (Squadron Hawk; CR 201.2).
+    if c.lit(" named ~") {
+        f.same_name = true;
+    }
     let mut probe = *c;
     if probe.lit(" you control") {
         f.controller = PlayerRel::You;
@@ -14062,6 +14066,9 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
     if token.is_some()
         && probe.lit(" with \"")
         && let Some(end) = probe.s.find('"')
+        // "~" in a token's ability is the token; "a card named ~" there
+        // means the card that made it (Deathpact Angel), not read yet.
+        && !probe.s[..end].contains("named ~")
         && let Some(LineIr::Abilities(a)) = parse_line(probe.s[..end].trim_end_matches('.'), false)
     {
         abilities = a;
@@ -14078,6 +14085,7 @@ fn creature_token_body_with(c: &mut Cur, token: Option<bool>) -> Option<TokenSpe
         && !keywords.is_empty()
         && probe.lit(" and \"")
         && let Some(end) = probe.s.find('"')
+        && !probe.s[..end].contains("named ~")
         && let Some(LineIr::Abilities(a)) = parse_line(probe.s[..end].trim_end_matches('.'), false)
     {
         abilities = a;

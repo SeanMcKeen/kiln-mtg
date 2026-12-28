@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Welkin Hawk: flying; when it dies, search for a card named Welkin Hawk; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: [Welkin Hawk]
+players:
+  - battlefield: [Welkin Hawk, Mountain]
+    hand: [Lightning Bolt]
+    library: [Welkin Hawk, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Welkin Hawk (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Welkin Hawk"
+expect:
+  zones: { P1.hand: [Welkin Hawk], P1.library: [Memnite] }

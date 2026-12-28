@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Embermage Goblin: when it enters, search for a card named Embermage Goblin; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Embermage Goblin"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Embermage Goblin"]
+    library: ["Embermage Goblin", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Embermage Goblin"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Embermage Goblin"
+expect:
+  zones: { P1.hand: ["Embermage Goblin"], P1.library: ["Memnite"] }

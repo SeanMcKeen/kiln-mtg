@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Llanowar Sentinel: when it enters, you may pay {1}{G}; if you do, put a card named Llanowar Sentinel from your library onto the battlefield; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: [Llanowar Sentinel]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Forest, Test Wastes]
+    hand: [Llanowar Sentinel]
+    library: [Llanowar Sentinel, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Sentinel"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Forest, Test Wastes"
+  - choose: "Find Llanowar Sentinel"
+  - pass_all
+expect:
+  zones: { P1.library: [Memnite], P1.battlefield: [Forest, Test Wastes, Test Wastes, Forest, Test Wastes, Llanowar Sentinel, Llanowar Sentinel] }

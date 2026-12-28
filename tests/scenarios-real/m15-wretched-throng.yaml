@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wretched Throng: when it dies, search for a card named Wretched Throng; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: [Wretched Throng]
+players:
+  - battlefield: [Wretched Throng, Mountain]
+    hand: [Lightning Bolt]
+    library: [Wretched Throng, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Wretched Throng (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Wretched Throng"
+expect:
+  zones: { P1.hand: [Wretched Throng], P1.library: [Memnite] }

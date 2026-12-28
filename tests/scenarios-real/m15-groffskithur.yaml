@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Groffskithur: when it becomes blocked, you may return target card named Groffskithur from your graveyard to your hand (CR 509.3c, 201.2)"
+cr: ["509.3c", "201.2"]
+verifies: [Groffskithur]
+players:
+  - battlefield: [Groffskithur]
+    graveyard: [Groffskithur, Memnite]
+  - battlefield: [Craw Wurm]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Groffskithur attacks P2"
+  - pass_all
+  - { player: P2, choose: "Craw Wurm blocks Groffskithur (P1)" }
+  - choose: "Target Groffskithur"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Groffskithur], P1.graveyard: [Memnite] }

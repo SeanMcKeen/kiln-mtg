@@ -134,13 +134,22 @@ impl Game {
         if f.different_name && this.is_some_and(|s| self.object_name(s) == self.object_name(id)) {
             return false;
         }
-        // CR 201.2: "named [this card]".
-        if f.same_name
-            && this.is_none_or(|s| {
-                self.object_name(s).is_none() || self.object_name(s) != self.object_name(id)
-            })
-        {
-            return false;
+        // CR 201.2: "named [this card]". A source that has left its zone (a
+        // dies trigger, a cost that exiled it) is named by its ability's
+        // definition (last known information, CR 608.2h).
+        if f.same_name {
+            let source_name = this.and_then(|s| {
+                self.object_name(s).or_else(|| {
+                    self.stack
+                        .iter()
+                        .rev()
+                        .find(|x| x.object == s)
+                        .map(|x| self.def(x.source_def).name.as_str())
+                })
+            });
+            if source_name.is_none() || source_name != self.object_name(id) {
+                return false;
+            }
         }
         let has_type = |w: &String| {
             CardType::ALL

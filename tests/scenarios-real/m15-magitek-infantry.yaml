@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Magitek Infantry: {2}{W}: put a card named Magitek Infantry from your library onto the battlefield tapped; each gets +1/+0 with another artifact (CR 701.23a, 613.4c)"
+cr: ["701.23a", "201.2"]
+verifies: [Magitek Infantry]
+players:
+  - battlefield: [Magitek Infantry, Plains, Test Wastes, Test Wastes]
+    library: [Magitek Infantry, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magitek Infantry ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Magitek Infantry"
+expect:
+  zones: { P1.library: [Memnite] }
+  tapped: { "Magitek Infantry#2": true }
+  pt: { Magitek Infantry: [2, 1] }

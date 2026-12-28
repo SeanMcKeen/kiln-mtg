@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Screaming Seahawk: flying; when it enters, search for a card named Screaming Seahawk; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Screaming Seahawk"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Screaming Seahawk"]
+    library: ["Screaming Seahawk", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Screaming Seahawk"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Screaming Seahawk"
+expect:
+  zones: { P1.hand: ["Screaming Seahawk"], P1.library: ["Memnite"] }

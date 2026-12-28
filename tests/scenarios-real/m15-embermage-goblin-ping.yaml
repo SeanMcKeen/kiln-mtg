@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Embermage Goblin: {T}: 1 damage to any target (CR 120.3)"
+cr: ["120.3"]
+verifies: [Embermage Goblin]
+players:
+  - battlefield: [Embermage Goblin]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Embermage Goblin ability 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

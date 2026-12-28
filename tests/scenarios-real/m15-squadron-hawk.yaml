@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Squadron Hawk: flying; when it enters, search for up to three cards named Squadron Hawk; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Squadron Hawk"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: ["Squadron Hawk"]
+    library: ["Squadron Hawk", "Squadron Hawk", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Squadron Hawk"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Squadron Hawk"
+  - choose: "Find Squadron Hawk"
+expect:
+  zones: { P1.hand: ["Squadron Hawk", "Squadron Hawk"], P1.library: ["Memnite"] }

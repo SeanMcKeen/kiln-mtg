@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Whisper Squad: {1}{B}: put a card named Whisper Squad from your library onto the battlefield tapped (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: [Whisper Squad]
+players:
+  - battlefield: [Whisper Squad, Swamp, Test Wastes]
+    library: [Whisper Squad, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Whisper Squad ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Find Whisper Squad"
+expect:
+  zones: { P1.library: [Memnite] }
+  tapped: { "Whisper Squad#2": true }

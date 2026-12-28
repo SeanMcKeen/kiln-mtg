@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Howling Wolf: when it enters, search for up to three cards named Howling Wolf; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Howling Wolf"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: ["Howling Wolf"]
+    library: ["Howling Wolf", "Howling Wolf", "Howling Wolf", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Howling Wolf"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Howling Wolf"
+  - choose: "Find Howling Wolf"
+  - choose: "Find Howling Wolf"
+expect:
+  zones: { P1.hand: ["Howling Wolf", "Howling Wolf", "Howling Wolf"], P1.library: ["Memnite"] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Nesting Wurm: trample; when it enters, search for up to three cards named Nesting Wurm; it searches for cards with its own name only (CR 701.23a, 201.2)"
+cr: ["701.23a", "201.2"]
+verifies: ["Nesting Wurm"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Nesting Wurm"]
+    library: ["Nesting Wurm", "Memnite"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nesting Wurm"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Nesting Wurm"
+expect:
+  zones: { P1.hand: ["Nesting Wurm"], P1.library: ["Memnite"] }
