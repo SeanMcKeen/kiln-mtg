@@ -250,6 +250,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Foretell(_)
                 | kiln_cards::ir::Keyword::Plot(_)
                 | kiln_cards::ir::Keyword::Ninjutsu(_)
+                | kiln_cards::ir::Keyword::Outlast(_)
                 | kiln_cards::ir::Keyword::Flanking
                 | kiln_cards::ir::Keyword::Toxic(_)
                 // CR 702.131b on permanents; spells (CR 702.131a) are rejected below.

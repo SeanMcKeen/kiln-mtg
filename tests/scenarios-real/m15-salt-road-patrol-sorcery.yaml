@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Salt Road Patrol: outlast is activated only as a sorcery, not on an opponent's turn (CR 702.107a, 602.5d)"
+cr: ["702.107a", "602.5d"]
+verifies: [Salt Road Patrol]
+players:
+  - battlefield: [Salt Road Patrol, Plains, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: "Pass" }
+  - check: { decision: { player: P1, options_exclude: ["Activate Salt Road Patrol ability 2"] } }
+expect:
+  life: { P1: 20 }

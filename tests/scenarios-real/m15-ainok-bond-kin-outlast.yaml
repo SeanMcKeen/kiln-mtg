@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ainok Bond-Kin: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Ainok Bond-Kin"]
+players:
+  - battlefield: ["Ainok Bond-Kin", Plains, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ainok Bond-Kin ability 3"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Ainok Bond-Kin: { "+1/+1": 1 } }
+  tapped: { Ainok Bond-Kin: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Enduring Sliver: other Slivers you control have outlast {2} (CR 702.107a, 613.1f)"
+cr: ["702.107a", "613.1f"]
+verifies: [Enduring Sliver]
+players:
+  - battlefield: [Enduring Sliver, Muscle Sliver, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Muscle Sliver ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Muscle Sliver: { "+1/+1": 1 } }
+  tapped: { Muscle Sliver: true }

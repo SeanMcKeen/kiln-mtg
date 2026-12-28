@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Abzan Falconer: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Abzan Falconer"]
+players:
+  - battlefield: ["Abzan Falconer", Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Abzan Falconer ability 3"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Abzan Falconer: { "+1/+1": 1 } }
+  tapped: { Abzan Falconer: true }

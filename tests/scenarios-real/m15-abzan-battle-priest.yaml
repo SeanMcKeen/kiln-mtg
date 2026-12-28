@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Abzan Battle Priest: each creature you control with a +1/+1 counter has lifelink (CR 702.15b)"
+cr: ["702.15b", "613.1f"]
+verifies: [Abzan Battle Priest]
+players:
+  - battlefield: [Abzan Battle Priest, { card: Grizzly Bears, counters: { "+1/+1": 1 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Abzan Battle Priest doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

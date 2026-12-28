@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Disowned Ancestor: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Disowned Ancestor"]
+players:
+  - battlefield: ["Disowned Ancestor", Swamp, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Disowned Ancestor ability 2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Disowned Ancestor: { "+1/+1": 1 } }
+  tapped: { Disowned Ancestor: true }

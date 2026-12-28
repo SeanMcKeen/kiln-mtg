@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Tuskguard Captain: each creature you control with a +1/+1 counter has trample (CR 702.19b)"
+cr: ["702.19b", "613.1f"]
+verifies: [Tuskguard Captain]
+players:
+  - battlefield: [Tuskguard Captain, { card: Grizzly Bears, counters: { "+1/+1": 1 } }]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Tuskguard Captain doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Memnite blocks Grizzly Bears (P1)" }
+  - pass_all
+  - choose: "1 damage to P2"
+  - choose: "1 damage to P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Memnite] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Salt Road Patrol: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Salt Road Patrol"]
+players:
+  - battlefield: ["Salt Road Patrol", Plains, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Salt Road Patrol ability 2"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Salt Road Patrol: { "+1/+1": 1 } }
+  tapped: { Salt Road Patrol: true }

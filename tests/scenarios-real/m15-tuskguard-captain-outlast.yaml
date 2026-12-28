@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tuskguard Captain: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Tuskguard Captain"]
+players:
+  - battlefield: ["Tuskguard Captain", Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tuskguard Captain ability 3"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { Tuskguard Captain: { "+1/+1": 1 } }
+  tapped: { Tuskguard Captain: true }

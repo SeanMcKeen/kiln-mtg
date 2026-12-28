@@ -923,6 +923,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Foretell(_)) => Some(foretell()),
                 Ability::Keyword(ir::Keyword::Plot(c)) => Some(plot(c.clone())),
                 Ability::Keyword(ir::Keyword::Ninjutsu(cost)) => Some(ninjutsu(cost.clone())),
+                Ability::Keyword(ir::Keyword::Outlast(cost)) => Some(outlast(cost.clone())),
                 Ability::Keyword(ir::Keyword::Suspend { time, cost }) => {
                     // CR 116.2f: when its owner could begin to cast it.
                     let any_time = ch.type_line.has_type(CardType::Instant)
@@ -2679,6 +2680,29 @@ pub fn amass_token(subtype: &str) -> ir::TokenSpec {
         types: Vec::new(),
         abilities: Vec::new(),
     }
+}
+
+/// CR 702.107a: "[Cost], {T}: Put a +1/+1 counter on this creature.
+/// Activate only as a sorcery."
+fn outlast(mut cost: Vec<CostPart>) -> Ability {
+    cost.push(CostPart::Tap);
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            counter: ir::CounterKind::PlusOne,
+            amount: ir::Quantity::Fixed(1),
+        },
+        timing: ir::Timing::Sorcery,
+        once_per_turn: false,
+        max_per_turn: 0,
+        power_up: false,
+        condition: None,
+        zone: None,
+        cost_reduction: None,
+        x_min: None,
+    })
 }
 
 /// CR 702.6a: "[Cost]: Attach to target creature you control. Equip only as a sorcery."

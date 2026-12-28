@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Longshot Squad: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Longshot Squad"]
+players:
+  - battlefield: ["Longshot Squad", Forest, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Longshot Squad ability 3"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Longshot Squad: { "+1/+1": 1 } }
+  tapped: { Longshot Squad: true }

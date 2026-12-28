@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ainok Bond-Kin: each creature you control with a +1/+1 counter has first strike (CR 702.7b)"
+cr: ["702.7b", "613.1f"]
+verifies: [Ainok Bond-Kin]
+players:
+  - battlefield: [Ainok Bond-Kin, { card: Memnite, counters: { "+1/+1": 1 } }]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ainok Bond-Kin doesn't attack"
+  - choose: "Memnite attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Memnite (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

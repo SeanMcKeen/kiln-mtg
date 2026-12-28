@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Enduring Sliver: outlast: pay the cost and tap it to put a +1/+1 counter on it, only as a sorcery (CR 702.107a)"
+cr: ["702.107a"]
+verifies: ["Enduring Sliver"]
+players:
+  - battlefield: ["Enduring Sliver", Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Enduring Sliver ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Enduring Sliver: { "+1/+1": 1 } }
+  tapped: { Enduring Sliver: true }

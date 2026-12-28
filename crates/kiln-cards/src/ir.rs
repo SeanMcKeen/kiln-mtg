@@ -360,6 +360,9 @@ pub enum Keyword {
     Plot(Vec<CostPart>),
     /// Ninjutsu [cost] (CR 702.49a).
     Ninjutsu(Vec<CostPart>),
+    /// Outlast [cost] (CR 702.107a): "[cost], {T}: put a +1/+1 counter on
+    /// this creature. Activate only as a sorcery."
+    Outlast(Vec<CostPart>),
     /// Offspring [cost] (CR 702.175a): an optional additional cost; paid, the
     /// permanent makes a 1/1 token copy of itself as it enters.
     Offspring(Vec<CostPart>),
