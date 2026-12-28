@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bushwhack: mode 1: search your library for a basic land card, put it into your hand (CR 701.23a)"
+cr: ["701.23a", "700.2"]
+verifies: [Bushwhack]
+players:
+  - battlefield: [Forest]
+    hand: [Bushwhack]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bushwhack"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Enthusiastic Mechanaut: artifact spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Enthusiastic Mechanaut]
+players:
+  - battlefield: [Enthusiastic Mechanaut]
+    hand: [Soul-Guide Lantern]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul-Guide Lantern"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Enthusiastic Mechanaut, Soul-Guide Lantern] }

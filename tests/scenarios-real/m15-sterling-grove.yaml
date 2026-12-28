@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sterling Grove: {1}, sacrifice it: search your library for an enchantment card and put it on top (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: [Sterling Grove]
+players:
+  - battlefield: [Sterling Grove, Test Wastes]
+    library: [Island, Glorious Anthem, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sterling Grove ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Find Glorious Anthem"
+expect:
+  zones: { P1.graveyard: [Sterling Grove] }
+  library_top: { P1: [Glorious Anthem] }

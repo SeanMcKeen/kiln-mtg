@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Colossal Majesty: at the beginning of your upkeep, if you control a creature with power 4 or greater, draw a card (CR 603.4)"
+cr: ["603.4", "503.1a"]
+verifies: [Colossal Majesty]
+players:
+  - battlefield: [Colossal Majesty, Serra Angel]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }

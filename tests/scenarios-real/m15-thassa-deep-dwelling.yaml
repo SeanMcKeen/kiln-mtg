@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thassa, Deep-Dwelling: at the beginning of your end step, flicker up to one other target creature you control (CR 513.1, 610.3)"
+cr: ["513.1", "610.3"]
+verifies: ["Thassa, Deep-Dwelling"]
+players:
+  - battlefield: ["Thassa, Deep-Dwelling", { card: Memnite, counters: { "+1/+1": 1 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: {} }

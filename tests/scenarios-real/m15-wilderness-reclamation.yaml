@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Wilderness Reclamation: at the beginning of your end step, untap all lands you control (CR 513.1, 701.26b)"
+cr: ["513.1", "701.26b"]
+verifies: [Wilderness Reclamation]
+players:
+  - battlefield: [Wilderness Reclamation, { card: Forest, tapped: true }, { card: Island, tapped: true }]
+  - battlefield: [{ card: Mountain, tapped: true }]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: false, Mountain: true }

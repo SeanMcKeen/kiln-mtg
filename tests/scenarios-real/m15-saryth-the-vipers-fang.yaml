@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Saryth, the Viper's Fang: {1}, {T}: untap another target creature or land you control (CR 701.26b)"
+cr: ["701.26b", "602.2"]
+verifies: ["Saryth, the Viper's Fang"]
+players:
+  - battlefield: ["Saryth, the Viper's Fang", { card: Forest, tapped: true }, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Saryth, the Viper's Fang ability 3"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Forest: false }

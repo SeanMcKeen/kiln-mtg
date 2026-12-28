@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Prismari Command: choose two: 2 damage to any target and target player creates a Treasure (CR 700.2)"
+cr: ["700.2", "111.10a"]
+verifies: [Prismari Command]
+players:
+  - battlefield: [Island, Mountain, Test Wastes]
+    hand: [Prismari Command]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Prismari Command"
+  - choose: "Mode 1"
+  - choose: "Mode 3"
+  - choose: "Target P2"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

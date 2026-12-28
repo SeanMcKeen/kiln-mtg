@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dragonlord's Servant: Dragon spells you cast cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: ["Dragonlord's Servant"]
+players:
+  - battlefield: ["Dragonlord's Servant", Mountain, Mountain, Test Wastes]
+    hand: ["Atsushi, the Blazing Sky"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Atsushi, the Blazing Sky"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Dragonlord's Servant", Mountain, Mountain, Test Wastes, "Atsushi, the Blazing Sky"] }

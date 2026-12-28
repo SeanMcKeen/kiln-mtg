@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Slip Out the Back: a +1/+1 counter on target creature, then it phases out (CR 702.26a)"
+cr: ["702.26a", "702.26d"]
+verifies: [Slip Out the Back]
+players:
+  - battlefield: [Memnite, Island]
+    hand: [Slip Out the Back, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Slip Out the Back"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - check:
+      decision:
+        player: P1
+        kind: priority
+        options_exclude: ["Cast Lightning Bolt"]
+expect:
+  zones: { P1.graveyard: [Slip Out the Back] }

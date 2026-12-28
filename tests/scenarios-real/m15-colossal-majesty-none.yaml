@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Colossal Majesty: without a creature with power 4 or greater, no card (CR 603.4)"
+cr: ["603.4", "503.1a"]
+verifies: [Colossal Majesty]
+players:
+  - battlefield: [Colossal Majesty, Grizzly Bears]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

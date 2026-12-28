@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kambal, Consul of Allocation: whenever an opponent casts a noncreature spell, that player loses 2 life and you gain 2 life (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: ["Kambal, Consul of Allocation"]
+players:
+  - battlefield: ["Kambal, Consul of Allocation"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19, P2: 18 }
