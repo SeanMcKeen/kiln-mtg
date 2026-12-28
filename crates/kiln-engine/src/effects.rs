@@ -5900,7 +5900,11 @@ impl Game {
                 QuantityExpr::OpponentsDealtCombatDamageThisTurn => {
                     i64::from((self.combat_damaged & !(1u8 << ctx.controller.0)).count_ones())
                 }
-                QuantityExpr::SquadPaid => i64::from(self.squad_count(ctx.source)),
+                // The repeatable cost's count is kept per object (squad or
+                // multikicker; a card has at most one).
+                QuantityExpr::SquadPaid | QuantityExpr::TimesKicked => {
+                    i64::from(self.squad_count(ctx.source))
+                }
             },
         }
     }

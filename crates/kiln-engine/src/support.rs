@@ -124,7 +124,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(
                 kiln_cards::ir::Keyword::Echo(c)
                 | kiln_cards::ir::Keyword::Offspring(c)
-                | kiln_cards::ir::Keyword::Squad(c),
+                | kiln_cards::ir::Keyword::Squad(c)
+                | kiln_cards::ir::Keyword::Multikicker(c),
             ) => cast_cost(c)?,
             // CR 702.120a: added to the cost for each extra mode (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => cast_cost(c)?,
@@ -1304,6 +1305,7 @@ fn quantity(q: &Quantity) -> Check {
             }
             QuantityExpr::OpponentsDealtCombatDamageThisTurn
             | QuantityExpr::SquadPaid
+            | QuantityExpr::TimesKicked
             | QuantityExpr::TriggeringAmount
             | QuantityExpr::OpponentsAttackedThisCombat
             | QuantityExpr::BlockingThis

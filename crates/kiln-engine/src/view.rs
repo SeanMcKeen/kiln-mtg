@@ -391,6 +391,8 @@ impl Game {
                 }
                 (OptionalKind::Kicker, 0) => "Don't kick".into(),
                 (OptionalKind::Kicker, _) => "Kick".into(),
+                (OptionalKind::Multikicker, 0) => "Don't pay multikicker".into(),
+                (OptionalKind::Multikicker, _) => "Pay multikicker".into(),
                 (OptionalKind::Squad, 0) => "Don't pay squad".into(),
                 (OptionalKind::Squad, _) => "Pay squad".into(),
                 (OptionalKind::Buyback, 0) => "Don't pay buyback".into(),

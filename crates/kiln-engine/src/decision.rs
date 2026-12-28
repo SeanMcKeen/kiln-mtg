@@ -329,6 +329,8 @@ pub enum OptionalKind {
     Buyback,
     /// Whether to pay a spell's squad cost once more (CR 702.157a).
     Squad,
+    /// Whether to pay a spell's multikicker cost once more (CR 702.33c).
+    Multikicker,
     /// Proliferate: whether to give this player more counters (CR 701.34a).
     Proliferate(PlayerId),
     /// Myriad: whether to create a token copy attacking this player (CR

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Everflowing Chalice: it enters with a charge counter for each time it was kicked; multikicker paid 2 times (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Everflowing Chalice"]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Everflowing Chalice"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Everflowing Chalice"
+  - choose: "Pay multikicker"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Everflowing Chalice: { charge: 2 } }

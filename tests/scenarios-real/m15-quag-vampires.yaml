@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Quag Vampires: a +1/+1 counter for each kick; multikicker paid 2 times (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Quag Vampires"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes]
+    hand: ["Quag Vampires"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quag Vampires"
+  - choose: "Pay multikicker"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Swamp, Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Quag Vampires: { "+1/+1": 2 } }
+  pt: { Quag Vampires: [3, 3] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lightkeeper of Emeria: flying; when it enters, you gain 2 life for each time it was kicked; multikicker paid 2 times (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Lightkeeper of Emeria"]
+players:
+  - battlefield: [Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Lightkeeper of Emeria"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightkeeper of Emeria"
+  - choose: "Pay multikicker"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

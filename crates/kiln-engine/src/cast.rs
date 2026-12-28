@@ -300,9 +300,18 @@ fn awaken_cost(def: &CardDef, cost: CastCost) -> bool {
 }
 
 /// A spell's squad cost (CR 702.157a), if it has one.
+/// Or its multikicker cost (CR 702.33c), paid the same way: `true` for
+/// multikicker.
 fn squad_cost(def: &CardDef) -> Option<&[CostPart]> {
+    repeat_cost(def).map(|x| x.0)
+}
+
+/// A spell's cost paid any number of times: squad (CR 702.157a) or
+/// multikicker (`true`, CR 702.33c).
+fn repeat_cost(def: &CardDef) -> Option<(&[CostPart], bool)> {
     def.abilities.iter().find_map(|a| match a {
-        Ability::Keyword(kiln_cards::ir::Keyword::Squad(c)) => Some(c.as_slice()),
+        Ability::Keyword(kiln_cards::ir::Keyword::Squad(c)) => Some((c.as_slice(), false)),
+        Ability::Keyword(kiln_cards::ir::Keyword::Multikicker(c)) => Some((c.as_slice(), true)),
         _ => None,
     })
 }
@@ -2271,14 +2280,19 @@ impl Game {
                 if !payable {
                     return self.advance(t, CastStage::Buyback);
                 }
+                let multi = repeat_cost(def).is_some_and(|x| x.1);
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
                     DecisionKind::Optional {
                         source: t.spell,
-                        kind: crate::decision::OptionalKind::Squad,
+                        kind: if multi {
+                            crate::decision::OptionalKind::Multikicker
+                        } else {
+                            crate::decision::OptionalKind::Squad
+                        },
                     },
-                    "702.157a",
+                    if multi { "702.33c" } else { "702.157a" },
                 );
             }
             // CR 702.27a, 601.2b: offered only if the total cost with it
@@ -3575,10 +3589,19 @@ impl Game {
                 self.advance(t, CastStage::Squad);
             }
             DecisionKind::Optional {
-                kind: crate::decision::OptionalKind::Squad,
+                kind:
+                    crate::decision::OptionalKind::Squad | crate::decision::OptionalKind::Multikicker,
                 ..
             } => {
                 if option == 1 {
+                    // CR 702.33d: paying multikicker even once kicks the spell.
+                    if self
+                        .obj(t.spell)
+                        .is_some_and(|o| repeat_cost(self.def(o.def)).is_some_and(|x| x.1))
+                        && !self.kicked.contains(&t.spell)
+                    {
+                        self.kicked.push(t.spell);
+                    }
                     match self.squad_paid.iter_mut().find(|x| x.0 == t.spell) {
                         Some(x) => x.1 += 1,
                         None => self.squad_paid.push((t.spell, 1)),

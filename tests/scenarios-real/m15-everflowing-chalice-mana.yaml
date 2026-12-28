@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Everflowing Chalice: {T}: add {C} for each charge counter on it (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Everflowing Chalice]
+players:
+  - battlefield: [{ card: Everflowing Chalice, counters: { charge: 3 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Everflowing Chalice for {C}{C}{C}"
+expect:
+  pool: { P1: "{C}{C}{C}" }

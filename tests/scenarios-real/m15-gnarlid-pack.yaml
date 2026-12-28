@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gnarlid Pack: a +1/+1 counter for each kick; multikicker paid 2 times (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Gnarlid Pack"]
+players:
+  - battlefield: [Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Gnarlid Pack"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gnarlid Pack"
+  - choose: "Pay multikicker"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Forest, Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Gnarlid Pack: [4, 4] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Apex Hawks: flying; a +1/+1 counter for each kick; multikicker paid 1 time (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Apex Hawks"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Apex Hawks"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Apex Hawks"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Apex Hawks: [3, 3] }

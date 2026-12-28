@@ -366,6 +366,8 @@ pub enum Keyword {
     /// Squad [cost] (CR 702.157a): an additional cost paid any number of
     /// times; the permanent makes a token copy of itself for each payment.
     Squad(Vec<CostPart>),
+    /// Multikicker [cost] (CR 702.33c): a kicker cost paid any number of times.
+    Multikicker(Vec<CostPart>),
     /// Escalate [cost] (CR 702.120a): paid for each mode chosen beyond the
     /// first.
     Escalate(Vec<CostPart>),
@@ -3570,6 +3572,9 @@ pub enum QuantityExpr {
     OpponentsDealtCombatDamageThisTurn,
     /// How many times the source's squad cost was paid (CR 702.157a).
     SquadPaid,
+    /// How many times the source was kicked ("for each time it was
+    /// kicked", multikicker; CR 702.33c-d).
+    TimesKicked,
     /// The most cards a player discarded this way (Windfall).
     MostDiscardedThisWay,
     /// A remembered value ("for each permanent destroyed this way": the

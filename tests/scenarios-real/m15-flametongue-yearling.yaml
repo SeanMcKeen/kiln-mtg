@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Flametongue Yearling: a +1/+1 counter for each kick; when it enters, it deals damage equal to its power to target creature; multikicker paid 1 time (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Flametongue Yearling"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    hand: ["Flametongue Yearling"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flametongue Yearling"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  counters: { Flametongue Yearling: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Hill Giant] }

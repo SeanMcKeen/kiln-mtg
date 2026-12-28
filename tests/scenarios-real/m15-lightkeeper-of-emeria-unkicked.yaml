@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lightkeeper of Emeria: not kicked, its trigger gains nothing; multikicker paid 0 times (CR 702.33c)"
+cr: ["702.33c", "702.33d"]
+verifies: ["Lightkeeper of Emeria"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Plains, Plains]
+    hand: ["Lightkeeper of Emeria"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightkeeper of Emeria"
+  - choose: "Don't pay multikicker"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

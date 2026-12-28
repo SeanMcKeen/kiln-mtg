@@ -10237,6 +10237,13 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
             color: None,
             types: vec!["instant".into(), "sorcery".into()],
         }
+    } else if p.lit("the number of times it was kicked")
+        || p.lit("the number of times ~ was kicked")
+    {
+        // Multikicker (CR 702.33c-d).
+        QuantityExpr::TimesKicked
+    } else if p.lit("twice the number of times it was kicked") {
+        QuantityExpr::Times(Box::new(Quantity::Expr(QuantityExpr::TimesKicked)), 2)
     } else if p.lit("the number of opponents you have") {
         QuantityExpr::Opponents
     } else if p.lit("the number of cards in your hand") {
@@ -10715,7 +10722,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 34] = [
+    const COSTED: [(&str, CostKw); 35] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -10730,6 +10737,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("plot ", Keyword::Plot),
         ("offspring ", Keyword::Offspring),
         ("squad ", Keyword::Squad),
+        ("multikicker ", Keyword::Multikicker),
         ("madness ", Keyword::Madness),
         ("echo ", Keyword::Echo),
         ("unearth ", Keyword::Unearth),
@@ -14309,6 +14317,13 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    // Multikicker (CR 702.33c-d).
+    if c.lit("time it was kicked")
+        || c.lit("time ~ was kicked")
+        || c.lit("time this spell was kicked")
+    {
+        return Some(QuantityExpr::TimesKicked);
     }
     // "creature blocking it [beyond the first]" (Rabid Elephant, Jungle
     // Wurm; the rampage count, CR 702.23a).

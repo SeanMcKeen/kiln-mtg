@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skitter of Lizards: haste: it can attack the turn it enters; a +1/+1 counter for each kick; multikicker paid 1 time (CR 702.33c)"
+cr: ["702.33c", "702.10b"]
+verifies: ["Skitter of Lizards"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: ["Skitter of Lizards"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skitter of Lizards"
+  - choose: "Pay multikicker"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Skitter of Lizards attacks P2"] } }
+expect:
+  counters: { Skitter of Lizards: { "+1/+1": 1 } }

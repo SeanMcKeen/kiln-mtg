@@ -1536,6 +1536,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Ninjutsu(c) => format!("ninjutsu {}", costs(c)),
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
         Keyword::Squad(c) => format!("squad {}", costs(c)),
+        Keyword::Multikicker(c) => format!("multikicker {}", costs(c)),
         Keyword::Escalate(c) => format!("escalate {}", costs(c)),
         Keyword::Entwine(c) => format!("entwine {}", costs(c)),
         Keyword::Sneak(c) => format!("sneak {}", costs(c)),
@@ -6764,6 +6765,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
         }
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
         QuantityExpr::BlockingThis => "creature blocking it".into(),
+        QuantityExpr::TimesKicked => "time it was kicked".into(),
         QuantityExpr::Plus(q, -1) if **q == Quantity::Expr(QuantityExpr::BlockingThis) => {
             "creature blocking it beyond the first".into()
         }
