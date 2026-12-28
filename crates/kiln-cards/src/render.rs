@@ -47,6 +47,12 @@ pub fn canonical(text: &str) -> Vec<String> {
             &lower[j + CHOICE.len()..]
         );
     }
+    // "whenever you cycle or discard a card" is one discard trigger
+    // (cycling discards the card; CR 702.29a).
+    lower = lower.replace(
+        "whenever you cycle or discard a card",
+        "whenever you discard a card",
+    );
     // "reveal those cards" (Cultivate) is "reveal them" (Troop of Ponies).
     lower = lower.replace(", reveal those cards,", ", reveal them,");
     // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
@@ -3464,6 +3470,8 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         count: Quantity::Fixed(1),
     };
     match e {
+        // Tolarian Winds (CR 701.9a).
+        e if *e == crate::parse::winds() => crate::parse::WINDS.into(),
         // Worldspine Wurm (CR 701.24a).
         e if *e == crate::ir::shuffle_this_into_library() => {
             "shuffle it into its owner's library".into()

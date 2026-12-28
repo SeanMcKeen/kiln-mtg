@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ominous Sphinx: whenever you cycle or discard a card, target creature an opponent controls gets -2/-0 until end of turn (CR 702.29a, 603.2)"
+cr: ["702.29a", "603.2"]
+verifies: [Ominous Sphinx]
+players:
+  - battlefield: ["Ominous Sphinx", Test Wastes, Test Wastes]
+    hand: [Blasted Landscape]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasted Landscape ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  pt: { Hill Giant: [1, 3] }

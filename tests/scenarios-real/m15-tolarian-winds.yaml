@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tolarian Winds: discard all the cards in your hand, then draw that many cards (CR 701.9a, 121.1)"
+cr: ["701.9a", "121.1"]
+verifies: [Tolarian Winds]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Tolarian Winds", Grizzly Bears, Memnite]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tolarian Winds"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp], P1.library: [Forest], P1.graveyard: [Grizzly Bears, Memnite, "Tolarian Winds"] }

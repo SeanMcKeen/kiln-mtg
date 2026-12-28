@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Pitiless Vizier: whenever you cycle or discard a card, it gains indestructible until end of turn (CR 702.29a, 603.2)"
+cr: ["702.29a", "603.2"]
+verifies: [Pitiless Vizier]
+players:
+  - battlefield: ["Pitiless Vizier", Test Wastes, Test Wastes, Swamp, Swamp, Swamp]
+    hand: [Blasted Landscape, Murder]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasted Landscape ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Cast Murder"
+  - choose: "Target Pitiless Vizier (P1)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Pitiless Vizier, Test Wastes, Test Wastes, Swamp, Swamp, Swamp], P1.graveyard: [Blasted Landscape, Murder] }

@@ -4636,6 +4636,11 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     if text == crate::parse::VALAKUT_AWAKENING {
         return Some(valakut_awakening());
     }
+    // "discard all the cards in your hand, then draw that many cards"
+    // (Tolarian Winds): as many as were discarded (CR 701.9a).
+    if text == crate::parse::WINDS {
+        return Some(winds());
+    }
     // Glimpse the Impossible: an impulse draw whose cards still exiled at
     // the next end step go to the graveyard, each making an Eldrazi Spawn
     // (CR 603.7a, 603.4).
@@ -6736,6 +6741,22 @@ pub(crate) const VALAKUT_AWAKENING: &str = "put any number of cards from your ha
 
 /// Valakut Awakening: any number of cards from the hand to the bottom of the
 /// library, then that many cards plus one drawn.
+pub(crate) const WINDS: &str = "discard all the cards in your hand, then draw that many cards";
+
+/// Tolarian Winds: discard the hand, then draw one card per card discarded.
+pub(crate) fn winds() -> Effect {
+    Effect::Seq(vec![
+        Effect::Discard {
+            who: PlayerRef::You,
+            what: DiscardSpec::Hand,
+        },
+        Effect::Draw {
+            who: PlayerRef::You,
+            amount: Quantity::Expr(QuantityExpr::NumberRemembered("discarded".into())),
+        },
+    ])
+}
+
 pub(crate) fn valakut_awakening() -> Effect {
     Effect::Seq(vec![
         Effect::MoveCards {
@@ -12385,7 +12406,12 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
                 return None;
             };
             Trigger::Sacrifices { by, what }
-        } else if c.lit("discards a card") || c.lit("discard a card") {
+        } else if c.lit("discards a card")
+            || c.lit("discard a card")
+            // Cycling discards the card, so "cycle or discard" is one
+            // discard trigger: it triggers once per cycle (CR 702.29a).
+            || (by == PlayerRel::You && c.lit("cycle or discard a card"))
+        {
             Trigger::Discards { by }
         } else if c.lit("gains life") || c.lit("gain life") {
             Trigger::GainsLife { by }
@@ -15866,6 +15892,26 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn cycle_or_discard_and_wheel_of_hand() {
+        // CR 702.29a: cycling discards, so it's the discard trigger.
+        let p = one(
+            "Whenever you cycle or discard a card, Hekma Sentinels gets +1/+1 until end of turn.",
+            "Hekma Sentinels",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if t.trigger == Trigger::Discards { by: PlayerRel::You }
+        ));
+        let p = one(
+            "Discard all the cards in your hand, then draw that many cards.",
+            "Tolarian Winds",
+            true,
+        );
+        assert!(matches!(&p.abilities[0], Ability::Spell(s) if s.effect == winds()));
     }
 
     #[test]

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Faith of the Devoted: whenever you cycle or discard a card, you may pay {1}; if you do, each opponent loses 2 life and you gain 2 life (CR 702.29a, 603.2)"
+cr: ["702.29a", "603.2"]
+verifies: [Faith of the Devoted]
+players:
+  - battlefield: ["Faith of the Devoted", Test Wastes, Test Wastes, Island]
+    hand: [Blasted Landscape]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasted Landscape ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Island"
+expect:
+  life: { P1: 22, P2: 18 }

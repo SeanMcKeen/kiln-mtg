@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grisly Survivor: whenever you cycle or discard a card, it gets +2/+0 until end of turn (CR 702.29a, 603.2)"
+cr: ["702.29a", "603.2"]
+verifies: [Grisly Survivor]
+players:
+  - battlefield: ["Grisly Survivor", Test Wastes, Test Wastes]
+    hand: [Blasted Landscape]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasted Landscape ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grisly Survivor: [4, 3] }
+  zones: { P1.graveyard: [Blasted Landscape] }

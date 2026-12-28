@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ruthless Sniper: whenever you cycle or discard a card, you may pay {1}; if you do, put a -1/-1 counter on target creature (CR 702.29a, 603.2)"
+cr: ["702.29a", "603.2"]
+verifies: [Ruthless Sniper]
+players:
+  - battlefield: ["Ruthless Sniper", Test Wastes, Test Wastes, Island]
+    hand: [Blasted Landscape]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasted Landscape ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Island"
+expect:
+  counters: { Hill Giant: { "-1/-1": 1 } }

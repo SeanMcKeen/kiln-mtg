@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Drake Haven: whenever you cycle or discard a card, you may pay {1}; if you do, create a 2/2 blue Drake with flying (CR 702.29a, 603.2)"
+cr: ["702.29a", "603.2"]
+verifies: [Drake Haven]
+players:
+  - battlefield: ["Drake Haven", Test Wastes, Test Wastes, Island]
+    hand: [Blasted Landscape]
+    library: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blasted Landscape ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Island"
+expect:
+  zones: { P1.battlefield: [Drake Haven, Test Wastes, Test Wastes, Island, Drake Token] }
