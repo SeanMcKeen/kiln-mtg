@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Surge Node: enters with six charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Surge Node]
+players:
+  - battlefield: [Test Wastes]
+    hand: [Surge Node]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Surge Node"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  counters: { Surge Node: { charge: 6 } }

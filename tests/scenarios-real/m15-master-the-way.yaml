@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Master the Way: draw a card; damage to any target equal to the cards in your hand (CR 608.2h)"
+cr: ["608.2h", "121.1"]
+verifies: [Master the Way]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Master the Way, Forest]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Master the Way"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

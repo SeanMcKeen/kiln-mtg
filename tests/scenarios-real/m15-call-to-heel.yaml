@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Call to Heel: return target creature to its owner's hand; its controller draws a card (CR 400.7)"
+cr: ["400.7", "121.1"]
+verifies: [Call to Heel]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Call to Heel]
+  - battlefield: [Serra Angel]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call to Heel"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel, Island] }

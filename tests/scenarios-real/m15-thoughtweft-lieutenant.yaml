@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thoughtweft Lieutenant: whenever it or another Kithkin you control enters, target creature you control gets +1/+1 and gains trample (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Thoughtweft Lieutenant]
+players:
+  - battlefield: [Forest, Plains, Memnite]
+    hand: [Thoughtweft Lieutenant]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thoughtweft Lieutenant"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

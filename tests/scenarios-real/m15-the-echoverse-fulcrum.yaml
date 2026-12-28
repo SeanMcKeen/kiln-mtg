@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "The Echoverse Fulcrum: when it enters, draw a card, then discard a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [The Echoverse Fulcrum]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [The Echoverse Fulcrum]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast The Echoverse Fulcrum"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island] }

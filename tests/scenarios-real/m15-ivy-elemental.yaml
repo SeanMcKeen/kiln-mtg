@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ivy Elemental: enters with X +1/+1 counters (CR 107.3a, 614.1c)"
+cr: ["107.3a", "614.1c"]
+verifies: [Ivy Elemental]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Ivy Elemental]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ivy Elemental"
+  - choose: "Choose 2"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Ivy Elemental: { "+1/+1": 2 } }

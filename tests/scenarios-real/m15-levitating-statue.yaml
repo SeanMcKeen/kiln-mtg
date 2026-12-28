@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Levitating Statue: whenever you cast a noncreature spell, put a +1/+1 counter on it (CR 601.2i)"
+cr: ["601.2i", "122.1"]
+verifies: [Levitating Statue]
+players:
+  - battlefield: [Levitating Statue, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  counters: { Levitating Statue: { "+1/+1": 1 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Improvised Club: as an additional cost, sacrifice an artifact or creature; 4 damage to target creature (CR 601.2f)"
+cr: ["601.2f", "120.3"]
+verifies: [Improvised Club]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite]
+    hand: [Improvised Club]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Improvised Club"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P1.graveyard: [Memnite, Improvised Club] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Implement of Ferocity: {G}, sacrifice it: put a +1/+1 counter on target creature (CR 602.2)"
+cr: ["602.2", "122.1a"]
+verifies: [Implement of Ferocity]
+players:
+  - battlefield: [Implement of Ferocity, Forest, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Implement of Ferocity ability 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P1.hand: [Island] }

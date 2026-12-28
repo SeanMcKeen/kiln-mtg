@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Maximize Velocity: target creature gets +1/+1 and gains haste (CR 611.2c)"
+cr: ["611.2c", "702.133a"]
+verifies: [Maximize Velocity]
+players:
+  - battlefield: [Mountain, Memnite]
+    hand: [Maximize Velocity]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Maximize Velocity"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

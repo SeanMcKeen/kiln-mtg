@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Snake Basket: {X}, sacrifice it: create X 1/1 Snakes (CR 107.3a, 602.2)"
+cr: ["107.3a", "602.2"]
+verifies: [Snake Basket]
+players:
+  - battlefield: [Snake Basket, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Snake Basket ability 1"
+  - choose: "Choose 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Snake Token, Snake Token] }

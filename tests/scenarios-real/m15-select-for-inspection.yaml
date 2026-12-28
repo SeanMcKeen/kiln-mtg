@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Select for Inspection: return target tapped creature to its owner's hand; scry 1 (CR 400.7)"
+cr: ["400.7", "701.22a"]
+verifies: [Select for Inspection]
+players:
+  - battlefield: [Island]
+    hand: [Select for Inspection]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Select for Inspection"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel] }

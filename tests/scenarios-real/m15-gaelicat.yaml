@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Gaelicat: gets +2/+0 as long as you control two or more artifacts (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Gaelicat]
+players:
+  - battlefield: [Gaelicat, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Gaelicat: [3, 3] }

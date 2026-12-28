@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Frost Breath: tap up to two target creatures; they don't untap during their controller's next untap step (CR 115.1)"
+cr: ["115.1", "701.26a"]
+verifies: [Frost Breath]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Frost Breath]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frost Breath"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Grizzly Bears: true }

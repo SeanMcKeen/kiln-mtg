@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Applied Biomancy: choose one or both: target creature gets +1/+1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Applied Biomancy]
+players:
+  - battlefield: [Forest, Island, Memnite]
+    hand: [Applied Biomancy]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Applied Biomancy"
+  - choose: "Mode 1"
+  - choose: "No more modes"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

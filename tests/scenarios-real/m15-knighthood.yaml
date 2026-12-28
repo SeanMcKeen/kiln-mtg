@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Knighthood: creatures you control have first strike (CR 702.7b)"
+cr: ["702.7b", "613.1f"]
+verifies: [Knighthood]
+players:
+  - battlefield: [Knighthood, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

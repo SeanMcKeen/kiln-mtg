@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Evershrike's Gift: enchanted creature gets +1/+0 and has flying (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: ["Evershrike's Gift"]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Evershrike's Gift"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Evershrike's Gift"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

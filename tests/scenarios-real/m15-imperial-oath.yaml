@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Imperial Oath: create three 2/2 Samurai with vigilance; scry 3 (CR 111.1)"
+cr: ["111.1", "701.22a"]
+verifies: [Imperial Oath]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Imperial Oath]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Imperial Oath"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Samurai Token, Samurai Token, Samurai Token] }

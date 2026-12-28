@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Guerrilla Gorilla: sacrifice it: destroy target noncreature artifact or noncreature enchantment (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: [Guerrilla Gorilla]
+players:
+  - battlefield: [Guerrilla Gorilla]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Guerrilla Gorilla ability 2"
+  - choose: "Target Liquimetal Coating (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Liquimetal Coating] }

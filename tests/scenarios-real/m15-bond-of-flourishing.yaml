@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bond of Flourishing: look at the top three; you may put a permanent card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Bond of Flourishing]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Bond of Flourishing]
+    library: [Memnite, Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bond of Flourishing"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Opt] }

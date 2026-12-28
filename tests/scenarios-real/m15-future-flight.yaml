@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Future Flight: when it enters, draw two cards (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Future Flight]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Future Flight]
+    library: [Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Future Flight"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp, Forest] }
+  pt: { Grizzly Bears: [4, 2] }

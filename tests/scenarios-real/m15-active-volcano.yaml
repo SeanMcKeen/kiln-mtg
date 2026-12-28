@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Active Volcano: choose one: return target Island to its owner's hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [Active Volcano]
+players:
+  - battlefield: [Mountain]
+    hand: [Active Volcano]
+  - battlefield: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Active Volcano"
+  - choose: "Mode 2"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.hand: [Island] }

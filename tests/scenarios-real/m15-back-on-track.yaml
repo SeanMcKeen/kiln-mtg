@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Back on Track: return target creature or Vehicle card from your graveyard to the battlefield (CR 400.7)"
+cr: ["400.7", "111.1"]
+verifies: [Back on Track]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Back on Track]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Back on Track"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

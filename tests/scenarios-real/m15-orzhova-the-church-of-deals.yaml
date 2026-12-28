@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Orzhova, the Church of Deals: {3}{W}{B}, {T}: target player loses 1 life and you gain 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: ["Orzhova, the Church of Deals"]
+players:
+  - battlefield: ["Orzhova, the Church of Deals", Plains, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Orzhova, the Church of Deals ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

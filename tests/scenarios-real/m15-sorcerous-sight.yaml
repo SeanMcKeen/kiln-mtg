@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sorcerous Sight: look at target opponent's hand; draw a card (CR 121.1)"
+cr: ["121.1", "115.1"]
+verifies: [Sorcerous Sight]
+players:
+  - battlefield: [Island]
+    hand: [Sorcerous Sight]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sorcerous Sight"
+  - choose: "Target P2"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

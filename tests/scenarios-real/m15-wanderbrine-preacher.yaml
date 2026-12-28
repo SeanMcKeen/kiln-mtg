@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wanderbrine Preacher: whenever it becomes tapped, you gain 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Wanderbrine Preacher]
+players:
+  - battlefield: [Wanderbrine Preacher]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Wanderbrine Preacher attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

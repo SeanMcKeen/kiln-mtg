@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hythonia the Cruel: {6}{B}{B}: monstrosity 3 (CR 701.37a)"
+cr: ["701.37a", "602.2"]
+verifies: [Hythonia the Cruel]
+players:
+  - battlefield: [Hythonia the Cruel, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hythonia the Cruel ability 2"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Hythonia the Cruel: { "+1/+1": 3 } }

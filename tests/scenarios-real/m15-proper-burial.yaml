@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Proper Burial: whenever a creature you control dies, you gain life equal to its toughness (CR 603.6c, 608.2h)"
+cr: ["603.6c", "608.2h"]
+verifies: [Proper Burial]
+players:
+  - battlefield: [Proper Burial, Mountain, Grizzly Bears]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
