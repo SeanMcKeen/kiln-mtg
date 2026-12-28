@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ikra Shidiqi, the Usurper: whenever a creature you control deals combat damage to a player, gain life equal to its toughness (CR 510.3a)"
+cr: ["510.3a", "119.3"]
+verifies: ["Ikra Shidiqi, the Usurper"]
+players:
+  - battlefield: ["Ikra Shidiqi, the Usurper", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ikra Shidiqi, the Usurper doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

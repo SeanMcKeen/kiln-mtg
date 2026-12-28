@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Utvara Hellkite: whenever a Dragon you control attacks, create a 6/6 red Dragon with flying (CR 508.1m, 603.2)"
+cr: ["508.1m", "603.2"]
+verifies: [Utvara Hellkite]
+players:
+  - battlefield: [Utvara Hellkite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Utvara Hellkite attacks P2"
+  - pass_all
+expect:
+  pt: { Dragon Token: [6, 6] }

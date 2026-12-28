@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Ultima Weapon: equip, then attack (CR 702.6a, 510.3a)"
+cr: ["702.6a", "510.3a"]
+verifies: [Ultima Weapon]
+players:
+  - battlefield: [Ultima Weapon, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ultima Weapon ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  life: { P2: 11 }

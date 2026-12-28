@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Zephyr Boots: equip, then attack (CR 702.6a, 510.3a)"
+cr: ["702.6a", "510.3a"]
+verifies: [Zephyr Boots]
+players:
+  - battlefield: [Zephyr Boots, Grizzly Bears, Test Wastes, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Zephyr Boots ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], P1.hand: [] }

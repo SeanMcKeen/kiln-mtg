@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spawning Kraken: whenever a Kraken, Leviathan, Octopus or Serpent you control deals combat damage to a player, create a 9/9 Kraken (CR 510.3a)"
+cr: ["510.3a", "111.1"]
+verifies: [Spawning Kraken]
+players:
+  - battlefield: [Spawning Kraken]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Spawning Kraken attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Kraken Token: [9, 9] }
+  life: { P2: 14 }

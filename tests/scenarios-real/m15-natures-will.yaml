@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Nature's Will: whenever creatures you control deal combat damage to a player, tap all their lands and untap all yours (CR 510.3a)"
+cr: ["510.3a", "701.26a"]
+verifies: ["Nature's Will"]
+players:
+  - battlefield: ["Nature's Will", Grizzly Bears, { card: Forest, tapped: true }]
+  - battlefield: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: true }

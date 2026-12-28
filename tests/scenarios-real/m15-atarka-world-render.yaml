@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Atarka, World Render: whenever a Dragon you control attacks, it gains double strike (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: ["Atarka, World Render"]
+players:
+  - battlefield: ["Atarka, World Render"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Atarka, World Render attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 8 }

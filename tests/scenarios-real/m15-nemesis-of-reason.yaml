@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nemesis of Reason: whenever it attacks, defending player mills ten cards (CR 701.17a)"
+cr: ["701.17a", "508.1m"]
+verifies: [Nemesis of Reason]
+players:
+  - battlefield: [Nemesis of Reason]
+  - battlefield: []
+    library: [Island, Island, Island, Island, Island, Island, Island, Island, Island, Island, Swamp]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Nemesis of Reason attacks P2"
+  - pass_all
+expect:
+  zones: { P2.library: [Swamp] }

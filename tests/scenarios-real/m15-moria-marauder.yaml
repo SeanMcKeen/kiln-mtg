@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Moria Marauder: double strike; whenever a Goblin or Orc you control deals combat damage to a player, exile the top card (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: [Moria Marauder]
+players:
+  - battlefield: [Moria Marauder]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Moria Marauder attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Island, Swamp] }
+  life: { P2: 18 }

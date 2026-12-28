@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sharding Sphinx: whenever an artifact creature you control deals combat damage to a player, you may create a 1/1 Thopter (CR 510.3a)"
+cr: ["510.3a", "111.1"]
+verifies: [Sharding Sphinx]
+players:
+  - battlefield: [Sharding Sphinx]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sharding Sphinx attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Thopter Token: [1, 1] }

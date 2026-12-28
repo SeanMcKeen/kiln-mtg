@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seafloor Oracle: whenever a Merfolk you control deals combat damage to a player, draw a card (CR 510.3a)"
+cr: ["510.3a", "121.1"]
+verifies: [Seafloor Oracle]
+players:
+  - battlefield: [Seafloor Oracle]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Seafloor Oracle attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P2: 18 }

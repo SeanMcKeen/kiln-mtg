@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Starwinder: whenever a creature you control deals combat damage to a player, you may draw that many cards (CR 510.3a)"
+cr: ["510.3a", "121.1"]
+verifies: [Starwinder]
+players:
+  - battlefield: [Starwinder, Grizzly Bears]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Starwinder doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Island, Swamp] }

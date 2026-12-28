@@ -12290,6 +12290,9 @@ fn trigger_about_other(t: &Trigger) -> bool {
         | Trigger::DealsCombatDamageToPlayer(f)
         | Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f)
         | Trigger::Sacrifices { what: f, .. } => !f.this,
+        // "whenever a creature deals damage to you, destroy it" (No Mercy):
+        // the creature that dealt it (CR 603.2).
+        Trigger::CombatDamageToPlayer { what, one_or_more: false, .. } => !what.this,
         // "whenever ~ deals combat damage to a creature, tap that creature":
         // the creature dealt damage.
         Trigger::DealsCombatDamageToCreature(_) => true,

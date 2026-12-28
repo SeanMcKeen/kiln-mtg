@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sphere Grid: whenever a creature you control deals combat damage to a player, put a +1/+1 counter on it (CR 510.3a)"
+cr: ["510.3a", "122.1"]
+verifies: [Sphere Grid]
+players:
+  - battlefield: [Sphere Grid, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

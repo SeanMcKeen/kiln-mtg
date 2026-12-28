@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Long-Range Sensor: whenever you attack a player, put a charge counter on it (CR 508.1m)"
+cr: ["508.1m", "122.1"]
+verifies: [Long-Range Sensor]
+players:
+  - battlefield: [Long-Range Sensor, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  counters: { Long-Range Sensor: { charge: 1 } }

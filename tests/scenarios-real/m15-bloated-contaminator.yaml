@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bloated Contaminator: toxic 1; whenever it deals combat damage to a player, proliferate (CR 702.164c, 701.34a)"
+cr: ["702.164c", "701.34a"]
+verifies: [Bloated Contaminator]
+players:
+  - battlefield: [Bloated Contaminator]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Bloated Contaminator attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Proliferate P2"
+expect:
+  poison: { P2: 2 }
+  life: { P2: 16 }

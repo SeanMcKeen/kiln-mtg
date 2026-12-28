@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Polyraptor: enrage: whenever it is dealt damage, create a token copy of it (CR 707.2, 120.3)"
+cr: ["707.2", "120.3"]
+verifies: [Polyraptor]
+players:
+  - battlefield: [Polyraptor, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Polyraptor (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Polyraptor, Mountain, Polyraptor] }

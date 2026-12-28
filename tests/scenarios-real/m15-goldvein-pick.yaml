@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Goldvein Pick: equip, then attack (CR 702.6a, 510.3a)"
+cr: ["702.6a", "510.3a"]
+verifies: [Goldvein Pick]
+players:
+  - battlefield: [Goldvein Pick, Grizzly Bears, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goldvein Pick ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Goldvein Pick, Grizzly Bears, Test Wastes, Treasure] }
+  life: { P2: 17 }

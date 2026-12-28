@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Crossway Troublemakers: attacking Vampires you control have deathtouch and lifelink (CR 702.15b)"
+cr: ["702.15b", "702.2b"]
+verifies: [Crossway Troublemakers]
+players:
+  - battlefield: [Crossway Troublemakers]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Crossway Troublemakers attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 25, P2: 15 }
