@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Sima Yi, Wei Field Marshal: power equal to the Swamps you control (CR 604.3, 208.2a)"
+cr: ["604.3", "208.2a"]
+verifies: ["Sima Yi, Wei Field Marshal"]
+players:
+  - battlefield: ["Sima Yi, Wei Field Marshal", Swamp, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Sima Yi, Wei Field Marshal": [2, 4] }

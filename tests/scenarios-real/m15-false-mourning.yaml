@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "False Mourning: put target card from your graveyard on top of your library (CR 401.4)"
+cr: ["401.4"]
+verifies: [False Mourning]
+players:
+  - battlefield: [Forest]
+    hand: [False Mourning]
+    graveyard: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast False Mourning"
+  - choose: "Target Island"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  library_top: { P1: [Island] }

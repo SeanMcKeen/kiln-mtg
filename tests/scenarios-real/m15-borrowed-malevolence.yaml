@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Borrowed Malevolence: choose one or both: target creature gets -1/-1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Borrowed Malevolence]
+players:
+  - battlefield: [Swamp]
+    hand: [Borrowed Malevolence]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Borrowed Malevolence"
+  - choose: "Mode 2"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

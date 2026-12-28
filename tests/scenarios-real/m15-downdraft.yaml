@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Downdraft: sacrifice it: 2 damage to each creature with flying (CR 602.2, 120.3)"
+cr: ["602.2", "120.3"]
+verifies: [Downdraft]
+players:
+  - battlefield: [Downdraft]
+  - battlefield: [Ornithopter, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Downdraft ability 2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P2.battlefield: [Memnite] }

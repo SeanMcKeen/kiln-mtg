@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gerrard's Wisdom: you gain 2 life for each card in your hand (CR 608.2h)"
+cr: ["608.2h", "119.3"]
+verifies: ["Gerrard's Wisdom"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: ["Gerrard's Wisdom", Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gerrard's Wisdom"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Lightning Diadem: when this Aura enters, 2 damage to any target; enchanted creature gets +2/+2 (CR 603.2, 613.4c)"
+cr: ["603.2", "613.4c"]
+verifies: [Lightning Diadem]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Lightning Diadem]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Diadem"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  pt: { Grizzly Bears: [4, 4] }

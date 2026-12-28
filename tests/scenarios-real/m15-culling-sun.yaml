@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Culling Sun: destroy each creature with mana value 3 or less (CR 701.8a, 202.3)"
+cr: ["701.8a", "202.3"]
+verifies: [Culling Sun]
+players:
+  - battlefield: [Plains, Plains, Swamp, Test Wastes, Test Wastes]
+    hand: [Culling Sun]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Culling Sun"
+  - choose: "Pay with Plains, Plains, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Serra Angel] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Weakstone: attacking creatures get -1/-0 (CR 613.4c, 508.1a)"
+cr: ["613.4c", "508.1a"]
+verifies: [Weakstone]
+players:
+  - battlefield: [Weakstone, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Memnite attacks P2"
+expect:
+  pt: { Memnite: [0, 1] }

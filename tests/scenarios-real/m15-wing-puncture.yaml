@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wing Puncture: target creature you control deals damage equal to its power to target creature with flying (CR 120.3)"
+cr: ["120.3", "608.2h"]
+verifies: [Wing Puncture]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Wing Puncture]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wing Puncture"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter] }

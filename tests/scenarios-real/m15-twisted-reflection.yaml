@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Twisted Reflection: choose one: target creature gets -6/-0 (CR 700.2, 611.2c)"
+cr: ["700.2", "611.2c"]
+verifies: [Twisted Reflection]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Twisted Reflection]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Twisted Reflection"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Serra Angel: [-2, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Inspirit: untap target creature; it gets +2/+4 (CR 701.26b, 611.2c)"
+cr: ["701.26b", "611.2c"]
+verifies: [Inspirit]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, { card: Memnite, tapped: true }]
+    hand: [Inspirit]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inspirit"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 5] }
+  tapped: { Memnite: false }

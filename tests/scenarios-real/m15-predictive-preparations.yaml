@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Predictive Preparations: put a +1/+1 counter on each of one or two target creatures (CR 122.1a)"
+cr: ["122.1a", "115.1"]
+verifies: [Predictive Preparations]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite, Ornithopter]
+    hand: [Predictive Preparations]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Predictive Preparations"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Ornithopter: { "+1/+1": 1 } }

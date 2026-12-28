@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Valiant Guard: a 0/3 creature with no abilities (CR 302.1)"
+cr: ["302.1", "208.1"]
+verifies: [Valiant Guard]
+players:
+  - battlefield: [Plains]
+    hand: [Valiant Guard]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Valiant Guard"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Valiant Guard: [0, 3] }

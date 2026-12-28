@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hydroform: target land becomes a 3/3 Elemental with flying; it's still a land (CR 613.1d, 205.1b)"
+cr: ["613.1d", "205.1b"]
+verifies: [Hydroform]
+players:
+  - battlefield: [Forest, Island, Plains]
+    hand: [Hydroform]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hydroform"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  pt: { Plains: [3, 3] }

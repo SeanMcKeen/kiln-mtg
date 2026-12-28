@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spike Soldier: enters with 3 +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Spike Soldier]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Spike Soldier]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spike Soldier"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Spike Soldier: [3, 3] }

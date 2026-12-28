@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tidal Surge: tap up to three target creatures without flying (CR 701.26a, 115.1)"
+cr: ["701.26a", "115.1"]
+verifies: [Tidal Surge]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Tidal Surge]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tidal Surge"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true, Memnite: true }

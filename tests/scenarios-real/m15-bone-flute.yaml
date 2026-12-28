@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bone Flute: {2}, {T}: all creatures get -1/-0 (CR 602.2, 611.2c)"
+cr: ["602.2", "611.2c"]
+verifies: [Bone Flute]
+players:
+  - battlefield: [Bone Flute, Test Wastes, Test Wastes, Memnite]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bone Flute ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [0, 1], Serra Angel: [3, 4] }

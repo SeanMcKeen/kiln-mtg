@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Consuming Sinkhole: choose one: 4 damage to target player or planeswalker (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Consuming Sinkhole]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Consuming Sinkhole]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Consuming Sinkhole"
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 16 }

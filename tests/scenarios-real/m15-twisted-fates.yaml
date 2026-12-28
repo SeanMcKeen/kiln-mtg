@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Twisted Fates: destroy target nonland permanent; put a +1/+1 counter on each creature target player controls (CR 701.8a, 122.1a)"
+cr: ["701.8a", "122.1a"]
+verifies: [Twisted Fates]
+players:
+  - battlefield: [Plains, Plains, Swamp, Test Wastes, Test Wastes, Memnite]
+    hand: [Twisted Fates]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Twisted Fates"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target P1"
+  - choose: "Pay with Plains, Plains, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  counters: { Memnite: { "+1/+1": 1 } }

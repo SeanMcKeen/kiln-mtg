@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rapid Decay: exile up to three target cards from a single graveyard (CR 115.1, 406.1)"
+cr: ["115.1", "406.1"]
+verifies: [Rapid Decay]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Rapid Decay]
+  - graveyard: [Island, Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rapid Decay"
+  - choose: "Target Island"
+  - choose: "Target Swamp"
+  - choose: "Target Forest"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Island, Swamp, Forest] }

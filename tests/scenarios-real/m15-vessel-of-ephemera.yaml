@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Vessel of Ephemera: {2}{W}, sacrifice it: create two 1/1 Spirits with flying (CR 602.2, 111.1)"
+cr: ["602.2", "111.1"]
+verifies: [Vessel of Ephemera]
+players:
+  - battlefield: [Vessel of Ephemera, Plains, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vessel of Ephemera ability 1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Spirit Token, Spirit Token], P1.graveyard: [Vessel of Ephemera] }

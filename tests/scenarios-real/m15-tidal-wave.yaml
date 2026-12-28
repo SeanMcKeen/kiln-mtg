@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tidal Wave: create a 5/5 Wall with defender; sacrifice it at the next end step (CR 111.1, 603.7)"
+cr: ["111.1", "603.7"]
+verifies: [Tidal Wave]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Tidal Wave]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tidal Wave"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Wall Token: [5, 5] }

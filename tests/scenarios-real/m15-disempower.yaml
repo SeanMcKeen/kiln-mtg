@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Disempower: put target artifact or enchantment on top of its owner's library (CR 401.4)"
+cr: ["401.4"]
+verifies: [Disempower]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Disempower]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disempower"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  library_top: { P2: [Memnite] }

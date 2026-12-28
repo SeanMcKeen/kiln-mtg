@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hope Charm: choose one: target player gains 2 life (CR 700.2, 119.3)"
+cr: ["700.2", "119.3"]
+verifies: [Hope Charm]
+players:
+  - battlefield: [Plains]
+    hand: [Hope Charm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hope Charm"
+  - choose: "Mode 2"
+  - choose: "Target P1"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 22 }

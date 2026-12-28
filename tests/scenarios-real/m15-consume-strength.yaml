@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Consume Strength: target creature gets +2/+2; another target creature gets -2/-2 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Consume Strength]
+players:
+  - battlefield: [Swamp, Forest, Test Wastes, Memnite]
+    hand: [Consume Strength]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Consume Strength"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }
+  zones: { P2.graveyard: [Grizzly Bears] }

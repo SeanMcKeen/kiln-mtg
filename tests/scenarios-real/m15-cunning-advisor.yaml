@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cunning Advisor: {T}: target opponent discards a card; activate only during your turn before attackers (CR 602.5b)"
+cr: ["602.2", "602.5b"]
+verifies: [Cunning Advisor]
+players:
+  - battlefield: [Cunning Advisor]
+  - hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cunning Advisor ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

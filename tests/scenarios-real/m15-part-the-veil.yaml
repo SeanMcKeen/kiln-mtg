@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Part the Veil: return all creatures you control to their owner's hand (CR 400.7)"
+cr: ["400.7"]
+verifies: [Part the Veil]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: [Part the Veil]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Part the Veil"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P2.battlefield: [Serra Angel] }
