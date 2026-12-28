@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Nylea's Presence: enchant land; when it enters, draw a card; enchanted land is every basic land type in addition to its other types (CR 303.4, 305.7)"
+cr: ["303.4a", "305.7", "603.6a"]
+verifies: ["Nylea's Presence"]
+players:
+  - battlefield: [Forest, Test Wastes, Plains]
+    hand: ["Nylea's Presence"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nylea's Presence"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  subtypes: { Plains: [Plains, Island, Swamp, Mountain, Forest] }

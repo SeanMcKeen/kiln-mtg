@@ -5538,6 +5538,15 @@ impl Game {
                 )
                 .unwrap_or(0),
                 QuantityExpr::Devotion(colors) => self.devotion(ctx.controller, colors),
+                // CR 903.4: no commander, no colors.
+                QuantityExpr::CommanderIdentityColors => {
+                    self.commander_identity(ctx.controller).map_or(0, |cs| {
+                        kiln_types::Color::ALL
+                            .iter()
+                            .filter(|c| cs.contains(**c))
+                            .count() as i64
+                    })
+                }
                 QuantityExpr::CardsInLibrary(p) => self.player_ref(ctx, p).map_or(0, |p| {
                     i64::try_from(self.player(p).library.len()).unwrap_or(0)
                 }),

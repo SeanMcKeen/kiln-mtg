@@ -3234,6 +3234,9 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                     },
                 })
             }
+        } else if c.lit("pay life equal to the number of colors in your commanders' color identity")
+        {
+            CostPart::PayLife(Quantity::Expr(QuantityExpr::CommanderIdentityColors))
         } else if c.lit("pay ") {
             // "pay x life": X is announced (CR 107.3a; Toxic Deluge).
             let q = if c.lit("x") {
@@ -12395,6 +12398,35 @@ fn static_line(line: &str) -> Option<Ability> {
         this: true,
         ..ObjectFilter::default()
     };
+    // "lands you control are every basic land type in addition to their
+    // other types" (Dryad of the Ilysian Grove; layer 4, CR 305.6, 305.7).
+    // "enchanted land is every basic land type in addition to its other
+    // types" (Nylea's Presence).
+    let every_basic = l
+        .strip_suffix(" are every basic land type in addition to their other types")
+        .and_then(plural_group)
+        .or_else(|| {
+            let group =
+                l.strip_suffix(" is every basic land type in addition to its other types")?;
+            let mut c = Cur::new(group);
+            match filter(&mut c)? {
+                (f, false) if c.done() && f.attached => Some(f),
+                _ => None,
+            }
+        });
+    if let Some(affected) = every_basic
+        && affected.types == ["land"]
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::AddTypes {
+                affected,
+                types: Vec::new(),
+                subtypes: BASIC_LANDWALKS.iter().map(|s| (*s).into()).collect(),
+                outside: false,
+            },
+            condition: None,
+        }));
+    }
     // "nontoken creatures you control are forest lands in addition to their
     // other types" (Ashaya, Soul of the Wild; layer 4, CR 205.1b, 305.6).
     if let Some(head) = l.strip_suffix(" lands in addition to their other types")

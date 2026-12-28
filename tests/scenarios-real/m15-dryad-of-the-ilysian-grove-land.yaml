@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dryad of the Ilysian Grove: you may play an additional land on each of your turns (CR 305.2)"
+cr: ["305.2", "505.6b"]
+verifies: [Dryad of the Ilysian Grove]
+players:
+  - battlefield: [Dryad of the Ilysian Grove]
+    hand: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Island"
+  - choose: "Play Swamp"
+expect:
+  zones: { P1.battlefield: [Dryad of the Ilysian Grove, Island, Swamp] }

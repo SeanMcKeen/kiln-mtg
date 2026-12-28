@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "War Room: {3}, {T}, pay life equal to the number of colors in your commanders' color identity: draw a card (CR 903.4)"
+cr: ["903.4", "119.4"]
+verifies: [War Room]
+players:
+  - battlefield: [War Room, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite]
+    commanders: ["Kinnan, Bonder Prodigy"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate War Room ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  tapped: { War Room: true }
+  life: { P1: 18 }

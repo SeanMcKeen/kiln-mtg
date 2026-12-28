@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Dryad of the Ilysian Grove: lands you control are every basic land type in addition to their other types, so they have each basic land mana ability (CR 305.6, 305.7)"
+cr: ["305.6", "305.7", "613.1d"]
+verifies: [Dryad of the Ilysian Grove]
+players:
+  - battlefield: [Dryad of the Ilysian Grove, Test Wastes]
+  - battlefield: [Test Wastes]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  subtypes: { "Test Wastes": [Plains, Island, Swamp, Mountain, Forest] }

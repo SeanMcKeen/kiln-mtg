@@ -3563,6 +3563,9 @@ pub enum Quantity {
 pub enum QuantityExpr {
     /// The announced X (CR 107.3).
     X,
+    /// "The number of colors in your commanders' color identity" (War
+    /// Room; CR 903.4): 0 without a commander.
+    CommanderIdentityColors,
     PowerOf(ObjectRef),
     /// An object's toughness (last known information once it's gone, CR 608.2h).
     ToughnessOf(ObjectRef),

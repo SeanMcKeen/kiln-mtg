@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Prismatic Omen: lands you control are every basic land type in addition to their other types (CR 305.7)"
+cr: ["305.6", "305.7"]
+verifies: [Prismatic Omen]
+players:
+  - battlefield: [Prismatic Omen, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Test Wastes for {G}"
+expect:
+  pool: { P1: "{G}" }
+  subtypes: { "Test Wastes": [Plains, Island, Swamp, Mountain, Forest] }

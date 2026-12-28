@@ -1630,6 +1630,9 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Untap => "{q}".into(),
             CostPart::TapAttached => "tap enchanted creature".into(),
             CostPart::Exert => "exert ~".into(),
+            CostPart::PayLife(Quantity::Expr(QuantityExpr::CommanderIdentityColors)) => {
+                "pay life equal to the number of colors in your commanders' color identity".into()
+            }
             CostPart::PayLife(q) => format!("pay {} life", qty(q)),
             CostPart::PayEnergy(Quantity::Fixed(n)) => {
                 format!("pay {}", "{e}".repeat(usize::try_from(*n).unwrap_or(0)))
@@ -7180,6 +7183,25 @@ fn static_effect(s: &StaticEffect) -> String {
                 filter_phrase(affected, true),
                 outside_suffix(affected, *outside)
             )
+        }
+        // Dryad of the Ilysian Grove.
+        StaticEffect::AddTypes {
+            affected,
+            types,
+            subtypes,
+            ..
+        } if types.is_empty() && subtypes.len() == 5 => {
+            if affected.attached {
+                format!(
+                    "{} is every basic land type in addition to its other types",
+                    filter_phrase(affected, false)
+                )
+            } else {
+                format!(
+                    "{} are every basic land type in addition to their other types",
+                    filter_phrase(affected, true)
+                )
+            }
         }
         // Maskwood Nexus.
         StaticEffect::AddCreatureTypes {

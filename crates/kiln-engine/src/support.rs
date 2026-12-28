@@ -1318,6 +1318,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::Count(_)
             | QuantityExpr::DistinctNames(_)
             | QuantityExpr::Devotion(_)
+            | QuantityExpr::CommanderIdentityColors
             | QuantityExpr::MostDiscardedThisWay
             | QuantityExpr::GraveyardsWithAtLeast(_)
             | QuantityExpr::LinkedInExile(_)
