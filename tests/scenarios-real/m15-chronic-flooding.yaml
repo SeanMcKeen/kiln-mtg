@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Chronic Flooding: whenever enchanted land becomes tapped, its controller mills three cards (CR 701.17a)"
+cr: ["701.17a", "303.4"]
+verifies: [Chronic Flooding]
+players:
+  - battlefield: [Island, Test Wastes, Forest]
+    hand: [Chronic Flooding]
+    library: [Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chronic Flooding"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Tap Forest for {G}"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island, Swamp, Forest] }

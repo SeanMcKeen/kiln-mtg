@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stall Out: tap target creature or Vehicle, then put three stun counters on it (CR 122.1d)"
+cr: ["122.1d", "701.26a"]
+verifies: [Stall Out]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Stall Out]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stall Out"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }
+  counters: { Serra Angel: { stun: 3 } }

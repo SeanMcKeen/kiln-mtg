@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Rubblehulk: power and toughness equal to the lands you control (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: [Rubblehulk]
+players:
+  - battlefield: [Rubblehulk, Forest, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Rubblehulk: [2, 2] }

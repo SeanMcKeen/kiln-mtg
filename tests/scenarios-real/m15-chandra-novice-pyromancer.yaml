@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Chandra, Novice Pyromancer: -1: add {R}{R} (CR 606.4, 605.1a)"
+cr: ["606.4", "605.1a"]
+verifies: ["Chandra, Novice Pyromancer"]
+players:
+  - battlefield: [{ card: "Chandra, Novice Pyromancer", counters: { loyalty: 5 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chandra, Novice Pyromancer ability 2"
+  - pass_all
+expect:
+  pool: { P1: "{R}{R}" }
+  counters: { "Chandra, Novice Pyromancer": { loyalty: 4 } }

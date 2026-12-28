@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ghoulcaller's Chant: choose one: return target creature card from your graveyard to your hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: ["Ghoulcaller's Chant"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Ghoulcaller's Chant"]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghoulcaller's Chant"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

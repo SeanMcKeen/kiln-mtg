@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Avenging Huntbonder: double strike; whenever it attacks, put a double strike counter on another target attacking creature (CR 122.1b)"
+cr: ["122.1b", "702.4b"]
+verifies: [Avenging Huntbonder]
+players:
+  - battlefield: [Avenging Huntbonder, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Avenging Huntbonder attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 10 }
+  counters: { Grizzly Bears: { double strike: 1 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Toxin Analysis: target creature gains deathtouch and lifelink; investigate (CR 701.16a)"
+cr: ["701.16a", "611.2c"]
+verifies: [Toxin Analysis]
+players:
+  - battlefield: [Swamp, Memnite]
+    hand: [Toxin Analysis]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Toxin Analysis"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Memnite, Clue] }

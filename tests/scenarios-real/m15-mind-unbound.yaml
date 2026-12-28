@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mind Unbound: at the beginning of your upkeep, put a lore counter on it, then draw a card for each lore counter (CR 503.1a)"
+cr: ["503.1a", "122.1"]
+verifies: [Mind Unbound]
+players:
+  - battlefield: [Mind Unbound]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Mind Unbound: { lore: 1 } }

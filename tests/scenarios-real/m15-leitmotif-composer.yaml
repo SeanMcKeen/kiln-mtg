@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Leitmotif Composer: whenever it deals combat damage to a player, draw a card (CR 510.3a)"
+cr: ["510.3a", "121.1"]
+verifies: [Leitmotif Composer]
+players:
+  - battlefield: [Leitmotif Composer]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Leitmotif Composer attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sprouting Vines: search for a basic land card, put it into your hand; storm (CR 702.40a)"
+cr: ["702.40a", "701.23a"]
+verifies: [Sprouting Vines]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Sprouting Vines]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sprouting Vines"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

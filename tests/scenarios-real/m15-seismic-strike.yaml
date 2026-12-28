@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Seismic Strike: damage to target creature equal to the Mountains you control (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Seismic Strike]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Seismic Strike]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seismic Strike"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Serra Angel] }

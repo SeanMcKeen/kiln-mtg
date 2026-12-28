@@ -4822,7 +4822,19 @@ impl Game {
                         };
                         self.copy_values_with(id, &e, granter)
                     } else {
-                        self.copy_values_with(id, except, granter)
+                        // "Return target creature to its owner's hand. You
+                        // create a token that's a copy of that creature"
+                        // (Supplant Form): it has left, so the copy uses the
+                        // card as it last existed on the battlefield
+                        // (CR 608.2h, 707.2).
+                        self.copy_values_with(id, except, granter).or_else(|| {
+                            t.ctx
+                                .lki
+                                .iter()
+                                .rev()
+                                .find(|k| k.id == id && k.zone == ZoneId::Battlefield)
+                                .and_then(|k| self.printed_copy_values(k.def, except, granter))
+                        })
                     };
                     // CR 707.2: each token copies the same values.
                     if let Some(cv) = cv {

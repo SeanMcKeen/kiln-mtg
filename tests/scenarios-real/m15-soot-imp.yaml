@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Soot Imp: whenever a player casts a nonblack spell, that player loses 1 life (CR 601.2i)"
+cr: ["601.2i", "119.3"]
+verifies: [Soot Imp]
+players:
+  - battlefield: [Soot Imp]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+expect:
+  life: { P1: 19 }

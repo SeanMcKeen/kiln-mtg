@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Nomad Stadium: {T}: add {W}; it deals 1 damage to you (CR 106.4, 605.1a)"
+cr: ["106.4", "605.1a"]
+verifies: [Nomad Stadium]
+players:
+  - battlefield: [Nomad Stadium]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Nomad Stadium for {W}"
+expect:
+  pool: { P1: "{W}" }
+  life: { P1: 19 }

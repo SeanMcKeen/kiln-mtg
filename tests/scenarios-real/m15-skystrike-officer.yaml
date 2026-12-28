@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Skystrike Officer: whenever it attacks, create a 1/1 Soldier artifact creature (CR 508.1m)"
+cr: ["508.1m", "111.1"]
+verifies: [Skystrike Officer]
+players:
+  - battlefield: [Skystrike Officer]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Skystrike Officer attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1] }
+  life: { P2: 18 }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Quicksilver Dagger: enchanted creature has \"{T}: 1 damage to target player or planeswalker; you draw a card\" (CR 613.1f)"
+cr: ["613.1f", "602.2"]
+verifies: [Quicksilver Dagger]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Grizzly Bears]
+    hand: [Quicksilver Dagger]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quicksilver Dagger"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Island] }

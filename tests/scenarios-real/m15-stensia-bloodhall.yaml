@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Stensia Bloodhall: {3}{B}{R}, {T}: 2 damage to target player or planeswalker (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Stensia Bloodhall]
+players:
+  - battlefield: [Stensia Bloodhall, Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stensia Bloodhall ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Galepowder Mage: whenever it attacks, exile another target creature; return it at the beginning of the next end step (CR 610.3)"
+cr: ["610.3", "508.1m"]
+verifies: [Galepowder Mage]
+players:
+  - battlefield: [Galepowder Mage]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Galepowder Mage attacks P2"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

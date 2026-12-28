@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Wing It: target creature gets +2/+2; put a flying counter on it; scry 1 (CR 122.1b, 701.22a)"
+cr: ["122.1b", "701.22a"]
+verifies: [Wing It]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Wing It]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wing It"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  pt: { Memnite: [3, 3] }
+  counters: { Memnite: { flying: 1 } }

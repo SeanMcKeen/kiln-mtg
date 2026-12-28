@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Misty Mountains Raider: whenever you attack, amass Goblins 2 (CR 701.47a)"
+cr: ["701.47a", "508.1m"]
+verifies: [Misty Mountains Raider]
+players:
+  - battlefield: [Misty Mountains Raider]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Misty Mountains Raider attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Goblin Army Token: [2, 2] }
+  life: { P2: 16 }

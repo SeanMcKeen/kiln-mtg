@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Wizardry: create two 1/1 Goblin Wizards with prowess (CR 111.1)"
+cr: ["111.1", "702.108a"]
+verifies: [Goblin Wizardry]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Goblin Wizardry]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Goblin Wizardry"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Goblin Wizard Token, Goblin Wizard Token] }

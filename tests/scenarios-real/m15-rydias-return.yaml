@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rydia's Return: choose one: creatures you control get +3/+3 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: ["Rydia's Return"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: ["Rydia's Return"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rydia's Return"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 4] }

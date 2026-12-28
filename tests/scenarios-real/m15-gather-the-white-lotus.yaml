@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Gather the White Lotus: create a 1/1 Ally for each Plains you control; scry 2 (CR 701.22a)"
+cr: ["701.22a", "111.1"]
+verifies: [Gather the White Lotus]
+players:
+  - battlefield: [Plains, Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Gather the White Lotus]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gather the White Lotus"
+  - choose: "Pay with Plains, Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on bottom Island"
+  - choose: "Stop"
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Test Wastes, Test Wastes, Ally Token, Ally Token, Ally Token] }
+  library_top: { P1: [Swamp] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Magus of the Bazaar: {T}: draw two cards, then discard three cards (CR 602.2)"
+cr: ["602.2", "701.9a"]
+verifies: [Magus of the Bazaar]
+players:
+  - battlefield: [Magus of the Bazaar]
+    hand: [Island]
+    library: [Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magus of the Bazaar ability 1"
+  - pass_all
+expect:
+  zones: { P1.hand: [], P1.graveyard: [Island, Memnite, Swamp] }

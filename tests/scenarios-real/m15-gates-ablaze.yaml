@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gates Ablaze: X damage to each creature, X the Gates you control (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Gates Ablaze]
+players:
+  - battlefield: [Gateway Plaza, Mountain, Test Wastes, Test Wastes]
+    hand: [Gates Ablaze]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gates Ablaze"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Grizzly Bears] }

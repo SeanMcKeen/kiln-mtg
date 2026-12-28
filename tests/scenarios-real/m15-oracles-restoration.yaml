@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Oracle's Restoration: target creature you control gets +1/+1; you draw a card and gain 1 life (CR 611.2c)"
+cr: ["611.2c", "121.1"]
+verifies: ["Oracle's Restoration"]
+players:
+  - battlefield: [Forest, Memnite]
+    hand: ["Oracle's Restoration"]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oracle's Restoration"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }
+  zones: { P1.hand: [Island] }
+  life: { P1: 21 }

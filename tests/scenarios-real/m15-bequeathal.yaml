@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Bequeathal: when enchanted creature dies, you draw two cards (CR 603.10a)"
+cr: ["603.10a", "121.1"]
+verifies: [Bequeathal]
+players:
+  - battlefield: [Forest, Mountain, Grizzly Bears]
+    hand: [Bequeathal, Lightning Bolt]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bequeathal"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }

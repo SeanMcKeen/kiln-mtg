@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Seized from Slumber: costs {3} less if it targets a tapped creature; destroy target creature (CR 601.2f)"
+cr: ["601.2f", "701.8a"]
+verifies: [Seized from Slumber]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Seized from Slumber]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seized from Slumber"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Firemind's Research: whenever you cast an instant or sorcery spell, put a charge counter on it (CR 601.2i)"
+cr: ["601.2i", "122.1"]
+verifies: ["Firemind's Research"]
+players:
+  - battlefield: ["Firemind's Research", Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  counters: { "Firemind's Research": { charge: 1 } }

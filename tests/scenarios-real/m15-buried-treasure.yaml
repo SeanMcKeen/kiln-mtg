@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Buried Treasure: {T}, sacrifice it: add one mana of any color (CR 106.4, 605.1a)"
+cr: ["106.4", "605.1a"]
+verifies: [Buried Treasure]
+players:
+  - battlefield: [Buried Treasure]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Buried Treasure for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

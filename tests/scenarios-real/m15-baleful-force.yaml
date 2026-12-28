@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Baleful Force: at the beginning of each upkeep, you draw a card and you lose 1 life (CR 503.1a)"
+cr: ["503.1a", "121.1"]
+verifies: [Baleful Force]
+players:
+  - battlefield: [Baleful Force]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }

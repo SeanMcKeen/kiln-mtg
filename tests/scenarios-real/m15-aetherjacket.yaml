@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Aetherjacket: {2}, {T}, sacrifice it: destroy another target artifact (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: [Aetherjacket]
+players:
+  - battlefield: [Aetherjacket, Test Wastes, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Aetherjacket ability 3"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: [Aetherjacket] }

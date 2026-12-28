@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pharika's Libation: choose one: target opponent sacrifices a creature of their choice (CR 700.2, 701.21a)"
+cr: ["700.2", "701.21a"]
+verifies: ["Pharika's Libation"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Pharika's Libation"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pharika's Libation"
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "No One Left Behind: costs {3} less if it targets a creature card with mana value 3 or less; return target creature card to the battlefield (CR 601.2f)"
+cr: ["601.2f", "400.7"]
+verifies: [No One Left Behind]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [No One Left Behind]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast No One Left Behind"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Grizzly Bears] }

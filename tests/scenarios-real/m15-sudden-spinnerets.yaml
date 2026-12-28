@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sudden Spinnerets: target creature gets +1/+3; put a reach counter on it; untap it (CR 122.1b)"
+cr: ["122.1b", "701.26b"]
+verifies: [Sudden Spinnerets]
+players:
+  - battlefield: [Forest, { card: Memnite, tapped: true }]
+    hand: [Sudden Spinnerets]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sudden Spinnerets"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 4] }
+  counters: { Memnite: { reach: 1 } }
+  tapped: { Memnite: false }

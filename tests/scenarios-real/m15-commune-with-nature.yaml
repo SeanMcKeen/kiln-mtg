@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Commune with Nature: look at the top five; you may put a creature card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Commune with Nature]
+players:
+  - battlefield: [Forest]
+    hand: [Commune with Nature]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Commune with Nature"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Island] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glorious Decay: choose one: destroy target artifact (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Glorious Decay]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Glorious Decay]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glorious Decay"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

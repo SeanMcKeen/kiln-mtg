@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Repository Skaab: exploit; when it exploits a creature, return target instant or sorcery card from your graveyard to your hand (CR 702.110a)"
+cr: ["702.110a", "603.2"]
+verifies: [Repository Skaab]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Repository Skaab]
+    graveyard: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Repository Skaab"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Sacrifice Memnite (P1)"
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt], P1.graveyard: [Memnite] }

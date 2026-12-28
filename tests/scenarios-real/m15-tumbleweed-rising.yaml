@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tumbleweed Rising: create an X/X Elemental, X the greatest power among creatures you control (CR 608.2h)"
+cr: ["608.2h", "111.1"]
+verifies: [Tumbleweed Rising]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears]
+    hand: [Tumbleweed Rising]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tumbleweed Rising"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Elemental Token: [2, 2] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Angelic Benediction: exalted; whenever a creature you control attacks alone, you may tap target creature (CR 702.83a)"
+cr: ["702.83a", "701.26a"]
+verifies: [Angelic Benediction]
+players:
+  - battlefield: [Angelic Benediction, Grizzly Bears]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Put Angelic Benediction ability 2 on the stack"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }
+  life: { P2: 17 }

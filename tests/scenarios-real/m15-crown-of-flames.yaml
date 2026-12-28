@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crown of Flames: {R}: enchanted creature gets +1/+0 (CR 602.2)"
+cr: ["602.2", "303.4"]
+verifies: [Crown of Flames]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: [Crown of Flames]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crown of Flames"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Activate Crown of Flames ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

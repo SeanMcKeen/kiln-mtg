@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jeskai Shrinekeeper: whenever it deals combat damage to a player, you gain 1 life and draw a card (CR 510.3a)"
+cr: ["510.3a", "702.10b"]
+verifies: [Jeskai Shrinekeeper]
+players:
+  - battlefield: [Jeskai Shrinekeeper]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Jeskai Shrinekeeper attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 17 }
+  zones: { P1.hand: [Island] }
