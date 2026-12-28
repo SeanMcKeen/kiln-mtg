@@ -1408,10 +1408,27 @@ impl Game {
         if cands.len() < 2 || !matches!(layer, 4 | 6) {
             return cands[0];
         }
+        // What applying each candidate would make of the objects it affects,
+        // worked out once per candidate rather than once per pair.
+        let mut changes: Vec<Option<Vec<(ObjectId, usize, Characteristics)>>> =
+            vec![None; cands.len()];
         for &a in cands {
-            let depends = cands
-                .iter()
-                .any(|&b| b != a && self.depends_on(board, &live[a], &live[b], layer));
+            // Once started, an effect keeps applying to the same objects
+            // (CR 613.6): it depends on nothing.
+            if live[a].set.is_some() {
+                return a;
+            }
+            let mut depends = false;
+            for (k, &b) in cands.iter().enumerate() {
+                if b == a {
+                    continue;
+                }
+                let ch = changes[k].get_or_insert_with(|| self.changes_of(board, &live[b], layer));
+                if self.depends_on(board, &live[a], ch, layer) {
+                    depends = true;
+                    break;
+                }
+            }
             if !depends {
                 return a;
             }
@@ -1419,42 +1436,59 @@ impl Game {
         cands[0]
     }
 
-    /// CR 613.8a: whether applying `b` (in `layer`) would change whether `a`
-    /// exists or what it applies to. `b` changes only the objects it
-    /// affects, so only those are re-checked.
-    fn depends_on(&self, board: &Board, a: &Live<'_>, b: &Live<'_>, layer: u8) -> bool {
-        // Once started, an effect keeps applying to the same objects (CR 613.6).
-        if a.set.is_some() {
-            return false;
-        }
+    /// The objects effect `b` affects in `layer`, with their board position
+    /// and their characteristics after `b` applies.
+    fn changes_of(
+        &self,
+        board: &Board,
+        b: &Live<'_>,
+        layer: u8,
+    ) -> Vec<(ObjectId, usize, Characteristics)> {
         let set_b = b
             .set
             .clone()
             .unwrap_or_else(|| self.affected_set(board, b, layer));
+        let mut out = Vec::with_capacity(set_b.len());
+        for id in set_b {
+            let Some(i) = board.pos(id) else {
+                continue;
+            };
+            let mut after = board.chars[i].clone();
+            for part in b.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
+                self.apply_part(&mut after, *part, b.source.map(|(s, _)| s));
+            }
+            out.push((id, i, after));
+        }
+        out
+    }
+
+    /// CR 613.8a: whether applying an effect (its `changes_of`) would change
+    /// whether `a` exists or what it applies to. That effect changes only the
+    /// objects it affects, so only those are re-checked.
+    fn depends_on(
+        &self,
+        board: &Board,
+        a: &Live<'_>,
+        changes: &[(ObjectId, usize, Characteristics)],
+        layer: u8,
+    ) -> bool {
         let filter_a = a
             .parts
             .iter()
             .find(|p| layer_of(**p) == Some(layer))
             .and_then(|p| filter_of(*p));
         let this_a = a.source.map(|(s, _)| s);
-        for id in set_b {
-            let Some(i) = board.pos(id) else {
-                continue;
-            };
-            let before = &board.chars[i];
-            let mut after = before.clone();
-            for part in b.parts.iter().filter(|p| layer_of(**p) == Some(layer)) {
-                self.apply_part(&mut after, *part, b.source.map(|(s, _)| s));
-            }
+        for (id, i, after) in changes {
+            let before = &board.chars[*i];
             if let Some((source, ability)) = a.source
-                && source == id
+                && source == *id
                 && before.abilities.contains(&ability) != after.abilities.contains(&ability)
             {
                 return true;
             }
             if let Some(f) = filter_a
-                && self.chars_match(before, id, f, a.controller, this_a)
-                    != self.chars_match(&after, id, f, a.controller, this_a)
+                && self.chars_match(before, *id, f, a.controller, this_a)
+                    != self.chars_match(after, *id, f, a.controller, this_a)
             {
                 return true;
             }
