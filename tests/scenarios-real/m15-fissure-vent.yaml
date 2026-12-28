@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fissure Vent: choose one or both: destroy target artifact (CR 700.2, 701.8a)"
+cr: ["700.2", "701.8a"]
+verifies: [Fissure Vent]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Fissure Vent]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fissure Vent"
+  - choose: "Mode 1"
+  - choose: "No more modes"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

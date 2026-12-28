@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Narrow Escape: return target permanent you control to its owner's hand; you gain 4 life (CR 400.7, 119.3)"
+cr: ["400.7", "119.3"]
+verifies: [Narrow Escape]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [Narrow Escape]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Narrow Escape"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P1: 24 }

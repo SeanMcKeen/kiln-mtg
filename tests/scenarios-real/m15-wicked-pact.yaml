@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wicked Pact: destroy two target nonblack creatures; you lose 5 life (CR 701.8a, 119.3)"
+cr: ["701.8a", "119.3"]
+verifies: [Wicked Pact]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Wicked Pact]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wicked Pact"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel, Grizzly Bears] }
+  life: { P1: 15 }

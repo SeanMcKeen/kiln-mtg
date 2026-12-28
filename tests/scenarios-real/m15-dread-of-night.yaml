@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Dread of Night: white creatures get -1/-1 (CR 613.4c, 105.2)"
+cr: ["613.4c", "105.2"]
+verifies: [Dread of Night]
+players:
+  - battlefield: [Dread of Night]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Serra Angel: [3, 3], Grizzly Bears: [2, 2] }

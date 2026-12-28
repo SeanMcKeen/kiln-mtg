@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Turn to Dust: destroy target Equipment; add {G} (CR 701.8a, 106.4)"
+cr: ["701.8a", "106.4"]
+verifies: [Turn to Dust]
+players:
+  - battlefield: [Forest]
+    hand: [Turn to Dust]
+  - battlefield: [Bonesplitter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Turn to Dust"
+  - choose: "Target Bonesplitter (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Bonesplitter] }
+  pool: { P1: "{G}" }

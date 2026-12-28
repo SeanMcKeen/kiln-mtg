@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Unconventional Tactics: target creature gets +3/+3 and gains flying (CR 611.2c)"
+cr: ["611.2c", "702.9a"]
+verifies: [Unconventional Tactics]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [Unconventional Tactics]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unconventional Tactics"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 4] }

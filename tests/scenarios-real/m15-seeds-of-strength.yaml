@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seeds of Strength: three targets may be the same creature; it gets +1/+1 three times (CR 115.3, 611.2c)"
+cr: ["115.3", "611.2c"]
+verifies: [Seeds of Strength]
+players:
+  - battlefield: [Forest, Plains, Memnite]
+    hand: [Seeds of Strength]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seeds of Strength"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 4] }

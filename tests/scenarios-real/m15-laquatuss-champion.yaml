@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Laquatus's Champion: when it enters, target player loses 6 life (CR 603.2, 119.3)"
+cr: ["603.2", "119.3"]
+verifies: ["Laquatus's Champion"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Laquatus's Champion"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Laquatus's Champion"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 14 }

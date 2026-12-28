@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Font of Ire: {3}{R}, sacrifice it: 5 damage to target player or planeswalker (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Font of Ire]
+players:
+  - battlefield: [Font of Ire, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Font of Ire ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.graveyard: [Font of Ire] }

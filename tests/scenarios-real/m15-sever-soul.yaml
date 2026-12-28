@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sever Soul: destroy target nonblack creature; you gain life equal to its toughness (CR 701.8a, 608.2h)"
+cr: ["701.8a", "608.2h"]
+verifies: [Sever Soul]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sever Soul]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sever Soul"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  life: { P1: 24 }

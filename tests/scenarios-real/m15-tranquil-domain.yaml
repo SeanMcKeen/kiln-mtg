@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tranquil Domain: destroy all non-Aura enchantments (CR 701.8a, 303.4)"
+cr: ["701.8a", "303.4"]
+verifies: [Tranquil Domain]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Tranquil Domain]
+  - battlefield: [Shadows of the Past, Contemplation]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tranquil Domain"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past, Contemplation] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Supply Drop: when it enters, target creature you control gets +2/+2 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Supply Drop]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Supply Drop]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Supply Drop"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }

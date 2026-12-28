@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fodder Cannon: {4}, {T}, sacrifice a creature: 4 damage to target creature (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Fodder Cannon]
+players:
+  - battlefield: [Fodder Cannon, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fodder Cannon ability 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P1.graveyard: [Memnite] }

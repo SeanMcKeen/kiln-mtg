@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Devastate: destroy target land; 1 damage to each creature and each player (CR 701.8a, 120.3)"
+cr: ["701.8a", "120.3"]
+verifies: [Devastate]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Devastate]
+  - battlefield: [Island, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Devastate"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Memnite] }
+  life: { P1: 19, P2: 19 }

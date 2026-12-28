@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Purge the Profane: target opponent discards two cards and you gain 2 life (CR 701.9a, 119.3)"
+cr: ["701.9a", "119.3"]
+verifies: [Purge the Profane]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Test Wastes]
+    hand: [Purge the Profane]
+  - hand: [Island, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Purge the Profane"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Swamp] }
+  life: { P1: 22 }

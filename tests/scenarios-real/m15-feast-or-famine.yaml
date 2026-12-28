@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Feast or Famine: choose one: create a 2/2 Zombie (CR 700.2, 111.1)"
+cr: ["700.2", "111.1"]
+verifies: [Feast or Famine]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Feast or Famine]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feast or Famine"
+  - choose: "Mode 1"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Zombie Token: [2, 2] }

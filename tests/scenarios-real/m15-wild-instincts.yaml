@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wild Instincts: target creature you control gets +2/+2; it fights target creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "611.2c"]
+verifies: [Wild Instincts]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Wild Instincts]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wild Instincts"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [4, 4] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Undo: return two target creatures to their owners' hands (CR 400.7)"
+cr: ["400.7"]
+verifies: [Undo]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Undo]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Undo"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel, Grizzly Bears] }

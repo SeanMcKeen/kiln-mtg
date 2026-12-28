@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Engineered Might: choose one: target creature gets +5/+5 and gains trample (CR 700.2, 611.2c)"
+cr: ["700.2", "611.2c"]
+verifies: [Engineered Might]
+players:
+  - battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Engineered Might]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Engineered Might"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [6, 6] }

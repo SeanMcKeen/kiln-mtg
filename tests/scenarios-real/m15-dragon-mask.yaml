@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dragon Mask: {3}, {T}: target creature you control gets +2/+2 (CR 602.2, 611.2c)"
+cr: ["602.2", "611.2c"]
+verifies: [Dragon Mask]
+players:
+  - battlefield: [Dragon Mask, Test Wastes, Test Wastes, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dragon Mask ability 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }
