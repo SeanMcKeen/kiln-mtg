@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ogre Menial: {R}: +1/+0 until end of turn (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Ogre Menial]
+players:
+  - battlefield: [Ogre Menial, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ogre Menial ability 2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Ogre Menial: [1, 4] }

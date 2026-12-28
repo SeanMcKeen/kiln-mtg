@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Headlong Rush: attacking creatures gain first strike until end of turn; the attacking Bears kill the blocking Bears first (CR 702.7b, 510.4)"
+cr: ["702.7b", "510.4"]
+verifies: [Headlong Rush]
+players:
+  - hand: ["Headlong Rush"]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Grizzly Bears (P1)" }
+  - choose: "Cast Headlong Rush"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Test Wastes], P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Moltensteel Dragon: {R/P}: +1/+0 until end of turn, paid with red mana (CR 107.4f, 611.2c)"
+cr: ["107.4f", "611.2c"]
+verifies: [Moltensteel Dragon]
+players:
+  - battlefield: [Moltensteel Dragon, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Moltensteel Dragon ability 2"
+  - choose: "Pay {R/P} with {R}"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Moltensteel Dragon: [5, 4] }
+  life: { P1: 20 }

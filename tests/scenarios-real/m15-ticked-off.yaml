@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Ticked Off: target creature gains double strike; the unblocked Bears deal 4 (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: [Ticked Off]
+players:
+  - hand: [Ticked Off]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ticked Off"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

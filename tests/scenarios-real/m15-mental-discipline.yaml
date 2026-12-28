@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mental Discipline: {1}{U}, discard a card: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Mental Discipline]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Mental Discipline, Island, Test Wastes]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mental Discipline ability 1"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Hill Giant] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Warmth: whenever an opponent casts a red spell, you gain 2 life (CR 603.2)"
+cr: ["603.2", "601.2i"]
+verifies: [Warmth]
+players:
+  - battlefield: [Warmth]
+  - hand: [Raging Goblin]
+    battlefield: [Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Raging Goblin" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+expect:
+  life: { P1: 22 }

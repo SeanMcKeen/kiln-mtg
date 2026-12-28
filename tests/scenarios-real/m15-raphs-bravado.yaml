@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Raph's Bravado: during your turn, attacking creatures get +1/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Raph's Bravado"]
+players:
+  - battlefield: ["Raph's Bravado", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+expect:
+  pt: { Grizzly Bears: [3, 2] }
