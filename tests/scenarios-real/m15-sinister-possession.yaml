@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sinister Possession: whenever enchanted creature attacks or blocks, its controller loses 2 life (CR 508.3a)"
+cr: ["508.3a", "509.3a"]
+verifies: [Sinister Possession]
+players:
+  - hand: [Sinister Possession]
+    battlefield: [Grizzly Bears, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sinister Possession"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  life: { P1: 18 }

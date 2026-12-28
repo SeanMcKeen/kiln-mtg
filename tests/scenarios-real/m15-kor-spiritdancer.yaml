@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kor Spiritdancer: +2/+2 for each Aura attached to it; whenever you cast an Aura spell, you may draw a card (CR 303.4, 603.2)"
+cr: ["303.4", "613.4c", "603.2"]
+verifies: [Kor Spiritdancer]
+players:
+  - hand: [Spectral Steel]
+    battlefield: [Kor Spiritdancer, Plains, Test Wastes]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Steel"
+  - choose: "Target Kor Spiritdancer (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  pt: { Kor Spiritdancer: [4, 6] }
+  zones: { P1.hand: [Memnite] }

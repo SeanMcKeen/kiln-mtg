@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Havengul Skaab: whenever it attacks, return another creature you control to its owner's hand (CR 508.3a)"
+cr: ["508.3a", "603.2"]
+verifies: [Havengul Skaab]
+players:
+  - battlefield: [Havengul Skaab, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Havengul Skaab attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

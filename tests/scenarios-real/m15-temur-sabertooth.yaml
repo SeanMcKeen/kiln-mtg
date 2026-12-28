@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Temur Sabertooth: {1}{G}: you may return another creature you control; if you do, it gains indestructible (CR 702.12b)"
+cr: ["702.12b", "608.2c"]
+verifies: [Temur Sabertooth]
+players:
+  - battlefield: [Temur Sabertooth, Grizzly Bears, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Temur Sabertooth ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

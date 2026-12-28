@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Nullify: counter target creature or Aura spell (CR 701.6a)"
+cr: ["701.6a"]
+verifies: [Nullify]
+players:
+  - hand: [Nullify]
+    battlefield: [Island, Island]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Nullify"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

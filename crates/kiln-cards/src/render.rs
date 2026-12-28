@@ -5571,6 +5571,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 color_word(&cs.to_string())
             )
         }
+        Effect::Become {
+            what,
+            base_pt: None,
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: false,
+            colors: Some(cs),
+            x_pt: false,
+            all_creature_types: false,
+        } if add_subtypes.is_empty() && add_types.is_empty() && remove_types.is_empty() && *cs == kiln_types::Colors::COLORLESS => {
+            format!("{} becomes colorless until end of turn", objects(what, t))
+        }
         // "it's a Phyrexian in addition to its other types" (Portal to Phyrexia).
         Effect::Become {
             what: ObjectSet::One(ObjectRef::Target(_)),
@@ -6696,6 +6709,13 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a.this && b.this) => {
             "whenever ~ attacks or blocks".into()
         }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Attacks(a), Trigger::Blocks(b)] if a == b) =>
+        {
+            let [Trigger::Attacks(a), _] = v.as_slice() else {
+                unreachable!()
+            };
+            format!("whenever a {} attacks or blocks", filter_phrase(a, false))
+        }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Dies(a), Trigger::Dies(b)] if a.this && b.other) => {
             match v.as_slice() {
                 [_, Trigger::Dies(b)] => format!("whenever ~ or {} dies", filter_phrase(b, false)),
@@ -7420,12 +7440,16 @@ fn group_phrase(f: &ObjectFilter) -> String {
     if f.any_of.is_empty() {
         return filter_phrase(f, true);
     }
-    let mut out = f
+    let parts = f
         .any_of
         .iter()
         .map(|g| filter_phrase(g, true))
-        .collect::<Vec<_>>()
-        .join(" and ");
+        .collect::<Vec<_>>();
+    // "artifacts, creatures, and lands" (Frozen Aether).
+    let mut out = match parts.as_slice() {
+        [init @ .., last] if init.len() >= 2 => format!("{}, and {last}", init.join(", ")),
+        _ => parts.join(" and "),
+    };
     match f.controller {
         PlayerRel::You => out.push_str(" you control"),
         PlayerRel::Opponent => out.push_str(" your opponents control"),

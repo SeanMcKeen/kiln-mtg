@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Frozen Aether: artifacts, creatures and lands your opponents control enter tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: [Frozen Aether]
+players:
+  - battlefield: [Frozen Aether]
+  - hand: [Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Play Forest }
+expect:
+  tapped: { Forest: true }

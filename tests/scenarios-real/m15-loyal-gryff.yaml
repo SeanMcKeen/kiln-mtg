@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Loyal Gryff: when it enters, you may return another creature you control to its owner's hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Loyal Gryff]
+players:
+  - hand: ["Loyal Gryff"]
+    battlefield: [Plains, Test Wastes, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Loyal Gryff"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

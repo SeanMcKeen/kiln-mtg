@@ -697,9 +697,13 @@ fn effect(e: &Effect) -> Check {
             add_subtypes,
             add_types,
             remove_types,
+            colors,
+            all_creature_types,
             ..
         } => {
             if base_pt.is_none()
+                && colors.is_none()
+                && !all_creature_types
                 && add_subtypes.is_empty()
                 && add_types.is_empty()
                 && remove_types.is_empty()

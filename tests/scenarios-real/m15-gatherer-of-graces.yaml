@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gatherer of Graces: +1/+1 for each Aura attached to it (CR 303.4, 613.4c)"
+cr: ["303.4", "613.4c"]
+verifies: [Gatherer of Graces]
+players:
+  - hand: [Spectral Steel]
+    battlefield: ["Gatherer of Graces", Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Steel"
+  - choose: "Target Gatherer of Graces (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Gatherer of Graces": [4, 5] }

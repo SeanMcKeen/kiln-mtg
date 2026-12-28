@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Luminous Wake: whenever enchanted creature attacks or blocks, you gain 4 life (CR 508.3a)"
+cr: ["508.3a", "509.3a"]
+verifies: [Luminous Wake]
+players:
+  - hand: [Luminous Wake]
+    battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Luminous Wake"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  life: { P1: 24 }

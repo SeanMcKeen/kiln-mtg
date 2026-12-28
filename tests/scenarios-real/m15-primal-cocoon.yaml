@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Primal Cocoon: whenever enchanted creature attacks or blocks, sacrifice this Aura (CR 508.3a)"
+cr: ["508.3a", "509.3a"]
+verifies: [Primal Cocoon]
+players:
+  - hand: [Primal Cocoon]
+    battlefield: [Grizzly Bears, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primal Cocoon"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Primal Cocoon] }

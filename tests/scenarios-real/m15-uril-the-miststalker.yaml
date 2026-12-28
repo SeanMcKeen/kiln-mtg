@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Uril, the Miststalker: +2/+2 for each Aura attached to it (CR 303.4, 613.4c)"
+cr: ["303.4", "613.4c"]
+verifies: ["Uril, the Miststalker"]
+players:
+  - hand: [Spectral Steel]
+    battlefield: ["Uril, the Miststalker", Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Steel"
+  - choose: "Target Uril, the Miststalker (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Uril, the Miststalker": [9, 9] }

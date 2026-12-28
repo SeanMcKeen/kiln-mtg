@@ -2235,11 +2235,12 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
 }
 
 /// The basic land types as nouns: (singular, plural, subtype).
-const BASIC_LAND_TYPES: [(&str, &str, &str); 14] = [
+const BASIC_LAND_TYPES: [(&str, &str, &str); 15] = [
     ("treasure", "treasures", "Treasure"),
     ("food", "foods", "Food"),
     ("clue", "clues", "Clue"),
     ("equipment", "equipment", "Equipment"),
+    ("aura", "auras", "Aura"),
     ("vehicle", "vehicles", "Vehicle"),
     ("powerstone", "powerstones", "Powerstone"),
     ("cave", "caves", "Cave"),
@@ -8757,7 +8758,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "that creature is black and is a nightmare in addition to its other
     // creature types" (Chainer): for as long as it's on the battlefield
     // (layers 4 and 5, CR 205.1b, 105.3, 611.2a).
+    // "~ becomes colorless until end of turn" (Raging Spirit; layer 5,
+    // CR 105.2c, 613.1e).
     let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" becomes colorless until end of turn")
+    {
+        *c = probe;
+        return Some(Effect::Become {
+            what,
+            base_pt: None,
+            add_subtypes: Vec::new(),
+            add_types: Vec::new(),
+            remove_types: Vec::new(),
+            permanent: false,
+            colors: Some(kiln_types::Colors::COLORLESS),
+            x_pt: false,
+            all_creature_types: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
         && probe.lit(" is ")
@@ -9158,11 +9179,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     // "return a land you control to its owner's hand" (not targeted).
     let mut probe = *c;
-    if probe.lit("return ")
-        && let Some(n) = probe.number()
+    // "return another permanent you control to its owner's hand".
+    let another = probe.lit("return another ");
+    if (another || probe.lit("return "))
+        && let Some(n) = if another { Some(1) } else { probe.number() }
     {
-        probe.lit(" ");
-        if let Some((f, plural)) = filter(&mut probe)
+        if !another {
+            probe.lit(" ");
+        }
+        if let Some((mut f, plural)) = filter(&mut probe)
+            && {
+                f.other |= another;
+                true
+            }
             && plural == (n != 1)
             && f.controller == PlayerRel::You
             && (probe.lit(" to its owner's hand") || probe.lit(" to their owner's hand"))
@@ -12723,6 +12752,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             Trigger::Enters(f)
         } else if c.lit(" dies") {
             Trigger::Dies(f)
+        } else if c.lit(" attacks or blocks") {
+            // "whenever enchanted creature attacks or blocks" (CR 508.3a, 509.3a).
+            Trigger::AnyOf(vec![Trigger::Attacks(f.clone()), Trigger::Blocks(f)])
         } else if c.lit(" attacks alone") {
             // "whenever a creature you control attacks alone" (CR 506.5).
             Trigger::AttacksAlone(f)
@@ -12813,6 +12845,8 @@ fn trigger_about_other(t: &Trigger) -> bool {
         // "whenever ~ deals combat damage to a creature, tap that creature":
         // the creature dealt damage.
         Trigger::DealsCombatDamageToCreature(_) => true,
+        // "whenever enchanted creature attacks or blocks": each part's object.
+        Trigger::AnyOf(v) => !v.is_empty() && v.iter().all(trigger_about_other),
         _ => false,
     }
 }
@@ -16200,6 +16234,8 @@ fn keyword_list(c: &mut Cur) -> Option<Vec<Keyword>> {
 /// "artifacts and lands", "creatures and nonbasic lands your opponents
 /// control": plural filters joined by "and", one controller for all.
 fn plural_group(text: &str) -> Option<ObjectFilter> {
+    // "artifacts, creatures, and lands your opponents control" (Frozen Aether).
+    let text = text.replace(", and ", " and ").replace(", ", " and ");
     let parts: Vec<&str> = text.split(" and ").collect();
     let mut filters = Vec::new();
     for p in &parts {
@@ -16383,6 +16419,45 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn auras_attacks_or_blocks_and_oxford_groups() {
+        // CR 303.4.
+        let p = one(
+            "Graceblade Artisan gets +2/+2 for each Aura attached to it.",
+            "Graceblade Artisan",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        // "its controller" is the enchanted creature's (CR 508.3a).
+        let p = one(
+            "Whenever enchanted creature attacks or blocks, its controller loses 3 life.",
+            "Contaminated Bond",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains("triggering"), "{json}");
+        // CR 614.1c.
+        let p = one(
+            "Artifacts, creatures, and lands your opponents control enter tapped.",
+            "Frozen Aether",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        let p = one(
+            "When Yarok's Wavecrasher enters, return another creature you control to its owner's hand.",
+            "Yarok's Wavecrasher",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
+        // CR 105.2c.
+        let p = one(
+            "{2}: Raging Spirit becomes colorless until end of turn.",
+            "Raging Spirit",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
     }
 
     #[test]

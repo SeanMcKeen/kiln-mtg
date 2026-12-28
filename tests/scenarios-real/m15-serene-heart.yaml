@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Serene Heart: destroy all Auras (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Serene Heart]
+players:
+  - hand: [Spectral Steel, Serene Heart]
+    battlefield: [Grizzly Bears, Plains, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Steel"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Cast Serene Heart"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Spectral Steel, Serene Heart] }
+  pt: { Grizzly Bears: [2, 2] }

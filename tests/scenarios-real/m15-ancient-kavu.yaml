@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ancient Kavu: {2}: it becomes colorless until end of turn, so a \"red permanent\" spell has no target (CR 105.2c, 601.2c)"
+cr: ["105.2c", "613.1e", "601.2c"]
+verifies: [Ancient Kavu]
+players:
+  - battlefield: [Ancient Kavu, Test Wastes, Test Wastes]
+  - hand: [Blue Elemental Blast]
+    battlefield: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ancient Kavu ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - { player: P1, choose: Pass }
+  - check: { decision: { player: P2, options_include: ["Cast Blue Elemental Blast"] } }
+  - { player: P2, choose: Pass }
+  - { player: P1, choose: Pass }
+  - check: { decision: { player: P2, options_exclude: ["Cast Blue Elemental Blast"] } }
