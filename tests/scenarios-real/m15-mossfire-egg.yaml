@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mossfire Egg: {2}, {T}, sacrifice it: add {R}{G}; draw a card (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Mossfire Egg]
+players:
+  - battlefield: [Mossfire Egg, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mossfire Egg for {R}{G}"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  pool: { P1: "{R}{G}" }
+  zones: { P1.hand: [Island] }

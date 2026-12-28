@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "S.H.I.E.L.D. Helicarrier: when it enters, create two 1/1 Soldiers (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [S.H.I.E.L.D. Helicarrier]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [S.H.I.E.L.D. Helicarrier]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast S.H.I.E.L.D. Helicarrier"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, S.H.I.E.L.D. Helicarrier, Soldier Token, Soldier Token] }

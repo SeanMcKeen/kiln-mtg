@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Selhoff Occultist: whenever it or another creature dies, target player mills a card (CR 603.6c, 701.17a)"
+cr: ["603.6c", "701.17a"]
+verifies: [Selhoff Occultist]
+players:
+  - battlefield: [Selhoff Occultist, Mountain, Grizzly Bears]
+    hand: [Lightning Bolt]
+  - library: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dust to Dust: exile two target artifacts (CR 406.1)"
+cr: ["406.1"]
+verifies: [Dust to Dust]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: [Dust to Dust]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dust to Dust"
+  - choose: "Target Memnite (P2)"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter] }

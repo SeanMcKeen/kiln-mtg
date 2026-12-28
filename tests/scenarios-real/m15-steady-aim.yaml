@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Steady Aim: untap target creature; it gets +1/+4 and gains reach (CR 701.26b, 611.2c)"
+cr: ["701.26b", "611.2c"]
+verifies: [Steady Aim]
+players:
+  - battlefield: [Forest, Test Wastes, { card: Memnite, tapped: true }]
+    hand: [Steady Aim]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Steady Aim"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 5] }
+  tapped: { Memnite: false }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Molder: destroy target artifact or enchantment with mana value X; you gain X life (CR 107.3a, 701.8a)"
+cr: ["107.3a", "701.8a"]
+verifies: [Molder]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Molder]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Molder"
+  - choose: "Choose 2"
+  - choose: "Target Liquimetal Coating (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Liquimetal Coating] }
+  life: { P1: 22 }

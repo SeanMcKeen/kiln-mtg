@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fate Foretold: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Fate Foretold]
+players:
+  - battlefield: [Island, Test Wastes, Grizzly Bears]
+    hand: [Fate Foretold]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fate Foretold"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

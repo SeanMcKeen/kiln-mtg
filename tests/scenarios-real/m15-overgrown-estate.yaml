@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Overgrown Estate: sacrifice a land: you gain 3 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Overgrown Estate]
+players:
+  - battlefield: [Overgrown Estate, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Overgrown Estate ability 1"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.graveyard: [Forest] }

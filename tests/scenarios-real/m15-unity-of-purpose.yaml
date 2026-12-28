@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Unity of Purpose: support 2; untap each creature you control (CR 701.41a, 701.26b)"
+cr: ["701.41a", "701.26b"]
+verifies: [Unity of Purpose]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, { card: Memnite, tapped: true }, Ornithopter]
+    hand: [Unity of Purpose]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unity of Purpose"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Ornithopter: { "+1/+1": 1 } }
+  tapped: { Memnite: false }

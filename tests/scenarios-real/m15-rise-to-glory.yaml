@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rise to Glory: choose one or both: return target creature card from your graveyard to the battlefield (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [Rise to Glory]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rise to Glory]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rise to Glory"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

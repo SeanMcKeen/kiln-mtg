@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Phalanx Tactics: target creature you control gets +2/+1; each other creature you control gets +1/+1, the target excluded (CR 611.2c, 608.2c)"
+cr: ["611.2c", "608.2c"]
+verifies: [Phalanx Tactics]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite, Ornithopter]
+    hand: [Phalanx Tactics]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Phalanx Tactics"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 2], Ornithopter: [1, 3] }

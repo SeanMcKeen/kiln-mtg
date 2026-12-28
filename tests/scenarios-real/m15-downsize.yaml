@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Downsize: target creature you don't control gets -4/-0 (CR 611.2c)"
+cr: ["611.2c", "702.96a"]
+verifies: [Downsize]
+players:
+  - battlefield: [Island]
+    hand: [Downsize]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Downsize"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Serra Angel: [0, 4] }

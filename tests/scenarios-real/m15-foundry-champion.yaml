@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Foundry Champion: when it enters, damage to any target equal to the creatures you control (CR 608.2h)"
+cr: ["608.2h", "603.2"]
+verifies: [Foundry Champion]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Foundry Champion]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Foundry Champion"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

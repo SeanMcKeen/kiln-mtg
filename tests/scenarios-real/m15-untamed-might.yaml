@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Untamed Might: target creature gets +X/+X (CR 107.3a)"
+cr: ["107.3a", "611.2c"]
+verifies: [Untamed Might]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Untamed Might]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Untamed Might"
+  - choose: "Choose 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }

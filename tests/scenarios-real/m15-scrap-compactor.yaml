@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scrap Compactor: {3}, {T}, sacrifice it: 3 damage to target creature (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Scrap Compactor]
+players:
+  - battlefield: [Scrap Compactor, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scrap Compactor ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Scrap Compactor] }

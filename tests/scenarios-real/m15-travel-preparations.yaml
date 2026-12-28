@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Travel Preparations: put a +1/+1 counter on each of up to two target creatures (CR 115.1, 122.1a)"
+cr: ["115.1", "122.1a"]
+verifies: [Travel Preparations]
+players:
+  - battlefield: [Forest, Test Wastes, Memnite, Ornithopter]
+    hand: [Travel Preparations]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Travel Preparations"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Ornithopter: { "+1/+1": 1 } }

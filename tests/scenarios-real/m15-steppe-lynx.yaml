@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Steppe Lynx: landfall: it gets +2/+2 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Steppe Lynx]
+players:
+  - battlefield: [Steppe Lynx]
+    hand: [Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Plains"
+  - pass_all
+expect:
+  pt: { Steppe Lynx: [2, 3] }

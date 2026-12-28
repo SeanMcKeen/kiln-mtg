@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Frenzied Tilling: destroy target land; search for a basic land card, put it onto the battlefield tapped (CR 701.8a, 701.23a)"
+cr: ["701.8a", "701.23a"]
+verifies: [Frenzied Tilling]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Frenzied Tilling]
+    library: [Island]
+  - battlefield: [Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frenzied Tilling"
+  - choose: "Target Plains (P2)"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P2.graveyard: [Plains] }
+  tapped: { Island: true }

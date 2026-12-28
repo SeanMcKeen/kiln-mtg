@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spontaneous Flight: target creature gets +2/+2; put a flying counter on it (CR 122.1b)"
+cr: ["122.1b", "611.2c"]
+verifies: [Spontaneous Flight]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [Spontaneous Flight]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spontaneous Flight"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }
+  counters: { Memnite: { flying: 1 } }

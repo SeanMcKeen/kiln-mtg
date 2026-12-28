@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Onslaught: whenever you cast a creature spell, tap target creature (CR 601.2i, 701.26a)"
+cr: ["601.2i", "701.26a"]
+verifies: [Onslaught]
+players:
+  - battlefield: [Onslaught]
+    hand: [Memnite]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

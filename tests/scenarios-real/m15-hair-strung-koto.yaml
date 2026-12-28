@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hair-Strung Koto: tap an untapped creature you control: target player mills a card (CR 602.2, 701.17a)"
+cr: ["602.2", "701.17a"]
+verifies: [Hair-Strung Koto]
+players:
+  - battlefield: [Hair-Strung Koto, Memnite]
+  - library: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hair-Strung Koto ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Iceberg: enters with X ice counters (CR 107.3a, 614.1c)"
+cr: ["107.3a", "614.1c"]
+verifies: [Iceberg]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Iceberg]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Iceberg"
+  - choose: "Choose 2"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Iceberg: { ice: 2 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Metalspinner's Puzzleknot: when it enters, you draw a card and you lose 1 life (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: ["Metalspinner's Puzzleknot"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Metalspinner's Puzzleknot"]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Metalspinner's Puzzleknot"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 19 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Troll Negotiations: put two +1/+1 counters on target creature you control; it fights target creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "122.1a"]
+verifies: [Troll Negotiations]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Troll Negotiations]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Troll Negotiations"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  counters: { Grizzly Bears: { "+1/+1": 2 } }

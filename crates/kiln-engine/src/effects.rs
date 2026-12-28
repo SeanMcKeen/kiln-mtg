@@ -6644,6 +6644,16 @@ impl Game {
     }
 
     fn matches_card(&self, ctx: &EffectCtx, id: ObjectId, f: &ObjectFilter) -> bool {
+        // "each other creature" after "target creature" in a spell: not that
+        // target (CR 608.2c).
+        if let Some(k) = f.not_target
+            && self
+                .object_refs(ctx, &ObjectRef::Target(k))
+                .into_vec()
+                .contains(&id)
+        {
+            return false;
+        }
         // "shares a card type with it" (CR 205.2a).
         if let Some(store) = &f.card_type_in {
             let noted = ctx

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Weaponize the Monsters: {2}, sacrifice a creature: 2 damage to any target (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Weaponize the Monsters]
+players:
+  - battlefield: [Weaponize the Monsters, Test Wastes, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Weaponize the Monsters ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Memnite] }

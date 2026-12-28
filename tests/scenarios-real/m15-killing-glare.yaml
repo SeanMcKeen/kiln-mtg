@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Killing Glare: destroy target creature with power X or less (CR 107.3a, 701.8a)"
+cr: ["107.3a", "701.8a"]
+verifies: [Killing Glare]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Killing Glare]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Killing Glare"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

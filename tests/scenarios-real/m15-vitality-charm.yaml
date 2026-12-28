@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Vitality Charm: choose one: create a 1/1 Insect (CR 700.2)"
+cr: ["700.2", "111.1"]
+verifies: [Vitality Charm]
+players:
+  - battlefield: [Forest]
+    hand: [Vitality Charm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vitality Charm"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Insect Token: [1, 1] }

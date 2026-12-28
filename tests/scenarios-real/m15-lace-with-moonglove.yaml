@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lace with Moonglove: target creature gains deathtouch; draw a card (CR 702.2b)"
+cr: ["702.2b", "121.1"]
+verifies: [Lace with Moonglove]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Lace with Moonglove]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lace with Moonglove"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Burden of Guilt: {1}: tap enchanted creature (CR 602.2, 701.26a)"
+cr: ["602.2", "701.26a"]
+verifies: [Burden of Guilt]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Burden of Guilt]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Burden of Guilt"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Activate Burden of Guilt ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

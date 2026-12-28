@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Betrayal of Flesh: choose one: destroy target creature (CR 700.2, 702.42a)"
+cr: ["700.2", "702.42a"]
+verifies: [Betrayal of Flesh]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Betrayal of Flesh]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Betrayal of Flesh"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

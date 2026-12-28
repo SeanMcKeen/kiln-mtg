@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Maro: power and toughness equal to the cards in your hand (CR 604.3, 208.2)"
+cr: ["604.3", "208.2"]
+verifies: [Maro]
+players:
+  - battlefield: [Maro]
+    hand: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Maro: [1, 1] }

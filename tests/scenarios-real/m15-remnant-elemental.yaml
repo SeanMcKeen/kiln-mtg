@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Remnant Elemental: landfall: it gets +2/+0 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Remnant Elemental]
+players:
+  - battlefield: [Remnant Elemental]
+    hand: [Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mountain"
+  - pass_all
+expect:
+  pt: { Remnant Elemental: [2, 4] }

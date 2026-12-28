@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mana Cylix: {1}, {T}: add one mana of any color (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Mana Cylix]
+players:
+  - battlefield: [Mana Cylix, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mana Cylix for mana"
+  - choose: "Pay with Test Wastes"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

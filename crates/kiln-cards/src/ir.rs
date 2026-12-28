@@ -3355,6 +3355,12 @@ pub struct ObjectFilter {
     /// "other"/"another": not this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub other: bool,
+    /// "other" in a spell: not the object chosen for target slot N ("Target
+    /// creature you control gets +2/+1 … Each other creature you control
+    /// gets +1/+1", Phalanx Tactics; CR 608.2c). A spell can't be among the
+    /// objects such a filter scans, so its "other" means the target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_target: Option<u8>,
     /// Any of these card types ("artifact or enchantment").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub types: Vec<String>,

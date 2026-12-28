@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Chaos Charm: choose one: 1 damage to target creature (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Chaos Charm]
+players:
+  - battlefield: [Mountain]
+    hand: [Chaos Charm]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chaos Charm"
+  - choose: "Mode 2"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

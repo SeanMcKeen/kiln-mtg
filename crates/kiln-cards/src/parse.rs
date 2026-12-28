@@ -906,6 +906,9 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                     }
                 }
             }
+            if is_spell {
+                other_means_target(&mut s);
+            }
             out.abilities.push(Ability::Spell(s));
         }
         // An additional cost with no spell ability to carry it.
@@ -971,6 +974,49 @@ fn title_words(n: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// "Target creature you control gets +2/+1 until end of turn. Each other
+/// creature you control gets +1/+1" (Phalanx Tactics): a spell is never among
+/// the permanents an "each other" set scans, so in a spell with one object
+/// target its "other" means that target (CR 608.2c).
+fn other_means_target(s: &mut SpellAbility) {
+    fn walk(v: &mut serde_json::Value) -> bool {
+        let mut changed = false;
+        match v {
+            serde_json::Value::Object(m) => {
+                if let Some(serde_json::Value::Object(f)) = m.get_mut("all")
+                    && f.get("other") == Some(&serde_json::Value::Bool(true))
+                    && f.get("zone").is_none_or(|z| z == "battlefield")
+                {
+                    f.remove("other");
+                    f.insert("not_target".into(), serde_json::Value::from(0));
+                    changed = true;
+                }
+                for x in m.values_mut() {
+                    changed |= walk(x);
+                }
+            }
+            serde_json::Value::Array(a) => {
+                for x in a {
+                    changed |= walk(x);
+                }
+            }
+            _ => {}
+        }
+        changed
+    }
+    if s.targets.len() != 1 || !matches!(s.targets[0].what, TargetKind::Object(_)) {
+        return;
+    }
+    let Ok(mut v) = serde_json::to_value(&s.effect) else {
+        return;
+    };
+    if walk(&mut v)
+        && let Ok(e) = serde_json::from_value(v)
+    {
+        s.effect = e;
+    }
 }
 
 /// "Create a 0/1 red Kobold creature token named Kobolds of Kher Keep"
@@ -15562,6 +15608,22 @@ mod tests {
             let json = serde_json::to_string(&p.abilities).unwrap_or_default();
             assert!(json.contains(r#""name":"Kobolds of Kher Keep""#), "{json}");
         });
+    }
+
+    #[test]
+    fn other_in_a_targeted_spell_excludes_the_target() {
+        // CR 608.2c: "each other creature" after "target creature" means
+        // other than that target (Phalanx Tactics).
+        let p = one(
+            "Target creature you control gets +2/+1 until end of turn. Each other creature you control gets +1/+1 until end of turn.",
+            "Phalanx Tactics",
+            true,
+        );
+        let Ability::Spell(s) = &p.abilities[0] else {
+            panic!("no spell ability");
+        };
+        let json = serde_json::to_string(&s.effect).expect("effect serializes");
+        assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
     }
 
     #[test]

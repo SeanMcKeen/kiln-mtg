@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bring to Trial: exile target creature with power 4 or greater (CR 406.1)"
+cr: ["406.1", "208.1"]
+verifies: [Bring to Trial]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Bring to Trial]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bring to Trial"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

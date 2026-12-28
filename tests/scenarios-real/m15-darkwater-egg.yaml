@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Darkwater Egg: {2}, {T}, sacrifice it: add {U}{B}; draw a card (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Darkwater Egg]
+players:
+  - battlefield: [Darkwater Egg, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Darkwater Egg for {U}{B}"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  pool: { P1: "{U}{B}" }
+  zones: { P1.hand: [Island] }

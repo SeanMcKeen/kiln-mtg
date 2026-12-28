@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ooze Garden: {1}{G}, sacrifice a non-Ooze creature: create an X/X Ooze, X its power (CR 602.2, 608.2h)"
+cr: ["602.2", "608.2h"]
+verifies: [Ooze Garden]
+players:
+  - battlefield: [Ooze Garden, Forest, Test Wastes, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ooze Garden ability 1"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ooze Token: [2, 2] }

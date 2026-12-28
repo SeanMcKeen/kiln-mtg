@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Implement of Examination: {U}, sacrifice it: draw a card; when it is put into a graveyard, draw a card (CR 602.2, 603.6c)"
+cr: ["602.2", "603.6c"]
+verifies: [Implement of Examination]
+players:
+  - battlefield: [Implement of Examination, Island]
+    library: [Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Implement of Examination ability 1"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp, Forest] }
