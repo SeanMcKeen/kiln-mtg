@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Stormchaser's Talent: when it enters, create a 1/1 Otter with prowess (CR 603.2, 702.108a)"
+cr: ["603.2", "702.108a"]
+verifies: ["Stormchaser's Talent"]
+players:
+  - battlefield: [Island]
+    hand: ["Stormchaser's Talent"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stormchaser's Talent"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Otter Token: [1, 1] }

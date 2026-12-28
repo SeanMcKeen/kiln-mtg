@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Hashep Oasis: {T}, pay 1 life: add {G} (CR 106.4, 119.4)"
+cr: ["106.4", "119.4"]
+verifies: [Hashep Oasis]
+players:
+  - battlefield: [Hashep Oasis]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Hashep Oasis for {G}"
+expect:
+  pool: { P1: "{G}" }
+  life: { P1: 19 }

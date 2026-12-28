@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Geralf, Visionary Stitcher: {U}, {T}, sacrifice another nontoken creature: create an X/X Zombie, X its toughness (CR 608.2h)"
+cr: ["608.2h", "701.21a"]
+verifies: ["Geralf, Visionary Stitcher"]
+players:
+  - battlefield: ["Geralf, Visionary Stitcher", Serra Angel, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Geralf, Visionary Stitcher ability 2"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Zombie Token: [4, 4] }

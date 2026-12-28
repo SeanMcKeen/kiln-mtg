@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "South Wind Avatar: another creature dying gains you life equal to its toughness; gaining life makes each opponent lose 1 (CR 603.10a)"
+cr: ["603.10a", "119.3"]
+verifies: [South Wind Avatar]
+players:
+  - battlefield: [South Wind Avatar, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 19 }

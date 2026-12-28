@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Scrollshift: exile up to one target permanent you control, return it; draw a card (CR 406.3, 400.7)"
+cr: ["406.3", "400.7"]
+verifies: [Scrollshift]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, { card: Memnite, tapped: true, counters: { "+1/+1": 1 } }]
+    hand: [Scrollshift]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scrollshift"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  tapped: { Memnite: false }
+  counters: { Memnite: {} }

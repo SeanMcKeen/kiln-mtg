@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Restless Vents: {1}{B}{R}: it becomes a 2/3 Insect with menace until end of turn (CR 613.1d)"
+cr: ["613.1d", "613.4b"]
+verifies: [Restless Vents]
+players:
+  - battlefield: [Restless Vents, Swamp, Mountain, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Restless Vents ability 3"
+  - choose: "Pay with Swamp, Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Restless Vents: [2, 3] }

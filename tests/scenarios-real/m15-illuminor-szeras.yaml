@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Illuminor Szeras: {T}, sacrifice another creature: add {B} equal to its mana value (CR 106.4, 605.1a)"
+cr: ["106.4", "605.1a"]
+verifies: [Illuminor Szeras]
+players:
+  - battlefield: [Illuminor Szeras, Serra Angel]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Illuminor Szeras for mana"
+expect:
+  pool: { P1: "{B}{B}{B}{B}{B}" }

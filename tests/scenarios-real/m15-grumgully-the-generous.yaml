@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Grumgully, the Generous: each other non-Human creature you control enters with an additional +1/+1 counter (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: ["Grumgully, the Generous"]
+players:
+  - battlefield: ["Grumgully, the Generous", Forest, Test Wastes]
+    hand: [Grizzly Bears, "Azami, Lady of Scrolls"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lessons from Life: draw three cards; you may put a land card from your hand onto the battlefield tapped (CR 121.1)"
+cr: ["121.1", "305.4"]
+verifies: [Lessons from Life]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes]
+    hand: [Lessons from Life]
+    library: [Swamp, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lessons from Life"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter] }
+  tapped: { Swamp: true }

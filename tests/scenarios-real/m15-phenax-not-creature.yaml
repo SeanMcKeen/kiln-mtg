@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Phenax, God of Deception: isn't a creature while your devotion to blue and black is less than seven (CR 700.5)"
+cr: ["700.5", "613.1d"]
+verifies: ["Phenax, God of Deception"]
+players:
+  - battlefield: ["Phenax, God of Deception"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  types: { "Phenax, God of Deception": [Legendary, Enchantment] }

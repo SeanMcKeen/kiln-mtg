@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Zell Dincht: gets +1/+0 for each land you control (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Zell Dincht]
+players:
+  - battlefield: [Zell Dincht, Mountain, Forest, Test Wastes]
+  - battlefield: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Zell Dincht: [3, 3] }

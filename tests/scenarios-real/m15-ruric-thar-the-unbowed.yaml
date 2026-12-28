@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ruric Thar, the Unbowed: whenever a player casts a noncreature spell, it deals 6 damage to that player (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: ["Ruric Thar, the Unbowed"]
+players:
+  - battlefield: ["Ruric Thar, the Unbowed"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 14 }

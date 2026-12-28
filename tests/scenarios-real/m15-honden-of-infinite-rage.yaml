@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Honden of Infinite Rage: at the beginning of your upkeep, damage to any target equal to the Shrines you control (CR 503.1a)"
+cr: ["503.1a", "120.3"]
+verifies: [Honden of Infinite Rage]
+players:
+  - battlefield: [Honden of Infinite Rage, Honden of Seeing Winds]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - choose: "Put Honden of Infinite Rage ability 1 on the stack"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

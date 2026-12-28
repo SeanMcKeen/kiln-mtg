@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vat Emergence: put target creature card from a graveyard onto the battlefield under your control; proliferate (CR 701.34a)"
+cr: ["701.34a", "115.1"]
+verifies: [Vat Emergence]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, { card: Memnite, counters: { "+1/+1": 1 } }]
+    hand: [Vat Emergence]
+  - battlefield: []
+    graveyard: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vat Emergence"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite, Grizzly Bears] }
+  counters: { Memnite: { "+1/+1": 2 } }

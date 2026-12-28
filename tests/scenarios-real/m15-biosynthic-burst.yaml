@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Biosynthic Burst: +1/+1 counter on target creature you control; reach, trample, indestructible; untap it (CR 122.1)"
+cr: ["122.1", "701.26b"]
+verifies: [Biosynthic Burst]
+players:
+  - battlefield: [{ card: Memnite, tapped: true }, Forest, Test Wastes]
+    hand: [Biosynthic Burst]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Biosynthic Burst"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  tapped: { Memnite: false }

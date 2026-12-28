@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Roiling Dragonstorm: when it enters, draw two cards, then discard a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Roiling Dragonstorm]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Roiling Dragonstorm]
+    library: [Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roiling Dragonstorm"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Discard Swamp"
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Swamp] }

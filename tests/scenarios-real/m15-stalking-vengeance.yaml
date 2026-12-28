@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stalking Vengeance: whenever another creature you control dies, it deals damage equal to its power to target player (CR 603.10a)"
+cr: ["603.10a", "608.2h"]
+verifies: [Stalking Vengeance]
+players:
+  - battlefield: [Stalking Vengeance, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

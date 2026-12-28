@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Cryptic Caves: its draw ability needs five or more lands (CR 602.5b)"
+cr: ["602.5b"]
+verifies: [Cryptic Caves]
+players:
+  - battlefield: [Cryptic Caves, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Activate Cryptic Caves ability 2] } }
+expect:
+  zones: { P1.battlefield: [Cryptic Caves, Test Wastes, Test Wastes, Test Wastes] }

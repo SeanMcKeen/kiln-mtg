@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Toby, Beastie Befriender: when Toby enters, create a 4/4 Beast that can't attack or block alone (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Toby, Beastie Befriender"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Toby, Beastie Befriender"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Toby, Beastie Befriender"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Beast Token: [4, 4] }

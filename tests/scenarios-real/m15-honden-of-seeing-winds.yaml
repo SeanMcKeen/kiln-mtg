@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Honden of Seeing Winds: at the beginning of your upkeep, draw a card for each Shrine you control (CR 503.1a)"
+cr: ["503.1a", "121.1"]
+verifies: [Honden of Seeing Winds]
+players:
+  - battlefield: [Honden of Seeing Winds, Honden of Infinite Rage]
+    library: [Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - choose: "Put Honden of Seeing Winds ability 1 on the stack"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }

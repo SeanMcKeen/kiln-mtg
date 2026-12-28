@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Stormscale Scion: other Dragons you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Stormscale Scion]
+players:
+  - battlefield: [Stormscale Scion, "Ganax, Astral Hunter"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Ganax, Astral Hunter": [4, 5], Stormscale Scion: [4, 4] }

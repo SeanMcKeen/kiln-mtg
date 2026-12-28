@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "United Front: create X 1/1 Allies, then put a +1/+1 counter on each creature you control (CR 107.3, 122.1)"
+cr: ["107.3", "122.1"]
+verifies: [United Front]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [United Front]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast United Front"
+  - choose: "Choose 2"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ally Token: [2, 2] }
+  counters: { Memnite: { "+1/+1": 1 } }

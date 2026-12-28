@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Necron Deathmark: when it enters, destroy up to one target creature and target player mills three (CR 701.8a, 701.17a)"
+cr: ["701.8a", "701.17a"]
+verifies: [Necron Deathmark]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Necron Deathmark]
+  - battlefield: [Grizzly Bears]
+    library: [Island, Swamp, Forest, Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Necron Deathmark"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Island, Swamp, Forest], P2.library: [Plains] }

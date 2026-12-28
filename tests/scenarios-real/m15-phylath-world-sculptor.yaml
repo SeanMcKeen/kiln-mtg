@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Phylath, World Sculptor: when it enters, create a 0/1 Plant for each basic land you control (CR 603.2)"
+cr: ["603.2", "305.6"]
+verifies: ["Phylath, World Sculptor"]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Phylath, World Sculptor"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Phylath, World Sculptor"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Phylath, World Sculptor", Plant Token, Plant Token] }

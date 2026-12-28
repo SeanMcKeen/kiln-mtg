@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Gilt-Leaf Palace: enters tapped unless you reveal an Elf card from your hand (CR 614.12)"
+cr: ["614.12", "305.7"]
+verifies: [Gilt-Leaf Palace]
+players:
+  - hand: [Gilt-Leaf Palace, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Gilt-Leaf Palace"
+expect:
+  tapped: { Gilt-Leaf Palace: true }

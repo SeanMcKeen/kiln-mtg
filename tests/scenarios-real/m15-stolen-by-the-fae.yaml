@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stolen by the Fae: return target creature with mana value X to its owner's hand; create X 1/1 Faeries (CR 107.3)"
+cr: ["107.3", "111.1"]
+verifies: [Stolen by the Fae]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Stolen by the Fae]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stolen by the Fae"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Faerie Token, Faerie Token] }

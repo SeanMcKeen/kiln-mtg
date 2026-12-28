@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Beregond of the Guard: whenever it or another Human you control enters, creatures you control get +1/+1 and vigilance (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Beregond of the Guard]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Beregond of the Guard]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Beregond of the Guard"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2], Beregond of the Guard: [4, 4] }
