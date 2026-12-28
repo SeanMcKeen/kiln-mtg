@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flashfires: destroy all Plains (CR 701.8a, 205.3i)"
+cr: ["701.8a", "205.3i"]
+verifies: [Flashfires]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Flashfires]
+  - battlefield: [Plains, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flashfires"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Plains], P2.battlefield: [Swamp] }

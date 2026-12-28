@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Planar Gate: creature spells you cast cost {2} less (CR 601.2f, 118.7)"
+cr: ["601.2f", "118.7"]
+verifies: [Planar Gate]
+players:
+  - battlefield: [Planar Gate, Plains, Plains, Test Wastes]
+    hand: [Serra Angel]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Serra Angel"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Serra Angel: [4, 4] }

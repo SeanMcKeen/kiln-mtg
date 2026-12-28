@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Book of Rass: {2}, pay 2 life: draw a card (CR 602.2, 119.4)"
+cr: ["602.2", "119.4"]
+verifies: [Book of Rass]
+players:
+  - battlefield: [Book of Rass, Test Wastes, Test Wastes]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Book of Rass ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }
+  life: { P1: 18 }

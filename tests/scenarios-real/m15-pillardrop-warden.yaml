@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Pillardrop Warden: {2}, {T}, sacrifice it: return target instant or sorcery card from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Pillardrop Warden]
+players:
+  - battlefield: [Pillardrop Warden, Test Wastes, Test Wastes]
+    graveyard: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pillardrop Warden ability 2"
+  - choose: "Target Opt"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Opt], P1.graveyard: [Pillardrop Warden] }

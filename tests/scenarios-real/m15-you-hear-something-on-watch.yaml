@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "You Hear Something on Watch: choose one: creatures you control get +1/+1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [You Hear Something on Watch]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [You Hear Something on Watch]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast You Hear Something on Watch"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

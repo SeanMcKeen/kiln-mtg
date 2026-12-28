@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Struggle for Skemfar: put a +1/+1 counter on target creature you control; it fights up to one target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "122.1a"]
+verifies: [Struggle for Skemfar]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Struggle for Skemfar]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Struggle for Skemfar"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

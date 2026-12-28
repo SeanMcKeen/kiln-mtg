@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Feroz's Ban: creature spells cost {2} more (CR 601.2f, 118.7)"
+cr: ["601.2f", "118.7"]
+verifies: ["Feroz's Ban"]
+players:
+  - battlefield: ["Feroz's Ban", Test Wastes, Test Wastes]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [1, 1] }

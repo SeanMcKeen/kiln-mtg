@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Paragon of New Dawns: other white creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Paragon of New Dawns]
+players:
+  - battlefield: [Paragon of New Dawns, "Cenn's Tactician", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Cenn's Tactician": [2, 2], Grizzly Bears: [2, 2], Paragon of New Dawns: [2, 2] }

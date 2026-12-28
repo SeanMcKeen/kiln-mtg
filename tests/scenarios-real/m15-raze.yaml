@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Raze: as an additional cost, sacrifice a land; destroy target land (CR 601.2f, 701.8a)"
+cr: ["601.2f", "701.8a"]
+verifies: [Raze]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Raze]
+  - battlefield: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raze"
+  - choose: "Target Island (P2)"
+  - choose: "Pay with Mountain"
+  - choose: "Sacrifice Forest (P1)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island], P1.graveyard: [Forest, Raze] }

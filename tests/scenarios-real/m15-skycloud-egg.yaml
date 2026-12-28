@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Skycloud Egg: {2}, {T}, sacrifice it: add {W}{U}; draw a card (CR 605.1a)"
+cr: ["605.1a", "106.4"]
+verifies: [Skycloud Egg]
+players:
+  - battlefield: [Skycloud Egg, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skycloud Egg for {W}{U}"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  pool: { P1: "{W}{U}" }
+  zones: { P1.hand: [Island] }

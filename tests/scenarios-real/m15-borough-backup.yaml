@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Borough Backup: create two 3/2 Heroes with vigilance (CR 111.1)"
+cr: ["111.1"]
+verifies: [Borough Backup]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Borough Backup]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Borough Backup"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Hero Token, Hero Token] }

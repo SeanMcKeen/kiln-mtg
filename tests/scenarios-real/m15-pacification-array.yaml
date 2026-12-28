@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pacification Array: {2}, {T}: tap target artifact or creature (CR 602.2, 701.26a)"
+cr: ["602.2", "701.26a"]
+verifies: [Pacification Array]
+players:
+  - battlefield: [Pacification Array, Test Wastes, Test Wastes]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pacification Array ability 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

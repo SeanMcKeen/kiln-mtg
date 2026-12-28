@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spiraling Embers: damage to any target equal to the cards in your hand (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Spiraling Embers]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spiraling Embers, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spiraling Embers"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Super Villain Lockup: when it enters, exile target tapped creature an opponent controls until it leaves (CR 610.3)"
+cr: ["610.3", "603.2"]
+verifies: [Super Villain Lockup]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Super Villain Lockup]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Super Villain Lockup"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

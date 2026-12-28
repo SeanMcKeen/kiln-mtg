@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Axiom Engraver: enters with two oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Axiom Engraver]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Axiom Engraver]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Axiom Engraver"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  counters: { Axiom Engraver: { oil: 2 } }

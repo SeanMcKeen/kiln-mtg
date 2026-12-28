@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Regenesis: return up to two target permanent cards from your graveyard to your hand (CR 115.1, 400.7)"
+cr: ["115.1", "400.7"]
+verifies: [Regenesis]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Regenesis]
+    graveyard: [Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Regenesis"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Memnite"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Memnite] }

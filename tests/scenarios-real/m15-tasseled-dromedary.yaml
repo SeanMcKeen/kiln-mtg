@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tasseled Dromedary: a 0/4 Camel with no abilities (CR 208.1)"
+cr: ["208.1"]
+verifies: [Tasseled Dromedary]
+players:
+  - battlefield: [Plains]
+    hand: [Tasseled Dromedary]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tasseled Dromedary"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Tasseled Dromedary: [0, 4] }

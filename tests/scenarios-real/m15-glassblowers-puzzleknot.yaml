@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Glassblower's Puzzleknot: when it enters, scry 2, then you get {E}{E} (CR 701.22a, 107.14)"
+cr: ["701.22a", "107.14"]
+verifies: ["Glassblower's Puzzleknot"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Glassblower's Puzzleknot"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glassblower's Puzzleknot"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+  - choose: "Stop"
+expect:
+  library_top: { P1: [Swamp] }

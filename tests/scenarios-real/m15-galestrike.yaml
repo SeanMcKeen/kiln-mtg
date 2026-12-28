@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Galestrike: return target tapped creature to its owner's hand; draw a card (CR 400.7)"
+cr: ["400.7", "121.1"]
+verifies: [Galestrike]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Galestrike]
+    library: [Swamp]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Galestrike"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel], P1.hand: [Swamp] }

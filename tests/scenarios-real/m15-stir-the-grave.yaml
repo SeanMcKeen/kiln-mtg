@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stir the Grave: return target creature card with mana value X or less from your graveyard to the battlefield (CR 107.3a)"
+cr: ["107.3a", "400.7"]
+verifies: [Stir the Grave]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Stir the Grave]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stir the Grave"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

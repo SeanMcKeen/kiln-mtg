@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shoot Down: exile target artifact, enchantment, or creature with flying (CR 406.1)"
+cr: ["406.1", "702.9b"]
+verifies: [Shoot Down]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shoot Down]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shoot Down"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

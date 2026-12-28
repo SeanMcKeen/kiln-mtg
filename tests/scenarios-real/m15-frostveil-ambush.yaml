@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Frostveil Ambush: tap up to two target creatures; they don't untap during their controller's next untap step (CR 701.26a)"
+cr: ["701.26a", "115.1"]
+verifies: [Frostveil Ambush]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Frostveil Ambush]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frostveil Ambush"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Grizzly Bears: true }

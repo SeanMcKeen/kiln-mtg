@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Flood: {U}{U}: tap target creature without flying (CR 602.2, 701.26a)"
+cr: ["602.2", "701.26a"]
+verifies: [Flood]
+players:
+  - battlefield: [Flood, Island, Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Flood ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

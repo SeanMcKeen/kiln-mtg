@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Contemplation: whenever you cast a spell, you gain 1 life (CR 601.2i)"
+cr: ["601.2i", "119.3"]
+verifies: [Contemplation]
+players:
+  - battlefield: [Contemplation]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+expect:
+  life: { P1: 21 }

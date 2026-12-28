@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Adaptive Gemguard: tap two untapped artifacts and/or creatures you control: put a +1/+1 counter on it (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Adaptive Gemguard]
+players:
+  - battlefield: [Adaptive Gemguard, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Adaptive Gemguard ability 1"
+  - choose: "Tap Memnite (P1)"
+  - choose: "Tap Ornithopter (P1)"
+  - pass_all
+expect:
+  counters: { Adaptive Gemguard: { "+1/+1": 1 } }
