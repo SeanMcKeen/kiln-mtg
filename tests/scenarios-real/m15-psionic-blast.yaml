@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Psionic Blast: 4 damage to any target and 2 damage to you (CR 120.3, 608.2c)"
+cr: ["120.3", "608.2c"]
+verifies: ["Psionic Blast"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Psionic Blast]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Psionic Blast"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 18, P2: 16 }

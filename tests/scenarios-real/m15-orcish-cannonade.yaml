@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Orcish Cannonade: 2 damage to any target and 3 damage to you; draw a card (CR 120.3, 608.2c)"
+cr: ["120.3", "608.2c"]
+verifies: ["Orcish Cannonade"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: [Orcish Cannonade]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Orcish Cannonade"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 17, P2: 18 }
+  zones: { P1.hand: [Memnite] }

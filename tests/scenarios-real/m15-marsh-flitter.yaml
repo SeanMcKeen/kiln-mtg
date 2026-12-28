@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Marsh Flitter: flying; enters with two 1/1 Goblin Rogue tokens; sacrifice a Goblin: it has base power and toughness 3/3 until end of turn (CR 613.4b)"
+cr: ["613.4b", "111.1"]
+verifies: [Marsh Flitter]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Marsh Flitter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Marsh Flitter"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Activate Marsh Flitter ability 3"
+  - choose: "Sacrifice Goblin Rogue Token (P1)"
+  - pass_all
+expect:
+  pt: { Marsh Flitter: [3, 3] }

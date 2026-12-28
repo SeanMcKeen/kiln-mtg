@@ -1248,6 +1248,15 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     ] {
         l = l.replace(this, "~");
     }
+    // "~ deals 2 damage to any target and 3 damage to you" (Goblin
+    // Artillery): two damage events, in order (CR 120.3, 608.2c).
+    if let Some(i) = l.find(" damage to any target and ") {
+        let at = i + " damage to any target and ".len();
+        let digits = l[at..].chars().take_while(char::is_ascii_digit).count();
+        if digits > 0 && l[at + digits..].starts_with(" damage to you") {
+            l = format!("{} damage to any target. ~ deals {}", &l[..i], &l[at..]);
+        }
+    }
     // "each creature you control of the chosen type other than ~ gets
     // +1/+1" is "other creatures you control of the chosen type get +1/+1"
     // (Lifecraft Engine).
@@ -8006,12 +8015,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount: amount.clone(),
             });
         }
-        // "~ deals 1 damage to each creature and each player".
-        if c.lit("each creature and each player") {
+        // "~ deals 1 damage to each creature and each player"; "… each
+        // creature with flying and each player" (Hurricane; CR 120.3).
+        let flying = c.lit("each creature with flying and each player");
+        if flying || c.lit("each creature and each player") {
             return Some(Effect::Seq(vec![
                 Effect::DealDamage {
                     to: Recipient::Each(ObjectFilter {
                         types: vec!["creature".into()],
+                        with_keyword: if flying {
+                            vec![Keyword::Flying]
+                        } else {
+                            Vec::new()
+                        },
                         ..ObjectFilter::default()
                     }),
                     amount: amount.clone(),
@@ -8342,6 +8358,36 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 base_pt: Some([p, t]),
                 add_subtypes: Vec::new(),
                 add_types: vec!["artifact".into(), "creature".into()],
+                remove_types: Vec::new(),
+                permanent: false,
+                colors: None,
+                x_pt: false,
+                all_creature_types: false,
+            });
+        }
+    }
+    ctx.targets.truncate(mark);
+    // "target creature has base power and toughness 4/4 until end of turn"
+    // (Square Up; CR 613.4b).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && (probe.lit(" has base power and toughness ")
+            || probe.lit(" have base power and toughness "))
+        && let Some((p, t)) = probe.s.split_once('/').and_then(|(p, rest)| {
+            let t = rest.split(' ').next()?;
+            Some((p.parse::<i32>().ok()?, t.parse::<i32>().ok()?))
+        })
+    {
+        let len = format!("{p}/{t}").len();
+        probe.s = &probe.s[len..];
+        if probe.lit(" until end of turn") {
+            *c = probe;
+            return Some(Effect::Become {
+                what,
+                base_pt: Some([p, t]),
+                add_subtypes: Vec::new(),
+                add_types: Vec::new(),
                 remove_types: Vec::new(),
                 permanent: false,
                 colors: None,

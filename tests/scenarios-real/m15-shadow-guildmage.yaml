@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shadow Guildmage: {R}, {T}: 1 damage to any target and 1 damage to you (CR 120.3, 608.2c)"
+cr: ["120.3", "608.2c"]
+verifies: ["Shadow Guildmage"]
+players:
+  - battlefield: [Shadow Guildmage, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shadow Guildmage ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }

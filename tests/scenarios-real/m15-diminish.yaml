@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Diminish: target creature has base power and toughness 1/1 until end of turn (CR 613.4b)"
+cr: ["613.4b", "611.2a"]
+verifies: ["Diminish"]
+players:
+  - battlefield: [Island]
+    hand: [Diminish]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Diminish"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1] }

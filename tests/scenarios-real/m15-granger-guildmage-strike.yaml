@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Granger Guildmage: {W}, {T}: target creature gains first strike until end of turn (CR 702.7b)"
+cr: ["702.7b", "611.2a"]
+verifies: [Granger Guildmage]
+players:
+  - battlefield: [Granger Guildmage, Plains, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Granger Guildmage ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  tapped: { Granger Guildmage: true }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zhalfirin Shapecraft: target creature has base power and toughness 4/3 until end of turn (CR 613.4b), then draw a card"
+cr: ["613.4b", "611.2a"]
+verifies: ["Zhalfirin Shapecraft"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Zhalfirin Shapecraft]
+    library: [Memnite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Zhalfirin Shapecraft"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 3] }
+  zones: { P1.hand: [Memnite] }

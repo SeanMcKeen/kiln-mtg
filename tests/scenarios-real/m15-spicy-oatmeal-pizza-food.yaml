@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spicy Oatmeal Pizza: {2}, {T}, sacrifice it: you gain 3 life (CR 111.10b)"
+cr: ["602.2", "701.21a"]
+verifies: [Spicy Oatmeal Pizza]
+players:
+  - battlefield: [Spicy Oatmeal Pizza, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spicy Oatmeal Pizza ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.graveyard: [Spicy Oatmeal Pizza] }

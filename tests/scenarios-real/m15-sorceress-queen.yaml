@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sorceress Queen: {T}: target creature other than it has base power and toughness 0/2 until end of turn (CR 613.4b)"
+cr: ["613.4b", "611.2a"]
+verifies: ["Sorceress Queen"]
+players:
+  - battlefield: [Sorceress Queen]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sorceress Queen ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [0, 2] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Perfected Theory: choose one; mode 2: target creature has base power and toughness 4/5 until end of turn (CR 613.4b)"
+cr: ["700.2a", "613.4b"]
+verifies: [Perfected Theory]
+players:
+  - battlefield: [Island]
+    hand: [Perfected Theory]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Perfected Theory"
+  - choose: "Mode 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 5] }

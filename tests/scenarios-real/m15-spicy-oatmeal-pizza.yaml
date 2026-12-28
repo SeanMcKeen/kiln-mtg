@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spicy Oatmeal Pizza: when it enters, 4 damage to any target and 3 damage to you (CR 603.6a, 120.3)"
+cr: ["603.6a", "120.3"]
+verifies: ["Spicy Oatmeal Pizza"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Spicy Oatmeal Pizza]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spicy Oatmeal Pizza"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P1: 17, P2: 16 }

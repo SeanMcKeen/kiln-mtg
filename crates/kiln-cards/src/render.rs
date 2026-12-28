@@ -3575,9 +3575,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 if f.types == ["creature"] && matches!(**inner, Effect::DealDamage { .. })) =>
         {
             match v.first() {
-                Some(Effect::DealDamage { amount, .. }) => {
-                    format!("~ deals {} damage to each creature and each player", qty(amount))
-                }
+                Some(Effect::DealDamage { to: Recipient::Each(f), amount }) => format!(
+                    "~ deals {} damage to each creature{} and each player",
+                    qty(amount),
+                    if f.with_keyword == [Keyword::Flying] { " with flying" } else { "" }
+                ),
                 _ => String::new(),
             }
         }
@@ -5385,6 +5387,23 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let article = if sub.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
             format!("it's {article} {sub} in addition to its other types")
         }
+        // "target creature has base power and toughness 4/4 until end of
+        // turn" (Square Up).
+        Effect::Become {
+            what,
+            base_pt: Some([p, tough]),
+            add_subtypes,
+            add_types,
+            remove_types,
+            permanent: false,
+            colors: None,
+            x_pt: false,
+            all_creature_types: false,
+        } if add_subtypes.is_empty() && add_types.is_empty() && remove_types.is_empty() => format!(
+            "{} {} base power and toughness {p}/{tough} until end of turn",
+            objects(what, t),
+            if matches!(what, ObjectSet::All(_)) { "have" } else { "has" }
+        ),
         // Tezzeret the Seeker's −5.
         Effect::Become {
             what: what @ ObjectSet::All(_),

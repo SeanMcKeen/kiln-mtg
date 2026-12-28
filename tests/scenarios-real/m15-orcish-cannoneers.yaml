@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Orcish Cannoneers: {T}: 2 damage to any target and 3 damage to you (CR 120.3, 608.2c)"
+cr: ["120.3", "608.2c"]
+verifies: ["Orcish Cannoneers"]
+players:
+  - battlefield: [Orcish Cannoneers]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Orcish Cannoneers ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P1: 17, P2: 18 }

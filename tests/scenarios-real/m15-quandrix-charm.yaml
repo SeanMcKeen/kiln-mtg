@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Quandrix Charm: choose one; mode 3: target creature has base power and toughness 5/5 until end of turn (CR 613.4b)"
+cr: ["700.2a", "613.4b"]
+verifies: [Quandrix Charm]
+players:
+  - battlefield: [Forest, Island]
+    hand: [Quandrix Charm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quandrix Charm"
+  - choose: "Mode 3"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

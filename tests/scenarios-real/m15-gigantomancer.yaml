@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gigantomancer: {1}: target creature you control has base power and toughness 7/7 until end of turn (CR 613.4b)"
+cr: ["613.4b", "611.2a"]
+verifies: ["Gigantomancer"]
+players:
+  - battlefield: [Gigantomancer, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gigantomancer ability 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [7, 7] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Brokers Initiate: {4}{G/U}: it has base power and toughness 5/5 until end of turn (CR 613.4b)"
+cr: ["613.4b", "611.2a"]
+verifies: [Brokers Initiate]
+players:
+  - battlefield: [Brokers Initiate, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brokers Initiate ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Brokers Initiate: [5, 5] }

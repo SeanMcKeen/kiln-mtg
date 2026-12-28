@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Claws of Wirewood: 3 damage to each creature with flying and each player (CR 120.3, 702.9a)"
+cr: ["120.3", "702.9a"]
+verifies: [Claws of Wirewood]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Claws of Wirewood]
+  - battlefield: [Birds of Paradise]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Claws of Wirewood"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 17, P2: 17 }
+  zones: { P2.graveyard: [Birds of Paradise] }

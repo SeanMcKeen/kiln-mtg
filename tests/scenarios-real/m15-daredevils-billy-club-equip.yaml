@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Daredevil's Billy Club: equip {2}; equipped creature gets +1/+0 and has menace (CR 702.6a)"
+cr: ["702.6a", "613.4c"]
+verifies: ["Daredevil's Billy Club"]
+players:
+  - battlefield: [Daredevil's Billy Club, Memnite, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Daredevil's Billy Club ability 4"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 1] }

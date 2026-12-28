@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Voice of the Vermin: whenever it attacks, target creature you control has base power and toughness 4/4 until end of turn (CR 613.4b)"
+cr: ["508.1m", "613.4b"]
+verifies: [Voice of the Vermin]
+players:
+  - battlefield: [Voice of the Vermin, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Voice of the Vermin attacks P2"
+  - choose: "Memnite doesn't attack"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 4] }

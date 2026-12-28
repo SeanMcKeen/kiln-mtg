@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Canopy Surge: kicked, 4 damage to each creature with flying and each player instead (CR 702.33d)"
+cr: ["702.33d", "120.3"]
+verifies: [Canopy Surge]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Canopy Surge]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Canopy Surge"
+  - choose: "Kick"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 16, P2: 16 }
+  zones: { P2.graveyard: [Serra Angel] }

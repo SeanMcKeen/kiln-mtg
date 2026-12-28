@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cloudthresher: flash, reach; when it enters, 2 damage to each creature with flying and each player (CR 603.6a, 702.9a)"
+cr: ["603.6a", "702.9a"]
+verifies: [Cloudthresher]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Cloudthresher]
+  - battlefield: [Birds of Paradise]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cloudthresher"
+  - choose: "Pay the mana cost"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18, P2: 18 }
+  zones: { P2.graveyard: [Birds of Paradise], P1.battlefield: [Forest, Forest, Forest, Forest, Test Wastes, Test Wastes, Cloudthresher] }

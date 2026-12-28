@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Daredevil's Billy Club: when it enters, 2 damage to any target and 1 damage to you (CR 603.6a, 120.3)"
+cr: ["603.6a", "120.3"]
+verifies: ["Daredevil's Billy Club"]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Daredevil's Billy Club]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Daredevil's Billy Club"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 18 }
