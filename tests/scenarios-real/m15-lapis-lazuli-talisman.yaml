@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lapis Lazuli Talisman: whenever a player casts a blue spell, you may pay {3}; if you do, untap target permanent (CR 603.2)"
+cr: ["603.2", "701.26b"]
+verifies: [Lapis Lazuli Talisman]
+players:
+  - hand: [Storm Crow]
+    battlefield: [Lapis Lazuli Talisman, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Storm Crow"
+  - choose: "Pay with Island, Test Wastes"
+  - choose: "Target Island (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+expect:
+  tapped: { Island: false }

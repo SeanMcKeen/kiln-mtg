@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Chilling Grasp: tap up to two target creatures; they don't untap during their controller's next untap step (CR 701.26a)"
+cr: ["701.26a", "502.3"]
+verifies: [Chilling Grasp]
+players:
+  - hand: [Chilling Grasp]
+    battlefield: [Island, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chilling Grasp"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true, Hill Giant: true }

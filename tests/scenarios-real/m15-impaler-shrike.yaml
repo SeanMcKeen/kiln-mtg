@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Impaler Shrike: combat damage to a player, you may sacrifice it; if you do, draw three cards (CR 510.3)"
+cr: ["510.3", "121.1"]
+verifies: [Impaler Shrike]
+players:
+  - battlefield: [Impaler Shrike]
+    library: [Hill Giant, Storm Crow, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Impaler Shrike attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Hill Giant, Storm Crow, Grizzly Bears], P1.graveyard: [Impaler Shrike] }

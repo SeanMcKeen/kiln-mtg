@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vorosh, the Hunter: combat damage to a player, you may pay {2}{G}; if you do, six +1/+1 counters (CR 510.3)"
+cr: ["510.3", "608.2c"]
+verifies: ["Vorosh, the Hunter"]
+players:
+  - battlefield: ["Vorosh, the Hunter", Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Vorosh, the Hunter attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+expect:
+  counters: { "Vorosh, the Hunter": { "+1/+1": 6 } }
+  life: { P2: 14 }

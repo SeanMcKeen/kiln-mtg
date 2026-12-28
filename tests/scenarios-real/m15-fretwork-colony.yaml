@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Fretwork Colony: at the beginning of your upkeep, a +1/+1 counter on it and you lose 1 life (CR 603.2)"
+cr: ["603.2"]
+verifies: [Fretwork Colony]
+players:
+  - battlefield: [Fretwork Colony]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+  - pass_all
+expect:
+  counters: { Fretwork Colony: { "+1/+1": 1 } }
+  life: { P1: 19 }

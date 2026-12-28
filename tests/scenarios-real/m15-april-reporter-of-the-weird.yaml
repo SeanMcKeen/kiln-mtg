@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "April, Reporter of the Weird: combat damage to a player draws that many cards, then discard a card (CR 510.3)"
+cr: ["510.3", "121.1"]
+verifies: ["April, Reporter of the Weird"]
+players:
+  - battlefield: ["April, Reporter of the Weird"]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "April, Reporter of the Weird attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Discard Storm Crow"
+expect:
+  zones: { P1.hand: [Hill Giant], P1.graveyard: [Storm Crow] }
+  life: { P2: 18 }

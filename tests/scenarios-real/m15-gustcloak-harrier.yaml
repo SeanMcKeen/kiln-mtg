@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Gustcloak Harrier: when it becomes blocked, you may untap it and remove it from combat (CR 506.4)"
+cr: ["506.4", "509.1h"]
+verifies: [Gustcloak Harrier]
+players:
+  - battlefield: [Gustcloak Harrier]
+  - battlefield: [Serra Angel]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gustcloak Harrier attacks P2"
+  - pass_all
+  - { player: P2, choose: "Serra Angel blocks Gustcloak Harrier (P1)" }
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Gustcloak Harrier] }
+  tapped: { Gustcloak Harrier: false }
+  step: postcombat_main

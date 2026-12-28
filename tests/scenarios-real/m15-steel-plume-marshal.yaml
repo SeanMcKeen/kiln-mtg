@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Steel-Plume Marshal: whenever it attacks, other attacking creatures you control with flying get +2/+2 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Steel-Plume Marshal]
+players:
+  - battlefield: [Steel-Plume Marshal, Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Steel-Plume Marshal attacks P2"
+  - choose: "Storm Crow attacks P2"
+  - pass_all
+expect:
+  pt: { Storm Crow: [3, 4] }

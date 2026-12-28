@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Atlas, Sizable Stooge: whenever it attacks, gain 1 life for each creature you control with power 4 or greater (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Atlas, Sizable Stooge"]
+players:
+  - battlefield: ["Atlas, Sizable Stooge", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Atlas, Sizable Stooge attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  life: { P1: 21 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Escarpment Fortress: other creatures you control get +1/+0; attacking with two or more draws a card (CR 603.2)"
+cr: ["613.4c", "603.2"]
+verifies: [Escarpment Fortress]
+players:
+  - battlefield: [Escarpment Fortress, Grizzly Bears, Savannah Lions]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], Savannah Lions: [3, 1] }
+  zones: { P1.hand: [Hill Giant] }

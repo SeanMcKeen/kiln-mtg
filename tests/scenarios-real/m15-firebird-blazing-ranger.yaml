@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Firebird, Blazing Ranger: whenever it attacks, other attacking creatures get +X/+0, X its power (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Firebird, Blazing Ranger"]
+players:
+  - battlefield: ["Firebird, Blazing Ranger", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Firebird, Blazing Ranger attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

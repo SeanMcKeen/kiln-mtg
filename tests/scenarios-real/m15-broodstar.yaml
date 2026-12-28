@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Broodstar: power and toughness equal to the number of artifacts you control (CR 604.3)"
+cr: ["604.3"]
+verifies: [Broodstar]
+players:
+  - battlefield: [Broodstar, Ornithopter, Welding Jar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Broodstar: [2, 2] }

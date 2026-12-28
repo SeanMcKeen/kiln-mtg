@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Debtors' Knell: at the beginning of your upkeep, put target creature card from a graveyard onto the battlefield under your control (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Debtors' Knell"]
+players:
+  - battlefield: ["Debtors' Knell"]
+  - graveyard: [Hill Giant]
+turn: { number: 3, active: P1, step: untap }
+script:
+  - choose: "Target Hill Giant"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Debtors' Knell", Hill Giant], P2.graveyard: [] }

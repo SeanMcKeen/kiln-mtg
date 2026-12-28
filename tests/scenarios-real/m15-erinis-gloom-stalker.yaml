@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Erinis, Gloom Stalker: whenever it attacks, return target land card from your graveyard to the battlefield (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Erinis, Gloom Stalker"]
+players:
+  - battlefield: ["Erinis, Gloom Stalker"]
+    graveyard: [Forest]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Erinis, Gloom Stalker attacks P2"
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Erinis, Gloom Stalker", Forest], P1.graveyard: [] }

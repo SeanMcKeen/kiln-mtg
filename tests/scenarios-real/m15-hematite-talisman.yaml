@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hematite Talisman: whenever a player casts a red spell, you may pay {3}; if you do, untap target permanent (CR 603.2)"
+cr: ["603.2", "701.26b"]
+verifies: [Hematite Talisman]
+players:
+  - hand: [Raging Goblin]
+    battlefield: [Hematite Talisman, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - choose: "Target Mountain (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+expect:
+  tapped: { Mountain: false }

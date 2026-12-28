@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Leyline of the Meek: creature tokens get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Leyline of the Meek]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Leyline of the Meek, Pegasus Refuge, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pegasus Refuge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Pegasus Token: [2, 2] }

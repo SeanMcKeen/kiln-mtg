@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Jade Idol: whenever you cast a Spirit or Arcane spell, it becomes a 4/4 Spirit artifact creature (CR 613.1d)"
+cr: ["613.1d", "603.2"]
+verifies: [Jade Idol]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Jade Idol, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Jade Idol: [4, 4] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sabertooth Mauler: at the beginning of your end step, if a creature died this turn, a +1/+1 counter on it and untap it (CR 603.4)"
+cr: ["603.4", "700.4"]
+verifies: [Sabertooth Mauler]
+players:
+  - hand: [Doom Blade]
+    battlefield: [{ card: Sabertooth Mauler, tapped: true }, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Sabertooth Mauler: { "+1/+1": 1 } }
+  tapped: { Sabertooth Mauler: false }

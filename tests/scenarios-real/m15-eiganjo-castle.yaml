@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Eiganjo Castle: {W}, {T}: prevent the next 2 damage to target legendary creature; Zuberi survives Lightning Bolt (CR 615.7)"
+cr: ["615.7"]
+verifies: [Eiganjo Castle]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Eiganjo Castle, "Zuberi, Golden Feather", Plains, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Eiganjo Castle ability 2"
+  - choose: "Target Zuberi, Golden Feather (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Zuberi, Golden Feather (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Eiganjo Castle, "Zuberi, Golden Feather", Plains, Mountain] }

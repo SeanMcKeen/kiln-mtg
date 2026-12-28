@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Furnace Celebration: whenever you sacrifice another permanent, you may pay {2}; if you do, 2 damage to any target (CR 603.2)"
+cr: ["603.2"]
+verifies: [Furnace Celebration]
+players:
+  - battlefield: [Furnace Celebration, Spore Frog, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spore Frog ability 1"
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Swarm Culler: whenever it becomes tapped, you may sacrifice another creature; if you do, draw a card (CR 603.2)"
+cr: ["603.2"]
+verifies: [Swarm Culler]
+players:
+  - battlefield: [Swarm Culler, Grizzly Bears]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Swarm Culler attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.hand: [Hill Giant] }

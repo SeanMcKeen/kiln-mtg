@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Onyx Talisman: whenever a player casts a black spell, you may pay {3}; if you do, untap target permanent (CR 603.2)"
+cr: ["603.2", "701.26b"]
+verifies: [Onyx Talisman]
+players:
+  - hand: [Typhoid Rats]
+    battlefield: [Onyx Talisman, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Typhoid Rats"
+  - choose: "Pay with Swamp"
+  - choose: "Target Swamp (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+expect:
+  tapped: { Swamp: false }

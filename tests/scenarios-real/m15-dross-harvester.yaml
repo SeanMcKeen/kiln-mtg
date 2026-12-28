@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dross Harvester: whenever a creature dies, gain 2; at the beginning of your end step, lose 4 (CR 603.2)"
+cr: ["603.6c", "603.2"]
+verifies: [Dross Harvester]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Dross Harvester, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

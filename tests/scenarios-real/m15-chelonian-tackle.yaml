@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chelonian Tackle: target creature you control gets +0/+10, then fights up to one target creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "611.2c"]
+verifies: [Chelonian Tackle]
+players:
+  - hand: [Chelonian Tackle]
+    battlefield: [Hill Giant, Forest, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chelonian Tackle"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Hill Giant: [3, 13] }
+  zones: { P2.graveyard: [Grizzly Bears] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nine-Ringed Bo: {T}: 1 damage to target Spirit; if it would die this turn, exile it instead (CR 614.1a)"
+cr: ["614.1a", "120.3"]
+verifies: [Nine-Ringed Bo]
+players:
+  - battlefield: [Nine-Ringed Bo]
+  - battlefield: ["Will-o'-the-Wisp"]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nine-Ringed Bo ability 1"
+  - choose: "Target Will-o'-the-Wisp (P2)"
+  - pass_all
+expect:
+  zones: { exile: ["Will-o'-the-Wisp"], P2.graveyard: [] }

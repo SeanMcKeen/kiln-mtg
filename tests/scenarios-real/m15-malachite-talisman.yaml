@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Malachite Talisman: whenever a player casts a green spell, you may pay {3}; if you do, untap target permanent (CR 603.2)"
+cr: ["603.2", "701.26b"]
+verifies: [Malachite Talisman]
+players:
+  - hand: [Grizzly Bears]
+    battlefield: [Malachite Talisman, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - choose: "Target Forest (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+expect:
+  tapped: { Forest: false }

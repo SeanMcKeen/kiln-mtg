@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blind with Anger: untap target nonlegendary creature and gain control of it until end of turn; it gains haste (CR 613.1b)"
+cr: ["613.1b", "701.26b"]
+verifies: [Blind with Anger]
+players:
+  - hand: [Blind with Anger]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blind with Anger"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }
+  tapped: { Hill Giant: false }
