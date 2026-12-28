@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Trigon of Mending: enters with 3 charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Trigon of Mending]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Trigon of Mending]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trigon of Mending"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Trigon of Mending: { charge: 3 } }

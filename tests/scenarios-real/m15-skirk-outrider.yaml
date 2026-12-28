@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Skirk Outrider: +2/+2 and trample as long as you control a Beast (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Skirk Outrider]
+players:
+  - battlefield: [Skirk Outrider, { card: Karstoderm, counters: { "+1/+1": 5 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Skirk Outrider: [4, 4] }

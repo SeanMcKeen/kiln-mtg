@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tawnos's Weaponry: {2}, {T}: target creature gets a bonus for as long as it stays tapped (CR 611.2b, 602.2)"
+cr: ["611.2b", "602.2"]
+verifies: ["Tawnos's Weaponry"]
+players:
+  - battlefield: ["Tawnos's Weaponry", Test Wastes, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tawnos's Weaponry ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

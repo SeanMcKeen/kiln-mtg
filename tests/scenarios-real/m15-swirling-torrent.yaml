@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Swirling Torrent: choose one or both: put target creature on top of its owner's library (CR 700.2, 401.4)"
+cr: ["700.2", "401.4"]
+verifies: [Swirling Torrent]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Swirling Torrent]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swirling Torrent"
+  - choose: "Mode 1"
+  - choose: "No more modes"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  library_top: { P2: [Serra Angel] }

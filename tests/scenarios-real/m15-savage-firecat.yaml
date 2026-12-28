@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Savage Firecat: enters with 7 +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Savage Firecat]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Savage Firecat]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Savage Firecat"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Savage Firecat: [7, 7] }

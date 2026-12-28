@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wand of the Elements: {T}, sacrifice an Island: create a 2/2 Elemental with flying (CR 602.2, 111.1)"
+cr: ["602.2", "111.1"]
+verifies: [Wand of the Elements]
+players:
+  - battlefield: [Wand of the Elements, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wand of the Elements ability 1"
+  - pass_all
+expect:
+  pt: { Elemental Token: [2, 2] }
+  zones: { P1.graveyard: [Island] }

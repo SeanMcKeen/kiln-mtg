@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tunnel: destroy target Wall; it can't be regenerated (CR 701.8a, 701.19c)"
+cr: ["701.8a", "701.19c"]
+verifies: [Tunnel]
+players:
+  - battlefield: [Mountain]
+    hand: [Tunnel]
+  - battlefield: [Wall of Wood]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tunnel"
+  - choose: "Target Wall of Wood (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Wall of Wood] }

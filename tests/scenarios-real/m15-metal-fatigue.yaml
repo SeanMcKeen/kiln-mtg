@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Metal Fatigue: tap all artifacts (CR 701.26a)"
+cr: ["701.26a"]
+verifies: [Metal Fatigue]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Metal Fatigue]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Metal Fatigue"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Memnite: true, Grizzly Bears: false }

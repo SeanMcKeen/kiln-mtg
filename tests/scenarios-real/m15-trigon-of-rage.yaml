@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Trigon of Rage: enters with 3 charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Trigon of Rage]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Trigon of Rage]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trigon of Rage"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Trigon of Rage: { charge: 3 } }

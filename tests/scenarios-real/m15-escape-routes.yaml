@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Escape Routes: {2}{U}: return target white or black creature you control to its owner's hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Escape Routes]
+players:
+  - battlefield: [Escape Routes, Island, Test Wastes, Test Wastes, Elite Vanguard]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Escape Routes ability 1"
+  - choose: "Target Elite Vanguard (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Elite Vanguard] }

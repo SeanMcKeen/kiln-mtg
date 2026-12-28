@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Final Revels: choose one: all creatures get -0/-2 (CR 700.2, 611.2c)"
+cr: ["700.2", "611.2c"]
+verifies: [Final Revels]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Final Revels]
+  - battlefield: [Serra Angel, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Final Revels"
+  - choose: "Mode 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Serra Angel: [4, 2] }

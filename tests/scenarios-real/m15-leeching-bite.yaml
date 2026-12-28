@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leeching Bite: target creature gets +1/+1; another target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Leeching Bite]
+players:
+  - battlefield: [Forest, Test Wastes, Memnite]
+    hand: [Leeching Bite]
+  - battlefield: [Raging Goblin]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leeching Bite"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Raging Goblin (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }
+  zones: { P2.graveyard: [Raging Goblin] }

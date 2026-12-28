@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Savage Conception: create a 3/3 Beast (CR 111.1)"
+cr: ["111.1", "702.81a"]
+verifies: [Savage Conception]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Savage Conception]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Savage Conception"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Beast Token: [3, 3] }

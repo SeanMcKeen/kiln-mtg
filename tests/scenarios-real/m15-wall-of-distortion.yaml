@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wall of Distortion: {2}{B}, {T}: target player discards a card; activate only as a sorcery (CR 602.5d)"
+cr: ["602.2", "602.5d"]
+verifies: [Wall of Distortion]
+players:
+  - battlefield: [Wall of Distortion, Swamp, Test Wastes, Test Wastes]
+  - hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wall of Distortion ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

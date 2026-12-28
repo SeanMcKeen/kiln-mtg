@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Battle Frenzy: green creatures you control get +1/+1; nongreen ones get +1/+0 (CR 611.2c, 105.2)"
+cr: ["611.2c", "105.2"]
+verifies: [Battle Frenzy]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Grizzly Bears, Memnite]
+    hand: [Battle Frenzy]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battle Frenzy"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3], Memnite: [2, 1] }

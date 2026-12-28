@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Trip Wire: destroy target creature with horsemanship (CR 701.8a, 702.31a)"
+cr: ["701.8a", "702.31a"]
+verifies: [Trip Wire]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Trip Wire]
+  - battlefield: [Wei Strike Force]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trip Wire"
+  - choose: "Target Wei Strike Force (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Wei Strike Force] }

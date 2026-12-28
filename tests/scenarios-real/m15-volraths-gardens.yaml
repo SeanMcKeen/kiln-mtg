@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Volrath's Gardens: {2}, tap an untapped creature you control: you gain 2 life (CR 602.2, 602.5d)"
+cr: ["602.2", "602.5d"]
+verifies: ["Volrath's Gardens"]
+players:
+  - battlefield: ["Volrath's Gardens", Test Wastes, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Volrath's Gardens ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  tapped: { Memnite: true }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Splitting Headache: choose one: target player discards two cards (CR 700.2, 701.9a)"
+cr: ["700.2", "701.9a"]
+verifies: [Splitting Headache]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Splitting Headache]
+  - hand: [Island, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Splitting Headache"
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Swamp] }

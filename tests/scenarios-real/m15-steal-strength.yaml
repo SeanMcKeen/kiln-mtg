@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Steal Strength: target creature gets +1/+1; another target creature gets -1/-1 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Steal Strength]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Steal Strength]
+  - battlefield: [Raging Goblin]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Steal Strength"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Raging Goblin (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }
+  zones: { P2.graveyard: [Raging Goblin] }

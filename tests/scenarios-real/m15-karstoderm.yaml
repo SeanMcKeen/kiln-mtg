@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Karstoderm: enters with 5 +1/+1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Karstoderm]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Karstoderm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Karstoderm"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Karstoderm: [5, 5] }
