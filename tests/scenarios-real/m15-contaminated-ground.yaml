@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Contaminated Ground: enchanted land is a Swamp (CR 305.7)"
+cr: ["305.7", "613.1d"]
+verifies: [Contaminated Ground]
+players:
+  - hand: ["Contaminated Ground", "Lightning Bolt", "Dark Ritual"]
+    battlefield: [Mountain, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Contaminated Ground"
+  - choose: "Target Mountain (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Cast Dark Ritual"], options_exclude: ["Cast Lightning Bolt"] } }
+expect:
+  zones: { P1.hand: ["Lightning Bolt", "Dark Ritual"] }

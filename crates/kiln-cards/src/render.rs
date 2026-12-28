@@ -1368,6 +1368,21 @@ fn ability(a: &Ability) -> String {
                     what: ObjectSet::One(ObjectRef::Triggering),
                     ..
                 },
+            ) if f.zone == Some(crate::ir::ZoneName::Battlefield) && r.condition.is_none() => {
+                let mut g = f.clone();
+                g.zone = None;
+                if g.this {
+                    "if ~ would die, exile it instead".into()
+                } else {
+                    format!("if a {} would die, exile it instead", filter_phrase(&g, false))
+                }
+            }
+            (
+                ReplaceEvent::WouldGoToGraveyard(f),
+                Effect::Exile {
+                    what: ObjectSet::One(ObjectRef::Triggering),
+                    ..
+                },
             ) if f.this && r.condition.is_none() => {
                 "if ~ would be put into a graveyard from anywhere, exile it instead".into()
             }
@@ -8070,6 +8085,33 @@ fn static_effect(s: &StaticEffect) -> String {
             replace: true,
         } if affected.types == ["land"] && affected.not_supertypes == ["basic"] => {
             format!("nonbasic lands are {}s", land_type.to_lowercase())
+        }
+        StaticEffect::LandType {
+            affected,
+            land_type,
+            replace: true,
+        } if affected.types == ["land"] && affected.attached && !affected.this => {
+            let t = land_type.to_lowercase();
+            format!(
+                "enchanted land is {} {t}",
+                if t == "island" { "an" } else { "a" }
+            )
+        }
+        StaticEffect::LandType {
+            affected,
+            land_type,
+            replace: false,
+        } if *affected
+            == ObjectFilter {
+                types: vec!["land".into()],
+                ..ObjectFilter::default()
+            } =>
+        {
+            let t = land_type.to_lowercase();
+            format!(
+                "each land is {} {t} in addition to its other land types",
+                if t == "island" { "an" } else { "a" }
+            )
         }
         StaticEffect::Rule(RuleMod::OpponentsNoncreatureManaValueAtMostLands) => "each opponent can't cast noncreature spells with mana value greater than the number of lands that player controls".into(),
         StaticEffect::PlayerRule {

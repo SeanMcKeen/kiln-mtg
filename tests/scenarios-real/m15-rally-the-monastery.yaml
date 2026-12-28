@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Rally the Monastery: costs {2} less after another spell this turn (CR 601.2f)"
+cr: ["601.2f", "601.2i"]
+verifies: [Rally the Monastery]
+players:
+  - hand: [Lightning Bolt, Rally the Monastery]
+    battlefield: [Mountain, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Rally the Monastery"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Rally the Monastery"
+  - choose: "Mode 1"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Plains, Test Wastes, Monk Token, Monk Token] }

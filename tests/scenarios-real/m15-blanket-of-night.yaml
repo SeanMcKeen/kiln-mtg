@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Blanket of Night: each land is a Swamp in addition to its other land types (CR 305.7)"
+cr: ["305.7", "613.1d"]
+verifies: [Blanket of Night]
+players:
+  - hand: [Lightning Bolt, Dark Ritual]
+    battlefield: [Blanket of Night, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Cast Dark Ritual", "Cast Lightning Bolt"] } }
+expect:
+  zones: { P1.hand: [Lightning Bolt, Dark Ritual] }

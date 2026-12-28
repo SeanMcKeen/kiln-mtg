@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Evil Presence: enchanted land is a Swamp (CR 305.7)"
+cr: ["305.7", "613.1d"]
+verifies: [Evil Presence]
+players:
+  - hand: ["Evil Presence", "Lightning Bolt", "Dark Ritual"]
+    battlefield: [Mountain, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Evil Presence"
+  - choose: "Target Mountain (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Cast Dark Ritual"], options_exclude: ["Cast Lightning Bolt"] } }
+expect:
+  zones: { P1.hand: ["Lightning Bolt", "Dark Ritual"] }

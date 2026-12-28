@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sea's Claim: enchanted land is an Island (CR 305.7)"
+cr: ["305.7", "613.1d"]
+verifies: ["Sea's Claim"]
+players:
+  - hand: ["Sea's Claim", "Lightning Bolt", "Opt"]
+    battlefield: [Mountain, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sea's Claim"
+  - choose: "Target Mountain (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Cast Opt"], options_exclude: ["Cast Lightning Bolt"] } }
+expect:
+  zones: { P1.hand: ["Lightning Bolt", "Opt"] }

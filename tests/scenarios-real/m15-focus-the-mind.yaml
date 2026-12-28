@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Focus the Mind: costs {2} less after another spell this turn (CR 601.2f)"
+cr: ["601.2f", "601.2i"]
+verifies: [Focus the Mind]
+players:
+  - hand: [Lightning Bolt, Focus the Mind]
+    battlefield: [Mountain, Island, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Wind Drake]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Focus the Mind"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Focus the Mind"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  life: { P2: 17 }
+  zones: { P1.hand: [Ornithopter, Wind Drake], P1.graveyard: [Lightning Bolt, Memnite, Focus the Mind] }

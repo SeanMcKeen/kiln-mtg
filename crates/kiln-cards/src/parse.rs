@@ -548,6 +548,30 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
                 continue;
             }
         }
+        // "This spell costs {2} less to cast if you've cast another spell
+        // this turn" (Rally the Monastery; CR 601.2f): its total cost is
+        // worked out before it becomes cast (CR 601.2i), so only earlier
+        // spells count.
+        if reduction.is_none()
+            && let Some(rest) = line.trim_end_matches('.').strip_prefix("~ costs {")
+            && let Some((n, "")) =
+                rest.split_once("} less to cast if you've cast another spell this turn")
+            && let Ok(n) = n.parse::<i64>()
+            && n >= 1
+        {
+            reduction = Some(Quantity::Expr(QuantityExpr::IfAtLeast {
+                value: Box::new(Quantity::Expr(QuantityExpr::SpellsCastThisTurn {
+                    by: PlayerRel::You,
+                    color: None,
+                    types: Vec::new(),
+                })),
+                at_least: 1,
+                then: Box::new(Quantity::Fixed(n)),
+                otherwise: Box::new(Quantity::Fixed(0)),
+            }));
+            out.lines.push((line, true));
+            continue;
+        }
         // "This spell costs {2} less to cast if it targets a black permanent"
         // (Bouncer's Beatdown; CR 601.2f): its first target slot.
         if reduction.is_none()
@@ -13401,6 +13425,43 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
+    // "If ~ would die, exile it instead"; "if a creature an opponent
+    // controls would die, exile it instead" (Kalitas). Dying is going from
+    // the battlefield to a graveyard (CR 700.4, 614.1a).
+    let dies = if l == "if ~ would die, exile it instead" {
+        Some(ObjectFilter {
+            this: true,
+            ..ObjectFilter::default()
+        })
+    } else if l == "if a creature an opponent controls would die, exile it instead" {
+        Some(ObjectFilter {
+            types: vec!["creature".into()],
+            controller: PlayerRel::Opponent,
+            ..ObjectFilter::default()
+        })
+    } else if l == "if a nontoken creature would die, exile it instead" {
+        Some(ObjectFilter {
+            types: vec!["creature".into()],
+            token: Some(false),
+            ..ObjectFilter::default()
+        })
+    } else {
+        None
+    };
+    if let Some(f) = dies {
+        return Some(Ability::Replacement(ReplacementAbility {
+            event: ReplaceEvent::WouldGoToGraveyard(ObjectFilter {
+                zone: Some(ZoneName::Battlefield),
+                ..f
+            }),
+            instead: Effect::Exile {
+                what: ObjectSet::One(ObjectRef::Triggering),
+                face_down: false,
+                remember: None,
+            },
+            condition: None,
+        }));
+    }
     // "If this card would be put into a graveyard from anywhere, exile it
     // instead" (a replacement that works in every zone, CR 113.6b, 614.1a).
     if l == "if ~ would be put into a graveyard from anywhere, exile it instead" {
@@ -14340,6 +14401,33 @@ fn static_line(line: &str) -> Option<Ability> {
                 replace: true,
             });
         }
+        let one = land.to_lowercase();
+        let article = if one == "island" { "an" } else { "a" };
+        // "Enchanted land is a Swamp" (Evil Presence; layer 4, CR 305.7):
+        // it loses its other land types and the abilities they gave.
+        if l == format!("enchanted land is {article} {one}") {
+            return fixed(StaticEffect::LandType {
+                affected: ObjectFilter {
+                    attached: true,
+                    types: vec!["land".into()],
+                    ..ObjectFilter::default()
+                },
+                land_type: land.into(),
+                replace: true,
+            });
+        }
+        // "Each land is a Swamp in addition to its other land types" (Urborg,
+        // Tomb of Yawgmoth; CR 305.7).
+        if l == format!("each land is {article} {one} in addition to its other land types") {
+            return fixed(StaticEffect::LandType {
+                affected: ObjectFilter {
+                    types: vec!["land".into()],
+                    ..ObjectFilter::default()
+                },
+                land_type: land.into(),
+                replace: false,
+            });
+        }
     }
     // "artifacts and lands enter tapped", "creatures your opponents control
     // enter tapped" (CR 614.1c).
@@ -15109,6 +15197,18 @@ fn cast_window(text: &str) -> Option<Condition> {
             (W::BeforeAttackers, PlayerRel::Opponent, false)
         }
         "during your turn" => return Some(Condition::YourTurn),
+        // "Cast this spell only if you've cast another spell this turn"
+        // (Illusory Angel; CR 601.3): this one isn't cast yet as it's offered.
+        "if you've cast another spell this turn" => {
+            return Some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::SpellsCastThisTurn {
+                    by: PlayerRel::You,
+                    color: None,
+                    types: Vec::new(),
+                }),
+                Quantity::Fixed(1),
+            ));
+        }
         _ => return None,
     };
     Some(Condition::Window {
@@ -16049,6 +16149,49 @@ mod tests {
                 what,
             } if what.this
         ));
+    }
+
+    #[test]
+    fn would_die_exile_instead_and_land_types() {
+        // CR 700.4, 614.1a: dying is from the battlefield only.
+        let p = one(
+            "If Possessed Skaab would die, exile it instead.",
+            "Possessed Skaab",
+            true,
+        );
+        let Some(Ability::Replacement(r)) = p.abilities.first() else {
+            panic!("{p:?}");
+        };
+        assert!(matches!(&r.event, ReplaceEvent::WouldGoToGraveyard(f)
+            if f.this && f.zone == Some(ZoneName::Battlefield)));
+        // CR 305.7.
+        let p = one(
+            "Enchant land\nEnchanted land is an Island.",
+            "Spreading Seas",
+            true,
+        );
+        assert!(p.abilities.iter().any(|a| matches!(a, Ability::Static(s)
+            if matches!(&s.effect, StaticEffect::LandType { affected, land_type, replace: true }
+                if affected.attached && land_type == "Island"))));
+        let p = one(
+            "Each land is a Swamp in addition to its other land types.",
+            "Urborg, Tomb of Yawgmoth",
+            false,
+        );
+        assert!(p.abilities.iter().any(|a| matches!(a, Ability::Static(s)
+            if matches!(&s.effect, StaticEffect::LandType { replace: false, land_type, .. }
+                if land_type == "Swamp"))));
+    }
+
+    #[test]
+    fn costs_less_after_another_spell() {
+        // CR 601.2f.
+        let p = one(
+            "This spell costs {3} less to cast if you've cast another spell this turn.",
+            "Gigastorm Titan",
+            false,
+        );
+        assert!(p.complete(), "{:?}", p.lines);
     }
 
     #[test]

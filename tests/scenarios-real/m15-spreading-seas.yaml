@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spreading Seas: enchanted land is an Island (CR 305.7)"
+cr: ["305.7", "613.1d"]
+verifies: [Spreading Seas]
+players:
+  - hand: ["Spreading Seas", "Lightning Bolt", "Opt"]
+    battlefield: [Mountain, Island, Test Wastes]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spreading Seas"
+  - choose: "Target Mountain (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Cast Opt"], options_exclude: ["Cast Lightning Bolt"] } }
+expect:
+  zones: { P1.hand: ["Lightning Bolt", "Opt", "Memnite"] }
