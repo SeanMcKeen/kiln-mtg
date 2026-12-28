@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tolaria West: it enters tapped; {T}: add {U} (CR 614.1c, 605.1a)"
+cr: ["614.1c", "605.1a"]
+verifies: [Tolaria West]
+players:
+  - battlefield: []
+    hand: [Tolaria West]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Tolaria West"
+  - check: { tapped: { Tolaria West: true } }

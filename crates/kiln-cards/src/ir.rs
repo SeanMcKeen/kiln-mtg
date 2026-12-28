@@ -326,6 +326,11 @@ pub enum Keyword {
     /// to cast it" (Rout): the extra cost applies only when no other
     /// permission lets it be cast then (CR 601.2f, 601.3b).
     FlashSurcharge(Vec<CostPart>),
+    /// Transmute [cost] (CR 702.53a): "[Cost], Discard this card: Search
+    /// your library for a card with the same mana value as the discarded
+    /// card, reveal it, put it into your hand, then shuffle. Activate only
+    /// as a sorcery."
+    Transmute(Vec<CostPart>),
     /// Echo [cost] (CR 702.30a).
     Echo(Vec<CostPart>),
     /// Delve (CR 702.66a): exiling a card from your graveyard pays {1}.

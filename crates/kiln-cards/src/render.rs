@@ -1567,6 +1567,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Soulbond => "soulbond".into(),
         Keyword::Prowess => "prowess".into(),
         Keyword::Cycling(c) => format!("cycling {}", costs(c)),
+        Keyword::Transmute(c) => format!("transmute {}", costs(c)),
         Keyword::Reconfigure(c) => format!("reconfigure {}", costs(c)),
         Keyword::Enchant(TargetKind::Player(PlayerRel::Opponent)) => "enchant opponent".into(),
         Keyword::Enchant(TargetKind::Player(_)) => "enchant player".into(),

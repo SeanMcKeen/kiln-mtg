@@ -10529,7 +10529,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 31] = [
+    const COSTED: [(&str, CostKw); 32] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -10561,6 +10561,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("equip ", Keyword::Equip),
         ("reconfigure ", Keyword::Reconfigure),
         ("cycling ", Keyword::Cycling),
+        ("transmute ", Keyword::Transmute),
     ];
     for (w, k) in COSTED {
         let mut probe = *c;

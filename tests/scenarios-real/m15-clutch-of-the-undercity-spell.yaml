@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Clutch of the Undercity: return target permanent; its controller loses 3 life (CR 608.2c)"
+cr: ["608.2c", "119.3"]
+verifies: [Clutch of the Undercity]
+players:
+  - battlefield: [Island, Island, Swamp, Test Wastes]
+    hand: [Clutch of the Undercity]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clutch of the Undercity"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant] }
+  life: { P2: 17 }

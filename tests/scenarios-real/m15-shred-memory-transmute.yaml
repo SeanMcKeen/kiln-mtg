@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shred Memory: transmute, discard it to find a card with the same mana value (CR 702.53a)"
+cr: ["702.53a", "202.3"]
+verifies: ["Shred Memory"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: ["Shred Memory"]
+    library: [Memnite, Grizzly Bears, Hill Giant, Craw Wurm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shred Memory ability 3"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Find Grizzly Bears"], options_exclude: ["Find Memnite", "Find Hill Giant", "Find Craw Wurm"] } }
+  - choose: "Find Grizzly Bears"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Shred Memory"] }

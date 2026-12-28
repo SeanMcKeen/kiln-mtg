@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dimir Infiltrator: transmute only as a sorcery, not on an opponent's turn (CR 702.53a)"
+cr: ["702.53a", "307.1"]
+verifies: [Dimir Infiltrator]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: [Dimir Infiltrator]
+    library: [Grizzly Bears]
+  - battlefield: [Plains]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Pass }
+  - check: { decision: { player: P1, options_exclude: ["Activate Dimir Infiltrator ability 3"] } }

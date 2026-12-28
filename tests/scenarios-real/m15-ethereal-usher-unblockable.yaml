@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Ethereal Usher: {U}, {T}: target creature can't be blocked this turn (CR 509.1b)"
+cr: ["509.1b", "602.2"]
+verifies: [Ethereal Usher]
+players:
+  - battlefield: [Ethereal Usher, Grizzly Bears, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ethereal Usher ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

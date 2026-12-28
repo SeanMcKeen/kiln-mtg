@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dimir House Guard: transmute, discard it to find a card with the same mana value (CR 702.53a)"
+cr: ["702.53a", "202.3"]
+verifies: ["Dimir House Guard"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: ["Dimir House Guard"]
+    library: [Memnite, Grizzly Bears, Hill Giant, Craw Wurm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dimir House Guard ability 4"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Find Hill Giant"], options_exclude: ["Find Memnite", "Find Grizzly Bears", "Find Craw Wurm"] } }
+  - choose: "Find Hill Giant"
+expect:
+  zones: { P1.hand: [Hill Giant], P1.graveyard: ["Dimir House Guard"] }

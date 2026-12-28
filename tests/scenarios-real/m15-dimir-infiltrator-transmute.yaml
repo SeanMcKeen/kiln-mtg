@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dimir Infiltrator: transmute, discard it to find a card with the same mana value (CR 702.53a)"
+cr: ["702.53a", "202.3"]
+verifies: ["Dimir Infiltrator"]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: ["Dimir Infiltrator"]
+    library: [Memnite, Grizzly Bears, Hill Giant, Craw Wurm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Dimir Infiltrator ability 3"
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Find Grizzly Bears"], options_exclude: ["Find Memnite", "Find Hill Giant", "Find Craw Wurm"] } }
+  - choose: "Find Grizzly Bears"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: ["Dimir Infiltrator"] }

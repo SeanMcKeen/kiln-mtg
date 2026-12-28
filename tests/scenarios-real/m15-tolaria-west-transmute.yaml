@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tolaria West: transmute, discard it to find a card with the same mana value (CR 702.53a)"
+cr: ["702.53a", "202.3"]
+verifies: ["Tolaria West"]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: ["Tolaria West"]
+    library: [Memnite, Grizzly Bears, Hill Giant, Craw Wurm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tolaria West ability 4"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Find Memnite"], options_exclude: ["Find Grizzly Bears", "Find Hill Giant", "Find Craw Wurm"] } }
+  - choose: "Find Memnite"
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: ["Tolaria West"] }

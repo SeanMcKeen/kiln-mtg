@@ -993,6 +993,18 @@ impl CardDef {
         for cost in cyclings {
             abilities.push(cycling(cost));
         }
+        // CR 702.53a: transmute works from the hand, as a sorcery.
+        let transmutes: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Transmute(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        let mv = ch.mana_cost.as_ref().map_or(0, ManaCost::mana_value);
+        for cost in transmutes {
+            abilities.push(transmute(cost, mv));
+        }
         // CR 702.95a: soulbond's two triggered abilities.
         if abilities.contains(&Ability::Keyword(ir::Keyword::Soulbond)) {
             abilities.extend(soulbond());
@@ -4331,6 +4343,53 @@ fn typecycling(mut cost: Vec<CostPart>, filter: ir::ObjectFilter) -> Ability {
             ir::Effect::Shuffle(ir::PlayerRef::You),
         ]),
         timing: ir::Timing::Any,
+        once_per_turn: false,
+        max_per_turn: 0,
+        power_up: false,
+        condition: None,
+        zone: Some(ir::ZoneName::Hand),
+        cost_reduction: None,
+        x_min: None,
+    })
+}
+
+/// CR 702.53a: "[Cost], Discard this card: Search your library for a card
+/// with the same mana value as the discarded card, reveal that card, and
+/// put it into your hand. Then shuffle. Activate only as a sorcery." In
+/// the hand the card's mana value is its printed one (CR 202.3).
+fn transmute(mut cost: Vec<CostPart>, mana_value: u32) -> Ability {
+    cost.push(CostPart::Discard(ir::DiscardSpec::Chosen {
+        count: Quantity::Fixed(1),
+        filter: ir::ObjectFilter {
+            this: true,
+            ..ir::ObjectFilter::default()
+        },
+    }));
+    let mv = || Quantity::Fixed(i64::from(mana_value));
+    Ability::Activated(ir::ActivatedAbility {
+        cost,
+        targets: Vec::new(),
+        effect: ir::Effect::Seq(vec![
+            ir::Effect::Search {
+                who: ir::PlayerRef::You,
+                filter: ir::ObjectFilter::default(),
+                count: Quantity::Fixed(1),
+                to: ir::Destination::Hand,
+                reveal: true,
+                max_mana_value: Some(mv()),
+                graveyard: false,
+                rest_to: None,
+                remember: None,
+                up_to: false,
+                different_names: false,
+                min_mana_value: Some(mv()),
+                hold: false,
+                split: None,
+                library: None,
+            },
+            ir::Effect::Shuffle(ir::PlayerRef::You),
+        ]),
+        timing: ir::Timing::Sorcery,
         once_per_turn: false,
         max_per_turn: 0,
         power_up: false,

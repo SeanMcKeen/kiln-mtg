@@ -257,7 +257,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::LivingMetal
                 | kiln_cards::ir::Keyword::Persist
                 | kiln_cards::ir::Keyword::Vanishing(_)
-                | kiln_cards::ir::Keyword::Cycling(_),
+                | kiln_cards::ir::Keyword::Cycling(_)
+                // CR 702.53a: an activated ability added in CardDef::new.
+                | kiln_cards::ir::Keyword::Transmute(_),
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}
