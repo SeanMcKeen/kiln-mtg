@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Pumpkin Bombardment: as an additional cost, discard a card or pay {2}; 3 damage to target creature (CR 601.2b)"
+cr: ["601.2b", "120.3"]
+verifies: [Pumpkin Bombardment]
+players:
+  - battlefield: [Mountain]
+    hand: [Pumpkin Bombardment, Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pumpkin Bombardment"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Island, Pumpkin Bombardment] }

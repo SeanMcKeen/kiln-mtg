@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thunderhawk Gunship: when it enters, create two 2/2 Astartes Warriors with vigilance (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Thunderhawk Gunship]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Thunderhawk Gunship]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thunderhawk Gunship"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Astartes Warrior Token: [2, 2] }

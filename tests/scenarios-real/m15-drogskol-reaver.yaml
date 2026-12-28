@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Drogskol Reaver: flying, double strike, lifelink; whenever you gain life, draw a card (CR 702.4b, 702.15b)"
+cr: ["702.4b", "702.15b"]
+verifies: [Drogskol Reaver]
+players:
+  - battlefield: [Drogskol Reaver]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Drogskol Reaver attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 26, P2: 14 }
+  zones: { P1.hand: [Island, Swamp] }

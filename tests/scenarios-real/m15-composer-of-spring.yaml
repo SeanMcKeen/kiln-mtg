@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Composer of Spring: constellation: you may put a land card from your hand onto the battlefield (CR 207.2c, 305.4)"
+cr: ["207.2c", "305.4"]
+verifies: [Composer of Spring]
+players:
+  - battlefield: [Composer of Spring, Plains, Test Wastes]
+    hand: ["Ajani's Mantra", Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ajani's Mantra"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Composer of Spring, Plains, Test Wastes, "Ajani's Mantra", Island] }

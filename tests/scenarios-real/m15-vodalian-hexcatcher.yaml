@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Vodalian Hexcatcher: other Merfolk you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Vodalian Hexcatcher]
+players:
+  - battlefield: [Vodalian Hexcatcher, Stonybrook Schoolmaster]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Stonybrook Schoolmaster: [2, 3], Vodalian Hexcatcher: [1, 1] }

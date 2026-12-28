@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gossip's Talent: whenever a creature you control enters, surveil 1 (CR 701.25a)"
+cr: ["701.25a", "716.2a"]
+verifies: ["Gossip's Talent"]
+players:
+  - battlefield: ["Gossip's Talent"]
+    hand: [Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kykar, Zephyr Awakener: whenever you cast a noncreature spell, choose one: create a 1/1 Spirit with flying (CR 700.2)"
+cr: ["700.2", "601.2i"]
+verifies: ["Kykar, Zephyr Awakener"]
+players:
+  - battlefield: ["Kykar, Zephyr Awakener", Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - choose: "Mode 2"
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }

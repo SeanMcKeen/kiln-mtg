@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Splinter Twin: enchanted creature has \"{T}: create a token that's a copy of it with haste\" (CR 707.2, 613.1f)"
+cr: ["707.2", "613.1f"]
+verifies: [Splinter Twin]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Splinter Twin]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Splinter Twin"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Grizzly Bears, Splinter Twin, Grizzly Bears] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Restless Cottage: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Restless Cottage]
+players:
+  - hand: ["Restless Cottage"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Restless Cottage"
+expect:
+  tapped: { "Restless Cottage": true }

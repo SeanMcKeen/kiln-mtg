@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Inherited Envelope: {T}: add one mana of any color (CR 106.4)"
+cr: ["106.4", "701.54a"]
+verifies: [Inherited Envelope]
+players:
+  - battlefield: [Inherited Envelope]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Inherited Envelope for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Oliphaunt: whenever it attacks, another target creature you control gets +2/+0 and gains trample (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Oliphaunt]
+players:
+  - battlefield: [Oliphaunt, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Oliphaunt attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 10 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Slip On the Ring: exile target creature you own, then return it to the battlefield; the Ring tempts you (CR 701.54a)"
+cr: ["701.54a", "400.7"]
+verifies: [Slip On the Ring]
+players:
+  - battlefield: [Plains, Test Wastes, { card: Memnite, tapped: true }]
+    hand: [Slip On the Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Slip On the Ring"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Memnite: false }

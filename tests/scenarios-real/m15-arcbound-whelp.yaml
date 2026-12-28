@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Whelp: modular 2 (CR 702.43a)"
+cr: ["702.43a", "614.1c"]
+verifies: [Arcbound Whelp]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Arcbound Whelp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcbound Whelp"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Arcbound Whelp: { "+1/+1": 2 } }

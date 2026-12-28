@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Squall Line: X damage to each creature with flying and each player (CR 107.3a, 120.3)"
+cr: ["107.3a", "120.3"]
+verifies: [Squall Line]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Squall Line]
+  - battlefield: [Ornithopter, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Squall Line"
+  - choose: "Choose 2"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P2.battlefield: [Grizzly Bears] }
+  life: { P1: 18, P2: 18 }

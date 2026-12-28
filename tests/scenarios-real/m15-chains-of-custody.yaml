@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chains of Custody: when it enters, exile target nonland permanent an opponent controls until it leaves (CR 610.3)"
+cr: ["610.3", "303.4"]
+verifies: [Chains of Custody]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite]
+    hand: [Chains of Custody]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chains of Custody"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

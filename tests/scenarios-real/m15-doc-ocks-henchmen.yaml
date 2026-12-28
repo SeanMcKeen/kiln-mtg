@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Doc Ock's Henchmen: whenever it attacks, it connives (CR 701.50a)"
+cr: ["701.50a", "508.1m"]
+verifies: ["Doc Ock's Henchmen"]
+players:
+  - battlefield: ["Doc Ock's Henchmen"]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Doc Ock's Henchmen attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island] }

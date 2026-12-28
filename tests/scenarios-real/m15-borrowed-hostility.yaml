@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Borrowed Hostility: escalate; choose one or both: target creature gets +3/+0 (CR 702.120a)"
+cr: ["702.120a", "700.2"]
+verifies: [Borrowed Hostility]
+players:
+  - battlefield: [Mountain, Memnite]
+    hand: [Borrowed Hostility]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Borrowed Hostility"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Memnite: [4, 1] }

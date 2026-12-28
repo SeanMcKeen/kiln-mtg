@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tomb Fortress: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Tomb Fortress]
+players:
+  - hand: ["Tomb Fortress"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Tomb Fortress"
+expect:
+  tapped: { "Tomb Fortress": true }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hivespine Wolverine: when it enters, choose one: put a +1/+1 counter on target creature you control (CR 700.2)"
+cr: ["700.2", "603.2"]
+verifies: [Hivespine Wolverine]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Hivespine Wolverine]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hivespine Wolverine"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

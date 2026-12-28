@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ignite the Beacon: search for up to two planeswalker cards, put them into your hand (CR 701.23a)"
+cr: ["701.23a", "701.20a"]
+verifies: [Ignite the Beacon]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Ignite the Beacon]
+    library: [Saheeli Rai, Island, "Tibalt, Rakish Instigator"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ignite the Beacon"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Saheeli Rai"
+  - choose: "Find Tibalt, Rakish Instigator"
+expect:
+  zones: { P1.hand: [Saheeli Rai, "Tibalt, Rakish Instigator"] }

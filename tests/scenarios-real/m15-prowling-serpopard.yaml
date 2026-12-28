@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Prowling Serpopard: a 4/3 that can't be countered (CR 101.2)"
+cr: ["101.2", "208.1"]
+verifies: [Prowling Serpopard]
+players:
+  - battlefield: [Forest, Forest, Test Wastes]
+    hand: [Prowling Serpopard]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Prowling Serpopard"
+  - choose: "Pay with Forest, Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Prowling Serpopard: [4, 3] }

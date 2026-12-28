@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kilo, Apogee Mind: whenever it becomes tapped, proliferate (CR 701.34a, 603.2)"
+cr: ["701.34a", "603.2"]
+verifies: ["Kilo, Apogee Mind"]
+players:
+  - battlefield: ["Kilo, Apogee Mind", { card: Memnite, counters: { "+1/+1": 1 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Kilo, Apogee Mind attacks P2"
+  - choose: "Memnite doesn't attack"
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }

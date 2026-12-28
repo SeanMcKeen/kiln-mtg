@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Tablet of Compleation: {T}: put an oil counter on it (CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: [Tablet of Compleation]
+players:
+  - battlefield: [Tablet of Compleation]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tablet of Compleation ability 1"
+  - pass_all
+expect:
+  counters: { Tablet of Compleation: { oil: 1 } }

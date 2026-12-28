@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sam's Desperate Rescue: return target creature card from your graveyard to your hand; the Ring tempts you (CR 701.54a)"
+cr: ["701.54a", "400.7"]
+verifies: ["Sam's Desperate Rescue"]
+players:
+  - battlefield: [Swamp]
+    hand: ["Sam's Desperate Rescue"]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sam's Desperate Rescue"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
