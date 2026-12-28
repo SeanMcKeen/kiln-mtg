@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Gaveleer: +2/+0 for each Equipment attached to it (CR 613.4c, 301.5)"
+cr: ["613.4c", "301.5"]
+verifies: [Goblin Gaveleer]
+players:
+  - battlefield: [Goblin Gaveleer, Bonesplitter, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Goblin Gaveleer (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Goblin Gaveleer: [5, 1] }

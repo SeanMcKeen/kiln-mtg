@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sultai Flayer: whenever a creature you control with toughness 4 or greater dies, including itself, you gain 4 life (CR 603.6c, 603.10a)"
+cr: ["603.6c", "603.10a"]
+verifies: [Sultai Flayer]
+players:
+  - battlefield: [Sultai Flayer, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Unholy Hunger]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unholy Hunger"
+  - choose: "Target Sultai Flayer (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

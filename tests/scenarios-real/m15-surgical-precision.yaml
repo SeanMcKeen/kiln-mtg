@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Surgical Precision: target creature with toughness 4 or greater (CR 208.1, 701.8a)"
+cr: ["208.1", "701.8a"]
+verifies: [Surgical Precision]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Surgical Precision]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Surgical Precision"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }
+  life: { P1: 21 }

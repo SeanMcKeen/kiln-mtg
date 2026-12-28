@@ -1281,6 +1281,10 @@ impl Game {
         if f.attached && !self.is_attached_to(this, id) {
             return false;
         }
+        // "each Equipment attached to it" (Loxodon Punisher; CR 301.5).
+        if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
+            return false;
+        }
         // "creatures with flying" / "without flying": the keywords it has at
         // this point in the layers (CR 613.1f applies ability changes before
         // layer 7). A keyword with a cost matches any of its kind for "with".
@@ -1366,6 +1370,7 @@ impl Game {
             && f.min_power.is_none_or(|m| c.power.unwrap_or(0) >= m)
             && f.tapped.is_none_or(|t| self.obj(id).is_some_and(|o| o.tapped == t))
             && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
+            && f.min_toughness.is_none_or(|m| c.toughness.unwrap_or(0) >= m)
     }
 
     /// CR 613.8: the next effect to apply among `cands` (all in one layer):
@@ -1761,6 +1766,7 @@ impl Game {
                 per,
                 power_only,
                 colors,
+                each,
                 ..
             }) = part
             {
@@ -1780,7 +1786,14 @@ impl Game {
                 } else {
                     Vec::new()
                 };
-                let n = if per.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
+                let n = if per.zone == Some(kiln_cards::ir::ZoneName::Hand) {
+                    // "for each card in your hand" (Dread Slag).
+                    self.players
+                        .iter()
+                        .filter(|p| self.player_rel(per.owner, l.controller, p.id))
+                        .map(|p| p.hand.len())
+                        .sum()
+                } else if per.zone == Some(kiln_cards::ir::ZoneName::Graveyard) {
                     // "for each land card in your graveyard" (Knight of the
                     // Reliquary): cards there have their printed
                     // characteristics (CR 400.7, 613.1).
@@ -1812,10 +1825,9 @@ impl Game {
                         let n = n - i32::from(counted.contains(id));
                         board.touched[i] = true;
                         let c = &mut board.chars[i];
-                        c.power = c.power.map(|p| p + n);
-                        if !*power_only {
-                            c.toughness = c.toughness.map(|t| t + n);
-                        }
+                        let [dp, dt] = each.unwrap_or([1, i32::from(!*power_only)]);
+                        c.power = c.power.map(|p| p.saturating_add(n.saturating_mul(dp)));
+                        c.toughness = c.toughness.map(|t| t.saturating_add(n.saturating_mul(dt)));
                     }
                 }
                 continue;

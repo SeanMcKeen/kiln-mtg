@@ -400,6 +400,7 @@ impl Game {
         }
         if f.max_power.is_some_and(|m| self.power(id) > m)
             || f.max_toughness.is_some_and(|m| self.toughness(id) > m)
+            || f.min_toughness.is_some_and(|m| self.toughness(id) < m)
         {
             return false;
         }

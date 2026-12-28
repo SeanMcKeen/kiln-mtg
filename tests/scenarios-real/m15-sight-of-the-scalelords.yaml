@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sight of the Scalelords: at the beginning of combat, creatures you control with toughness 4 or greater get +2/+2 (CR 603.2, 208.1)"
+cr: ["603.2", "208.1"]
+verifies: [Sight of the Scalelords]
+players:
+  - battlefield: [Sight of the Scalelords, Serra Angel, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  pt: { Serra Angel: [6, 6], Grizzly Bears: [2, 2] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Citywide Bust: destroy all creatures with toughness 4 or greater (CR 208.1, 701.8a)"
+cr: ["208.1", "701.8a"]
+verifies: [Citywide Bust]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: [Citywide Bust]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Citywide Bust"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

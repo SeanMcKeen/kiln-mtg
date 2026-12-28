@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Armament Master: other Kor you control get +2/+2 for each Equipment attached to it (CR 613.4c, 301.5)"
+cr: ["613.4c", "301.5"]
+verifies: [Armament Master]
+players:
+  - battlefield: [Armament Master, Bonesplitter, Test Wastes, Kor Skyfisher, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Armament Master (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Armament Master: [4, 2], Kor Skyfisher: [4, 5], Memnite: [1, 1] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Destroy Evil: target creature with toughness 4 or greater (CR 208.1, 701.8a)"
+cr: ["208.1", "701.8a"]
+verifies: [Destroy Evil]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Destroy Evil]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Destroy Evil"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

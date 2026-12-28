@@ -276,6 +276,8 @@ pub(crate) fn card_matches(
                 .any(|k| crate::card::Keywords::of_ir(k).is_some_and(|b| d.keywords.has(b))))
         && f.max_toughness
             .is_none_or(|m| d.toughness.unwrap_or(0) <= m)
+        && f.min_toughness
+            .is_none_or(|m| d.toughness.unwrap_or(0) >= m)
 }
 
 pub(crate) fn step_is(s: StepName, step: Step) -> bool {

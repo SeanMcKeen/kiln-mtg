@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Geralf's Masterpiece: gets -N/-N for each card in your hand (CR 613.4c)"
+cr: ["613.4c", "604.1"]
+verifies: ["Geralf's Masterpiece"]
+players:
+  - battlefield: ["Geralf's Masterpiece"]
+    hand: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Geralf's Masterpiece": [5, 5] }

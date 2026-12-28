@@ -2073,6 +2073,14 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.ring_bearer {
         return "your ring-bearer".into();
     }
+    // "Equipment attached to it" (Loxodon Punisher).
+    if f.attached_to_this {
+        let g = ObjectFilter {
+            attached_to_this: false,
+            ..f.clone()
+        };
+        return format!("{} attached to it", filter_phrase(&g, plural));
+    }
     // "enchanted creature" / "equipped creature" (the lint reads them alike).
     if f.attached && f.types == ["creature"] {
         return "enchanted creature".into();
@@ -2262,6 +2270,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     }
     if let Some(n) = f.max_toughness {
         words.push(format!("with toughness {n} or less"));
+    }
+    if let Some(n) = f.min_toughness {
+        words.push(format!("with toughness {n} or greater"));
     }
     if f.with_mana_ability {
         words.push("with a mana ability".into());
@@ -7191,6 +7202,13 @@ fn grant_keywords(grants: &[StaticEffect]) -> String {
         .join(" and ")
 }
 
+/// The change per counted object of [`StaticEffect::PumpPer`]: "+1/+1",
+/// "+1/+0", or `each` ("-1/-1", "+2/+2").
+fn per_pt(power_only: bool, each: Option<[i32; 2]>) -> String {
+    let [p, t] = each.unwrap_or([1, i32::from(!power_only)]);
+    format!("{p:+}/{t:+}")
+}
+
 fn static_effect(s: &StaticEffect) -> String {
     match s {
         StaticEffect::Pump {
@@ -7415,6 +7433,19 @@ fn static_effect(s: &StaticEffect) -> String {
             per,
             power_only,
             colors: false,
+            each,
+        } if per.zone == Some(ZoneName::Hand) && per.owner == PlayerRel::You => format!(
+            // "~ gets -1/-1 for each card in your hand" (Dread Slag).
+            "{} get {} for each card in your hand",
+            filter_phrase(affected, true),
+            per_pt(*power_only, *each)
+        ),
+        StaticEffect::PumpPer {
+            affected,
+            per,
+            power_only,
+            colors: false,
+            each,
         } if per.zone == Some(ZoneName::Graveyard) => {
             // "for each land card in your graveyard" (Knight of the Reliquary).
             let bare = ObjectFilter {
@@ -7423,9 +7454,9 @@ fn static_effect(s: &StaticEffect) -> String {
                 ..per.clone()
             };
             format!(
-                "{} get +1/+{} for each {} card in your graveyard",
+                "{} get {} for each {} card in your graveyard",
                 filter_phrase(affected, true),
-                if *power_only { 0 } else { 1 },
+                per_pt(*power_only, *each),
                 filter_phrase(&bare, false)
             )
         }
@@ -7434,10 +7465,11 @@ fn static_effect(s: &StaticEffect) -> String {
             per,
             power_only,
             colors,
+            each,
         } => format!(
-            "{} get +1/+{} for each {}{}",
+            "{} get {} for each {}{}",
             filter_phrase(affected, true),
-            if *power_only { 0 } else { 1 },
+            per_pt(*power_only, *each),
             if *colors { "color among " } else { "" },
             filter_phrase(per, *colors).replacen("another ", "other ", 1)
         ),

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Baxter Building: {4}, {T}: draw a card; activate only if you control a creature with toughness 4 or greater (CR 602.5b)"
+cr: ["602.5b", "208.1"]
+verifies: [Baxter Building]
+players:
+  - battlefield: [Baxter Building, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Serra Angel]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Baxter Building ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

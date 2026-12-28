@@ -2486,6 +2486,11 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if c.lit(" named ~") {
         f.same_name = true;
     }
+    // "for each Equipment attached to it" (Loxodon Punisher; CR 301.5,
+    // 303.4).
+    if c.lit(" attached to it") || c.lit(" attached to ~") {
+        f.attached_to_this = true;
+    }
     let mut probe = *c;
     if probe.lit(" you control") {
         f.controller = PlayerRel::You;
@@ -2597,14 +2602,18 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.with_counter = Some(k);
         }
     }
-    // "with toughness 2 or less" (CR 208.1).
+    // "with toughness 2 or less" / "4 or greater" (CR 208.1).
     let mut probe = *c;
     if probe.lit(" with toughness ")
         && let Some(n) = probe.number().and_then(|n| i32::try_from(n).ok())
-        && probe.lit(" or less")
     {
-        f.max_toughness = Some(n);
-        *c = probe;
+        if probe.lit(" or less") {
+            f.max_toughness = Some(n);
+            *c = probe;
+        } else if probe.lit(" or greater") {
+            f.min_toughness = Some(n);
+            *c = probe;
+        }
     }
     Some((f, plural))
 }
@@ -14305,7 +14314,19 @@ fn static_line(line: &str) -> Option<Ability> {
         // "+1/+1 for each artifact you control", "for each color among …" (CR 613.4c).
         if c.lit(" for each ") {
             let colors = c.lit("color among ");
-            let (mut per, plural) = filter(&mut c)?;
+            // "for each card in your hand" (Dread Slag; CR 613.4c).
+            let (mut per, plural) = if !colors && c.lit("card in your hand") {
+                (
+                    ObjectFilter {
+                        zone: Some(ZoneName::Hand),
+                        owner: PlayerRel::You,
+                        ..ObjectFilter::default()
+                    },
+                    false,
+                )
+            } else {
+                filter(&mut c)?
+            };
             // "for each land card in your graveyard" (Knight of the
             // Reliquary): counted in that zone, not on the battlefield.
             if !colors && c.lit(" in your graveyard") {
@@ -14315,15 +14336,23 @@ fn static_line(line: &str) -> Option<Ability> {
                 per.zone = Some(ZoneName::Graveyard);
                 per.owner = PlayerRel::You;
             }
-            if plural != colors || !c.done() || power != 1 || !(toughness == 1 || toughness == 0) {
+            if plural != colors || !c.done() || (power, toughness) == (0, 0) {
                 return None;
             }
+            // "equipped creature gets +1/+0 for each Equipment attached to
+            // it" (Golem-Skin Gauntlets): "it" is the equipped creature, not
+            // this, which `attached_to_this` can't say.
+            if per.attached_to_this && affected.attached {
+                return None;
+            }
+            let standard = power == 1 && (toughness == 1 || toughness == 0);
             return Some(Ability::Static(StaticAbility {
                 effect: StaticEffect::PumpPer {
                     affected,
                     per,
-                    power_only: toughness == 0,
+                    power_only: standard && toughness == 0,
                     colors,
+                    each: (!standard).then_some([power, toughness]),
                 },
                 condition: None,
             }));
@@ -15666,6 +15695,48 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn pump_per_amounts_attachments_and_toughness_bounds() {
+        // CR 613.4c: "-4/-4 for each card in your hand" keeps its amount and
+        // counts the hand.
+        let p = one(
+            "Dread Slag gets -4/-4 for each card in your hand.",
+            "Dread Slag",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(
+            json.contains(r#""each":[-4,-4]"#) && json.contains(r#""zone":"hand""#),
+            "{json}"
+        );
+        // "+1/+1 for each Equipment attached to it": the source's attachments.
+        let p = one(
+            "Myr Adapter gets +1/+1 for each Equipment attached to it.",
+            "Myr Adapter",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(
+            json.contains(r#""attached_to_this":true"#) && !json.contains(r#""each""#),
+            "{json}"
+        );
+        // On an Equipment, "it" is the equipped creature: not supported.
+        let p = parse_face_checked(
+            "Equipped creature gets +1/+0 for each Equipment attached to it.",
+            "Golem-Skin Gauntlets",
+            false,
+        );
+        assert!(!p.complete());
+        // CR 208.1: "with toughness 4 or greater".
+        let p = one(
+            "Destroy target creature with toughness 4 or greater.",
+            "Sungold Barrage",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""min_toughness":4"#), "{json}");
     }
 
     #[test]

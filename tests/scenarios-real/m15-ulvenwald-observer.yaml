@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ulvenwald Observer: whenever a creature you control with toughness 4 or greater dies, including itself, draw a card (CR 603.6c, 603.10a)"
+cr: ["603.6c", "603.10a"]
+verifies: [Ulvenwald Observer]
+players:
+  - battlefield: [Ulvenwald Observer, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Unholy Hunger]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unholy Hunger"
+  - choose: "Target Ulvenwald Observer (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

@@ -1038,6 +1038,11 @@ pub enum StaticEffect {
         /// number of colors among those objects, not the number of objects.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         colors: bool,
+        /// The change per object when it isn't +1/+1 or +1/+0: "gets -1/-1
+        /// for each card in your hand" (Dread Slag), "+2/+2 for each Aura
+        /// attached to it" (Kor Spiritdancer). Overrides `power_only`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        each: Option<[i32; 2]>,
     },
     /// Layer 7b: "[objects] have base power and toughness N/M" (CR 613.4b).
     SetBasePt {
@@ -3559,6 +3564,9 @@ pub struct ObjectFilter {
     /// "with toughness N or less" (CR 208.1; Recruiter of the Guard).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_toughness: Option<i32>,
+    /// "with toughness N or greater" (CR 208.1; Gallant Strike).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_toughness: Option<i32>,
     /// "attacking creatures" (CR 506.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attacking: bool,
