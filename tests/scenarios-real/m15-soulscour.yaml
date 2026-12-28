@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Soulscour: destroy all nonartifact permanents; the Ornithopter stays (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Soulscour]
+players:
+  - hand: [Soulscour]
+    battlefield: [Ornithopter, Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soulscour"
+  - choose: "Pay with Plains, Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ornithopter], P2.battlefield: [], P2.graveyard: [Grizzly Bears, Forest] }

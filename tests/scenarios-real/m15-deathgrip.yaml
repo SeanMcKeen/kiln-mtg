@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Deathgrip: {B}{B}: counter target green spell; P2 casts Grizzly Bears and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Deathgrip]
+players:
+  - battlefield: [Deathgrip, Swamp, Swamp]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Grizzly Bears" }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Activate Deathgrip ability 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

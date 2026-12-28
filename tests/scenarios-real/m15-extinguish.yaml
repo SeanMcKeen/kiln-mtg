@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Extinguish: counter target sorcery spell; P2 casts Divination and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Extinguish]
+players:
+  - hand: [Extinguish]
+    battlefield: [Island, Test Wastes]
+  - hand: [Divination]
+    battlefield: [Island, Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Divination" }
+  - { player: P2, choose: "Pay with Island, Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Extinguish"
+  - choose: "Target Divination"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Divination], P1.graveyard: [Extinguish] }

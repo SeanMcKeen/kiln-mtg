@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Frazzle: counter target nonblue spell; P2 casts Grizzly Bears and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Frazzle]
+players:
+  - hand: [Frazzle]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Grizzly Bears" }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Frazzle"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Frazzle] }

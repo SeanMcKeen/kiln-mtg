@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Envelop: counter target sorcery spell; P2 casts Divination and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Envelop]
+players:
+  - hand: [Envelop]
+    battlefield: [Island]
+  - hand: [Divination]
+    battlefield: [Island, Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Divination" }
+  - { player: P2, choose: "Pay with Island, Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Envelop"
+  - choose: "Target Divination"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Divination], P1.graveyard: [Envelop] }

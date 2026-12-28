@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Rejuvenation Chamber: {T}: you gain 2 life (CR 119.3)"
+cr: ["119.3", "602.2"]
+verifies: [Rejuvenation Chamber]
+players:
+  - battlefield: [Rejuvenation Chamber]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rejuvenation Chamber ability 2"
+  - pass_all
+expect:
+  life: { P1: 22 }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Neutralizing Blast: counter target multicolored spell; P2 casts Watchwolf and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Neutralizing Blast]
+players:
+  - hand: [Neutralizing Blast]
+    battlefield: [Island, Test Wastes]
+  - hand: [Watchwolf]
+    battlefield: [Forest, Plains]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Watchwolf" }
+  - { player: P2, choose: "Pay with Forest, Plains" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Neutralizing Blast"
+  - choose: "Target Watchwolf"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Watchwolf], P1.graveyard: [Neutralizing Blast] }

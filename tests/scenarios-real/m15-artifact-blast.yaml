@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Artifact Blast: counter target artifact spell; P2 casts Ornithopter and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Artifact Blast]
+players:
+  - hand: [Artifact Blast]
+    battlefield: [Mountain]
+  - hand: [Ornithopter]
+    battlefield: []
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Ornithopter" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Artifact Blast"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P1.graveyard: [Artifact Blast] }

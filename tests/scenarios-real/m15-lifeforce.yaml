@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Lifeforce: {G}{G}: counter target black spell; P2 casts Typhoid Rats and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Lifeforce]
+players:
+  - battlefield: [Lifeforce, Forest, Forest]
+  - hand: [Typhoid Rats]
+    battlefield: [Swamp]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Typhoid Rats" }
+  - { player: P2, choose: "Pay with Swamp" }
+  - { player: P2, choose: Pass }
+  - choose: "Activate Lifeforce ability 1"
+  - choose: "Target Typhoid Rats"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Typhoid Rats] }

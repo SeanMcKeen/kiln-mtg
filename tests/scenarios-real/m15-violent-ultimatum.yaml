@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Violent Ultimatum: destroy three target permanents (CR 701.8a)"
+cr: ["701.8a", "115.1"]
+verifies: [Violent Ultimatum]
+players:
+  - hand: [Violent Ultimatum]
+    battlefield: [Swamp, Swamp, Mountain, Mountain, Mountain, Forest, Forest]
+  - battlefield: [Grizzly Bears, Hill Giant, Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Violent Ultimatum"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Plains (P2)"
+  - choose: "Pay with Swamp, Swamp, Mountain, Mountain, Mountain, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [Grizzly Bears, Hill Giant, Plains] }

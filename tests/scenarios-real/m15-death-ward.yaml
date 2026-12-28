@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Death Ward: regenerate target creature; Doom Blade then taps it instead of destroying it (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: [Death Ward]
+players:
+  - hand: [Death Ward, Doom Blade]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Death Ward"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Test Wastes, Plains] }
+  tapped: { Grizzly Bears: true }

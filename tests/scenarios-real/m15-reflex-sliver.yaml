@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Reflex Sliver: all Slivers have haste, so a summoning-sick Reflex Sliver can attack (CR 702.10b, 302.6)"
+cr: ["702.10b", "302.6"]
+verifies: [Reflex Sliver]
+players:
+  - battlefield: [{ card: Reflex Sliver, sick: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Reflex Sliver attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

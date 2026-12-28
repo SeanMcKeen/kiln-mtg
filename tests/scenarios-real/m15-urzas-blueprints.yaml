@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Urza's Blueprints: {T}: draw a card (CR 121.1)"
+cr: ["121.1", "602.2"]
+verifies: ["Urza's Blueprints"]
+players:
+  - battlefield: ["Urza's Blueprints"]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Urza's Blueprints ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant] }
+  tapped: { "Urza's Blueprints": true }

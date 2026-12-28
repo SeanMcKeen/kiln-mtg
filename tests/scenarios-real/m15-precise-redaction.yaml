@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Precise Redaction: counter target white or black spell; P2 casts Savannah Lions and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Precise Redaction]
+players:
+  - hand: [Precise Redaction]
+    battlefield: [Island, Test Wastes]
+  - hand: [Savannah Lions]
+    battlefield: [Plains]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Savannah Lions" }
+  - { player: P2, choose: "Pay with Plains" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Precise Redaction"
+  - choose: "Target Savannah Lions"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions], P1.graveyard: [Precise Redaction] }

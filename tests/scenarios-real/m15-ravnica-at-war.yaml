@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ravnica at War: exile all multicolored permanents (CR 105.2b)"
+cr: ["406.1", "105.2b"]
+verifies: [Ravnica at War]
+players:
+  - hand: [Ravnica at War]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Watchwolf, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ravnica at War"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Watchwolf], P2.battlefield: [Grizzly Bears] }

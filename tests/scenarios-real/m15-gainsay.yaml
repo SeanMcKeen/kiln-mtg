@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Gainsay: counter target blue spell; P2 casts Storm Crow and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Gainsay]
+players:
+  - hand: [Gainsay]
+    battlefield: [Island, Test Wastes]
+  - hand: [Storm Crow]
+    battlefield: [Island, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Storm Crow" }
+  - { player: P2, choose: "Pay with Island, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Gainsay"
+  - choose: "Target Storm Crow"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Storm Crow], P1.graveyard: [Gainsay] }

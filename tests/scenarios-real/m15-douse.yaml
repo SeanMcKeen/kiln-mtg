@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Douse: {1}{U}: counter target red spell; P2 casts Raging Goblin and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Douse]
+players:
+  - battlefield: [Douse, Island, Test Wastes]
+  - hand: [Raging Goblin]
+    battlefield: [Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Raging Goblin" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: "Activate Douse ability 1"
+  - choose: "Target Raging Goblin"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Raging Goblin] }

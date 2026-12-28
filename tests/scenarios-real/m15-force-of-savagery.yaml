@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Force of Savagery: an 8/0 is put into the graveyard as a state-based action (CR 704.5f)"
+cr: ["704.5f"]
+verifies: [Force of Savagery]
+players:
+  - hand: [Force of Savagery]
+    battlefield: [Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Force of Savagery"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Force of Savagery] }

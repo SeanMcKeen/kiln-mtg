@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mending Touch: regenerate target creature; Doom Blade then taps it instead of destroying it (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: [Mending Touch]
+players:
+  - hand: [Mending Touch, Doom Blade]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mending Touch"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Test Wastes, Forest] }
+  tapped: { Grizzly Bears: true }

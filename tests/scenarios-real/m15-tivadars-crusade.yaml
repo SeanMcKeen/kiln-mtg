@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tivadar's Crusade: destroy all Goblins; the Bears stay (CR 701.8a)"
+cr: ["701.8a"]
+verifies: ["Tivadar's Crusade"]
+players:
+  - hand: ["Tivadar's Crusade"]
+    battlefield: [Plains, Plains, Test Wastes]
+  - battlefield: [Raging Goblin, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tivadar's Crusade"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Raging Goblin], P2.battlefield: [Grizzly Bears] }

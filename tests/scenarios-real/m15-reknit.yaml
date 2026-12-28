@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Reknit: regenerate target permanent; Doom Blade then taps it instead of destroying it (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: [Reknit]
+players:
+  - hand: [Reknit, Doom Blade]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reknit"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Forest"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes, Forest] }
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Guttural Response: counter target blue instant spell; P2 casts Opt and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Guttural Response]
+players:
+  - hand: [Guttural Response]
+    battlefield: [Mountain]
+  - hand: [Opt]
+    battlefield: [Island]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Opt" }
+  - { player: P2, choose: "Pay with Island" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Guttural Response"
+  - choose: "Target Opt"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Opt], P1.graveyard: [Guttural Response] }

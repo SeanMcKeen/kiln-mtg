@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ceremonious Rejection: counter target colorless spell; P2 casts Ornithopter and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Ceremonious Rejection]
+players:
+  - hand: [Ceremonious Rejection]
+    battlefield: [Island]
+  - hand: [Ornithopter]
+    battlefield: []
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Ornithopter" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Ceremonious Rejection"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P1.graveyard: [Ceremonious Rejection] }
