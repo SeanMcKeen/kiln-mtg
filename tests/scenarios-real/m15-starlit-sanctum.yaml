@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Starlit Sanctum: {W}, {T}, sacrifice a Cleric creature: you gain life equal to its toughness (CR 602.2, 608.2h)"
+cr: ["602.2", "608.2h"]
+verifies: [Starlit Sanctum]
+players:
+  - battlefield: [Starlit Sanctum, Plains, Acolyte of Aclazotz]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Starlit Sanctum ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 24 }
+  zones: { P1.graveyard: [Acolyte of Aclazotz] }

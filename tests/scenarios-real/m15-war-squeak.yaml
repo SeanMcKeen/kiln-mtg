@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "War Squeak: when it enters, target creature an opponent controls can't block; enchanted creature gets +1/+1 and has haste (CR 303.4)"
+cr: ["303.4", "613.4c"]
+verifies: [War Squeak]
+players:
+  - battlefield: [Mountain, Memnite]
+    hand: [War Squeak]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast War Squeak"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

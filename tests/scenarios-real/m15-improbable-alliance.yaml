@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Improbable Alliance: whenever you draw your second card each turn, create a 1/1 Faerie with flying (CR 121.2)"
+cr: ["121.2", "111.1"]
+verifies: [Improbable Alliance]
+players:
+  - battlefield: [Improbable Alliance, Swamp, Swamp, Test Wastes]
+    hand: [Succumb to Temptation]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Succumb to Temptation"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Faerie Token: [1, 1] }

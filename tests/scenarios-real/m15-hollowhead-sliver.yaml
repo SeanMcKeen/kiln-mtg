@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hollowhead Sliver: Slivers you control have \"{T}, discard a card: draw a card\" (CR 613.1f)"
+cr: ["613.1f", "701.9a"]
+verifies: [Hollowhead Sliver]
+players:
+  - battlefield: [Hollowhead Sliver]
+    hand: [Island]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hollowhead Sliver ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Island] }

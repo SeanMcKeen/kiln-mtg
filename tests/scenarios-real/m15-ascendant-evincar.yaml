@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Ascendant Evincar: other black creatures get +1/+1; nonblack creatures get -1/-1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Ascendant Evincar]
+players:
+  - battlefield: [Ascendant Evincar, Walking Corpse]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Walking Corpse: [3, 3], Grizzly Bears: [1, 1], Ascendant Evincar: [3, 3] }

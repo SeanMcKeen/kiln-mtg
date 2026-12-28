@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Angelic Ascension: exile target creature; its controller creates a 4/4 Angel with flying (CR 406.3)"
+cr: ["406.3", "111.1"]
+verifies: [Angelic Ascension]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Angelic Ascension]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Angelic Ascension"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel], P2.battlefield: [Angel Token] }
+  pt: { Angel Token: [4, 4] }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Pride of the Perfect: Elves you control get +2/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Pride of the Perfect]
+players:
+  - battlefield: [Pride of the Perfect, Quirion Elves]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Quirion Elves: [3, 1] }

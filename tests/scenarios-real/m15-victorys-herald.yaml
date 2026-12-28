@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Victory's Herald: whenever it attacks, attacking creatures gain flying and lifelink (CR 508.1m, 702.15b)"
+cr: ["508.1m", "702.15b"]
+verifies: ["Victory's Herald"]
+players:
+  - battlefield: ["Victory's Herald"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Victory's Herald attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24, P2: 16 }

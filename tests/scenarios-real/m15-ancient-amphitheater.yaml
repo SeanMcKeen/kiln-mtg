@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ancient Amphitheater: enters tapped unless you reveal a Giant card from your hand (CR 614.1d)"
+cr: ["614.1d", "701.20a"]
+verifies: [Ancient Amphitheater]
+players:
+  - hand: [Ancient Amphitheater]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Ancient Amphitheater"
+expect:
+  tapped: { Ancient Amphitheater: true }

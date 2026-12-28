@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Illusory Ambusher: whenever it is dealt damage, draw that many cards (CR 120.3)"
+cr: ["120.3", "121.1"]
+verifies: [Illusory Ambusher]
+players:
+  - battlefield: [Illusory Ambusher, Mountain]
+    hand: [Lightning Bolt]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Illusory Ambusher (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp] }

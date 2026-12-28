@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Verdant Confluence: choose three, the same mode more than once: put two +1/+1 counters on target creature (CR 700.2d)"
+cr: ["700.2d", "122.1"]
+verifies: [Verdant Confluence]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Verdant Confluence]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Verdant Confluence"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 6 } }

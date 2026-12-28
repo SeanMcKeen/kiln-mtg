@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grafted Growth: when it enters, put a +1/+1 counter on target creature or Vehicle you control (CR 303.4, 603.2)"
+cr: ["303.4", "603.2"]
+verifies: [Grafted Growth]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Grafted Growth]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grafted Growth"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Long Goodbye: can't be countered; destroy target creature or planeswalker with mana value 3 or less (CR 701.8a)"
+cr: ["701.8a", "101.2"]
+verifies: [Long Goodbye]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Long Goodbye]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Long Goodbye"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

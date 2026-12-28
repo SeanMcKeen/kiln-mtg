@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bagel and Schmear: {W}, {T}, sacrifice it: put a +1/+1 counter on up to one target creature; draw a card (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Bagel and Schmear]
+players:
+  - battlefield: [Bagel and Schmear, Plains, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bagel and Schmear ability 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P1.hand: [Island] }

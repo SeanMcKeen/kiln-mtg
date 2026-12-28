@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Terminal Moraine: {2}, {T}, sacrifice it: search for a basic land card, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "602.2"]
+verifies: [Terminal Moraine]
+players:
+  - battlefield: [Terminal Moraine, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Terminal Moraine ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  tapped: { Island: true }
+  zones: { P1.graveyard: [Terminal Moraine] }

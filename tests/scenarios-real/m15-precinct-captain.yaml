@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Precinct Captain: first strike; whenever it deals combat damage to a player, create a 1/1 Soldier (CR 510.3a, 702.7b)"
+cr: ["510.3a", "702.7b"]
+verifies: [Precinct Captain]
+players:
+  - battlefield: [Precinct Captain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Precinct Captain attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  pt: { Soldier Token: [1, 1] }

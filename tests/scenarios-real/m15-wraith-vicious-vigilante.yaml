@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wraith, Vicious Vigilante: double strike; can't be blocked (CR 702.4b)"
+cr: ["702.4b", "509.1b"]
+verifies: ["Wraith, Vicious Vigilante"]
+players:
+  - battlefield: ["Wraith, Vicious Vigilante"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Wraith, Vicious Vigilante attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

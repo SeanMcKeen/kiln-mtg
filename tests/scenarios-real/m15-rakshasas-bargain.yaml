@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rakshasa's Bargain: look at the top four, put two into your hand and the rest into your graveyard (CR 107.4e)"
+cr: ["107.4e", "400.7"]
+verifies: ["Rakshasa's Bargain"]
+players:
+  - battlefield: [Swamp, Forest, Island]
+    hand: ["Rakshasa's Bargain"]
+    library: [Memnite, Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rakshasa's Bargain"
+  - choose: "Pay with Swamp, Forest, Island"
+  - pass_all
+  - choose: "Take Memnite"
+  - choose: "Take Island"
+expect:
+  zones: { P1.hand: [Memnite, Island], P1.library: [Plains] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kalastria Highborn: whenever it or another Vampire you control dies, you may pay {B}; if you do, target player loses 2 life and you gain 2 (CR 603.6c)"
+cr: ["603.6c", "118.12"]
+verifies: [Kalastria Highborn]
+players:
+  - battlefield: [Kalastria Highborn, Mountain, Swamp]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Kalastria Highborn (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp"
+expect:
+  life: { P1: 22, P2: 18 }

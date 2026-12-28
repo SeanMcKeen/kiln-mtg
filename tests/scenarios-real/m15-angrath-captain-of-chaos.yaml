@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Angrath, Captain of Chaos: -2: amass Zombies 2 (CR 701.47a)"
+cr: ["701.47a", "606.4"]
+verifies: ["Angrath, Captain of Chaos"]
+players:
+  - battlefield: [{ card: "Angrath, Captain of Chaos", counters: { loyalty: 5 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Angrath, Captain of Chaos ability 2"
+  - pass_all
+expect:
+  pt: { Zombie Army Token: [2, 2] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spectral Procession: create three 1/1 Spirits with flying (CR 111.1, 107.4f)"
+cr: ["111.1", "107.4e"]
+verifies: [Spectral Procession]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Spectral Procession]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Procession"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Plains, Spirit Token, Spirit Token, Spirit Token] }

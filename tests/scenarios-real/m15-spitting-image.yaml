@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spitting Image: create a token that's a copy of target creature (CR 707.2)"
+cr: ["707.2", "111.1"]
+verifies: [Spitting Image]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Spitting Image]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spitting Image"
+  - choose: "Pay {G/U} with {G}"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Serra Angel] }

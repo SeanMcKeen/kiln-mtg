@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Transdimensional Bovine: {T}: add two mana of any one color (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Transdimensional Bovine]
+players:
+  - battlefield: [Transdimensional Bovine]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Transdimensional Bovine for mana"
+  - choose: "Add {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }

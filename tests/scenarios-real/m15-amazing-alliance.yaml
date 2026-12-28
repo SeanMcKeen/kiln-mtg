@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Amazing Alliance: creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Amazing Alliance]
+players:
+  - battlefield: [Amazing Alliance, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Memnite: [2, 2] }

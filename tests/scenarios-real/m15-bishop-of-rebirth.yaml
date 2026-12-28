@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bishop of Rebirth: whenever it attacks, you may return target creature card with mana value 3 or less from your graveyard to the battlefield (CR 508.1m)"
+cr: ["508.1m", "400.7"]
+verifies: [Bishop of Rebirth]
+players:
+  - battlefield: [Bishop of Rebirth]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Bishop of Rebirth attacks P2"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Bishop of Rebirth, Grizzly Bears] }

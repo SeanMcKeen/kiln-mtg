@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Royal Scions: +1: draw a card, then discard a card (CR 606.4)"
+cr: ["606.4", "701.9a"]
+verifies: [The Royal Scions]
+players:
+  - battlefield: [{ card: The Royal Scions, counters: { loyalty: 5 } }]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Royal Scions ability 1"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island] }
+  counters: { The Royal Scions: { loyalty: 6 } }

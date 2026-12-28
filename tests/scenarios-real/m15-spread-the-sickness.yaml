@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spread the Sickness: destroy target creature, then proliferate (CR 701.34a)"
+cr: ["701.34a", "701.8a"]
+verifies: [Spread the Sickness]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, { card: Memnite, counters: { "+1/+1": 1 } }]
+    hand: [Spread the Sickness]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spread the Sickness"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  counters: { Memnite: { "+1/+1": 2 } }

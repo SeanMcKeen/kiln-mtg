@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Brave-Kin Duo: {1}, {T}: target creature gets +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Brave-Kin Duo]
+players:
+  - battlefield: [Brave-Kin Duo, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brave-Kin Duo ability 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

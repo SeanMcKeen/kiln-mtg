@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spark Harvest: as an additional cost, sacrifice a creature or pay {3}{B}; destroy target creature or planeswalker (CR 601.2b)"
+cr: ["601.2b", "701.8a"]
+verifies: [Spark Harvest]
+players:
+  - battlefield: [Swamp, Memnite]
+    hand: [Spark Harvest]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spark Harvest"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P1.graveyard: [Memnite, Spark Harvest] }

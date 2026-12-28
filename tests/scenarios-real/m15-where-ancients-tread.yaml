@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Where Ancients Tread: whenever a creature you control with power 5 or greater enters, you may have it deal 5 damage to any target (CR 603.4)"
+cr: ["603.4", "120.3"]
+verifies: [Where Ancients Tread]
+players:
+  - battlefield: [Where Ancients Tread, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shivan Dragon]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shivan Dragon"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 15 }

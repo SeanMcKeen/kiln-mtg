@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mnemonic Sphere: {1}{U}, sacrifice it: draw two cards (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Mnemonic Sphere]
+players:
+  - battlefield: [Mnemonic Sphere, Island, Test Wastes]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mnemonic Sphere ability 1"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island], P1.graveyard: [Mnemonic Sphere] }

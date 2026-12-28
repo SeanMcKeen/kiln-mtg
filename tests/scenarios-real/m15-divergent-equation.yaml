@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Divergent Equation: return up to X target instant and/or sorcery cards from your graveyard to your hand; exile it (CR 107.3a)"
+cr: ["107.3a", "400.7"]
+verifies: [Divergent Equation]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Divergent Equation]
+    graveyard: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Divergent Equation"
+  - choose: "Choose 1"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt], exile: [Divergent Equation] }

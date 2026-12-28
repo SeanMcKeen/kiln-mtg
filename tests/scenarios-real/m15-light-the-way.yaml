@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Light the Way: choose one: put a +1/+1 counter on target creature or Vehicle; untap it (CR 700.2)"
+cr: ["700.2", "701.26b"]
+verifies: [Light the Way]
+players:
+  - battlefield: [Plains, { card: Memnite, tapped: true }]
+    hand: [Light the Way]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Light the Way"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  tapped: { Memnite: false }

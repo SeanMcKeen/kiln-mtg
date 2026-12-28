@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lifegift: whenever a land enters, you may gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Lifegift]
+players:
+  - battlefield: [Lifegift]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 21 }

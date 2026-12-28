@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shopkeeper's Bane: whenever it attacks, you gain 2 life (CR 508.1m)"
+cr: ["508.1m", "702.19b"]
+verifies: ["Shopkeeper's Bane"]
+players:
+  - battlefield: ["Shopkeeper's Bane"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Shopkeeper's Bane attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 16 }

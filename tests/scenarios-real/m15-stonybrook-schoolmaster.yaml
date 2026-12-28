@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Stonybrook Schoolmaster: whenever it becomes tapped, you may create a 1/1 Merfolk Wizard (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Stonybrook Schoolmaster]
+players:
+  - battlefield: [Stonybrook Schoolmaster]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Stonybrook Schoolmaster attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Merfolk Wizard Token: [1, 1] }

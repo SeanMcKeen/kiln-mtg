@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Joiner Adept: lands you control have \"{T}: add one mana of any color\" (CR 613.1f, 106.4)"
+cr: ["613.1f", "106.4"]
+verifies: [Joiner Adept]
+players:
+  - battlefield: [Joiner Adept, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Test Wastes for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Devil Dinosaur: other Dinosaurs you control get +1/+1 and have hexproof (CR 613.4c)"
+cr: ["613.4c", "702.11b"]
+verifies: [Devil Dinosaur]
+players:
+  - battlefield: [Devil Dinosaur, Cacophodon]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Cacophodon: [3, 6], Devil Dinosaur: [5, 5] }

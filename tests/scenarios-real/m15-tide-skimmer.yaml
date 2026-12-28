@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tide Skimmer: whenever you attack with two or more creatures with flying, draw a card (CR 508.1m)"
+cr: ["508.1m", "121.1"]
+verifies: [Tide Skimmer]
+players:
+  - battlefield: [Tide Skimmer, Ornithopter]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Tide Skimmer attacks P2"
+  - choose: "Ornithopter attacks P2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

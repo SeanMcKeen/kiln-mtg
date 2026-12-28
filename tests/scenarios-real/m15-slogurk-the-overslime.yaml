@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Slogurk, the Overslime: whenever a land card is put into your graveyard from anywhere, put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "701.17a"]
+verifies: ["Slogurk, the Overslime"]
+players:
+  - battlefield: ["Slogurk, the Overslime", Island]
+    hand: [Mental Note]
+    library: [Island, Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mental Note"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Slogurk, the Overslime": { "+1/+1": 1 } }

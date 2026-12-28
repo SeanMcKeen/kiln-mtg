@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Savageborn Hydra: enters with X +1/+1 counters (CR 107.3a, 614.1c)"
+cr: ["107.3a", "614.1c"]
+verifies: [Savageborn Hydra]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes]
+    hand: [Savageborn Hydra]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Savageborn Hydra"
+  - choose: "Choose 2"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Savageborn Hydra: { "+1/+1": 2 } }

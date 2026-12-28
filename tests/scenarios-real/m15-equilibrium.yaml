@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Equilibrium: whenever you cast a creature spell, you may pay {1}; if you do, return target creature to its owner's hand (CR 601.2i)"
+cr: ["601.2i", "118.12"]
+verifies: [Equilibrium]
+players:
+  - battlefield: [Equilibrium, Test Wastes]
+    hand: [Memnite]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  zones: { P2.hand: [Serra Angel] }

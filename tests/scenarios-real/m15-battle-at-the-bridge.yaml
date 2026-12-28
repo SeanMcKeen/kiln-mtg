@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Battle at the Bridge: target creature gets -X/-X; you gain X life (CR 107.3a, 702.126a)"
+cr: ["107.3a", "702.126a"]
+verifies: [Battle at the Bridge]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Battle at the Bridge]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battle at the Bridge"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P1: 22 }

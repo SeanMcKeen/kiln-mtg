@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lokhust Heavy Destroyer: when it enters, each player sacrifices a creature of their choice (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Lokhust Heavy Destroyer]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Memnite]
+    hand: [Lokhust Heavy Destroyer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lokhust Heavy Destroyer"
+  - choose: "Pay with Swamp, Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Memnite (P1)"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite] }

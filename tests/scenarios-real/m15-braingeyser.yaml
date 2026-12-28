@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Braingeyser: target player draws X cards (CR 107.3a)"
+cr: ["107.3a", "121.1"]
+verifies: [Braingeyser]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Braingeyser]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Braingeyser"
+  - choose: "Choose 2"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }

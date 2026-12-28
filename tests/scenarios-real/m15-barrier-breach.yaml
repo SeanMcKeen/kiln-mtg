@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Barrier Breach: exile up to three target enchantments (CR 406.3)"
+cr: ["406.3", "115.1"]
+verifies: [Barrier Breach]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Barrier Breach]
+  - battlefield: [Bedlam, "Ajani's Mantra"]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Barrier Breach"
+  - choose: "Target Bedlam (P2)"
+  - choose: "No more targets"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Bedlam] }

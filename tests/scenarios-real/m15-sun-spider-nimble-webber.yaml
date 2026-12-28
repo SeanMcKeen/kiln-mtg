@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sun-Spider, Nimble Webber: when it enters, search your library for an Aura card, put it into your hand (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: ["Sun-Spider, Nimble Webber"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Sun-Spider, Nimble Webber"]
+    library: [Island, Wingspan Stride]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sun-Spider, Nimble Webber"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Wingspan Stride"
+expect:
+  zones: { P1.hand: [Wingspan Stride] }
